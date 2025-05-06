@@ -2074,6 +2074,11 @@ if(fromWhere == "NEW"){
       "TOTAL_PRICE": calculateOrderTotal(),
       "AGREEMENT_TYPE": "NEW",
       "AGREEMENT_ID": "Nw$documentId",
+      'SEARCHABLE_FIELD': [
+        customerData.customerName.toLowerCase() ?? '',
+        customerData.customerPhone,
+        customerData.customerId,
+      ],
     });
 
     // Save to Firestore

@@ -326,100 +326,95 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 5, horizontal: 8),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(42),
-                            color: const Color.fromARGB(125, 244, 244, 245),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.corporate_fare_outlined,
-                                color: black0000,
-                                size: 14,
+                    /// Left part wrapped in Flexible and horizontal scroll
+                    Flexible(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(42),
+                                color: const Color.fromARGB(125, 244, 244, 245),
                               ),
-                              const SizedBox(
-                                width: 2,
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.corporate_fare_outlined,
+                                    color: black0000,
+                                    size: 14,
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Text_Widget(
+                                    text: building ?? "",
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                  ),
+                                ],
                               ),
-                              Text_Widget(
-                                text: building??"",
-                                fontSize: font14,
-                                fontweight: wt500,
+                            ),
+                            const SizedBox(width: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(42),
+                                color: const Color.fromARGB(125, 244, 244, 245),
                               ),
-                            ],
-                          ),
+                              child: Row(
+                                children: [
+                                  Image.asset(
+                                    "assets/icons/route-03New.png",
+                                    color: Colors.black,
+                                    scale: 4,
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Text_Widget(
+                                    text: floor ?? '',
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(42),
+                                color: const Color.fromARGB(125, 244, 244, 245),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.route,
+                                    color: black0000,
+                                    size: 14,
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Text_Widget(
+                                    text: routenumber ?? "0",
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        SizedBox(
-                          width: 10,
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 5, horizontal: 8),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(42),
-                            color: const Color.fromARGB(125, 244, 244, 245),
-                          ),
-                          child: Row(
-                            children: [
-                              Image.asset(
-                                "assets/icons/route-03New.png",
-                                color: Colors.black,
-                                scale: 4,
-                              ),
-                              const SizedBox(
-                                width: 2,
-                              ),
-                              Text_Widget(
-                                text: floor??'',
-                                fontSize: font14,
-                                fontweight: wt500,
-                              ),
-                            ],
-                          ),
-                        ),
-                        SizedBox(
-                          width: 10,
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 5, horizontal: 8),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(42),
-                            color: const Color.fromARGB(125, 244, 244, 245),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.route,
-                                color: black0000,
-                                size: 14,
-                              ),
-                              const SizedBox(
-                                width: 2,
-                              ),
-                              Text_Widget(
-                                text: routenumber??"0",
-                                fontSize: font14,
-                                fontweight: wt500,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
+
+                    /// Price on the right side
                     Text_Widget(
                       text: price != null ? '$price AED' : '',
                       fontSize: font16,
                       fontweight: wt600,
                       color: blue3F9D,
                     ),
-
                   ],
                 )
+
               ],
             ),
           ),

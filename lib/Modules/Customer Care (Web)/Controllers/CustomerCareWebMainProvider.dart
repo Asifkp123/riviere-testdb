@@ -5152,25 +5152,29 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
           deliveryDate = map["DELIVARY_DATE"] ?? "-";
         }
 
+        // String phoneOrderDeliveryDate = "-";
+        // if (map["PHONE_ORDER_DELIVERY_DATE"] != null) {
+        //   if (map["PHONE_ORDER_DELIVERY_DATE"] is Timestamp) {
+        //     phoneOrderDeliveryDate = DateFormat('dd-MM-yyyy')
+        //         .format(
+        //         (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate());
+        //   } else if (map["PHONE_ORDER_DELIVERY_DATE"] is String) {
+        //     try {
+        //       DateTime parsedDate = DateTime.parse(
+        //           map["PHONE_ORDER_DELIVERY_DATE"]);
+        //       phoneOrderDeliveryDate =
+        //           DateFormat('dd-MM-yyyy').format(parsedDate);
+        //     } catch (e) {
+        //       phoneOrderDeliveryDate =
+        //       map["PHONE_ORDER_DELIVERY_DATE"]; // Fallback if parsing fails
+        //     }
+        //   }
+        // }
         String phoneOrderDeliveryDate = "-";
         if (map["PHONE_ORDER_DELIVERY_DATE"] != null) {
-          if (map["PHONE_ORDER_DELIVERY_DATE"] is Timestamp) {
-            phoneOrderDeliveryDate = DateFormat('dd-MM-yyyy')
-                .format(
-                (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate());
-          } else if (map["PHONE_ORDER_DELIVERY_DATE"] is String) {
-            try {
-              DateTime parsedDate = DateTime.parse(
-                  map["PHONE_ORDER_DELIVERY_DATE"]);
-              phoneOrderDeliveryDate =
-                  DateFormat('dd-MM-yyyy').format(parsedDate);
-            } catch (e) {
-              phoneOrderDeliveryDate =
-              map["PHONE_ORDER_DELIVERY_DATE"]; // Fallback if parsing fails
-            }
-          }
-        }
+          phoneOrderDeliveryDate = (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate().toString();
 
+        }
         String calledStatus = "";
         if (map["CALLED_STATUS"] != null) {
           calledStatus = map["CALLED_STATUS"] ?? "-";
@@ -8714,11 +8718,24 @@ print("pro.selectedCustomerID");
     roomNumberShiftCustomerController.text = item.shiftedRoomNo;
     bottlesCarriedShiftCustomerController.text = item.dsrShift;
     bottlesNeededShiftCustomerController.text = item.requiredBottles.toString();
-    _shiftingDate = item.shiftedDate is Timestamp
-        ? (item.shiftedDate as Timestamp).toDate()
-        : (item.shiftedDate is String
-        ? DateFormat('dd-MM-yyyy').parse(item.shiftedDate)
-        : null);
+    // _shiftingDate = item.shiftedDate is Timestamp
+    //     ? (item.shiftedDate as Timestamp).toDate()
+    //     : (item.shiftedDate is String
+    //     ? DateFormat('dd-MM-yyyy').parse(item.shiftedDate)
+    //     : null);
+    // Handle shiftedDate safely
+    if (item.shiftedDate is Timestamp) {
+      _shiftingDate = (item.shiftedDate as Timestamp).toDate();
+    } else if (item.shiftedDate is String && item.shiftedDate.isNotEmpty) {
+      try {
+        _shiftingDate = DateFormat('dd-MM-yyyy').parse(item.shiftedDate);
+      } catch (e) {
+        print('Error parsing shiftedDate: ${item.shiftedDate}, Error: $e');
+        _shiftingDate = null; // Fallback to null or a default date
+      }
+    } else {
+      _shiftingDate = null; // Fallback for null or invalid cases
+    }
     messageController.text = item.customerMessage ?? "";
     // _radioVal=item.paymentType;
     if (item.paymentType is String) {
@@ -9001,7 +9018,7 @@ print("pro.selectedCustomerID");
   // }
   void updatePhoneOrder(ActivityModel item) {
     print("Updateeeeeeeeeee");
-
+print(item.phoneOrderDeliveryDate);
     _selectedDate = DateTime.parse(item.phoneOrderDeliveryDate);
     selectedProductsForCC = item.productModel;
     messageController.text = item.customerMessage;
