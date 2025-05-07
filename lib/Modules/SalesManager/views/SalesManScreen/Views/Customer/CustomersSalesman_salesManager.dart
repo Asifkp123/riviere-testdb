@@ -27,13 +27,15 @@ class CustomersSalesman_salesManager extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String staffRoute;
+  String staffId;
+  String staffRegion;
 
    CustomersSalesman_salesManager({
     super.key,
     this.executive,
     this.isSalesExecutive = false,
     this.isSalesMen = false,
-    required this.addedById,required this.addedByName,required this.addedByPhone,required this.staffRoute
+    required this.addedById,required this.addedByName,required this.addedByPhone,required this.staffRoute,required this.staffId,required this.staffRegion
   });
 
   @override
@@ -60,9 +62,17 @@ class CustomersSalesman_salesManager extends StatelessWidget {
           //     ? customerProvider.filteredCustomerListForSalesMen
           //     : customerProvider.customerListForSalesMen);
 
-  final customerList = customerProvider.salesmenCustomerList;
-
-
+          final customerList = isSalesExecutive
+              ? (customerProvider.isSearching
+              ? customerProvider.filteredCustomerListForExecutive
+              : customerProvider.filteredCustomerListForExecutive) // Use cached or original list
+              : (customerProvider.isSearching
+              ? customerProvider.filteredCustomerListForSalesMen
+              : customerProvider.filteredCustomerListForSalesMen); // Use cached or original list
+            print(customerList.length.toString()+"length");
+  print(provider.enquiriesCount.toString());
+  print(provider.salesCount.toString());
+  print(provider.followUpCount.toString());
           return SingleChildScrollView(
             child: Column(
               children: [
@@ -97,7 +107,7 @@ class CustomersSalesman_salesManager extends StatelessWidget {
 
                         enquiriesCount: provider.enquiriesCount,
                         salesCount: provider.salesCount,
-                        followUpCount: provider.followUpCount,
+                        followUpCount: provider.followUpCount, staffId:staffId ,isExecutive: false,regionId: staffRegion,
                       );
                     } ),
 
@@ -141,7 +151,7 @@ class CustomersSalesman_salesManager extends StatelessWidget {
                       final customerItem = customerList[index];
                       return InkWell(
                         onTap: (){
-                          callNext( ActiveCustomerDetailsForRoute(customerData:customerProvider.salesmenCustomerList[index] ,), context);
+                          callNext( ActiveCustomerDetailsForRoute(customerData:customerProvider.filteredCustomerListForSalesMen[index] ,), context);
                           // callNext( CustomerDetails_salesmanSalesManager(customerData:customerProvider.salesmenCustomerList[index]!, addedById: '', addedByName: '', addedByPhone: '' ,), context);
 
                         },
