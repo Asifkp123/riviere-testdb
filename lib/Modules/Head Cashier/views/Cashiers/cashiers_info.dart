@@ -380,8 +380,16 @@ class CashiersDetailsScreen extends StatelessWidget {
                                               width / 2,
                                               0,
                                             ),
+
                                             items: value.staffList.map((staffItem) {
                                               return PopupMenuItem<String>(
+                                                onTap: (){
+                                                  value.setSelectedStaff(staffItem.staffName,staffItem.staffId);
+                                                  final from = value.isSearchingExecutive ? "Executive" : (value.isSearchingDriver ? "Driver" : "Salesman");
+                                                  value.getCashierSettlementData(staffItem.staffId, staff!.staffId, from);
+                                                  cashierPro.setSearchStaffDetailsForHeadCashier(staffItem.staffName,from,staffItem.staffRoute.first,staffItem.creditLimit);
+
+                                                },
                                                 value: staffItem.staffName,
                                                 child: Text(
                                                   staffItem.staffName,
@@ -390,17 +398,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                                                     fontWeight: FontWeight.bold,
                                                   ),
                                                 ),
-                                                onTap: () {
-                                                  value.setSelectedStaff(staffItem.staffName,staffItem.staffId);
-                                                  final from = value.isSearchingExecutive
-                                                      ? "Executive"
-                                                      : (value.isSearchingDriver ? "Driver" : "Salesman");
-                                                  value.getCashierSettlementData(staffItem.staffId, staff!.staffId, from);
-                                                  cashierPro.setSearchStaffDetails(staffItem.staffId,"",staffItem.staffRoute.first,staffItem.creditLimit);
 
-                                                  print("iddddddddddddd"+staffItem.staffId);
-                                                  print("idddddddddddddCasher"+staff!.staffId);
-                                                },
                                               );
                                             }).toList(),
                                           );

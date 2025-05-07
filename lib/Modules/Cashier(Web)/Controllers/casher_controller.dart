@@ -216,6 +216,20 @@ class CashierProvider with ChangeNotifier {
   String searchStaffRoute="";
   double searchStaffCreditLimit=0;
 
+  setSearchStaffDetailsForHeadCashier(String staffName,String staffType,String route,double creditLimit){
+    if(staffType=="Executive"){
+      searchStaffType="Sales Executive";
+    }else if(staffType=="Driver"){
+      searchStaffType="Driver";
+    }else{
+      searchStaffType="Salesman";
+    }
+    searchStaffName=staffName;
+    searchStaffRoute=route;
+    searchStaffCreditLimit=creditLimit;
+    notifyListeners();
+  }
+
   setSearchStaffDetails(String staffName,String staffType,String route,double creditLimit){
     if(staffType=="SALES_EXECUTIVE"){
       searchStaffType="Sales Executive";
@@ -227,6 +241,7 @@ class CashierProvider with ChangeNotifier {
     searchStaffCreditLimit=creditLimit;
     notifyListeners();
   }
+
   List<SearchRouteAndSEModel> fillterSalesExecutiveAndRouteList = [];
   searchSalesExecutiveOrRouteNumber(String query, String regionId) async {
     salesExecutiveAndRouteList.clear();
