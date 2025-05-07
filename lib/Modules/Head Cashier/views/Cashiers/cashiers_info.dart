@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -351,65 +352,72 @@ class CashiersDetailsScreen extends StatelessWidget {
                                   size: width / 70,
                                 )
                               else
-                                InkWell(
-                                  onTap: () async {
-                                    if (value.hasSearched) {
-                                      final from = value.isSearchingExecutive
-                                          ? "Executive"
-                                          : (value.isSearchingDriver ? "Driver" : "Salesman");
-                                      value.setLoadingState(true);
+                                Consumer<CashierProvider>(
+                                  builder: (context32,cashierPro,child) {
+                                    return InkWell(
+                                      onTap: () async {
+                                        if (value.hasSearched) {
+                                          final from = value.isSearchingExecutive
+                                              ? "Executive"
+                                              : (value.isSearchingDriver ? "Driver" : "Salesman");
+                                          value.setLoadingState(true);
 
-                                      await value.getStaff(staff!.staffId,from);
+                                          await value.getStaff(staff!.staffId,from);
 
-                                      if (value.staffList.isNotEmpty) {
+                                          if (value.staffList.isNotEmpty) {
 
-                                        showMenu(
-                                          context: context,
-                                          position: RelativeRect.fromLTRB(
-                                            width / 2, //  horizontally
-                                            height / 8, //  vertically
-                                            width / 2,
-                                            0,
-                                          ),
-                                          items: value.staffList.map((staffItem) {
-                                            return PopupMenuItem<String>(
-                                              value: staffItem.staffName,
-                                              child: Text(
-                                                staffItem.staffName,
-                                                style:  TextStyle(
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
+                                            showMenu(
+                                              context: context,
+                                              position: RelativeRect.fromLTRB(
+                                                width / 2, //  horizontally
+                                                height / 8, //  vertically
+                                                width / 2,
+                                                0,
                                               ),
-                                              onTap: () {
-                                                value.setSelectedStaff(staffItem.staffName,staffItem.staffId);
-                                                final from = value.isSearchingExecutive
-                                                    ? "Executive"
-                                                    : (value.isSearchingDriver ? "Driver" : "Salesman");
+                                              items: value.staffList.map((staffItem) {
+                                                return PopupMenuItem<String>(
+                                                  value: staffItem.staffName,
+                                                  child: Text(
+                                                    staffItem.staffName,
+                                                    style:  TextStyle(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.bold,
+                                                    ),
+                                                  ),
+                                                  onTap: () {
+                                                    print("click worked");
 
-                                                value.setSelectedStaffAndCashier(staffItem.staffId, staff!.staffId);
-                                                value.getCashierSettlementData(staffItem.staffId, staff!.staffId, from);
-                                                print("iddddddddddddd"+staffItem.staffId);
-                                                print("idddddddddddddCasher"+staff!.staffId);
-                                              },
+                                                    value.setSelectedStaff(staffItem.staffName,staffItem.staffId);
+                                                    final from = value.isSearchingExecutive
+                                                        ? "Executive"
+                                                        : (value.isSearchingDriver ? "Driver" : "Salesman");
+                                                    cashierPro.setSearchStaffDetailsForHeadCashier(staffItem.staffName,from,staffItem.staffRoute.first,staffItem.creditLimit);
+
+                                                    value.setSelectedStaffAndCashier(staffItem.staffId, staff!.staffId);
+                                                    value.getCashierSettlementData(staffItem.staffId, staff!.staffId, from);
+                                                    print("iddddddddddddd"+staffItem.staffId);
+                                                    print("idddddddddddddCasher"+staff!.staffId);
+                                                  },
+                                                );
+                                              }).toList(),
                                             );
-                                          }).toList(),
-                                        );
-                                      } else {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text("No Staff"),
-                                            duration: Duration(seconds: 2),
-                                          ),
-                                        );
-                                      }
-                                    }
-                                  },
-                                  child: Icon(
-                                    Icons.arrow_drop_down,
-                                    color: const Color(0xFF9B9B9B),
-                                    size: width / 70,
-                                  ),
+                                          } else {
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              SnackBar(
+                                                content: Text("No Staff"),
+                                                duration: Duration(seconds: 2),
+                                              ),
+                                            );
+                                          }
+                                        }
+                                      },
+                                      child: Icon(
+                                        Icons.arrow_drop_down,
+                                        color: const Color(0xFF9B9B9B),
+                                        size: width / 70,
+                                      ),
+                                    );
+                                  }
                                 ),
                             ],
                           ),

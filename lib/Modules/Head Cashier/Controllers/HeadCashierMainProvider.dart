@@ -260,7 +260,6 @@ class HeadCashierMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  String? selectedStaffId;
   String? selectedCashierId;
   String? fromDateString;
 
@@ -280,7 +279,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
       notifyListeners();
 
-      if (_selectedStaffId != null && selectedCashierId != null) {
+      if (selectedStaffId != null && selectedCashierId != null) {
 
 
         final from = _isSearchingExecutive
