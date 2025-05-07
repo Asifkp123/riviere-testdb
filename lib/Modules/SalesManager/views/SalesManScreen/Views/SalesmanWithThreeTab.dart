@@ -782,6 +782,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                               // print("Selected Staff ID: ${executive!.staffId}");
                               // print("Is Sales Executive: $isSalesExecutive");
                               // print("Is Sales Men: $isSalesMen");
+                              print(widget.staffId);
                               provider.getCustomers(
                                   widget.staffId!,
                                false,

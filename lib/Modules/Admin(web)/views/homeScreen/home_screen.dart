@@ -29,7 +29,9 @@ import 'package:riviere/Modules/Admin(web)/views/routes/route_home_screen_for_ad
 import 'package:riviere/Modules/Admin(web)/views/routes/views_serviceAgreements/ServiceAgreementScreen_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/subscriptionPrizeScreen/subscriptionPrizeScreen.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
+import 'package:riviere/Modules/Sales%20Executive/widgets/InActiveCustomerDetails_Screen.dart';
 
+import '../DSRclearanceForAdmin.dart';
 import '../addStaffScreen/StaffListScreen.dart';
 import '../addSupplierScreen/addSupplierScreen.dart';
 import '../companyAdjustmentScreen/companyAdjustmentScreen.dart';
@@ -47,7 +49,8 @@ class HomeScreenForAdmin extends StatelessWidget {
     NewEnquiresForAdmin(),
     PhoneOrdersHomeForAdmin(),
     RouteHomeScreenForAdmin(),
-   StaffListPage(),
+
+    StaffListPage(),
 
     CouponsScreen(),
     ProductScreen(),
@@ -93,6 +96,8 @@ class HomeScreenForAdmin extends StatelessWidget {
       sValue.getSupplierForAdmin();
       return addSupplierScreen();
     }),
+    Dsrclearanceforadmin(),
+
   ];
 
   @override

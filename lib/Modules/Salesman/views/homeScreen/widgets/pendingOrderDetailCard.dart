@@ -30,7 +30,8 @@ class PendingOrderDetailCard extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   PendingOrderDetailCard({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,required this.items,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String from;
+   PendingOrderDetailCard({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,required this.items,required this.addedById,required this.addedByName,required this.addedByPhone,required this.from});
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +65,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                     salesmanPro.notifySalesShowCount(customerDetailsModel);
 
-                    callNext(
+                  if(from!='salesman'&&from!='driver')  {callNext(
                       SalesDetailsScreen(
                         customerData: customerDetailsModel,
                         addedByPhone: addedByPhone,
@@ -73,7 +74,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                       ),
                       context,
                     );
-                  }
+                  }}
                   else {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Customer details not found')),

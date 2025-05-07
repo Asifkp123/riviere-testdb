@@ -45,7 +45,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(
+              const SizedBox(
                 width: 5,
               ),
               Padding(
@@ -66,7 +66,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
               Container(
                 height: 50,
                 width: width,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                     borderRadius: BorderRadius.only(
                       bottomRight: Radius.circular(30),
                       bottomLeft: Radius.circular(30),
@@ -100,7 +100,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
                 height: height / 18,
               ),
               SearchSelectWidget(regionId: '', userId: '',),
-              SizedBox(
+              const SizedBox(
                 height: 15,
               ),
               Row(
@@ -109,25 +109,25 @@ class CashierRoutesearchscreen extends StatelessWidget {
                 children: [
                   InkWell(
                     onTap: () {
-                      callNext(CashierSettlementreport(), context);
+                      callNext(CashierSettlementReport(), context);
                     },
                     child: Container(
                         padding:
-                            EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                            const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                         decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(9),
-                            image: DecorationImage(
+                            image: const DecorationImage(
                                 image: AssetImage("assets/images/settlebg.png"),
                                 fit: BoxFit.cover)),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.list_alt,
                               color: whiteFFFF,
                               size: 20,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text(
@@ -141,7 +141,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
                           ],
                         )),
                   ),
-                  SizedBox(
+                  const SizedBox(
                     width: 50,
                   ),
                   InkWell(
@@ -150,21 +150,21 @@ class CashierRoutesearchscreen extends StatelessWidget {
                     },
                     child: Container(
                         padding:
-                            EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                            const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                         decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(9),
-                            image: DecorationImage(
+                            image: const DecorationImage(
                                 image: AssetImage("assets/images/settlebg.png"),
                                 fit: BoxFit.cover)),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.credit_card,
                               color: whiteFFFF,
                               size: 20,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text(
@@ -216,10 +216,10 @@ class CustomAutocompleteweb extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          margin: EdgeInsets.symmetric(horizontal: 10),
+          margin: const EdgeInsets.symmetric(horizontal: 10),
           height: 85,
           width: 600,
-          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
@@ -229,9 +229,9 @@ class CustomAutocompleteweb extends StatelessWidget {
             color: whiteFFFF,
             boxShadow: [
               BoxShadow(
-                color: Color(0xFF000000)
+                color: const Color(0xFF000000)
                     .withOpacity(0.1), // `--sds-color-black-100`
-                offset: Offset(
+                offset: const Offset(
                     0, 10), // `--sds-size-depth-0`, `--sds-size-depth-100`
                 blurRadius: 10, // `--sds-size-depth-100`
                 spreadRadius: -2.5, // `--sds-size-depth-negative-025`
@@ -264,7 +264,7 @@ class CustomAutocompleteweb extends StatelessWidget {
                       decoration: InputDecoration(
                         border: InputBorder.none,
                         labelText: labelText,
-                        labelStyle: TextStyle(
+                        labelStyle: const TextStyle(
                           color: Color(0xFF545454),
                           fontSize: 12,
                           fontFamily: 'Poppins',
@@ -272,7 +272,7 @@ class CustomAutocompleteweb extends StatelessWidget {
                         ),
                         // suffixIcon:
                       ),
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontWeight: FontWeight.w500,
                         fontSize: 14,
                         color: black1111,
@@ -304,10 +304,10 @@ class CustomAutocompleteweb extends StatelessWidget {
                                 color: whiteFFFF,
                               ),
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
-                            Icon(
+                            const Icon(
                               Icons.search_rounded,
                               color: whiteFFFF,
                               size: 15,
@@ -364,7 +364,7 @@ class CustomAutocompleteweb extends StatelessWidget {
                                       callNext(CashierHomeScreen(docId: '', fromWhere: '', regionId: '', routeNumber: '',
                                       searchedModel: null!, queryId: '', cashierId: '',), context);
                                     },
-                                    child: Icon(
+                                    child: const Icon(
                                       Icons.keyboard_arrow_right,
                                       color: black1111,
                                     ))

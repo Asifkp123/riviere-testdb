@@ -150,10 +150,11 @@ class CashierMainHomeScreen extends StatelessWidget {
                           return InkWell(
                             onTap: () {
                               // value10.getTotalSettlementCount(); // Fetch total count for pagination
+                              value10.resetAndFetchPendingTaskProvider();
 
-                              value10.fetchSettlements();
+                              // value10.fetchSettlements();
 
-                              callNext(CashierSettlementreport(), context);
+                              callNext(CashierSettlementReport(), context);
                             },
                             child: Container(
                                 padding: const EdgeInsets.symmetric(

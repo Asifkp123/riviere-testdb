@@ -19,7 +19,9 @@ import '../../../modalClass/MissingAndExcessModel.dart';
 
 class DsrClearanceScreenForSM extends StatelessWidget {
   String regionId;
-   DsrClearanceScreenForSM({super.key,required this.regionId});
+  String addedbyid;
+  String addedbyname;
+   DsrClearanceScreenForSM({super.key,required this.regionId,required this.addedbyid,required this.addedbyname});
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +76,15 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             final tomorrowEnd = DateTime(day.year, day.month, day.day,23, 59, 59, 999);
+                            salesHomePro.fetchDsrClearanceRequests(
+                              firstDate,
+                              tomorrowEnd,
+                              "PENDING",
+                              regionId,
+                              salesHomePro.selectedDsrClearanceRoute.isNotEmpty
+                                  ? salesHomePro.selectedDsrClearanceRoute
+                                  : "All",
+                            );
                             },
                         ),
                       )
@@ -96,13 +107,22 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             final tomorrowEnd = DateTime(day.year, day.month, day.day,23, 59, 59, 999);
+                            salesHomePro.fetchDsrClearanceRequests(
+                              firstDate,
+                              tomorrowEnd,
+                              "PENDING",
+                              regionId,
+                              salesHomePro.selectedDsrClearanceRoute.isNotEmpty
+                                  ? salesHomePro.selectedDsrClearanceRoute
+                                  : "All",
+                            );
                             // saleExProvider.fetchEnquiries(userId,"SAVED",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
 
                           },
                         ),
                       ),
                       sizedBoxWT10,
-                      salesHomePro.dsrClearanceTabHome== 'Requested'
+                      salesHomePro.dsrClearanceTabHome == 'Requested'
                           ? FittedBox(
                         child: CustomButton(
                           text: 'Requested',
@@ -110,20 +130,26 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                           height: 35,
                           text1: '',
                           radius: 13,
-                          backgroundColor: salesHomePro.dsrClearanceTabHome== 'Requested'
+                          backgroundColor: salesHomePro.dsrClearanceTabHome == 'Requested'
                               ? blue3F9D
                               : greyF3F3,
-                          textColor: salesHomePro.dsrClearanceTabHome== 'Requested'
+                          textColor: salesHomePro.dsrClearanceTabHome == 'Requested'
                               ? whiteFFFF
                               : black0000,
                           onPressed: () {
                             salesHomePro.updateDsrClearanceHome('Requested');
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
-                            final tomorrowEnd = DateTime(day.year, day.month, day.day,23, 59, 59, 999);
-
-                            // saleExProvider.fetchEnquiries(userId,"SALE",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
-
+                            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                            salesHomePro.fetchDsrClearanceRequests(
+                              firstDate,
+                              endDate,
+                              "REQUESTED",
+                              regionId,
+                              salesHomePro.selectedDsrClearanceRoute.isNotEmpty
+                                  ? salesHomePro.selectedDsrClearanceRoute
+                                  : "All",
+                            );
                           },
                         ),
                       )
@@ -134,20 +160,26 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                           height: 35,
                           text1: '',
                           radius: 13,
-                          backgroundColor: salesHomePro.dsrClearanceTabHome== 'Requested'
+                          backgroundColor: salesHomePro.dsrClearanceTabHome == 'Requested'
                               ? blue3F9D
                               : greyF3F3,
-                          textColor: salesHomePro.dsrClearanceTabHome== 'Requested'
+                          textColor: salesHomePro.dsrClearanceTabHome == 'Requested'
                               ? whiteFFFF
                               : black0000,
                           onPressed: () {
                             salesHomePro.updateDsrClearanceHome('Requested');
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
-                            final tomorrowEnd = DateTime(day.year, day.month, day.day,23, 59, 59, 999);
-
-                            // saleExProvider.fetchEnquiries(userId,"SALE",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
-
+                            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                            salesHomePro.fetchDsrClearanceRequests(
+                              firstDate,
+                              endDate,
+                              "REQUESTED",
+                              regionId,
+                              salesHomePro.selectedDsrClearanceRoute.isNotEmpty
+                                  ? salesHomePro.selectedDsrClearanceRoute
+                                  : "All",
+                            );
                           },
                         ),
                       ),
@@ -172,7 +204,15 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                             DateTime now = DateTime.now();
                             final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
                             final tomorrowEnd = DateTime(now.year, now.month, now.day,23, 59, 59, 999);
-
+                            salesHomePro.fetchDsrClearanceRequests(
+                              todayStart,
+                              tomorrowEnd,
+                              "DSR_CLEARED",
+                              regionId,
+                              salesHomePro.selectedDsrClearanceRoute.isNotEmpty
+                                  ? salesHomePro.selectedDsrClearanceRoute
+                                  : "All",
+                            );
                             // saleExProvider.fetchEnquiries(userId,"FOLLOW_UP",regionId,saleExProvider.selectedRoute,todayStart,tomorrowEnd);
 
                           },
@@ -196,7 +236,15 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                             DateTime now = DateTime.now();
                             final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
                             final tomorrowEnd = DateTime(now.year, now.month, now.day,23, 59, 59, 999);
-
+                            salesHomePro.fetchDsrClearanceRequests(
+                              todayStart,
+                              tomorrowEnd,
+                              "DSR_CLEARED",
+                              regionId,
+                              salesHomePro.selectedDsrClearanceRoute.isNotEmpty
+                                  ? salesHomePro.selectedDsrClearanceRoute
+                                  : "All",
+                            );
                             // saleExProvider.fetchEnquiries(userId,"FOLLOW_UP",regionId,saleExProvider.selectedRoute,todayStart,tomorrowEnd);
                           },
                         ),
@@ -243,6 +291,7 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                     smHomePro.fetchDsrClearanceRequests(firstDate,endDate,"PENDING",regionId,newValue.routeName);
+                    smHomePro.fetchDsrClearanceRequests(firstDate,endDate,"REQUESTED",regionId,newValue.routeName);
                   },
                   itemBuilder: (BuildContext context58) {
                     return salesManagerPro.salesManagerRoutes.map<PopupMenuEntry<RoutesForSalesManagerModel>>((RoutesForSalesManagerModel value) {
@@ -283,6 +332,7 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                                 DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                 smHomePro.setDsrClearReqFromDate(selectedDate);
                                 smHomePro.fetchDsrClearanceRequests(firstDate,endDate,"PENDING",regionId,smHomePro.selectedDsrClearanceRoute);
+                                smHomePro.fetchDsrClearanceRequests(firstDate,endDate,"REQUESTED",regionId,smHomePro.selectedDsrClearanceRoute);
                               },
                             );
                           },
@@ -330,6 +380,7 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                                     DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                     smHomePro.dsrClearReqTodDate(selectedDate);
                                     smHomePro.fetchDsrClearanceRequests(smHomePro.dsrClearReqFromDateTime!,endDate,"PENDING",regionId,smHomePro.selectedDsrClearanceRoute);
+                                    smHomePro.fetchDsrClearanceRequests(smHomePro.dsrClearReqFromDateTime!,endDate,"REQUESTED",regionId,smHomePro.selectedDsrClearanceRoute);
 
                                   }else{
                                     showSnackbar(context,"Please select a To Date that is after the From Date");
@@ -372,6 +423,8 @@ class DsrClearanceScreenForSM extends StatelessWidget {
           Expanded(
             child: Consumer<SalesManagerHomeScreenProvider>(
               builder: (context58,smHomePro,child) {
+                print(smHomePro.dsrClearanceTabHome.toString());
+
                 return smHomePro.dsrClearanceRequestsList.isNotEmpty?
                   ListView.builder(
                     itemCount: smHomePro.dsrClearanceRequestsList.length,
@@ -529,12 +582,12 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                                     ),
                                   ):const SizedBox.shrink(),
                                   const SizedBox(width: 10),
-                                  Expanded(
+                                 item.status=="PENDING"? Expanded(
                                     child: Consumer<SalesManagerHomeScreenProvider>(
                                         builder: (context56,smHomePro,child) {
                                           return ElevatedButton(
                                             onPressed: () {
-                                              smHomePro.sendDsrClearanceRequestFromSM(item.docId);
+                                              smHomePro.sendDsrClearanceRequestFromSM(context,item.docId,addedbyname,addedbyid,);
                                             },
                                             style: ElevatedButton.styleFrom(
                                               backgroundColor: Colors.red,
@@ -550,7 +603,7 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                                           );
                                         }
                                     ),
-                                  ),
+                                  ):SizedBox(),
                                 ],
                               ),
                             ]),
