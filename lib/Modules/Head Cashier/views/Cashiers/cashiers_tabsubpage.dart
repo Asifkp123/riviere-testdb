@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 
@@ -7,6 +8,7 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Admin(web)/models/adminModels.dart';
+import 'cashier_edit_screen.dart';
 
 class CashiersTabsubpage extends StatelessWidget {
   const CashiersTabsubpage({super.key,});
@@ -78,14 +80,16 @@ class CashiersTabsubpage extends StatelessWidget {
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
                         children: [
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               staff.staffImage != null && staff.staffImage.isNotEmpty
                                   ? Image.network(
                                 "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${staff.staffImage}",
-                                width: 50,
-                                height: 50,
+                                width: 70,
+                                height: 70,
                                 fit: BoxFit.cover,
                                 errorBuilder: (context, error, stackTrace) {
                                   return Image.asset(
@@ -131,14 +135,14 @@ class CashiersTabsubpage extends StatelessWidget {
                                     fontweight: FontWeight.w400,
                                     color: grey5454,
                                   ),
+                                  // sizedBoxHT5,
+                                  // const Text_Widget(
+                                  //   text: "Attended",
+                                  //   fontSize: 14,
+                                  //   fontweight: FontWeight.w400,
+                                  //   color: grey5454,
+                                  // ),
                                   sizedBoxHT5,
-                                  const Text_Widget(
-                                    text: "Attended",
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w400,
-                                    color: grey5454,
-                                  ),
-                                  sizedBoxHT8,
                                   const Text_Widget(
                                     text: "Today Closed Amount",
                                     fontSize: 14,
@@ -229,8 +233,8 @@ class CashiersTabsubpage extends StatelessWidget {
                                                       child: Column(
                                                         crossAxisAlignment: CrossAxisAlignment.start,
                                                         children: [
-                                                          const Text(
-                                                            "Ariff Muhammad Khan",
+                                                           Text(
+                                                      staff.staffName,
                                                             style: TextStyle(
                                                               fontSize: 18,
                                                               fontWeight: FontWeight.bold,
@@ -238,8 +242,8 @@ class CashiersTabsubpage extends StatelessWidget {
                                                             ),
                                                           ),
                                                           const SizedBox(height: 5),
-                                                          const Text(
-                                                            "EMP ID: 1256",
+                                                           Text(
+                                                             "EMP ID : ${staff.staffEmployeeId}",
                                                             style: TextStyle(
                                                               fontSize: 14,
                                                               color: Colors.black54,
@@ -249,24 +253,23 @@ class CashiersTabsubpage extends StatelessWidget {
                                                           Row(
                                                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                             children: [
-                                                              const Text(
-                                                                "Attended :",
-                                                                style: TextStyle(
-                                                                  fontSize: 14,
-                                                                  color: Colors.black54,
-                                                                ),
-                                                              ),
-                                                              const Text(
-                                                                "32 Salesman",
-                                                                style: TextStyle(
-                                                                  fontSize: 14,
-                                                                  color: Colors.black,
-                                                                    fontWeight: FontWeight.w400
-                                                                ),
-                                                              ),
+                                                              // const Text(
+                                                              //   "Attended :",
+                                                              //   style: TextStyle(
+                                                              //     fontSize: 14,
+                                                              //     color: Colors.black54,
+                                                              //   ),
+                                                              // ),
+                                                              // const Text(
+                                                              //   "32 Salesman",
+                                                              //   style: TextStyle(
+                                                              //     fontSize: 14,
+                                                              //     color: Colors.black,
+                                                              //       fontWeight: FontWeight.w400
+                                                              //   ),
+                                                              // ),
                                                             ],
                                                           ),
-                                                          const SizedBox(height: 5),
                                                           Row(
                                                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                             children: [
@@ -297,36 +300,37 @@ class CashiersTabsubpage extends StatelessWidget {
                                                 Row(
                                                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                                   children: [
-                                                    Expanded(
-                                                      child: OutlinedButton(
-                                                        onPressed: () {
-                                                          Navigator.of(context).pop();
-                                                        },
-                                                        style: OutlinedButton.styleFrom(
-                                                          side: BorderSide.none,
-                                                          shape: RoundedRectangleBorder(
-                                                            borderRadius: BorderRadius.circular(10),
-                                                          ),
-                                                          padding: const EdgeInsets.symmetric(vertical: 12),
-                                                          shadowColor: Colors.black.withOpacity(0.2),
-                                                          elevation: 4,
-                                                          backgroundColor: Colors.white,
-                                                        ),
-                                                        child: const Text(
-                                                          "Mark Vacation",
-                                                          style: TextStyle(
-                                                            fontSize: 14,
-                                                            color: Colors.black,
-                                                            fontWeight: FontWeight.w500,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
+                                                    // Expanded(
+                                                    //   child: OutlinedButton(
+                                                    //     onPressed: () {
+                                                    //       Navigator.of(context).pop();
+                                                    //     },
+                                                    //     style: OutlinedButton.styleFrom(
+                                                    //       side: BorderSide.none,
+                                                    //       shape: RoundedRectangleBorder(
+                                                    //         borderRadius: BorderRadius.circular(10),
+                                                    //       ),
+                                                    //       padding: const EdgeInsets.symmetric(vertical: 12),
+                                                    //       shadowColor: Colors.black.withOpacity(0.2),
+                                                    //       elevation: 4,
+                                                    //       backgroundColor: Colors.white,
+                                                    //     ),
+                                                    //     child: const Text(
+                                                    //       "Mark Vacation",
+                                                    //       style: TextStyle(
+                                                    //         fontSize: 14,
+                                                    //         color: Colors.black,
+                                                    //         fontWeight: FontWeight.w500,
+                                                    //       ),
+                                                    //     ),
+                                                    //   ),
+                                                    // ),
                                                     const SizedBox(width: 10),
                                                     Expanded(
                                                       child: OutlinedButton(
                                                         onPressed: () {
-                                                          Navigator.of(context).pop();
+                                                          provider.showHeadCashierEditPagee(staff);
+                                                          back(context);
 
                                                         },
                                                         style: OutlinedButton.styleFrom(
@@ -364,13 +368,13 @@ class CashiersTabsubpage extends StatelessWidget {
                                     child: const Icon(Icons.more_vert, color: Colors.white),
                                   ),
                                 ),
-                                sizedBoxHT12,
-                                const Text_Widget(
-                                  text: "32 Salesman",
-                                  fontSize: 10,
-                                  fontweight: FontWeight.w500,
-                                  color: Colors.black,
-                                ),
+                                // sizedBoxHT12,
+                                // const Text_Widget(
+                                //   text: "32 Salesman",
+                                //   fontSize: 10,
+                                //   fontweight: FontWeight.w500,
+                                //   color: Colors.black,
+                                // ),
                                 sizedBoxHT8,
                                 const Text_Widget(
                                   text: "AED 12532",
