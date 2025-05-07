@@ -5582,41 +5582,7 @@ print("clmelvmev" +focDoc.id);
   List<CustomerModel> customerListForExecutive = [];
   List<CustomerModel> customerListForSalesMen = [];
 
-  Future<void> fetchCustomersByStaffId(String staffId, bool isExecutive, String regionId) async {
-    print("sssssssssssss");
-    try {
 
-      if (isExecutive) {
-        customerListForExecutive.clear();
-      } else {
-        customerListForSalesMen.clear();
-      }
-
-      final customersRef = FirebaseFirestore.instance.collection("CUSTOMERS");
-      QuerySnapshot querySnapshot;
-
-      querySnapshot = await customersRef
-          .where("ADDED_BY_ID", isEqualTo: staffId)
-          .get();
-
-      for (var doc in querySnapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        CustomerModel customer = CustomerModel.fromJson(data);
-
-        if (isExecutive) {
-          customerListForExecutive.add(customer);
-        } else {
-          customerListForSalesMen.add(customer);
-        }
-      }
-
-      print("Loaded ${isExecutive ? customerListForExecutive.length : customerListForSalesMen.length} customers for staffId: $staffId");
-
-      notifyListeners();
-    } catch (error) {
-      print("Error fetching customersssssssssssssss: $error");
-    }
-  }
 
   Future<void> getCustomerEnquiry(
       String staffId,
@@ -5728,17 +5694,77 @@ print("clmelvmev" +focDoc.id);
       notifyListeners();
     }
   }
-  Future<void> getCustomers(String staffId, bool isExecutive, String regionId) async {
-    print("get");
-    bool dataExists = isExecutive ?
-    customerListForExecutive.isNotEmpty :
-    customerListForSalesMen.isNotEmpty;
+  final Map<String, List<CustomerModel>> _cachedCustomersForExecutive = {};
+  final Map<String, List<CustomerModel>> _cachedCustomersForSalesMen = {};
+  bool _isExecutive = false;
+  String _currentStatus = ''; // Track the current status
+  Future<void> getCustomers(
+      String staffId, bool isExecutive, String regionId, String status) async {
+    _isExecutive = isExecutive;
+    _currentStatus = status;
 
-    if (!dataExists) {
-      return fetchCustomersByStaffId(staffId, isExecutive, regionId);
+    // Check if data for the status is already cached
+    final cachedList = isExecutive
+        ? _cachedCustomersForExecutive[status]
+        : _cachedCustomersForSalesMen[status];
+
+    if (cachedList != null && cachedList.isNotEmpty) {
+      // Use cached data
+      if (isExecutive) {
+        filteredCustomerListForExecutive = cachedList;
+      } else {
+        filteredCustomerListForSalesMen = cachedList;
+      }
+      notifyListeners();
+      return;
     }
-    return Future.value();
+
+    // Fetch new data if no cached data exists
+    await fetchCustomersByStaffId(staffId, isExecutive, regionId, status);
   }
+
+  Future<void> fetchCustomersByStaffId(
+      String staffId, bool isExecutive, String regionId, String status) async {
+    print("Fetching customers for status: $status");
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      final customersRef = FirebaseFirestore.instance.collection("CUSTOMERS");
+      QuerySnapshot querySnapshot;
+
+      querySnapshot = await customersRef
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("ENQUIRY_STATUS", isEqualTo: status)
+          .get();
+
+      // Clear only the list for the current status
+      final newCustomers = <CustomerModel>[];
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        CustomerModel customer = CustomerModel.fromJson(data);
+        newCustomers.add(customer);
+      }
+
+      // Update the appropriate list and cache
+      if (isExecutive) {
+        filteredCustomerListForExecutive = newCustomers;
+        _cachedCustomersForExecutive[status] = newCustomers;
+      } else {
+        filteredCustomerListForSalesMen = newCustomers;
+        _cachedCustomersForSalesMen[status] = newCustomers;
+      }
+
+      print(
+          "Loaded ${isExecutive ? filteredCustomerListForExecutive.length : filteredCustomerListForSalesMen.length} customers for staffId: $staffId, status: $status");
+    } catch (error) {
+      print("Error fetching customers: $error");
+    }
+
+    _isLoading = false;
+    notifyListeners();
+  }
+
 
   // search customer ......
   String searchQueryyy = '';
@@ -5746,25 +5772,34 @@ print("clmelvmev" +focDoc.id);
   List<CustomerModel> filteredCustomerListForExecutive = [];
   List<CustomerModel> filteredCustomerListForSalesMen = [];
   void searchCustomers(String query) {
-    searchQueryyy = query.toLowerCase();
-    isSearching = searchQueryyy.isNotEmpty;
+    isSearching = query.isNotEmpty;
 
-    if (isSearching) {
-      filteredCustomerListForExecutive = customerListForExecutive
-          .where((customer) =>
-      customer.customerName?.toLowerCase().contains(searchQueryyy) == true ||
-          customer.routeNumber?.toLowerCase().contains(searchQueryyy) == true)
-          .toList();
-
-      filteredCustomerListForSalesMen = customerListForSalesMen
-          .where((customer) =>
-      customer.customerName?.toLowerCase().contains(searchQueryyy) == true ||
-          customer.routeNumber?.toLowerCase().contains(searchQueryyy) == true)
-          .toList();
+    if (query.isEmpty) {
+      // Restore the original or cached list
+      if (_isExecutive) {
+        filteredCustomerListForExecutive = _cachedCustomersForExecutive[_currentStatus] ?? [];
+      } else {
+        filteredCustomerListForSalesMen = _cachedCustomersForSalesMen[_currentStatus] ?? [];
+      }
     } else {
+      // Filter based on the query
+      final sourceList = _isExecutive
+          ? (_cachedCustomersForExecutive[_currentStatus] ?? [])
+          : (_cachedCustomersForSalesMen[_currentStatus] ?? []);
 
-      filteredCustomerListForExecutive = List.from(customerListForExecutive);
-      filteredCustomerListForSalesMen = List.from(customerListForSalesMen);
+      if (_isExecutive) {
+        filteredCustomerListForExecutive = sourceList
+            .where((customer) =>
+        customer.customerName.toLowerCase().contains(query.toLowerCase()) ||
+            customer.customerPhone.contains(query))
+            .toList();
+      } else {
+        filteredCustomerListForSalesMen = sourceList
+            .where((customer) =>
+        customer.customerName.toLowerCase().contains(query.toLowerCase()) ||
+            customer.customerPhone.contains(query))
+            .toList();
+      }
     }
 
     notifyListeners();
