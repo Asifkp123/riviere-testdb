@@ -386,7 +386,6 @@ class CashiersDetailsScreen extends StatelessWidget {
                                                   ),
                                                   onTap: () {
                                                     print("click worked");
-
                                                     value.setSelectedStaff(staffItem.staffName,staffItem.staffId);
                                                     final from = value.isSearchingExecutive
                                                         ? "Executive"
