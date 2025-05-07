@@ -3,6 +3,10 @@ import 'dart:io';
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:excel/excel.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 // import 'package:excel/excel.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
@@ -10,6 +14,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:universal_html/js.dart';
 
 import '../../Admin(web)/models/adminModels.dart';
 
@@ -156,10 +161,11 @@ class HeadCashierMainProvider with ChangeNotifier {
   }
 
   /// cashiers details page search ...........
+  TextEditingController staffName = TextEditingController();
   bool _hasSearched = false;
   bool get hasSearched => _hasSearched;
 
-// Add this new boolean state
+
   bool _isSearchingDriver = false;
   bool get isSearchingDriver => _isSearchingDriver;
 
@@ -180,39 +186,47 @@ class HeadCashierMainProvider with ChangeNotifier {
   String get errorMessageForD => _errorMessage;
   bool _loadingDetails = false;
   bool get loadingDetails => _loadingDetails;
+  bool _isSearchingSalesman = false;
+  bool get isSearchingSalesman => _isSearchingSalesman;
+
   String? selectedStaffId;
   void clearDropdownData() {
     _hasSearched = false;
     _isSearchingDriver = false;
+    _isSearchingSalesman = false;
     _isSearchingExecutive = false;
     _staffList = [];
     _selectedStaffName = null;
     selectedStaffId = null;
     _errorMessage = '';
     _loadingDetails = false;
+    clearSelectedDate();
     notifyListeners();
   }
 
   void setSearchMode(dynamic searchType, TextEditingController? controller) {
     if (searchType is String) {
-
       switch (searchType) {
         case "Executive":
           _isSearchingExecutive = true;
           _isSearchingDriver = false;
+          _isSearchingSalesman = false;
           break;
         case "Driver":
           _isSearchingExecutive = false;
           _isSearchingDriver = true;
+          _isSearchingSalesman = false;
           break;
         case "Salesman":
           _isSearchingExecutive = false;
           _isSearchingDriver = false;
+          _isSearchingSalesman = true;
           break;
       }
     } else if (searchType is bool) {
       _isSearchingExecutive = searchType;
       _isSearchingDriver = false;
+      _isSearchingSalesman = false;
     }
 
     _selectedStaffName = null;
@@ -237,6 +251,79 @@ class HeadCashierMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  DateTime? _selectedDate;
+  DateTime? get selectedDate => _selectedDate;
+  String displayDate = "Today";
+  void clearSelectedDate() {
+    _selectedDate = null;
+    displayDate = "Today";
+    notifyListeners();
+  }
+
+  String? selectedStaffId;
+  String? selectedCashierId;
+  String? fromDateString;
+
+  Future<void> selectCusFromDateForCash(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+    );
+
+    if (picked != null) {
+      _selectedDate = picked;
+
+      displayDate = "${picked.day}/${picked.month}/${picked.year}";
+      fromDateString = displayDate;
+
+      notifyListeners();
+
+      if (_selectedStaffId != null && selectedCashierId != null) {
+
+
+        final from = _isSearchingExecutive
+            ? "Executive"
+            : (_isSearchingDriver ? "Driver" : "Salesman");
+
+        await getCashierSettlementData(
+            selectedStaffId!,
+            selectedCashierId!,
+            from,
+            pickedDate: picked
+        );
+      } else {
+        showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              title: Text("Attention"),
+              content: Text("Please select a Staff"),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    clearSelectedDate();
+                  },
+                  child: Text("ok"),
+                )
+              ],
+            );
+          },
+        );
+        print("Please select both Staff ID and Cashier ID");
+
+      }
+    }
+  }
+
+
+  void setSelectedStaffAndCashier(String staffId, String cashierId) {
+    selectedStaffId = staffId;
+    selectedCashierId = cashierId;
+    notifyListeners();
+  }
 
 
   Future<void> getStaff(String cashierId, String from) async {
@@ -260,12 +347,13 @@ class HeadCashierMainProvider with ChangeNotifier {
       } else {
         searchType = "Salesman";
       }
-
+      print("SearchType: " + searchType);
+      print("casherId"+cashierId);
 
       // print("Fetching $searchType for cashier ID: $cashierId");
 
       final QuerySnapshot staffSnapshot = await FirebaseFirestore.instance
-          .collection('CREDIT_SETTLEMENT')
+          .collection('CASHIER_SETTLEMENT')
           .where('CASHIER_ID', isEqualTo: cashierId)
           .where('SEARCH_TYPE', isEqualTo: searchType)
           .get();
@@ -445,7 +533,7 @@ class HeadCashierMainProvider with ChangeNotifier {
   String? cashierPhone = "";
   String? date = "";
 
-  Future<void> getCashierSettlementData(String staffId,String cashierId, String from) async {
+  Future<void> getCashierSettlementData(String staffId,String cashierId, String from,{DateTime? pickedDate}) async {
     try {
       _loadingDetails = true;
       salesByCash = 0.0;
@@ -478,10 +566,12 @@ class HeadCashierMainProvider with ChangeNotifier {
 
       String searchType = from == "Executive" ? "Sales Executive" :
       (from == "Driver" ? "Driver" : "Salesman");
-      DateTime day = DateTime.now();
+      DateTime day = pickedDate ?? DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
+      print("Search date range: $firstDate to $endDate");
+      print("Staff ID: $staffId, Cashier ID: $cashierId, Search Type: $searchType");
       final snapshot = await FirebaseFirestore.instance
           .collection('CASHIER_SETTLEMENT')
           .where('STAFF_ID', isEqualTo: staffId)
@@ -554,7 +644,8 @@ class HeadCashierMainProvider with ChangeNotifier {
       // print("cashierPhone: $cashierPhone");
       // print("date: $date");
       // print("===================================================");
-
+      selectedStaffId = staffId;
+      selectedCashierId = cashierId;
       _loadingDetails = false;
       notifyListeners();
     } catch (e) {
@@ -566,6 +657,836 @@ class HeadCashierMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  /// cashier EDIT functions.........
+
+
+
+  Future<void> updateStaffDetails({
+    required BuildContext context,
+    required StaffDetailsClass staff,
+    required String staffName,
+    required Uint8List? newImage,
+  }) async {
+    try {
+
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+
+      final staffRef = FirebaseFirestore.instance.collection('STAFF_DETAILS').doc(staff.staffId);
+
+      String? imageUrl;
+      if (newImage != null) {
+        final storageRef = FirebaseStorage.instance.ref()
+            .child('staff_images')
+            .child('${staff.staffId}_${DateTime.now().millisecondsSinceEpoch}.jpg');
+
+        await storageRef.putData(newImage);
+        imageUrl = await storageRef.getDownloadURL();
+      }
+
+      final Map<String, dynamic> updateData = {
+        'STAFF_NAME': staffName,
+        'STAFF_NAME_LOWERCASE': staffName.toLowerCase(),
+      };
+
+      if (imageUrl != null) {
+        updateData['STAFF_IMAGE'] = imageUrl;
+      }
+
+      await staffRef.set(updateData, SetOptions(merge: true));
+
+      String logId = DateTime.now().millisecondsSinceEpoch.toString();db
+          .collection("STAFF_DETAILS")
+          .doc(staff.staffId)
+          .collection("LOGS")
+          .doc(logId)
+          .set({
+        "EDITED_BY": staff.staffJobRole,
+        "EDITED_TIME": DateTime.now(),
+      });
+
+
+      await getCashiers( staff.staffRegionId);
+      clearDates();
+
+      Navigator.of(context, rootNavigator: true).pop();
+
+    } catch (e) {
+
+      Navigator.of(context, rootNavigator: true).pop();
+      print("error update ...................");
+    }
+  }
+
+
+  Future<void> updateStaffVacation({
+    required BuildContext context,
+    required StaffDetailsClass staff,
+  }) async {
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+
+      final staffRef = FirebaseFirestore.instance.collection('STAFF_DETAILS').doc(staff.staffId);
+
+      final Map<String, dynamic> updateData = {};
+
+      if (fromDate != null && toDate != null) {
+        updateData['VACATION_FROM'] = fromDate;
+        updateData['VACATION_TO'] = toDate;
+        updateData['VACATION_STATUS'] = 'On Vacation';
+        updateData['VACATION_UPDATED_AT'] = DateTime.now();
+        updateData['VACATION_UPDATED_BY'] = staff.staffJobRole;
+      }
+
+      await staffRef.set(updateData, SetOptions(merge: true));
+
+      String logId = DateTime.now().millisecondsSinceEpoch.toString();
+      FirebaseFirestore.instance
+          .collection("STAFF_DETAILS")
+          .doc(staff.staffId)
+          .collection("LOGS")
+          .doc(logId)
+          .set({
+        "EDITED_BY": '',
+        "EDITED_TIME": DateTime.now(),
+      });
+
+      await getCashiers(staff.staffRegionId);
+      clearDates();
+
+      Navigator.of(context, rootNavigator: true).pop();
+    } catch (e) {
+      Navigator.of(context, rootNavigator: true).pop();
+      print("error updating vacation ...................");
+    }
+  }
+
+  Uint8List? selectedStaffImage;
+  String? staffImageUrl;
+
+  Future<void> pickStaffImage(BuildContext context) async {
+    try {
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['jpg', 'jpeg', 'png'],
+        allowMultiple: false,
+      );
+
+      if (result != null && result.files.first.bytes != null) {
+        String? extension = result.files.first.extension?.toLowerCase();
+
+        if (extension == 'jpg' || extension == 'jpeg' || extension == 'png') {
+          selectedStaffImage = Uint8List.fromList(result.files.first.bytes!);
+          notifyListeners();
+        } else {
+          print("Invalid image format. Please select JPG or PNG files only");
+        }
+      }
+    } catch (e) {
+      print("Error picking staff image: $e");
+    }
+  }
+
+  // date picker .......
+  DateTime? _fromDate;
+  DateTime? _toDate;
+
+  DateTime? get fromDate => _fromDate;
+  DateTime? get toDate => _toDate;
+
+  Future<void> pickFromDate(BuildContext context) async {
+    DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _fromDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2030),
+    );
+    if (picked != null) {
+      _fromDate = picked;
+      notifyListeners();
+    }
+  }
+
+
+  Future<void> pickToDate(BuildContext context) async {
+    DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _toDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2030),
+    );
+    if (picked != null) {
+      _toDate = picked;
+      notifyListeners();
+    }
+  }
+  void clearDates() {
+    _fromDate = null;
+    _toDate = null;
+    notifyListeners();
+  }
+
+/// cashier Exel and Pdf...........
+  ///
+  Future<void> downloadSettlementExcel(BuildContext context) async {
+    if (selectedStaffId == null || selectedCashierId == null) {
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: Text("Attention"),
+            content: Text("Please select a Staff"),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  clearSelectedDate();
+                },
+                child: Text("ok"),
+              )
+            ],
+          );
+        },
+      );
+      return;
+    }
+
+    final excel = Excel.createExcel();
+    final sheet = excel['Settlement Report'];
+
+    // Title
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'Cashier Settlement Report';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .cellStyle = CellStyle(bold: true, fontSize: 16);
+
+    // Date and Staff Info
+    final dateValue = (displayDate == null || displayDate == "Today")
+        ? DateFormat('dd-MM-yyyy').format(DateTime.now())
+        : displayDate;
+
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value = 'Date: $dateValue';
+
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 2)).value = 'Staff Name: ${selectedStaffName ?? ""}';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 3)).value = 'Cashier Name: ${cashier ?? ""}';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 4)).value = 'Cashier Phone: ${cashierPhone ?? ""}';
+
+    // Summary Section
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 6)).value = 'SUMMARY';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 6)).cellStyle = CellStyle(bold: true, fontSize: 14);
+
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 7)).value = 'Total Sales Amount';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 7)).value = '${NumberFormat("#,##0.00").format(totalSaleAmount ?? 0)} AED';
+
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 8)).value = 'Total Received Amount';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 8)).value = '${NumberFormat("#,##0.00").format(cashReceived ?? 0)} AED';
+
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 9)).value = 'Pending Amount';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 9)).value = '${NumberFormat("#,##0.00").format(pendingAmount ?? 0)} AED';
+
+    // Detailed Breakdown Section
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 11)).value = 'DETAILED BREAKDOWN';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 11)).cellStyle = CellStyle(bold: true, fontSize: 14);
+
+    // Headers for breakdown
+    final headers = ['Payment Type', 'Count', 'Amount (AED)'];
+    for (var i = 0; i < headers.length; i++) {
+      final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 12));
+      cell.value = headers[i];
+      cell.cellStyle = CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
+    }
+
+    // Data rows
+    int row = 13;
+
+    // Sales By Cash
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Sales By Cash';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = salesByCashCount ?? 0;
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
+    '${NumberFormat("#,##0.00").format(salesByCash ?? 0)}';
+    row++;
+
+    // Sales By Credit
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Sales By Credit';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = salesByCreditCount ?? 0;
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
+    '${NumberFormat("#,##0.00").format(salesByCredit ?? 0)}';
+    row++;
+
+    // Sales By Offline Coupon
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Sales By Offline Coupon';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = salesByOfflineCouponCount ?? 0;
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
+    '${NumberFormat("#,##0.00").format(salesByOfflineCoupon ?? 0)}';
+    row++;
+
+    // Sales By Online Coupon
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Sales By Online Coupon';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = salesByOnlineCouponCount ?? 0;
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
+    '${NumberFormat("#,##0.00").format(salesByOnlineCoupon ?? 0)}';
+    row++;
+
+    // Sales By Card
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Sales By Card';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = salesByCardCount ?? 0;
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
+    '${NumberFormat("#,##0.00").format(salesByCard ?? 0)}';
+    row++;
+
+    // Penalty
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Penalty';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = penaltyCount ?? 0;
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
+    '${NumberFormat("#,##0.00").format(penalty ?? 0)}';
+    row++;
+
+    // Company Adjustment
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Company Adjustment';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = companyAdjustmentCount ?? 0;
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
+    '${NumberFormat("#,##0.00").format(companyAdjustment ?? 0)}';
+    row++;
+
+    // Corporate Customers
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Corporate Customers';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = corporateCustomerCount ?? 0;
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
+    '${NumberFormat("#,##0.00").format(corporateCustomerAmount ?? 0)}';
+    row++;
+
+    // Maintenance Charge
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Maintenance Charge';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = maintenanceChargeCount ?? 0;
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
+    '${NumberFormat("#,##0.00").format(maintenanceChargeAmount ?? 0)}';
+    row++;
+
+    // Coupon Book Sale
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Coupon Book Sale';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = couponBookSaleCount ?? 0;
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
+    '${NumberFormat("#,##0.00").format(couponBookSaleAmount ?? 0)}';
+    row++;
+
+    // Auto column width
+    for (int i = 0; i < headers.length; i++) {
+      sheet.setColAutoFit(i);
+    }
+
+    try {
+      final bytes = excel.save();
+      if (bytes != null) {
+        final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download",
+              "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.xlsx")
+          ..style.display = 'none';
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        html.document.body?.children.remove(anchor);
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e) {
+      print('Error downloading Excel: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error generating Excel file: $e"),
+          duration: Duration(seconds: 3),
+        ),
+      );
+    }
+  }
+
+
+
+  /// Pdf...........
+
+  Future<void> downloadSettlementPDF(BuildContext context) async {
+    if (selectedStaffId == null || selectedCashierId == null) {
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: Text("Attention"),
+            content: Text("Please select a Staff"),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  clearSelectedDate();
+                },
+                child: Text("ok"),
+              )
+            ],
+          );
+        },
+      );
+      return;
+    }
+
+    final pdf = pw.Document();
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: pw.EdgeInsets.all(32),
+        build: (pw.Context context) {
+          return [
+            // Title
+            pw.Header(
+              level: 0,
+              child: pw.Text(
+                'Cashier Settlement Report',
+                style: pw.TextStyle(
+                  fontSize: 20,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+            ),
+
+            // Date and Staff Info
+            pw.Text(
+                'Date: ${displayDate == "Today" || displayDate == null
+                    ? DateFormat('dd-MM-yyyy').format(DateTime.now())
+                    : displayDate}'
+            ),
+
+            pw.Text('Staff Name: ${selectedStaffName ?? ""}'),
+            pw.Text('Cashier Name: ${cashier ?? ""}'),
+            pw.Text('Cashier Phone: ${cashierPhone ?? ""}'),
+
+            // Summary Section
+            pw.SizedBox(height: 20),
+            pw.Text(
+              'SUMMARY',
+              style: pw.TextStyle(
+                fontSize: 16,
+                fontWeight: pw.FontWeight.bold,
+              ),
+            ),
+            pw.SizedBox(height: 10),
+
+            // Summary Table
+            pw.Table(
+              border: pw.TableBorder.all(),
+              columnWidths: {
+                0: pw.FlexColumnWidth(3),
+                1: pw.FlexColumnWidth(2),
+              },
+              children: [
+                // Total Sales Amount
+                pw.TableRow(
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text('Total Sales Amount'),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${NumberFormat("#,##0.00").format(totalSaleAmount ?? 0)} AED',
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+                // Total Received Amount
+                pw.TableRow(
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text('Total Received Amount'),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${NumberFormat("#,##0.00").format(cashReceived ?? 0)} AED',
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+                // Pending Amount
+                pw.TableRow(
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text('Pending Amount'),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${NumberFormat("#,##0.00").format(pendingAmount ?? 0)} AED',
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+
+            // Detailed Breakdown Section
+            pw.SizedBox(height: 20),
+            pw.Text(
+              'DETAILED BREAKDOWN',
+              style: pw.TextStyle(
+                fontSize: 16,
+                fontWeight: pw.FontWeight.bold,
+              ),
+            ),
+            pw.SizedBox(height: 10),
+
+            // Breakdown Table
+            pw.Table(
+              border: pw.TableBorder.all(),
+              columnWidths: {
+                0: pw.FlexColumnWidth(4),
+                1: pw.FlexColumnWidth(1),
+                2: pw.FlexColumnWidth(2),
+              },
+              children: [
+                // Header
+                pw.TableRow(
+                  decoration: pw.BoxDecoration(color: PdfColors.grey300),
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        'Payment Type',
+                        style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        'Count',
+                        style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                        textAlign: pw.TextAlign.center,
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        'Amount (AED)',
+                        style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Sales By Cash
+                pw.TableRow(
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text('Sales By Cash'),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${salesByCashCount ?? 0}',
+                        textAlign: pw.TextAlign.center,
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${NumberFormat("#,##0.00").format(salesByCash ?? 0)}',
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Sales By Credit
+                pw.TableRow(
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text('Sales By Credit'),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${salesByCreditCount ?? 0}',
+                        textAlign: pw.TextAlign.center,
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${NumberFormat("#,##0.00").format(salesByCredit ?? 0)}',
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Sales By Offline Coupon
+                pw.TableRow(
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text('Sales By Offline Coupon'),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${salesByOfflineCouponCount ?? 0}',
+                        textAlign: pw.TextAlign.center,
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${NumberFormat("#,##0.00").format(salesByOfflineCoupon ?? 0)}',
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Sales By Online Coupon
+                pw.TableRow(
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text('Sales By Online Coupon'),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${salesByOnlineCouponCount ?? 0}',
+                        textAlign: pw.TextAlign.center,
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${NumberFormat("#,##0.00").format(salesByOnlineCoupon ?? 0)}',
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Sales By Card
+                pw.TableRow(
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text('Sales By Card'),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${salesByCardCount ?? 0}',
+                        textAlign: pw.TextAlign.center,
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${NumberFormat("#,##0.00").format(salesByCard ?? 0)}',
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Penalty
+                pw.TableRow(
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text('Penalty'),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${penaltyCount ?? 0}',
+                        textAlign: pw.TextAlign.center,
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${NumberFormat("#,##0.00").format(penalty ?? 0)}',
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Company Adjustment
+                pw.TableRow(
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text('Company Adjustment'),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${companyAdjustmentCount ?? 0}',
+                        textAlign: pw.TextAlign.center,
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${NumberFormat("#,##0.00").format(companyAdjustment ?? 0)}',
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Corporate Customers
+                pw.TableRow(
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text('Corporate Customers'),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${corporateCustomerCount ?? 0}',
+                        textAlign: pw.TextAlign.center,
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${NumberFormat("#,##0.00").format(corporateCustomerAmount ?? 0)}',
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Maintenance Charge
+                pw.TableRow(
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text('Maintenance Charge'),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${maintenanceChargeCount ?? 0}',
+                        textAlign: pw.TextAlign.center,
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${NumberFormat("#,##0.00").format(maintenanceChargeAmount ?? 0)}',
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Coupon Book Sale
+                pw.TableRow(
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text('Coupon Book Sale'),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${couponBookSaleCount ?? 0}',
+                        textAlign: pw.TextAlign.center,
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${NumberFormat("#,##0.00").format(couponBookSaleAmount ?? 0)}',
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ];
+        },
+      ),
+    );
+
+    try {
+      final bytes = await pdf.save();
+      if (kIsWeb) {
+        final blob = html.Blob([bytes], 'application/pdf');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        try {
+          final anchor = html.document.createElement('a') as html.AnchorElement
+            ..href = url
+            ..style.display = 'none'
+            ..download = "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.pdf";
+
+          html.document.body?.append(anchor);
+          anchor.click();
+          anchor.remove();
+        } catch (e) {
+          print('Download approach 1 failed: $e');
+
+          html.window.open(url, "_blank");
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("PDF opened in new tab. Please save it manually."),
+              duration: Duration(seconds: 5),
+            ),
+          );
+        }
+
+        Future.delayed(Duration(seconds: 5), () {
+          html.Url.revokeObjectUrl(url);
+        });
+      } else {
+        // Handle non-web platforms if needed
+        // (Not implementing here as your issue is web-specific)
+      }
+    } catch (e) {
+      print('Error generating PDF: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error generating PDF: $e"),
+          duration: Duration(seconds: 5),
+        ),
+      );
+    }
+  }
+
+
+
 
 
 
