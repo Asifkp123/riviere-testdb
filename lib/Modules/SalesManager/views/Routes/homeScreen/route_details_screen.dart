@@ -41,12 +41,14 @@ class RouteDetailsScreen extends StatelessWidget {
   String addedByPhone;
   String addedRegion;
   String routeNumber;
+  String regionId;
   RouteDetailsScreen({
     super.key,required this.addedById,
     required this.addedByName,
     required this.addedByPhone,
     required this.addedRegion,
     required this.routeNumber,
+    required this.regionId,
   });
 
   @override
@@ -265,6 +267,7 @@ class RouteDetailsScreen extends StatelessWidget {
                         routeNumber,
                         agreementType: "NEW"
                     );
+
                     print("Data count: ${managerProviderServive.serviceAgreementsBySalesMan.length}");
                     callNext(ServiceAgreementScreenForSalesManager(route:routeNumber,
                       userId: addedById,userName: addedByName,userPhone: addedByPhone,staffId: '',), context);
@@ -347,7 +350,7 @@ class RouteDetailsScreen extends StatelessWidget {
                     onTap: () { callNext( BuildingSettings(), context); }
                 ),
                 sizedBoxHT20,
-                BuildingWithFloorsCardList(addedByPhone: '',addedById: '',addedByName: '',region: addedRegion,),
+                BuildingWithFloorsCardList(addedByPhone: '',addedById: '',addedByName: '',region: addedRegion,regionId: '',),
                 sizedBoxHT10,
               ]),
             ),

@@ -255,8 +255,6 @@ class CashierProvider with ChangeNotifier {
           .get();
     }
 
-    // final combinedResults = [...nameSnapshot.docs, ...routeSnapshot.docs];
-
     salesExecutiveAndRouteList.clear();
     for (var element in querySnapshot.docs) {
       if (!addedDocumentIds.contains(element.id)) {
@@ -282,11 +280,10 @@ class CashierProvider with ChangeNotifier {
         );
         addedDocumentIds.add(element.id);
       }
-
     }
-
     notifyListeners();
   }
+
   searchSalesAlradyFetchedExecutiveOrRouteNumber(String query) async {
 
 
@@ -1405,6 +1402,34 @@ bool isLoadingDailySettlement=false;
       });
     }
   }
+    notifyListeners();
+  }
+
+  List<Map<String, dynamic>> customersByCashReceivedList = [];
+  Future<void> fetchCustomersByCashReceived(String staffId) async {
+
+    customersByCashReceivedList.clear();
+    DateTime startDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day);
+    DateTime endDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day, 23, 59, 59, 999);
+
+ final billsSnapshot= await db.collection('BILLS')
+        .where("ADDED_BY_ID",isEqualTo: staffId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .get();
+    customersByCashReceivedList.clear();
+    for (var doc in billsSnapshot.docs) {
+      final data = doc.data();
+      customersByCashReceivedList.add({
+        'customer name': data["CUSTOMER_NAME"]??"",
+        'customer phone': data["CUSTOMER_PHONE"]??"",
+        'customer id': data["CUSTOMER_ID"]??"",
+        'by cash': data["CASH"]??0,
+        'by card': data["CARD"]??0,
+        'totalAmount': data["GRAND_TOTAL"]??0,
+        'time': data["ADDED_BY_DATE"].toDate(),
+      });
+    }
     notifyListeners();
   }
 

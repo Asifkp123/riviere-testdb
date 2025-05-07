@@ -51,7 +51,7 @@ class _SplashScreenForHeadCashierState
         staffJobRole == "Head Cashier") {
       final headCashierProvider = Provider.of<HeadCashierMainProvider>(context, listen: false);
       await headCashierProvider.loadCurrentUserHeadCashierData();
-      pushAndRemoveUntil(HomeScreenForHeadCashier( ), context);
+      pushAndRemoveUntil(HomeScreenForHeadCashier(adminName: staffName.toString(), adminRegion: savedRegion.toString(), ), context);
     } else {
 
       pushAndRemoveUntil(LoginScreenForHC(), context);

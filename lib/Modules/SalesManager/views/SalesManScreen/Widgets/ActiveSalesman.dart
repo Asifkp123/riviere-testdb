@@ -45,7 +45,7 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                     try {
                       await Future.wait([
                         salesmanBySmPro.fetchTodayDeliveriesCount(item.staffRegionId, item.staffRoute.first, start, end),
-                        managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), "routeNumber", staffId: item.staffId),
+                        managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), item.staffRoute.first,),
                       ]);
 
                       Navigator.of(context).pop(); // Close the loading dialog

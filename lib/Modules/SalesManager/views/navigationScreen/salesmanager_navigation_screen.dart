@@ -121,15 +121,19 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                       case 1:
                         break;
                       case 2:
-                        sale.getActiveAndVacationCount(salesmanRegion, "Sales Executive");
-                        sale.getAllStaffActive(salesmanRegion, "Sales Executive");
-                        sale.getAllStaffVacation(salesmanRegion, "Sales Executive");
+                        if (!sale.isLoading) {
+                          sale.getActiveAndVacationCount(salesmanRegion, "Sales Executive");
+                        }
+                        // sale.getAllStaffActive(salesmanRegion, "Sales Executive");
+                        // sale.getAllStaffVacation(salesmanRegion, "Sales Executive");
 
                         break;
                       case 3:
-                        sale.getActiveAndVacationCount(salesmanRegion, "Sales Executive");
-                        sale.getAllStaffActive(salesmanRegion, "Salesman");
-                        sale.getAllStaffVacation(salesmanRegion, "Salesman");
+                        if (!sale.isLoading) {
+                          sale.getActiveAndVacationCount(salesmanRegion, "Salesman");
+                        }
+                        // sale.getAllStaffActive(salesmanRegion, "Salesman");
+                        // sale.getAllStaffVacation(salesmanRegion, "Salesman");
 
 
                         break;

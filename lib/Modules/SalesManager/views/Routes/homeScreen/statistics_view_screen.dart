@@ -43,7 +43,10 @@ Widget statisticsViewScreen(BuildContext context, String addedById,
     ];
   }).toList();
 
-  return SingleChildScrollView(
+  return
+    managerProvider.filteredRoutesForListing.isEmpty?
+    Text('No routes available'):
+    SingleChildScrollView(
     child: Column(
       children: [
         _buildDataTable(allColumns, allRows, context,addedById,addedByName,addedByPhone,addedRegion),
@@ -159,6 +162,7 @@ Widget _buildDataTable(List<String> columns, List<List<String>> routenumber, Bui
                     addedByPhone: addedByPhone,
                     addedRegion: addedRegion,
                     routeNumber: routeNumber,
+                    regionId: '',
                   ), context);
                 },
                 child: Text_Widget(

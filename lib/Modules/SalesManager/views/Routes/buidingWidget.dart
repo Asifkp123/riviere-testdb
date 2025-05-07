@@ -21,7 +21,9 @@ class BuildingWithFloorsCardList extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String region;
-  BuildingWithFloorsCardList({Key? key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.region,}) : super(key: key,);
+  String regionId;
+  BuildingWithFloorsCardList({Key? key,required this.addedById,required this.addedByName,
+    required this.addedByPhone,required this.region,required this.regionId,}) : super(key: key,);
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +46,7 @@ class BuildingWithFloorsCardList extends StatelessWidget {
               building: building,
               provider: provider,
               addedByPhone: addedByPhone,addedById: addedById,
-              addedByName: addedByName,region: region,buildingId:building.buildingId ,
+              addedByName: addedByName,region: region,buildingId:building.buildingId,regionId: regionId,
 
             );
           },
@@ -63,6 +65,7 @@ class BuildingTile extends StatelessWidget {
   String fromWhere;
   String region;
   String buildingId;
+  String regionId;
 
   BuildingTile({
     super.key,
@@ -74,6 +77,7 @@ class BuildingTile extends StatelessWidget {
     required this.fromWhere,
     required this.region,
     required this.buildingId,
+    required this.regionId,
   });
 
   @override
@@ -172,7 +176,7 @@ class BuildingTile extends StatelessWidget {
                                         showDialog(
                                           context: context,
                                           builder: (BuildContext context) {
-                                            return  RouteDayDialog(regionName: region,buildingId: buildingId,);
+                                            return  RouteDayDialog(regionName: region,buildingId: buildingId,regionId: regionId,);
                                           },
                                         );
                                       },
@@ -1060,7 +1064,8 @@ class IconTextButton_Widget extends StatelessWidget {
 class RouteDayDialog extends StatelessWidget {
   final String regionName;
   final String buildingId;
-  const RouteDayDialog({Key? key, required this.regionName, required this.buildingId}) : super(key: key);
+  final String regionId;
+  const RouteDayDialog({Key? key, required this.regionName, required this.buildingId,required this.regionId}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -1304,6 +1309,8 @@ class RouteDayDialog extends StatelessWidget {
                             message = 'Route changed successfully';
                           } else if (isDayChanged) {
                             message = 'Day changed successfully';
+                            // await provider.getCustomerCountsByRouteAndDay(regionId);
+
                           }
 
                           ScaffoldMessenger.of(context).showSnackBar(
