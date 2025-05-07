@@ -73,7 +73,7 @@ class CashiersTabsubpage extends StatelessWidget {
                   return InkWell(
                     onTap: () {
                       value1.clearDropdownData();
-                      // provider.showHeadCashierInfo(staff);
+                      provider.showHeadCashierInfo(staff);
                     },
                     child: Container(
                       padding:
