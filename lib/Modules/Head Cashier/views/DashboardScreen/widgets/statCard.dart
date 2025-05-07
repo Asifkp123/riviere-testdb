@@ -57,7 +57,7 @@ class StatCardForHeadCashier extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                   color: whiteEBEB, borderRadius: BorderRadius.circular(30)),
-              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 3),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/statCard.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/totalAmountCard.dart';
@@ -9,6 +10,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
+    final mainprovider = Provider.of<HeadCashierMainProvider>(context);
     return GridView(
       shrinkWrap: true,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -37,13 +39,19 @@ class StatsGridForHeadCashier extends StatelessWidget {
         ),
         InkWell(
           onTap: () {
+            DateTime day = DateTime.now();
+            DateTime firstDate = DateTime(day.year, day.month, day.day);
+            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+            mainprovider.fetchCustomersByPaymentTypeForHeadCashier('CASH',firstDate,endDate);
+            mainprovider.fetchSeOrRouteSalesReport(firstDate,endDate);
             provider.showSalesByCashScreen();
+
           },
           child: StatCardForHeadCashier(
             color: Color(0xFFFFF7F1),
             title: 'Sales By Cash',
-            count: '562',
-            amount: '4513',
+            count: mainprovider.totalSalesByCashAmountCount.toString(),
+            amount: mainprovider.totalSalesByCashAmount.toString(),
             icon: "assets/finantialManager/salesbycash.png",
             themeColor: orange770A,
           ),
@@ -76,27 +84,38 @@ class StatsGridForHeadCashier extends StatelessWidget {
         ),
         InkWell(
           onTap: () {
+            DateTime day = DateTime.now();
+            DateTime firstDate = DateTime(day.year, day.month, day.day);
+            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+            mainprovider.fetchCustomersByPaymentTypeForHeadCashier('CARD',firstDate,endDate);
+            mainprovider.fetchSeOrRouteSalesReport(firstDate,endDate);
             provider.showSalesByCardScreen();
+
           },
           child: StatCardForHeadCashier(
             color: Color(0xFFE6FAFF),
             title: 'Sales By Card',
-            count: '236',
-            amount: '2562',
+            count: mainprovider.totalCountByCard.toString(),
+            amount: mainprovider.totalSalesByCardAmount.toString(),
             icon: "assets/finantialManager/salesbycard.png",
             themeColor: green7100,
           ),
         ),
         InkWell(
           onTap: () {
+            DateTime day = DateTime.now();
+            DateTime firstDate = DateTime(day.year, day.month, day.day);
+            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+            mainprovider.fetchCustomersByPaymentTypeForHeadCashier('LOST',firstDate,endDate);
+            mainprovider.fetchSeOrRouteSalesReport(firstDate,endDate);
             provider.showPenaltyScreen();
           },
           child: StatCardForHeadCashier(
               icon: "assets/finantialManager/penalty.png",
               themeColor: red70000,
-              title: 'Penalty',
-              count: '452',
-              amount: '45253',
+              title: 'Bottle Lost',
+              count: mainprovider.totalPenaltyCount.toString(),
+              amount: mainprovider.totalPenalty.toString(),
               color: Color(0xFFFFF0F0)),
         ),
         InkWell(
@@ -111,20 +130,25 @@ class StatsGridForHeadCashier extends StatelessWidget {
               count: '325',
               amount: '170'),
         ),
+        // InkWell(
+        //   onTap: () {
+        //     provider.showSalesByCreditScreen();
+        //   },
+        //   child: StatCardForHeadCashier(
+        //       color: Color(0xFFF0F0FF),
+        //       icon: "assets/finantialManager/salesbycredit.png",
+        //       themeColor: blueAFC2,
+        //       title: 'Sales By Credit',
+        //       count: '362',
+        //       amount: '12354'),
+        // ),
         InkWell(
           onTap: () {
-            provider.showSalesByCreditScreen();
-          },
-          child: StatCardForHeadCashier(
-              color: Color(0xFFF0F0FF),
-              icon: "assets/finantialManager/salesbycredit.png",
-              themeColor: blueAFC2,
-              title: 'Sales By Credit',
-              count: '362',
-              amount: '12354'),
-        ),
-        InkWell(
-          onTap: () {
+            DateTime day = DateTime.now();
+            DateTime firstDate = DateTime(day.year, day.month, day.day);
+            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+            mainprovider.fetchCustomersByPaymentTypeForHeadCashier('CREDIT',firstDate,endDate);
+            mainprovider.fetchSeOrRouteSalesReport(firstDate,endDate);
             provider.showCorporateCustomersScreen();
           },
           child: StatCardForHeadCashier(
@@ -133,9 +157,9 @@ class StatsGridForHeadCashier extends StatelessWidget {
               themeColor: blue8ED0,
               title: 'Corporate Customers',
               subTitle2: 'Bottle Quantity',
-              count: '20',
+              count: mainprovider.totalSalesByCorporateCustomersCount.toString(),
               notShowAED: true,
-              amount: '280'),
+              amount: mainprovider.totalSalesByCorporateCustomers.toString()),
         ),
         InkWell(
           onTap: () {
