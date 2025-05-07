@@ -24,14 +24,14 @@ Widget normalViewScreen(BuildContext context, String addedById,
         String routeNumber = managerProvider.filteredRoutesForListing[index]['ROUTE_NO'] ??
             managerProvider.filteredRoutesForListing[index]['ROUTE_NUMBER'] ??
             managerProvider.filteredRoutesForListing[index]['ROUTE_NO_NUMBER'] ?? "";
-        return _buildRouteCard(routeNumber, context, addedById, addedByName, addedByPhone, addedRegion);
+        return _buildRouteCard(routeNumber, context, addedById, addedByName, addedByPhone, addedRegion,'');
       },
     ),
   );
 }
 
 Widget _buildRouteCard(String routeNumber, BuildContext context, String addedById,
-    String addedByName, String addedByPhone, String addedRegion) {
+    String addedByName, String addedByPhone, String addedRegion,String regionId) {
   final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
   final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
   DateTime day = DateTime.now();
@@ -93,6 +93,7 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
           addedByPhone: addedByPhone,
           addedRegion: addedRegion,
           routeNumber: routeNumber,
+          regionId: regionId,
         ), context);
       },
     child: Container(

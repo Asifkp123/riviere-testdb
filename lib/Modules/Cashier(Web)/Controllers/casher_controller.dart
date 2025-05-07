@@ -255,8 +255,6 @@ class CashierProvider with ChangeNotifier {
           .get();
     }
 
-    // final combinedResults = [...nameSnapshot.docs, ...routeSnapshot.docs];
-
     salesExecutiveAndRouteList.clear();
     for (var element in querySnapshot.docs) {
       if (!addedDocumentIds.contains(element.id)) {
@@ -282,11 +280,10 @@ class CashierProvider with ChangeNotifier {
         );
         addedDocumentIds.add(element.id);
       }
-
     }
-
     notifyListeners();
   }
+
   searchSalesAlradyFetchedExecutiveOrRouteNumber(String query) async {
 
 
@@ -1119,17 +1116,17 @@ bool isLoadingDailySettlement=false;
         'PENDING_AMOUNT': salesPendingAmount,
         'CORPORATE_CUSTOMER_AMOUNT': totalSalesByCorporateCustomers,
         'CORPORATE_CUSTOMER_COUNT': totalSalesByCorporateCustomersCount,
-        'MAINTENANCE_CHARGE_AMOUNT': 100,
-        'MAINTENANCE_CHARGE_COUNT': 10,
-        'COUPON_BOOK_SALE_AMOUNT': 155,
-        'COUPON_BOOK_SALE_COUNT': 11,
-        'CREDIT': 170.0,
+        'MAINTENANCE_CHARGE_AMOUNT': 0,
+        'MAINTENANCE_CHARGE_COUNT': 0,
+        'COUPON_BOOK_SALE_AMOUNT': 0,
+        'COUPON_BOOK_SALE_COUNT': 0,
+        'CREDIT': 0.0,
         'SALES_BY_CREDIT': 0.0,
         'SALES_BY_CREDIT_COUNT': 0.0,
-        'SALES_BY_OFFLINE_COUPON': 170.0,
-        'SALES_BY_OFFLINE_COUPON_COUNT': 10.0,
-        'SALES_BY_ONLINE_COUPON': 170.0,
-        'SALES_BY_ONLINE_COUPON_COUNT': 15.0,
+        'SALES_BY_OFFLINE_COUPON': 0.0,
+        'SALES_BY_OFFLINE_COUPON_COUNT':0.0,
+        'SALES_BY_ONLINE_COUPON': 0.0,
+        'SALES_BY_ONLINE_COUPON_COUNT': 0.0,
         'SALES_BY_CASH': salesByCash,
         'SALES_BY_CASH_COUNT': salesByCashCount,
         'SALES_BY_CARD': salesByCard,

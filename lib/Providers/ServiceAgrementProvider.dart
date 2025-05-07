@@ -136,13 +136,13 @@ class ServiceAgreementProvider with ChangeNotifier {
       }
 
       if (fromDate != null) {
-        query = query.where("ADDED_DATE", isGreaterThanOrEqualTo: fromDate);
+        query = query.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: fromDate);
         print("Applied fromDate filter: $fromDate");
       }
       if (toDate != null) {
         DateTime endOfDay = DateTime(
             toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        query = query.where("ADDED_DATE", isLessThanOrEqualTo: endOfDay);
+        query = query.where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
         print("Applied toDate filter: $endOfDay");
       }
 
@@ -162,7 +162,7 @@ class ServiceAgreementProvider with ChangeNotifier {
       }
 
       query = query
-          .orderBy("ADDED_DATE", descending: true)
+          .orderBy("ADDED_BY_DATE", descending: true)
           .startAfterDocument(pendingTaskLastDocument!)
           .limit(pendingTaskPageSize);
 
@@ -285,7 +285,7 @@ class ServiceAgreementProvider with ChangeNotifier {
   List<RegionModel> regionModelList = [];
 
   Future<void> getRegionsForAdmin() async {
-    db.collection("REGIONS").orderBy("ADDED_DATE", descending: true).get().then(
+    db.collection("REGIONS").orderBy("ADDED_BY_DATE", descending: true).get().then(
             (value) {
           if (value.docs.isNotEmpty) {
             regionModelList.clear();
@@ -462,13 +462,13 @@ class ServiceAgreementProvider with ChangeNotifier {
       // Apply date range filters
 
       if (fromDate != null) {
-        query = query.where("ADDED_DATE", isGreaterThanOrEqualTo: fromDate);
+        query = query.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: fromDate);
         print("Applied fromDate filter: $fromDate");
       }
       if (toDate != null) {
         DateTime endOfDay = DateTime(
             toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        query = query.where("ADDED_DATE", isLessThanOrEqualTo: endOfDay);
+        query = query.where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
         print("Applied toDate filter: $endOfDay");
       }
 
@@ -496,7 +496,7 @@ class ServiceAgreementProvider with ChangeNotifier {
       print("Total documents found: $totalDocs");
 
       // Final query with ordering and pagination
-      query = query.orderBy("ADDED_DATE", descending: true).limit(
+      query = query.orderBy("ADDED_BY_DATE", descending: true).limit(
           pendingTaskPageSize);
 
       // Execute query
@@ -655,8 +655,8 @@ class ServiceAgreementProvider with ChangeNotifier {
       Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
       String createdAt = "-";
-      if (map["ADDED_DATE"] != null && map["ADDED_DATE"] is Timestamp) {
-        createdAt = (map["ADDED_DATE"] as Timestamp).toDate().toString();
+      if (map["ADDED_BY_DATE"] != null && map["ADDED_BY_DATE"] is Timestamp) {
+        createdAt = (map["ADDED_BY_DATE"] as Timestamp).toDate().toString();
       }
 
       DateTime createdAtDateTime = DateTime.now();
