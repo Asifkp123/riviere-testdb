@@ -187,7 +187,9 @@ class HomeScreenForHeadCashier extends StatelessWidget {
 
                       ),
                     ),
-                    sidebarProvider.selectedIndex==0||sidebarProvider.showPaymentHistoryScreen == true||sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
+                    sidebarProvider.selectedIndex==0|| sidebarProvider.selectedIndex==1|| sidebarProvider.selectedIndex==2||
+                        sidebarProvider.selectedIndex==3|| sidebarProvider.selectedIndex==4||sidebarProvider.showPaymentHistoryScreen == true
+                        ||sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
                     Padding(
                             padding: const EdgeInsets.only(left: 12.0),
                             child: RoundedDropdown(),
