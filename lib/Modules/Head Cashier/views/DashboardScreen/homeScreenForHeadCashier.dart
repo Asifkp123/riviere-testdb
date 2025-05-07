@@ -113,7 +113,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                       ],
                     ),
                     const Spacer(),
-                   sidebarProvider.selectedIndex==5&& sidebarProvider.showPaymentHistoryScreen == true&&sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
+                   // sidebarProvider.selectedIndex==5&& sidebarProvider.showPaymentHistoryScreen == true&&sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
                     Container(
                       width: 200,
                       decoration: BoxDecoration(
@@ -226,24 +226,24 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                           }
                           else if( sidebarProvider.selectedIndex == 0){
                             print("dashboardscreen");
-                            value22.fetchSeOrRouteSalesReport(firstDate,endDate);
+                            value22.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
                              if(sidebarProvider.showSalesByCash == true){
                                print("showSalesByCash");
                                value22.fetchCustomersByPaymentTypeForHeadCashier('CASH',firstDate,endDate);
-                               value22.fetchSeOrRouteSalesReport(firstDate,endDate);
+                               value22.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
                              }
                             else if(sidebarProvider.showSalesByCard == true){
                                print("showSalesByCard");
                                value22.fetchCustomersByPaymentTypeForHeadCashier('CARD',firstDate,endDate);
-                               value22.fetchSeOrRouteSalesReport(firstDate,endDate);
+                               value22.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
                              }else if(sidebarProvider.showCorporateCustomersDetailScreen == true){
                                print("showCorporateCustomersDetailScreen");
                                value22.fetchCustomersByPaymentTypeForHeadCashier('CREDIT',firstDate,endDate);
-                               value22.fetchSeOrRouteSalesReport(firstDate,endDate);
+                               value22.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
                              }else if(sidebarProvider.showPenaltyDetailScreen == true){
                                print("showPenaltyDetailScreen");
                                value22.fetchCustomersByPaymentTypeForHeadCashier('LOST',firstDate,endDate);
-                               value22.fetchSeOrRouteSalesReport(firstDate,endDate);
+                               value22.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
                              }
                         }
                         }

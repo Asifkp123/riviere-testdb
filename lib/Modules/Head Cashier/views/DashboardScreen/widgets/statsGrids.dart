@@ -43,7 +43,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
             DateTime firstDate = DateTime(day.year, day.month, day.day);
             DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
             mainprovider.fetchCustomersByPaymentTypeForHeadCashier('CASH',firstDate,endDate);
-            mainprovider.fetchSeOrRouteSalesReport(firstDate,endDate);
+            mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
             provider.showSalesByCashScreen();
 
           },
@@ -88,7 +88,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
             DateTime firstDate = DateTime(day.year, day.month, day.day);
             DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
             mainprovider.fetchCustomersByPaymentTypeForHeadCashier('CARD',firstDate,endDate);
-            mainprovider.fetchSeOrRouteSalesReport(firstDate,endDate);
+            mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
             provider.showSalesByCardScreen();
 
           },
@@ -107,7 +107,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
             DateTime firstDate = DateTime(day.year, day.month, day.day);
             DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
             mainprovider.fetchCustomersByPaymentTypeForHeadCashier('LOST',firstDate,endDate);
-            mainprovider.fetchSeOrRouteSalesReport(firstDate,endDate);
+            mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
             provider.showPenaltyScreen();
           },
           child: StatCardForHeadCashier(
@@ -148,7 +148,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
             DateTime firstDate = DateTime(day.year, day.month, day.day);
             DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
             mainprovider.fetchCustomersByPaymentTypeForHeadCashier('CREDIT',firstDate,endDate);
-            mainprovider.fetchSeOrRouteSalesReport(firstDate,endDate);
+            mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
             provider.showCorporateCustomersScreen();
           },
           child: StatCardForHeadCashier(

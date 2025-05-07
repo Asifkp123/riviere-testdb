@@ -1394,7 +1394,7 @@ class HeadCashierMainProvider with ChangeNotifier {
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
 
-  Future<void> fetchSeOrRouteSalesReport(
+  Future<void> fetchSeOrRouteSalesReportForHeadCashier(
        DateTime startDate, DateTime endDate) async {
     // Prevent multiple simultaneous executions
     if (isFetchingSalesReport) {
