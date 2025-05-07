@@ -1890,9 +1890,93 @@ class AdminProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+  List<DsrClearanceRequestsModelForAdmin>dsrClearanceRequestsListAdmin=[];
+  List<DsrClearanceRequestsModelForAdmin>filterDsrClearanceRequestsListAdmin=[];
 
+  fetchDsrClearanceRequestsAdmin(String status) async {
+    print("testtttt");
+    print(status + " status");
 
+    // Check if the new status is different from the previous one
+    if (dsrClearanceRequestsListAdmin.isNotEmpty &&
+        dsrClearanceRequestsListAdmin[0].status == status) {
+      print("No change in status, skipping request");
+      return; // Skip if there's no change in status
+    }
 
+    // Clear previous data
+    dsrClearanceRequestsListAdmin.clear();
+    filterDsrClearanceRequestsListAdmin.clear();
+
+    final querySnapshot = await db
+        .collection("DSR_CLEARANCE_REQUESTS")
+        .where('STATUS', isEqualTo: status)
+        .get();
+
+    // Process and store fetched data
+    if (querySnapshot.docs.isNotEmpty) {
+      for (var element in querySnapshot.docs) {
+        Map<dynamic, dynamic> map = element.data();
+        final addedDate = (map['REQUEST_APPROVED_TIME'] as Timestamp?)
+            ?.toDate() ??
+            DateTime.now();
+        dsrClearanceRequestsListAdmin.add(DsrClearanceRequestsModelForAdmin(
+          element.id,
+          map["CUSTOMER_CATEGORY"] ?? "",
+          map["SALES_EXECUTIVE_REMARK"] ?? "",
+          map["MANAGER_REMARK_ADDED_STATUS"] ?? "",
+          map["MANAGER_REMARK"] ?? "",
+          map["BUILDING_NAME"] ?? "",
+          map["BUILDING_ID"] ?? "",
+          map["BUILDING_NUMBER"] ?? "",
+          map["FLOOR"] ?? "",
+          map["ROOM_NUMBER"] ?? "",
+          map["REGION"] ?? "",
+          map["REGION_ID"] ?? "",
+          map["ROUTE_NUMBER"] ?? "",
+          map["DSR_BOTTLES"] ?? 0,
+          map["CUSTOMER_PRICE"] ?? 0,
+          map["CUSTOMER_ID"] ?? '',
+          map["CUSTOMER_NAME"] ?? '',
+          map["CUSTOMER_PHONE"] ?? '',
+          addedDate,
+          map["WHATSAPP_NUMBER"] ?? "",
+          map["DELIVERY_DAY"] ?? "",
+          map["EMAIL_ID"] ?? "",
+          map["LOCATION"] ?? "",
+          map["STREET_NAME"] ?? "",
+          map["MAIN_ROAD"] ?? "",
+          map["STATUS"] ?? "",
+          map['REQUEST_APPROVED_BY_NAME'],
+        ));
+      }
+
+      // Check if the data has changed before notifying listeners
+      if (dsrClearanceRequestsListAdmin.isNotEmpty) {
+        print(
+            "Data length changed: ${dsrClearanceRequestsListAdmin.length} length");
+        notifyListeners(); // Only notify if new data has been added
+      }
+    } else {
+      print("No data found for status: $status");
+    }
+  }
+  sendDsrClearanceRequestFromAdmin(BuildContext context,String docId,) async {
+    final prefs = await SharedPreferences.getInstance();
+    String forwardedById = prefs.getString('adminDocId') ?? 'Unknown';
+    String forwardedByName = prefs.getString('adminName') ?? 'Unknown';
+    dsrClearanceRequestsListAdmin[dsrClearanceRequestsListAdmin.indexWhere((e)=>e.docId==docId)].status="REQUESTED";
+    db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).set({"STATUS":"DSR_CLEARED",
+      "DSR_CLEARED_BY_ID":forwardedById,"DSR_CLEARED_BY_NAME":forwardedByName,"DSR_CLEAREDDATE":DateTime.now()
+    },SetOptions(merge: true));
+    dsrClearanceRequestsListAdmin.removeWhere((element) => element.docId==docId,);
+    notifyListeners();
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      backgroundColor: Colors.green,
+      content: Text("DSR Cleared"),
+      duration: Duration(milliseconds: 3000),
+    ));
+  }
 
   DateTime? _lastFilterTime;
   List<StaffDetailsClass> getFilteredStaffList(

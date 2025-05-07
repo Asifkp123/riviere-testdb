@@ -5986,8 +5986,13 @@ print("clmelvmev" +focDoc.id);
 
   void setToDateForReport(DateTime date) {
     _toDateForReport = date;
+    // Ensure "From Date" is not later than "To Date"
+    if (_fromDateForReport.isAfter(_toDateForReport)) {
+      _fromDateForReport = _toDateForReport;
+    }
     notifyListeners();
-    fetchStockTransferData("","");
+    fetchStockTransferData("", "");
+
   }
 
   void toggleForReport(bool value) {
