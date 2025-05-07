@@ -80,6 +80,7 @@ class StaffDetailsClass {
   String vacationFrom;
   String vacationTo;
   bool isDeactivated = false;
+  double creditLimit;
 
 
 
@@ -106,6 +107,7 @@ class StaffDetailsClass {
       this.addedDate,
       this.vacationFrom,
       this.vacationTo,
+  this.creditLimit,
       {this.isDeactivated = false});
 }
 class RouteDetails {

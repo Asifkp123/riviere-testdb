@@ -136,6 +136,7 @@ class HeadCashierMainProvider with ChangeNotifier {
           vacationFrom,
           vacationTo,
           isDeactivated: data['IS_DEACTIVATED'] ?? false,
+          data['CREDIT_LIMIT'] ?? 0,
         );
 
 
@@ -179,14 +180,14 @@ class HeadCashierMainProvider with ChangeNotifier {
   String get errorMessageForD => _errorMessage;
   bool _loadingDetails = false;
   bool get loadingDetails => _loadingDetails;
-  String? _selectedStaffId;
+  String? selectedStaffId;
   void clearDropdownData() {
     _hasSearched = false;
     _isSearchingDriver = false;
     _isSearchingExecutive = false;
     _staffList = [];
     _selectedStaffName = null;
-    _selectedStaffId = null;
+    selectedStaffId = null;
     _errorMessage = '';
     _loadingDetails = false;
     notifyListeners();
@@ -232,7 +233,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   void setSelectedStaff(String name, String id) {
     _selectedStaffName = name;
-    _selectedStaffId = id;
+    selectedStaffId = id;
     notifyListeners();
   }
 
@@ -318,7 +319,7 @@ class HeadCashierMainProvider with ChangeNotifier {
           addedDate,
           vacationFrom,
           vacationTo,
-          isDeactivated: data['IS_DEACTIVATED'] ?? false,
+          isDeactivated: data['IS_DEACTIVATED'] ?? false,  data['CREDIT_LIMIT'] ?? 0,
         );
 
         _staffList.add(staff);
@@ -381,7 +382,7 @@ class HeadCashierMainProvider with ChangeNotifier {
             '',
             '',
             '',
-            isDeactivated: data['IS_DEACTIVATED'] ?? false,
+            isDeactivated: data['IS_DEACTIVATED'] ?? false,  data['CREDIT_LIMIT'] ?? 0,
           );
 
           _staffList.add(staff);

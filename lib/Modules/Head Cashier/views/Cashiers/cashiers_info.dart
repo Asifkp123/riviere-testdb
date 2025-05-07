@@ -9,6 +9,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../Admin(web)/models/adminModels.dart';
+import '../../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../Controllers/HeadCashierMainProvider.dart';
 
 class CashiersDetailsScreen extends StatelessWidget {
@@ -22,11 +23,11 @@ class CashiersDetailsScreen extends StatelessWidget {
     "Total Recieved Amount",
     "Total Recieved Amount",
     "Total Recieved Amount",
-    "Total Recieved Amount",
-    "Total Recieved Amount",
-    "Total Recieved Amount",
-    "Total Recieved Amount",
-    "Total Recieved Amount",
+    // "Total Recieved Amount",
+    // "Total Recieved Amount",
+    // "Total Recieved Amount",
+    // "Total Recieved Amount",
+    // "Total Recieved Amount",
     "Total Recieved Amount",
     "Total Recieved Amount",
   ];
@@ -35,11 +36,11 @@ class CashiersDetailsScreen extends StatelessWidget {
     "10,460 AED",
     "10,460 AED",
     "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
+    // "10,460 AED",
+    // "10,460 AED",
+    // "10,460 AED",
+    // "10,460 AED",
+    // "10,460 AED",
     "10,460 AED",
     "10,460 AED",
     "10,460 AED",
@@ -49,28 +50,27 @@ class CashiersDetailsScreen extends StatelessWidget {
     "",
     "assets/images/cash Icon.png",
     "assets/images/credit-card-svgrepo-com (1) 1.png",
-    "assets/images/mobile_off_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    "assets/images/smartphone_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    "assets/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    // "assets/images/mobile_off_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    // "assets/images/smartphone_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    // "assets/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
     "assets/images/credit red.png",
     "assets/images/credit green.png",
-    "assets/images/company-enterprise-icon 1.png",
-    "assets/finantialManager/maintenancecharge.png",
-    "assets/images/lsicon_coupon-outline.png",
+    // "assets/images/company-enterprise-icon 1.png",
+    // "assets/finantialManager/maintenancecharge.png",
+    // "assets/images/lsicon_coupon-outline.png",
   ];
   List<String> headname = [
     "",
     "",
     "Sales By Cash",
-    "Sales By Credit",
-    "Sales By Offline Coupon",
-    "Sales By Online Coupon",
+    // "Sales By Offline Coupon",
+    // "Sales By Online Coupon",
     "Sales By Card",
-    "Penalty",
-    "Company Adjustment",
+    "Bottle Loss",
+    // "Company Adjustment",
     "Corporate Customers",
-    "Maintenance Charge",
-    "Coupon Book Sale",
+    // "Maintenance Charge",
+    // "Coupon Book Sale",
   ];
 
   @override
@@ -352,70 +352,75 @@ class CashiersDetailsScreen extends StatelessWidget {
                                 size: width / 70,
                               )
                             else
-                              InkWell(
-                                onTap: () async {
+                              Consumer<CashierProvider>(
+                                builder: (context32,cashierPro,child) {
+                                  return InkWell(
+                                    onTap: () async {
 
-                                  if (value.hasSearched) {
-                                    final from = value.isSearchingExecutive
-                                        ? "Executive"
-                                        : (value.isSearchingDriver ? "Driver" : "Salesman");
-                                    
-                                    if(from == "Salesman"){
-                                      value.getSalesmen(staff!.staffRouteId[0]);
-                                    }
+                                      if (value.hasSearched) {
+                                        final from = value.isSearchingExecutive
+                                            ? "Executive"
+                                            : (value.isSearchingDriver ? "Driver" : "Salesman");
 
-                                    value.setLoadingState(true);
+                                        if(from == "Salesman"){
+                                          value.getSalesmen(staff!.staffRouteId[0]);
+                                        }
 
-                                    await value.getStaff(staff!.staffId,from);
+                                        value.setLoadingState(true);
 
-                                    if (value.staffList.isNotEmpty) {
+                                        await value.getStaff(staff!.staffId,from);
 
-                                      showMenu(
-                                        context: context,
-                                        position: RelativeRect.fromLTRB(
-                                          width / 2, //  horizontally
-                                          height / 8, //  vertically
-                                          width / 2,
-                                          0,
-                                        ),
-                                        items: value.staffList.map((staffItem) {
-                                          return PopupMenuItem<String>(
-                                            value: staffItem.staffName,
-                                            child: Text(
-                                              staffItem.staffName,
-                                              style:  TextStyle(
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.bold,
-                                              ),
+                                        if (value.staffList.isNotEmpty) {
+
+                                          showMenu(
+                                            context: context,
+                                            position: RelativeRect.fromLTRB(
+                                              width / 2, //  horizontally
+                                              height / 8, //  vertically
+                                              width / 2,
+                                              0,
                                             ),
-                                            onTap: () {
-                                              value.setSelectedStaff(staffItem.staffName,staffItem.staffId);
-                                              final from = value.isSearchingExecutive
-                                                  ? "Executive"
-                                                  : (value.isSearchingDriver ? "Driver" : "Salesman");
+                                            items: value.staffList.map((staffItem) {
+                                              return PopupMenuItem<String>(
+                                                value: staffItem.staffName,
+                                                child: Text(
+                                                  staffItem.staffName,
+                                                  style:  const TextStyle(
+                                                    color: Colors.black,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                                onTap: () {
+                                                  value.setSelectedStaff(staffItem.staffName,staffItem.staffId);
+                                                  final from = value.isSearchingExecutive
+                                                      ? "Executive"
+                                                      : (value.isSearchingDriver ? "Driver" : "Salesman");
+                                                  value.getCashierSettlementData(staffItem.staffId, staff!.staffId, from);
+                                                  cashierPro.setSearchStaffDetails(staffItem.staffId,"",staffItem.staffRoute.first,staffItem.creditLimit);
 
-                                              value.getCashierSettlementData(staffItem.staffId, staff!.staffId, from);
-                                              print("iddddddddddddd"+staffItem.staffId);
-                                              print("idddddddddddddCasher"+staff!.staffId);
-                                            },
+                                                  print("iddddddddddddd"+staffItem.staffId);
+                                                  print("idddddddddddddCasher"+staff!.staffId);
+                                                },
+                                              );
+                                            }).toList(),
                                           );
-                                        }).toList(),
-                                      );
-                                    } else {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(
-                                          content: Text("No Staff"),
-                                          duration: Duration(seconds: 2),
-                                        ),
-                                      );
-                                    }
-                                  }
-                                },
-                                child: Icon(
-                                  Icons.arrow_drop_down,
-                                  color: const Color(0xFF9B9B9B),
-                                  size: width / 70,
-                                ),
+                                        } else {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(
+                                              content: Text("No Staff"),
+                                              duration: Duration(seconds: 2),
+                                            ),
+                                          );
+                                        }
+                                      }
+                                    },
+                                    child: Icon(
+                                      Icons.arrow_drop_down,
+                                      color: const Color(0xFF9B9B9B),
+                                      size: width / 70,
+                                    ),
+                                  );
+                                }
                               ),
                           ],
                         ),
@@ -587,8 +592,8 @@ class CashiersDetailsScreen extends StatelessWidget {
                 ],
               ),
              sizedBoxHT20,
-              Consumer<HeadCashierMainProvider>(
-                  builder: (context, value,child) {
+              Consumer2<HeadCashierMainProvider,CashierProvider>(
+                  builder: (context, value,cashierPro,child) {
                     bool hasSelectedStaff = value.selectedStaffName?.isNotEmpty ?? false;
                     return hasSelectedStaff
                         ? GridView.builder(
@@ -601,12 +606,13 @@ class CashiersDetailsScreen extends StatelessWidget {
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: headname.length,
                     shrinkWrap: true,
-                    itemBuilder: (BuildContext context, int index) {
+                    itemBuilder: (BuildContext context58, int index) {
                       return InkWell(
-                        onTap: () {
+                        onTap: () async {
                           if (index == 0) {
                             provider.showHeadCashierTotalSales();
                           } else if (index == 1) {
+                            await cashierPro.fetchCustomersByCashReceived(value.selectedStaffId!);
                             provider.showHeadCashierTotalReceived();
                           } else if (index == 2) {
                             provider.showSalesByCashScreenHC();

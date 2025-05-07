@@ -4356,7 +4356,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           data['ACTIVE_CUSTOMER'] ?? 'NO',
             data['VACATION_STATUS'] ?? '',
             addedDate, vacationFrom,
-          vacationTo,
+          vacationTo, data['CREDIT_LIMIT'] ?? 0,
         );
 
         loginStoreOperatorList.add(operator);
@@ -4428,7 +4428,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             data['ACTIVE_CUSTOMER'] ?? 'NO',
               data['VACATION_STATUS'] ?? '',
               addedDate, vacationFrom,
-            vacationTo,
+            vacationTo,  data['CREDIT_LIMIT'] ?? 0,
           ));
         }
 
@@ -4478,7 +4478,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             '',// staffWhatsappNumber
             [], // staffRoute
             [], '',// staffRouteId
-            'YES','','','' // activeCustomer
+            'YES','','','' ,0// activeCustomer
           );
 
           await fetchSalesExecutives();

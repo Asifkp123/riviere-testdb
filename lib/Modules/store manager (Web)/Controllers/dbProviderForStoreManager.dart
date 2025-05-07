@@ -74,7 +74,10 @@ class DBProviderForStoreManager with ChangeNotifier {
             data['VACATION_STATUS'] ?? '',
             addedDate, vacationFrom,
             vacationTo,
-            isDeactivated: data['IS_DEACTIVATED'] ?? false);
+            isDeactivated: data['IS_DEACTIVATED'] ?? false,
+          data['CREDIT_LIMIT'] ?? 0,
+        );
+
       }).toList();
 
       // Initialize filtered list with all operators
@@ -147,7 +150,9 @@ class DBProviderForStoreManager with ChangeNotifier {
             data['VACATION_STATUS'] ?? '',
             addedDate, vacationFrom,
             vacationTo,
-            isDeactivated: data['IS_DEACTIVATED'] ?? false);
+            isDeactivated: data['IS_DEACTIVATED'] ?? false,
+          data['CREDIT_LIMIT'] ?? 0,
+        );
       }).toList();
     } catch (e) {
       print('Error getting store operators: $e');

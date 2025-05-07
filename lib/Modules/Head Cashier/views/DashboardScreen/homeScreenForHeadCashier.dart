@@ -46,6 +46,7 @@ import 'package:riviere/Modules/Head%20Cashier/views/HeadCashier%20Routs/finance
 import 'package:riviere/Modules/Head%20Cashier/views/Settlement%20Report/finance_settlement_report.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../Cashier(Web)/Views/total_recieved_amount_for_cashier.dart';
 import '../../Controllers/HeadCashierMainProvider.dart';
 
 class HomeScreenForHeadCashier extends StatelessWidget {
@@ -66,10 +67,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateProvider =
-        Provider.of<HeadCashierDashboardScreenProvider>(context);
-    final sidebarProvider =
-        Provider.of<HeadCashierDashboardScreenProvider>(context);
+    final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
+    final sidebarProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
 
     return Consumer<HeadCashierMainProvider>(
       builder: (context1,value22,child) {
@@ -449,7 +448,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                                                                         : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
                                                                                             ? const TotalSalesAmountForCashiersForHeadCashier()
                                                                                             : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                                ? TotalRecievedAmountAllForHeadCashier()
+                                                                                                // ? TotalRecievedAmountAllForHeadCashier()
+                                                                                                ? const TotalReceivedAmountForCashier()
                                                                                                 : sidebarProvider.showSalesByCardHC == true && sidebarProvider.selectedIndex == 1
                                                                                                     ? SalesByCardDetailScreenForCashierForHeadCashier()
                                                                                                     : sidebarProvider.showSalesByCashHC == true && sidebarProvider.selectedIndex == 1
