@@ -113,7 +113,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                       ],
                     ),
                     const Spacer(),
-                   // sidebarProvider.selectedIndex==5&& sidebarProvider.showPaymentHistoryScreen == true&&sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
+                    sidebarProvider.selectedIndex==0|| sidebarProvider.selectedIndex==5&& sidebarProvider.showPaymentHistoryScreen == true&&sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
                     Container(
                       width: 200,
                       decoration: BoxDecoration(
@@ -187,7 +187,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
 
                       ),
                     ),
-                    sidebarProvider.showPaymentHistoryScreen == true||sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
+                    sidebarProvider.selectedIndex==0||sidebarProvider.showPaymentHistoryScreen == true||sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
                     Padding(
                             padding: const EdgeInsets.only(left: 12.0),
                             child: RoundedDropdown(),
