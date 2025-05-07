@@ -27,6 +27,8 @@ import 'package:universal_html/html.dart' as html; // For Blob, AnchorElement, a
 import 'package:intl/intl.dart';            // For date formatting
 import 'package:excel/excel.dart';
 
+import '../model/modelClass.dart';
+
 // import 'dart:html' as html;
 
 
@@ -42,6 +44,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
       if (savedRegionId != null && savedRegionId.isNotEmpty) {
         await getCashiers(savedRegionId);
+        await loadCashierCollectionData(savedRegionId);
       }
     } catch (e) {
       print("Error loading head cashier data: $e");
@@ -88,11 +91,11 @@ class HeadCashierMainProvider with ChangeNotifier {
 
       final QuerySnapshot staffSnapshot = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
-          .where('STAFF_JOB_ROLE', isEqualTo: "Head Cashier")
+          .where('STAFF_JOB_ROLE', isEqualTo: "Cashier")
           .where('STAFF_REGION_ID', isEqualTo: regionId)
           .get();
 
-      print("Found ${staffSnapshot.docs.length} head cashiers");
+      print("Found ${staffSnapshot.docs.length}  cashiers");
 
       for (var doc in staffSnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -158,6 +161,96 @@ class HeadCashierMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  List<CashierData> cashierDataList = [];
+  bool isCashierDataLoading = false;
+  String cashierDataErrorMessage = '';
+  double totalCashAmount = 0.0;
+
+
+  Future<void> loadCashierCollectionData(String regionId) async {
+    try {
+      isCashierDataLoading = true;
+      cashierDataErrorMessage = '';
+      cashierDataList.clear();
+      totalCashAmount = 0.0;
+      notifyListeners();
+
+      final QuerySnapshot cashierSnapshot = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: "Cashier")
+          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .get();
+
+      print("Found ${cashierSnapshot.docs.length} cashiers in the region");
+
+
+      for (var cashierDoc in cashierSnapshot.docs) {
+        Map<String, dynamic> cashierData = cashierDoc.data() as Map<String, dynamic>;
+        String cashierId = cashierData['STAFF_ID'] ?? '';
+
+        if (cashierId.isEmpty) continue;
+
+        final QuerySnapshot cashierCollections = await FirebaseFirestore.instance
+            .collection('DAILY_COLLECTION')
+            .where('CASHIER_ID', isEqualTo: cashierId)
+            .get();
+
+        print("Found ${cashierCollections.docs.length} collection documents for cashier $cashierId");
+
+        double totalCashForCashier = 0.0;
+        List<Map<String, dynamic>> transactions = [];
+
+
+        for (var collectionDoc in cashierCollections.docs) {
+          Map<String, dynamic> collectionData = collectionDoc.data() as Map<String, dynamic>;
+
+          double cashReceived = 0.0;
+          if (collectionData['CASH_RECEIVED'] != null) {
+            cashReceived = (collectionData['CASH_RECEIVED'] is int)
+                ? (collectionData['CASH_RECEIVED'] as int).toDouble()
+                : (collectionData['CASH_RECEIVED'] as double);
+          }
+
+          totalCashForCashier += cashReceived;
+
+
+          transactions.add({
+            'DOC_ID': collectionData['DOC_ID'] ?? '',
+            'DATE': collectionData['DATE'] ?? '',
+            'CASH_RECEIVED': cashReceived,
+            'STAFF_NAME': collectionData['STAFF_NAME'] ?? '',
+            'TOTAL_SALES_AMOUNT': collectionData['TOTAL_SALES_AMOUNT'] ?? 0.0,
+          });
+        }
+
+
+        totalCashAmount += totalCashForCashier;
+
+
+        CashierData cashier = CashierData(
+          cashierId: cashierId,
+          cashierName: cashierData['STAFF_NAME'] ?? 'Unknown',
+          cashierPhone: cashierData['STAFF_PHONE_NUMBER'] ?? '',
+          totalCashReceived: totalCashForCashier,
+          transactions: transactions,
+        );
+
+        cashierDataList.add(cashier);
+      }
+
+      print("Total cash amount from all cashiers: $totalCashAmount");
+
+      isCashierDataLoading = false;
+      notifyListeners();
+    } catch (e) {
+      isCashierDataLoading = false;
+      cashierDataErrorMessage = e.toString();
+      print("Error fetching cashier collection data: $e");
+      notifyListeners();
+    }
+  }
+
 
   /// cashiers details page search ...........
   TextEditingController staffName = TextEditingController();

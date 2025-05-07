@@ -3,6 +3,7 @@ import 'package:excel/excel.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../model/modelClass.dart';
 import '../model/routeModelHeadCashier.dart';
 import 'package:pdf/widgets.dart' as pw;
 // import 'dart:html' as html;
@@ -136,8 +137,10 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     notifyListeners();
   }
   StaffDetailsClass? selectedStaff;
-  void showHeadCashierInfo(StaffDetailsClass staff,) {
+  CashierData? cashDate;
+  void showHeadCashierInfo(StaffDetailsClass staff,CashierData cash,) {
     selectedStaff = staff;
+    cashDate = cash;
     showHeadCashierInfoScreen = true;
     notifyListeners();
   }
