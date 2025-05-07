@@ -50,28 +50,28 @@ class CashiersDetailsScreen extends StatelessWidget {
     "",
     "assets/images/cash Icon.png",
     "assets/images/credit-card-svgrepo-com (1) 1.png",
-    "assets/images/mobile_off_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    "assets/images/smartphone_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    "assets/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    // "assets/images/mobile_off_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    // "assets/images/smartphone_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    // "assets/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
     "assets/images/credit red.png",
     "assets/images/credit green.png",
     "assets/images/company-enterprise-icon 1.png",
-    "assets/finantialManager/maintenancecharge.png",
-    "assets/images/lsicon_coupon-outline.png",
+    // "assets/finantialManager/maintenancecharge.png",
+    // "assets/images/lsicon_coupon-outline.png",
   ];
   List<String> headname = [
     "",
     "",
     "Sales By Cash",
-    "Sales By Credit",
-    "Sales By Offline Coupon",
-    "Sales By Online Coupon",
+    // "Sales By Credit",
+    // "Sales By Offline Coupon",
+    // "Sales By Online Coupon",
     "Sales By Card",
-    "Penalty",
-    "Company Adjustment",
+    "Bottle Loss",
+    // "Company Adjustment",
     "Corporate Customers",
-    "Maintenance Charge",
-    "Coupon Book Sale",
+    // "Maintenance Charge",
+    // "Coupon Book Sale",
   ];
 
   @override
@@ -390,12 +390,11 @@ class CashiersDetailsScreen extends StatelessWidget {
                                                     final from = value.isSearchingExecutive
                                                         ? "Executive"
                                                         : (value.isSearchingDriver ? "Driver" : "Salesman");
-                                                    cashierPro.setSearchStaffDetailsForHeadCashier(staffItem.staffName,from,staffItem.staffRoute.first,staffItem.creditLimit);
-
+                                                    String routeNumber=staffItem.staffRoute.isNotEmpty?staffItem.staffRoute.first:"";
+                                                    cashierPro.setSearchStaffDetailsForHeadCashier(staffItem.staffName,from,routeNumber,staffItem.creditLimit);
                                                     value.setSelectedStaffAndCashier(staffItem.staffId, staff!.staffId);
                                                     value.getCashierSettlementData(staffItem.staffId, staff!.staffId, from);
-                                                    print("iddddddddddddd"+staffItem.staffId);
-                                                    print("idddddddddddddCasher"+staff!.staffId);
+
                                                   },
                                                 );
                                               }).toList(),
@@ -615,8 +614,8 @@ class CashiersDetailsScreen extends StatelessWidget {
                 ],
               ),
              sizedBoxHT20,
-              Consumer<HeadCashierMainProvider>(
-                  builder: (context, value,child) {
+              Consumer2<HeadCashierMainProvider,CashierProvider>(
+                  builder: (context, value,cashierPro,child) {
                     bool hasSelectedStaff = value.selectedStaffName?.isNotEmpty ?? false;
                     return hasSelectedStaff
                         ? GridView.builder(
@@ -629,29 +628,40 @@ class CashiersDetailsScreen extends StatelessWidget {
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: headname.length,
                     shrinkWrap: true,
-                    itemBuilder: (BuildContext context, int index) {
+                    itemBuilder: (BuildContext context58, int index) {
                       return InkWell(
-                        onTap: () {
+                        onTap: () async {
                           if (index == 0) {
+                            await cashierPro.fetchTotalProductsFromTotalSales(value.selectedStaffId!);
                             provider.showHeadCashierTotalSales();
                           } else if (index == 1) {
+                            DateTime day = value.selectedDateForCashier;
+                            DateTime startDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                            await cashierPro.fetchCustomersByCashReceived(value.selectedStaffId!,startDate,endDate);
                             provider.showHeadCashierTotalReceived();
                           } else if (index == 2) {
+                            await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CASH');
                             provider.showSalesByCashScreenHC();
                           } else if (index == 3) {
-                            provider.showSalesByCreditScreenHC();
+                            await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CARD');
+                            provider.showSalesByCardScreenHC();
                           } else if (index == 4) {
-                            provider.showOfflineCouponScreenHC();
+                            await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'LOST');
+                            provider.showPenaltyScreenHC();
+                            // provider.showOfflineCouponScreenHC();
                           } else if (index == 5) {
-                            provider.showOnlineCouponScreenHC();
+                            await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CREDIT');
+                            provider.showCorporateCustomersScreenHC();
+                            // provider.showOnlineCouponScreenHC();
                           } else if (index == 6) {
                             provider.showSalesByCardScreenHC();
                           } else if (index == 7) {
-                            provider.showPenaltyScreenHC();
+
                           } else if (index == 8) {
                             provider.showCompanyAdjustmentScreenHC();
                           } else if (index == 9) {
-                            provider.showCorporateCustomersScreenHC();
+
                           } else if (index == 10) {
                             provider.showMaintenanceChargeScreenHC();
                           } else if (index == 11) {

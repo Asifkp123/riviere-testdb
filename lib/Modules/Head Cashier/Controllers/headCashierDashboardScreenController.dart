@@ -141,6 +141,18 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     showHeadCashierInfoScreen = true;
     notifyListeners();
   }
+  void showBackHeadCashierInfo() {
+    showHeadCashierInfoScreen = true;
+    showHeadCashierTotalReceivedScreen = false;
+    showSalesByCashHC = false;
+    showSalesByCashHC = false;
+    showSalesByCardHC = false;
+    showPenaltyDetailScreenHC = false;
+    showCorporateCustomersDetailScreenHC = false;
+    _selectedIndex=1;
+    notifyListeners();
+  }
+
 
   StaffDetailsClass? edit;
   void showHeadCashierEditPagee(StaffDetailsClass staff,) {

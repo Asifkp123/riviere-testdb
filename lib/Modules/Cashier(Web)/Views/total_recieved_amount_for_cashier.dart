@@ -7,10 +7,12 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../Controllers/casher_controller.dart';
 
 class TotalReceivedAmountForCashier extends StatelessWidget {
-  const TotalReceivedAmountForCashier({super.key});
+  String fromWhere;
+   TotalReceivedAmountForCashier({super.key,required this.fromWhere});
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -23,11 +25,20 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        InkWell(
-                          onTap: () {
-                            back(context);
-                          },
-                          child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                        Consumer<HeadCashierDashboardScreenProvider>(
+                          builder: (context21,hcDPro,child) {
+                            return InkWell(
+                              onTap: () {
+                                if(fromWhere=="CASHIER"){
+                                  back(context);
+                                }else{
+                                  hcDPro.showBackHeadCashierInfo();
+                                }
+
+                              },
+                              child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                            );
+                          }
                         ),
                         sizedBoxWT10,
                         Text_Widget(

@@ -1421,12 +1421,8 @@ bool isLoadingDailySettlement=false;
   }
 
   List<Map<String, dynamic>> customersByCashReceivedList = [];
-  Future<void> fetchCustomersByCashReceived(String staffId) async {
-
+  Future<void> fetchCustomersByCashReceived(String staffId,DateTime startDate,DateTime endDate ) async {
     customersByCashReceivedList.clear();
-    DateTime startDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day);
-    DateTime endDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day, 23, 59, 59, 999);
-
  final billsSnapshot= await db.collection('BILLS')
         .where("ADDED_BY_ID",isEqualTo: staffId)
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)

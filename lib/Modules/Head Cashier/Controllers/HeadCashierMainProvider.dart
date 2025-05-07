@@ -341,6 +341,8 @@ class HeadCashierMainProvider with ChangeNotifier {
   void setSelectedStaff(String name, String id) {
     _selectedStaffName = name;
     selectedStaffId = id;
+    print("staf iddd    :  "+selectedStaffId!);
+    print("staf iddd222   :  "+id);
     notifyListeners();
   }
 
@@ -355,7 +357,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   String? selectedCashierId;
   String? fromDateString;
-
+DateTime selectedDateForCashier=DateTime.now();
   Future<void> selectCusFromDateForCash(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -366,7 +368,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
     if (picked != null) {
       _selectedDate = picked;
-
+      selectedDateForCashier=picked;
       displayDate = "${picked.day}/${picked.month}/${picked.year}";
       fromDateString = displayDate;
 
@@ -2611,8 +2613,5 @@ class HeadCashierMainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
-
-
-
 
 }

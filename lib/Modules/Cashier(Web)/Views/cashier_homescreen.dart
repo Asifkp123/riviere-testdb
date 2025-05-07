@@ -662,32 +662,34 @@ class CashierHomeScreen extends StatelessWidget {
                               onTap: () async {
                                 if (index == 0) {
                                   await cashierPro.fetchTotalProductsFromTotalSales(docId,);
-                                  callNext(TotalSalesAmountForCashier(
-                                    userName: searchedModel.staffName, userType: searchedModel.searchType,), context);
+                                  callNext(TotalSalesAmountForCashier(fromWhere: 'CASHIER',), context);
                                 } else if (index == 1) {
-                                  await cashierPro.fetchCustomersByCashReceived(docId);
-                                  callNext(const TotalReceivedAmountForCashier(),context);
+                                  DateTime day=cashierPro.selectedCashierDateTime;
+                                  DateTime startDate = DateTime(day.year, day.month, day.day);
+                                  DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                                  await cashierPro.fetchCustomersByCashReceived(docId,startDate,endDate);
+                                  callNext(TotalReceivedAmountForCashier(fromWhere: 'CASHIER',),context);
                                 } else if (index == 2) {
                                   await cashierPro.fetchCustomersByPaymentType(docId,'CASH');
-                                  callNext(const SalesByCashForCashier(), context);
+                                  callNext(SalesByCashForCashier(fromWhere: 'CASHIER'), context);
                                 } else if (index == 3) {
                                   await cashierPro.fetchCustomersByPaymentType(docId,'CARD');
-                                  callNext(const SalesByCardForCashier(), context);
+                                  callNext(SalesByCardForCashier(fromWhere: 'CASHIER'), context);
                                 } else if (index == 4) {
                                   await cashierPro.fetchCustomersByPaymentType(docId,'LOST');
-                                  callNext(const BottleLossForCashier(), context);
+                                  callNext( BottleLossForCashier(fromWhere: 'CASHIER'), context);
                                 } else if (index == 5) {
                                   await cashierPro.fetchCustomersByPaymentType(docId,'CREDIT');
-                                  callNext(const CorporateCustomersForCashier(), context);
+                                  callNext( CorporateCustomersForCashier(fromWhere: 'CASHIER'), context);
                                 } else if (index == 6) {
-                                  callNext(const SalesByCardForCashier(), context);
+                                  // callNext(const SalesByCardForCashier(), context);
                                 } else if (index == 7) {
-                                  callNext(const BottleLossForCashier(), context);
+                                  // callNext(const BottleLossForCashier(), context);
                                 } else if (index == 8) {
                                   callNext(const CompanyAdjustmentForCashier(), context);
                                 } else if (index == 9) {
-                                  callNext(const CorporateCustomersForCashier(),
-                                      context);
+                                  // callNext(const CorporateCustomersForCashier(),
+                                  //     context);
                                 } else if (index == 10) {
                                   callNext(const MaintenancechargeCashierscreen(),
                                       context);
