@@ -230,20 +230,16 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                              if(sidebarProvider.showSalesByCash == true){
                                print("showSalesByCash");
                                value22.fetchCustomersByPaymentTypeForHeadCashier('CASH',firstDate,endDate);
-                               value22.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
                              }
                             else if(sidebarProvider.showSalesByCard == true){
                                print("showSalesByCard");
                                value22.fetchCustomersByPaymentTypeForHeadCashier('CARD',firstDate,endDate);
-                               value22.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
                              }else if(sidebarProvider.showCorporateCustomersDetailScreen == true){
                                print("showCorporateCustomersDetailScreen");
                                value22.fetchCustomersByPaymentTypeForHeadCashier('CREDIT',firstDate,endDate);
-                               value22.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
                              }else if(sidebarProvider.showPenaltyDetailScreen == true){
                                print("showPenaltyDetailScreen");
                                value22.fetchCustomersByPaymentTypeForHeadCashier('LOST',firstDate,endDate);
-                               value22.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
                              }
                         }
                         }
