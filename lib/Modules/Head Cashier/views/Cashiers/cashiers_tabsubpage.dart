@@ -8,7 +8,6 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Admin(web)/models/adminModels.dart';
-import '../../model/modelClass.dart';
 import 'cashier_edit_screen.dart';
 
 class CashiersTabsubpage extends StatelessWidget {
@@ -74,28 +73,7 @@ class CashiersTabsubpage extends StatelessWidget {
                   return InkWell(
                     onTap: () {
                       value1.clearDropdownData();
-                      final dummyCashier = CashierData(
-                        cashierId: 'C001',
-                        cashierName: 'John Doe',
-                        cashierPhone: '+1234567890',
-                        totalCashReceived: 1500.75,
-                        transactions: [
-                          {
-                            'transactionId': 'T001',
-                            'amount': 500.0,
-                            'date': '2025-05-01',
-                            'description': 'Cash deposit'
-                          },
-                          {
-                            'transactionId': 'T002',
-                            'amount': 1000.75,
-                            'date': '2025-05-02',
-                            'description': 'Payment received'
-                          },
-                        ],
-                      );
-
-                      provider.showHeadCashierInfo(staff,dummyCashier);
+                      provider.showHeadCashierInfo(staff);
                     },
                     child: Container(
                       padding:
