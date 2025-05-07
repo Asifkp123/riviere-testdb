@@ -1,74 +1,93 @@
-// import 'package:flutter/material.dart';
-// import 'package:provider/provider.dart';
-//
-// import '../Controllers/cashierSettlementProvider.dart';
-//
-// class PaginationForSettlementWidget extends StatelessWidget {
-//   @override
-//   Widget build(BuildContext context) {
-//     return Consumer<CashierSettlementProvider>(
-//       builder: (context, val, child) {
-//         int totalPages = (val.settlementDocCount / val.settlementPageSize).ceil();
-//         int currentPage = val.settlementCurrentPageIndex;
-//
-//         return Container(
-//           height: MediaQuery.of(context).size.height / 12,
-//           padding: EdgeInsets.symmetric(horizontal: 16),
-//           color: Colors.white,
-//           child: Row(
-//             mainAxisAlignment: MainAxisAlignment.center,
-//             children: [
-//               InkWell(
-//                 onTap: () {
-//                   if (currentPage > 1) {
-//                     // val.fetchSettlements(isRefresh: true, isNext: false);
-//                     val.fetchSettlements(isRefresh: true, );
-//                   }
-//                 },
-//                 child: const Icon(Icons.arrow_back_ios_rounded, size: 15),
-//               ),
-//               const SizedBox(width: 20),
-//               Row(
-//                 children: List.generate(
-//                   totalPages > 5 ? 5 : totalPages,
-//                       (index) {
-//                     int pageNum = index + 1;
-//                     if (totalPages > 5) {
-//                       if (currentPage <= 3) {
-//                         pageNum = index + 1;
-//                       } else if (currentPage >= totalPages - 2) {
-//                         pageNum = totalPages - 4 + index;
-//                       } else {
-//                         pageNum = currentPage - 2 + index;
-//                       }
-//                     }
-//                     if (pageNum > totalPages || pageNum < 1) return const SizedBox.shrink();
-//                     return Padding(
-//                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
-//                       child: Text(
-//                         pageNum.toString(),
-//                         style: TextStyle(
-//                           fontWeight: pageNum == currentPage ? FontWeight.bold : FontWeight.normal,
-//                           color: pageNum == currentPage ? const Color(0xffEE2724) : Colors.black,
-//                         ),
-//                       ),
-//                     );
-//                   },
-//                 ),
-//               ),
-//               const SizedBox(width: 20),
-//               InkWell(
-//                 onTap: () {
-//                   if (currentPage < totalPages) {
-//                     val.fetchSettlements(isRefresh: true, isNext: true);
-//                   }
-//                 },
-//                 child: const Icon(Icons.arrow_forward_ios_outlined, size: 15),
-//               ),
-//             ],
-//           ),
-//         );
-//       },
-//     );
-//   }
-// }
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import '../Controllers/cashierSettlementProvider.dart';
+
+class PaginationForSettlementWidget extends StatelessWidget {
+  const PaginationForSettlementWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.height;
+
+    return Consumer<CashierSettlementProvider>(
+      builder: (context, provider, child) {
+        // Calculate the current page based on the number of settlements and page size
+        final int pageSize = 10; // Match the page size from the provider
+        final int currentPage = (provider.settlements.length / pageSize).ceil();
+        final bool hasPreviousPage = currentPage > 1;
+        final bool hasNextPage = provider.hasMoreData;
+
+        return Container(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+          color: Colors.white,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Previous Button
+              GestureDetector(
+                onTap: hasPreviousPage
+                    ? () {
+                  // Clear current data and fetch from the beginning
+                  provider.fetchSettlements(isRefresh: true);
+                }
+                    : null,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: hasPreviousPage ? Colors.blue : Colors.grey[300],
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                  child: Text(
+                    "Previous",
+                    style: GoogleFonts.poppins(
+                      color: hasPreviousPage ? Colors.white : Colors.grey[600],
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 20),
+              // Current Page Indicator
+              Text(
+                "Page $currentPage",
+                style: GoogleFonts.poppins(
+                  color: Colors.black,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(width: 20),
+              // Next Button
+              GestureDetector(
+                onTap: hasNextPage
+                    ? () {
+                  // Fetch the next page of data
+                  provider.fetchSettlements();
+                }
+                    : null,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: hasNextPage ? Colors.blue : Colors.grey[300],
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                  child: Text(
+                    "Next",
+                    style: GoogleFonts.poppins(
+                      color: hasNextPage ? Colors.white : Colors.grey[600],
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
