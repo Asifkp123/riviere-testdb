@@ -505,7 +505,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                             provider.getCustomers(
                                                 widget.executive!.staffId!,
                                                 widget.isSalesExecutive,
-                                                widget.executive!.staffRegionId);
+                                                widget.executive!.staffRegionId,'');
                                           }
                                           callNext(
                                               CustomersForRoute(
