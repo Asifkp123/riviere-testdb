@@ -23,6 +23,10 @@ class CashierSettlement {
   double salesByCash;
   double salesByCard;
   String documentId;
+  double salesByCashCount;
+  double salesByCardCount;
+  double salesByCreditCount;
+  double PenaltyCount;
 
   CashierSettlement({
     required this.docId,
@@ -47,6 +51,10 @@ class CashierSettlement {
     required this.salesByCash,
     required this.salesByCard,
     required this.documentId,
+    required this.salesByCashCount,
+    required this.salesByCardCount,
+    required this.salesByCreditCount,
+    required this.PenaltyCount,
   });
 
   factory CashierSettlement.fromMap(Map<String, dynamic> data, String documentId) {
@@ -62,7 +70,7 @@ class CashierSettlement {
       cashier: data['CASHIER'] ?? '',
       cashierId: data['CASHIER_ID'] ?? '',
       cashierPhone: data['CASHIER_PHONE'] ?? '',
-      salesman: data['SALESMAN'] ?? '',
+      salesman: data['STAFF_NAME'] ?? '',
       penalty: (data['PENALTY'] as num?)?.toDouble() ?? 0.0,
       companyAdjustment: (data['COMPANY_ADJUSTMENT'] as num?)?.toDouble() ?? 0.0,
       cashReceived: (data['CASH_RECEIVED'] as num?)?.toDouble() ?? 0.0,
@@ -73,6 +81,11 @@ class CashierSettlement {
       salesByCash: (data['SALES_BY_CASH'] as num?)?.toDouble() ?? 0.0,
       salesByCard: (data['SALES_BY_CARD'] as num?)?.toDouble() ?? 0.0,
       documentId: documentId,
+      salesByCashCount: (data['SALES_BY_CASH_COUNT'] as num?)?.toDouble() ?? 0.0,
+      salesByCardCount: (data['SALES_BY_CARD_COUNT'] as num?)?.toDouble() ?? 0.0,
+      salesByCreditCount: (data['CORPORATE_CUSTOMER_COUNT'] as num?)?.toDouble() ?? 0.0,
+      PenaltyCount: (data['PENALTY_COUNT'] as num?)?.toDouble() ?? 0.0,
+
     );
   }
 }

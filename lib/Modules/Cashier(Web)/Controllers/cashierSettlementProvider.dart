@@ -267,4 +267,29 @@ class CashierSettlementProvider with ChangeNotifier {
     } catch (e) {
       print('Error downloading Excel: $e');
     }
+  }
+  void resetAndFetchPendingTaskProvider() {
+    resetPendingFilters();
+    fetchSettlements();
+  }
+  final TextEditingController searchController = TextEditingController();
+
+
+  void resetPendingFilters() {
+
+    // Reset filter fields
+    _searchQuery = '';
+    _filterDate = null;
+    _filterCashier = null;
+
+    // Reset pagination
+    _lastDocument = null;
+    _hasMoreData = true;
+    searchController.clear();
+    // Clear settlements list
+    _settlements.clear();
+
+
+    // Notify listeners to update UI
+    notifyListeners();
   }}

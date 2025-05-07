@@ -36,7 +36,7 @@ class DashboardScreenForHeadCashier extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(child: StatusCard(title: 'Pending', count: 62)),
+                Expanded(child: StatusCard(title: 'Total Routes', count: 62)),
                 sizedBoxWT15,
                 Expanded(child: StatusCard(title: 'Completed', count: 60)),
                 sizedBoxWT15,

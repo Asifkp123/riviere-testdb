@@ -29,7 +29,7 @@ class OrderCardList extends StatelessWidget {
             onTap: () {
               // callNext(AddRegionScreen(),context);
             },
-            child:  PendingOrderDetailCard(isFromSalesmanRoute: true, items: EnquiryModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,));
+            child:  PendingOrderDetailCard(isFromSalesmanRoute: true, items: EnquiryModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,from: '',));
       },
     );
   }

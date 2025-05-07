@@ -1979,13 +1979,22 @@ class HeadCashierMainProvider with ChangeNotifier {
 
         for (var doc in paymentSnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          DateTime parsedDate;
+          if (data['ADDED_DATE'] is Timestamp) {
+            parsedDate = (data['ADDED_DATE'] as Timestamp).toDate();
+          } else if (data['ADDED_DATE'] is String) {
+            parsedDate = DateTime.parse(data['ADDED_DATE']);
+          } else {
+            parsedDate = DateTime.now();
+          }
 
           paymentDetails.add({
             'billId': doc.id,
             'amount': data['TOTAL_PRICE'] ?? 0.0,
-            'date': data['ADDED_DATE'] != null
-                ? (data['ADDED_DATE'] as Timestamp).toDate()
-                : DateTime.now(),
+            'date': parsedDate,
+            // 'date': data['ADDED_DATE'] != null
+            //     ? (data['ADDED_DATE'] as Timestamp).toDate()
+            //     : DateTime.now(),
             'paymentMethod': (data['PAYMENT_TYPE'] is String)
                 ? data['PAYMENT_TYPE']
                 : (data['PAYMENT_TYPE'] is List && data['PAYMENT_TYPE'].isNotEmpty)
@@ -2049,12 +2058,19 @@ class HeadCashierMainProvider with ChangeNotifier {
       for (var doc in paymentSnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
+        DateTime parsedDate;
+        if (data['ADDED_DATE'] is Timestamp) {
+          parsedDate = (data['ADDED_DATE'] as Timestamp).toDate();
+        } else if (data['ADDED_DATE'] is String) {
+          parsedDate = DateTime.parse(data['ADDED_DATE']);
+        } else {
+          parsedDate = DateTime.now();
+        }
+
         filterpaymentDetails.add({
           'billId': doc.id,
           'amount': data['TOTAL_PRICE'] ?? 0.0,
-          'date': data['ADDED_DATE'] != null
-              ? (data['ADDED_DATE'] as Timestamp).toDate()
-              : DateTime.now(),
+          'date': parsedDate,
           'customerId': data['CUSTOMER_ID'] ?? '',
           'paymentMethod': (data['PAYMENT_TYPE'] is String)
               ? data['PAYMENT_TYPE']
@@ -2105,7 +2121,9 @@ class HeadCashierMainProvider with ChangeNotifier {
                   return [
                     payment['billId'],
                     '${(payment['amount'])} AED',
-                    dateFormatter.format(payment['date']),
+                    payment['date'] != null
+                        ? dateFormatter.format(payment['date'])
+                        : '',
                     payment['paymentMethod']
                   ];
                 }).toList(),
@@ -2168,11 +2186,16 @@ class HeadCashierMainProvider with ChangeNotifier {
       // Data rows start at index 2
       int rowIndex = 2;
       for (int i = 0; i < paymentDetails.length; i++) {
+
+        final dateFormatter = DateFormat('dd/MM/yyyy');
+
         final payment = paymentDetails[i];
         List<String> row = [
           payment['billId'],
           '${(payment['amount'])} AED',
-          DateFormat('dd/MM/yyyy').format(payment['date']),
+          payment['date'] is DateTime
+              ? dateFormatter.format(payment['date'])
+              : '',
           payment['paymentMethod'],
         ];
 
@@ -2196,6 +2219,227 @@ class HeadCashierMainProvider with ChangeNotifier {
       print("Error exporting to Excel (Web): $e");
     }
   }
+
+  bool isFetchingSalesReport = false;
+  double totalSalesAmount = 0;
+  double totalSalesByCardAmount = 0;
+  int totalCountByCard = 0;
+  double totalSalesByCashAmount = 0;
+  int totalSalesByCashAmountCount = 0;
+  double totalCouponBookSaleAmount = 0;
+  int totalCouponBookSaleCount = 0;
+  double totalSalesByCorporateCustomers = 0;
+  int totalSalesByCorporateCustomersCount = 0;
+  double totalPenalty = 0;
+  int totalPenaltyCount = 0;
+
+  List<double> cashierSalesReportAmountList = [];
+  List<int> cashierSalesReportCountList = [];
+
+  Future<void> fetchSeOrRouteSalesReportForHeadCashier(
+       DateTime startDate, DateTime endDate) async {
+    // Prevent multiple simultaneous executions
+    if (isFetchingSalesReport) {
+      return;
+    }
+    try {
+      cashierSalesReportAmountList.clear();
+      cashierSalesReportCountList.clear();
+      isFetchingSalesReport = true;
+      // Initialize variables
+      totalSalesAmount = 0;
+      totalSalesByCardAmount = 0;
+      totalSalesByCashAmount = 0;
+      totalSalesByCashAmountCount = 0;
+      totalSalesByCorporateCustomers = 0;
+      totalSalesByCorporateCustomersCount = 0;
+      totalPenalty = 0;
+      totalPenaltyCount = 0;
+      // Use Future.wait to run queries in parallel
+      final results = await Future.wait([
+        // Get total sales amount
+        db
+            .collection("BILLS")
+            // .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('GRAND_TOTAL'))
+            .get(),
+        db.collection("BILLS")
+            // .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("PAYMENT_TYPE", arrayContains: "CARD")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('CARD'))
+            .get(),
+
+        db.collection("BILLS")
+            // .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("CARD", isGreaterThan: 0)
+            .count()
+            .get(),
+
+        db
+            .collection("BILLS")
+            // .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('CREDIT'))
+            .get(),
+        db
+            .collection("BILLS")
+            // .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("CREDIT", isGreaterThan: 0)
+            .count()
+            .get(),
+        db
+            .collection("BILLS")
+            // .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("PAYMENT_TYPE", arrayContains: "CASH")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('CASH'))
+            .get(),
+        db
+            .collection("BILLS")
+            // .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("CASH", isGreaterThan: 0)
+            .count()
+            .get(),
+        db
+            .collection("BILLS")
+            // .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('TOTAL_PRICE'))
+            .get(),
+        db
+            .collection("BILLS")
+            // .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .count()
+            .get(),
+      ]);
+
+      // Process results
+      totalSalesAmount = results[0].getSum('GRAND_TOTAL') ?? 0;
+      totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
+      totalCountByCard = results[2].count ?? 0;
+      totalSalesByCorporateCustomers = results[3].getSum('CREDIT') ?? 0;
+      totalSalesByCorporateCustomersCount = results[4].count ?? 0;
+      totalSalesByCashAmount = results[5].getSum('CASH') ?? 0;
+      totalSalesByCashAmountCount = results[6].count ?? 0;
+      totalPenalty = results[7].getSum('TOTAL_PRICE') ?? 0;
+      totalPenaltyCount = results[8].count ?? 0;
+      cashierSalesReportAmountList = [
+        totalSalesAmount,
+        totalSalesByCashAmount + totalSalesByCardAmount,
+        totalSalesByCashAmount,
+        totalSalesByCardAmount,
+        totalPenalty,
+        totalSalesByCorporateCustomers,
+      ];
+      cashierSalesReportCountList = [
+        0,
+        0,
+        totalSalesByCashAmountCount,
+        totalCountByCard,
+        totalPenaltyCount,
+        totalSalesByCorporateCustomersCount,
+      ];
+      notifyListeners();
+    }catch(e){
+      debugPrint("djjjjjjjjjjjj : "+e.toString());
+    }
+    finally {
+
+      isFetchingSalesReport = false;
+    }
+  }
+
+  // String selectedCashierDate = '';
+  // DateTime selectedCashierDateTime=DateTime.now();
+  // void selectCashierDate(DateTime date) {
+  //   selectedCashierDate = DateFormat('dd/MM/yyyy').format(date);
+  //   selectedCashierDateTime=date;
+  //   notifyListeners();
+  // }
+
+
+  List<Map<String, dynamic>> customersByPaymentTypeList = [];
+
+  Future<void> fetchCustomersByPaymentTypeForHeadCashier(String fromWhere,DateTime startDate,DateTime endDate) async {
+
+    customersByPaymentTypeList.clear();
+    // DateTime startDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day);
+    // DateTime endDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day, 23, 59, 59, 999);
+    QuerySnapshot<Map<String, dynamic>>?  billsSnapshot;
+    switch(fromWhere){
+      case "CASH":
+        billsSnapshot= await db.collection('BILLS')
+            // .where("ADDED_BY_ID",isEqualTo: staffId)
+            .where("CASH", isGreaterThan: 0)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .get();
+        break;
+      case "CARD":
+        billsSnapshot= await db.collection('BILLS')
+            // .where("ADDED_BY_ID",isEqualTo: staffId)
+            .where("CARD", isGreaterThan: 0)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .get();
+        break;
+      case "CREDIT":
+        billsSnapshot= await db.collection('BILLS')
+            // .where("ADDED_BY_ID",isEqualTo: staffId)
+            .where("CREDIT", isGreaterThan: 0)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .get();
+        break;
+      case "LOST":
+        billsSnapshot=await db.collection("BILLS")
+            // .where("ADDED_BY_ID", isEqualTo: staffId)
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
+        break;
+      default:
+        break;
+    }
+    customersByPaymentTypeList.clear();
+    if(billsSnapshot!=null){
+      for (var doc in billsSnapshot.docs) {
+        final data = doc.data();
+        double totalAmount=0;
+        if(fromWhere=="LOST"){
+          totalAmount=data["GRAND_TOTAL"]??0;
+        }else{
+          totalAmount=data[fromWhere]??0;
+        }
+        customersByPaymentTypeList.add({
+          'customer name': data["CUSTOMER_NAME"]??"",
+          'customer phone': data["CUSTOMER_PHONE"]??"",
+          'customer id': data["CUSTOMER_ID"]??"",
+          'totalAmount': totalAmount,
+          'time': data["ADDED_BY_DATE"].toDate(),
+        });
+      }
+    }
+    notifyListeners();
+  }
+
 
 
 
