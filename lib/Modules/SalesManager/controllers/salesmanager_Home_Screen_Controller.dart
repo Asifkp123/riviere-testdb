@@ -748,10 +748,11 @@ notifyListeners();
       String regionId,String routeNumber,String addedRegion,
       ) async {
     print("jjjjj" +regionId);
+    print("jjjxxxxjj" +addedRegion);
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
+     print (firstDate.toString()+"Ffffffffffffff"+endDate.toString());
     try {
       final aggregateQuery = await db.collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', isEqualTo: 'PHONEORDER')
@@ -778,7 +779,7 @@ notifyListeners();
 
       Query query = db
           .collection('SHORTAGE_OR_EXCESS')
-          .where("REGION_ID", isEqualTo: regionId)
+          .where("REGION_ID", isEqualTo: addedRegion)
           .where("TYPE", isEqualTo: "Shortage")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
@@ -793,6 +794,8 @@ notifyListeners();
       final aggregateQueryfoc =    await db
           .collection('FOC_REQUESTS')
           .where('REGION', isEqualTo: regionId)
+        .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+        .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .count()
           .get();
 
@@ -802,7 +805,9 @@ notifyListeners();
 
 final aggregateQueryEnquiry =    await db
           .collection("ENQUIRIES")
-          .where("REGION", isEqualTo: regionId)
+          .where("REGION", isEqualTo: regionId).where('ENQUIRY_STATUS',isEqualTo: 'SAVED')
+        .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+        .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .count()
           .get();
 
@@ -817,12 +822,12 @@ final aggregateQueryEnquiry =    await db
           .where('STATUS', isEqualTo: 'PENDING')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
-
+      print("Fetching CANCELLED DSRs with: REGION_ID=$addedRegion, ORDER_TYPE=DSR, DATE=$firstDate to $endDate");
       if (routeNumber != "All") {
         query2 = query2.where('ROUTE_NUMBER', isEqualTo: routeNumber);
       }
 
-      final aggregateQuerySnapshot = await query.count().get();
+      final aggregateQuerySnapshot = await query2.count().get();
 
       dSRClearenceRequestCount = aggregateQuerySnapshot.count ?? 0;
 

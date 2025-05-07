@@ -39,8 +39,10 @@ class RoutesHomeScreen extends StatelessWidget {
                   value.setRouteCategory(category);
                 },
                 onToggleIndexChanged: (index) {
-                  value.setPageIndex;
-                  // managerProvider.searchController.clear();
+                  managerProvider.searchController.clear();
+                  managerProvider.searchRoutes(''); // Reset search results
+                  value.setPageIndex(index);
+
                 },
 
               ),

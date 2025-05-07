@@ -255,8 +255,6 @@ class CashierProvider with ChangeNotifier {
           .get();
     }
 
-    // final combinedResults = [...nameSnapshot.docs, ...routeSnapshot.docs];
-
     salesExecutiveAndRouteList.clear();
     for (var element in querySnapshot.docs) {
       if (!addedDocumentIds.contains(element.id)) {
@@ -282,11 +280,10 @@ class CashierProvider with ChangeNotifier {
         );
         addedDocumentIds.add(element.id);
       }
-
     }
-
     notifyListeners();
   }
+
   searchSalesAlradyFetchedExecutiveOrRouteNumber(String query) async {
 
 

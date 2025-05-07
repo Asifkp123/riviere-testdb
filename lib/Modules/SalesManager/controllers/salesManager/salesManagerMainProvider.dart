@@ -732,21 +732,29 @@ class SalesManagerMainProvider with ChangeNotifier {
   // get Count For Active and vacation....
   int activeCountSalesMen = 0;
   int vacationCountSalesMan = 0;
-  Future<void> getActiveAndVacationCount(String region,String jobRole) async {
-    print('Active List Length: ${salesExecutiveListAcitve.length}');
-    print('Vacation List Length: ${salesExecutiveListVacation.length}');
-    salesExecutiveListAcitve.clear();
-    salesExecutiveListVacation.clear();
-    salesMenList.clear();
+  Future<void> getActiveAndVacationCount(String region, String jobRole) async {
+    if (_isLoading) return;
+
+    _isLoading = true;
+    notifyListeners();
+
+    activeCountSalesMen = 0;
+    vacationCountSalesMan = 0;
+
     await getAllStaffActive(region, jobRole);
     await getAllStaffVacation(region, jobRole);
+
     activeCountSalesMen = salesExecutiveListAcitve.length;
     vacationCountSalesMan = salesExecutiveListVacation.length;
 
     print('Active Count: $activeCountSalesMen');
     print('Vacation Count: $vacationCountSalesMan');
+
+    _isLoading = false;
     notifyListeners();
   }
+
+
 
 
   // get Driver Details........
@@ -2891,6 +2899,7 @@ String excessToDate="";
 
   String salesReportFromDate="";
   DateTime? salesReportFromDateTime=DateTime.now();
+  DateTime? salesReportToDateTime=DateTime.now();
   String salesReportToDate="";
   setSalesReportFromDate(DateTime date){
     salesReportToDate="";
@@ -2900,7 +2909,9 @@ String excessToDate="";
   }
 
   setSalesReportToDate(DateTime date){
+    salesReportToDateTime=date;
     salesReportToDate=DateFormat('dd-MM-yyyy').format(date);
+
     notifyListeners();
   }
 
@@ -3090,15 +3101,17 @@ String excessToDate="";
 List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   String selectedRoute="";
   void selectRouteNumber(String value) {
-    selectedRoute = value;
-    notifyListeners();
-    String today = DateFormat('dd-MM-yyyy').format(DateTime.now());
-    missingFromDate = today;
-    missingToDate =   today;
-    excessFromDate =  today;
-    excessToDate =    today; // Assuming you meant to set this as well
-    notifyListeners();
+    Future.microtask(() {
+      selectedRoute = value;
+      notifyListeners();
+      String today = DateFormat('dd-MM-yyyy').format(DateTime.now());
+      missingFromDate = today;
+      missingToDate = today;
+      excessFromDate = today;
+      excessToDate = today;
+    });
   }
+
 
   Future<void> fetchSalesMangerRoutes(String regionId) async {
     print("regionID" +regionId);
@@ -4710,21 +4723,99 @@ print("clmelvmev" +focDoc.id);
     }
   }
 
-  Future<void> fetchFOCStatusRouteWiseData(String addedRegion,String status,DateTime startDate, DateTime endDate,String routeNumber) async {
-    print('fvfvfvfv');
+  // Future<void> fetchFOCStatusRouteWiseData(String addedRegion,String status,DateTime startDate, DateTime endDate,String routeNumber) async {
+  //   print('fvfvfvfv');
+  //   try {
+  //     combinedList.clear();
+  //
+  //     // Fetch all FOC requests with status = PENDING for the given region
+  //     QuerySnapshot focSnapshot = await db
+  //         .collection('FOC_REQUESTS')
+  //         .where('REGION', isEqualTo: addedRegion)
+  //         .where('STATUS', isEqualTo: status)
+  //         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+  //       .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
+  //       .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
+  //
+  //         .get();
+  //
+  //     if (focSnapshot.docs.isNotEmpty) {
+  //       for (var focDoc in focSnapshot.docs) {
+  //         final focData = focDoc.data() as Map<String, dynamic>;
+  //         final customerId = focData['CUSTOMER_ID'] as String?;
+  //
+  //         Map<String, dynamic>? enquiryData;
+  //
+  //         // If customer ID is available, try to fetch their ENQUIRIES data
+  //         if (customerId != null) {
+  //           final enquirySnapshot = await db
+  //               .collection('CUSTOMERS')
+  //               .where('CUSTOMER_ID', isEqualTo: customerId)
+  //               .where('REGION', isEqualTo: addedRegion)
+  //               .limit(1)
+  //               .get();
+  //
+  //           if (enquirySnapshot.docs.isNotEmpty) {
+  //             enquiryData = enquirySnapshot.docs.first.data() as Map<String, dynamic>;
+  //           }
+  //         }
+  //
+  //         // Combine both FOC and ENQUIRY data into the model
+  //         final combined = FOCCombinedModel.fromData(
+  //           focData: focData,
+  //           enquiryData: enquiryData, id: focDoc.id,
+  //         );
+  //         print("clmelvmev" +focDoc.id);
+  //
+  //         combinedList.add(combined);
+  //       }
+  //     } else {
+  //       print("No FOC requests found for region: $addedRegion");
+  //     }
+  //
+  //     originalList = List.from(combinedList); // store a copy
+  //     notifyListeners();
+  //
+  //     countFOC = getFOCCount().toString();
+  //     print("Total FOC: $countFOC");
+  //   } catch (e, stack) {
+  //     print("Error fetching FOC data: $e\n$stack");
+  //   }
+  // }
+  Future<void> fetchFOCStatusRouteWiseData(String addedRegion, String status, DateTime startDate, DateTime endDate, String routeNumber) async {
+    print('Fetching FOC data with: region=$addedRegion, status=$status, route=$routeNumber, startDate=$startDate, endDate=$endDate');
+    _isLoading = true;
+    notifyListeners();
+
     try {
       combinedList.clear();
+      // _errorMessage = null;
 
-      // Fetch all FOC requests with status = PENDING for the given region
-      QuerySnapshot focSnapshot = await db
+      // Convert startDate and endDate to UTC
+      DateTime startDateUtc = startDate.toUtc();
+      DateTime endDateUtc = endDate.toUtc();
+
+      print('UTC range: startDateUtc=$startDateUtc, endDateUtc=$endDateUtc');
+
+      // Start building the query
+      Query query = db
           .collection('FOC_REQUESTS')
           .where('REGION', isEqualTo: addedRegion)
-          .where('STATUS', isEqualTo: status)
-          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-        .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
+          .where('STATUS', isEqualTo: status);
 
-          .get();
+      // Only add ROUTE_NUMBER filter if routeNumber is not "All"
+      if (routeNumber.trim().toLowerCase() != 'all') {
+        query = query.where('ROUTE_NUMBER', isEqualTo: routeNumber.trim());
+      }
+
+      // Add date range filters
+      query = query
+          .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDateUtc))
+          .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDateUtc));
+
+      QuerySnapshot focSnapshot = await query.get();
+
+      print('FOC documents found: ${focSnapshot.docs.length}');
 
       if (focSnapshot.docs.isNotEmpty) {
         for (var focDoc in focSnapshot.docs) {
@@ -4733,7 +4824,6 @@ print("clmelvmev" +focDoc.id);
 
           Map<String, dynamic>? enquiryData;
 
-          // If customer ID is available, try to fetch their ENQUIRIES data
           if (customerId != null) {
             final enquirySnapshot = await db
                 .collection('CUSTOMERS')
@@ -4747,29 +4837,31 @@ print("clmelvmev" +focDoc.id);
             }
           }
 
-          // Combine both FOC and ENQUIRY data into the model
           final combined = FOCCombinedModel.fromData(
             focData: focData,
-            enquiryData: enquiryData, id: focDoc.id,
+            enquiryData: enquiryData,
+            id: focDoc.id,
           );
-          print("clmelvmev" +focDoc.id);
-
+          print("Added FOC: ${focDoc.id}");
           combinedList.add(combined);
         }
       } else {
         print("No FOC requests found for region: $addedRegion");
       }
 
-      originalList = List.from(combinedList); // store a copy
-      notifyListeners();
-
+      originalList = List.from(combinedList);
       countFOC = getFOCCount().toString();
       print("Total FOC: $countFOC");
+      print('Combined list: ${combinedList.length} items');
     } catch (e, stack) {
       print("Error fetching FOC data: $e\n$stack");
+      // _errorMessage = 'Failed to load FOC data';
+      combinedList.clear();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
   }
-
   
   void changeStatusOfFocRequest(String id,String addedbyId,String addedByName,String addedByPhone,BuildContext context,String addedregion){
     print("fvmfvkmfkvmfv");
