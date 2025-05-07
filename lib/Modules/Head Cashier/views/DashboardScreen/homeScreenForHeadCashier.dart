@@ -47,6 +47,7 @@ import 'package:riviere/Modules/Head%20Cashier/views/Settlement%20Report/finance
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Controllers/HeadCashierMainProvider.dart';
+import '../Cashiers/cashier_edit_screen.dart';
 
 class HomeScreenForHeadCashier extends StatelessWidget {
   String adminName;
@@ -491,9 +492,14 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                                                                                                                     ? MaintenanceChargeDetailScreenCashierForHeadCashier()
                                                                                                                                     : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 1
                                                                                                                                         ? CouponBookSaleDetailScreenCashierForHeadCashier()
+
                                                                                                                                         : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 1
                                                                                                                                             ? CashiersDetailsScreen(staff: sidebarProvider.selectedStaff!)
-                                                                                                                                            : sections[sidebarProvider.selectedIndex],
+                                                                                                                                              :  sidebarProvider.showHeadCashierEditPage == true && sidebarProvider.selectedIndex == 1
+                                                                                                                                                ?CashierEditScreen(staff: sidebarProvider.edit!)
+                                                                                                                                            : sections[sidebarProvider.selectedIndex]
+
+
                       ),
                     ],
                   ),

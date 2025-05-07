@@ -110,7 +110,6 @@ class CashiersDetailsScreen extends StatelessWidget {
                   InkWell(
                       onTap: () {
                         provider.backToPreviousHeadCashierTabSubScreen();
-
                         value.clearDropdownData();
                       },
                       child: const Icon(
@@ -181,303 +180,298 @@ class CashiersDetailsScreen extends StatelessWidget {
                   SizedBox(
                     width: width / 24,
                   ),
-                  // first dropdown.....
 
-                  Expanded(
-                    child: Container(
-                      width: width / 6.2,
-                      height: height / 17,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(color: const Color(0xFF9B9B9B)),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 6,
-                            spreadRadius: -0.25,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
+                    // first dropdown.....
+                    Expanded(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        width: width / 6.2,
+                        height: height / 17,
                         decoration: BoxDecoration(
-                          color: Colors.white,
                           borderRadius: BorderRadius.circular(30),
-                        ),
-                        child: Row(
-                          children: [
-                            // Search icon
-                            // Icon(
-                            //   Icons.search,
-                            //   color: const Color(0xFF9B9B9B),
-                            //   size: width / 70,
-                            // ),
-                            const SizedBox(width: 8),
-                            // Display selected search mode
-                            Expanded(
-                              child: Text(
-                                value.hasSearched
-                                    ? (value.isSearchingExecutive
-                                    ? "Executive"
-                                    : (value.isSearchingDriver ? "Driver" : "Salesman"))
-                                    : "Select type",
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: width / 125,
-                                ),
-                              ),
+                          border: Border.all(color: const Color(0xFF9B9B9B)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
                             ),
-                            // Dropdown button
-                            // PopupMenuButton with corrected values
-                            PopupMenuButton<String>(
-                              onSelected: (String searchType) {
-
-                                value.setSearchMode(searchType, null);
-                                value.setHasSearched(true);
-                              },
-                              icon: Icon(
-                                Icons.arrow_drop_down,
-                                color: const Color(0xFF9B9B9B),
-                                size: width / 70,
-                              ),
-                              itemBuilder: (BuildContext context) => [
-                                const PopupMenuItem<String>(
-                                  value: "Executive",
-                                  child: Text(
-                                    "Executive",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                                const PopupMenuItem<String>(
-                                  value: "Salesman",
-                                  child: Text(
-                                    "Salesman",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                                const PopupMenuItem<String>(
-                                  value: "Driver",
-                                  child: Text(
-                                    "Driver",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 6,
+                              spreadRadius: -0.25,
+                              offset: const Offset(0, 4),
                             ),
                           ],
                         ),
-                      ),
-                    ),
-                  ),
-                   SizedBox(width: 10),
-                  // Second Dropdown - Staff Selection
-                  Expanded(
-                    child: Container(
-                      width: width / 6.2,
-                      height: height / 17,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(color: const Color(0xFF9B9B9B)),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(30),
                           ),
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 6,
-                            spreadRadius: -0.25,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        child: Row(
-                          children: [
-                            // Icon(
-                            //   Icons.search,
-                            //   color: const Color(0xFF9B9B9B),
-                            //   size: width / 70,
-                            // ),
-                            const SizedBox(width: 8),
-                            // Show loading indicator while fetching staff
-                            if (value.loadingDetails)
-                              SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: const Color(0xFF9B9B9B),
-                                ),
-                              )
-                            else
-                            // Display selected staff name or placeholder
+                          child: Row(
+                            children: [
+                              // Search icon
+                              // Icon(
+                              //   Icons.search,
+                              //   color: const Color(0xFF9B9B9B),
+                              //   size: width / 70,
+                              // ),
+                              const SizedBox(width: 8),
+                              // Display selected search mode
                               Expanded(
                                 child: Text(
-                                  value.selectedStaffName?.isNotEmpty == true
-                                      ? value.selectedStaffName!
-                                      : "Select Staff...",
+                                  value.hasSearched
+                                      ? (value.isSearchingExecutive
+                                      ? "Executive"
+                                      : (value.isSearchingDriver ? "Driver" : "Salesman"))
+                                      : "Select type",
                                   style: TextStyle(
                                     color: Colors.black,
                                     fontWeight: FontWeight.bold,
                                     fontSize: width / 125,
-                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               ),
+                              // Dropdown button
+                              // PopupMenuButton with corrected values
+                              PopupMenuButton<String>(
+                                onSelected: (String searchType) {
 
-                            if (!value.hasSearched)
-                              Icon(
-                                Icons.arrow_drop_down,
-                                color: Colors.grey.shade300,
-                                size: width / 70,
-                              )
-                            else
-                              InkWell(
-                                onTap: () async {
-
-                                  if (value.hasSearched) {
-                                    final from = value.isSearchingExecutive
-                                        ? "Executive"
-                                        : (value.isSearchingDriver ? "Driver" : "Salesman");
-                                    
-                                    if(from == "Salesman"){
-                                      value.getSalesmen(staff!.staffRouteId[0]);
-                                    }
-
-                                    value.setLoadingState(true);
-
-                                    await value.getStaff(staff!.staffId,from);
-
-                                    if (value.staffList.isNotEmpty) {
-
-                                      showMenu(
-                                        context: context,
-                                        position: RelativeRect.fromLTRB(
-                                          width / 2, //  horizontally
-                                          height / 8, //  vertically
-                                          width / 2,
-                                          0,
-                                        ),
-                                        items: value.staffList.map((staffItem) {
-                                          return PopupMenuItem<String>(
-                                            value: staffItem.staffName,
-                                            child: Text(
-                                              staffItem.staffName,
-                                              style:  TextStyle(
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                            onTap: () {
-                                              value.setSelectedStaff(staffItem.staffName,staffItem.staffId);
-                                              final from = value.isSearchingExecutive
-                                                  ? "Executive"
-                                                  : (value.isSearchingDriver ? "Driver" : "Salesman");
-
-                                              value.getCashierSettlementData(staffItem.staffId, staff!.staffId, from);
-                                              print("iddddddddddddd"+staffItem.staffId);
-                                              print("idddddddddddddCasher"+staff!.staffId);
-                                            },
-                                          );
-                                        }).toList(),
-                                      );
-                                    } else {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(
-                                          content: Text("No Staff"),
-                                          duration: Duration(seconds: 2),
-                                        ),
-                                      );
-                                    }
-                                  }
+                                  value.setSearchMode(searchType, null);
+                                  value.setHasSearched(true);
                                 },
-                                child: Icon(
+                                icon: Icon(
                                   Icons.arrow_drop_down,
                                   color: const Color(0xFF9B9B9B),
                                   size: width / 70,
                                 ),
+                                itemBuilder: (BuildContext context) => [
+                                  const PopupMenuItem<String>(
+                                    value: "Executive",
+                                    child: Text(
+                                      "Executive",
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                  const PopupMenuItem<String>(
+                                    value: "Salesman",
+                                    child: Text(
+                                      "Salesman",
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                  const PopupMenuItem<String>(
+                                    value: "Driver",
+                                    child: Text(
+                                      "Driver",
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                     SizedBox(width: 10),
+                    // Second Dropdown - Staff Selection
+                    Expanded(
+                      child: Container(
+                        width: width / 6.2,
+                        height: height / 17,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30),
+                          border: Border.all(color: const Color(0xFF9B9B9B)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 6,
+                              spreadRadius: -0.25,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                          child: Row(
+                            children: [
+                              // Icon(
+                              //   Icons.search,
+                              //   color: const Color(0xFF9B9B9B),
+                              //   size: width / 70,
+                              // ),
+                              const SizedBox(width: 8),
+                              // Show loading indicator while fetching staff
+                              if (value.loadingDetails)
+                                SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: const Color(0xFF9B9B9B),
+                                  ),
+                                )
+                              else
+                              // Display selected staff name or placeholder
+                                Expanded(
+                                  child: Text(
+                                    value.selectedStaffName?.isNotEmpty == true
+                                        ? value.selectedStaffName!
+                                        : "Select Staff...",
+                                    style: TextStyle(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: width / 125,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ),
+
+                              if (!value.hasSearched)
+                                Icon(
+                                  Icons.arrow_drop_down,
+                                  color: Colors.grey.shade300,
+                                  size: width / 70,
+                                )
+                              else
+                                InkWell(
+                                  onTap: () async {
+                                    if (value.hasSearched) {
+                                      final from = value.isSearchingExecutive
+                                          ? "Executive"
+                                          : (value.isSearchingDriver ? "Driver" : "Salesman");
+                                      value.setLoadingState(true);
+
+                                      await value.getStaff(staff!.staffId,from);
+
+                                      if (value.staffList.isNotEmpty) {
+
+                                        showMenu(
+                                          context: context,
+                                          position: RelativeRect.fromLTRB(
+                                            width / 2, //  horizontally
+                                            height / 8, //  vertically
+                                            width / 2,
+                                            0,
+                                          ),
+                                          items: value.staffList.map((staffItem) {
+                                            return PopupMenuItem<String>(
+                                              value: staffItem.staffName,
+                                              child: Text(
+                                                staffItem.staffName,
+                                                style:  TextStyle(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                              onTap: () {
+                                                value.setSelectedStaff(staffItem.staffName,staffItem.staffId);
+                                                final from = value.isSearchingExecutive
+                                                    ? "Executive"
+                                                    : (value.isSearchingDriver ? "Driver" : "Salesman");
+
+                                                value.setSelectedStaffAndCashier(staffItem.staffId, staff!.staffId);
+                                                value.getCashierSettlementData(staffItem.staffId, staff!.staffId, from);
+                                                print("iddddddddddddd"+staffItem.staffId);
+                                                print("idddddddddddddCasher"+staff!.staffId);
+                                              },
+                                            );
+                                          }).toList(),
+                                        );
+                                      } else {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text("No Staff"),
+                                            duration: Duration(seconds: 2),
+                                          ),
+                                        );
+                                      }
+                                    }
+                                  },
+                                  child: Icon(
+                                    Icons.arrow_drop_down,
+                                    color: const Color(0xFF9B9B9B),
+                                    size: width / 70,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
 
                   SizedBox(
                     width: width / 98,
                   ),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      elevation: 0,
-                      padding: EdgeInsets.zero,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                    ),
-                    onPressed: () {},
-                    child: Container(
-                      width: width / 10.5,
-                      height: height / 17,
-                      decoration: BoxDecoration(
-                        color: blue3F9D,
-                        borderRadius: BorderRadius.circular(28),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 6,
-                            spreadRadius: -0.25,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text_Widget(
-                            text: "Search",
-                            fontSize: width / 118,
-                            fontweight: wt500,
-                            color: Colors.white,
-                          ),
-                          // sizedBoxWT5,
-                          // Icon(
-                          //   Icons.search,
-                          //   color: whiteFFFF,
-                          //   size: width / 50,
-                          // ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  // ElevatedButton(
+                  //   style: ElevatedButton.styleFrom(
+                  //     elevation: 0,
+                  //     padding: EdgeInsets.zero,
+                  //     shape: RoundedRectangleBorder(
+                  //       borderRadius: BorderRadius.circular(30),
+                  //     ),
+                  //   ),
+                  //   onPressed: () {},
+                  //   child: Container(
+                  //     width: width / 10.5,
+                  //     height: height / 17,
+                  //     decoration: BoxDecoration(
+                  //       color: blue3F9D,
+                  //       borderRadius: BorderRadius.circular(28),
+                  //       boxShadow: [
+                  //         BoxShadow(
+                  //           color: Colors.black.withOpacity(0.1),
+                  //           blurRadius: 4,
+                  //           offset: const Offset(0, 2),
+                  //         ),
+                  //         BoxShadow(
+                  //           color: Colors.black.withOpacity(0.2),
+                  //           blurRadius: 6,
+                  //           spreadRadius: -0.25,
+                  //           offset: const Offset(0, 4),
+                  //         ),
+                  //       ],
+                  //     ),
+                  //     child: Row(
+                  //       mainAxisAlignment: MainAxisAlignment.center,
+                  //       children: [
+                  //         Text_Widget(
+                  //           text: "Search",
+                  //           fontSize: width / 118,
+                  //           fontweight: wt500,
+                  //           color: Colors.white,
+                  //         ),
+                  //         // sizedBoxWT5,
+                  //         // Icon(
+                  //         //   Icons.search,
+                  //         //   color: whiteFFFF,
+                  //         //   size: width / 50,
+                  //         // ),
+                  //       ],
+                  //     ),
+                  //   ),
+                  // ),
                   SizedBox(
                     width: width / 98,
                   ),
-                  Consumer<MainProvider>(builder: (context, value, child) {
+                  Consumer<HeadCashierMainProvider>(builder: (context, value, child) {
                     return ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         elevation: 0,
@@ -487,7 +481,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                         ),
                       ),
                       onPressed: () {
-                        value.selectCusFromDate(context);
+                        value.selectCusFromDateForCash(context);
                       },
                       child: Container(
                         width: width / 9.3,
@@ -514,7 +508,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text_Widget(
-                              text: "Today  |",
+                              text: "${value.displayDate} |",
                               fontSize: width / 118,
                               fontweight: FontWeight.w500,
                             ),
@@ -529,9 +523,23 @@ class CashiersDetailsScreen extends StatelessWidget {
                   SizedBox(
                     width: width / 98,
                   ),
+                  // Replace the existing PDF and Excel buttons with these implementations
+// This should be placed in your UI where the PDF and Excel buttons are defined
+
                   Center(
                     child: InkWell(
-                      onTap: () {},
+                      onTap: () {
+                        if (value.selectedStaffName?.isNotEmpty ?? false) {
+                          value.downloadSettlementPDF(context);
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text("Please select a staff member first"),
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                        }
+                      },
                       child: Container(
                         width: 44,
                         height: 44,
@@ -549,9 +557,10 @@ class CashiersDetailsScreen extends StatelessWidget {
                         ),
                         child: Center(
                             child: Image.asset(
-                          "assets/images/vscode-icons_file-type-pdf2.png",
-                          scale: 4,
-                        )),
+                              "assets/images/vscode-icons_file-type-pdf2.png",
+                              scale: 4,
+                            )
+                        ),
                       ),
                     ),
                   ),
@@ -560,7 +569,18 @@ class CashiersDetailsScreen extends StatelessWidget {
                   ),
                   Center(
                     child: InkWell(
-                      onTap: () {},
+                      onTap: () {
+                        if (value.selectedStaffName?.isNotEmpty ?? false) {
+                          value.downloadSettlementExcel(context);
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text("Please select a staff member first"),
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                        }
+                      },
                       child: Container(
                         width: 44,
                         height: 44,
@@ -578,9 +598,10 @@ class CashiersDetailsScreen extends StatelessWidget {
                         ),
                         child: Center(
                             child: Image.asset(
-                          "assets/images/vscode-icons_file-type-excel.png",
-                          scale: 4,
-                        )),
+                              "assets/images/vscode-icons_file-type-excel.png",
+                              scale: 4,
+                            )
+                        ),
                       ),
                     ),
                   ),
@@ -856,7 +877,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                     },
                   ):Center(
                         child: Text(
-                        "Select type",
+                        "Select staff",
                         style: TextStyle(
                         fontSize: 15,
                         fontWeight: wt400,

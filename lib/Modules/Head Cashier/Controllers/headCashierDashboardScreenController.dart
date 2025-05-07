@@ -62,6 +62,7 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
   bool? showCorporateCustomer2DetailScreen;
   bool? showPaymentHistoryScreen;
   bool? showHeadCashierInfoScreen;
+  bool? showHeadCashierEditPage;
   bool? showHeadCashierTotalSalesScreen;
   bool? showHeadCashierTotalReceivedScreen;
   bool? showCorporateRequestsScreen;
@@ -138,6 +139,13 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
   void showHeadCashierInfo(StaffDetailsClass staff,) {
     selectedStaff = staff;
     showHeadCashierInfoScreen = true;
+    notifyListeners();
+  }
+
+  StaffDetailsClass? edit;
+  void showHeadCashierEditPagee(StaffDetailsClass staff,) {
+    edit = staff;
+    showHeadCashierEditPage = true;
     notifyListeners();
   }
 
@@ -266,6 +274,7 @@ String customerId="";
     showSalesByCard = false;
 
     showHeadCashierInfoScreen = false;
+    showHeadCashierEditPage = false;
     showPenaltyDetailScreen = false;
     showPaymentHistoryScreen = false;
     showCorporateCustomer2DetailScreen = false;
