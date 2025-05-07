@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/widgets/custom_tabs_for_FM.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/summerySection.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/tableDataForSalesByCash.dart';
@@ -59,30 +60,34 @@ class SalesByCashDetailScreenForHeadCashier extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT20,
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: CustomTabBarForFM(
-                      tabs: _names,
-                      onTabChanged: (selectedTab) {
-                        value.selectTab(selectedTab);
-                      },
-                    ),
-                  ),
+                  // Align(
+                  //   alignment: Alignment.centerLeft,
+                  //   child: CustomTabBarForFM(
+                  //     tabs: _names,
+                  //     onTabChanged: (selectedTab) {
+                  //       value.selectTab(selectedTab);
+                  //     },
+                  //   ),
+                  // ),
                   Expanded(
                       child: _getContentForSelectedCategory(
                           selectedCategory, context)),
                 ],
               ),
             ),
-            Expanded(
-              flex: 1,
-              child: SummerySectionForHeadCashier(
-                title: "Sales By Cash",
-                amount: '1234',
-                count: '60',
-                iconImg: "assets/finantialManager/salesbycash.png",
-                themeColor: orange770A,
-              ),
+            Consumer<HeadCashierMainProvider>(
+              builder: (context,cashierPro,child) {
+                return Expanded(
+                  flex: 1,
+                  child: SummerySectionForHeadCashier(
+                    title: "Sales By Cash",
+                    amount: cashierPro.totalSalesByCashAmount.toString(),
+                    count: cashierPro.totalSalesByCashAmountCount.toString(),
+                    iconImg: "assets/finantialManager/salesbycash.png",
+                    themeColor: orange770A,
+                  ),
+                );
+              }
             )
           ],
         );

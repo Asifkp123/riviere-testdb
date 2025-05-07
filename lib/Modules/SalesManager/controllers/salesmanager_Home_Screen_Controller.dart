@@ -819,7 +819,6 @@ final aggregateQueryEnquiry =    await db
 
       Query query2 = collection
           .where('REGION_ID', isEqualTo: addedRegion)
-          .where('STATUS', isEqualTo: 'PENDING')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
       print("Fetching CANCELLED DSRs with: REGION_ID=$addedRegion, ORDER_TYPE=DSR, DATE=$firstDate to $endDate");
@@ -1251,65 +1250,67 @@ List<DsrClearanceRequestsModelForSM>filterDsrClearanceRequestsList=[];
     notifyListeners();
   }
 
-fetchDsrClearanceRequests(DateTime startDate,DateTime endDate,String status,String regionId,String routeNumber) async {
-  dsrClearanceRequestsList.clear();
-  filterDsrClearanceRequestsList.clear();
-  final querySnapshot;
-  if(routeNumber=="All"){
-    querySnapshot = await db.collection("DSR_CLEARANCE_REQUESTS")
-        .where('REGION_ID', isEqualTo: regionId)
-        .where('STATUS', isEqualTo: status)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();
-  }else{
-     querySnapshot = await db.collection("DSR_CLEARANCE_REQUESTS")
-        .where('REGION_ID', isEqualTo: regionId)
-        .where('ROUTE_NUMBER', isEqualTo:routeNumber)
-        .where('STATUS', isEqualTo: status)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();
-  }
+  fetchDsrClearanceRequests(DateTime startDate, DateTime endDate, String status, String regionId, String routeNumber) async {
+    print("testtttt");
+    print(status + "status");
 
-  if(querySnapshot.docs.isNotEmpty){
+    // Clear previous data
     dsrClearanceRequestsList.clear();
-    for(var element in querySnapshot.docs){
-      Map<dynamic,dynamic>map=element.data();
-      final addedDate = (map['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now();
-      dsrClearanceRequestsList.add(DsrClearanceRequestsModelForSM(
-        element.id,
-        map["CUSTOMER_CATEGORY"]??"",
-        map["SALES_EXECUTIVE_REMARK"]??"",
-        map["MANAGER_REMARK_ADDED_STATUS"]??"",
-        map["MANAGER_REMARK"]??"",
-        map["BUILDING_NAME"]??"",
-        map["BUILDING_ID"]??"",
-        map["BUILDING_NUMBER"]??"",
-        map["FLOOR"]??"",
-        map["ROOM_NUMBER"]??"",
-        map["REGION"]??"",
-        map["REGION_ID"]??"",
-        map["ROUTE_NUMBER"]??"",
-        map["DSR_BOTTLES"]??0,
-        map["CUSTOMER_PRICE"]??0,
-        map["CUSTOMER_ID"]??'',
-        map["CUSTOMER_NAME"]??'',
-        map["CUSTOMER_PHONE"]??'',
-        addedDate,
-        map["WHATSAPP_NUMBER"]??"",
-        map["DELIVERY_DAY"]??"",
-        map["EMAIL_ID"]??"",
-        map["LOCATION"]??"",
-        map["STREET_NAME"]??"",
-        map["MAIN_ROAD"]??"",
-        map["STATUS"]??"",
-      ));
+    filterDsrClearanceRequestsList.clear();
 
+    final querySnapshot = routeNumber == "All"
+        ? await db.collection("DSR_CLEARANCE_REQUESTS")
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('STATUS', isEqualTo: status)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get()
+        : await db.collection("DSR_CLEARANCE_REQUESTS")
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        .where('STATUS', isEqualTo: status)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();
+
+    // Process and store fetched data
+    if (querySnapshot.docs.isNotEmpty) {
+      for (var element in querySnapshot.docs) {
+        Map<dynamic, dynamic> map = element.data();
+        final addedDate = (map['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now();
+        dsrClearanceRequestsList.add(DsrClearanceRequestsModelForSM(
+          element.id,
+          map["CUSTOMER_CATEGORY"] ?? "",
+          map["SALES_EXECUTIVE_REMARK"] ?? "",
+          map["MANAGER_REMARK_ADDED_STATUS"] ?? "",
+          map["MANAGER_REMARK"] ?? "",
+          map["BUILDING_NAME"] ?? "",
+          map["BUILDING_ID"] ?? "",
+          map["BUILDING_NUMBER"] ?? "",
+          map["FLOOR"] ?? "",
+          map["ROOM_NUMBER"] ?? "",
+          map["REGION"] ?? "",
+          map["REGION_ID"] ?? "",
+          map["ROUTE_NUMBER"] ?? "",
+          map["DSR_BOTTLES"] ?? 0,
+          map["CUSTOMER_PRICE"] ?? 0,
+          map["CUSTOMER_ID"] ?? '',
+          map["CUSTOMER_NAME"] ?? '',
+          map["CUSTOMER_PHONE"] ?? '',
+          addedDate,
+          map["WHATSAPP_NUMBER"] ?? "",
+          map["DELIVERY_DAY"] ?? "",
+          map["EMAIL_ID"] ?? "",
+          map["LOCATION"] ?? "",
+          map["STREET_NAME"] ?? "",
+          map["MAIN_ROAD"] ?? "",
+          map["STATUS"] ?? "",
+        ));
+      }
+      notifyListeners();
     }
-    notifyListeners();
 
+    print(dsrClearanceRequestsList.length.toString() + " length");
   }
-    
-}
+
 
   TextEditingController dsrClearanceRemarkForSMCt = TextEditingController();
 
@@ -1319,13 +1320,19 @@ addDSRClearanceRemarkForSm(String docId){
 notifyListeners();
 }
 
-sendDsrClearanceRequestFromSM(String docId){
+sendDsrClearanceRequestFromSM(BuildContext context,String docId,String addedbyname,String addedbyid){
 
   dsrClearanceRequestsList[dsrClearanceRequestsList.indexWhere((e)=>e.docId==docId)].status="REQUESTED";
-  db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).set({"STATUS":"REQUESTED",},SetOptions(merge: true));
+  db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).set({"STATUS":"REQUESTED",
+  "REQUEST_APPROVED_BY_ID":addedbyid,"REQUEST_APPROVED_BY_NAME":addedbyname,"REQUEST_ADDED_DATE":DateTime.now()
+  },SetOptions(merge: true));
   dsrClearanceRequestsList.removeWhere((element) => element.docId==docId,);
   notifyListeners();
-
+  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+    backgroundColor: Colors.green,
+    content: Text("Request sended"),
+    duration: Duration(milliseconds: 3000),
+  ));
 }
 
 

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/summerySection.dart';
@@ -57,30 +58,34 @@ class SalesByCardDetailScreenForHeadCashier extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT20,
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: CustomTabBarForFM(
-                      tabs: _names,
-                      onTabChanged: (selectedTab) {
-                        value.selectTab(selectedTab);
-                      },
-                    ),
-                  ),
+                  // Align(
+                  //   alignment: Alignment.centerLeft,
+                  //   child: CustomTabBarForFM(
+                  //     tabs: _names,
+                  //     onTabChanged: (selectedTab) {
+                  //       value.selectTab(selectedTab);
+                  //     },
+                  //   ),
+                  // ),
                   Expanded(
                       child: _getContentForSelectedCategory(
                           selectedCategory, context)),
                 ],
               ),
             ),
-            Expanded(
-              flex: 1,
-              child: const SummerySectionForHeadCashier(
-                title: "Sales By Card",
-                amount: '1234',
-                count: '60',
-                iconImg: "assets/finantialManager/salesbycard.png",
-                themeColor: green7100,
-              ),
+            Consumer<HeadCashierMainProvider>(
+              builder: (context,pro,child) {
+                return Expanded(
+                  flex: 1,
+                  child: SummerySectionForHeadCashier(
+                    title: "Sales By Card",
+                    amount: pro.totalSalesByCardAmount.toString(),
+                    count: pro.totalCountByCard.toString(),
+                    iconImg: "assets/finantialManager/salesbycard.png",
+                    themeColor: green7100,
+                  ),
+                );
+              }
             )
           ],
         );

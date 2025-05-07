@@ -112,7 +112,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                       ],
                     ),
                     const Spacer(),
-                   sidebarProvider.selectedIndex==5&& sidebarProvider.showPaymentHistoryScreen == true&&sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
+                    sidebarProvider.selectedIndex==0|| sidebarProvider.selectedIndex==5&& sidebarProvider.showPaymentHistoryScreen == true&&sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
                     Container(
                       width: 200,
                       decoration: BoxDecoration(
@@ -186,7 +186,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
 
                       ),
                     ),
-                    sidebarProvider.showPaymentHistoryScreen == true||sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
+                    sidebarProvider.selectedIndex==0||sidebarProvider.showPaymentHistoryScreen == true||sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
                     Padding(
                             padding: const EdgeInsets.only(left: 12.0),
                             child: RoundedDropdown(),
@@ -201,6 +201,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                           firstDate: DateTime(2000),
                           lastDate: DateTime.now(),
                         );
+                        DateTime firstDate = DateTime(pickedDate!.year,pickedDate!.month, pickedDate!.day);
+                        DateTime endDate = DateTime(pickedDate!.year, pickedDate!.month, pickedDate!.day, 23, 59, 59, 999);
 
                         if (pickedDate != null) {
                           dateProvider.updateDate(pickedDate); // Update the selected date in the provider
@@ -213,7 +215,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                               print("Calling searchCorporateCustomer");
                               value22.fetchCorporateCustomer(pickedDate, pickedDate); // Call the function to fetch corporate customers
                             }
-                            if(sidebarProvider.showPaymentHistoryScreen==true){
+                            if(sidebarProvider.selectedIndex == 5 && sidebarProvider.showPaymentHistoryScreen==true){
                               print("evevefvev");
                               value22.getPaymentDetailsByDate( pickedDate, pickedDate,customerId:value22.selectedCustomerId );
                             }
@@ -221,6 +223,24 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                             print("Calling searchddffRouteHC");
                             sidebarProvider.fetchRouteDateWiseRequests(pickedDate, pickedDate,); // Call the function to fetch route details
                           }
+                          else if( sidebarProvider.selectedIndex == 0){
+                            print("dashboardscreen");
+                            value22.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
+                             if(sidebarProvider.showSalesByCash == true){
+                               print("showSalesByCash");
+                               value22.fetchCustomersByPaymentTypeForHeadCashier('CASH',firstDate,endDate);
+                             }
+                            else if(sidebarProvider.showSalesByCard == true){
+                               print("showSalesByCard");
+                               value22.fetchCustomersByPaymentTypeForHeadCashier('CARD',firstDate,endDate);
+                             }else if(sidebarProvider.showCorporateCustomersDetailScreen == true){
+                               print("showCorporateCustomersDetailScreen");
+                               value22.fetchCustomersByPaymentTypeForHeadCashier('CREDIT',firstDate,endDate);
+                             }else if(sidebarProvider.showPenaltyDetailScreen == true){
+                               print("showPenaltyDetailScreen");
+                               value22.fetchCustomersByPaymentTypeForHeadCashier('LOST',firstDate,endDate);
+                             }
+                        }
                         }
                       },
 

@@ -3287,7 +3287,7 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
   Map<String, Map<String, int>> routeCustomerCounts = {};
 
   Future<void> getSalesManagerRoutes(String regionId) async {
-
+print("Fdddddddddd$regionId");
 
     try {
       // String regionId = currentStaff!.staffRegionId;
@@ -3328,6 +3328,7 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
   }
 
   Future getCustomerCountsByRouteAndDay(String regionId) async {
+    print("Fddddddddd");
     try {
       routeCustomerCounts = {};
 
@@ -3356,7 +3357,7 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
       QuerySnapshot customersSnapshot = await db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionId)
-          .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+          .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE').where('ENQUIRY_STATUS',isEqualTo: 'SALE')
           .get();
 
 
@@ -5582,6 +5583,7 @@ print("clmelvmev" +focDoc.id);
   List<CustomerModel> customerListForSalesMen = [];
 
   Future<void> fetchCustomersByStaffId(String staffId, bool isExecutive, String regionId) async {
+    print("sssssssssssss");
     try {
 
       if (isExecutive) {
@@ -5608,7 +5610,7 @@ print("clmelvmev" +focDoc.id);
         }
       }
 
-      // print("Loaded ${isExecutive ? customerListForExecutive.length : customerListForSalesMen.length} customers for staffId: $staffId");
+      print("Loaded ${isExecutive ? customerListForExecutive.length : customerListForSalesMen.length} customers for staffId: $staffId");
 
       notifyListeners();
     } catch (error) {
@@ -5727,6 +5729,7 @@ print("clmelvmev" +focDoc.id);
     }
   }
   Future<void> getCustomers(String staffId, bool isExecutive, String regionId) async {
+    print("get");
     bool dataExists = isExecutive ?
     customerListForExecutive.isNotEmpty :
     customerListForSalesMen.isNotEmpty;
@@ -5988,8 +5991,13 @@ print("clmelvmev" +focDoc.id);
 
   void setToDateForReport(DateTime date) {
     _toDateForReport = date;
+    // Ensure "From Date" is not later than "To Date"
+    if (_fromDateForReport.isAfter(_toDateForReport)) {
+      _fromDateForReport = _toDateForReport;
+    }
     notifyListeners();
-    fetchStockTransferData("","");
+    fetchStockTransferData("", "");
+
   }
 
   void toggleForReport(bool value) {

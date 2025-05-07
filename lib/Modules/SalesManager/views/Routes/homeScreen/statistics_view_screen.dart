@@ -85,13 +85,23 @@ List<DataColumn> buildDataColumns(List<String> columnLabels) {
     );
   }).toList();
 }
-Widget _buildDataTable(List<String> columns, List<List<String>> routenumber, BuildContext context,String addedById,
-    String addedByName, String addedByPhone, String addedRegion) {
+Widget _buildDataTable(
+    List<String> columns,
+    List<List<String>> routenumber,
+    BuildContext context,
+    String addedById,
+    String addedByName,
+    String addedByPhone,
+    String addedRegion) {
   DateTime day = DateTime.now();
   DateTime firstDate = DateTime(day.year, day.month, day.day);
   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
   final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
-  final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+  final managerProviderService = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+
+  // Debug: Log the routenumber data
+  print("Route data: $routenumber");
+
   return SingleChildScrollView(
     scrollDirection: Axis.horizontal,
     child: DataTable(
@@ -101,82 +111,90 @@ Widget _buildDataTable(List<String> columns, List<List<String>> routenumber, Bui
       rows: List.generate(routenumber.length, (index) {
         Color rowColor = index.isEven ? whiteFFFF : whiteF4F4;
         String routeNumber = routenumber[index][0]; // First column is route number
+        print("Rendering row $index with route: $routeNumber"); // Debug log
+
         return DataRow(
           color: WidgetStateProperty.resolveWith((states) => rowColor),
-          cells: routenumber[index].map((cellData) {
+          cells: routenumber[index].asMap().entries.map((entry) {
+            int cellIndex = entry.key;
+            String cellData = entry.value;
             return DataCell(
-              GestureDetector(
+              // Use InkWell for tap feedback (ripple effect)
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () async {
+                    print("Tapped on route: $routeNumber, cell: $cellData, row: $index"); // Debug tap
 
-                onTap: () async {
+                    // Save navigator context
+                    final navigator = Navigator.of(context);
 
-                  showDialog(
-                    context: context,
-                    barrierDismissible: false,
-                    builder: (BuildContext context) {
-                      return Dialog(
-                        backgroundColor: Colors.transparent,
-                        elevation: 0,
-                        child: Center(
-                          child: Image.asset('assets/loading.gif', scale: 5),
-                        ),
+                    // Show loading dialog
+                    showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (dialogContext) {
+                        return Dialog(
+                          backgroundColor: Colors.transparent,
+                          elevation: 0,
+                          child: Center(
+                            child: Image.asset('assets/loading.gif', scale: 5),
+                          ),
+                        );
+                      },
+                    );
+
+                    try {
+                      print("Fetching data for route: $routeNumber");
+                      await Future.wait<void>([
+                        managerProvider.getBuildingsAndFloorsByRoute(routeNumber),
+                        managerProvider.getExecutivesForRoute(routeNumber),
+                        managerProvider.salesMenForRouteSelect(routeNumber),
+                        managerProvider.driverForRouteSelect(routeNumber),
+                        managerProvider.getBuildingSettings(routeNumber),
+                        managerProvider.getSalesmen(),
+                        managerProviderService.fetchServiceAgreementsForSalesMan(DateTime.now(), routeNumber),
+                      ]);
+                      print("Fetching deliveries count for route: $routeNumber");
+                      await managerProvider.fetchTodayDeliveriesCount(routeNumber, firstDate, endDate);
+                      print("Completed fetching for route: $routeNumber");
+                    } catch (e, stackTrace) {
+                      print('Error for route $routeNumber: $e');
+                      print(stackTrace);
+                      // Show error to user
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Failed to load data for route $routeNumber')),
                       );
-                    },
-                  );
+                    } finally {
+                      navigator.pop(); // Close dialog
+                    }
 
-
-                  try {
-                    await Future.wait<void>([
-                      managerProvider.getBuildingsAndFloorsByRoute(routeNumber),
-                      managerProvider.getExecutivesForRoute(routeNumber),
-                      managerProvider.salesMenForRouteSelect(routeNumber),
-                      managerProvider.driverForRouteSelect(routeNumber),
-                      managerProvider.getBuildingSettings(routeNumber),
-                      managerProvider.getSalesmen(),
-                      managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), routeNumber),
-                    ]);
-                    // print("Starting fetchTodayDeliveriesCount...");
-
-                    await managerProvider.fetchTodayDeliveriesCount(routeNumber, firstDate, endDate);
-
-
-                    // print("AFTER COMPLETION - Building counts: Total=${managerProvider.totalBuildings}, " +
-                    //     "Delivered=${managerProvider.totalDeliveredBuilding}, " +
-                    //     "Pending=${managerProvider.totalPendingBuilding}");
-
-
-
-                  } catch (e, stackTrace) {
-                    print('Error in parallel fetching: $e');
-                    print(stackTrace);
-                  } finally {
-
-                  }
-
-
-                  Navigator.of(context).pop();
-
-
-                  callNext(RouteDetailsScreen(
-                    addedById: addedById,
-                    addedByName: addedByName,
-                    addedByPhone: addedByPhone,
-                    addedRegion: addedRegion,
-                    routeNumber: routeNumber,
-                    regionId: '',
-                  ), context);
-                },
-                child: Text_Widget(
-                  text: cellData,
-                  fontSize: font14,
+                    print("Navigating to RouteDetailsScreen for route: $routeNumber");
+                    callNext(
+                      RouteDetailsScreen(
+                        addedById: addedById,
+                        addedByName: addedByName,
+                        addedByPhone: addedByPhone,
+                        addedRegion: addedRegion,
+                        routeNumber: routeNumber,
+                        regionId: '',
+                      ),
+                      context,
+                    );
+                  },
+                  child: Text_Widget(
+                    text: cellData,
+                    fontSize: font14,
+                  ),
                 ),
               ),
             );
           }).toList(),
+          onSelectChanged: null, // Disable selection to avoid checkboxes
         );
       }),
       headingRowColor: WidgetStateProperty.resolveWith((states) => blue8ED0),
     ),
   );
 }
-
 
