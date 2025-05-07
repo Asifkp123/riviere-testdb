@@ -2037,11 +2037,7 @@ class AdminProvider with ChangeNotifier {
     });
 
     // Log Collection,
-    String logId = DateTime
-        .now()
-        .millisecondsSinceEpoch
-        .toString();
-    db
+    String logId = DateTime.now().millisecondsSinceEpoch.toString();db
         .collection("STAFF_DETAILS")
         .doc(staffId)
         .collection("LOGS")
