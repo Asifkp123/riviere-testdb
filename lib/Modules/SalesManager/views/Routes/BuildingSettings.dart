@@ -106,7 +106,6 @@ class BuildingSettings extends StatelessWidget {
 
                     Color cardColor = Colors.black;
 
-
                     AlignmentGeometry alignment = Alignment.center;
                     if (currentSection == "A") {
                       alignment = Alignment.centerLeft;
