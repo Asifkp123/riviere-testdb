@@ -688,7 +688,7 @@ class ServiceAgreementProvider with ChangeNotifier {
         customerId: map["CUSTOMER_ID"] as String? ?? "",
         customerName: map["CUSTOMER_NAME"] as String? ?? "",
         customerPhone: map["CUSTOMER_PHONE"] as String? ?? "",
-        customerType: map["CUSTOMER_TYPE"] as String? ?? "",
+        customerType: map["CUSTOMER_CATEGORY"] as String? ?? "",
         route: map["ROUTE_NUMBER"] as String? ?? "",
         region: map["REGION"] as String? ?? "",
         buildingName: map["BUILDING_NAME"] as String? ?? "",

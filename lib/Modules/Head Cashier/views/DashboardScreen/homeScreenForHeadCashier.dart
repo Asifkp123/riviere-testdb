@@ -73,7 +73,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
 
     return Consumer<HeadCashierMainProvider>(
       builder: (context1,value22,child) {
-        print( sidebarProvider.selectedIndex.toString()+"fvvvvvvvv");
+        // print( sidebarProvider.selectedIndex.toString()+"fvvvvvvvv");
         return Scaffold(
           backgroundColor: whiteFFFF,
           body: Padding(
