@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/widgets/custom_tabs_for_FM.dart';
@@ -50,7 +51,7 @@ class PenaltyDetailScreenForHeadCashier extends StatelessWidget {
                         ),
                         sizedBoxWT10,
                         Text_Widget(
-                          text: 'Penalty',
+                          text: 'Bottle Lost',
                           fontSize: 16,
                           fontweight: wt600,
                           color: black1111,
@@ -59,30 +60,34 @@ class PenaltyDetailScreenForHeadCashier extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT20,
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: CustomTabBarForFM(
-                      tabs: _names,
-                      onTabChanged: (selectedTab) {
-                        value.selectTab(selectedTab);
-                      },
-                    ),
-                  ),
+                  // Align(
+                  //   alignment: Alignment.centerLeft,
+                  //   child: CustomTabBarForFM(
+                  //     tabs: _names,
+                  //     onTabChanged: (selectedTab) {
+                  //       value.selectTab(selectedTab);
+                  //     },
+                  //   ),
+                  // ),
                   Expanded(
                       child: _getContentForSelectedCategory(
                           selectedCategory, context)),
                 ],
               ),
             ),
-            Expanded(
-              flex: 1,
-              child: SummerySectionForHeadCashier(
-                title: "Penalty",
-                amount: '1234',
-                count: '60',
-                iconImg: "assets/finantialManager/penalty.png",
-                themeColor: red70000,
-              ),
+            Consumer<HeadCashierMainProvider>(
+              builder: (context,pro,child) {
+                return Expanded(
+                  flex: 1,
+                  child: SummerySectionForHeadCashier(
+                    title: "Bottle Lost",
+                    amount: pro.totalPenalty.toString(),
+                    count: pro.totalPenaltyCount.toString(),
+                    iconImg: "assets/finantialManager/penalty.png",
+                    themeColor: red70000,
+                  ),
+                );
+              }
             )
           ],
         );

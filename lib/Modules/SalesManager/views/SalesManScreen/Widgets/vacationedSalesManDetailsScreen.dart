@@ -453,14 +453,14 @@ class _VacationedSalesManDetailsScreenState extends State<VacationedSalesManDeta
                             onTap: () {
                               final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
                               if (widget.staffId != null) {
-                                provider.getCustomers(widget.staffId!, false, widget.staffRoutes);
+                                // provider.getCustomers(widget.staffId!, false, widget.staffRoutes,);
                               }
                               callNext(
                                 CustomersSalesman_salesManager(
                                   addedById: widget.addedById,
                                   addedByName: widget.addedByName,
                                   addedByPhone: widget.addedByPhone,
-                                  staffRoute: widget.staffRoutes,
+                                  staffRoute: widget.staffRoutes,staffId: widget.staffId,staffRegion: widget.addedRegion,isSalesExecutive: false,
                                 ),
                                 context,
                               );

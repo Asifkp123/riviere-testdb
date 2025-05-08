@@ -1817,6 +1817,7 @@ if(fromWhere == "NEW"){
       enquiryMap["SALE_DATE"]=DateTime.now();
       enquiryMap["SALE_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
       enquiryMap["ENQUIRY_STATUS"]="SALE";
+      enquiryMap["CUSTOMER_STATUS"]="ACTIVE";
       enquiryMap["TOTAL_AMOUNT"]=calculateOrderTotal();
     // enquiryMap["PAYMENT_TYPE"] = [salesPaymentType.isEmpty ? "CASH" : salesPaymentType];
       enquiryMap["PAYMENT_TYPE"] = salesPaymentType.isEmpty ? ["CASH"] : salesPaymentType;

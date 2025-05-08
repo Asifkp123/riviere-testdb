@@ -782,12 +782,13 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                               // print("Selected Staff ID: ${executive!.staffId}");
                               // print("Is Sales Executive: $isSalesExecutive");
                               // print("Is Sales Men: $isSalesMen");
+                              print(widget.staffId+"idididdidid");
                               provider.getCustomers(
                                   widget.staffId!,
                                false,
-                                  widget.staffRoutes);
+                                  widget.staffRoutes,'SAVED');
                             }
-                            callNext(CustomersSalesman_salesManager(addedById: widget.addedById, addedByName: widget.addedByName, addedByPhone: widget.addedByPhone,staffRoute: widget.staffRoutes,), context);
+                            callNext(CustomersSalesman_salesManager(addedById: widget.addedById, addedByName: widget.addedByName, addedByPhone: widget.addedByPhone,staffRoute: widget.staffRoutes,staffId:widget.staffId ,staffRegion: widget.addedRegion,), context);
                           },
                           child:
                           _buildIconColumn(

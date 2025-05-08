@@ -119,6 +119,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                         sale.fetchFOCData(salesmanRegion);
                         break;
                       case 1:
+                        sale.getSalesManagerRoutes(sMRegionId);
                         break;
                       case 2:
                         if (!sale.isLoading) {

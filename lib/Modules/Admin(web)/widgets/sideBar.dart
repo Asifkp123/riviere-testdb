@@ -198,6 +198,12 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 22,
               onTap: () => sidebarProvider.setSelectedIndex(22),
             ),
+            SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/unavailable.png",
+              label: 'DSR CLEARANCE ',
+              selected: sidebarProvider.selectedIndex == 23,
+              onTap: () => sidebarProvider.setSelectedIndex(23),
+            ),
           ],
         ),
       ),
@@ -256,6 +262,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 2,
               onTap: () => sidebarProvider.setSelectedIndex(2),
             ),
+
             IconSidebarItemForAdmin(
               unselectedicon: "assets/adminImages/staff.png",
               selected: sidebarProvider.selectedIndex == 3,
@@ -355,6 +362,11 @@ class IconSidebarForAdmin extends StatelessWidget {
               unselectedicon: "assets/adminImages/add.png",
               selected: sidebarProvider.selectedIndex == 22,
               onTap: () => sidebarProvider.setSelectedIndex(22),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/route.png",
+              selected: sidebarProvider.selectedIndex == 23,
+              onTap: () => sidebarProvider.setSelectedIndex(23),
             ),
           ],
         ),

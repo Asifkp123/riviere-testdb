@@ -67,7 +67,6 @@ class CashiersHome extends StatelessWidget {
               //   onTabChanged: (String) {},
               // ),
               CashiersTabsubpage(
-
                 // itemCount: itemCount,,,
               )
               // _getContentForSelectedCategory(selectedCategory, context),

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/authProviderForHC.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:pinput/pinput.dart';
@@ -239,16 +240,27 @@ class _LoginForm extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       height: 50,
-      child: ElevatedButton(
-        onPressed: () => authProvider.login(context),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF2C4BA6),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
-        child: const Text(
-            "Log In",
-            style: TextStyle(fontSize: 18, color: Colors.white)
-        ),
+      child: Consumer<HeadCashierMainProvider>(
+        builder: (context,headCashierProvider,child) {
+          return ElevatedButton(
+            onPressed: () {
+              DateTime day = DateTime.now();
+              DateTime firstDate = DateTime(day.year, day.month, day.day);
+              DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+              headCashierProvider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
+              authProvider.login(context);
+
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF2C4BA6),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            child: const Text(
+                "Log In",
+                style: TextStyle(fontSize: 18, color: Colors.white)
+            ),
+          );
+        }
       ),
     );
   }
