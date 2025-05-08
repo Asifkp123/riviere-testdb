@@ -313,6 +313,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   List<CustomerDetailsSalesManager> customersListSalesManager = [];
   List<CustomerDetailsSalesManager> customersListSalesManagerInactive = [];
 
+  List<CustomerDetailsSalesManager> fil = [];
   double? _parseDouble(dynamic value) {
     if (value == null) return null;
     if (value is double) return value;
@@ -373,8 +374,68 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
   }
 
-  Future<void> getCustomersDetailsSalesManagerInactive(
-      String addedRegion) async {
+  // Future<void> getCustomersDetailsSalesManagerInactive(
+  //     String addedRegion) async {
+  //   try {
+  //     print("🔍 Trying to fetch customers for REGION: $addedRegion");
+  //
+  //     var snapshot = await db
+  //         .collection("CUSTOMERS")
+  //         .where('REGION', isEqualTo: addedRegion)
+  //         .where('CUSTOMER_STATUS', isEqualTo: 'INACTIVE')
+  //         .orderBy("CUSTOMER_ID", descending: true)
+  //         .get();
+  //
+  //     print("📦 Docs fetched: ${snapshot.docs.length}");
+  //
+  //     if (snapshot.docs.isEmpty) {
+  //       print(
+  //           "⚠️ No documents found matching REGION = '$addedRegion' and STATUS = 'INACTIVE'");
+  //     }
+  //
+  //     customersListSalesManagerInactive.clear();
+  //
+  //     for (var doc in snapshot.docs) {
+  //       Map<String, dynamic> data = doc.data();
+  //       print(
+  //           "📄 Found Customer ID: ${data["CUSTOMER_ID"]}, STATUS: ${data["CUSTOMER_STATUS"]}, REGION: ${data["REGION"]}");
+  //
+  //       customersListSalesManagerInactive.add(CustomerDetailsSalesManager(
+  //         customerId: data["CUSTOMER_ID"],
+  //         customerCategoryName: data["CUSTOMER_CATEGORY"],
+  //         customerCategoryId: data["CUSTOMER_CATEGORY_ID"],
+  //         customerRoute: data["ROUTE"],
+  //         customerName: data["CUSTOMER_NAME"],
+  //         customerBachelor: data["BACHELOR"],
+  //         existingCustomer: data["EXISTING_CUSTOMER"],
+  //         customerMobileNumber: data["CUSTOMER_PHONE"],
+  //         customerWhatsappNumber: data["WHATSAPP_NUMBER"],
+  //         customerEmail: data["EMAIL"],
+  //         customerLocation: data["LOCATION"],
+  //         customerBuildingName: data["BUILDING_NAME"],
+  //         customerBuildingNumber: data["BUILDING_NUMBER"],
+  //         customerDeliveryDate: data["DELIVERY_DATE"],
+  //         customerFloorNumber: data["FLOOR"],
+  //         customerRoomNumber: data["ROOM"],
+  //         customerBuildingLocation: data["BUILDING_LOCATION"],
+  //         customerLatitude: _parseDouble(data["LATITUDE"]),
+  //         customerLongitude: _parseDouble(data["LONGITUDE"]),
+  //         customerStreetName: data["STREET_NAME"],
+  //         customerMainRoad: data["MAIN_RODE"],
+  //         customerLandmark: data["LANDMARK"],
+  //         companyPhoneNumber: data["COMPANY_PHONE_NUMBER"],
+  //         authorityName: data["AUTHORITY_NAME"],
+  //         designation: data["DESIGNATION"],
+  //         shopPhoneNumber: data["SHOP_PHONE_NUMBER"],
+  //       ));
+  //     }
+  //
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("❌ Error fetching customers444444444444: $e");
+  //   }
+  // }
+  Future<void> getCustomersDetailsSalesManagerInactive(String addedRegion) async {
     try {
       print("🔍 Trying to fetch customers for REGION: $addedRegion");
 
@@ -402,8 +463,8 @@ class SalesManagerMainProvider with ChangeNotifier {
         customersListSalesManagerInactive.add(CustomerDetailsSalesManager(
           customerId: data["CUSTOMER_ID"],
           customerCategoryName: data["CUSTOMER_CATEGORY"],
-          customerCategoryId: data["CUSTOMER_CATEGORY_ID"],
-          customerRoute: data["ROUTE"],
+          customerCategoryId: data["DSR_BOTTLES"].toString(),
+          customerRoute: data["ROUTE_NUMBER"],
           customerName: data["CUSTOMER_NAME"],
           customerBachelor: data["BACHELOR"],
           existingCustomer: data["EXISTING_CUSTOMER"],
@@ -413,7 +474,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           customerLocation: data["LOCATION"],
           customerBuildingName: data["BUILDING_NAME"],
           customerBuildingNumber: data["BUILDING_NUMBER"],
-          customerDeliveryDate: data["DELIVERY_DATE"],
+          customerDeliveryDate: (data["ADDED_BY_DATE"] as Timestamp?)?.toDate().toIso8601String(),
           customerFloorNumber: data["FLOOR"],
           customerRoomNumber: data["ROOM"],
           customerBuildingLocation: data["BUILDING_LOCATION"],
@@ -423,7 +484,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           customerMainRoad: data["MAIN_RODE"],
           customerLandmark: data["LANDMARK"],
           companyPhoneNumber: data["COMPANY_PHONE_NUMBER"],
-          authorityName: data["AUTHORITY_NAME"],
+          authorityName: data["ADDED_BY_NAME"],
           designation: data["DESIGNATION"],
           shopPhoneNumber: data["SHOP_PHONE_NUMBER"],
         ));
@@ -434,7 +495,6 @@ class SalesManagerMainProvider with ChangeNotifier {
       print("❌ Error fetching customers444444444444: $e");
     }
   }
-
 
   // clear Cutomer fields....
   void clearAllCustomerData() {
