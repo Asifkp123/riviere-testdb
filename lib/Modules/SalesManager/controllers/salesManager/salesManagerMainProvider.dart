@@ -5705,13 +5705,12 @@ print("clmelvmev" +focDoc.id);
     _isExecutive = isExecutive;
     _currentStatus = status;
 
-    // Check if data for the status is already cached
+    final cacheKey = "$staffId|$status";
     final cachedList = isExecutive
-        ? _cachedCustomersForExecutive[status]
-        : _cachedCustomersForSalesMen[status];
+        ? _cachedCustomersForExecutive[cacheKey]
+        : _cachedCustomersForSalesMen[cacheKey];
 
     if (cachedList != null && cachedList.isNotEmpty) {
-      // Use cached data
       if (isExecutive) {
         filteredCustomerListForExecutive = cachedList;
       } else {
@@ -5721,26 +5720,24 @@ print("clmelvmev" +focDoc.id);
       return;
     }
 
-    // Fetch new data if no cached data exists
     await fetchCustomersByStaffId(staffId, isExecutive, regionId, status);
   }
+
 
   Future<void> fetchCustomersByStaffId(
       String staffId, bool isExecutive, String regionId, String status) async {
     print("Fetching customers for status: $status");
+    print("Fetching customers for staffId: $staffId");
     _isLoading = true;
     notifyListeners();
 
     try {
       final customersRef = FirebaseFirestore.instance.collection("CUSTOMERS");
-      QuerySnapshot querySnapshot;
-
-      querySnapshot = await customersRef
+      QuerySnapshot querySnapshot = await customersRef
           .where("ADDED_BY_ID", isEqualTo: staffId)
           .where("ENQUIRY_STATUS", isEqualTo: status)
           .get();
 
-      // Clear only the list for the current status
       final newCustomers = <CustomerModel>[];
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -5748,17 +5745,16 @@ print("clmelvmev" +focDoc.id);
         newCustomers.add(customer);
       }
 
-      // Update the appropriate list and cache
+      final cacheKey = "$staffId|$status";
       if (isExecutive) {
         filteredCustomerListForExecutive = newCustomers;
-        _cachedCustomersForExecutive[status] = newCustomers;
+        _cachedCustomersForExecutive[cacheKey] = newCustomers;
       } else {
         filteredCustomerListForSalesMen = newCustomers;
-        _cachedCustomersForSalesMen[status] = newCustomers;
+        _cachedCustomersForSalesMen[cacheKey] = newCustomers;
       }
 
-      print(
-          "Loaded ${isExecutive ? filteredCustomerListForExecutive.length : filteredCustomerListForSalesMen.length} customers for staffId: $staffId, status: $status");
+      print("Loaded ${newCustomers.length} customers for staffId: $staffId, status: $status");
     } catch (error) {
       print("Error fetching customers: $error");
     }
@@ -5766,6 +5762,7 @@ print("clmelvmev" +focDoc.id);
     _isLoading = false;
     notifyListeners();
   }
+
 
 
   // search customer ......

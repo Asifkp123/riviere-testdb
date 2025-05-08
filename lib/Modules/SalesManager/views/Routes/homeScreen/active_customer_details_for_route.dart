@@ -452,8 +452,9 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                     builder: (context25,customerPro,child) {
                       return InkWell(
                         onTap: () {
-                          customerPro.fetchCustomerActivities('CT1745991290047');
-                          callNext(const CustomerDetailsActivity(), context);
+                          print("testttt");
+                          customerPro.fetchCustomerActivities(customerData!.customerId);
+                          callNext( CustomerDetailsActivity(), context);
 
                         },
                         child: Container(
