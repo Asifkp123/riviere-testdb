@@ -649,25 +649,24 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .length;
         int pendingCount = totalRouteCustomers - (deliveredCount + cancelledCount);
 
-        // Calculate percentages
-        double percentage1 = totalRouteCustomers > 0 ? (deliveredCount / totalRouteCustomers) * 100 : 0;
-        double percentage2 = totalRouteCustomers > 0 ? (cancelledCount / totalRouteCustomers) * 100 : 0;
-        double percentage3 = totalRouteCustomers > 0 ? (pendingCount / totalRouteCustomers) * 100 : 0;
+        // Calculate flex values based on counts relative to total
+        int totalCount = deliveredCount + cancelledCount + pendingCount;
+        int flex1 = totalCount > 0 ? (deliveredCount * 100 ~/ totalCount) : 0;
+        int flex2 = totalCount > 0 ? (cancelledCount * 100 ~/ totalCount) : 0;
+        int flex3 = totalCount > 0 ? (pendingCount * 100 ~/ totalCount) : 0;
 
         // Add to routeProgressBars
         _routeProgressBarsCount.add(ProgressBarItemRoute(
-          percentage1: percentage1,
-          percentage2: percentage2,
-          percentage3: percentage3,
+          deliveredCount: deliveredCount,
+          cancelledCount: cancelledCount,
+          pendingCount: pendingCount,
+          flex1: flex1,
+          flex2: flex2,
+          flex3: flex3,
           routeNumber: routeNumber,
           total: totalRouteCustomers,
         ));
       }
-
-      // Call existing functions (if needed)
-      // await updatePercentage();
-      // await fetchTodayOverView(regionId, startDate, endDate);
-      // await fetchPetBottlesOverview(regionId);
 
       notifyListeners();
     } catch (e) {
@@ -675,6 +674,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       // Optionally handle error (e.g., show a snackbar)
     }
   }
+
   Future<void> fetchTodayDeliveriesCount(String regionId, DateTime startDate, DateTime endDate) async {
 
      totalCustomersCount=0;

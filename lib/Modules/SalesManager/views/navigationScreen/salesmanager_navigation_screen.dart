@@ -115,7 +115,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                     switch (index) {
                       case 0:
-                        sale.fetchEnquiries(salesmanRegion);
+                        sale.fetchEnquiries(salesmanRegion,firstDate,endDate);
                         sale.fetchFOCData(salesmanRegion);
                         break;
                       case 1:

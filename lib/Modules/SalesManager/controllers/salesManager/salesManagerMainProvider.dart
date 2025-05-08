@@ -5050,7 +5050,7 @@ print("clmelvmev" +focDoc.id);
     return filteredEnquirySM.length; // This directly returns the count of enquiries
   }
   bool isEnquiryLoading=false;
-  Future<void> fetchEnquiries(String regionId) async {
+  Future<void> fetchEnquiries(String regionId,DateTime startDate, DateTime endDate,) async {
     isEnquiryLoading = true;
     notifyListeners();
     filteredEnquirySM.clear();
@@ -5060,6 +5060,8 @@ print("clmelvmev" +focDoc.id);
     QuerySnapshot querySnapshot = await db
         .collection("ENQUIRIES")
         .where("REGION", isEqualTo: regionId).where('ENQUIRY_STATUS',isEqualTo: 'SAVED')
+        .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
         .get();
 
     for (var doc in querySnapshot.docs) {
