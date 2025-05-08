@@ -452,12 +452,15 @@ class CashierHomeScreen extends StatelessWidget {
                                             DateTime day = DateTime.now();
                                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                                             DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                                            cashierPro.setSalesmanSelectionItemWise(item.docId);
+                                            cashierPro.clearSettlementControllers();
+                                            cashierPro.fetchCreditAmount(item.staffId);
+                                            cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
+                                            cashierPro.setSalesmanSelectionItemWise(item.staffId);
                                             cashierPro.selectCashierDate(day);
                                             cashierPro.setSearchStaffDetails(
                                                 item.staffJobRole,item.staffName,item.staffId, item.staffPhone,"ROUTE",
                                                 item.routeNumber, item.creditLimit);
-                                            await cashierPro.fetchSeOrRouteSalesReport(item.docId, firstDate, endDate);
+                                            await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
                                             cashierPro.setSearchFocused(false);
                                             FocusScope.of(context).unfocus();
                                           },

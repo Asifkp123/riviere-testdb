@@ -306,10 +306,10 @@ String userId;
                               );
 
                               try {
-                                cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
-
+                                cashierPro.clearSettlementControllers();
                                 if (item.searchType != "ROUTE") {
-                                  print("item staff id "+item.staffId);
+                                  cashierPro.fetchCreditAmount(item.staffId);
+                                  cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
                                   String queryId = "QUERY${DateTime.now().millisecondsSinceEpoch}";
                                   cashierPro.selectCashierDate(day);
                                   await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
@@ -337,6 +337,8 @@ String userId;
                                   String queryId = "QUERY${DateTime.now().millisecondsSinceEpoch}";
                                   await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
                                   if (cashierPro.searchedSalesMansList.isNotEmpty) {
+                                    cashierPro.fetchCreditAmount(cashierPro.searchedSalesMansList.first.staffId);
+                                    cashierPro.checkSettlementStatus(cashierPro.searchedSalesMansList.first.staffId,firstDate,endDate);
                                     final firstDoc = cashierPro.searchedSalesMansList.first.docId;
                                     await cashierPro.fetchSeOrRouteSalesReport(firstDoc, firstDate, endDate);
                                     cashierPro.setSearchFocused(false);
@@ -372,8 +374,7 @@ String userId;
                                   }
                                 }
 
-                               cashierPro.clearSettlementControllers();
-                               cashierPro.fetchCreditAmount(item.staffId);
+
 
 
                               } catch (e) {

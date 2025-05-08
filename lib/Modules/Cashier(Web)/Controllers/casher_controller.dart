@@ -149,7 +149,7 @@ class CashierProvider with ChangeNotifier {
   setSalesmanSelectionItemWise(String itemId) {
     for (var element in searchedSalesMansList) {
       element.isSelected = false;
-      if (element.docId == itemId) {
+      if (element.staffId == itemId) {
         element.isSelected = true;
       }
     }
@@ -1048,6 +1048,7 @@ String searchFieldName(String fieldName){
   TextEditingController receiveAmountCt = TextEditingController();
   double salesPendingAmount=0;
   clearSettlementControllers(){
+    salesPendingAmount=0;
     receiveAmountCt.clear();
     salesPendingAmount=totalSalesByCashAmount;
     notifyListeners();
