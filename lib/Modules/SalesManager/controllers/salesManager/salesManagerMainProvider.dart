@@ -617,7 +617,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             map['VACATION_STATUS'] ?? '',
             addedDate, vacationFrom,
             vacationTo,
-            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",  map['CREDIT_LIMIT'] ?? 0,
+            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+            double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
 
           );
           salesExecutiveListAcitve.add(staff);
@@ -710,7 +711,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             addedDate, vacationFrom,
             vacationTo,
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
-            map['CREDIT_LIMIT'] ?? 0,
+             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
           );
           salesExecutiveListVacation.add(staff);
 
@@ -3502,7 +3503,8 @@ print("Fdddddddddd$regionId");
           data['VACATION_STATUS'] ?? '',
           addedDate, vacationFrom,
           vacationTo,
-          isDeactivated: data['IS_DEACTIVATED'] == true, data['CREDIT_LIMIT'] ?? 0,
+          isDeactivated: data['IS_DEACTIVATED'] == true,
+          double.tryParse(data['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
         );
       }).toList();
 
@@ -3585,7 +3587,7 @@ print("Fdddddddddd$regionId");
           addedDate, vacationFrom,
           vacationTo,
           isDeactivated: data['IS_DEACTIVATED'] == true,
-          data['CREDIT_LIMIT'] ?? 0,
+          double.tryParse(data['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
         );
       }).toList();
 
@@ -3673,7 +3675,7 @@ print("Fdddddddddd$regionId");
           addedDate, vacationFrom,
           vacationTo,
           isDeactivated: data['IS_DEACTIVATED'] == true,
-          data['CREDIT_LIMIT'] ?? 0,
+          double.tryParse(data['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
         );
       }).toList();
 
