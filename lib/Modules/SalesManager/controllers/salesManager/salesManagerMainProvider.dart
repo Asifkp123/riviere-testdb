@@ -6967,13 +6967,17 @@ print("clmelvmev" +focDoc.id);
     });
   }
 
-  Future<BuildingsSMData> fetchBuildingFloorPendingEnquiry(DateTime startDate, DateTime endDate, String id,String region,String route) async {
+  Future<BuildingsSMData> fetchBuildingFloorPendingEnquiry(DateTime startDate, DateTime endDate, String id, String region, String route) async {
     try {
       isBuildingLoad = true;
       print('Starting fetchBuildingFloorPendingEnquiry for DELIVERY_DAY: ${DateFormat('EEEE').format(startDate)}, ID: $id');
 
       String today = DateFormat('EEEE').format(startDate);
-      final querySnapshot = await db.collection('CUSTOMERS').where("DELIVERY_DAY", isEqualTo: today).where("REGION",isEqualTo:region ).where("ROUTE_NUMBER",isEqualTo:region ).get();
+      final querySnapshot = await db.collection('CUSTOMERS')
+          .where("DELIVERY_DAY", isEqualTo: today)
+          .where("REGION", isEqualTo: region)
+          .where("ROUTE_NUMBER", isEqualTo: route) // Fix: Use route parameter
+          .get();
       List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
         Map<String, dynamic> data = doc.data();
         data['id'] = doc.id;
@@ -6981,7 +6985,7 @@ print("clmelvmev" +focDoc.id);
       }).toList();
       print('Raw CUSTOMERS count: ${rawData.length}');
       if (rawData.isEmpty) {
-        print('No customers found for DELIVERY_DAY: $today');
+        print('No customers found for DELIVERY_DAY: $today, REGION: $region, ROUTE_NUMBER: $route');
       }
 
       final billQuerySnapshot = await db.collection("BILLS")
@@ -7040,14 +7044,15 @@ print("clmelvmev" +focDoc.id);
     notifyListeners();
     debugPrint("buildingCustomersCount : $buildingCustomerCount");
   }
-  Future<BuildingsSMData> fetchCompletedBuildingFloorEnquiry(var startDate, var endDate,String id,String region,String route) async {
+  Future<BuildingsSMData> fetchCompletedBuildingFloorEnquiry(var startDate, var endDate, String id, String region, String route) async {
     isBuildingLoad = true;
-    // notifyListeners();
 
     String today = DateFormat('EEEE').format(startDate);
 
     final querySnapshot = await db.collection('CUSTOMERS')
-        .where("DELIVERY_DAY", isEqualTo: today).where("REGION",isEqualTo:region ).where("ROUTE_NUMBER",isEqualTo:region )
+        .where("DELIVERY_DAY", isEqualTo: today)
+        .where("REGION", isEqualTo: region)
+        .where("ROUTE_NUMBER", isEqualTo: route) // Fix: Use route parameter
         .get();
 
     List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
@@ -7080,8 +7085,7 @@ print("clmelvmev" +focDoc.id);
     isBuildingLoad = false;
     notifyListeners();
 
-    // Return only customers that don't have bill records
-    return BuildingsSMData.fromEnquiries(filteredCustomers,buildingIds);
+    return BuildingsSMData.fromEnquiries(filteredCustomers, buildingIds);
   }
   Future<void> fetchCancelledForBuilding (var startDate,var endDate) async {
     buildingCustomerCount=0;
