@@ -8,9 +8,11 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 
 class SalesByCashForCashier extends StatelessWidget {
-  const SalesByCashForCashier({super.key});
+  String fromWhere;
+   SalesByCashForCashier({super.key,required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
@@ -24,11 +26,20 @@ class SalesByCashForCashier extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      InkWell(
-                        onTap: () {
-                          back(context);
-                        },
-                        child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                      Consumer<HeadCashierDashboardScreenProvider>(
+                          builder: (context21,hcDPro,child) {
+                            return InkWell(
+                              onTap: () {
+                                if(fromWhere=="CASHIER"){
+                                  back(context);
+                                }else{
+                                  hcDPro.showBackHeadCashierInfo();
+                                }
+
+                              },
+                              child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                            );
+                          }
                       ),
                       const SizedBox(width: 10),
                       Text_Widget(

@@ -1770,6 +1770,7 @@ class AdminProvider with ChangeNotifier {
             vacationFrom,
           vacationTo,
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+            map['CREDIT_LIMIT'] ?? 0,
           );
 
           addStaffDetailsList.add(staff);

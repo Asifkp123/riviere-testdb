@@ -58,6 +58,18 @@ class CashiersTabsubpage extends StatelessWidget {
                 shrinkWrap: true,
                 itemBuilder: (BuildContext context, int index) {
                   final StaffDetailsClass staff = value1.filteredList[index];
+
+                  String staffId = staff.staffId ?? staff.staffEmployeeId ?? '';
+
+                  double totalAmount = 0.0;
+                  for (var cashier in value1.cashierDataList) {
+                    if (cashier.cashierId == staffId) {
+                      totalAmount = cashier.totalCashReceived;
+                      break;
+                    }
+                  }
+                  String formattedAmount = "AED ${totalAmount.toStringAsFixed(2)}";
+
                   return InkWell(
                     onTap: () {
                       value1.clearDropdownData();
@@ -376,8 +388,8 @@ class CashiersTabsubpage extends StatelessWidget {
                                 //   color: Colors.black,
                                 // ),
                                 sizedBoxHT8,
-                                const Text_Widget(
-                                  text: "AED 12532",
+                                 Text_Widget(
+                                  text: formattedAmount,
                                   fontSize: 15,
                                   fontweight: FontWeight.w500,
                                   color: blue3F9D,

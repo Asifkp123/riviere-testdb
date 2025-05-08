@@ -180,3 +180,25 @@ class CashierSettlementClass {
     };
   }
 }
+
+
+class CashierData {
+  final String cashierId;
+  final String cashierName;
+  final String cashierPhone;
+  final double totalCashReceived;
+  final List<Map<String, dynamic>> transactions;
+
+  CashierData({
+    required this.cashierId,
+    required this.cashierName,
+    required this.cashierPhone,
+    required this.totalCashReceived,
+    required this.transactions,
+  });
+
+  @override
+  String toString() {
+    return 'CashierData(cashierId: $cashierId, cashierName: $cashierName, totalCashReceived: $totalCashReceived)';
+  }
+}

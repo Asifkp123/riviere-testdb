@@ -723,13 +723,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String _regionId = ''; // Store the selected region ID
   String get regionId => _regionId;
 
-  void toggleRegion(String name, String id) {
-    _regionName = name;
-    _regionId = id;
-    print("Selected region: $_regionName with ID: $_regionId");
+  List<String> routesList = [];
+  void toggleRegion(String regionName, String regionId) {
+    _regionName = regionName;
+    routesList.clear(); // Clear routes when region changes
+    routeController.clear(); // Clear route input
+    _routeNo = ''; // Reset route selection
+
+    print(_regionName+"asdasdadasd");
+    notifyListeners(); // Notify to rebuild FutureBuilder
+  }
+  void setroute(String route) {
+    _routeNo = route;
+    routeController.text = route;
     notifyListeners();
   }
-
   // void toggleRegion(String method) {
   //   _regionName = method;
   //   print(_regionName + "ASdasdasdasd");
@@ -788,11 +796,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String _routeNo = "";
 
   String get routeNo => _routeNo;
-
-  void setroute(String route) {
-    _routeNo = route;
-    notifyListeners();
-  }
+  //
+  // void setroute(String route) {
+  //   _routeNo = route;
+  //   notifyListeners();
+  // }
 
   Future<List<String>> getLocationByRoutesCC(BuildContext context,
       String route) async {

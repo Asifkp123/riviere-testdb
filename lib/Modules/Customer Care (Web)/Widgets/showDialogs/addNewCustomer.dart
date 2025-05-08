@@ -1159,13 +1159,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               //   ),
 
                               MobileNumberForm(
-                                onNumbersChanged: (List<NumberEntry> numbers) {
+                                onNumbersChanged: (List<String> mobileNumbers, Set<int> whatsappIndexes, [List<String> manualWhatsappNumbers = const []]) {
                                   final log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-                                  log.updateMobileNumbers(
-                                    numbers.where((entry) => entry.isMobile).map((entry) => entry.number).toList(),
-                                    numbers.asMap().entries.where((entry) => entry.value.isWhatsApp && entry.value.isMobile).map((entry) => entry.key).toSet(),
-                                    numbers.where((entry) => entry.isWhatsApp && !entry.isMobile).map((entry) => entry.number).toList(),
-                                  );
+                                  log.updateMobileNumbers(mobileNumbers, whatsappIndexes, manualWhatsappNumbers);
                                 },
                               ),
                               // MobileNumberForm(
@@ -1234,70 +1230,121 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
                               Consumer<CustomerCareWebMainProvider>(
                                   builder: (context, routeValue, child) {
-                                // final availableRoutes = routeValue.buildings
-                                //     .where((e) => e["route"] != "-" && e["route"].toString().trim().isNotEmpty)
-                                //     .map((e) => e["route"].toString())
-                                //     .toSet()
-                                //     .toList();
-                                final selectedRegion = routeValue.regionName;
+                                    final selectedRegion = routeValue.regionName;
 
-                                return FutureBuilder<List<String>>(
-                                    future: routeValue.getRoutesByRegionCC(
-                                        context, selectedRegion),
-                                    builder: (context, snapshot) {
-                                      List<String> availableRoutes = [];
-                                      // When data is available, use it
-                                      if (snapshot.hasData) {
-                                        availableRoutes = snapshot.data!;
-                                      }
-                                      return Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          const Text(
-                                            'Route',
-                                            style: TextStyle(
-                                              color: grey5454,
-                                              fontSize: 12,
+                                    return FutureBuilder<List<String>>(
+                                      key: ValueKey(selectedRegion), // Force rebuild when region changes
+                                      future: routeValue.getRoutesByRegionCC(context, selectedRegion),
+                                      builder: (context, snapshot) {
+                                        List<String> availableRoutes = [];
+
+                                        // Show loading state or empty routes while fetching
+                                        if (snapshot.connectionState == ConnectionState.waiting) {
+                                          return Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              const Text(
+                                                'Route',
+                                                style: TextStyle(
+                                                  color: grey5454,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 5),
+                                              KeyboardAutocompleteTextFieldNew(
+                                                hint: 'Loading Routes...',
+                                                nextFocusNode: _customerFormData.locationFocus,
+                                                options: [], // Empty options while loading
+                                                controller: routeValue.routeController,
+                                                focusNode: _customerFormData.routeFocus,
+                                                onOptionSelected: (String selection) async {
+                                                  routeValue.setroute(selection);
+                                                  routeValue.setRouteSelection(selection);
+
+                                                  print("Selected route: $selection");
+
+                                                  try {
+                                                    List<String> routesLocation =
+                                                    await routeValue.getLocationByRoutesCC(context, selection);
+                                                    print(
+                                                        "Selected route: $selection, Available Locations: $routesLocation");
+                                                  } catch (e) {
+                                                    print("Error fetching locations: $e");
+                                                  }
+                                                },
+                                              ),
+                                            ],
+                                          );
+                                        }
+
+                                        // When data is available, use it
+                                        if (snapshot.hasData) {
+                                          availableRoutes = snapshot.data!;
+                                        }
+
+                                        // Handle error state
+                                        if (snapshot.hasError) {
+                                          return Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              const Text(
+                                                'Route',
+                                                style: TextStyle(
+                                                  color: grey5454,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 5),
+                                              KeyboardAutocompleteTextFieldNew(
+                                                hint: 'Error loading routes',
+                                                nextFocusNode: _customerFormData.locationFocus,
+                                                options: [],
+                                                controller: routeValue.routeController,
+                                                focusNode: _customerFormData.routeFocus,
+                                                onOptionSelected: (String selection) {},
+                                              ),
+                                            ],
+                                          );
+                                        }
+
+                                        return Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            const Text(
+                                              'Route',
+                                              style: TextStyle(
+                                                color: grey5454,
+                                                fontSize: 12,
+                                              ),
                                             ),
-                                          ),
-                                          const SizedBox(height: 5),
-                                          KeyboardAutocompleteTextFieldNew(
-                                            hint: 'Select Route',
-                                            nextFocusNode:
-                                                _customerFormData.locationFocus,
-                                            options: availableRoutes,
-                                            controller:
-                                                routeValue.routeController,
-                                            focusNode:
-                                                _customerFormData.routeFocus,
-                                            onOptionSelected:
-                                                (String selection) async {
-                                              routeValue.setroute(selection);
-                                              routeValue
-                                                  .setRouteSelection(selection);
+                                            const SizedBox(height: 5),
+                                            KeyboardAutocompleteTextFieldNew(
+                                              hint: 'Select Route',
+                                              nextFocusNode: _customerFormData.locationFocus,
+                                              options: availableRoutes,
+                                              controller: routeValue.routeController,
+                                              focusNode: _customerFormData.routeFocus,
+                                              onOptionSelected: (String selection) async {
+                                                routeValue.setroute(selection);
+                                                routeValue.setRouteSelection(selection);
 
-                                              // Debug prints
-                                              print(
-                                                  "Selected route: $selection");
+                                                print("Selected route: $selection");
 
-                                              try {
-                                                List<String> routesLocation =
-                                                    await routeValue
-                                                        .getLocationByRoutesCC(
-                                                            context, selection);
-                                                print(
-                                                    "Selected route: $selection, Available Locations: $routesLocation");
-                                              } catch (e) {
-                                                print(
-                                                    "Error fetching locations: $e");
-                                              }
-                                            },
-                                          ),
-                                        ],
-                                      );
-                                    });
-                              })
+                                                try {
+                                                  List<String> routesLocation =
+                                                  await routeValue.getLocationByRoutesCC(context, selection);
+                                                  print(
+                                                      "Selected route: $selection, Available Locations: $routesLocation");
+                                                } catch (e) {
+                                                  print("Error fetching locations: $e");
+                                                }
+                                              },
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                    );
+                                  }                              )
                             ],
                           ),
                         ),
@@ -1308,32 +1355,77 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                           child: Column(
                             children: [
                               Consumer<CustomerCareWebMainProvider>(
-                                  builder: (context, locValue, child) {
-                                // final availableLoc=locValue.buildings
-                                //   .where((element) => element["location"]!="-"&&element["location"].toString().trim().isNotEmpty,)
-                                //   .map((e) => e["location"].toString(),)
-                                //   .toSet()
-                                //   .toList();
-                                final selectedRoute = locValue.routeNo;
-                                print(
-                                    "selectedRoute11111111111:$selectedRoute");
-                                return FutureBuilder<List<String>>(
-                                    future: locValue.getLocationByRoutesCC(
-                                        context, selectedRoute),
+                                builder: (context, locValue, child) {
+                                  final selectedRoute = locValue.routeNo;
+                                  print("selectedRoute11111111111: $selectedRoute");
+
+                                  return FutureBuilder<List<String>>(
+                                    key: ValueKey(selectedRoute), // Force rebuild when route changes
+                                    future: locValue.getLocationByRoutesCC(context, selectedRoute),
                                     builder: (context, snapshot) {
                                       print(
                                           "Location dropdown - Data available: ${snapshot.hasData}, Data: ${snapshot.data}");
                                       List<String> availableLoc = [];
+
+                                      // Show loading state while fetching
+                                      if (snapshot.connectionState == ConnectionState.waiting) {
+                                        return Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            const Text(
+                                              'Location',
+                                              style: TextStyle(
+                                                color: grey5454,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 8),
+                                            KeyboardAutocompleteTextFieldNew(
+                                              hint: 'Loading Locations...',
+                                              nextFocusNode: _customerFormData.buildingLocationFocus,
+                                              options: [], // Empty options while loading
+                                              controller: locValue.locationController,
+                                              focusNode: _customerFormData.locationFocus,
+                                              onOptionSelected: (String selection) {},
+                                            ),
+                                          ],
+                                        );
+                                      }
+
                                       // When data is available, use it
-                                      if (snapshot.hasData &&
-                                          snapshot.data != null) {
+                                      if (snapshot.hasData && snapshot.data != null) {
                                         availableLoc = snapshot.data!;
                                       }
-                                      print(
-                                          "Locations for dropdown: $availableLoc");
+
+                                      // Handle error state
+                                      if (snapshot.hasError) {
+                                        return Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            const Text(
+                                              'Location',
+                                              style: TextStyle(
+                                                color: grey5454,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 8),
+                                            KeyboardAutocompleteTextFieldNew(
+                                              hint: 'Error loading locations',
+                                              nextFocusNode: _customerFormData.buildingLocationFocus,
+                                              options: [],
+                                              controller: locValue.locationController,
+                                              focusNode: _customerFormData.locationFocus,
+                                              onOptionSelected: (String selection) {},
+                                            ),
+                                          ],
+                                        );
+                                      }
+
+                                      print("Locations for dropdown: $availableLoc");
+
                                       return Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           const Text(
                                             'Location',
@@ -1345,34 +1437,31 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           const SizedBox(height: 8),
                                           KeyboardAutocompleteTextFieldNew(
                                             hint: 'Select Location',
-                                            nextFocusNode: _customerFormData
-                                                .buildingLocationFocus,
+                                            nextFocusNode: _customerFormData.buildingLocationFocus,
                                             options: availableLoc,
-                                            controller:
-                                                locValue.locationController,
-                                            focusNode:
-                                                _customerFormData.locationFocus,
-                                            onOptionSelected:
-                                                (String selection) async {
-                                              locValue
-                                                  .setBuildingNAme(selection);
-                                              locValue.setLocationSelection(
-                                                  selection);
-                                              print(
-                                                  "Selected location-----: $selection");
+                                            controller: locValue.locationController,
+                                            focusNode: _customerFormData.locationFocus,
+                                            onOptionSelected: (String selection) async {
+                                              locValue.setBuildingNAme(selection);
+                                              locValue.setLocationSelection(selection);
+                                              print("Selected location-----: $selection");
 
-                                              List locationBuildingNAme =
-                                                  await locValue
-                                                      .getBuldingNameByLocationCC(
-                                                          context, selection);
-                                              print(
-                                                  "Selected location--: ${selection}, Available Buidings: $locationBuildingNAme");
+                                              try {
+                                                List locationBuildingNAme = await locValue
+                                                    .getBuldingNameByLocationCC(context, selection);
+                                                print(
+                                                    "Selected location--: $selection, Available Buildings: $locationBuildingNAme");
+                                              } catch (e) {
+                                                print("Error fetching buildings: $e");
+                                              }
                                             },
                                           ),
                                         ],
                                       );
-                                    });
-                              }),
+                                    },
+                                  );
+                                },
+                              ),
                               sizedBoxHT15,
                               _buildFormField(
                                 controller: log.customerBuildingLocation,
@@ -2838,22 +2927,8 @@ class CustomerFormData {
   }
 }
 
-class NumberEntry {
-  final String number;
-  final bool isWhatsApp;
-  final bool isMobile;
-
-  NumberEntry({
-    required this.number,
-    this.isWhatsApp = false,
-    this.isMobile = true,
-  });
-}
-
-
-
 class MobileNumberForm extends StatefulWidget {
-  final Function(List<NumberEntry>) onNumbersChanged;
+  final Function(List<String>, Set<int>, [List<String>]) onNumbersChanged;
 
   const MobileNumberForm({Key? key, required this.onNumbersChanged})
       : super(key: key);
@@ -2868,51 +2943,76 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
   final FocusNode _mobileFocus = FocusNode();
   final FocusNode _whatsappFocus = FocusNode();
 
-  List<NumberEntry> numbers = [];
+  List<String> mobileNumbers = [];
+  Set<int> selectedWhatsAppIndexes = {};
+  List<String> manualWhatsappNumbers = [];
+  String? lastSelectedWhatsAppNumber; // Track the most recently selected WhatsApp number
 
-  void _addNumber({
-    required TextEditingController controller,
-    bool isMobile = true,
-    bool isWhatsApp = false,
-  }) {
-    String number = controller.text.trim();
+  void _addMobileNumber() {
+    String number = _mobileController.text.trim();
 
     if (number.isNotEmpty &&
         number.length == 10 &&
-        !numbers.any((entry) => entry.number == number)) {
-      if (isMobile && numbers.where((entry) => entry.isMobile).length >= 4) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Max 4 mobile numbers allowed')),
-        );
-        return;
-      }
+        mobileNumbers.length < 4 &&
+        !mobileNumbers.contains(number)) {
+      setState(() {
+        mobileNumbers.add(number);
+        _mobileController.clear();
+      });
+      _updateParent();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enter a valid and unique 10-digit number (max 4)'),
+        ),
+      );
+    }
+  }
 
-      int whatsappCount = numbers.where((entry) => entry.isWhatsApp).length;
-      if (isWhatsApp && whatsappCount >= 4) {
+  void _addWhatsappNumber() {
+    String number = _whatsappController.text.trim();
+
+    // Calculate total WhatsApp numbers (selected + manual)
+    int totalWhatsappNumbers = selectedWhatsAppIndexes.length + manualWhatsappNumbers.length;
+
+    if (number.isNotEmpty &&
+        number.length == 10 &&
+        totalWhatsappNumbers < 2 &&
+        !manualWhatsappNumbers.contains(number)) {
+      // Check if this number is already in mobileNumbers to avoid duplication
+      if (mobileNumbers.contains(number)) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Max 4 WhatsApp numbers allowed')),
+          const SnackBar(
+            content: Text(
+                'This number is already in your mobile numbers. Please use the checkbox to select it as WhatsApp.'),
+          ),
         );
         return;
       }
 
       setState(() {
-        numbers.add(NumberEntry(
-          number: number,
-          isMobile: isMobile,
-          isWhatsApp: isWhatsApp,
-        ));
-        controller.clear();
+        manualWhatsappNumbers.add(number);
+        _whatsappController.clear();
+        lastSelectedWhatsAppNumber = null; // Clear last selected number since this is a manual entry
       });
       _updateParent();
+    } else if (totalWhatsappNumbers >= 2) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('You can only have up to 2 WhatsApp numbers in total'),
+        ),
+      );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid and unique 10-digit number')),
+        const SnackBar(
+          content: Text('Enter a valid and unique 10-digit WhatsApp number'),
+        ),
       );
     }
   }
 
   void _updateParent() {
-    widget.onNumbersChanged(numbers);
+    widget.onNumbersChanged(mobileNumbers, selectedWhatsAppIndexes, manualWhatsappNumbers);
   }
 
   Widget _buildFormField({
@@ -2957,12 +3057,24 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
                     focusNode: focusNode,
                     keyboardType: TextInputType.phone,
                     inputFormatters: [LengthLimitingTextInputFormatter(10)],
+                    onChanged: (value) {
+                      setState(() {
+                        if (controller == _whatsappController && value.isNotEmpty) {
+                          lastSelectedWhatsAppNumber = null; // Manual entry takes precedence
+                        }
+                      });
+                    },
                     decoration: InputDecoration(
                       hintText: hint,
                       suffixIcon: controller.text.isNotEmpty
                           ? IconButton(
                         icon: const Icon(Icons.close),
-                        onPressed: () => controller.clear(),
+                        onPressed: () {
+                          controller.clear();
+                          setState(() {
+                            lastSelectedWhatsAppNumber = null;
+                          });
+                        },
                       )
                           : null,
                       border: OutlineInputBorder(
@@ -3010,148 +3122,170 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
 
   @override
   Widget build(BuildContext context) {
-    int whatsappCount = numbers.where((entry) => entry.isWhatsApp).length;
-    int mobileCount = numbers.where((entry) => entry.isMobile).length;
-    bool canAddMoreWhatsApp = whatsappCount < 4;
-    bool canAddMoreMobile = mobileCount < 4;
-
-    // Counter for mobile numbers
-    int mobileIndex = 0;
-    // Counter for WhatsApp numbers (shared across mobile and WhatsApp-only)
-    int whatsappIndex = 0;
-    // Map to store WhatsApp indices for each number
-    Map<int, int> whatsappIndices = {};
-
-    // Assign WhatsApp indices in the order they appear
-    for (int i = 0; i < numbers.length; i++) {
-      if (numbers[i].isWhatsApp) {
-        whatsappIndex++;
-        whatsappIndices[i] = whatsappIndex;
-      }
-    }
+    // Calculate total WhatsApp numbers (selected + manual)
+    int totalWhatsappNumbers = selectedWhatsAppIndexes.length + manualWhatsappNumbers.length;
+    bool canAddMoreWhatsApp = totalWhatsappNumbers < 2;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Mobile Number Input
-        if (canAddMoreMobile)
-          _buildFormField(
-            controller: _mobileController,
-            label: 'Mobile Number',
-            hint: 'Enter mobile number',
-            focusNode: _mobileFocus,
-            onAddPressed: () => _addNumber(
-              controller: _mobileController,
-              isMobile: true,
-            ),
-          ),
+        _buildFormField(
+          controller: _mobileController,
+          label: 'Mobile Number',
+          hint: 'Enter mobile number',
+          focusNode: _mobileFocus,
+          onAddPressed: _addMobileNumber,
+        ),
 
-        // WhatsApp-Only Number Input
-        if (canAddMoreWhatsApp)
-          _buildFormField(
-            controller: _whatsappController,
-            label: 'WhatsApp-Only Number',
-            hint: 'Enter WhatsApp-only number',
-            focusNode: _whatsappFocus,
-            onAddPressed: () => _addNumber(
-              controller: _whatsappController,
-              isMobile: false,
-              isWhatsApp: true,
-            ),
-          ),
-
-        // Counter for WhatsApp Numbers
+        // WhatsApp entry field
         Padding(
           padding: const EdgeInsets.only(top: 8, bottom: 16),
-          child: Text(
-            'WhatsApp Numbers: $whatsappCount/4',
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: Color(0xFF545454),
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Text(
+                    'WhatsApp Number',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF545454),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  if (!canAddMoreWhatsApp)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.red.shade100,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Text(
+                        'Max 2 Reached',
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: Colors.red,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              if (canAddMoreWhatsApp)
+                _buildFormField(
+                  controller: _whatsappController,
+                  label: '',
+                  hint: 'Enter separate WhatsApp number',
+                  focusNode: _whatsappFocus,
+                  onAddPressed: _addWhatsappNumber,
+                ),
+              const Text(
+                'Note: You can select up to 2 WhatsApp numbers in total',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontStyle: FontStyle.italic,
+                  color: Color(0xFF888888),
+                ),
+              ),
+            ],
           ),
         ),
 
-        // Counter for Mobile Numbers
-        Padding(
-          padding: const EdgeInsets.only(bottom: 16),
-          child: Text(
-            'Mobile Numbers: $mobileCount/4',
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: Color(0xFF545454),
-            ),
-          ),
-        ),
+        // Display manually entered WhatsApp numbers
+        if (manualWhatsappNumbers.isNotEmpty)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Additional WhatsApp Numbers',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF545454),
+                ),
+              ),
+              const SizedBox(height: 8),
+              ...manualWhatsappNumbers.asMap().entries.map((entry) {
+                int index = entry.key;
+                String number = entry.value;
 
-        // List of Numbers
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.green.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.green.shade300),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(number)),
+                        IconButton(
+                          icon: const Icon(Icons.close, color: Colors.red, size: 20),
+                          onPressed: () {
+                            setState(() {
+                              manualWhatsappNumbers.removeAt(index);
+                            });
+                            _updateParent();
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(),
+              const SizedBox(height: 8),
+            ],
+          ),
+
+        // List of mobile numbers with WhatsApp checkboxes
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: numbers.asMap().entries.map((entry) {
+          children: mobileNumbers.asMap().entries.map((entry) {
             int index = entry.key;
-            NumberEntry numberEntry = entry.value;
-
-            // Determine the mobile label
-            String mobileLabel = '';
-            if (numberEntry.isMobile) {
-              mobileIndex++;
-              mobileLabel = 'Number $mobileIndex';
-            }
-
-            // Determine the WhatsApp label
-            String whatsappLabel = '';
-            if (numberEntry.isWhatsApp) {
-              whatsappLabel = 'WhatsAppNumber ${whatsappIndices[index]}';
-            }
+            String number = entry.value;
+            bool isWhatsApp = selectedWhatsAppIndexes.contains(index);
 
             return Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Display both labels if the number is both mobile and WhatsApp
                   Text(
-                    mobileLabel.isNotEmpty ? mobileLabel : whatsappLabel,
+                    'Mobile Number ${index + 1}',
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 13,
                     ),
                   ),
-                  if (mobileLabel.isNotEmpty && whatsappLabel.isNotEmpty)
-                    Text(
-                      whatsappLabel,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
-                        color: Colors.green,
-                      ),
-                    ),
                   const SizedBox(height: 4),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                     decoration: BoxDecoration(
-                      color: numberEntry.isWhatsApp
-                          ? Colors.green.withOpacity(0.05)
-                          : Colors.grey.shade100,
+                      color: isWhatsApp ? Colors.green.withOpacity(0.05) : Colors.grey.shade100,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                          color: numberEntry.isWhatsApp
-                              ? Colors.green.shade300
-                              : Colors.grey.shade300),
+                      border: Border.all(color: isWhatsApp ? Colors.green.shade300 : Colors.grey.shade300),
                     ),
                     child: Row(
                       children: [
-                        if (numberEntry.isMobile) const Icon(Icons.phone, size: 20),
-                        if (numberEntry.isWhatsApp) const Icon(Icons.message, size: 20, color: Colors.green),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(numberEntry.number)),
+                        Expanded(child: Text(number)),
                         IconButton(
                           icon: const Icon(Icons.close, color: Colors.red, size: 20),
                           onPressed: () {
                             setState(() {
-                              numbers.removeAt(index);
+                              mobileNumbers.removeAt(index);
+                              selectedWhatsAppIndexes.remove(index);
+                              // Update indexes that are greater than the removed one
+                              selectedWhatsAppIndexes = selectedWhatsAppIndexes
+                                  .map((i) => i > index ? i - 1 : i)
+                                  .toSet();
+                              // Clear WhatsApp text field if the removed number was the last selected
+                              if (lastSelectedWhatsAppNumber == number) {
+                                _whatsappController.clear();
+                                lastSelectedWhatsAppNumber = null;
+                              }
                             });
                             _updateParent();
                           },
@@ -3159,37 +3293,44 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
                       ],
                     ),
                   ),
-                  if (numberEntry.isMobile) ...[
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Checkbox(
-                          value: numberEntry.isWhatsApp,
-                          onChanged: (isChecked) {
-                            if (isChecked == true && whatsappCount >= 4) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text("Max 4 WhatsApp numbers allowed"),
-                                ),
-                              );
-                              return;
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Checkbox(
+                        value: isWhatsApp,
+                        onChanged: (isChecked) {
+                          setState(() {
+                            if (isChecked == true) {
+                              if (totalWhatsappNumbers < 2) {
+                                selectedWhatsAppIndexes.add(index);
+                                // Update WhatsApp text field with the selected number
+                                _whatsappController.text = number;
+                                lastSelectedWhatsAppNumber = number;
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("You can only select up to 2 WhatsApp numbers in total."),
+                                  ),
+                                );
+                              }
+                            } else {
+                              selectedWhatsAppIndexes.remove(index);
+                              // Clear WhatsApp text field if the deselected number was the last selected
+                              if (lastSelectedWhatsAppNumber == number) {
+                                _whatsappController.clear();
+                                lastSelectedWhatsAppNumber = null;
+                              }
                             }
-                            setState(() {
-                              numbers[index] = NumberEntry(
-                                number: numberEntry.number,
-                                isMobile: true,
-                                isWhatsApp: isChecked ?? false,
-                              );
-                            });
-                            _updateParent();
-                          },
-                          activeColor: Colors.green,
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        const Text("Use as WhatsApp number", style: TextStyle(fontSize: 12)),
-                      ],
-                    ),
-                  ],
+                          });
+                          _updateParent();
+                        },
+                        activeColor: Colors.green,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      const Text("Same as WhatsApp number",
+                          style: TextStyle(fontSize: 12)),
+                    ],
+                  ),
                 ],
               ),
             );

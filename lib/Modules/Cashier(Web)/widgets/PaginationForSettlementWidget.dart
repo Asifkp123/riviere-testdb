@@ -1,5 +1,6 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../Controllers/cashierSettlementProvider.dart';
 
@@ -8,86 +9,118 @@ class PaginationForSettlementWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var width = MediaQuery.of(context).size.width;
-    var height = MediaQuery.of(context).size.height;
+    final double height = MediaQuery.of(context).size.height;
 
     return Consumer<CashierSettlementProvider>(
       builder: (context, provider, child) {
-        // Calculate the current page based on the number of settlements and page size
-        final int pageSize = 10; // Match the page size from the provider
-        final int currentPage = (provider.settlements.length / pageSize).ceil();
-        final bool hasPreviousPage = currentPage > 1;
-        final bool hasNextPage = provider.hasMoreData;
+        int totalPages = (provider.totalDocs / provider.pageSize).ceil();
+        int currentPage = provider.currentPageIndex;
+
+        if (totalPages <= 0) {
+          return const SizedBox.shrink();
+        }
+
+        List<Widget> pageNumbers = [];
+
+        if (totalPages <= 5) {
+          for (int i = 1; i <= totalPages; i++) {
+            pageNumbers.add(_buildPageNumber(context, i, currentPage, provider));
+          }
+        } else {
+          pageNumbers.add(_buildPageNumber(context, 1, currentPage, provider));
+
+          if (currentPage > 3) {
+            pageNumbers.add(_buildEllipsis());
+          }
+
+          int startPage = math.max(2, currentPage - 1);
+          int endPage = math.min(totalPages - 1, currentPage + 1);
+
+          for (int i = startPage; i <= endPage; i++) {
+            if (i == 1) continue;
+            pageNumbers.add(_buildPageNumber(context, i, currentPage, provider));
+          }
+
+          if (currentPage < totalPages - 2) {
+            pageNumbers.add(_buildEllipsis());
+          }
+
+          pageNumbers.add(_buildPageNumber(context, totalPages, currentPage, provider));
+        }
 
         return Container(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
-          color: Colors.white,
+          height: height / 12,
+          padding: EdgeInsets.only(left: height / 97),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Previous Button
-              GestureDetector(
-                onTap: hasPreviousPage
-                    ? () {
-                  // Clear current data and fetch from the beginning
-                  provider.fetchSettlements(isRefresh: true);
-                }
-                    : null,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: hasPreviousPage ? Colors.blue : Colors.grey[300],
-                    borderRadius: BorderRadius.circular(5),
-                  ),
-                  child: Text(
-                    "Previous",
-                    style: GoogleFonts.poppins(
-                      color: hasPreviousPage ? Colors.white : Colors.grey[600],
-                      fontWeight: FontWeight.w500,
-                      fontSize: 14,
-                    ),
-                  ),
+              InkWell(
+                onTap: () {
+                  if (currentPage > 1) {
+                    provider.fetchPreviousPage();
+                  }
+                },
+                child: Icon(
+                  Icons.arrow_back_ios_rounded,
+                  size: 15,
+                  color: currentPage > 1 ? Colors.black : Colors.grey,
                 ),
               ),
               const SizedBox(width: 20),
-              // Current Page Indicator
-              Text(
-                "Page $currentPage",
-                style: GoogleFonts.poppins(
-                  color: Colors.black,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: pageNumbers,
               ),
               const SizedBox(width: 20),
-              // Next Button
-              GestureDetector(
-                onTap: hasNextPage
-                    ? () {
-                  // Fetch the next page of data
-                  provider.fetchSettlements();
-                }
-                    : null,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: hasNextPage ? Colors.blue : Colors.grey[300],
-                    borderRadius: BorderRadius.circular(5),
-                  ),
-                  child: Text(
-                    "Next",
-                    style: GoogleFonts.poppins(
-                      color: hasNextPage ? Colors.white : Colors.grey[600],
-                      fontWeight: FontWeight.w500,
-                      fontSize: 14,
-                    ),
-                  ),
+              InkWell(
+                onTap: () {
+                  if (currentPage < totalPages) {
+                    provider.fetchNextPage();
+                  }
+                },
+                child: Icon(
+                  Icons.arrow_forward_ios_outlined,
+                  size: 15,
+                  color: currentPage < totalPages ? Colors.black : Colors.grey,
                 ),
               ),
             ],
           ),
         );
       },
+    );
+  }
+
+  Widget _buildPageNumber(BuildContext context, int pageNum, int currentPage, CashierSettlementProvider provider) {
+    bool isSelected = pageNum == currentPage;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4.0),
+      child: InkWell(
+        onTap: () {
+          if (pageNum != currentPage) {
+            provider.fetchSettlements(pageNumber: pageNum);
+          }
+        },
+        child: Text(
+          pageNum.toString(),
+          style: TextStyle(
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            color: isSelected ? const Color(0xffEE2724) : Colors.black,
+            fontSize: 14,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEllipsis() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 4.0),
+      child: Text("...", style: TextStyle(fontSize: 14)),
     );
   }
 }
