@@ -510,6 +510,7 @@ class DriverProvider with ChangeNotifier {
             data['VACATION_STATUS'] ?? '',
             addedDate, vacationFrom,
           vacationTo,
+          data['CREDIT_LIMIT'] ?? 0,
         );
         loginStoreDriverList.add(driver);
 
@@ -577,6 +578,7 @@ class DriverProvider with ChangeNotifier {
               data['VACATION_STATUS'] ?? '',
               addedDate, vacationFrom,
             vacationTo,
+            data['CREDIT_LIMIT'] ?? 0,
           ));
         }
 
@@ -906,6 +908,7 @@ class DriverProvider with ChangeNotifier {
           addedDate, vacationFrom,
           vacationTo,
           isDeactivated: staffData['isDeactivated'] ?? false,
+          staffData['CREDIT_LIMIT'] ?? 0,
         );
 
         executives.add(staff);
@@ -3922,7 +3925,7 @@ class DriverProvider with ChangeNotifier {
         staffRoutes,
         staffRouteIds,
         '','' ,'','','',// activeCustomer
-        isDeactivated: false,
+        isDeactivated: false,0
       );
       await loadSalesExecutives(staffRegion ?? '');
      await getStockTransferPending();

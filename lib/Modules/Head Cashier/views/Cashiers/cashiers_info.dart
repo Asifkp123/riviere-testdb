@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -49,28 +50,28 @@ class CashiersDetailsScreen extends StatelessWidget {
     "",
     "assets/images/cash Icon.png",
     "assets/images/credit-card-svgrepo-com (1) 1.png",
-    "assets/images/mobile_off_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    "assets/images/smartphone_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    "assets/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    // "assets/images/mobile_off_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    // "assets/images/smartphone_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    // "assets/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
     "assets/images/credit red.png",
     "assets/images/credit green.png",
     "assets/images/company-enterprise-icon 1.png",
-    "assets/finantialManager/maintenancecharge.png",
-    "assets/images/lsicon_coupon-outline.png",
+    // "assets/finantialManager/maintenancecharge.png",
+    // "assets/images/lsicon_coupon-outline.png",
   ];
   List<String> headname = [
     "",
     "",
     "Sales By Cash",
-    "Sales By Credit",
-    "Sales By Offline Coupon",
-    "Sales By Online Coupon",
+    // "Sales By Credit",
+    // "Sales By Offline Coupon",
+    // "Sales By Online Coupon",
     "Sales By Card",
-    "Penalty",
-    "Company Adjustment",
+    "Bottle Loss",
+    // "Company Adjustment",
     "Corporate Customers",
-    "Maintenance Charge",
-    "Coupon Book Sale",
+    // "Maintenance Charge",
+    // "Coupon Book Sale",
   ];
 
   @override
@@ -185,7 +186,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                   Expanded(
                     child: InkWell(
                       onTap: () {
-                      
+
                         showMenu(
                           context: context,
                           position: RelativeRect.fromLTRB(
@@ -404,10 +405,70 @@ class CashiersDetailsScreen extends StatelessWidget {
                                   size: width / 70,
                                 )
                               else
-                                Icon(
-                                  Icons.arrow_drop_down,
-                                  color: const Color(0xFF9B9B9B),
-                                  size: width / 70,
+                                Consumer<CashierProvider>(
+                                  builder: (context32,cashierPro,child) {
+                                    return InkWell(
+                                      onTap: () async {
+                                        if (value.hasSearched) {
+                                          final from = value.isSearchingExecutive
+                                              ? "Executive"
+                                              : (value.isSearchingDriver ? "Driver" : "Salesman");
+                                          value.setLoadingState(true);
+
+                                          await value.getStaff(staff!.staffId,from);
+
+                                          if (value.staffList.isNotEmpty) {
+
+                                            showMenu(
+                                              context: context,
+                                              position: RelativeRect.fromLTRB(
+                                                width / 2, //  horizontally
+                                                height / 8, //  vertically
+                                                width / 2,
+                                                0,
+                                              ),
+                                              items: value.staffList.map((staffItem) {
+                                                return PopupMenuItem<String>(
+                                                  value: staffItem.staffName,
+                                                  child: Text(
+                                                    staffItem.staffName,
+                                                    style:  TextStyle(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.bold,
+                                                    ),
+                                                  ),
+                                                  onTap: () {
+                                                    print("click worked");
+                                                    value.setSelectedStaff(staffItem.staffName,staffItem.staffId);
+                                                    final from = value.isSearchingExecutive
+                                                        ? "Executive"
+                                                        : (value.isSearchingDriver ? "Driver" : "Salesman");
+                                                    String routeNumber=staffItem.staffRoute.isNotEmpty?staffItem.staffRoute.first:"";
+                                                    cashierPro.setSearchStaffDetailsForHeadCashier(staffItem.staffName,from,routeNumber,staffItem.creditLimit);
+                                                    value.setSelectedStaffAndCashier(staffItem.staffId, staff!.staffId);
+                                                    value.getCashierSettlementData(staffItem.staffId, staff!.staffId, from);
+
+                                                  },
+                                                );
+                                              }).toList(),
+                                            );
+                                          } else {
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              SnackBar(
+                                                content: Text("No Staff"),
+                                                duration: Duration(seconds: 2),
+                                              ),
+                                            );
+                                          }
+                                        }
+                                      },
+                                      child: Icon(
+                                        Icons.arrow_drop_down,
+                                        color: const Color(0xFF9B9B9B),
+                                        size: width / 70,
+                                      ),
+                                    );
+                                  }
                                 ),
                             ],
                           ),
@@ -840,8 +901,8 @@ class CashiersDetailsScreen extends StatelessWidget {
                 ],
               ),
              sizedBoxHT20,
-              Consumer<HeadCashierMainProvider>(
-                  builder: (context, value,child) {
+              Consumer2<HeadCashierMainProvider,CashierProvider>(
+                  builder: (context, value,cashierPro,child) {
                     bool hasSelectedStaff = value.selectedStaffName?.isNotEmpty ?? false;
                     return hasSelectedStaff
                         ? GridView.builder(
@@ -854,29 +915,40 @@ class CashiersDetailsScreen extends StatelessWidget {
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: headname.length,
                     shrinkWrap: true,
-                    itemBuilder: (BuildContext context, int index) {
+                    itemBuilder: (BuildContext context58, int index) {
                       return InkWell(
-                        onTap: () {
+                        onTap: () async {
                           if (index == 0) {
+                            await cashierPro.fetchTotalProductsFromTotalSales(value.selectedStaffId!);
                             provider.showHeadCashierTotalSales();
                           } else if (index == 1) {
+                            DateTime day = value.selectedDateForCashier;
+                            DateTime startDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                            await cashierPro.fetchCustomersByCashReceived(value.selectedStaffId!,startDate,endDate);
                             provider.showHeadCashierTotalReceived();
                           } else if (index == 2) {
+                            await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CASH');
                             provider.showSalesByCashScreenHC();
                           } else if (index == 3) {
-                            provider.showSalesByCreditScreenHC();
+                            await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CARD');
+                            provider.showSalesByCardScreenHC();
                           } else if (index == 4) {
-                            provider.showOfflineCouponScreenHC();
+                            await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'LOST');
+                            provider.showPenaltyScreenHC();
+                            // provider.showOfflineCouponScreenHC();
                           } else if (index == 5) {
-                            provider.showOnlineCouponScreenHC();
+                            await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CREDIT');
+                            provider.showCorporateCustomersScreenHC();
+                            // provider.showOnlineCouponScreenHC();
                           } else if (index == 6) {
                             provider.showSalesByCardScreenHC();
                           } else if (index == 7) {
-                            provider.showPenaltyScreenHC();
+
                           } else if (index == 8) {
                             provider.showCompanyAdjustmentScreenHC();
                           } else if (index == 9) {
-                            provider.showCorporateCustomersScreenHC();
+
                           } else if (index == 10) {
                             provider.showMaintenanceChargeScreenHC();
                           } else if (index == 11) {

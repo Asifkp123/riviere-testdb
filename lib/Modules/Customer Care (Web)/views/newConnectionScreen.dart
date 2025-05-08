@@ -96,9 +96,7 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                             context,
                             listen: false);
                         rValue.toggleRegion(region.regionName ,region.regionId);
-
-                        List<String> regionRoutes = await rValue
-                            .getRoutesByRegionCC(context, region.regionName);
+                          List<String> regionRoutes = await rValue.getRoutesByRegionCC(context, region.regionName);
                         print(
                             "Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
                         // rValue.fetchCoupons(region.regionName);

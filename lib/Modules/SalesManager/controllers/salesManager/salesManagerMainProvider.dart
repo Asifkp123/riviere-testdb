@@ -617,7 +617,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             map['VACATION_STATUS'] ?? '',
             addedDate, vacationFrom,
             vacationTo,
-            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",  map['CREDIT_LIMIT'] ?? 0,
 
           );
           salesExecutiveListAcitve.add(staff);
@@ -710,7 +710,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             addedDate, vacationFrom,
             vacationTo,
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
-
+            map['CREDIT_LIMIT'] ?? 0,
           );
           salesExecutiveListVacation.add(staff);
 
@@ -838,7 +838,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             map['VACATION_STATUS'] ?? '',
             addedDate, vacationFrom,
             vacationTo,
-            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO", map['CREDIT_LIMIT'] ?? 0,
           );
 
           activedriverList.add(staff);
@@ -929,7 +929,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             map['VACATION_STATUS'] ?? '',
             addedDate, vacationFrom,
             vacationTo,
-            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO", map['CREDIT_LIMIT'] ?? 0,
           );
 
           vacationdriverList.add(staff);
@@ -3265,7 +3265,7 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
           staffData['VACATION_STATUS'] ?? '',
           addedDate, vacationFrom,
           vacationTo,
-          isDeactivated: false
+          isDeactivated: false ,staffData['CREDIT_LIMIT'] ?? 0,
       );
 
       // await getSalesManagerRoutes();
@@ -3502,7 +3502,7 @@ print("Fdddddddddd$regionId");
           data['VACATION_STATUS'] ?? '',
           addedDate, vacationFrom,
           vacationTo,
-          isDeactivated: data['IS_DEACTIVATED'] == true,
+          isDeactivated: data['IS_DEACTIVATED'] == true, data['CREDIT_LIMIT'] ?? 0,
         );
       }).toList();
 
@@ -3585,6 +3585,7 @@ print("Fdddddddddd$regionId");
           addedDate, vacationFrom,
           vacationTo,
           isDeactivated: data['IS_DEACTIVATED'] == true,
+          data['CREDIT_LIMIT'] ?? 0,
         );
       }).toList();
 
@@ -3672,6 +3673,7 @@ print("Fdddddddddd$regionId");
           addedDate, vacationFrom,
           vacationTo,
           isDeactivated: data['IS_DEACTIVATED'] == true,
+          data['CREDIT_LIMIT'] ?? 0,
         );
       }).toList();
 

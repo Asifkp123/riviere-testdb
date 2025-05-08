@@ -772,7 +772,8 @@ class KeyboardAutocompleteTextFieldNew extends StatefulWidget {
   final TextEditingController? controller;
   final FocusNode? focusNode;
   final String? hint;
-  final FocusNode? nextFocusNode; // Added nextFocusNode parameter
+  final FocusNode? nextFocusNode;
+  final VoidCallback? onTap;
 
   const KeyboardAutocompleteTextFieldNew({
     Key? key,
@@ -781,7 +782,8 @@ class KeyboardAutocompleteTextFieldNew extends StatefulWidget {
     this.controller,
     this.hint,
     this.focusNode,
-    this.nextFocusNode, // Added to constructor
+    this.nextFocusNode,
+    this.onTap,
   }) : super(key: key);
 
   @override
@@ -810,23 +812,27 @@ class _KeyboardAutocompleteTextFieldNewState
   }
 
   void _handleFocusChange() {
-    setState(() {
-      _isDropdownOpen = _focusNode.hasFocus;
-    });
+    if (mounted) {
+      setState(() {
+        _isDropdownOpen = _focusNode.hasFocus;
+      });
+    }
   }
 
   void _filterOptions() {
-    setState(() {
-      if (_controller.text.isEmpty) {
-        _filteredOptions = List.from(widget.options);
-      } else {
-        _filteredOptions = widget.options
-            .where((option) =>
-                option.toLowerCase().contains(_controller.text.toLowerCase()))
-            .toList();
-      }
-      _selectedIndex = 0;
-    });
+    if (mounted) {
+      setState(() {
+        if (_controller.text.isEmpty) {
+          _filteredOptions = List.from(widget.options);
+        } else {
+          _filteredOptions = widget.options
+              .where((option) =>
+              option.toLowerCase().contains(_controller.text.toLowerCase()))
+              .toList();
+        }
+        _selectedIndex = 0;
+      });
+    }
   }
 
   void _scrollToIndex(int index) {
@@ -843,26 +849,28 @@ class _KeyboardAutocompleteTextFieldNewState
 
     _scrollController.animateTo(
       scrollOffset,
-      duration: Duration(milliseconds: 200),
+      duration: const Duration(milliseconds: 200),
       curve: Curves.easeInOut,
     );
   }
 
   void _selectOptions(String vendor) {
-    setState(() {
-      _controller.text = vendor;
-      _isDropdownOpen = false;
-      _focusNode.unfocus();
+    if (mounted) {
+      setState(() {
+        _controller.text = vendor;
+        _isDropdownOpen = false;
+        _focusNode.unfocus();
 
-      if (widget.onOptionSelected != null) {
-        widget.onOptionSelected!(vendor);
-      }
+        if (widget.onOptionSelected != null) {
+          widget.onOptionSelected!(vendor);
+        }
 
-      // Move to next focus node if provided
-      if (widget.nextFocusNode != null) {
-        widget.nextFocusNode!.requestFocus();
-      }
-    });
+        // Move to next focus node if provided
+        if (widget.nextFocusNode != null) {
+          widget.nextFocusNode!.requestFocus();
+        }
+      });
+    }
   }
 
   @override
@@ -876,34 +884,38 @@ class _KeyboardAutocompleteTextFieldNewState
 
             if (event is KeyDownEvent) {
               if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
-                setState(() {
-                  _selectedIndex =
-                      (_selectedIndex + 1) % _filteredOptions.length;
-                  _scrollToIndex(_selectedIndex);
-                });
+                if (mounted) {
+                  setState(() {
+                    _selectedIndex =
+                        (_selectedIndex + 1) % _filteredOptions.length;
+                    _scrollToIndex(_selectedIndex);
+                  });
+                }
               } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
-                setState(() {
-                  _selectedIndex =
-                      (_selectedIndex - 1 + _filteredOptions.length) %
-                          _filteredOptions.length;
-                  _scrollToIndex(_selectedIndex);
-                });
+                if (mounted) {
+                  setState(() {
+                    _selectedIndex = (_selectedIndex - 1 + _filteredOptions.length) %
+                        _filteredOptions.length;
+                    _scrollToIndex(_selectedIndex);
+                  });
+                }
               } else if (event.logicalKey == LogicalKeyboardKey.enter) {
                 if (_filteredOptions.isNotEmpty) {
                   _selectOptions(_filteredOptions[_selectedIndex]);
                 }
               } else if (event.logicalKey == LogicalKeyboardKey.escape) {
-                setState(() {
-                  _isDropdownOpen = false;
-                  _focusNode.unfocus();
-                });
+                if (mounted) {
+                  setState(() {
+                    _isDropdownOpen = false;
+                    _focusNode.unfocus();
+                  });
+                }
               }
             }
           },
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white,
-              // border: Border.all(color: Colors.grey.shade300),
               borderRadius: BorderRadius.circular(8.0),
               boxShadow: [
                 BoxShadow(
@@ -930,14 +942,19 @@ class _KeyboardAutocompleteTextFieldNewState
                         color: Colors.grey,
                       ),
                       onPressed: () {
-                        setState(() {
-                          _isDropdownOpen = !_isDropdownOpen;
-                          if (_isDropdownOpen) {
-                            _focusNode.requestFocus();
-                          } else {
-                            _focusNode.unfocus();
-                          }
-                        });
+                        if (mounted) {
+                          setState(() {
+                            _isDropdownOpen = !_isDropdownOpen;
+                            if (_isDropdownOpen) {
+                              _focusNode.requestFocus();
+                            } else {
+                              _focusNode.unfocus();
+                            }
+                          });
+                        }
+                        if (_isDropdownOpen && widget.onTap != null) {
+                          widget.onTap!();
+                        }
                       },
                     ),
                     border: OutlineInputBorder(
@@ -948,14 +965,19 @@ class _KeyboardAutocompleteTextFieldNewState
                         vertical: 16.0, horizontal: 16.0),
                   ),
                   onTap: () {
-                    setState(() {
-                      _isDropdownOpen = true;
-                    });
+                    if (mounted) {
+                      setState(() {
+                        _isDropdownOpen = true;
+                      });
+                    }
+                    if (widget.onTap != null) {
+                      widget.onTap!();
+                    }
                   },
                 ),
                 if (_isDropdownOpen)
                   Container(
-                    constraints: BoxConstraints(maxHeight: 200),
+                    constraints: const BoxConstraints(maxHeight: 200),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       border: Border(
@@ -964,40 +986,40 @@ class _KeyboardAutocompleteTextFieldNewState
                     ),
                     child: _filteredOptions.isEmpty
                         ? const ListTile(
-                            title: Text(
-                              'No vendors found',
-                              style: TextStyle(color: Colors.grey),
-                            ),
-                          )
+                      title: Text(
+                        'No vendors found',
+                        style: TextStyle(color: Colors.grey),
+                      ),
+                    )
                         : ListView.builder(
-                            controller: _scrollController,
-                            itemCount: _filteredOptions.length,
-                            itemBuilder: (context, index) {
-                              return Material(
-                                color: Colors.transparent,
-                                child: InkWell(
-                                  onTap: () =>
-                                      _selectOptions(_filteredOptions[index]),
-                                  child: ListTile(
-                                    title: Text(
-                                      _filteredOptions[index],
-                                      style: TextStyle(
-                                        color: index == _selectedIndex
-                                            ? Colors.black87
-                                            : Colors.black87,
-                                        fontWeight: index == _selectedIndex
-                                            ? FontWeight.normal
-                                            : FontWeight.normal,
-                                      ),
-                                    ),
-                                    tileColor: index == _selectedIndex
-                                        ? Colors.blue.withOpacity(0.3)
-                                        : null,
-                                  ),
+                      controller: _scrollController,
+                      itemCount: _filteredOptions.length,
+                      itemBuilder: (context, index) {
+                        return Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () =>
+                                _selectOptions(_filteredOptions[index]),
+                            child: ListTile(
+                              title: Text(
+                                _filteredOptions[index],
+                                style: TextStyle(
+                                  color: index == _selectedIndex
+                                      ? Colors.black87
+                                      : Colors.black87,
+                                  fontWeight: index == _selectedIndex
+                                      ? FontWeight.normal
+                                      : FontWeight.normal,
                                 ),
-                              );
-                            },
+                              ),
+                              tileColor: index == _selectedIndex
+                                  ? Colors.blue.withOpacity(0.3)
+                                  : null,
+                            ),
                           ),
+                        );
+                      },
+                    ),
                   ),
               ],
             ),
@@ -1009,6 +1031,11 @@ class _KeyboardAutocompleteTextFieldNewState
 
   @override
   void dispose() {
+    // Remove listeners to prevent setState calls after disposal
+    _controller.removeListener(_filterOptions);
+    _focusNode.removeListener(_handleFocusChange);
+
+    // Dispose resources
     _scrollController.dispose();
     if (widget.controller == null) {
       _controller.dispose();

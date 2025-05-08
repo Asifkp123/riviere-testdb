@@ -216,6 +216,20 @@ class CashierProvider with ChangeNotifier {
   String searchStaffRoute="";
   double searchStaffCreditLimit=0;
 
+  setSearchStaffDetailsForHeadCashier(String staffName,String staffType,String route,double creditLimit){
+    if(staffType=="Executive"){
+      searchStaffType="Sales Executive";
+    }else if(staffType=="Driver"){
+      searchStaffType="Driver";
+    }else{
+      searchStaffType="Salesman";
+    }
+    searchStaffName=staffName;
+    searchStaffRoute=route;
+    searchStaffCreditLimit=creditLimit;
+    notifyListeners();
+  }
+
   setSearchStaffDetails(String staffName,String staffType,String route,double creditLimit){
     if(staffType=="SALES_EXECUTIVE"){
       searchStaffType="Sales Executive";
@@ -227,6 +241,7 @@ class CashierProvider with ChangeNotifier {
     searchStaffCreditLimit=creditLimit;
     notifyListeners();
   }
+
   List<SearchRouteAndSEModel> fillterSalesExecutiveAndRouteList = [];
   searchSalesExecutiveOrRouteNumber(String query, String regionId) async {
     salesExecutiveAndRouteList.clear();
@@ -1406,12 +1421,8 @@ bool isLoadingDailySettlement=false;
   }
 
   List<Map<String, dynamic>> customersByCashReceivedList = [];
-  Future<void> fetchCustomersByCashReceived(String staffId) async {
-
+  Future<void> fetchCustomersByCashReceived(String staffId,DateTime startDate,DateTime endDate ) async {
     customersByCashReceivedList.clear();
-    DateTime startDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day);
-    DateTime endDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day, 23, 59, 59, 999);
-
  final billsSnapshot= await db.collection('BILLS')
         .where("ADDED_BY_ID",isEqualTo: staffId)
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
