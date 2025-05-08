@@ -160,12 +160,13 @@ class CashierProvider with ChangeNotifier {
     String regionId,
     String route,
   ) async {
-
+print("region id "+regionId);
+print("route  "+route );
     searchedSalesMansList.clear();
     final querySnapshot = await db
         .collection('STAFF_DETAILS')
         .where("STAFF_REGION_ID", isEqualTo: regionId)
-        .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
+        .where("STAFF_JOB_ROLE", whereIn:["Salesman","Driver"])
         .where("STAFF_ROUTE_LOWERCASE", arrayContains: route)
         .get();
     if (querySnapshot.docs.isNotEmpty) {
@@ -186,6 +187,7 @@ class CashierProvider with ChangeNotifier {
         }
         searchedSalesMansList.add(SearchSalesmanDetailsModel(
             element.id,
+            map["STAFF_ID"] ?? "",
             map["STAFF_NAME"] ?? "",
             map["STAFF_PHONE_NUMBER"] ?? "",
             routes,
@@ -193,7 +195,7 @@ class CashierProvider with ChangeNotifier {
             map["STAFF_REGION"] ?? "",
             map["STAFF_REGION_ID"] ?? "",
             false,
-          map["CREDIT_LIMIT"] ?? 0,
+          map["CREDIT_LIMIT"] ?? 0,map["STAFF_JOB_ROLE"] ?? "",
         ));
       }
       notifyListeners();
@@ -211,12 +213,14 @@ class CashierProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String searchStaffId="";
+  String searchStaffPhone="";
   String searchStaffName="";
   String searchStaffType="";
-  String searchStaffRoute="";
+  List<dynamic> searchStaffRoute=[];
   double searchStaffCreditLimit=0;
 
-  setSearchStaffDetailsForHeadCashier(String staffName,String staffType,String route,double creditLimit){
+  setSearchStaffDetailsForHeadCashier(String staffName,String staffType,List<dynamic> route,double creditLimit){
     if(staffType=="Executive"){
       searchStaffType="Sales Executive";
     }else if(staffType=="Driver"){
@@ -230,13 +234,11 @@ class CashierProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  setSearchStaffDetails(String staffName,String staffType,String route,double creditLimit){
-    if(staffType=="SALES_EXECUTIVE"){
-      searchStaffType="Sales Executive";
-    }else{
-      searchStaffType="Salesman";
-    }
+  setSearchStaffDetails(String staffJobRole,String staffName,String staffId,String staffPhone,String staffType,List<dynamic> route,double creditLimit){
+    searchStaffType=staffJobRole;
+    searchStaffId=staffId;
     searchStaffName=staffName;
+    searchStaffPhone=staffPhone;
     searchStaffRoute=route;
     searchStaffCreditLimit=creditLimit;
     notifyListeners();
@@ -291,7 +293,8 @@ class CashierProvider with ChangeNotifier {
               routes,
               map["STAFF_REGION"] ?? "",
               map["STAFF_REGION_ID"] ?? "",
-              selectedSearchFilter),
+              selectedSearchFilter,  map["STAFF_JOB_ROLE"] ?? "",
+          ),
         );
         addedDocumentIds.add(element.id);
       }
@@ -1086,6 +1089,11 @@ bool isLoadingDailySettlement=false;
     isLoadingDailySettlement=value;
     notifyListeners();
   }
+  final ValueNotifier<int> selectedIndexNotifier = ValueNotifier<int>(0);
+  notifySelectedSearchTab(int index){
+    selectedIndexNotifier.value=index;
+    notifyListeners();
+  }
   Future<void> addDailySettlement(
       BuildContext context,
       SearchRouteAndSEModel item,
@@ -1109,8 +1117,8 @@ bool isLoadingDailySettlement=false;
       final cashierPhone = prefs.getString('phoneNumber') ?? "Unknown";
 
       final baseData = {
-        'DOC_ID': item.docId,
-        'CREDIT_LIMIT': item.creditLimit,
+        'DOC_ID': searchStaffId,
+        'CREDIT_LIMIT': searchStaffCreditLimit,
         'ROUTE_NUMBER': item.routeNumber,
         'REGION': item.region,
         'REGION_ID': item.regionId,
@@ -1121,9 +1129,10 @@ bool isLoadingDailySettlement=false;
         'CASHIER': cashierName,
         'CASHIER_ID': cashierId,
         'CASHIER_PHONE': cashierPhone,
-        'STAFF_NAME': item.staffName,
-        'STAFF_ID': item.staffId,
-        'STAFF_PHONE': item.staffPhone,
+        'STAFF_NAME':searchStaffName,
+        'STAFF_ID': searchStaffId,
+        'STAFF_PHONE':searchStaffPhone,
+        'STAFF_JOB_ROLE': item.staffJobRole,
         'PENALTY': penaltyAmount,
         'PENALTY_COUNT': penaltyCount,
         'COMPANY_ADJUSTMENT': 0.0,
@@ -1183,21 +1192,21 @@ bool isLoadingDailySettlement=false;
     final cashierId = prefs.getString('userId') ?? "Unknown";
     final cashierPhone = prefs.getString('phoneNumber') ?? "Unknown";
     final baseData = {
-      'DOC_ID': item.docId,
-      'CURRENT_CREDIT_LIMIT': item.creditLimit,
+      'DOC_ID': searchStaffId,
+      'CURRENT_CREDIT_LIMIT': searchStaffCreditLimit,
       'NEEDED_CREDIT_LIMIT': double.parse(editCreditLimitCt.text),
       'ROUTE_NUMBER': item.routeNumber,
       'REGION': item.region,
       'REGION_ID': item.regionId,
-      'SEARCH_TYPE': item.searchType,
+      'SEARCH_TYPE': searchStaffType,
       'ADDED_DATE': currentDate,
       'ADDED_TIME': currentTime,
       'CASHIER': cashierName,
       'CASHIER_ID': cashierId,
       'CASHIER_PHONE': cashierPhone,
-      'STAFF_NAME': item.staffName,
-      'STAFF_ID': item.staffId,
-      'STAFF_PHONE': item.staffPhone,
+      'STAFF_NAME': searchStaffName,
+      'STAFF_ID': searchStaffId,
+      'STAFF_PHONE': searchStaffPhone,
       'STATUS': 'REQUESTED',
       'CREATED_AT': now,
 
@@ -1444,62 +1453,167 @@ bool isLoadingDailySettlement=false;
     notifyListeners();
   }
 
-  addCashierSearchedTabsIntoDb(String searchType,String itemId,
-      List<String>salesmanList,List<String>salesmanIdList,List<String>salesmanPhoneList,String routeNumber,String key,double creditLimit) async {
+  Future<void> addCashierSearchedTabsIntoDb(
+      String searchType,
+      String itemId,
+      String staffName,
+      String staffId,
+      String phone,
+      String staffJobRole,
+      List<dynamic> routeNumber,
+      String key,
+      double creditLimit,
+      ) async {
     final prefs = await SharedPreferences.getInstance();
 
-   String addedByName=prefs.getString('userName') ?? '';
-    String employeeId= prefs.getString('employeeId') ?? '';
-    String cashierId= prefs.getString('userId') ?? '';
-    String cashierPhone= prefs.getString('phoneNumber') ?? '';
-    String region= prefs.getString('region') ?? '';
-    String regionId= prefs.getString('regionId') ?? '';
+    final addedByName = prefs.getString('userName') ?? '';
+    final employeeId = prefs.getString('employeeId') ?? '';
+    final cashierId = prefs.getString('userId') ?? '';
+    final cashierPhone = prefs.getString('phoneNumber') ?? '';
+    final region = prefs.getString('region') ?? '';
+    final regionId = prefs.getString('regionId') ?? '';
 
-    HashMap<String, Object> queryMap = HashMap();
-    queryMap["QUERY"]=searchRouteOrSeCt.text;
-    queryMap["QUERY_CATEGORY"]=searchType;
-    queryMap["QUERY_ITEM_ID"]=itemId;
-    queryMap["EMPLOYEE_ID"]=employeeId;
-    queryMap["USER_NAME"]=addedByName;
-    queryMap["USER_ID"]=cashierId;
-    queryMap["USER_PHONE"]=cashierPhone;
-    queryMap["ROUTE_NUMBER"]=routeNumber;
-    queryMap["REGION"]=region;
-    queryMap["REGION_ID"]=regionId;
-    queryMap["CREDIT_LIMIT"]=creditLimit;
-    queryMap["STAFF_NAME"]=salesmanList;
-    queryMap["STAFF_ID"]=salesmanIdList;
-    queryMap["STAFF_PHONE"]=salesmanPhoneList;
-    queryMap["ADDED_DATE"]=DateTime.now();
-    queryMap["ADDED_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
-   await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).
-   set({"USER_NAME":addedByName,"USER_ID":cashierId,"USER_PHONE":cashierPhone,"REGION":region,"REGION_ID":regionId},SetOptions(merge: true));
-    final querySnapshot= await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).collection("TABS").where("STAFF_ID",isEqualTo:salesmanIdList ).get();
-    if(querySnapshot.docs.isNotEmpty){
-      queryMap["QUERY_ID"]=querySnapshot.docs.first.id;
-      await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).collection("TABS").doc(querySnapshot.docs.first.id).set(queryMap);
-    }else{
-      queryMap["QUERY_ID"]=key;
-      await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).collection("TABS").doc(key).set(queryMap);
+    final baseRef = db.collection("CASHIER_SEARCHED_TABS").doc(cashierId);
+    final tabsRef = baseRef.collection("TABS");
+
+    // Set base user info
+    await baseRef.set({
+      "USER_NAME": addedByName,
+      "USER_ID": cashierId,
+      "USER_PHONE": cashierPhone,
+      "REGION": region,
+      "REGION_ID": regionId,
+    }, SetOptions(merge: true));
+
+    if (searchType == "ROUTE") {
+      for (var element in searchedSalesMansList) {
+        final generatedKey = "QUERY${DateTime.now().millisecondsSinceEpoch}";
+        final Map<String, Object> queryMap = {
+          "QUERY": searchRouteOrSeCt.text,
+          "QUERY_CATEGORY": searchType,
+          "QUERY_ITEM_ID": itemId,
+          "EMPLOYEE_ID": employeeId,
+          "USER_NAME": addedByName,
+          "USER_ID": cashierId,
+          "USER_PHONE": cashierPhone,
+          "ADDED_DATE": DateTime.now(),
+          "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+          "ROUTE_NUMBER": element.routeNumber,
+          "REGION": element.region,
+          "REGION_ID": element.regionId,
+          "CREDIT_LIMIT": element.creditLimit,
+          "STAFF_NAME": element.staffName,
+          "STAFF_ID": element.staffId,
+          "STAFF_PHONE": element.staffPhone,
+          "STAFF_JOB_ROLE": element.staffJobRole,
+        };
+
+        final querySnapshot = await tabsRef.where("STAFF_ID", isEqualTo: element.staffId).limit(1).get();
+
+        final docId = querySnapshot.docs.isNotEmpty
+            ? querySnapshot.docs.first.data()["QUERY_ID"] ?? ''
+            : key;
+
+        queryMap["QUERY_ID"] = docId;
+        await tabsRef.doc(generatedKey).set(queryMap);
+      }
+    } else {
+      final Map<String, Object> queryMap = {
+        "QUERY": searchRouteOrSeCt.text,
+        "QUERY_CATEGORY": searchType,
+        "QUERY_ITEM_ID": itemId,
+        "EMPLOYEE_ID": employeeId,
+        "USER_NAME": addedByName,
+        "USER_ID": cashierId,
+        "USER_PHONE": cashierPhone,
+        "ADDED_DATE": DateTime.now(),
+        "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+        "ROUTE_NUMBER": routeNumber,
+        "REGION": region,
+        "REGION_ID": regionId,
+        "CREDIT_LIMIT": creditLimit,
+        "STAFF_NAME": staffName,
+        "STAFF_ID": staffId,
+        "STAFF_PHONE": phone,
+        "STAFF_JOB_ROLE": staffJobRole,
+      };
+
+      final querySnapshot = await tabsRef.where("STAFF_ID", isEqualTo: staffId).limit(1).get();
+
+      final docId = querySnapshot.docs.isNotEmpty
+          ? querySnapshot.docs.first.data()["QUERY_ID"] ?? ''
+          : key;
+
+      queryMap["QUERY_ID"] = docId;
+      await tabsRef.doc(docId).set(queryMap);
     }
 
-notifyListeners();
+    notifyListeners();
   }
 
-List<SearchTabsModel>cashierSearchedTabList=[];
-  Stream<QuerySnapshot<Map<String, dynamic>>> fetchCashierSearchedTabs(String cashierId) {
-    cashierSearchedTabList.clear();
+
+  List<SearchTabsModel>cashierSearchedTabList=[];
+
+  Stream<List<SearchTabsModel>> fetchCashierSearchedTabs(String cashierId) {
     return db
         .collection("CASHIER_SEARCHED_TABS")
         .doc(cashierId)
         .collection("TABS")
         .orderBy("ADDED_DATE_MILLI", descending: true)
-        .snapshots();
+        .snapshots()
+        .map((snapshot) {
+      final allTabs = snapshot.docs.map((doc) {
+        final data = doc.data();
+        data['queryId'] = doc.id;
+        return {'data': data, 'docId': doc.id};
+      }).toList();
+
+      // Group staff names by queryId
+      final Map<String, List<Map<String, dynamic>>> grouped = {};
+      for (var entry in allTabs) {
+        final data = entry['data'] as Map<String, dynamic>?;
+
+        if (data == null) continue;
+
+        final queryId = data['QUERY_ID']?.toString() ?? '';
+        if (queryId.isEmpty) continue;
+
+        grouped.putIfAbsent(queryId, () => []).add(entry);
+      }
+      final List<SearchTabsModel> uniqueTabs = [];
+      for (var entry in grouped.entries) {
+        final tabList = entry.value;
+        final firstTab = tabList.first['data'] as Map<String, dynamic>;
+        final staffNames = tabList
+            .map((e) => e['data']?['STAFF_NAME']?.toString() ?? '')
+            .where((name) => name.isNotEmpty)
+            .toSet()
+            .toList();
+
+        uniqueTabs.add(SearchTabsModel.fromMap(firstTab, staffNames));
+      }
+
+      return uniqueTabs;
+    });
   }
 
+
+
+
 clearSearchTabInHome(String queryId,String userId) async {
+    print("djshbchusbhbbv : "+queryId);
   cashierSearchedTabList.removeWhere((e)=>e.queryId==queryId);
-  await db.collection("CASHIER_SEARCHED_TABS").doc(userId).collection("TABS").doc(queryId).delete();
+   db.collection("CASHIER_SEARCHED_TABS").doc(userId).collection("TABS").get().then((value) async {
+    if(value.docs.isNotEmpty){
+      for(var eleement in value.docs){
+        Map<dynamic,dynamic>map=eleement.data();
+        if(map["QUERY_ID"]==queryId){
+          await  db.collection("CASHIER_SEARCHED_TABS").doc(userId).collection("TABS").doc(eleement.id).delete();
+        }
+      }
+    }
+
+  });
   notifyListeners();
 }
 

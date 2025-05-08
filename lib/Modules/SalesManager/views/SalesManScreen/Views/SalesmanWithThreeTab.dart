@@ -785,25 +785,31 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                     // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                        child: InkWell(
-                          onTap: () {
-                            print("routeeeeeeeeeeeeeeeeeeeeeee"+widget.staffRoutes);
-                            final value = Provider.of<SalesManagerMainProvider>(context, listen: false);
-                            callNext(VehicleStatus(
-                              addedByName: '',addedById: "staffId",
-                              addedByPhone: '',userRoute:widget.staffRoutes,regionId: "staffRegionId",isExecutive: false,
-                            ),
-                                context);
-                          },
-                          child:  _buildIconColumn(
-                            iconWidget:
-                            Image.asset(
-                              "assets/icons/vehicleStatus_icon.png",
-                              scale: 2,
-                            ),
-                            label: "Vehicle\Status",
-                          ),
+                        child: Consumer<SalesManagerMainProvider>(
+                          builder: (context11,value11,child) {
+                            return InkWell(
+                              onTap: () async{
+                                print("routeeeeeeeeeeeeeeeeeeeeeee"+widget.staffRoutes);
+                                int damagedCount = await value11.fetchDamagedBottlesCount(widget.staffRoutes);
+                                print("damaged count"+damagedCount.toString());
+                                callNext(VehicleStatusForSalesMen(
+                                  addedByName: '',addedById: "staffId",
+                                  addedByPhone: '',userRoute:widget.staffRoutes,regionId:
+                                "staffRegionId",damagedCount:damagedCount
+                                ),
+                                    context);
+                              },
+                              child:  _buildIconColumn(
+                                iconWidget:
+                                Image.asset(
+                                  "assets/icons/vehicleStatus_icon.png",
+                                  scale: 2,
+                                ),
+                                label: "Vehicle\Status",
+                              ),
 
+                            );
+                          }
                         ),
                       ),
                       SizedBox(

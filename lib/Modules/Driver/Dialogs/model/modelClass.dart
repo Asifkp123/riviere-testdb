@@ -83,3 +83,19 @@ class ProductModel {
     );
   }
 }
+
+class DamagedBottlesClass {
+  final int damageCount;
+  final String routeNumber;
+  final String? addedBy;
+  final String? addedByType;
+  final String? addedDate;
+
+  DamagedBottlesClass({
+    required this.damageCount,
+    required this.routeNumber,
+    this.addedBy,
+    this.addedByType,
+    this.addedDate,
+  });
+}

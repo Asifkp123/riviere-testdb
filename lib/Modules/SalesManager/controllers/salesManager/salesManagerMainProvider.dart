@@ -653,7 +653,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           if (map['VACATION_TO'] != null && map['VACATION_TO'] is Timestamp) {
             vacationTo = DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate());
           }
-// In SalesManagerMainProvider
+
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
@@ -4382,10 +4382,10 @@ print("Fdddddddddd$regionId");
         return;
       }
 
-      // Assuming staffId is passed and is used to identify the document in staffdetails
+
       await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
-          .doc(staffId) // Assuming staffId is the document ID
+          .doc(staffId)
           .update({'STAFF_ROUTE': selectedRoute});
 
       print("Route updated successfully for staff $staffId");
@@ -6549,7 +6549,7 @@ print("clmelvmev" +focDoc.id);
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
           .where("TRANSFER_STATUS", isEqualTo: "Approved")
-          .where("DAILY_CLOSING_STATUS", isEqualTo: "Pending")
+          .where("DAILY_CLOSING_STATUS", whereIn: ["Pending", "Approval Pending"])
           .get();
 
       print("Found ${stockTransferSnapshot.docs.length} documents for route $routes");
@@ -6703,28 +6703,89 @@ print("clmelvmev" +focDoc.id);
     }
   }
 
+
+
+
+  /// fetch damaged bottles for salseMen vehicle status.
+
+  Future<int> fetchDamagedBottlesCount(String route) async {
+    int totalDamagedCount = 0;
+
+    try {
+
+      if (route.isEmpty || route.contains("Select Route")) {
+        // print("Invalid route: $route");
+        return 0;
+      }
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+      QuerySnapshot damagedBottlesSnapshot = await db
+          .collection("MARK_DAMAGE")
+          .where("ROUTE_NUMBER", arrayContains: route)
+      // .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+      // .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      // print("Found ${damagedBottlesSnapshot.docs.length} damage documents for route '$route'");
+
+      // Print the first document to see its structure
+      if (damagedBottlesSnapshot.docs.isNotEmpty) {
+        // print("First document data: ${damagedBottlesSnapshot.docs.first.data()}");
+      }
+
+      for (var doc in damagedBottlesSnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        if (data.containsKey("DAMAGE_COUNT")) {
+          int damageCount = data["DAMAGE_COUNT"] ?? 0;
+          totalDamagedCount += damageCount;
+        } else {
+          int emptyBottles = data["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
+          int filledBottles = data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0;
+
+          int docDamageCount = emptyBottles + filledBottles;
+
+          totalDamagedCount += docDamageCount;
+        }
+      }
+
+      updateTotalDamagedCount(totalDamagedCount);
+
+      return totalDamagedCount;
+    } catch (e) {
+      print("Error fetching damaged bottles count: $e");
+      return 0;
+    }
+  }
+  int totalDamagedCountForSalesMenVehicleStatus = 0;
+
+  void updateTotalDamagedCount(int count) {
+    totalDamagedCountForSalesMenVehicleStatus = count;
+    notifyListeners();
+  }
   Future<Map<String, List<StockTransferClass>>> getStoreOperatorAddedStockTransferForSalesMen(String route) async {
     List<StockTransferClass> loadedOnlyList = [];
     List<StockTransferClass> unloadedOnlyList = [];
     List<StockTransferClass> loadedAndUnloadedList = [];
 
-
     try {
-
       // print("Current route: $currentRoute");
-
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       String singleRoute = route.split(',')[0].trim();
+      dailyClosingStatus = "No Status";
       QuerySnapshot stockTransferSnapshot = await db
           .collection("STOCK_TRANSFER")
           .where("ROUTE_NUMBER", isEqualTo: singleRoute)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
           .where("TRANSFER_STATUS", isEqualTo: "Approved")
-          .where("DAILY_CLOSING_STATUS", isEqualTo: "Pending")
+          .where("DAILY_CLOSING_STATUS", whereIn: ["Pending", "Approval Pending"])
           .get();
+
 
       print("Found ${stockTransferSnapshot.docs.length} documents for route $routes");
 
@@ -7350,5 +7411,62 @@ print("clmelvmev" +focDoc.id);
   }
 
 
+  /// Executive customer fetching ...................
+
+  List<CustomerModel> customerListExecutive = [];
+  List<CustomerModel> filteredCustomerListForExecutiveCurtomer = [];
+  bool isSearchingForExecutive = false;
+
+  Future<void> getCustomersExecutive(String staffId) async {
+    try {
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .where('ADDED_BY_ID', isEqualTo: staffId)
+          .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+          .get();
+
+      customerListExecutive.clear();
+      filteredCustomerListForExecutiveCurtomer.clear();
+
+      for (var doc in querySnapshot.docs) {
+        CustomerModel customer = CustomerModel.fromJson(doc.data() as Map<String, dynamic>);
+        customerListExecutive.add(customer);
+      }
+      filteredCustomerListForExecutiveCurtomer = List.from(customerListExecutive);
+
+      print('Total fetched: ${customerListExecutive.length}');
+    } catch (e) {
+      print('Error fetching customer data: $e');
+    }
+  }
+
+  void searchCustomersForExecutive(String query) {
+    isSearchingForExecutive = query.isNotEmpty;
+
+    if (query.isEmpty) {
+      filteredCustomerListForExecutiveCurtomer = List.from(customerListExecutive);
+    } else {
+      filteredCustomerListForExecutiveCurtomer = customerListExecutive
+          .where((customer) => customer.customerName
+          .toLowerCase()
+          .contains(query.toLowerCase()))
+          .toList();
+
+      filteredCustomerListForExecutiveCurtomer.sort((a, b) {
+        final aName = a.customerName.toLowerCase();
+        final bName = b.customerName.toLowerCase();
+        final search = query.toLowerCase();
+
+        if (aName.startsWith(search) && !bName.startsWith(search)) {
+          return -1;
+        } else if (!aName.startsWith(search) && bName.startsWith(search)) {
+          return 1;
+        }
+        return aName.compareTo(bName);
+      });
+    }
+
+    notifyListeners();
+  }
 
 }

@@ -430,7 +430,7 @@ class RouteDetailsScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 5),
 
                 child: InkWell(
-                  onTap: () {
+                  onTap: ()async {
                     managerProvider.getRouteNumbersForChange(addedRegion);
                     managerProvider.getDriverEnquiry(addedById,'SAVED',addedRegion,filterByDate: true,
                       filterDate: DateTime.now(),);
@@ -532,14 +532,14 @@ class RouteDetailsScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 5),
 
               child: InkWell(
-                onTap: () {
+                onTap: () async{
                   String routeStr = "";
-
+                  int damagedCount = await managerProvider.fetchDamagedBottlesCount(routeNumber);
                   if (executive.staffRoute != null && executive.staffRoute.isNotEmpty) {
                     routeStr = executive.staffRoute[0];
                   }
                   print("Selected route: " + routeStr);
-                  callNext(SaleExecutiveForRoute(executive: executive,isDriver: true,route: routeStr,), context);
+                  callNext(SaleExecutiveForRoute(executive: executive,isDriver: true,route: routeStr,damageCount: damagedCount,), context);
                 },
                 child: Container(
                   child:  _buildContainersCard(

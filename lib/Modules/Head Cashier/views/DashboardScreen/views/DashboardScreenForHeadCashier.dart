@@ -9,7 +9,8 @@ import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/sta
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class DashboardScreenForHeadCashier extends StatelessWidget {
-  const DashboardScreenForHeadCashier({super.key});
+  String adminRegionId;
+   DashboardScreenForHeadCashier({super.key,required this.adminRegionId});
 
   @override
   Widget build(BuildContext context) {
@@ -51,39 +52,37 @@ class DashboardScreenForHeadCashier extends StatelessWidget {
             ),
             SizedBox(height: 16),
 
-            Divider(
+            const Divider(
               height: 5,
               thickness: 5,
               color: greyF3F3,
             ),
 
             SizedBox(height: 16),
-
-
-            StatsGridForHeadCashier(),
+            StatsGridForHeadCashier(adminRegionId:adminRegionId,),
             SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: Divider(
-                    color: grey5454,
-                  ),
-                ),
-                Text_Widget(
-                  text: '  Allocated Coupon Book  ',
-                  fontSize: 13,
-                  fontweight: wt600,
-                ),
-                Expanded(
-                  child: const Divider(
-                    height: 1,
-                    color: grey5454,
-                  ),
-                )
-              ],
-            ),
-            SizedBox(height: 16),
-            CouponCardSectionForHeadCashier()
+            // Row(
+            //   children: [
+            //     Expanded(
+            //       child: Divider(
+            //         color: grey5454,
+            //       ),
+            //     ),
+            //     Text_Widget(
+            //       text: '  Allocated Coupon Book  ',
+            //       fontSize: 13,
+            //       fontweight: wt600,
+            //     ),
+            //     Expanded(
+            //       child: const Divider(
+            //         height: 1,
+            //         color: grey5454,
+            //       ),
+            //     )
+            //   ],
+            // ),
+            // SizedBox(height: 16),
+            // CouponCardSectionForHeadCashier()
           ],
         ),
       ),

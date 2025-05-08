@@ -510,7 +510,7 @@ class DriverProvider with ChangeNotifier {
             data['VACATION_STATUS'] ?? '',
             addedDate, vacationFrom,
           vacationTo,
-          data['CREDIT_LIMIT'] ?? 0,
+          (data['CREDIT_LIMIT'] ?? 0).toDouble(),
         );
         loginStoreDriverList.add(driver);
 
@@ -578,7 +578,7 @@ class DriverProvider with ChangeNotifier {
               data['VACATION_STATUS'] ?? '',
               addedDate, vacationFrom,
             vacationTo,
-            data['CREDIT_LIMIT'] ?? 0,
+            (data['CREDIT_LIMIT'] ?? 0).toDouble(),
           ));
         }
 
