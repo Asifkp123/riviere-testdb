@@ -6937,12 +6937,20 @@ print("clmelvmev" +focDoc.id);
   }
   BuildingsSMData? salesBuildingsSMData;
   BuildingsSMData? filterSalesBuildingsSMData;
+  List<BuildingsSMData> _filterSalesBuildingsSMData = [];
   bool isBuildingLoad = false;
   int buildingCustomerCount=0;
-  Future<void> fetchRequiredBottlesForPendingBuilding(DateTime startDate, DateTime endDate, String id,String region) async {
+  DateTime? _selectedDate2;
+  DateTime? get selectedDate2 => _selectedDate2;
+
+  void setSelectedDate2(DateTime date) {
+    _selectedDate2 = date;
+    notifyListeners();
+  }
+  Future<void> fetchRequiredBottlesForPendingBuilding(DateTime startDate, DateTime endDate, String id,String region,String route) async {
     buildingCustomerCount = 0;
     print('Starting fetchRequiredBottlesForPendingBuilding for ID: $id');
-    salesBuildingsSMData = await fetchBuildingFloorPendingEnquiry(startDate, endDate, id,region);
+    salesBuildingsSMData = await fetchBuildingFloorPendingEnquiry(startDate, endDate, id,region,route);
     filterSalesBuildingsSMData = salesBuildingsSMData;
     print('filterSalesBuildingsSMData buildings: ${salesBuildingsSMData?.buildings.keys.toList()}');
     buildingCustomerCount = salesBuildingsSMData?.buildings.values.fold<int>(0, (total, building) {
@@ -6957,13 +6965,13 @@ print("clmelvmev" +focDoc.id);
     });
   }
 
-  Future<BuildingsSMData> fetchBuildingFloorPendingEnquiry(DateTime startDate, DateTime endDate, String id,String region) async {
+  Future<BuildingsSMData> fetchBuildingFloorPendingEnquiry(DateTime startDate, DateTime endDate, String id,String region,String route) async {
     try {
       isBuildingLoad = true;
       print('Starting fetchBuildingFloorPendingEnquiry for DELIVERY_DAY: ${DateFormat('EEEE').format(startDate)}, ID: $id');
 
       String today = DateFormat('EEEE').format(startDate);
-      final querySnapshot = await db.collection('CUSTOMERS').where("DELIVERY_DAY", isEqualTo: today).where("REGION",isEqualTo:region ).get();
+      final querySnapshot = await db.collection('CUSTOMERS').where("DELIVERY_DAY", isEqualTo: today).where("REGION",isEqualTo:region ).where("ROUTE_NUMBER",isEqualTo:region ).get();
       List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
         Map<String, dynamic> data = doc.data();
         data['id'] = doc.id;
@@ -7021,23 +7029,23 @@ print("clmelvmev" +focDoc.id);
       return BuildingsSMData(buildings: {});
     }
   }
-  Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate,String id,String region) async {
+  Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate,String id,String region,String route) async {
     buildingCustomerCount=0;
-    filterSalesBuildingsSMData = await fetchCompletedBuildingFloorEnquiry(startDate,endDate,id,region);
+    filterSalesBuildingsSMData = await fetchCompletedBuildingFloorEnquiry(startDate,endDate,id,region,route);
     buildingCustomerCount=filterSalesBuildingsSMData?.buildings.values.fold<int>(0, (total, building) {
       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
         return floorTotal + floor.enquiries.length;});})?? 0;
     notifyListeners();
     debugPrint("buildingCustomersCount : $buildingCustomerCount");
   }
-  Future<BuildingsSMData> fetchCompletedBuildingFloorEnquiry(var startDate, var endDate,String id,String region) async {
+  Future<BuildingsSMData> fetchCompletedBuildingFloorEnquiry(var startDate, var endDate,String id,String region,String route) async {
     isBuildingLoad = true;
     // notifyListeners();
 
     String today = DateFormat('EEEE').format(startDate);
 
     final querySnapshot = await db.collection('CUSTOMERS')
-        .where("DELIVERY_DAY", isEqualTo: today).where("REGION",isEqualTo:region )
+        .where("DELIVERY_DAY", isEqualTo: today).where("REGION",isEqualTo:region ).where("ROUTE_NUMBER",isEqualTo:region )
         .get();
 
     List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
