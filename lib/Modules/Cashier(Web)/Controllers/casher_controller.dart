@@ -1237,6 +1237,8 @@ bool isLoadingDailySettlement=false;
   bool  isCashSettled=false;
   void checkSettlementStatus(String staffId,DateTime startDate,DateTime endDate) async {
     isCashSettled= await cashSettledOrNot(staffId, startDate, endDate,);
+    print("jbahbuhsbuab : "+staffId);
+    print("jbkkjnkjnj : $isCashSettled");
       notifyListeners();
   }
 

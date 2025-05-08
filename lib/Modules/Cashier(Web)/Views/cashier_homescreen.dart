@@ -1003,7 +1003,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                           children: [
                                                             TextSpan(
                                                               text:
-                                                        "${cashierPro.totalCreditAmountForStaff} AED",
+                                                        "${cashierPro.totalCreditAmountForStaff.abs()} AED",
                                                               style: GoogleFonts
                                                                   .poppins(
                                                                 fontSize:
@@ -1202,8 +1202,8 @@ class CashierHomeScreen extends StatelessWidget {
                                                                             return InkWell(
                                                                               onTap: (){
                                                                                 if(cashierPro.editCreditLimitCt.text.isNotEmpty){
-                                                                                  cashierPro.editCreditLimit(searchedModel);
                                                                                   finish(context);
+                                                                                  cashierPro.editCreditLimit(searchedModel);
                                                                                 }else{
                                                                                   showSnackbar(context, "Please enter amount");
                                                                                 }
@@ -1364,7 +1364,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                                 ),
                                                                 keyboardType: TextInputType.phone,
                                                                 inputFormatters: [
-                                                                  FilteringTextInputFormatter.digitsOnly,
+                                                                  // FilteringTextInputFormatter.digitsOnly,
                                                                   LengthLimitingTextInputFormatter(7),
                                                                 ],
                                                                 decoration: InputDecoration(
