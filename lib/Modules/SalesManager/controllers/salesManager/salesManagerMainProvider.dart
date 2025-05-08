@@ -593,7 +593,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           if (map['VACATION_TO'] != null && map['VACATION_TO'] is Timestamp) {
             vacationTo = DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate());
           }
-// In SalesManagerMainProvider
+
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
