@@ -73,7 +73,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
 
     return Consumer<HeadCashierMainProvider>(
       builder: (context1,value22,child) {
-        // print( sidebarProvider.selectedIndex.toString()+"fvvvvvvvv");
+        print( sidebarProvider.selectedIndex.toString()+"fvvvvvvvv");
         return Scaffold(
           backgroundColor: whiteFFFF,
           body: Padding(
@@ -110,278 +110,288 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                           color: grey5454,
                           fontweight: wt600,
                         ),
+
                       ],
                     ),
                     const Spacer(),
-                   sidebarProvider.selectedIndex==5&& sidebarProvider.showPaymentHistoryScreen == true&&sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
-                    Container(
-                      width: 200,
-                      decoration: BoxDecoration(
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(30.0),
-                        ),
-                        color: whiteFFFF,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.5),
-                            spreadRadius: 1,
-                            blurRadius: 2,
-                            offset:
-                                const Offset(0, 1), // changes position of shadow
-                          ),
-                        ],
-                      ),
-                      child: TextField(
-                          controller: sidebarProvider.selectedIndex == 5
-                              ? value22.searchCorporateCustomerCT
-                              : sidebarProvider.selectedIndex == 2
-                              ? sidebarProvider.searchRouteCT
-                              : TextEditingController(),
+
+                   Row(children: [
+
+                     sidebarProvider.selectedIndex==5&& sidebarProvider.showPaymentHistoryScreen == true&&sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
+
+                     sidebarProvider.selectedIndex!=3? Container(
+                       width: 200,
+                       decoration: BoxDecoration(
+                         borderRadius: const BorderRadius.all(
+                           Radius.circular(30.0),
+                         ),
+                         color: whiteFFFF,
+                         boxShadow: [
+                           BoxShadow(
+                             color: Colors.grey.withOpacity(0.5),
+                             spreadRadius: 1,
+                             blurRadius: 2,
+                             offset:
+                             const Offset(0, 1), // changes position of shadow
+                           ),
+                         ],
+                       ),
+                       child: TextField(
+                           controller: sidebarProvider.selectedIndex == 5
+                               ? value22.searchCorporateCustomerCT
+                               : sidebarProvider.selectedIndex == 2
+                               ? sidebarProvider.searchRouteCT
+                               : TextEditingController(),
 
 
-                        decoration: const InputDecoration(
-                          hintText: 'Search...',
-                          prefixIcon: Icon(Icons.search),
-                          border: OutlineInputBorder(
-                            borderSide: BorderSide(color: grey5454),
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(30.0),
-                            ),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(color: grey5454),
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(30.0),
-                            ),
-                          ),
-                          disabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(color: grey5454),
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(30.0),
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                          ),
-                        ),
-                          onChanged: (value) {
-                            print("heloooooo");
-                            print(sidebarProvider.showCorporateRequestsScreen);
-                            print(sidebarProvider.selectedIndex);
+                           decoration: const InputDecoration(
+                             hintText: 'Search...',
+                             prefixIcon: Icon(Icons.search),
+                             border: OutlineInputBorder(
+                               borderSide: BorderSide(color: grey5454),
+                               borderRadius: BorderRadius.all(
+                                 Radius.circular(30.0),
+                               ),
+                             ),
+                             enabledBorder: OutlineInputBorder(
+                               borderSide: BorderSide(color: grey5454),
+                               borderRadius: BorderRadius.all(
+                                 Radius.circular(30.0),
+                               ),
+                             ),
+                             disabledBorder: OutlineInputBorder(
+                               borderSide: BorderSide(color: grey5454),
+                               borderRadius: BorderRadius.all(
+                                 Radius.circular(30.0),
+                               ),
+                             ),
+                             focusedBorder: OutlineInputBorder(
+                               borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                             ),
+                           ),
+                           onChanged: (value) {
+                             print("heloooooo");
+                             print(sidebarProvider.showCorporateRequestsScreen);
+                             print(sidebarProvider.selectedIndex);
 
-                            if (sidebarProvider.selectedIndex == 5) {
-                              if (sidebarProvider.showCorporateRequestsScreen == true) {
-                                print("Calling searchCorporateCustomerRequests");
-                                value22.searchCorporateCustomerRequests(value);
-                              } else {
-                                print("Calling searchCorporateCustomer");
-                                value22.searchCorporateCustomer(value);
-                              }
-                            } else if (sidebarProvider.selectedIndex == 2) {
-                              print("Calling searchRouteHC");
-                              sidebarProvider.searchRouteHC(value);
-                            }
+                             if (sidebarProvider.selectedIndex == 5) {
+                               if (sidebarProvider.showCorporateRequestsScreen == true) {
+                                 print("Calling searchCorporateCustomerRequests");
+                                 value22.searchCorporateCustomerRequests(value);
+                               } else {
+                                 print("Calling searchCorporateCustomer");
+                                 value22.searchCorporateCustomer(value);
+                               }
+                             } else if (sidebarProvider.selectedIndex == 2) {
+                               print("Calling searchRouteHC");
+                               sidebarProvider.searchRouteHC(value);
+                             }
 
-                            value22.searchHeadCashier(value, executeSearch: true);
-                          }
+                             value22.searchHeadCashier(value, executeSearch: true);
+                           }
 
-                      ),
-                    ),
-                    sidebarProvider.showPaymentHistoryScreen == true||sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
-                    Padding(
-                            padding: const EdgeInsets.only(left: 12.0),
-                            child: RoundedDropdown(),
-                          ),
-                    sidebarProvider.selectedIndex == 1
-                        ? SizedBox.shrink()
-                        : InkWell(
-                      onTap: () async {
-                        DateTime? pickedDate = await showDatePicker(
-                          context: context,
-                          initialDate: dateProvider.selectedDate,
-                          firstDate: DateTime(2000),
-                          lastDate: DateTime.now(),
-                        );
+                       ),
+                     ):SizedBox(),
+                     sidebarProvider.showPaymentHistoryScreen == true||sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
 
-                        if (pickedDate != null) {
-                          dateProvider.updateDate(pickedDate); // Update the selected date in the provider
+                     sidebarProvider.selectedIndex!=3?  Padding(
+                       padding: const EdgeInsets.only(left: 12.0),
+                       child: RoundedDropdown(),
+                     ):SizedBox(),
+                     sidebarProvider.selectedIndex == 1
+                         ? SizedBox.shrink()
+                         :   sidebarProvider.selectedIndex!=3? InkWell(
+                       onTap: () async {
+                         DateTime? pickedDate = await showDatePicker(
+                           context: context,
+                           initialDate: dateProvider.selectedDate,
+                           firstDate: DateTime(2000),
+                           lastDate: DateTime.now(),
+                         );
 
-                          if (sidebarProvider.selectedIndex == 5) {
-                            if (sidebarProvider.showCorporateRequestsScreen == true) {
-                              print("Calling searchCorporateCustomerRequests");
-                              value22.fetchCorporateCustomersDateWiseRequests(pickedDate, pickedDate); // Call the function to fetch corporate customer requests
-                            } else {
-                              print("Calling searchCorporateCustomer");
-                              value22.fetchCorporateCustomer(pickedDate, pickedDate); // Call the function to fetch corporate customers
-                            }
-                            if(sidebarProvider.showPaymentHistoryScreen==true){
-                              print("evevefvev");
-                              value22.getPaymentDetailsByDate( pickedDate, pickedDate,customerId:value22.selectedCustomerId );
-                            }
-                          } else if (sidebarProvider.selectedIndex == 2) {
-                            print("Calling searchddffRouteHC");
-                            sidebarProvider.fetchRouteDateWiseRequests(pickedDate, pickedDate,); // Call the function to fetch route details
-                          }
-                        }
-                      },
+                         if (pickedDate != null) {
+                           dateProvider.updateDate(pickedDate); // Update the selected date in the provider
 
-                      child: Container(
-                              margin: EdgeInsets.only(left: 10),
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 15, vertical: 12),
-                              decoration: BoxDecoration(
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.5),
-                                    spreadRadius: 1,
-                                    blurRadius: 2,
-                                    offset: const Offset(
-                                        0, 1), // changes position of shadow
-                                  ),
-                                ],
-                                borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: Colors.black, width: 0.7),
-                                color: Colors.white,
-                              ),
-                              child: Center(
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      dateProvider.selectedDate == DateTime.now()
-                                          ? "Today"
-                                          : "${dateProvider.selectedDate.toLocal()}"
-                                              .split(' ')[0],
-                                      style: TextStyle(fontSize: 16),
-                                    ),
-                                    SizedBox(width: 4),
-                                    Container(
-                                      height: 20,
-                                      width: 2,
-                                      color: grey,
-                                    ),
-                                    SizedBox(width: 4),
-                                    Icon(
-                                      Icons.calendar_month,
-                                      size: 18,
-                                      color: Colors.black,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                    sidebarProvider.selectedIndex == 0 ||
-                            sidebarProvider.selectedIndex == 1
-                        ? SizedBox()
-                        : Row(
-                            children: [
-                              InkWell(
-                                onTap: () {
-                                  if (sidebarProvider.selectedIndex == 5) {
-                                    if (sidebarProvider.showCorporateRequestsScreen == true) {
-                                      print("Calling searchCorporateCustomerRequests");
+                           if (sidebarProvider.selectedIndex == 5) {
+                             if (sidebarProvider.showCorporateRequestsScreen == true) {
+                               print("Calling searchCorporateCustomerRequests");
+                               value22.fetchCorporateCustomersDateWiseRequests(pickedDate, pickedDate); // Call the function to fetch corporate customer requests
+                             } else {
+                               print("Calling searchCorporateCustomer");
+                               value22.fetchCorporateCustomer(pickedDate, pickedDate); // Call the function to fetch corporate customers
+                             }
+                             if(sidebarProvider.showPaymentHistoryScreen==true){
+                               print("evevefvev");
+                               value22.getPaymentDetailsByDate( pickedDate, pickedDate,customerId:value22.selectedCustomerId );
+                             }
+                           } else if (sidebarProvider.selectedIndex == 2) {
+                             print("Calling searchddffRouteHC");
+                             sidebarProvider.fetchRouteDateWiseRequests(pickedDate, pickedDate,); // Call the function to fetch route details
+                           }
+                         }
+                       },
 
-                                      value22.downloadCorporateCustomerRequestPDF();
-                                    } else{
-                                      print("Calling searchCorporateCustomer");
-                                      value22.downloadCorporateCustomerPDF();
-                                    }
-                                    if (sidebarProvider.showPaymentHistoryScreen == true) {
-                                      print("exportPaymentsToPDF");
-                                      value22.exportPaymentsToPDF();
-                                    }
-                                  }
-                                  // else if (sidebarProvider.selectedIndex == 5) {
-                                  //   if (sidebarProvider.showPaymentHistoryScreen == true) {
-                                  //     print("exportPaymentsToPDF");
-                                  //
-                                  //     value22.exportPaymentsToPDF();
-                                  //   } else{
-                                  //     print("not exportPaymentsToPDF");
-                                  //     value22.exportPaymentsToPDF();
-                                  //   }
-                                  // }
-                                  else if (sidebarProvider.selectedIndex == 2) {
-                                    print("Calling downloadpdf");
-                                    sidebarProvider.downloadRoutePDF(); // Call the function to fetch route details
-                                  }
+                       child: Container(
+                         margin: EdgeInsets.only(left: 10),
+                         padding: EdgeInsets.symmetric(
+                             horizontal: 15, vertical: 12),
+                         decoration: BoxDecoration(
+                           boxShadow: [
+                             BoxShadow(
+                               color: Colors.grey.withOpacity(0.5),
+                               spreadRadius: 1,
+                               blurRadius: 2,
+                               offset: const Offset(
+                                   0, 1), // changes position of shadow
+                             ),
+                           ],
+                           borderRadius: BorderRadius.circular(30),
+                           border: Border.all(color: Colors.black, width: 0.7),
+                           color: Colors.white,
+                         ),
+                         child: Center(
+                           child: Row(
+                             mainAxisSize: MainAxisSize.min,
+                             children: [
+                               Text(
+                                 dateProvider.selectedDate == DateTime.now()
+                                     ? "Today"
+                                     : "${dateProvider.selectedDate.toLocal()}"
+                                     .split(' ')[0],
+                                 style: TextStyle(fontSize: 16),
+                               ),
+                               SizedBox(width: 4),
+                               Container(
+                                 height: 20,
+                                 width: 2,
+                                 color: grey,
+                               ),
+                               SizedBox(width: 4),
+                               Icon(
+                                 Icons.calendar_month,
+                                 size: 18,
+                                 color: Colors.black,
+                               ),
+                             ],
+                           ),
+                         ),
+                       ),
+                     ):SizedBox(),
+                     sidebarProvider.selectedIndex == 0 ||
+                         sidebarProvider.selectedIndex == 1
+                         ? SizedBox()
+                         :
+                     sidebarProvider.selectedIndex!=3?
+                     Row(
+                       children: [
+                         InkWell(
+                           onTap: () {
+                             if (sidebarProvider.selectedIndex == 5) {
+                               if (sidebarProvider.showCorporateRequestsScreen == true) {
+                                 print("Calling searchCorporateCustomerRequests");
 
-
-                                },
-                                child: Container(
-                                  margin: EdgeInsets.only(left: 10),
-                                  width: 44,
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(8),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.2),
-                                        offset: Offset(0, 4),
-                                        blurRadius: 8,
-                                        spreadRadius: 0,
-                                      ),
-                                    ],
-                                  ),
-                                  child: Center(
-                                      child: Image.asset(
-                                    "assets/images/vscode-icons_file-type-pdf2.png",
-                                    scale: 4,
-                                  )),
-                                ),
-                              ),
-                              InkWell(
-                                onTap: () {
-                                  if (sidebarProvider.selectedIndex == 5) {
-                                    if (sidebarProvider.showCorporateRequestsScreen == true) {
-                                      print("Calling searchCorporateCustomerRequests");
-
-                                      value22.downloadCorporateCustomerRequestExcel();
-                                    } else {
-                                      print("Calling searchCorporateCustomer");
-                                      value22.downloadCorporateCustomerExcel();
-                                    }
-                                    if (sidebarProvider.showPaymentHistoryScreen == true) {
-                                      print("exportPaymentsToExcel");
-                                      value22.exportPaymentsToExcel();
-                                    }
-                                  }
+                                 value22.downloadCorporateCustomerRequestPDF();
+                               } else{
+                                 print("Calling searchCorporateCustomer");
+                                 value22.downloadCorporateCustomerPDF();
+                               }
+                               if (sidebarProvider.showPaymentHistoryScreen == true) {
+                                 print("exportPaymentsToPDF");
+                                 value22.exportPaymentsToPDF();
+                               }
+                             }
+                             // else if (sidebarProvider.selectedIndex == 5) {
+                             //   if (sidebarProvider.showPaymentHistoryScreen == true) {
+                             //     print("exportPaymentsToPDF");
+                             //
+                             //     value22.exportPaymentsToPDF();
+                             //   } else{
+                             //     print("not exportPaymentsToPDF");
+                             //     value22.exportPaymentsToPDF();
+                             //   }
+                             // }
+                             else if (sidebarProvider.selectedIndex == 2) {
+                               print("Calling downloadpdf");
+                               sidebarProvider.downloadRoutePDF(); // Call the function to fetch route details
+                             }
 
 
-                                  else if (sidebarProvider.selectedIndex == 2) {
-                                    print("Calling excel");
-                                    sidebarProvider.downloadRouteExcel(); // Call the function to fetch route details
-                                  }
+                           },
+                           child: Container(
+                             margin: EdgeInsets.only(left: 10),
+                             width: 44,
+                             height: 44,
+                             decoration: BoxDecoration(
+                               color: Colors.white,
+                               borderRadius: BorderRadius.circular(8),
+                               boxShadow: [
+                                 BoxShadow(
+                                   color: Colors.black.withOpacity(0.2),
+                                   offset: Offset(0, 4),
+                                   blurRadius: 8,
+                                   spreadRadius: 0,
+                                 ),
+                               ],
+                             ),
+                             child: Center(
+                                 child: Image.asset(
+                                   "assets/images/vscode-icons_file-type-pdf2.png",
+                                   scale: 4,
+                                 )),
+                           ),
+                         ),
+                         InkWell(
+                           onTap: () {
+                             if (sidebarProvider.selectedIndex == 5) {
+                               if (sidebarProvider.showCorporateRequestsScreen == true) {
+                                 print("Calling searchCorporateCustomerRequests");
+
+                                 value22.downloadCorporateCustomerRequestExcel();
+                               } else {
+                                 print("Calling searchCorporateCustomer");
+                                 value22.downloadCorporateCustomerExcel();
+                               }
+                               if (sidebarProvider.showPaymentHistoryScreen == true) {
+                                 print("exportPaymentsToExcel");
+                                 value22.exportPaymentsToExcel();
+                               }
+                             }
 
 
-                                },
-                                child: Container(
-                                  margin: EdgeInsets.only(left: 10),
-                                  width: 44,
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(8),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.2),
-                                        offset: Offset(0, 4),
-                                        blurRadius: 8,
-                                        spreadRadius: 0,
-                                      ),
-                                    ],
-                                  ),
-                                  child: Center(
-                                      child: Image.asset(
-                                    "assets/images/vscode-icons_file-type-excel.png",
-                                    scale: 4,
-                                  )),
-                                ),
-                              ),
-                            ],
-                          ),
+                             else if (sidebarProvider.selectedIndex == 2) {
+                               print("Calling excel");
+                               sidebarProvider.downloadRouteExcel(); // Call the function to fetch route details
+                             }
+
+
+                           },
+                           child: Container(
+                             margin: EdgeInsets.only(left: 10),
+                             width: 44,
+                             height: 44,
+                             decoration: BoxDecoration(
+                               color: Colors.white,
+                               borderRadius: BorderRadius.circular(8),
+                               boxShadow: [
+                                 BoxShadow(
+                                   color: Colors.black.withOpacity(0.2),
+                                   offset: Offset(0, 4),
+                                   blurRadius: 8,
+                                   spreadRadius: 0,
+                                 ),
+                               ],
+                             ),
+                             child: Center(
+                                 child: Image.asset(
+                                   "assets/images/vscode-icons_file-type-excel.png",
+                                   scale: 4,
+                                 )),
+                           ),
+                         ),
+                       ],
+                     ):SizedBox(),
+                   ],),
+
                   ],
                 ),
                 sizedBoxHT10,
