@@ -5,13 +5,30 @@ class ProgressBarItem {
   double percentage2;
   double percentage3;
 
+
   ProgressBarItem({
     required this.percentage1,
     required this.percentage2,
     required this.percentage3,
+
   });
 }
 
+class ProgressBarItemRoute {
+  double percentage1;
+  double percentage2;
+  double percentage3;
+  String routeNumber;
+  int total;
+
+  ProgressBarItemRoute({
+    required this.percentage1,
+    required this.percentage2,
+    required this.percentage3,
+    required this.routeNumber,
+    required this.total,
+  });
+}
 
 // building ....
 

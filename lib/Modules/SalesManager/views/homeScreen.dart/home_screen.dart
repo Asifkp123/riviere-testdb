@@ -89,7 +89,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
               //   },
               // ),
 
-              Consumer<MainProvider>(builder: (context58, mainPro, _) {
+              Consumer<SalesManagerHomeScreenProvider>(builder: (context58, mainPro, _) {
                 return Container(
                   width: width,
                   padding: const EdgeInsets.all(16),
@@ -107,6 +107,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                       // Header
                       InkWell(
                         onTap: () {
+                          mainPro.fetchTodayDeliveriesCountProgress(regionId,DateTime.now(),DateTime.now());
                           callNext( SalesManagerRouteScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion: addedRegion,), context);
                         },
                         child: SizedBox(

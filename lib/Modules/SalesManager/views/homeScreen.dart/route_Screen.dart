@@ -8,6 +8,7 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 
 class SalesManagerRouteScreen extends StatelessWidget {
   String addedById;
@@ -189,7 +190,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
               SizedBox(
                 height: 12,
               ),
-              Consumer<MainProvider>(
+              Consumer<SalesManagerHomeScreenProvider>(
                 builder: (context, provider, _) {
                   return SizedBox(
                     child: ListView.separated(
@@ -198,12 +199,12 @@ class SalesManagerRouteScreen extends StatelessWidget {
                           height: 10,
                         );
                       },
-                      itemCount: provider.routeProgressBars.length,
+                      itemCount: provider.routeProgressBarsCount.length,
                       shrinkWrap: true,
                       physics: NeverScrollableScrollPhysics(),
                       itemBuilder: (context, index) {
                         final progressBarItem =
-                            provider.routeProgressBars[index];
+                            provider.routeProgressBarsCount[index];
                         return InkWell(
                           onTap: () {
                             callNext( RouteDetailsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion: addedRegion,routeNumber: '',regionId: '',), context);
@@ -237,7 +238,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                                     SizedBox(
                                       width: 5,
                                     ),
-                                    Text("Route 102",
+                                    Text(progressBarItem.routeNumber,
                                         style: GoogleFonts.inter(
                                           color: black1111,
                                           fontWeight: FontWeight.w500,
@@ -414,7 +415,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                                           borderRadius:
                                               BorderRadius.circular(5),
                                           color: blueDBF3),
-                                      child: Text("180",
+                                      child: Text(progressBarItem.total.toString(),
                                           style: GoogleFonts.inter(
                                             color: black1111,
                                             fontWeight: FontWeight.w500,
