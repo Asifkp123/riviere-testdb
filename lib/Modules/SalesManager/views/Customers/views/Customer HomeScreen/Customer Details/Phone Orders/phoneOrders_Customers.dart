@@ -172,7 +172,7 @@ class PhoneOrdersForCustomer extends StatelessWidget {
                  ListView.builder(
                   physics: const NeverScrollableScrollPhysics(),
                   shrinkWrap: true,
-                  itemCount: 6,
+                  itemCount:provider.customerPhoneOrdersList.length,
                   itemBuilder: (context, index) {
                     return  Padding(
                       padding: const EdgeInsets.only(bottom: 10),

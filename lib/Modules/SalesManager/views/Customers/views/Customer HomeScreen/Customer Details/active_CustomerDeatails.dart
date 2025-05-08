@@ -718,7 +718,9 @@ class ActiveCustomerDetails extends StatelessWidget {
                       DateTime day = DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                       DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                      customerPro.fetchPhoneOrdersForCustomer(customerId,firstDate,endDate);
+                      customerPro.phoneOrderFromDate='';
+                      customerPro.phoneOrderToDate='';
+                      customerPro.fetchPhoneOrdersForCustomerDetailsById(customerId,);
                       callNext( PhoneOrdersForCustomer(customerId: customerId,), context);
                     },
                     child: Container(
