@@ -16,6 +16,8 @@ import '../../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Salesman/controllers/customerDetailScreenController.dart';
+import '../../../../../../Salesman/controllers/serviceAgreementController.dart';
+import '../../../../../../Salesman/views/customerScreen/views/PhoneOrderFroCustomer/ServiceAgreementForCustomerDetails/ServiceAgreementForCustomerDetails.dart';
 import '../../../../../../Salesman/views/customerScreen/views/customerDetailsScreen/salesScreen_ForSalesman.dart';
 import '../../../../drivers/views/serviceAgreement/serviceAgreementDriver.dart';
 import '../addCustomer.dart';
@@ -612,50 +614,55 @@ class ActiveCustomerDetails extends StatelessWidget {
               ),
               sizedBoxHT10,
               ///Service agreements
-              InkWell(
-                onTap: () {
-                  //for service agreement screen
-                  // callNext(ServiceAgreementsScreenDriver(), context);
-                  callNext(ServiceAgreementDriver(), context);
-                },
-                child: Container(
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(14)),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: greenFCE6,
-                        ),
-                        child: Center(
-                            child: Image.asset(
-                              'assets/icons/serviceAgreements_Icon.png',
-                              color: greenE100,
-                              scale: 2.2,
-                            )),
+              Consumer<ServiceAgreementProviderForSalesMan>(
+                  builder: (context55,serviceProvider, child) {
+                  return InkWell(
+                    onTap: () {
+                      serviceProvider.fetchServiceAgreementsForCustomer(customerId,"NEW");
+                      //for service agreement screen
+                      callNext(ServiceAgreementsScreenCustomerDetails(customerId: customerId,), context);
+                      // callNext(ServiceAgreementDriver(), context);
+                    },
+                    child: Container(
+                      padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(14)),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: greenFCE6,
+                            ),
+                            child: Center(
+                                child: Image.asset(
+                                  'assets/icons/serviceAgreements_Icon.png',
+                                  color: greenE100,
+                                  scale: 2.2,
+                                )),
+                          ),
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: 'Service Agreements',
+                            fontSize: 14,
+                            fontweight: wt400,
+                            color: black0000,
+                          ),
+                          const Spacer(),
+                          const Icon(
+                            Icons.arrow_forward_ios_sharp,
+                            size: 18,
+                            color: black454F,
+                          )
+                        ],
                       ),
-                      sizedBoxWT10,
-                      Text_Widget(
-                        text: 'Service Agreements',
-                        fontSize: 14,
-                        fontweight: wt400,
-                        color: black0000,
-                      ),
-                      const Spacer(),
-                      const Icon(
-                        Icons.arrow_forward_ios_sharp,
-                        size: 18,
-                        color: black454F,
-                      )
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                }
               ),
               sizedBoxHT10,
               ///in hand product

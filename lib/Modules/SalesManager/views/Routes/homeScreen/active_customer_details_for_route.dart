@@ -586,7 +586,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                     return InkWell(
                       onTap: () {
                         serviceProvider.fetchServiceAgreementsForCustomer(customerData!.customerId,"NEW");
-                        callNext(ServiceAgreementsScreenCustomerDetails(), context);
+                        callNext(ServiceAgreementsScreenCustomerDetails(customerId:customerData!.customerId), context);
                         // callNext(ServiceAgreenemtSM(), context);
                       },
                       child: Container(
