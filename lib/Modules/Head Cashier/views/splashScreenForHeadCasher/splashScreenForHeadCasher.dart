@@ -54,8 +54,8 @@ class _SplashScreenForHeadCashierState
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-      headCashierProvider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
-      pushAndRemoveUntil(HomeScreenForHeadCashier(adminName: staffName.toString(), adminRegion: savedRegion.toString(), ), context);
+      headCashierProvider.fetchSeOrRouteSalesReportForHeadCashier(savedRegionId,firstDate,endDate);
+      pushAndRemoveUntil(HomeScreenForHeadCashier(adminName: staffName.toString(), adminRegion: savedRegion.toString(), adminRegionId: savedRegionId, ), context);
     } else {
 
       pushAndRemoveUntil(LoginScreenForHC(), context);

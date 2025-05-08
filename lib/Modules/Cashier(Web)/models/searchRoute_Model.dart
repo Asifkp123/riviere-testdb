@@ -10,6 +10,7 @@ class SearchRouteAndSEModel {
   String region;
   String regionId;
   String searchType;
+  String staffJobRole;
 
   SearchRouteAndSEModel(
       this.docId,
@@ -21,6 +22,7 @@ class SearchRouteAndSEModel {
       this.region,
       this.regionId,
       this.searchType,
+      this.staffJobRole,
       );
 
   // factory SearchRouteAndSEModel.convertToSearchRouteAndSEModel(SearchTabsModel order) {
@@ -36,6 +38,7 @@ class SearchRouteAndSEModel {
 
 class SearchSalesmanDetailsModel {
   String docId;
+  String staffId;
   String staffName;
   String staffPhone;
   List<dynamic> routeNumber;
@@ -44,8 +47,10 @@ class SearchSalesmanDetailsModel {
   String regionId;
   bool isSelected;
   double creditLimit;
+  String staffJobRole;
   SearchSalesmanDetailsModel(
       this.docId,
+      this.staffId,
       this.staffName,
       this.staffPhone,
       this.routeNumber,
@@ -54,5 +59,6 @@ class SearchSalesmanDetailsModel {
       this.regionId,
       this.isSelected,
       this.creditLimit,
+      this.staffJobRole,
       );
 }

@@ -390,7 +390,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                                                     final from = value.isSearchingExecutive
                                                         ? "Executive"
                                                         : (value.isSearchingDriver ? "Driver" : "Salesman");
-                                                    String routeNumber=staffItem.staffRoute.isNotEmpty?staffItem.staffRoute.first:"";
+                                                    List<dynamic> routeNumber=staffItem.staffRoute.isNotEmpty?staffItem.staffRoute:[];
                                                     cashierPro.setSearchStaffDetailsForHeadCashier(staffItem.staffName,from,routeNumber,staffItem.creditLimit);
                                                     value.setSelectedStaffAndCashier(staffItem.staffId, staff!.staffId);
                                                     value.getCashierSettlementData(staffItem.staffId, staff!.staffId, from);

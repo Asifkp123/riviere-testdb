@@ -244,10 +244,6 @@ class _LoginForm extends StatelessWidget {
         builder: (context,headCashierProvider,child) {
           return ElevatedButton(
             onPressed: () {
-              DateTime day = DateTime.now();
-              DateTime firstDate = DateTime(day.year, day.month, day.day);
-              DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-              headCashierProvider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
               authProvider.login(context);
 
             },
