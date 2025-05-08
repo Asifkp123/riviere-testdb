@@ -704,184 +704,192 @@ class ActiveCustomerDetails extends StatelessWidget {
               ),
               sizedBoxHT10,
               ///phone order
-              InkWell(
-                onTap: () {
-                  callNext(const PhoneOrdersForCustomer(), context);
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(14)),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Color(0x1A0066FF),
-                        ),
-                        child: Center(
-                            child: Image.asset(
-                          'assets/images/phoneordericon.png',
-                          color: blue66FF,
-                          scale: 2.8,
-                        )),
+              Consumer<CustomerDetailsProvider>(
+                  builder: (context25,customerPro,child) {
+                  return InkWell(
+                    onTap: () {
+                      DateTime day = DateTime.now();
+                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                      customerPro.fetchPhoneOrdersForCustomer(customerId,firstDate,endDate);
+                      callNext( PhoneOrdersForCustomer(customerId: customerId,), context);
+                    },
+                    child: Container(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(14)),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Color(0x1A0066FF),
+                            ),
+                            child: Center(
+                                child: Image.asset(
+                              'assets/images/phoneordericon.png',
+                              color: blue66FF,
+                              scale: 2.8,
+                            )),
+                          ),
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: 'Phone Order',
+                            fontSize: 14,
+                            fontweight: wt400,
+                            color: black0000,
+                          ),
+                          const Spacer(),
+                          const Icon(
+                            Icons.arrow_forward_ios_sharp,
+                            size: 18,
+                            color: black454F,
+                          )
+                        ],
                       ),
-                      sizedBoxWT10,
-                      Text_Widget(
-                        text: 'Phone Order',
-                        fontSize: 14,
-                        fontweight: wt400,
-                        color: black0000,
-                      ),
-                      const Spacer(),
-                      const Icon(
-                        Icons.arrow_forward_ios_sharp,
-                        size: 18,
-                        color: black454F,
-                      )
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                }
               ),
-              sizedBoxHT10,
-              ///shift customer
-              GestureDetector(
-                onTap: () {
-                  showShiftCustomerDialog(context);
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(14)),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Color(0x1A00C6E1),
-                        ),
-                        child: Center(
-                            child: Image.asset(
-                          'assets/icons/shiftCustomer_Icon.png',
-                          color: blueC6E1,
-                          scale: 2.8,
-                        )),
-                      ),
-                      sizedBoxWT10,
-                      Text_Widget(
-                        text: 'Shift Customer',
-                        fontSize: 14,
-                        fontweight: wt400,
-                        color: black0000,
-                      ),
-                      const Spacer(),
-                      const Icon(
-                        Icons.arrow_forward_ios_sharp,
-                        size: 18,
-                        color: black454F,
-                      )
-                    ],
-                  ),
-                ),
-              ),
-              sizedBoxHT10,
-              ///Deactive customer
-              GestureDetector(
-                onTap: () {
-                  showDeactivateCustomerDialog(context);
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(14)),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Color(0x1AE70000),
-                        ),
-                        child: Center(
-                            child: Image.asset(
-                          'assets/icons/deactivateCustomer_Icon.png',
-                          color: red70000,
-                          scale: 2.8,
-                        )),
-                      ),
-                      sizedBoxWT10,
-                      Text_Widget(
-                        text: 'Deactivate Customer',
-                        fontSize: 14,
-                        fontweight: wt400,
-                        color: black0000,
-                      ),
-                      const Spacer(),
-                      const Icon(
-                        Icons.arrow_forward_ios_sharp,
-                        size: 18,
-                        color: black454F,
-                      )
-                    ],
-                  ),
-                ),
-              ),
-              sizedBoxHT10,
-              ///mark vacation
-              GestureDetector(
-                onTap: () {
-                  showMarkVacationDialog(context);
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(14)),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Color(0x1ADBD300),
-                        ),
-                        child: Center(
-                            child: Image.asset(
-                          'assets/icons/markVacation_Img.png',
-                          color: yellowD300,
-                          scale: 2.8,
-                        )),
-                      ),
-                      sizedBoxWT10,
-                      Text_Widget(
-                        text: 'Mark Vacation',
-                        fontSize: 14,
-                        fontweight: wt400,
-                        color: black0000,
-                      ),
-                      const Spacer(),
-                      const Icon(
-                        Icons.arrow_forward_ios_sharp,
-                        size: 18,
-                        color: black454F,
-                      )
-                    ],
-                  ),
-                ),
-              ),
+              // sizedBoxHT10,
+              // ///shift customer
+              // GestureDetector(
+              //   onTap: () {
+              //     showShiftCustomerDialog(context);
+              //   },
+              //   child: Container(
+              //     padding:
+              //         const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              //     decoration: BoxDecoration(
+              //         color: whiteFFFF,
+              //         borderRadius: BorderRadius.circular(14)),
+              //     child: Row(
+              //       children: [
+              //         Container(
+              //           width: 40,
+              //           height: 40,
+              //           decoration: const BoxDecoration(
+              //             shape: BoxShape.circle,
+              //             color: Color(0x1A00C6E1),
+              //           ),
+              //           child: Center(
+              //               child: Image.asset(
+              //             'assets/icons/shiftCustomer_Icon.png',
+              //             color: blueC6E1,
+              //             scale: 2.8,
+              //           )),
+              //         ),
+              //         sizedBoxWT10,
+              //         Text_Widget(
+              //           text: 'Shift Customer',
+              //           fontSize: 14,
+              //           fontweight: wt400,
+              //           color: black0000,
+              //         ),
+              //         const Spacer(),
+              //         const Icon(
+              //           Icons.arrow_forward_ios_sharp,
+              //           size: 18,
+              //           color: black454F,
+              //         )
+              //       ],
+              //     ),
+              //   ),
+              // ),
+              // sizedBoxHT10,
+              // ///Deactive customer
+              // GestureDetector(
+              //   onTap: () {
+              //     showDeactivateCustomerDialog(context);
+              //   },
+              //   child: Container(
+              //     padding:
+              //         const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              //     decoration: BoxDecoration(
+              //         color: whiteFFFF,
+              //         borderRadius: BorderRadius.circular(14)),
+              //     child: Row(
+              //       children: [
+              //         Container(
+              //           width: 40,
+              //           height: 40,
+              //           decoration: const BoxDecoration(
+              //             shape: BoxShape.circle,
+              //             color: Color(0x1AE70000),
+              //           ),
+              //           child: Center(
+              //               child: Image.asset(
+              //             'assets/icons/deactivateCustomer_Icon.png',
+              //             color: red70000,
+              //             scale: 2.8,
+              //           )),
+              //         ),
+              //         sizedBoxWT10,
+              //         Text_Widget(
+              //           text: 'Deactivate Customer',
+              //           fontSize: 14,
+              //           fontweight: wt400,
+              //           color: black0000,
+              //         ),
+              //         const Spacer(),
+              //         const Icon(
+              //           Icons.arrow_forward_ios_sharp,
+              //           size: 18,
+              //           color: black454F,
+              //         )
+              //       ],
+              //     ),
+              //   ),
+              // ),
+              // sizedBoxHT10,
+              // ///mark vacation
+              // GestureDetector(
+              //   onTap: () {
+              //     showMarkVacationDialog(context);
+              //   },
+              //   child: Container(
+              //     padding:
+              //         const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              //     decoration: BoxDecoration(
+              //         color: whiteFFFF,
+              //         borderRadius: BorderRadius.circular(14)),
+              //     child: Row(
+              //       children: [
+              //         Container(
+              //           width: 40,
+              //           height: 40,
+              //           decoration: const BoxDecoration(
+              //             shape: BoxShape.circle,
+              //             color: Color(0x1ADBD300),
+              //           ),
+              //           child: Center(
+              //               child: Image.asset(
+              //             'assets/icons/markVacation_Img.png',
+              //             color: yellowD300,
+              //             scale: 2.8,
+              //           )),
+              //         ),
+              //         sizedBoxWT10,
+              //         Text_Widget(
+              //           text: 'Mark Vacation',
+              //           fontSize: 14,
+              //           fontweight: wt400,
+              //           color: black0000,
+              //         ),
+              //         const Spacer(),
+              //         const Icon(
+              //           Icons.arrow_forward_ios_sharp,
+              //           size: 18,
+              //           color: black454F,
+              //         )
+              //       ],
+              //     ),
+              //   ),
+              // ),
               sizedBoxHT20,
             ],
           ),

@@ -268,7 +268,7 @@ class PhoneOrderScreenForSalesman extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text_Widget(text: "No Agreements Found!", fontSize: 13,fontweight: FontWeight.w500,),
+                      const Text_Widget(text: "No phoneorders found!", fontSize: 13,fontweight: FontWeight.w500,),
                       sizedBoxHT5,
                       // const Text_Widget(text: "You haven't completed any orders yet.", fontSize: 11,fontweight: FontWeight.w400,color: grey5454,),
                       sizedBoxHT15,
