@@ -63,7 +63,6 @@ class DashboardScreenForHeadCashier extends StatelessWidget {
               thickness: 5,
               color: greyF3F3,
             ),
-
             SizedBox(height: 16),
             StatsGridForHeadCashier(adminRegionId:adminRegionId,),
             SizedBox(height: 16),
