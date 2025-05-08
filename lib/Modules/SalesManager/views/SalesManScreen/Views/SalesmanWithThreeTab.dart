@@ -28,6 +28,7 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
+import '../../../controllers/salesExecutiveScreenController.dart';
 import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../salesExecutiveScreen/phone_orders_screen.dart';
 import '../../salesExecutiveScreen/vehicle_status.dart';
@@ -71,12 +72,20 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
   late Future<Widget> contentFuture;
   String? _currentCategory;
   Timer? _debounceTimer;
-
+  DateTime selectedDate = DateTime.now(); // Define this in your State class
+  DateTime currentMonth =  DateTime.now();
+  final ScrollController scrollController = ScrollController();
   @override
   void initState() {
     super.initState();
     _currentCategory = Provider.of<SalesmanProvider_SalesManager>(context, listen: false).selectedSalesMenCategory;
-    contentFuture = getContentForSelectedCategory(_currentCategory!, widget.addedById, widget.addedRegion, context);
+    contentFuture = getContentForSelectedCategory(
+      _currentCategory!,
+      widget.staffId,
+      widget.addedRegion,widget.staffRoutes,
+      context,
+      selectedDate, // Add the selectedDate
+    );
   }
 
   void _debouncedCategoryChange(String category, SalesmanProvider_SalesManager provider) {
@@ -108,7 +117,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
 
     if (phoneOrderProvider.selectedSalesMenCategory != _currentCategory) {
       _currentCategory = phoneOrderProvider.selectedSalesMenCategory;
-      contentFuture = getContentForSelectedCategory(_currentCategory!, widget.addedById, widget.addedRegion, context);
+      contentFuture = getContentForSelectedCategory(_currentCategory!, widget.addedById, widget.addedRegion, widget.staffRoutes,context,selectedDate);
     }
     void showChangeRouteDialog(BuildContext context) {
       showDialog(
@@ -429,12 +438,43 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                 ),
               ),
               sizedBoxHT5,
-              Container(
-                padding: EdgeInsets.symmetric(vertical: 17),
-                decoration: BoxDecoration(
-                    color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
-                child: HorizontalCalendar(staffRegionId: '',),
+        Consumer2<SalesExecutiveScreenProvider, SalesManagerMainProvider>(
+          builder: (context, provider, managerPro, _) {
+            return Container(
+              padding: EdgeInsets.symmetric(vertical: 17),
+              decoration: BoxDecoration(
+                color: Colors.white, // Assuming whiteFFFF is Colors.white
+                borderRadius: BorderRadius.circular(13),
               ),
+              child: buildHorizontalCalendar(
+                context: context,
+                staffRegion: widget.staffRoutes,
+                selectedDate: selectedDate,
+                currentMonth: currentMonth,
+                scrollController: scrollController,
+                onMonthChanged: (DateTime newMonth) {
+                  setState(() {
+                    currentMonth = newMonth;
+                  });
+                },
+                onDateSelected: (DateTime date) {
+                  setState(() {
+                    selectedDate = date;
+                    // Update contentFuture with new selectedDate
+                    contentFuture = getContentForSelectedCategory(
+                      _currentCategory ?? "Pending", // Fallback to "Pending" if null
+                      widget.addedById,
+                      widget.addedRegion,widget.staffRoutes,
+                      context,
+                      selectedDate,
+                    );
+                  });
+                  managerPro.setSelectedDate2(date); // Store in provider
+                },
+              ),
+            );
+          },
+        ),
               sizedBoxHT10,
               Consumer<SalesmanProvider_SalesManager>(
                   builder: (context58, provider, child) {
@@ -745,25 +785,31 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                     // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                        child: InkWell(
-                          onTap: () {
-                            print("routeeeeeeeeeeeeeeeeeeeeeee"+widget.staffRoutes);
-                            final value = Provider.of<SalesManagerMainProvider>(context, listen: false);
-                            callNext(VehicleStatus(
-                              addedByName: '',addedById: "staffId",
-                              addedByPhone: '',userRoute:widget.staffRoutes,regionId: "staffRegionId",isExecutive: false,
-                            ),
-                                context);
-                          },
-                          child:  _buildIconColumn(
-                            iconWidget:
-                            Image.asset(
-                              "assets/icons/vehicleStatus_icon.png",
-                              scale: 2,
-                            ),
-                            label: "Vehicle\Status",
-                          ),
+                        child: Consumer<SalesManagerMainProvider>(
+                          builder: (context11,value11,child) {
+                            return InkWell(
+                              onTap: () async{
+                                print("routeeeeeeeeeeeeeeeeeeeeeee"+widget.staffRoutes);
+                                int damagedCount = await value11.fetchDamagedBottlesCount(widget.staffRoutes);
+                                print("damaged count"+damagedCount.toString());
+                                callNext(VehicleStatusForSalesMen(
+                                  addedByName: '',addedById: "staffId",
+                                  addedByPhone: '',userRoute:widget.staffRoutes,regionId:
+                                "staffRegionId",damagedCount:damagedCount
+                                ),
+                                    context);
+                              },
+                              child:  _buildIconColumn(
+                                iconWidget:
+                                Image.asset(
+                                  "assets/icons/vehicleStatus_icon.png",
+                                  scale: 2,
+                                ),
+                                label: "Vehicle\Status",
+                              ),
 
+                            );
+                          }
                         ),
                       ),
                       SizedBox(
@@ -918,20 +964,76 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
     )));
   }
 
+  // Future<Widget> getContentForSelectedCategory(
+  //     String categoryn, String id, String region,BuildContext context) async {
+  //
+  //   final salesmanProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+  //   bool showPhoneOrderButton = categoryn != "Pending" && categoryn != "Cancelled";
+  //   DateTime day = DateTime.now();
+  //   DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+  //
+  //   try {
+  //     switch (categoryn) {
+  //       case "Pending":
+  //         print('Fetching Pending data for ID: $id');
+  //         await salesmanProvider.fetchRequiredBottlesForPendingBuilding(firstDate, endDate, id,region);
+  //         if (salesmanProvider.filterSalesBuildingsSMData == null ||
+  //             salesmanProvider.filterSalesBuildingsSMData!.buildings.isEmpty) {
+  //           print('No buildings fetched for Pending');
+  //           return const Center(child: Text('No pending buildings available'));
+  //         }
+  //         return PendingSalesmenList_Salesmanager(
+  //           addedByPhone: widget.addedByPhone,
+  //           addedById: widget.addedById,
+  //           addedByName: widget.addedByName,
+  //           addedRegion: widget.addedRegion,
+  //         );
+  //       case "Completed":
+  //         await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, id,region);
+  //         if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
+  //           salesmanProvider.collapseAllBuildings();
+  //         }
+  //         return completedSalesmenList_salesmanager(
+  //           addedByPhone: widget.addedByPhone,
+  //           addedById: widget.addedById,
+  //           addedByName: widget.addedByName,
+  //           addedRegion: widget.addedRegion,
+  //         );
+  //       case "Cancelled":
+  //         await salesmanProvider.fetchCancelledForBuilding(firstDate, endDate, );
+  //         if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
+  //           salesmanProvider.collapseAllBuildings();
+  //         }
+  //         return cancelledOrderList_salesmenSalesmanager(
+  //           addedByPhone: widget.addedByPhone,
+  //           addedById: widget.addedById,
+  //           addedByName: widget.addedByName,
+  //           addedRegion: widget.addedRegion,
+  //         );
+  //       default:
+  //         print('Unknown category: $categoryn');
+  //         return const Center(child: Text('No Orders Available'));
+  //     }
+  //   } catch (e, st) {
+  //     print('Error in getContentForSelectedCategory for $categoryn: $e\n$st');
+  //     return const Center(child: Text('Error loading data'));
+  //   }
+  // }
   Future<Widget> getContentForSelectedCategory(
-      String categoryn, String id, String region,BuildContext context) async {
-
+      String categoryn, String id, String region,String route, BuildContext context, DateTime selectedDate) async {
     final salesmanProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
     bool showPhoneOrderButton = categoryn != "Pending" && categoryn != "Cancelled";
-    DateTime day = DateTime.now();
-    DateTime firstDate = DateTime(day.year, day.month, day.day);
+
+    // Use the selectedDate for filtering
+    DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     try {
       switch (categoryn) {
         case "Pending":
           print('Fetching Pending data for ID: $id');
-          await salesmanProvider.fetchRequiredBottlesForPendingBuilding(firstDate, endDate, id,region);
+          await salesmanProvider.fetchRequiredBottlesForPendingBuilding(firstDate, endDate, id, region,route);
           if (salesmanProvider.filterSalesBuildingsSMData == null ||
               salesmanProvider.filterSalesBuildingsSMData!.buildings.isEmpty) {
             print('No buildings fetched for Pending');
@@ -944,7 +1046,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
             addedRegion: widget.addedRegion,
           );
         case "Completed":
-          await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, id,region);
+          await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, id, region,route);
           if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
             salesmanProvider.collapseAllBuildings();
           }
@@ -955,7 +1057,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
             addedRegion: widget.addedRegion,
           );
         case "Cancelled":
-          await salesmanProvider.fetchCancelledForBuilding(firstDate, endDate, );
+          await salesmanProvider.fetchCancelledForBuilding(firstDate, endDate);
           if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
             salesmanProvider.collapseAllBuildings();
           }

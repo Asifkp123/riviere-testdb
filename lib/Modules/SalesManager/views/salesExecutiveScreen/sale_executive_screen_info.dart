@@ -74,6 +74,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
   Widget build(BuildContext context) {
 
     final admin = Provider.of<SalesManagerMainProvider>(context, listen: false);
+    final value = Provider.of<SalesManagerMainProvider>(context, listen: false);
 
 
     var height = MediaQuery.of(context).size.height;
@@ -431,16 +432,6 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildColumn(
-                                "Customers",
-                                "assets/images/user-group.png",
-                                width / 7.5,
-                                context,
-                                () => Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                        builder: (_) => Customers_salesexecutive(addedByName: widget.staffName,region: widget.staffRegion,))),
-                              ),
                               Consumer<SaleReportScreenProvider>(
                                   builder: (context12,salesReportPro,child) {
                                   return _buildColumn(
@@ -492,6 +483,22 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                       addedByPhone: '',userRoute: '',regionId: widget.staffRegionId,isExecutive: true,
                                     )
                                     )),
+                              ),
+                              _buildColumn(
+                                "Referrals",
+                                "assets/images/user-group.png",
+                                width / 7.5,
+                                context,
+                                    ()async {
+                                     await value.getCustomersExecutive(widget.staffId);
+                                      print("clikedid"+widget.staffId);
+                                      Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                              builder: (_) => Customers_salesexecutive(addedByName:
+                                              widget.staffName,region: widget.staffRegion,staffId: widget.staffId))
+                                      );
+                                    }
                               ),
                             ],
                           ),

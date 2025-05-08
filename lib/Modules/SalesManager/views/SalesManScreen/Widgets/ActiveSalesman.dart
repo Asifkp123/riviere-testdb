@@ -48,7 +48,7 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                         managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), item.staffRoute.first,),
                       ]);
 
-                      Navigator.of(context).pop(); // Close the loading dialog
+                      Navigator.of(context).pop();
 
                       callNext(
                         SalesmanDetailsWithThreeTab(
@@ -70,7 +70,7 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                         context,
                       );
                     } catch (e) {
-                      Navigator.of(context).pop(); // Ensure dialog is closed
+                      Navigator.of(context).pop();
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text('Error loading data: $e')),
                       );
