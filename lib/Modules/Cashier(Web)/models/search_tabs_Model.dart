@@ -1,19 +1,20 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:riviere/Modules/Cashier(Web)/models/searchRoute_Model.dart';
 
 class SearchTabsModel {
   final String query;
   final String queryCategory;
   final String queryId;
   final String queryItemId;
-  final String routeNumber;
+  final List<dynamic> routeNumber;
   final String region;
   final String regionId;
+  final String staffJobRole;
   final double creditLimit;
-  final List<dynamic> staffsList;
-  final List<dynamic> staffsIdList;
-  final List<dynamic> staffsPhoneList;
+  final String staffName;
+  final String staffId;
+  final String staffPhone;
   final DateTime addedDate;
+  final List<String> staffNameList; // ✅ New field
 
   SearchTabsModel({
     required this.query,
@@ -23,29 +24,31 @@ class SearchTabsModel {
     required this.routeNumber,
     required this.region,
     required this.regionId,
+    required this.staffJobRole,
     required this.creditLimit,
-    required this.staffsList,
-    required this.staffsIdList,
-    required this.staffsPhoneList,
+    required this.staffName,
+    required this.staffId,
+    required this.staffPhone,
     required this.addedDate,
+    required this.staffNameList,
   });
 
-  factory SearchTabsModel.fromMap(Map<String, dynamic> map) {
+  factory SearchTabsModel.fromMap(Map<String, dynamic> map, List<String> staffNameList) {
     return SearchTabsModel(
       query: map['QUERY'] ?? '',
       queryCategory: map['QUERY_CATEGORY'] ?? '',
       queryId: map['QUERY_ID'] ?? '',
       queryItemId: map['QUERY_ID'] ?? '',
-      routeNumber: map['ROUTE_NUMBER'] ?? '',
-      region: map["REGION"]??"",
-      regionId: map["REGION_ID"]??"",
-      creditLimit:map["CREDIT_LIMIT"]??0 ,
-      staffsList: map['STAFF_NAME'] ?? [],
-      staffsIdList:  map['STAFF_ID'] ?? [],
-      staffsPhoneList:  map['STAFF_PHONE'] ?? [],
-
+      routeNumber: map['ROUTE_NUMBER'] ?? [],
+      region: map["REGION"] ?? "",
+      regionId: map["REGION_ID"] ?? "",
+      staffJobRole: map["STAFF_JOB_ROLE"] ?? "",
+      creditLimit: map["CREDIT_LIMIT"] ?? 0,
+      staffName: map['STAFF_NAME'] ?? "",
+      staffId: map['STAFF_ID'] ?? "",
+      staffPhone: map['STAFF_PHONE'] ?? "",
       addedDate: (map['ADDED_DATE'] as Timestamp).toDate(),
+      staffNameList: staffNameList,
     );
   }
-
 }

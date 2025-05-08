@@ -581,9 +581,10 @@ class AuthProviderForHC with ChangeNotifier {
 
 
       String? staffRegion = prefs.getString('staffRegion');
+      String? staffRegionId = prefs.getString('staffRegionId');
       String? staffName = prefs.getString('staffName');
 
-      callNextReplacement(HomeScreenForHeadCashier(adminName: staffName.toString(), adminRegion: staffRegion.toString(),), context);
+      callNextReplacement(HomeScreenForHeadCashier(adminName: staffName.toString(), adminRegion: staffRegion.toString(), adminRegionId: staffRegionId.toString(),), context);
     } else {
 
       ScaffoldMessenger.of(context).showSnackBar(

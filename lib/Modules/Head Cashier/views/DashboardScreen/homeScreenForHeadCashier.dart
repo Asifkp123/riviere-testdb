@@ -58,21 +58,21 @@ import '../Cashiers/cashier_edit_screen.dart';
 class HomeScreenForHeadCashier extends StatelessWidget {
   String adminName;
   String adminRegion;
+  String adminRegionId;
   // make it final
 
-  HomeScreenForHeadCashier({ super.key,required this.adminName,required this.adminRegion});
-
-  final List<Widget> sections = [
-    DashboardScreenForHeadCashier(),
-    CashiersHome(),
-    HeadCashierRoutes(),
-    HeadCashierSettlementTab(),
-    HeadCashierCreditSettlement(),
-    CorporateCustomersScreen()
-  ];
+  HomeScreenForHeadCashier({ super.key,required this.adminName,required this.adminRegion,required this.adminRegionId});
 
   @override
   Widget build(BuildContext context) {
+    final List<Widget> sections = [
+      DashboardScreenForHeadCashier(adminRegionId: adminRegionId,),
+      CashiersHome(),
+      HeadCashierRoutes(),
+      HeadCashierSettlementTab(),
+      HeadCashierCreditSettlement(),
+      CorporateCustomersScreen()
+    ];
     final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     final sidebarProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
 
@@ -232,20 +232,20 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                             }
                             else if( sidebarProvider.selectedIndex == 0){
                               print("dashboardscreen");
-                              value22.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
+                              value22.fetchSeOrRouteSalesReportForHeadCashier(adminRegionId,firstDate,endDate);
                               if(sidebarProvider.showSalesByCash == true){
                                 print("showSalesByCash");
-                                value22.fetchCustomersByPaymentTypeForHeadCashier('CASH',firstDate,endDate);
+                                value22.fetchCustomersByPaymentTypeForHeadCashier('CASH',adminRegionId,firstDate,endDate);
                               }
                               else if(sidebarProvider.showSalesByCard == true){
                                 print("showSalesByCard");
-                                value22.fetchCustomersByPaymentTypeForHeadCashier('CARD',firstDate,endDate);
+                                value22.fetchCustomersByPaymentTypeForHeadCashier('CARD',adminRegionId,firstDate,endDate);
                               }else if(sidebarProvider.showCorporateCustomersDetailScreen == true){
                                 print("showCorporateCustomersDetailScreen");
-                                value22.fetchCustomersByPaymentTypeForHeadCashier('CREDIT',firstDate,endDate);
+                                value22.fetchCustomersByPaymentTypeForHeadCashier('CREDIT',adminRegionId,firstDate,endDate);
                               }else if(sidebarProvider.showPenaltyDetailScreen == true){
                                 print("showPenaltyDetailScreen");
-                                value22.fetchCustomersByPaymentTypeForHeadCashier('LOST',firstDate,endDate);
+                                value22.fetchCustomersByPaymentTypeForHeadCashier('LOST',adminRegionId,firstDate,endDate);
                               }
                             }
                           }
@@ -461,7 +461,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                                                     sidebarProvider.selectedIndex == 0
                                                                 ? CouponBookSaleDetailScreenForHeadCashier()
                                                                 : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 0
-                                                                    ? const TotalSalesAmountDetailScreenForHeadCashier()
+                                                                    // ? const TotalSalesAmountDetailScreenForHeadCashier()
+                                                                    ?  TotalSalesAmountForCashier(fromWhere: 'HC',)
                                                                     : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
                                                                         ? TotalRecievedAmountDetailScreenForHeadCashier()
                                                                         : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5

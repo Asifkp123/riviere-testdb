@@ -298,7 +298,7 @@ String userId;
                               DateTime day = DateTime.now();
                               DateTime firstDate = DateTime(day.year, day.month, day.day);
                               DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-
+                              cashierPro.clearHomeSearchCt();
                               showDialog(
                                 context: context,
                                 barrierDismissible: false,
@@ -307,6 +307,7 @@ String userId;
 
                               try {
                                 cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
+
                                 if (item.searchType != "ROUTE") {
                                   String queryId = "QUERY${DateTime.now().millisecondsSinceEpoch}";
                                   cashierPro.selectCashierDate(day);
@@ -314,9 +315,11 @@ String userId;
                                   cashierPro.setSearchFocused(false);
                                   FocusScope.of(context).unfocus();
                                   await cashierPro.fetchStoreStatusForCashier(
-                                    item.regionId, item.routeNumber.first, '', 'SALES_EXECUTIVE', firstDate, endDate,);
+                                    item.regionId, '',item.staffId, 'SALES_EXECUTIVE', firstDate, endDate,);
                                   Navigator.of(context).pop(); // Close loading dialog
-                                  cashierPro.setSearchStaffDetails(item.staffName, item.searchType,item.routeNumber.first, item.creditLimit);
+                                  cashierPro.setSearchStaffDetails(
+                                      item.staffJobRole,item.staffName,item.staffId,item.staffPhone, item.searchType,
+                                      item.routeNumber, item.creditLimit);
                                   callNext(
                                     CashierHomeScreen(
                                       docId: item.docId,
@@ -328,7 +331,8 @@ String userId;
                                     context,
                                   );
 
-                                } else {
+                                }
+                                else {
                                   String queryId = "QUERY${DateTime.now().millisecondsSinceEpoch}";
                                   await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
                                   if (cashierPro.searchedSalesMansList.isNotEmpty) {
@@ -340,7 +344,12 @@ String userId;
                                     await cashierPro.fetchStoreStatusForCashier(
                                       item.regionId, item.routeNumber.first, item.docId, 'ROUTE', firstDate, endDate,
                                     );
-                                    cashierPro.setSearchStaffDetails(cashierPro.searchedSalesMansList.first.staffName,"ROUTE",item.routeNumber.first,cashierPro.searchedSalesMansList.first.creditLimit);
+                                    cashierPro.setSearchStaffDetails(cashierPro.searchedSalesMansList.first.staffJobRole,
+                                        cashierPro.searchedSalesMansList.first.staffName,
+                                        cashierPro.searchedSalesMansList.first.staffId,
+                                        cashierPro.searchedSalesMansList.first.staffPhone,
+                                        "ROUTE",
+                                        item.routeNumber,cashierPro.searchedSalesMansList.first.creditLimit);
                                     Navigator.of(context).pop(); // Close loading dialog
                                     callNext(
                                       CashierHomeScreen(
@@ -361,6 +370,7 @@ String userId;
                                     );
                                   }
                                 }
+
                                cashierPro.clearSettlementControllers();
                                cashierPro.fetchCreditAmount(item.staffId);
 
