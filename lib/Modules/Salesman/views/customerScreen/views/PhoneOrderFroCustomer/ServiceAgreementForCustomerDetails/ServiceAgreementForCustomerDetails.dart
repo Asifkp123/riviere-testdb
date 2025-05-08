@@ -19,8 +19,9 @@ import 'Widgets/NewListSalesMen.dart';
 import 'Widgets/RetrunListSalesMen.dart';
 
 class ServiceAgreementsScreenCustomerDetails extends StatelessWidget {
+  String customerId;
   // CustomerDetailsModel customerData;
-   ServiceAgreementsScreenCustomerDetails({super.key,});
+   ServiceAgreementsScreenCustomerDetails({super.key,required this.customerId});
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +47,7 @@ class ServiceAgreementsScreenCustomerDetails extends StatelessWidget {
                       return ServiceScreenTabbarCustomer(
                         onCategorySelected: (category) {
                           categoryProvider.setSelectedCategory(category);
-                          serviceProvider.fetchServiceAgreementsForCustomer('CT1745991290047',category.toUpperCase());
+                          serviceProvider.fetchServiceAgreementsForCustomer(customerId, category.toUpperCase());
                           // serviceProvider.fetchServiceAgreementsForCustomer(customerData.customerId,category.toUpperCase());
                         },
                         ServiceNew:serviceProvider.serviceAgreementsForCustomerList.length,
