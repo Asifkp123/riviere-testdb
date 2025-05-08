@@ -630,13 +630,13 @@ class CashierHomeScreen extends StatelessWidget {
                               onTap: () async {
                                 if (index == 0) {
                                   await cashierPro.fetchTotalProductsFromTotalSales(cashierPro.searchStaffId,);
-                                  callNext(TotalSalesAmountForCashier(fromWhere: 'CASHIER',), context);
+                                  callNext(TotalSalesAmountForCashier(fromWhere: 'CASHIER', fromDashBoard: 'NO',), context);
                                 } else if (index == 1) {
                                   DateTime day=cashierPro.selectedCashierDateTime;
                                   DateTime startDate = DateTime(day.year, day.month, day.day);
                                   DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
                                   await cashierPro.fetchCustomersByCashReceived(cashierPro.searchStaffId,startDate,endDate);
-                                  callNext(TotalReceivedAmountForCashier(fromWhere: 'CASHIER',),context);
+                                  callNext(TotalReceivedAmountForCashier(fromWhere: 'CASHIER', fromDashBoard: 'NO',),context);
                                 } else if (index == 2) {
                                   await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId,'CASH');
                                   callNext(SalesByCashForCashier(fromWhere: 'CASHIER'), context);
@@ -1027,7 +1027,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                           onTap: () async {
                                                             cashierPro.clearEditCt();
                                                             bool creditRequest=await cashierPro.creditLimitRequestSentOrNot(cashierPro.searchStaffId);
-                                                          if(creditRequest){
+                                                          if(!creditRequest){
                                                             showDialog(
                                                               context: context,
                                                               builder: (context) =>

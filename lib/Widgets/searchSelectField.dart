@@ -309,9 +309,10 @@ String userId;
                                 cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
 
                                 if (item.searchType != "ROUTE") {
+                                  print("item staff id "+item.staffId);
                                   String queryId = "QUERY${DateTime.now().millisecondsSinceEpoch}";
                                   cashierPro.selectCashierDate(day);
-                                  await cashierPro.fetchSeOrRouteSalesReport(item.docId, firstDate, endDate);
+                                  await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
                                   cashierPro.setSearchFocused(false);
                                   FocusScope.of(context).unfocus();
                                   await cashierPro.fetchStoreStatusForCashier(

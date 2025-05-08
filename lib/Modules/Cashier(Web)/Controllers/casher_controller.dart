@@ -337,6 +337,7 @@ print("route  "+route );
 
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate) async {
+    print("user id    "+userId);
     // Prevent multiple simultaneous executions
     if (isFetchingSalesReport) {
       return;
@@ -1215,6 +1216,7 @@ bool isLoadingDailySettlement=false;
 
   }
   Future<bool> creditLimitRequestSentOrNot(String staffId) async {
+    print("staffId" +staffId);
     final snapshot = await db
         .collection('CREDIT_REQUESTS')
         .where('STAFF_ID', isEqualTo: staffId)

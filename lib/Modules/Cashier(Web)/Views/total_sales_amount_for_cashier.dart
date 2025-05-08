@@ -11,8 +11,8 @@ import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart
 
 
 class TotalSalesAmountForCashier extends StatelessWidget {
-  String fromWhere;
-   TotalSalesAmountForCashier({super.key,required this.fromWhere});
+  String fromWhere,fromDashBoard;
+   TotalSalesAmountForCashier({super.key,required this.fromWhere,required this.fromDashBoard});
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -31,8 +31,13 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                                 onTap: () {
                                   if(fromWhere=="CASHIER"){
                                     back(context);
-                                  }else{
-                                    hcDPro.showBackHeadCashierInfo();
+                                  } else{
+                                    if(fromDashBoard=="YES"){
+                                      hcDPro.backToPreviousScreen();
+                                    }else{
+                                      hcDPro.showBackHeadCashierInfo();
+                                    }
+
                                   }
 
                                 },

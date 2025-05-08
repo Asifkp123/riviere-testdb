@@ -2396,6 +2396,8 @@ DateTime selectedDateForCashier=DateTime.now();
 
   bool isFetchingSalesReport = false;
   double totalSalesAmount = 0;
+  int totalStaffCount = 0;
+  int totalCompletedStaffCount = 0;
   double totalSalesByCardAmount = 0;
   int totalCountByCard = 0;
   double totalSalesByCashAmount = 0;
@@ -2429,6 +2431,9 @@ DateTime selectedDateForCashier=DateTime.now();
       totalSalesByCorporateCustomersCount = 0;
       totalPenalty = 0;
       totalPenaltyCount = 0;
+      totalStaffCount = 0;
+      totalCompletedStaffCount = 0;
+
       // Use Future.wait to run queries in parallel
       final results = await Future.wait([
         // Get total sales amount
@@ -2462,16 +2467,14 @@ DateTime selectedDateForCashier=DateTime.now();
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('CREDIT'))
             .get(),
-        db
-            .collection("BILLS")
+        db.collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("CREDIT", isGreaterThan: 0)
             .count()
             .get(),
-        db
-            .collection("BILLS")
+        db.collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("PAYMENT_TYPE", arrayContains: "CASH")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -2494,14 +2497,27 @@ DateTime selectedDateForCashier=DateTime.now();
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('TOTAL_PRICE'))
             .get(),
-        db
-            .collection("BILLS")
+        db.collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
+        db.collection("STAFF_DETAILS")
+            .where("STAFF_REGION_ID", isEqualTo: regionId)
+            .where("STAFF_JOB_ROLE", whereIn: ["Sales Executive","Salesman","Driver"])
+            .count()
+            .get(),
+        db.collection("CASHIER_SETTLEMENT")
+            .where("STAFF_REGION_ID", isEqualTo: regionId)
+            .where("STAFF_JOB_ROLE", whereIn: ["Sales Executive","Salesman","Driver"])
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+            .count()
+            .get(),
+
+
       ]);
 
       // Process results
@@ -2514,6 +2530,9 @@ DateTime selectedDateForCashier=DateTime.now();
       totalSalesByCashAmountCount = results[6].count ?? 0;
       totalPenalty = results[7].getSum('TOTAL_PRICE') ?? 0;
       totalPenaltyCount = results[8].count ?? 0;
+      totalStaffCount = results[9].count ?? 0;
+      totalCompletedStaffCount = results[10].count ?? 0;
+
       cashierSalesReportAmountList = [
         totalSalesAmount,
         totalSalesByCashAmount + totalSalesByCardAmount,
