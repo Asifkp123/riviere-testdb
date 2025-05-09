@@ -4321,8 +4321,11 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
     isLoadingFetchActivity = false;
     notifyListeners();
   }
-
+  bool _isFetching = false;
+  bool get isFetching => _isFetching;
   Future<void> fetchNextActivity(String callType) async {
+    if (_isFetching) return; // Prevent multiple fetches
+    _isFetching = true;
     print("Next activity fetch started");
 
     // Check if we've reached the total number of pages
@@ -4373,6 +4376,7 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
       print("Failed to fetch next activity: $error");
     } finally {
       isLoadingFetchActivity = false;
+      _isFetching = false;
       notifyListeners();
     }
   }
@@ -5527,7 +5531,7 @@ String mainIssue = "";
             map["CUSTOMER_NAME"] ?? "-",
             map["CUSTOMER_PHONE_NUMBERS"] ?? "-",
             map["REGION"] ?? "-",
-            map["ROUTE_NUMBER"] ?? "-",
+            map["ROUTE"] ?? map["ROUTE_NUMBER"] ??"-",
             formattedDate,
             map["FORWARDED_BY_ID"] ?? "-",
             map["ADDED_BY_NAME"] ?? "-",
