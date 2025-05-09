@@ -4001,6 +4001,37 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
 
   TextEditingController activitySearchController = TextEditingController();
 
+  int pendingCount = 0;
+  int resolvedCount = 0;
+
+  void fetchTicketCounts() async {
+    try {
+      // // Get total count (activityDocCount)
+      // final totalQuery = db.collection("CUSTOMER_CARE_LOGS").count();
+      // final totalSnapshot = await totalQuery.get();
+      // activityDocCount = totalSnapshot.count!;
+
+      // Get resolved count
+      final resolvedQuery = db
+          .collection("CUSTOMER_CARE_LOGS")
+            .where("COMPLAINT_STATUS", isEqualTo: "COMPLETED").where("CALL_TYPE", isEqualTo: "TICKET")
+          .count();
+      final resolvedSnapshot = await resolvedQuery.get();
+      resolvedCount = resolvedSnapshot.count!;
+
+      // Get pending count
+      final pendingQuery = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("COMPLAINT_STATUS", isEqualTo: "PENDING").where("CALL_TYPE", isEqualTo: "TICKET")
+          .count();
+      final pendingSnapshot = await pendingQuery.get();
+      pendingCount = pendingSnapshot.count!;
+    } catch (e) {
+      print("Unable to fetch ticket counts: $e");
+    } finally {
+      notifyListeners();
+    }
+  }
   void fetchInitalActivities(String callType) async {
     print("Activity fetch started for call type: $callType");
     isLoadingFetchActivity = true;
@@ -5502,7 +5533,7 @@ String mainIssue = "";
             bottleRack.toString(),
             hotcoolDispenser.toString(),
             deliveryDate,
-            map["CUSTOMER_STATUS"] ?? "-",
+            map["COMPLAINT_STATUS"] ?? "-",
             formattedNextDeliveryDate,
             imageBytes,
             map["PAYMENT_TYPE"] ?? "-",
@@ -5539,6 +5570,9 @@ String mainIssue = "";
     filterActivityList = List.from(activityList);
     notifyListeners();
   }
+
+
+
 
   Future<void> exportActivityReportToExcel(String callType) async {
     // Define headers and field mappings for each call type
@@ -6258,7 +6292,7 @@ String mainIssue = "";
     required String customerMessage,
     required String issue,
     required String briefComplaint,
-    required String assignedTo,
+    // required String assignedTo,
     Uint8List? imageBytes,
     required String callType,
     required String mainIssue,
@@ -6285,7 +6319,7 @@ print(_subDetailComplaint);
         'SUB_ISSUE': _subComplaint,
         'SUB_DETAILS_ISSUE': _subDetailComplaint,
         'COMPLAINT_BRIEF': briefComplaint,
-        'ASSIGNED_TO': assignedTo,
+        // 'ASSIGNED_TO': assignedTo,
         'EDITED_BY_NAME': forwardedByName,
         'EDITED_BY_ID': forwardedById,
         'EDITED_TIME': formattedTime,
@@ -6392,6 +6426,8 @@ print("iddddddddddddddd");
           fiveGallonBottle: fiveGallonBottleData,
           dsrBottle: data["DSR_BOTTLES"] ?? 0,
           requiredBottle: data["REQUIRED_BOTTLES"] ?? 0, serialNumber: 1,
+          remark: data["CANCELLED_REMARKS"] as String? ?? "",
+
         );
       }).toList();
 
@@ -6484,6 +6520,8 @@ print("iddddddddddddddd");
         fiveGallonBottle: fiveGallonBottleData,
         dsrBottle: data["DSR_BOTTLES"] ?? 0,
         requiredBottle: data["REQUIRED_BOTTLES"] ?? 0, serialNumber: 1,
+        remark: data["CANCELLED_REMARKS"] as String? ?? "",
+
       ));
     }
 
@@ -7169,7 +7207,7 @@ print("here activityPhoneOrder");
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "TICKET",
-        'CUSTOMER_STATUS': "PENDING",
+        'COMPLAINT_STATUS': "PENDING",
         'ADDED_ADMIN_TYPE': type,
 
       };

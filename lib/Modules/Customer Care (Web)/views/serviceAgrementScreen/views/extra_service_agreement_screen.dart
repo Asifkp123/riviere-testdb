@@ -827,7 +827,7 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
       "SalesMan",
       "Sale Type",
       "Amount",
-      "Remarks",
+
       "Pdf"
     ];
 
@@ -919,7 +919,7 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
                         agreement.addedByName,
                         saleType, // Sale Type
                         "${agreement.totalPrice} AED",
-                        "", // Remarks field
+
                         "Download"
                       ];
 

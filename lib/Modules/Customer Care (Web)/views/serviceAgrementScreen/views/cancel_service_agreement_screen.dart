@@ -824,7 +824,7 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
       "Customer Name",
       "Customer ID",
       "Mobile Number",
-      "DSR",
+      // "DSR",
       "Product Type",
       "Cancel",
       "SalesMan",
@@ -916,7 +916,7 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
                         agreement.customerName,
                         agreement.customerId,
                         agreement.customerPhone,
-                        agreement.dsrBottle.toString(), // DSR field
+                        // agreement.dsrBottle.toString(), // DSR field
                         productType,
                         extraQuantity,
                         agreement.addedByName,

@@ -246,6 +246,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                       InkWell(
                                         onTap: () {
                                           carePro.fetchInitalActivities("TICKET");
+                                          carePro.fetchTicketCounts();
                                           callNext(const ActivitiesCustomTabCareWeb(), context);
                                           print("Navigate to activities");
                                         },
@@ -276,7 +277,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                               ),
                                               sizedBoxWT5,
                                               Text_Widget(
-                                                text: "Activiteis",
+                                                text: "Activities",
                                                 fontSize: font11,
                                                 fontweight: wt600,
                                                 color: black0000,
@@ -633,6 +634,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                         onTap: () {
                                           servicePro.fetchInitalPendingTasks("NEW",'home',context);
                                           servicePro.resetPendingFilters();
+                                          servicePro.fetchActivityRegions();
 
                                           callNext( ServiceAgremenScreen(fromWhere: 'home',), context);
                                         },
