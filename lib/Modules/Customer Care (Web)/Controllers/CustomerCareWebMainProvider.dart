@@ -7728,6 +7728,19 @@ print("pro.selectedCustomerID");
 
   List<CustomerDetails> _allCustomers = []; // Store all customers
   List<CustomerDetails> customerList = []; // Store filtered customers
+  int get totalCustomers => customerList.length;
+
+  int get activeCustomers =>
+      customerList.where((c) => c.status == 'ACTIVE').length;
+
+  int get onVacationCustomers =>
+      customerList.where((c) => c.status == 'ON_VACATION').length;
+
+  int get notActiveCustomers =>
+      customerList.where((c) => c.status == 'IN_ACTIVE').length;
+
+  int get deactivatedCustomers =>
+      customerList.where((c) => c.status == 'DEACTIVATED').length;
 
   Future<void> getCustomerData() async {
     try {

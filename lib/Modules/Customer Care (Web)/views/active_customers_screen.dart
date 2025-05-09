@@ -391,194 +391,198 @@ class ActiveCustomersScreen extends StatelessWidget {
               ],
             ),
             sizedBoxHT20,
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  height: height / 12.5,
-                  width: width / 6.2,
-                  decoration: BoxDecoration(
-                      color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(5),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text_Widget(
-                          text: "Total Customers",
-                          fontSize: width / 138,
-                          fontweight: FontWeight.w500,
+            Consumer<CustomerCareWebMainProvider>(
+                builder: (context, categoryProvider, child) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      height: height / 12.5,
+                      width: width / 6.2,
+                      decoration: BoxDecoration(
+                          color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                      child: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                              text: "Total Customers",
+                              fontSize: width / 138,
+                              fontweight: FontWeight.w500,
+                            ),
+                            sizedBoxHT5,
+                            Text_Widget(
+                              text: categoryProvider.totalCustomers.toString(),
+                              fontSize: width / 98,
+                              fontweight: FontWeight.w700,
+                              color: blue3F9D,
+                            ),
+                          ],
                         ),
-                        sizedBoxHT5,
-                        Text_Widget(
-                          text: "60,000",
-                          fontSize: width / 98,
-                          fontweight: FontWeight.w700,
+                      ),
+                    ),
+                    sizedBoxWT5,
+                    Container(
+                      height: height / 12.5,
+                      width: width / 6.2,
+                      decoration: BoxDecoration(
+                          color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                      child: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                              text: "Active",
+                              fontSize: width / 138,
+                              fontweight: FontWeight.w500,
+                            ),
+                            sizedBoxHT5,
+                            Text_Widget(
+                              text:categoryProvider.activeCustomers.toString(),
+                              fontSize: width / 98,
+                              fontweight: FontWeight.w700,
+                              color: blue3F9D,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    sizedBoxWT5,
+                    Container(
+                      height: height / 12.5,
+                      width: width / 6.2,
+                      decoration: BoxDecoration(
+                          color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                      child: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                              text: "On Vacation",
+                              fontSize: width / 138,
+                              fontweight: FontWeight.w500,
+                            ),
+                            sizedBoxHT5,
+                            Text_Widget(
+                              text: categoryProvider.onVacationCustomers.toString(),
+                              fontSize: width / 98,
+                              fontweight: FontWeight.w700,
+                              color: blue3F9D,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    sizedBoxWT5,
+                    Container(
+                      height: height / 12.5,
+                      width: width / 6.2,
+                      decoration: BoxDecoration(
+                          color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                      child: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                              text: "Not Active",
+                              fontSize: width / 138,
+                              fontweight: FontWeight.w500,
+                            ),
+                            sizedBoxHT5,
+                            Text_Widget(
+                              text: categoryProvider.notActiveCustomers.toString(),
+                              fontSize: width / 98,
+                              fontweight: FontWeight.w700,
+                              color: blue3F9D,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    sizedBoxWT5,
+                    Container(
+                      height: height / 12.5,
+                      width: width / 6.2,
+                      decoration: BoxDecoration(
+                          color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                      child: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                              text: "Deactivated",
+                              fontSize: width / 138,
+                              fontweight: FontWeight.w500,
+                            ),
+                            sizedBoxHT5,
+                            Text_Widget(
+                              text: categoryProvider.deactivatedCustomers.toString(),
+                              fontSize: width / 98,
+                              fontweight: FontWeight.w700,
+                              color: blue3F9D,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    sizedBoxWT5,
+                    InkWell(
+                      onTap: () {
+                        // Get filtered customers and export to Excel
+                        final filteredCustomers = provider.getFilteredCustomers();
+                        // provider.exportCustomersToExcel(filteredCustomers);
+                      },
+                      child: Container(
+                        height: height / 12.5,
+                        width: width / 7.5,
+                        decoration: BoxDecoration(
                           color: blue3F9D,
+                          borderRadius: BorderRadius.circular(28),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 6,
+                              spreadRadius: -0.25,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                         ),
-                      ],
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Image.asset(
+                              "assets/images/excel icon.png",
+                              scale: 4.5,
+                            ),
+                            sizedBoxWT5,
+                            Text_Widget(
+                              text: "Download Excel",
+                              fontSize: width / 108,
+                              fontweight: wt500,
+                              color: Colors.white,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-                sizedBoxWT5,
-                Container(
-                  height: height / 12.5,
-                  width: width / 6.2,
-                  decoration: BoxDecoration(
-                      color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(5),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text_Widget(
-                          text: "Active",
-                          fontSize: width / 138,
-                          fontweight: FontWeight.w500,
-                        ),
-                        sizedBoxHT5,
-                        Text_Widget(
-                          text: "55,00",
-                          fontSize: width / 98,
-                          fontweight: FontWeight.w700,
-                          color: blue3F9D,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                sizedBoxWT5,
-                Container(
-                  height: height / 12.5,
-                  width: width / 6.2,
-                  decoration: BoxDecoration(
-                      color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(5),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text_Widget(
-                          text: "On Vacation",
-                          fontSize: width / 138,
-                          fontweight: FontWeight.w500,
-                        ),
-                        sizedBoxHT5,
-                        Text_Widget(
-                          text: "40,87",
-                          fontSize: width / 98,
-                          fontweight: FontWeight.w700,
-                          color: blue3F9D,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                sizedBoxWT5,
-                Container(
-                  height: height / 12.5,
-                  width: width / 6.2,
-                  decoration: BoxDecoration(
-                      color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(5),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text_Widget(
-                          text: "Not Active",
-                          fontSize: width / 138,
-                          fontweight: FontWeight.w500,
-                        ),
-                        sizedBoxHT5,
-                        Text_Widget(
-                          text: "15,000",
-                          fontSize: width / 98,
-                          fontweight: FontWeight.w700,
-                          color: blue3F9D,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                sizedBoxWT5,
-                Container(
-                  height: height / 12.5,
-                  width: width / 6.2,
-                  decoration: BoxDecoration(
-                      color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(5),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text_Widget(
-                          text: "Deactivated",
-                          fontSize: width / 138,
-                          fontweight: FontWeight.w500,
-                        ),
-                        sizedBoxHT5,
-                        Text_Widget(
-                          text: "12,00",
-                          fontSize: width / 98,
-                          fontweight: FontWeight.w700,
-                          color: blue3F9D,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                sizedBoxWT5,
-                InkWell(
-                  onTap: () {
-                    // Get filtered customers and export to Excel
-                    final filteredCustomers = provider.getFilteredCustomers();
-                    // provider.exportCustomersToExcel(filteredCustomers);
-                  },
-                  child: Container(
-                    height: height / 12.5,
-                    width: width / 7.5,
-                    decoration: BoxDecoration(
-                      color: blue3F9D,
-                      borderRadius: BorderRadius.circular(28),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 6,
-                          spreadRadius: -0.25,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset(
-                          "assets/images/excel icon.png",
-                          scale: 4.5,
-                        ),
-                        sizedBoxWT5,
-                        Text_Widget(
-                          text: "Download Excel",
-                          fontSize: width / 108,
-                          fontweight: wt500,
-                          color: Colors.white,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+                  ],
+                );
+              }
             ),
             sizedBoxHT20,
             Flexible(
