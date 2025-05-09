@@ -3038,7 +3038,7 @@ print("reached here");
             CustomerSearch search = CustomerSearch(
               customer.customerId,
               customer.customerName,
-              customer.customerMainNumber,
+              customer.customerMainNumber??"",
               customer.customerRegion,
               customer.customerMainRoad,
               customer.customerBuildingName,
