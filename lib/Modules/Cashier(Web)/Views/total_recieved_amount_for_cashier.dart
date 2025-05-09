@@ -31,10 +31,11 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                               onTap: () {
                                 if(fromWhere=="CASHIER"){
                                   back(context);
-                                }else{
+                                }else if(fromWhere=="HC"){
                                   hcDPro.showBackHeadCashierInfo();
+                                  }else{
+                                  hcDPro.backToPreviousScreen();
                                 }
-
                               },
                               child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
                             );

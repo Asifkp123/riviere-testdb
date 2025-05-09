@@ -8,6 +8,8 @@ import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/homeScreenF
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/statsGrids.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../Controllers/HeadCashierMainProvider.dart';
+
 class DashboardScreenForHeadCashier extends StatelessWidget {
   String adminRegionId;
    DashboardScreenForHeadCashier({super.key,required this.adminRegionId});
@@ -34,21 +36,25 @@ class DashboardScreenForHeadCashier extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.max,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(child: StatusCard(title: 'Total Routes', count: 62)),
-                sizedBoxWT15,
-                Expanded(child: StatusCard(title: 'Completed', count: 60)),
-                sizedBoxWT15,
-                Expanded(
-                  child: StatusCard(
-                    title: 'Pending Routs',
-                    count: 2,
-                    textColor: red30000,
-                  ),
-                ),
-              ],
+            Consumer<HeadCashierMainProvider>(
+              builder: (context25,cashierMainPro,child) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(child: StatusCard(title: 'Total Routes', count: cashierMainPro.totalStaffCount)),
+                    sizedBoxWT15,
+                    Expanded(child: StatusCard(title: 'Completed', count: cashierMainPro.totalCompletedStaffCount)),
+                    sizedBoxWT15,
+                    Expanded(
+                      child: StatusCard(
+                        title: 'Pending Routs',
+                        count: (cashierMainPro.totalStaffCount-cashierMainPro.totalCompletedStaffCount),
+                        textColor: red30000,
+                      ),
+                    ),
+                  ],
+                );
+              }
             ),
             SizedBox(height: 16),
 
@@ -57,7 +63,6 @@ class DashboardScreenForHeadCashier extends StatelessWidget {
               thickness: 5,
               color: greyF3F3,
             ),
-
             SizedBox(height: 16),
             StatsGridForHeadCashier(adminRegionId:adminRegionId,),
             SizedBox(height: 16),

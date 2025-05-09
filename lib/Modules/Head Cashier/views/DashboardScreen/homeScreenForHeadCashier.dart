@@ -462,9 +462,9 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                                                 ? CouponBookSaleDetailScreenForHeadCashier()
                                                                 : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 0
                                                                     // ? const TotalSalesAmountDetailScreenForHeadCashier()
-                                                                    ?  TotalSalesAmountForCashier(fromWhere: 'HC',)
+                                                                    ?  TotalSalesAmountForCashier(fromWhere: 'DASHBOARD',)
                                                                     : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
-                                                                        ? TotalRecievedAmountDetailScreenForHeadCashier()
+                                                                        ? TotalReceivedAmountForCashier(fromWhere:"DASHBOARD",)
                                                                         : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
                                                                             ? PaymentHistoryForHeadCashier(customerId: sidebarProvider.customerId)
                                                                             : sidebarProvider.showCorporateRequestsDetailScreen == true && sidebarProvider.selectedIndex == 5
@@ -474,7 +474,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                                                                     : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
                                                                                         ? CorporateCustomer2DetailScreenForHeadCashier(customerId: sidebarProvider.customerId,)
                                                                                         : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                            ?  TotalSalesAmountForCashier(fromWhere:"HC")
+                                                                                            ?  TotalSalesAmountForCashier(fromWhere:"HC",)
                                 : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
                                 // ? TotalRecievedAmountAllForHeadCashier()
                                                                                                 ?  TotalReceivedAmountForCashier(fromWhere: 'HC',)

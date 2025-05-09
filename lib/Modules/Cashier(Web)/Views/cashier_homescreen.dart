@@ -452,12 +452,15 @@ class CashierHomeScreen extends StatelessWidget {
                                             DateTime day = DateTime.now();
                                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                                             DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                                            cashierPro.setSalesmanSelectionItemWise(item.docId);
+                                            cashierPro.clearSettlementControllers();
+                                            cashierPro.fetchCreditAmount(item.staffId);
+                                            cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
+                                            cashierPro.setSalesmanSelectionItemWise(item.staffId);
                                             cashierPro.selectCashierDate(day);
                                             cashierPro.setSearchStaffDetails(
                                                 item.staffJobRole,item.staffName,item.staffId, item.staffPhone,"ROUTE",
                                                 item.routeNumber, item.creditLimit);
-                                            await cashierPro.fetchSeOrRouteSalesReport(item.docId, firstDate, endDate);
+                                            await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
                                             cashierPro.setSearchFocused(false);
                                             FocusScope.of(context).unfocus();
                                           },
@@ -1003,7 +1006,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                           children: [
                                                             TextSpan(
                                                               text:
-                                                        "${cashierPro.totalCreditAmountForStaff} AED",
+                                                        "${cashierPro.totalCreditAmountForStaff.abs()} AED",
                                                               style: GoogleFonts
                                                                   .poppins(
                                                                 fontSize:
@@ -1027,7 +1030,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                           onTap: () async {
                                                             cashierPro.clearEditCt();
                                                             bool creditRequest=await cashierPro.creditLimitRequestSentOrNot(cashierPro.searchStaffId);
-                                                          if(creditRequest){
+                                                          if(!creditRequest){
                                                             showDialog(
                                                               context: context,
                                                               builder: (context) =>
@@ -1202,8 +1205,8 @@ class CashierHomeScreen extends StatelessWidget {
                                                                             return InkWell(
                                                                               onTap: (){
                                                                                 if(cashierPro.editCreditLimitCt.text.isNotEmpty){
-                                                                                  cashierPro.editCreditLimit(searchedModel);
                                                                                   finish(context);
+                                                                                  cashierPro.editCreditLimit(searchedModel);
                                                                                 }else{
                                                                                   showSnackbar(context, "Please enter amount");
                                                                                 }
@@ -1364,7 +1367,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                                 ),
                                                                 keyboardType: TextInputType.phone,
                                                                 inputFormatters: [
-                                                                  FilteringTextInputFormatter.digitsOnly,
+                                                                  // FilteringTextInputFormatter.digitsOnly,
                                                                   LengthLimitingTextInputFormatter(7),
                                                                 ],
                                                                 decoration: InputDecoration(

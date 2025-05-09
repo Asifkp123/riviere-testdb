@@ -119,69 +119,62 @@ Widget _buildDataTable(
             int cellIndex = entry.key;
             String cellData = entry.value;
             return DataCell(
-              // Use InkWell for tap feedback (ripple effect)
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: () async {
-                    print("Tapped on route: $routeNumber, cell: $cellData, row: $index"); // Debug tap
+              InkWell(
+                onTap: () async {
+                  print("Tapped on route: $routeNumber, cell: $cellData, row: $index");
 
-                    // Save navigator context
-                    final navigator = Navigator.of(context);
+                  final navigator = Navigator.of(context);
 
-                    // Show loading dialog
-                    showDialog(
-                      context: context,
-                      barrierDismissible: false,
-                      builder: (dialogContext) {
-                        return Dialog(
-                          backgroundColor: Colors.transparent,
-                          elevation: 0,
-                          child: Center(
-                            child: Image.asset('assets/loading.gif', scale: 5),
-                          ),
-                        );
-                      },
-                    );
-
-                    try {
-                      print("Fetching data for route: $routeNumber");
-                      await Future.wait<void>([
-                        managerProvider.getBuildingsAndFloorsByRoute(routeNumber),
-                        managerProvider.getExecutivesForRoute(routeNumber),
-                        managerProvider.salesMenForRouteSelect(routeNumber),
-                        managerProvider.driverForRouteSelect(routeNumber),
-                        managerProvider.getBuildingSettings(routeNumber),
-                        managerProvider.getSalesmen(),
-                        managerProviderService.fetchServiceAgreementsForSalesMan(DateTime.now(), routeNumber),
-                      ]);
-                      print("Fetching deliveries count for route: $routeNumber");
-                      await managerProvider.fetchTodayDeliveriesCount(routeNumber, firstDate, endDate);
-                      print("Completed fetching for route: $routeNumber");
-                    } catch (e, stackTrace) {
-                      print('Error for route $routeNumber: $e');
-                      print(stackTrace);
-                      // Show error to user
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Failed to load data for route $routeNumber')),
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (dialogContext) {
+                      return Dialog(
+                        backgroundColor: Colors.transparent,
+                        elevation: 0,
+                        child: Center(
+                          child: Image.asset('assets/loading.gif', scale: 5),
+                        ),
                       );
-                    } finally {
-                      navigator.pop(); // Close dialog
-                    }
+                    },
+                  );
 
-                    print("Navigating to RouteDetailsScreen for route: $routeNumber");
-                    callNext(
-                      RouteDetailsScreen(
-                        addedById: addedById,
-                        addedByName: addedByName,
-                        addedByPhone: addedByPhone,
-                        addedRegion: addedRegion,
-                        routeNumber: routeNumber,
-                        regionId: '',
-                      ),
-                      context,
+                  try {
+                    await Future.wait<void>([
+                      managerProvider.getBuildingsAndFloorsByRoute(routeNumber),
+                      managerProvider.getExecutivesForRoute(routeNumber),
+                      managerProvider.salesMenForRouteSelect(routeNumber),
+                      managerProvider.driverForRouteSelect(routeNumber),
+                      managerProvider.getBuildingSettings(routeNumber),
+                      managerProvider.getSalesmen(),
+                      managerProviderService.fetchServiceAgreementsForSalesMan(DateTime.now(), routeNumber),
+                    ]);
+                    await managerProvider.fetchTodayDeliveriesCount(routeNumber, firstDate, endDate);
+                  } catch (e, stackTrace) {
+                    print('Error for route $routeNumber: $e');
+                    print(stackTrace);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Failed to load data for route $routeNumber')),
                     );
-                  },
+                  } finally {
+                    navigator.pop(); // Close dialog
+                  }
+
+                  callNext(
+                    RouteDetailsScreen(
+                      addedById: addedById,
+                      addedByName: addedByName,
+                      addedByPhone: addedByPhone,
+                      addedRegion: addedRegion,
+                      routeNumber: routeNumber,
+                      regionId: '',
+                    ),
+                    context,
+                  );
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
                   child: Text_Widget(
                     text: cellData,
                     fontSize: font14,
@@ -189,6 +182,7 @@ Widget _buildDataTable(
                 ),
               ),
             );
+
           }).toList(),
           onSelectChanged: null, // Disable selection to avoid checkboxes
         );

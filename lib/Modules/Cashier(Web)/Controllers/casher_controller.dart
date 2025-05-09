@@ -149,7 +149,7 @@ class CashierProvider with ChangeNotifier {
   setSalesmanSelectionItemWise(String itemId) {
     for (var element in searchedSalesMansList) {
       element.isSelected = false;
-      if (element.docId == itemId) {
+      if (element.staffId == itemId) {
         element.isSelected = true;
       }
     }
@@ -337,6 +337,7 @@ print("route  "+route );
 
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate) async {
+    print("user id    "+userId);
     // Prevent multiple simultaneous executions
     if (isFetchingSalesReport) {
       return;
@@ -1047,6 +1048,7 @@ String searchFieldName(String fieldName){
   TextEditingController receiveAmountCt = TextEditingController();
   double salesPendingAmount=0;
   clearSettlementControllers(){
+    salesPendingAmount=0;
     receiveAmountCt.clear();
     salesPendingAmount=totalSalesByCashAmount;
     notifyListeners();
@@ -1215,6 +1217,7 @@ bool isLoadingDailySettlement=false;
 
   }
   Future<bool> creditLimitRequestSentOrNot(String staffId) async {
+    print("staffId" +staffId);
     final snapshot = await db
         .collection('CREDIT_REQUESTS')
         .where('STAFF_ID', isEqualTo: staffId)
@@ -1235,6 +1238,8 @@ bool isLoadingDailySettlement=false;
   bool  isCashSettled=false;
   void checkSettlementStatus(String staffId,DateTime startDate,DateTime endDate) async {
     isCashSettled= await cashSettledOrNot(staffId, startDate, endDate,);
+    print("jbahbuhsbuab : "+staffId);
+    print("jbkkjnkjnj : $isCashSettled");
       notifyListeners();
   }
 
