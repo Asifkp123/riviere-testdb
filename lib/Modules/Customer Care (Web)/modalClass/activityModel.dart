@@ -237,6 +237,7 @@ class ActivityModel {
    String phoneOrderDeliveryStatus;
    String phoneOrderTransactionStatus;
    String customerMainPhoneNumber;
+   String shiftingLocation;
 
   ActivityModel(
       this.sl,
@@ -309,6 +310,7 @@ class ActivityModel {
       this.phoneOrderDeliveryStatus,
       this.phoneOrderTransactionStatus,
       this.customerMainPhoneNumber,
+      this.shiftingLocation,
       );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map, {int sl = 1}) {
@@ -550,7 +552,8 @@ class ActivityModel {
       createdAtDateTime,
       phoneOrderDeliveryStatus,
       phoneOrderTransactionStatus,
-        map["CUSTOMER_PHONE"]
+        map["CUSTOMER_PHONE"],
+        map["SHIFTING_LOCATION"]?.toString()??"No Location selected",
 
     );
   }

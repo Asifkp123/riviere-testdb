@@ -29,6 +29,7 @@ import '../modalClass/customerSearch.dart';
 import '../modalClass/jobRoles.dart';
 import 'activityLogsProvider.dart';
 import 'customer.dart';
+import 'mapProvider.dart';
 
 
 class CustomerCareWebMainProvider with ChangeNotifier {
@@ -5587,6 +5588,8 @@ String mainIssue = "";
           phoneOrderStatus,
             phoneOrderPaymentStatus,
           map["CUSTOMER_PHONE"],
+          map["SHIFTING_LOCATION"]?.toString()??"No Location selected",
+
 
 
 
@@ -8325,6 +8328,7 @@ print("pro.selectedCustomerID");
 
   Future<TicketResult> addShiftLocation(String customerId,BuildContext context) async {
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+    final mapPro = Provider.of<MapProvider>(context, listen: false);
 
     final selectedJobRoll = jobRollsList.firstWhere(
           (role) => role.isJobRollSelected == true,
@@ -8430,6 +8434,9 @@ print("pro.selectedCustomerID");
         ticketData['SHIFTED_STREET_NAME'] =
             streetNameForShiftCustomerController.text;
       }
+      if (mapPro.address.isNotEmpty) {
+        ticketData['SHIFTING_LOCATION'] = mapPro.address;
+      }
       if (landmarkShiftCustomerController.text.isNotEmpty) {
         ticketData['SHIFTED_LAND_MARK'] = landmarkShiftCustomerController.text;
       }
@@ -8488,6 +8495,8 @@ print("pro.selectedCustomerID");
 
   Future<TicketResult> editShiftLocation(String customerId, String callType,
       String docId, context) async {
+    final mapPro = Provider.of<MapProvider>(context, listen: false);
+
     try {
       PendingTasksProvider pendingTaskPro = Provider.of<PendingTasksProvider>(
           context, listen: false);
@@ -8542,6 +8551,10 @@ print("pro.selectedCustomerID");
       //   print("  $key: $value");
       // });
 
+
+      if (mapPro.address.isNotEmpty) {
+        updatedData['SHIFTING_LOCATION'] = mapPro.address;
+      }
       if (streetNameForShiftCustomerController.text.isNotEmpty) {
         updatedData['SHIFTED_STREET_NAME'] =
             streetNameForShiftCustomerController.text;
