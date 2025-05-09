@@ -396,10 +396,13 @@ class CashierMainHomeScreen extends StatelessWidget {
                                             cashierPro.notifySelectedSearchTab(index);
                                             cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
                                             if (item.queryCategory != "ROUTE") {
+                                              cashierPro.clearSettlementControllers();
                                               cashierPro.selectCashierDate(day);
                                               await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
                                               cashierPro.setSearchFocused(false);
                                               FocusScope.of(context).unfocus();
+                                              await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
+                                              cashierPro.fetchCreditAmount(item.staffName);
                                               await cashierPro.fetchStoreStatusForCashier(
                                                 item.regionId,'', item.staffId, 'SALES_EXECUTIVE', firstDate, endDate,);
                                               Navigator.of(context).pop();
@@ -429,8 +432,11 @@ class CashierMainHomeScreen extends StatelessWidget {
                                             } else {
                                               await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
                                               if (cashierPro.searchedSalesMansList.isNotEmpty) {
+                                                cashierPro.clearSettlementControllers();
                                                 final firstDoc = cashierPro.searchedSalesMansList.first.docId;
                                                 await cashierPro.fetchSeOrRouteSalesReport(firstDoc, firstDate, endDate);
+                                                cashierPro.fetchCreditAmount(cashierPro.searchedSalesMansList.first.staffName);
+                                                cashierPro.checkSettlementStatus(cashierPro.searchedSalesMansList.first.staffName,firstDate,endDate);
                                                 cashierPro.setSearchFocused(false);
                                                 cashierPro.setSalesmanSelection();
                                                 FocusScope.of(context).unfocus();
@@ -471,8 +477,6 @@ class CashierMainHomeScreen extends StatelessWidget {
                                                 );
                                               }
                                             }
-                                            cashierPro.clearSettlementControllers();
-                                            cashierPro.fetchCreditAmount(item.staffId);
 
                                           } catch (e) {
                                             Navigator.of(context).pop(); // Ensure dialog is closed on error
