@@ -8476,7 +8476,9 @@ print("pro.selectedCustomerID");
         ticketData['DSR_IN_SHIFT'] = bottlesCarriedShiftCustomerController.text;
       }
       if (bottlesNeededShiftCustomerController.text.isNotEmpty) {
-        ticketData['REQUIRED_BOTTLES'] = int.parse(bottlesNeededShiftCustomerController.text);
+        final parsedBottles = int.tryParse(bottlesNeededShiftCustomerController.text);
+        ticketData['REQUIRED_BOTTLES'] = parsedBottles;
+
       }
       if (selectedShiftedRegion != null) {
         ticketData['SHIFTED_REGION'] = selectedShiftedRegion;
@@ -8558,7 +8560,7 @@ print("pro.selectedCustomerID");
       // customerData.forEach((key, value) {
       //   print("  $key: $value");
       // });
-      final updatedData = {
+      Map<String, dynamic> updatedData = {
         'SHIFTING_DATE': formattedDate,
         'PAYMENT_TYPE': _radioVal,
         'ASSIGNED_TO': selectedRole,
@@ -8599,8 +8601,10 @@ print("pro.selectedCustomerID");
             bottlesCarriedShiftCustomerController.text;
       }
       if (bottlesNeededShiftCustomerController.text.isNotEmpty) {
-        updatedData['REQUIRED_BOTTLES'] =
-            bottlesNeededShiftCustomerController.text;
+        final parsedBottles = int.tryParse(bottlesNeededShiftCustomerController.text) ?? 0;
+        updatedData['REQUIRED_BOTTLES'] = parsedBottles; // Assign int
+      } else {
+        updatedData['REQUIRED_BOTTLES'] = 0; // Default for empty input
       }
       if (selectedShiftedRegion.isNotEmpty) {
         updatedData['SHIFTED_REGION'] = selectedShiftedRegion;
