@@ -680,7 +680,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //   _isDoNotDistrub = value;
   //   notifyListeners();
   // }
+  double waterPrice = 6.5; // Example base price
+  double enquiryBottlePrice = 0;
 
+
+  void fetchBottlePriceCalculation(String bottleCount) {
+    print("fetchBottlePriceCalculation called with: $bottleCount");
+    int requiredBottle = bottleCount.isNotEmpty ? int.tryParse(bottleCount) ?? 1 : 1;
+    enquiryBottlePrice = waterPrice * requiredBottle;
+    bottlePriceController.text = enquiryBottlePrice.toString();
+
+    print("Calculated enquiryBottlePrice: ${bottlePriceController.text}");
+    notifyListeners();
+  }
   String _isDoNotDisturb = 'no'; // default to 'no'
   String get isDoNotDisturb => _isDoNotDisturb;
 
