@@ -276,7 +276,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                               ),
                                               sizedBoxWT5,
                                               Text_Widget(
-                                                text: "Activiteis",
+                                                text: "Activities",
                                                 fontSize: font11,
                                                 fontweight: wt600,
                                                 color: black0000,
