@@ -122,7 +122,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                       color: carePro.selectedIndexForUserTabs == index ? Colors.white : Colors.black,
                                                     ),
                                                     Text_Widget(
-                                                      text: customer['CUSTOMER_PHONE'], // Use the processed phone number
+                                                      text: (customer['CUSTOMER_PHONE'] ?? '').toString(), // Use the processed phone number
                                                       fontSize: 8,
                                                       fontweight: FontWeight.w500,
                                                       color: carePro.selectedIndexForUserTabs == index ? Colors.white : Colors.black,
@@ -656,6 +656,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                   InkWell(
                                     onTap: () {
                                       value.setSelectedIndex();
+                                      value.cleardata();
                                       callNext(
                                           const NewConnectionScreen(), context);
                                     },
