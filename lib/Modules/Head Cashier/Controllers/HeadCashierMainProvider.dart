@@ -59,7 +59,7 @@ class HeadCashierMainProvider with ChangeNotifier {
       totalCashAmount = 0.0;
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? savedRegionId = prefs.getString('staffRegionId');
-
+      DateTime day = DateTime.now();
       if (savedRegionId != null && savedRegionId.isNotEmpty) {
         await getCashiers(savedRegionId);
         for (var staff in filteredList) {
@@ -68,6 +68,9 @@ class HeadCashierMainProvider with ChangeNotifier {
           if (staffId.isEmpty) continue;
 
           await fetchSettlementForCashier(staffId);
+          DateTime firstDate = DateTime(day.year, day.month, day.day);
+          DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+          await fetchSeOrRouteSalesReportForHeadCashier(savedRegionId!,firstDate,endDate);
         }
         notifyListeners();
       }
@@ -197,7 +200,6 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   Future<void> fetchSettlementForCashier(String cashierId,) async {
     try {
-
 
       DateTime now = DateTime.now();
       DateTime firstDate = DateTime(now.year, now.month, now.day);
@@ -574,7 +576,6 @@ DateTime selectedDateForCashier=DateTime.now();
       cashierPhone = "";
       date = "";
       notifyListeners();
-
       String searchType = from == "Executive" ? "Sales Executive" :
       (from == "Driver" ? "Driver" : "Salesman");
       DateTime day = pickedDate ?? DateTime.now();
@@ -848,7 +849,7 @@ DateTime selectedDateForCashier=DateTime.now();
   }
 
 /// cashier Exel and Pdf...........
-  ///
+
   Future<void> downloadSettlementExcel(BuildContext context) async {
     if (selectedStaffId == null || selectedCashierId == null) {
       showDialog(

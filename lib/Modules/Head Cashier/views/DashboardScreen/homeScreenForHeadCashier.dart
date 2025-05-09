@@ -132,14 +132,17 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                               spreadRadius: 1,
                               blurRadius: 2,
                               offset:
-                              const Offset(0, 1), // changes position of shadow
+                              const Offset(0, 1),
                             ),
                           ],
                         ),
 
                         child:
 
-                        TextField(
+
+                        sidebarProvider.selectedIndex == 1 && sidebarProvider.showHeadCashierInfoScreen == true
+                            ? Container(color: Colors.transparent,)
+                            : TextField(
                             controller: sidebarProvider.selectedIndex == 5
                                 ? value22.searchCorporateCustomerCT
                                 : sidebarProvider.selectedIndex == 2
@@ -147,8 +150,6 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                 : sidebarProvider.selectedIndex == 1
                                 ? value22.searchHeadCashierCT
                                 : TextEditingController(),
-
-
                             decoration: const InputDecoration(
                               hintText: 'Search...',
                               prefixIcon: Icon(Icons.search),
@@ -174,26 +175,6 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                 borderRadius: BorderRadius.all(Radius.circular(30.0)),
                               ),
                             ),
-                            // onChanged: (value) {
-                            //   print("heloooooo");
-                            //   print(sidebarProvider.showCorporateRequestsScreen);
-                            //   print(sidebarProvider.selectedIndex);
-                            //
-                            //   if (sidebarProvider.selectedIndex == 5) {
-                            //     if (sidebarProvider.showCorporateRequestsScreen == true) {
-                            //       print("Calling searchCorporateCustomerRequests");
-                            //       value22.searchCorporateCustomerRequests(value);
-                            //     } else {
-                            //       print("Calling searchCorporateCustomer");
-                            //       value22.searchCorporateCustomer(value);
-                            //     }
-                            //   } else if (sidebarProvider.selectedIndex == 2) {
-                            //     print("Calling searchRouteHC");
-                            //     sidebarProvider.searchRouteHC(value);
-                            //   }
-                            //
-                            //   value22.searchHeadCashier(value, executeSearch: true);
-                            // }
                             onChanged: (value) {
                               print("Search value: $value");
                               print("Selected index: ${sidebarProvider.selectedIndex}");
@@ -214,8 +195,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                 value22.searchHeadCashier(value);
                               }
                             }
-
-                        ),
+                        )
                       ):SizedBox(),
                       sidebarProvider.selectedIndex==0|| sidebarProvider.selectedIndex==1|| sidebarProvider.selectedIndex==2||
                           sidebarProvider.selectedIndex==3|| sidebarProvider.selectedIndex==4||sidebarProvider.showPaymentHistoryScreen == true
