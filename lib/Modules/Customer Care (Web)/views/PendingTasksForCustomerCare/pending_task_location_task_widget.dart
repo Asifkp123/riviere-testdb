@@ -1117,3 +1117,6 @@ class PendingTaskLocationTaskWidget extends StatelessWidget {
 String formatDate(DateTime? date) {
   return date != null ? "${date.day}/${date.month}/${date.year}" : "From Date";
 }
+String ToDate(DateTime? date) {
+  return date != null ? "${date.day}/${date.month}/${date.year}" : "To Date";
+}

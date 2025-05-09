@@ -51,8 +51,8 @@ class HomeScreen_CustomerCare extends StatelessWidget {
             width: width / 1,
             decoration: BoxDecoration(
               image: const DecorationImage(
-                  image: AssetImage("assets/WaterDrop.gif"), fit: BoxFit.cover),
-              color: red30000.withAlpha(5),
+                  image: AssetImage("assets/WaterDrop.gif"), fit: BoxFit.cover,opacity: 0.2),
+              color: Colors.white.withAlpha(5),
             ),
             child: Consumer3<CustomerCareWebMainProvider,PendingTasksProvider,ActivityLogsProvider>(
               builder: (context1,carePro,pendingTaskPro,activityLogPro,value) {
@@ -591,6 +591,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                           carePro.fetchAllProducts();
                                           carePro.fetchCoupons();
                                           carePro.changeTab(0);
+                                          carePro.cleardata();
                                           callNext(const AddNewCustomerScreen(), context);
                                         },
                                         child: Container(
