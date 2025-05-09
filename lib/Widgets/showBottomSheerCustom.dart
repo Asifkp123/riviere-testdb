@@ -1094,15 +1094,118 @@ void addNewSupplierBottomSheet(BuildContext context,String route,String region,G
   );
 }
 
-void showWeekBottomSheet(BuildContext context,String weekController) {
+// void showWeekBottomSheet(BuildContext context,String weekController) {
+//   TextEditingController searchController = TextEditingController();
+//    searchController.text=weekController;
+//
+//   int? selectedIndex;
+//
+//   showModalBottomSheet(
+//     context: context,
+//     isScrollControlled: true,
+//     backgroundColor: Colors.transparent,
+//     barrierColor: Colors.black54,
+//     builder: (context) {
+//       return StatefulBuilder(builder: (context56, setState) {
+//         return Container(
+//           width: MediaQuery.of(context).size.width,
+//           height: MediaQuery.of(context).size.height * 0.47,
+//           decoration: const BoxDecoration(
+//             color: Colors.white,
+//             borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+//           ),
+//           child: Padding(
+//             padding: const EdgeInsets.only(
+//               left: 16,
+//               right: 16,
+//               top: 15,
+//             ),
+//             child: Column(
+//               children: [
+//                 Row(
+//                   crossAxisAlignment: CrossAxisAlignment.center,
+//                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//                   children: [
+//                     const Padding(
+//                       padding: EdgeInsets.only(left: 8.0),
+//                       child: Text(
+//                         "Select delivery day",
+//                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+//                         textAlign: TextAlign.center,
+//                       ),
+//                     ),
+//
+//                     IconButton(
+//                       icon: Container(
+//                           height: 23,
+//                           width: 23,
+//                           decoration: BoxDecoration(
+//                               color: Colors.white,
+//                               shape: BoxShape.circle,
+//                               border: Border.all(color: Colors.black,)
+//                           ),
+//                           child: const Icon(Icons.close, size: 18,color: Colors.black,)),
+//                       onPressed: () => Navigator.pop(context),
+//                     ),
+//                   ],
+//                 ),
+//
+//                 const SizedBox(height: 10),
+//                 Expanded(
+//                   child:Consumer<SalesExecutiveProvider>(
+//                       builder: (context125,provider,child) {
+//                         return ListView.separated(
+//                           shrinkWrap: true,
+//                           physics: const NeverScrollableScrollPhysics(),
+//                           itemCount: provider.daysOfWeek.length,
+//                           separatorBuilder: (_, index) => const Divider(height: 1),
+//                           itemBuilder: (_, index) {
+//                             bool isSelected = selectedIndex == index;
+//                             return InkWell(
+//                               onTap: () {
+//                                 setState(() {
+//                                   selectedIndex = index;
+//                                   provider.pickWeek(provider.daysOfWeek[index]);
+//                                   finish(context);
+//
+//                                 });
+//                               },
+//                               child: Container(
+//                                 color: isSelected ? blueDBF3 : Colors.transparent,
+//                                 child: Padding(
+//                                   padding: const EdgeInsets.symmetric(
+//                                     vertical: 10,
+//                                     horizontal: 10,
+//                                   ),
+//                                   child: Text(
+//                                     provider.daysOfWeek[index],
+//                                     style: const TextStyle(fontSize: 15,fontFamily: "Poppins",),
+//                                   ),
+//                                 ),
+//                               ),
+//                             );
+//                           },
+//                         );
+//                       }
+//                   ),
+//                 ),
+//               ],
+//             ),
+//           ),
+//         );
+//       });
+//     },
+//   );
+// }
+
+void showWeekBottomSheet(BuildContext context, String weekController) {
   TextEditingController searchController = TextEditingController();
-   searchController.text=weekController;
+  searchController.text = weekController;
 
   int? selectedIndex;
 
   showModalBottomSheet(
     context: context,
-    isScrollControlled: true,
     backgroundColor: Colors.transparent,
     barrierColor: Colors.black54,
     builder: (context) {
@@ -1134,7 +1237,6 @@ void showWeekBottomSheet(BuildContext context,String weekController) {
                         textAlign: TextAlign.center,
                       ),
                     ),
-
                     IconButton(
                       icon: Container(
                           height: 23,
@@ -1142,22 +1244,20 @@ void showWeekBottomSheet(BuildContext context,String weekController) {
                           decoration: BoxDecoration(
                               color: Colors.white,
                               shape: BoxShape.circle,
-                              border: Border.all(color: Colors.black,)
-                          ),
-                          child: const Icon(Icons.close, size: 18,color: Colors.black,)),
+                              border: Border.all(color: Colors.black)),
+                          child: const Icon(Icons.close, size: 18, color: Colors.black)),
                       onPressed: () => Navigator.pop(context),
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 10),
                 Expanded(
-                  child:Consumer<SalesExecutiveProvider>(
-                      builder: (context125,provider,child) {
+                  child: Consumer<SalesExecutiveProvider>(
+                      builder: (context125, provider, child) {
                         return ListView.separated(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
-                          itemCount: provider.daysOfWeek.length,
+                          itemCount: provider.deliveryDayList.length,
                           separatorBuilder: (_, index) => const Divider(height: 1),
                           itemBuilder: (_, index) {
                             bool isSelected = selectedIndex == index;
@@ -1165,29 +1265,30 @@ void showWeekBottomSheet(BuildContext context,String weekController) {
                               onTap: () {
                                 setState(() {
                                   selectedIndex = index;
-                                  provider.pickWeek(provider.daysOfWeek[index]);
-                                  finish(context);
-
+                                  provider.pickWeekkk(provider.deliveryDayList[index]);
+                                  Navigator.pop(context);
                                 });
                               },
                               child: Container(
-                                color: isSelected ? blueDBF3 : Colors.transparent,
+                                color: isSelected ? Colors.blue.withOpacity(0.1) : Colors.transparent, // Replaced blueDBF3 with a fallback color
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 10,
                                     horizontal: 10,
                                   ),
                                   child: Text(
-                                    provider.daysOfWeek[index],
-                                    style: const TextStyle(fontSize: 15,fontFamily: "Poppins",),
+                                    provider.deliveryDayList[index].day,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontFamily: "Poppins",
+                                    ),
                                   ),
                                 ),
                               ),
                             );
                           },
                         );
-                      }
-                  ),
+                      }),
                 ),
               ],
             ),
@@ -1197,3 +1298,4 @@ void showWeekBottomSheet(BuildContext context,String weekController) {
     },
   );
 }
+

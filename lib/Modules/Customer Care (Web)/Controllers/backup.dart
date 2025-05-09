@@ -450,6 +450,7 @@ class CustomerCareWebProvider with ChangeNotifier {
           fiveGallonBottle: fiveGallonBottleData,
           dsrBottle: data["DSR_BOTTLES"] ?? 0,
           requiredBottle: data["REQUIRED_BOTTLES"] ?? 0, serialNumber: 1,
+          remark: data["CANCELLED_REMARKS"] as String? ?? "",
 
         );
 
@@ -581,6 +582,8 @@ class CustomerCareWebProvider with ChangeNotifier {
         fiveGallonBottle: fiveGallonBottleData,
         dsrBottle: data["DSR_BOTTLES"] ?? 0,
         requiredBottle: data["REQUIRED_BOTTLES"] ?? 0, serialNumber: 1,
+        remark: data["CANCELLED_REMARKS"] as String? ?? "",
+
       ));
     }
 
@@ -1637,6 +1640,8 @@ class CustomerCareWebProvider with ChangeNotifier {
           addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
           products: data['PRODUCTS'],
           fiveGallonBottle: data['FIVE_GALLON_BOTTLE'], serialNumber: 1,
+          remark: data["CANCELLED_REMARKS"] as String? ?? "",
+
 
         );
 

@@ -73,6 +73,24 @@ class ServiceAgreementProvider with ChangeNotifier {
   String? selectedActivityComplaintt;
 
 
+
+  void fetchActivityRegions() {
+    db.collection("REGIONS").get().then((snapshot) {
+      if (snapshot.docs.isNotEmpty) {
+        regionModelList.clear();
+        for (var doc in snapshot.docs) {
+          Map<String, dynamic> regionData = doc.data();
+          regionModelList.add(
+            RegionModel(
+                doc.id, regionData["REGION_NAME"].toString() ?? "", false),
+          );
+          print("activity region: ${regionData}");
+        }
+      }
+      notifyListeners();
+    });
+  }
+
   ValueNotifier<String?> SelectedNewStatus =
   ValueNotifier<String?>("Select Status");
 
@@ -716,6 +734,8 @@ class ServiceAgreementProvider with ChangeNotifier {
         fiveGallonBottle: fiveGallonBottleData,
         dsrBottle: map["DSR_BOTTLES"] ?? 0,
         requiredBottle: map["REQUIRED_BOTTLES"] ?? 0, serialNumber: startSerialNumber+i,
+        remark: map["CANCELLED_REMARKS"] as String? ?? "",
+
       );
 
       pendingTaskList.add(model);
