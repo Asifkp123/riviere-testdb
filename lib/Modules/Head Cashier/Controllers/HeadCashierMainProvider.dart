@@ -449,7 +449,7 @@ DateTime selectedDateForCashier=DateTime.now();
       final QuerySnapshot staffSnapshot = await FirebaseFirestore.instance
           .collection('CASHIER_SETTLEMENT')
           .where('CASHIER_ID', isEqualTo: cashierId)
-          .where('SEARCH_TYPE', isEqualTo: searchType)
+          .where('STAFF_JOB_ROLE', isEqualTo: searchType)
           .get();
 
       // print("Found ${staffSnapshot.docs.length} $searchType");
@@ -670,7 +670,7 @@ DateTime selectedDateForCashier=DateTime.now();
           .collection('CASHIER_SETTLEMENT')
           .where('STAFF_ID', isEqualTo: staffId)
           .where('CASHIER_ID', isEqualTo: cashierId)
-          .where('SEARCH_TYPE', isEqualTo: searchType)
+          .where('STAFF_JOB_ROLE', isEqualTo: searchType)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
           .get();

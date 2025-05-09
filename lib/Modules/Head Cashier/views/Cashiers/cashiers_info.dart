@@ -15,6 +15,8 @@ import '../../Controllers/HeadCashierMainProvider.dart';
 class CashiersDetailsScreen extends StatelessWidget {
   StaffDetailsClass? staff;
   CashiersDetailsScreen({super.key,required this.staff});
+  final GlobalKey _dropdownKey = GlobalKey();
+
   List<String> names = ["Total Routes", "Completed", "Pending Routes"];
   List<String> count = ["60", "62", "2"];
   List<String> gridcount = [
@@ -288,9 +290,12 @@ class CashiersDetailsScreen extends StatelessWidget {
                     ),
                   ),
                   SizedBox(width: 10),
-                   // Second Dropdown - Staff Selection
+                   // Second Dropdown
                   Expanded(
                     child: InkWell(
+                      splashColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
                       onTap: () async {
                         if (value.hasSearched) {
                           final from = value.isSearchingExecutive
@@ -298,42 +303,9 @@ class CashiersDetailsScreen extends StatelessWidget {
                               : (value.isSearchingDriver ? "Driver" : "Salesman");
                           value.setLoadingState(true);
 
-                          await value.getStaff(staff!.staffId,from);
+                          await value.getStaff(staff!.staffId, from);
 
-                          if (value.staffList.isNotEmpty) {
-                            showMenu(
-                              context: context,
-                              position: RelativeRect.fromLTRB(
-                                width / 2, //  horizontally
-                                height / 8, //  vertically
-                                width / 2,
-                                0,
-                              ),
-                              items: value.staffList.map((staffItem) {
-                                return PopupMenuItem<String>(
-                                  value: staffItem.staffName,
-                                  child: Text(
-                                    staffItem.staffName,
-                                    style:  TextStyle(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  onTap: () {
-                                    value.setSelectedStaff(staffItem.staffName,staffItem.staffId);
-                                    final from = value.isSearchingExecutive
-                                        ? "Executive"
-                                        : (value.isSearchingDriver ? "Driver" : "Salesman");
-
-                                    value.setSelectedStaffAndCashier(staffItem.staffId, staff!.staffId);
-                                    value.getCashierSettlementData(staffItem.staffId, staff!.staffId, from);
-                                    print("iddddddddddddd"+staffItem.staffId);
-                                    print("idddddddddddddCasher"+staff!.staffId);
-                                  },
-                                );
-                              }).toList(),
-                            );
-                          } else {
+                          if (value.staffList.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text("No Staff"),
@@ -369,108 +341,72 @@ class CashiersDetailsScreen extends StatelessWidget {
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(30),
                           ),
-                          child: Row(
-                            children: [
-                              const SizedBox(width: 8),
-                              // Show loading indicator while fetching staff
-                              if (value.loadingDetails)
-                                SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: const Color(0xFF9B9B9B),
-                                  ),
-                                )
-                              else
-                              // Display selected staff name or placeholder
-                                Expanded(
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<String>(
+                              isExpanded: true,
+                              icon: Icon(
+                                Icons.arrow_drop_down,
+                                color: value.hasSearched ? const Color(0xFF9B9B9B) : Colors.grey.shade300,
+                                size: width / 70,
+                              ),
+                              hint: Text(
+                                value.selectedStaffName?.isNotEmpty == true
+                                    ? value.selectedStaffName!
+                                    : "Select Staff...",
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: width / 125,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              value: value.selectedStaffName?.isNotEmpty == true ? value.selectedStaffName : null,
+                              onChanged: (newValue) {
+                                if (!value.hasSearched) return;
+
+                                final selectedStaff = value.staffList.firstWhere(
+                                      (item) => item.staffName == newValue,
+                                );
+
+                                if (selectedStaff != null) {
+                                  value.setSelectedStaff(selectedStaff.staffName, selectedStaff.staffId);
+                                  final from = value.isSearchingExecutive
+                                      ? "Executive"
+                                      : (value.isSearchingDriver ? "Driver" : "Salesman");
+
+                                  if (context.findAncestorWidgetOfExactType<Consumer<CashierProvider>>() != null) {
+                                    final cashierPro = Provider.of<CashierProvider>(context, listen: false);
+                                    List<dynamic> routeNumber = selectedStaff.staffRoute.isNotEmpty ? selectedStaff.staffRoute : [];
+                                    cashierPro.setSearchStaffDetailsForHeadCashier(
+                                        selectedStaff.staffName, from, routeNumber, selectedStaff.creditLimit);
+                                  }
+
+                                  value.setSelectedStaffAndCashier(selectedStaff.staffId, staff!.staffId);
+                                  value.getCashierSettlementData(selectedStaff.staffId, staff!.staffId, from);
+                                }
+                              },
+                              dropdownColor: Colors.white,
+                              items: value.hasSearched && value.staffList.isNotEmpty
+                                  ? value.staffList.map<DropdownMenuItem<String>>((staffItem) {
+                                return DropdownMenuItem<String>(
+                                  value: staffItem.staffName,
                                   child: Text(
-                                    value.selectedStaffName?.isNotEmpty == true
-                                        ? value.selectedStaffName!
-                                        : "Select Staff...",
-                                    style: TextStyle(
+                                    staffItem.staffName,
+                                    style: const TextStyle(
                                       color: Colors.black,
                                       fontWeight: FontWeight.bold,
-                                      fontSize: width / 125,
-                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
-                                ),
-
-                              if (!value.hasSearched)
-                                Icon(
-                                  Icons.arrow_drop_down,
-                                  color: Colors.grey.shade300,
-                                  size: width / 70,
-                                )
-                              else
-                                Consumer<CashierProvider>(
-                                  builder: (context32,cashierPro,child) {
-                                    return InkWell(
-                                      onTap: () async {
-                                        if (value.hasSearched) {
-                                          final from = value.isSearchingExecutive
-                                              ? "Executive"
-                                              : (value.isSearchingDriver ? "Driver" : "Salesman");
-                                          value.setLoadingState(true);
-
-                                          await value.getStaff(staff!.staffId,from);
-
-                                          if (value.staffList.isNotEmpty) {
-
-                                            showMenu(
-                                              context: context,
-                                              position: RelativeRect.fromLTRB(
-                                                width / 2, //  horizontally
-                                                height / 8, //  vertically
-                                                width / 2,
-                                                0,
-                                              ),
-                                              items: value.staffList.map((staffItem) {
-                                                return PopupMenuItem<String>(
-                                                  value: staffItem.staffName,
-                                                  child: Text(
-                                                    staffItem.staffName,
-                                                    style:  TextStyle(
-                                                      color: Colors.black,
-                                                      fontWeight: FontWeight.bold,
-                                                    ),
-                                                  ),
-                                                  onTap: () {
-                                                    print("click worked");
-                                                    value.setSelectedStaff(staffItem.staffName,staffItem.staffId);
-                                                    final from = value.isSearchingExecutive
-                                                        ? "Executive"
-                                                        : (value.isSearchingDriver ? "Driver" : "Salesman");
-                                                    List<dynamic> routeNumber=staffItem.staffRoute.isNotEmpty?staffItem.staffRoute:[];
-                                                    cashierPro.setSearchStaffDetailsForHeadCashier(staffItem.staffName,from,routeNumber,staffItem.creditLimit);
-                                                    value.setSelectedStaffAndCashier(staffItem.staffId, staff!.staffId);
-                                                    value.getCashierSettlementData(staffItem.staffId, staff!.staffId, from);
-
-                                                  },
-                                                );
-                                              }).toList(),
-                                            );
-                                          } else {
-                                            ScaffoldMessenger.of(context).showSnackBar(
-                                              SnackBar(
-                                                content: Text("No Staff"),
-                                                duration: Duration(seconds: 2),
-                                              ),
-                                            );
-                                          }
-                                        }
-                                      },
-                                      child: Icon(
-                                        Icons.arrow_drop_down,
-                                        color: const Color(0xFF9B9B9B),
-                                        size: width / 70,
-                                      ),
-                                    );
-                                  }
-                                ),
-                            ],
+                                );
+                              }).toList()
+                                  : [],
+                              style: const TextStyle(
+                                color: Colors.black,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              menuMaxHeight: 200,
+                              alignment: AlignmentDirectional.centerStart,
+                            ),
                           ),
                         ),
                       ),
