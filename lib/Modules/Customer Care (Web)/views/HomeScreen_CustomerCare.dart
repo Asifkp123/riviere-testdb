@@ -51,8 +51,8 @@ class HomeScreen_CustomerCare extends StatelessWidget {
             width: width / 1,
             decoration: BoxDecoration(
               image: const DecorationImage(
-                  image: AssetImage("assets/WaterDrop.gif"), fit: BoxFit.cover),
-              color: red30000.withAlpha(5),
+                  image: AssetImage("assets/WaterDrop.gif"), fit: BoxFit.cover,opacity: 0.2),
+              color: Colors.white.withAlpha(5),
             ),
             child: Consumer3<CustomerCareWebMainProvider,PendingTasksProvider,ActivityLogsProvider>(
               builder: (context1,carePro,pendingTaskPro,activityLogPro,value) {
@@ -246,6 +246,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                       InkWell(
                                         onTap: () {
                                           carePro.fetchInitalActivities("TICKET");
+                                          carePro.fetchTicketCounts();
                                           callNext(const ActivitiesCustomTabCareWeb(), context);
                                           print("Navigate to activities");
                                         },
@@ -276,7 +277,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                               ),
                                               sizedBoxWT5,
                                               Text_Widget(
-                                                text: "Activiteis",
+                                                text: "Activities",
                                                 fontSize: font11,
                                                 fontweight: wt600,
                                                 color: black0000,
@@ -590,6 +591,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                           carePro.fetchAllProducts();
                                           carePro.fetchCoupons();
                                           carePro.changeTab(0);
+                                          carePro.cleardata();
                                           callNext(const AddNewCustomerScreen(), context);
                                         },
                                         child: Container(
@@ -633,6 +635,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                         onTap: () {
                                           servicePro.fetchInitalPendingTasks("NEW",'home',context);
                                           servicePro.resetPendingFilters();
+                                          servicePro.fetchActivityRegions();
 
                                           callNext( ServiceAgremenScreen(fromWhere: 'home',), context);
                                         },

@@ -167,7 +167,7 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
                                               children: [
                                                 Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
                                                 SizedBox(width: 8),
-                                                Text( formatDate(value.toDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
+                                                Text( ToDate(value.toDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
                                               ],
                                             ),
                                           ),
@@ -824,7 +824,7 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
       "Customer Name",
       "Customer ID",
       "Mobile Number",
-      "DSR",
+      // "DSR",
       "Product Type",
       "Cancel",
       "SalesMan",
@@ -916,7 +916,7 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
                         agreement.customerName,
                         agreement.customerId,
                         agreement.customerPhone,
-                        agreement.dsrBottle.toString(), // DSR field
+                        // agreement.dsrBottle.toString(), // DSR field
                         productType,
                         extraQuantity,
                         agreement.addedByName,

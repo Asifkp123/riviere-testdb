@@ -458,3 +458,13 @@ class CustomerTypeModel{
       this.categoryId,
       );
 }
+
+class DeliveryModel {
+  final String day;
+
+  DeliveryModel({required this.day});
+
+  factory DeliveryModel.fromMap(Map<String, dynamic> map) {
+    return DeliveryModel(day: map['day']);
+  }
+}

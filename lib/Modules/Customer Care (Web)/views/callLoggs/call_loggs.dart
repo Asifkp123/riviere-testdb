@@ -38,7 +38,7 @@ class CallLoggs extends StatelessWidget {
                       icon: Icon(Icons.keyboard_arrow_left)),
                   sizedBoxWT20,
                   Text_Widget(
-                      text: "Call Loggs",
+                      text: "Call Logs",
                       fontSize: 14,
                       fontweight: FontWeight.w600)
                 ],

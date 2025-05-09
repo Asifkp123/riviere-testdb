@@ -20,22 +20,7 @@ import '../../PendingTasksForCustomerCare/pending_task_location_task_widget.dart
 import 'PaginationForServiceAgrement.dart';
 
 
-// class NewServiceAgreementScreen extends StatelessWidget {
-//   String fromWhere;
-//    NewServiceAgreementScreen({super.key,required this.fromWhere});
-//
-//   @override
-//   Widget build(BuildContext context) {
-//   //   return MultiProvider(
-//   //     providers: [
-//   //       ChangeNotifierProvider(create: (_) => CustomerCareWebProvider()),
-//   //       ChangeNotifierProvider(create: (_) => ServiceAgreementProvider()),
-//   //     ],
-//   //     child: _NewServiceAgreementScreen(fromWhere: fromWhere,),
-//   //   );
-//   // }
-//     }
-// }
+
 
 class NewServiceAgreementScreen extends StatelessWidget {
   String fromWhere;
@@ -169,7 +154,7 @@ class NewServiceAgreementScreen extends StatelessWidget {
                                               children: [
                                                 Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
                                                 const SizedBox(width: 8),
-                                                Text( formatDate(value.toDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
+                                                Text( ToDate(value.toDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
                                               ],
                                             ),
                                           ),
@@ -659,7 +644,7 @@ class NewServiceAgreementScreen extends StatelessWidget {
       "Mobile Number",
       "DSR",
       "Product Type",
-      "New",
+
       "SalesMan",
       "Sale Type",
       "Amount",
@@ -753,11 +738,11 @@ class NewServiceAgreementScreen extends StatelessWidget {
                         agreement.customerPhone,
                         agreement.dsrBottle.toString(), // DSR field
                         productType,
-                        extraQuantity,
+                        // extraQuantity,
                         agreement.addedByName,
                         saleType, // Sale Type
                         "${agreement.totalPrice} AED",
-                        "", // Remarks field
+                        agreement.region, // Remarks field
                         "Download"
                       ];
 

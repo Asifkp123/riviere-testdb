@@ -76,6 +76,7 @@ import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/activityLogsProvider.dart';
+import 'Modules/Customer Care (Web)/Controllers/mapProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/testPaginationProvider.dart';
 import 'Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/pendingTaskCallBackFor_CC.dart';
@@ -412,7 +413,8 @@ void main() async {
         ChangeNotifierProvider(
           create: (context) => HeadCashierMainProvider(),),
         ChangeNotifierProvider(
-          create: (context) => CashierSettlementProvider(),),
+          create: (context) => CashierSettlementProvider(),),  ChangeNotifierProvider(
+          create: (context) => MapProvider(),),
   ], child: const MyApp()));
 }
 
@@ -446,7 +448,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: SplashScreenForSalesManager(),
-            // home: const SplashScreen(),
+            home: const SplashScreen(),
             // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),

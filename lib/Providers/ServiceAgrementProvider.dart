@@ -73,6 +73,24 @@ class ServiceAgreementProvider with ChangeNotifier {
   String? selectedActivityComplaintt;
 
 
+
+  void fetchActivityRegions() {
+    db.collection("REGIONS").get().then((snapshot) {
+      if (snapshot.docs.isNotEmpty) {
+        regionModelList.clear();
+        for (var doc in snapshot.docs) {
+          Map<String, dynamic> regionData = doc.data();
+          regionModelList.add(
+            RegionModel(
+                doc.id, regionData["REGION_NAME"].toString() ?? "", false),
+          );
+          print("activity region: ${regionData}");
+        }
+      }
+      notifyListeners();
+    });
+  }
+
   ValueNotifier<String?> SelectedNewStatus =
   ValueNotifier<String?>("Select Status");
 
@@ -81,11 +99,15 @@ class ServiceAgreementProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void setToDate(DateTime? date) {
-    toDate = date;
-    notifyListeners();
-  }
 
+  void setToDate(DateTime date) {
+    if (fromDate != null && date.isBefore(fromDate!)) {
+      // Optionally show an error message or ignore the date
+      return;
+    }
+    toDate = date;
+    notifyListeners(); // Assuming you're using Provider
+  }
   int currentPage = 1;
   int totalPages = 10;
 
@@ -200,18 +222,28 @@ class ServiceAgreementProvider with ChangeNotifier {
     }
   }
 
+  // Future<void> selectCusToDate(BuildContext context) async {
+  //   final DateTime? picked = await showDatePicker(
+  //     context: context,
+  //     initialDate: toDate ?? DateTime.now(),
+  //     firstDate: DateTime(2000),
+  //     lastDate: DateTime.now(),
+  //   );
+  //   if (picked != null) {
+  //     setToDate(picked);
+  //   }
+  // }
   Future<void> selectCusToDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: toDate ?? DateTime.now(),
-      firstDate: DateTime(2000),
+      firstDate: fromDate ?? DateTime(2000), // Use fromDate as the minimum date
       lastDate: DateTime.now(),
     );
     if (picked != null) {
       setToDate(picked);
     }
   }
-
   void selectCusWeekDate(String option) {
     print(option);
     selectedWeek = option;
@@ -702,6 +734,8 @@ class ServiceAgreementProvider with ChangeNotifier {
         fiveGallonBottle: fiveGallonBottleData,
         dsrBottle: map["DSR_BOTTLES"] ?? 0,
         requiredBottle: map["REQUIRED_BOTTLES"] ?? 0, serialNumber: startSerialNumber+i,
+        remark: map["CANCELLED_REMARKS"] as String? ?? "",
+
       );
 
       pendingTaskList.add(model);

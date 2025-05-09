@@ -45,7 +45,7 @@ class CashiersTabsubpage extends StatelessWidget {
             children: [
               sizedBoxHT20,
               value1.filteredList.isEmpty?
-                  Text("No head cashier"):
+                  Text("No cashier"):
               GridView.builder(
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   childAspectRatio: 4,
@@ -293,7 +293,7 @@ class CashiersTabsubpage extends StatelessWidget {
                                                                 ),
                                                               ),
                                                               Text(
-                                                                "AED 12523",
+                                                                  formattedAmount,
                                                                 style: TextStyle(
                                                                   fontSize: 14,
                                                                   color: blue3F9D,

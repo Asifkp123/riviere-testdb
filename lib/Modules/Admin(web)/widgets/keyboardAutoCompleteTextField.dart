@@ -774,6 +774,7 @@ class KeyboardAutocompleteTextFieldNew extends StatefulWidget {
   final String? hint;
   final FocusNode? nextFocusNode;
   final VoidCallback? onTap;
+  final bool enabled;
 
   const KeyboardAutocompleteTextFieldNew({
     Key? key,
@@ -784,6 +785,7 @@ class KeyboardAutocompleteTextFieldNew extends StatefulWidget {
     this.focusNode,
     this.nextFocusNode,
     this.onTap,
+    this.enabled = true, // D
   }) : super(key: key);
 
   @override
@@ -987,7 +989,7 @@ class _KeyboardAutocompleteTextFieldNewState
                     child: _filteredOptions.isEmpty
                         ? const ListTile(
                       title: Text(
-                        'No vendors found',
+                        'No locations found',
                         style: TextStyle(color: Colors.grey),
                       ),
                     )

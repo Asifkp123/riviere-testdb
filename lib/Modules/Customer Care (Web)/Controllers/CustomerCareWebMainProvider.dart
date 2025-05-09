@@ -29,6 +29,7 @@ import '../modalClass/customerSearch.dart';
 import '../modalClass/jobRoles.dart';
 import 'activityLogsProvider.dart';
 import 'customer.dart';
+import 'mapProvider.dart';
 
 
 class CustomerCareWebMainProvider with ChangeNotifier {
@@ -680,7 +681,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //   _isDoNotDistrub = value;
   //   notifyListeners();
   // }
+  double waterPrice = 6.5; // Example base price
+  double enquiryBottlePrice = 0;
 
+
+  void fetchBottlePriceCalculation(String bottleCount) {
+    print("fetchBottlePriceCalculation called with: $bottleCount");
+    int requiredBottle = bottleCount.isNotEmpty ? int.tryParse(bottleCount) ?? 1 : 1;
+    enquiryBottlePrice = waterPrice * requiredBottle;
+    bottlePriceController.text = enquiryBottlePrice.toString();
+
+    print("Calculated enquiryBottlePrice: ${bottlePriceController.text}");
+    notifyListeners();
+  }
   String _isDoNotDisturb = 'no'; // default to 'no'
   String get isDoNotDisturb => _isDoNotDisturb;
 
@@ -974,6 +987,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   final TextEditingController locationController = TextEditingController();
   final TextEditingController buildingNameController = TextEditingController();
 
+  void cleardata() {
+    print("SDdssdsd");
+    routeController.clear();
+    locationController.clear();
+    buildingNameController.clear();
+    whatsappNumbers.clear(); // Use clear() instead of reassigning
+    _regionName = 'Dubai'; // Reses='Dubai';
+    notifyListeners(); // Notify widgets of the state change
+  }
   // List<Map<String, dynamic>> _buildings = [];
   //
   // List<Map<String, dynamic>> get buildings => _buildings;
@@ -3017,7 +3039,7 @@ print("reached here");
             CustomerSearch search = CustomerSearch(
               customer.customerId,
               customer.customerName,
-              customer.customerMainNumber,
+              customer.customerMainNumber??"",
               customer.customerRegion,
               customer.customerMainRoad,
               customer.customerBuildingName,
@@ -3106,6 +3128,8 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
 
     notifyListeners(); // Notify UI to rebuild
   }
+
+
 
   // Existing fetch method
   // Future<List<Map<String, dynamic>>?> fetchCustomerDetailsNewStructure(
@@ -3238,6 +3262,13 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
         pro.selectedCustomerID = '';
         print("No customers found in the list.");
         setSelectedIndexNewStructure(-1); // Reset selection if no data
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: Colors.red,
+            content: Text('No customers found for the provided data.'),
+            duration: Duration(seconds: 3),
+          ),
+        );
       }
 
       notifyListeners();
@@ -4001,6 +4032,37 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
 
   TextEditingController activitySearchController = TextEditingController();
 
+  int pendingCount = 0;
+  int resolvedCount = 0;
+
+  void fetchTicketCounts() async {
+    try {
+      // // Get total count (activityDocCount)
+      // final totalQuery = db.collection("CUSTOMER_CARE_LOGS").count();
+      // final totalSnapshot = await totalQuery.get();
+      // activityDocCount = totalSnapshot.count!;
+
+      // Get resolved count
+      final resolvedQuery = db
+          .collection("CUSTOMER_CARE_LOGS")
+            .where("COMPLAINT_STATUS", isEqualTo: "COMPLETED").where("CALL_TYPE", isEqualTo: "TICKET")
+          .count();
+      final resolvedSnapshot = await resolvedQuery.get();
+      resolvedCount = resolvedSnapshot.count!;
+
+      // Get pending count
+      final pendingQuery = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("COMPLAINT_STATUS", isEqualTo: "PENDING").where("CALL_TYPE", isEqualTo: "TICKET")
+          .count();
+      final pendingSnapshot = await pendingQuery.get();
+      pendingCount = pendingSnapshot.count!;
+    } catch (e) {
+      print("Unable to fetch ticket counts: $e");
+    } finally {
+      notifyListeners();
+    }
+  }
   void fetchInitalActivities(String callType) async {
     print("Activity fetch started for call type: $callType");
     isLoadingFetchActivity = true;
@@ -4260,8 +4322,11 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
     isLoadingFetchActivity = false;
     notifyListeners();
   }
-
+  bool _isFetching = false;
+  bool get isFetching => _isFetching;
   Future<void> fetchNextActivity(String callType) async {
+    if (_isFetching) return; // Prevent multiple fetches
+    _isFetching = true;
     print("Next activity fetch started");
 
     // Check if we've reached the total number of pages
@@ -4312,6 +4377,7 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
       print("Failed to fetch next activity: $error");
     } finally {
       isLoadingFetchActivity = false;
+      _isFetching = false;
       notifyListeners();
     }
   }
@@ -5466,7 +5532,7 @@ String mainIssue = "";
             map["CUSTOMER_NAME"] ?? "-",
             map["CUSTOMER_PHONE_NUMBERS"] ?? "-",
             map["REGION"] ?? "-",
-            map["ROUTE"] ?? "-",
+            map["ROUTE"] ?? map["ROUTE_NUMBER"] ??"-",
             formattedDate,
             map["FORWARDED_BY_ID"] ?? "-",
             map["ADDED_BY_NAME"] ?? "-",
@@ -5502,7 +5568,7 @@ String mainIssue = "";
             bottleRack.toString(),
             hotcoolDispenser.toString(),
             deliveryDate,
-            map["CUSTOMER_STATUS"] ?? "-",
+            map["COMPLAINT_STATUS"] ?? "-",
             formattedNextDeliveryDate,
             imageBytes,
             map["PAYMENT_TYPE"] ?? "-",
@@ -5526,6 +5592,8 @@ String mainIssue = "";
           phoneOrderStatus,
             phoneOrderPaymentStatus,
           map["CUSTOMER_PHONE"],
+          map["SHIFTING_LOCATION"]?.toString()??"No Location selected",
+
 
 
 
@@ -5539,6 +5607,9 @@ String mainIssue = "";
     filterActivityList = List.from(activityList);
     notifyListeners();
   }
+
+
+
 
   Future<void> exportActivityReportToExcel(String callType) async {
     // Define headers and field mappings for each call type
@@ -6258,7 +6329,7 @@ String mainIssue = "";
     required String customerMessage,
     required String issue,
     required String briefComplaint,
-    required String assignedTo,
+    // required String assignedTo,
     Uint8List? imageBytes,
     required String callType,
     required String mainIssue,
@@ -6285,7 +6356,7 @@ print(_subDetailComplaint);
         'SUB_ISSUE': _subComplaint,
         'SUB_DETAILS_ISSUE': _subDetailComplaint,
         'COMPLAINT_BRIEF': briefComplaint,
-        'ASSIGNED_TO': assignedTo,
+        // 'ASSIGNED_TO': assignedTo,
         'EDITED_BY_NAME': forwardedByName,
         'EDITED_BY_ID': forwardedById,
         'EDITED_TIME': formattedTime,
@@ -6392,6 +6463,8 @@ print("iddddddddddddddd");
           fiveGallonBottle: fiveGallonBottleData,
           dsrBottle: data["DSR_BOTTLES"] ?? 0,
           requiredBottle: data["REQUIRED_BOTTLES"] ?? 0, serialNumber: 1,
+          remark: data["CANCELLED_REMARKS"] as String? ?? "",
+
         );
       }).toList();
 
@@ -6484,6 +6557,8 @@ print("iddddddddddddddd");
         fiveGallonBottle: fiveGallonBottleData,
         dsrBottle: data["DSR_BOTTLES"] ?? 0,
         requiredBottle: data["REQUIRED_BOTTLES"] ?? 0, serialNumber: 1,
+        remark: data["CANCELLED_REMARKS"] as String? ?? "",
+
       ));
     }
 
@@ -7169,7 +7244,7 @@ print("here activityPhoneOrder");
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "TICKET",
-        'CUSTOMER_STATUS': "PENDING",
+        'COMPLAINT_STATUS': "PENDING",
         'ADDED_ADMIN_TYPE': type,
 
       };
@@ -7660,6 +7735,19 @@ print("pro.selectedCustomerID");
 
   List<CustomerDetails> _allCustomers = []; // Store all customers
   List<CustomerDetails> customerList = []; // Store filtered customers
+  int get totalCustomers => customerList.length;
+
+  int get activeCustomers =>
+      customerList.where((c) => c.status == 'ACTIVE').length;
+
+  int get onVacationCustomers =>
+      customerList.where((c) => c.status == 'ON_VACATION').length;
+
+  int get notActiveCustomers =>
+      customerList.where((c) => c.status == 'IN_ACTIVE').length;
+
+  int get deactivatedCustomers =>
+      customerList.where((c) => c.status == 'DEACTIVATED').length;
 
   Future<void> getCustomerData() async {
     try {
@@ -8257,6 +8345,7 @@ print("pro.selectedCustomerID");
 
   Future<TicketResult> addShiftLocation(String customerId,BuildContext context) async {
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+    final mapPro = Provider.of<MapProvider>(context, listen: false);
 
     final selectedJobRoll = jobRollsList.firstWhere(
           (role) => role.isJobRollSelected == true,
@@ -8362,6 +8451,9 @@ print("pro.selectedCustomerID");
         ticketData['SHIFTED_STREET_NAME'] =
             streetNameForShiftCustomerController.text;
       }
+      if (mapPro.address.isNotEmpty) {
+        ticketData['SHIFTING_LOCATION'] = mapPro.address;
+      }
       if (landmarkShiftCustomerController.text.isNotEmpty) {
         ticketData['SHIFTED_LAND_MARK'] = landmarkShiftCustomerController.text;
       }
@@ -8384,7 +8476,9 @@ print("pro.selectedCustomerID");
         ticketData['DSR_IN_SHIFT'] = bottlesCarriedShiftCustomerController.text;
       }
       if (bottlesNeededShiftCustomerController.text.isNotEmpty) {
-        ticketData['REQUIRED_BOTTLES'] = int.parse(bottlesNeededShiftCustomerController.text);
+        final parsedBottles = int.tryParse(bottlesNeededShiftCustomerController.text);
+        ticketData['REQUIRED_BOTTLES'] = parsedBottles;
+
       }
       if (selectedShiftedRegion != null) {
         ticketData['SHIFTED_REGION'] = selectedShiftedRegion;
@@ -8420,6 +8514,8 @@ print("pro.selectedCustomerID");
 
   Future<TicketResult> editShiftLocation(String customerId, String callType,
       String docId, context) async {
+    final mapPro = Provider.of<MapProvider>(context, listen: false);
+
     try {
       PendingTasksProvider pendingTaskPro = Provider.of<PendingTasksProvider>(
           context, listen: false);
@@ -8464,7 +8560,7 @@ print("pro.selectedCustomerID");
       // customerData.forEach((key, value) {
       //   print("  $key: $value");
       // });
-      final updatedData = {
+      Map<String, dynamic> updatedData = {
         'SHIFTING_DATE': formattedDate,
         'PAYMENT_TYPE': _radioVal,
         'ASSIGNED_TO': selectedRole,
@@ -8474,6 +8570,10 @@ print("pro.selectedCustomerID");
       //   print("  $key: $value");
       // });
 
+
+      if (mapPro.address.isNotEmpty) {
+        updatedData['SHIFTING_LOCATION'] = mapPro.address;
+      }
       if (streetNameForShiftCustomerController.text.isNotEmpty) {
         updatedData['SHIFTED_STREET_NAME'] =
             streetNameForShiftCustomerController.text;
@@ -8501,8 +8601,10 @@ print("pro.selectedCustomerID");
             bottlesCarriedShiftCustomerController.text;
       }
       if (bottlesNeededShiftCustomerController.text.isNotEmpty) {
-        updatedData['REQUIRED_BOTTLES'] =
-            bottlesNeededShiftCustomerController.text;
+        final parsedBottles = int.tryParse(bottlesNeededShiftCustomerController.text) ?? 0;
+        updatedData['REQUIRED_BOTTLES'] = parsedBottles; // Assign int
+      } else {
+        updatedData['REQUIRED_BOTTLES'] = 0; // Default for empty input
       }
       if (selectedShiftedRegion.isNotEmpty) {
         updatedData['SHIFTED_REGION'] = selectedShiftedRegion;

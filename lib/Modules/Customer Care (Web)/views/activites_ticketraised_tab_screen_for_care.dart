@@ -446,8 +446,8 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                 sizedBoxHT16,
                 Consumer<CustomerCareWebMainProvider>(
                   builder: (context, val, child) {
-                    int verifiedCustomerCount = val.activityList.where((activity) => activity.customerStatus.trim().toLowerCase() == "resolved").length;
-                    int pendingCount = val.activityList.length - verifiedCustomerCount;
+                    // int verifiedCustomerCount = val.activityList.where((activity) => activity.customerStatus.trim().toLowerCase() == "resolved").length;
+                    // int pendingCount = val.activityList.length - verifiedCustomerCount;
                     return Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -481,7 +481,7 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                               children: [
                                 Text_Widget(text: "Resolved", fontSize: width / 138, fontweight: FontWeight.w500),
                                 sizedBoxHT5,
-                                Text_Widget(text: verifiedCustomerCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
+                                Text_Widget(text: val.resolvedCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
                               ],
                             ),
                           ),
@@ -499,7 +499,7 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                               children: [
                                 Text_Widget(text: "Pending", fontSize: width / 138, fontweight: FontWeight.w500),
                                 sizedBoxHT5,
-                                Text_Widget(text: pendingCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
+                                Text_Widget(text: val.pendingCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
                               ],
                             ),
                           ),
@@ -558,6 +558,7 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                       child: Row(
                                         mainAxisAlignment: MainAxisAlignment.start,
                                         children: [
+                                          SizedBox(width: 10,),
                                           SizedBox(
                                             width: width / 19,
                                             child: Text("SL.No", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
@@ -707,7 +708,8 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                                 return TableRow(
                                                   decoration: BoxDecoration(color: colorRow),
                                                   children: [
-                                                    tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
+
+                                                    tableCellText(('       '+activity.sl.toString()).toString(), width, height, customHeight: height / 20),
                                                     tableCellText(activity.customerRegion, width, height),
                                                     tableCellText(activity.customerRoute, width, height),
                                                     tableCellText(activity.agentName, width, height),
@@ -721,7 +723,7 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                                     tableCellText(activity.customerRoomNo, width, height),
                                                     tableCellText(activity.date, width, height),
                                                     tableCellText(activity.time, width, height),
-                                                    tableCellText(activity.issue, width, height),
+                                                    tableCellText(activity.mainIssue, width, height),
                                                     tableCellText(activity.complaintBrief, width, height),
                                                     tableCellText(activity.assignedTo, width, height),
                                                     TableCell(
@@ -739,10 +741,7 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                                           showDialog(
                                                             context: context,
                                                             builder: (context) {
-                                                              print("Customer message: ${activity.customerMessage}");
-                                                              print("Customer complaint: ${activity.complaintBrief}");
-                                                              print("Customer issue: ${activity.issue}");
-                                                              print("Assigned to: ${activity.assignedTo}");
+
                                                               return raise_a_ticket(
                                                                 id: activity.id,
                                                                 customerMessage: activity.customerMessage,
@@ -752,6 +751,7 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                                                 photo: activity.photo,
                                                                 briefComplaint: activity.complaintBrief,
                                                                 assignedTo: activity.assignedTo,
+                                                                // from: "edit",
                                                               );
                                                             },
                                                           );
@@ -781,12 +781,12 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                                           width: width / 18,
                                                           height: height / 26,
                                                           decoration: BoxDecoration(
-                                                            color: activity.customerStatus.trim().toLowerCase() == "resolved" ? webFC7 : webBC8,
+                                                            color: activity.customerStatus.trim().toLowerCase() == "PENDING" ? webFC7 : webBC8,
                                                             borderRadius: BorderRadius.circular(12),
                                                           ),
                                                           child: Center(
                                                             child: Text_Widget(
-                                                              text: activity.customerStatus,
+                                                              text:activity.customerStatus=="PENDING"?"Pending":activity.customerStatus,
                                                               fontSize: width / 135,
                                                               color: Colors.black,
                                                               fontweight: FontWeight.w500,
