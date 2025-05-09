@@ -3249,6 +3249,13 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
         pro.selectedCustomerID = '';
         print("No customers found in the list.");
         setSelectedIndexNewStructure(-1); // Reset selection if no data
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: Colors.red,
+            content: Text('No customers found for the provided data.'),
+            duration: Duration(seconds: 3),
+          ),
+        );
       }
 
       notifyListeners();
