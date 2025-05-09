@@ -184,16 +184,15 @@ class CashiersDetailsScreen extends StatelessWidget {
                     width: width / 24,
                   ),
 
-                 // First dropdown.....
+                  // First dropdown
                   Expanded(
                     child: InkWell(
                       onTap: () {
-
                         showMenu(
                           context: context,
                           position: RelativeRect.fromLTRB(
-                            width / 2, // horizontally
-                            height / 8, // vertically
+                            width / 2,
+                            height / 8,
                             width / 2,
                             0,
                           ),
@@ -226,10 +225,23 @@ class CashiersDetailsScreen extends StatelessWidget {
                               ),
                             ),
                           ],
-                        ).then((String? selectedValue) {
+                        ).then((String? selectedValue) async {
                           if (selectedValue != null) {
                             value.setSearchMode(selectedValue, null);
                             value.setHasSearched(true);
+
+                            value.setLoadingState(true);
+                            await value.getStaff(staff!.staffId, selectedValue);
+                            value.setLoadingState(false);
+
+                            if (value.staffList.isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("No Staff"),
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                            }
                           }
                         });
                       },
@@ -262,7 +274,6 @@ class CashiersDetailsScreen extends StatelessWidget {
                           child: Row(
                             children: [
                               const SizedBox(width: 8),
-                              // Display selected search mode
                               Expanded(
                                 child: Text(
                                   value.hasSearched
@@ -277,7 +288,6 @@ class CashiersDetailsScreen extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              // Keep dropdown icon for visual indication
                               Icon(
                                 Icons.arrow_drop_down,
                                 color: const Color(0xFF9B9B9B),
@@ -290,33 +300,18 @@ class CashiersDetailsScreen extends StatelessWidget {
                     ),
                   ),
                   SizedBox(width: 10),
-                   // Second Dropdown
+
+                  // Second Dropdown
                   Expanded(
-                    child: InkWell(
-                      splashColor: Colors.transparent,
-                      highlightColor: Colors.transparent,
-                      hoverColor: Colors.transparent,
-                      onTap: () async {
-                        if (value.hasSearched) {
-                          final from = value.isSearchingExecutive
-                              ? "Executive"
-                              : (value.isSearchingDriver ? "Driver" : "Salesman");
-                          value.setLoadingState(true);
-
-                          await value.getStaff(staff!.staffId, from);
-
-                          if (value.staffList.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text("No Staff"),
-                                duration: Duration(seconds: 2),
-                              ),
-                            );
-                          }
-                        }
-                      },
+                    child: Theme(
+                      data: Theme.of(context).copyWith(
+                        canvasColor: Colors.white,
+                        shadowColor: Colors.transparent,
+                        highlightColor: Colors.white,
+                        hoverColor: Colors.white,
+                        focusColor: Colors.white,
+                      ),
                       child: Container(
-                        width: width / 6.2,
                         height: height / 17,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(30),
@@ -343,10 +338,13 @@ class CashiersDetailsScreen extends StatelessWidget {
                           ),
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton<String>(
+                              padding: EdgeInsets.zero,
                               isExpanded: true,
                               icon: Icon(
                                 Icons.arrow_drop_down,
-                                color: value.hasSearched ? const Color(0xFF9B9B9B) : Colors.grey.shade300,
+                                color: value.hasSearched
+                                    ? const Color(0xFF9B9B9B)
+                                    : Colors.grey.shade300,
                                 size: width / 70,
                               ),
                               hint: Text(
@@ -361,9 +359,8 @@ class CashiersDetailsScreen extends StatelessWidget {
                                 ),
                               ),
                               value: value.selectedStaffName?.isNotEmpty == true ? value.selectedStaffName : null,
-                              onChanged: (newValue) {
-                                if (!value.hasSearched) return;
-
+                              onChanged: value.hasSearched && value.staffList.isNotEmpty
+                                  ? (newValue) {
                                 final selectedStaff = value.staffList.firstWhere(
                                       (item) => item.staffName == newValue,
                                 );
@@ -376,7 +373,9 @@ class CashiersDetailsScreen extends StatelessWidget {
 
                                   if (context.findAncestorWidgetOfExactType<Consumer<CashierProvider>>() != null) {
                                     final cashierPro = Provider.of<CashierProvider>(context, listen: false);
-                                    List<dynamic> routeNumber = selectedStaff.staffRoute.isNotEmpty ? selectedStaff.staffRoute : [];
+                                    List<dynamic> routeNumber = selectedStaff.staffRoute.isNotEmpty
+                                        ? selectedStaff.staffRoute
+                                        : [];
                                     cashierPro.setSearchStaffDetailsForHeadCashier(
                                         selectedStaff.staffName, from, routeNumber, selectedStaff.creditLimit);
                                   }
@@ -384,17 +383,38 @@ class CashiersDetailsScreen extends StatelessWidget {
                                   value.setSelectedStaffAndCashier(selectedStaff.staffId, staff!.staffId);
                                   value.getCashierSettlementData(selectedStaff.staffId, staff!.staffId, from);
                                 }
-                              },
+                              }
+                                  : null,
                               dropdownColor: Colors.white,
+                              selectedItemBuilder: (BuildContext context) {
+                                return value.staffList.map<Widget>((staffItem) {
+                                  return Container(
+                                    alignment: Alignment.centerLeft,
+                                    padding: const EdgeInsets.only(left: 0),
+                                    child: Text(
+                                      staffItem.staffName,
+                                      style: const TextStyle(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  );
+                                }).toList();
+                              },
                               items: value.hasSearched && value.staffList.isNotEmpty
                                   ? value.staffList.map<DropdownMenuItem<String>>((staffItem) {
                                 return DropdownMenuItem<String>(
                                   value: staffItem.staffName,
-                                  child: Text(
-                                    staffItem.staffName,
-                                    style: const TextStyle(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.bold,
+                                  child: Container(
+                                    color: Colors.white,
+                                    child: Text(
+                                      staffItem.staffName,
+                                      style: const TextStyle(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                 );
@@ -403,6 +423,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                               style: const TextStyle(
                                 color: Colors.black,
                                 fontWeight: FontWeight.bold,
+                                backgroundColor: Colors.white,
                               ),
                               menuMaxHeight: 200,
                               alignment: AlignmentDirectional.centerStart,
@@ -412,241 +433,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                    // first dropdown.....
-                    // Expanded(
-                    //   child: Container(
-                    //     width: width / 6.2,
-                    //     height: height / 17,
-                    //     decoration: BoxDecoration(
-                    //       borderRadius: BorderRadius.circular(30),
-                    //       border: Border.all(color: const Color(0xFF9B9B9B)),
-                    //       boxShadow: [
-                    //         BoxShadow(
-                    //           color: Colors.black.withOpacity(0.1),
-                    //           blurRadius: 4,
-                    //           offset: const Offset(0, 2),
-                    //         ),
-                    //         BoxShadow(
-                    //           color: Colors.black.withOpacity(0.2),
-                    //           blurRadius: 6,
-                    //           spreadRadius: -0.25,
-                    //           offset: const Offset(0, 4),
-                    //         ),
-                    //       ],
-                    //     ),
-                    //     child: Container(
-                    //       padding: const EdgeInsets.symmetric(horizontal: 10),
-                    //       decoration: BoxDecoration(
-                    //         color: Colors.white,
-                    //         borderRadius: BorderRadius.circular(30),
-                    //       ),
-                    //       child: Row(
-                    //         children: [
-                    //           // Search icon
-                    //           // Icon(
-                    //           //   Icons.search,
-                    //           //   color: const Color(0xFF9B9B9B),
-                    //           //   size: width / 70,
-                    //           // ),
-                    //           const SizedBox(width: 8),
-                    //           // Display selected search mode
-                    //           Expanded(
-                    //             child: Text(
-                    //               value.hasSearched
-                    //                   ? (value.isSearchingExecutive
-                    //                   ? "Executive"
-                    //                   : (value.isSearchingDriver ? "Driver" : "Salesman"))
-                    //                   : "Select type",
-                    //               style: TextStyle(
-                    //                 color: Colors.black,
-                    //                 fontWeight: FontWeight.bold,
-                    //                 fontSize: width / 125,
-                    //               ),
-                    //             ),
-                    //           ),
-                    //           // Dropdown button
-                    //           // PopupMenuButton with corrected values
-                    //           PopupMenuButton<String>(
-                    //             onSelected: (String searchType) {
-                    //
-                    //               value.setSearchMode(searchType, null);
-                    //               value.setHasSearched(true);
-                    //             },
-                    //             icon: Icon(
-                    //               Icons.arrow_drop_down,
-                    //               color: const Color(0xFF9B9B9B),
-                    //               size: width / 70,
-                    //             ),
-                    //             itemBuilder: (BuildContext context) => [
-                    //               const PopupMenuItem<String>(
-                    //                 value: "Executive",
-                    //                 child: Text(
-                    //                   "Executive",
-                    //                   style: TextStyle(
-                    //                     fontWeight: FontWeight.bold,
-                    //                   ),
-                    //                 ),
-                    //               ),
-                    //               const PopupMenuItem<String>(
-                    //                 value: "Salesman",
-                    //                 child: Text(
-                    //                   "Salesman",
-                    //                   style: TextStyle(
-                    //                     fontWeight: FontWeight.bold,
-                    //                   ),
-                    //                 ),
-                    //               ),
-                    //               const PopupMenuItem<String>(
-                    //                 value: "Driver",
-                    //                 child: Text(
-                    //                   "Driver",
-                    //                   style: TextStyle(
-                    //                     fontWeight: FontWeight.bold,
-                    //                   ),
-                    //                 ),
-                    //               ),
-                    //             ],
-                    //           ),
-                    //         ],
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ),
-                    //  SizedBox(width: 10),
-                    // // Second Dropdown - Staff Selection
-                    // Expanded(
-                    //   child: Container(
-                    //     width: width / 6.2,
-                    //     height: height / 17,
-                    //     decoration: BoxDecoration(
-                    //       borderRadius: BorderRadius.circular(30),
-                    //       border: Border.all(color: const Color(0xFF9B9B9B)),
-                    //       boxShadow: [
-                    //         BoxShadow(
-                    //           color: Colors.black.withOpacity(0.1),
-                    //           blurRadius: 4,
-                    //           offset: const Offset(0, 2),
-                    //         ),
-                    //         BoxShadow(
-                    //           color: Colors.black.withOpacity(0.2),
-                    //           blurRadius: 6,
-                    //           spreadRadius: -0.25,
-                    //           offset: const Offset(0, 4),
-                    //         ),
-                    //       ],
-                    //     ),
-                    //     child: Container(
-                    //       padding: const EdgeInsets.symmetric(horizontal: 10),
-                    //       decoration: BoxDecoration(
-                    //         color: Colors.white,
-                    //         borderRadius: BorderRadius.circular(30),
-                    //       ),
-                    //       child: Row(
-                    //         children: [
-                    //           // Icon(
-                    //           //   Icons.search,
-                    //           //   color: const Color(0xFF9B9B9B),
-                    //           //   size: width / 70,
-                    //           // ),
-                    //           const SizedBox(width: 8),
-                    //           // Show loading indicator while fetching staff
-                    //           if (value.loadingDetails)
-                    //             SizedBox(
-                    //               width: 20,
-                    //               height: 20,
-                    //               child: CircularProgressIndicator(
-                    //                 strokeWidth: 2,
-                    //                 color: const Color(0xFF9B9B9B),
-                    //               ),
-                    //             )
-                    //           else
-                    //           // Display selected staff name or placeholder
-                    //             Expanded(
-                    //               child: Text(
-                    //                 value.selectedStaffName?.isNotEmpty == true
-                    //                     ? value.selectedStaffName!
-                    //                     : "Select Staff...",
-                    //                 style: TextStyle(
-                    //                   color: Colors.black,
-                    //                   fontWeight: FontWeight.bold,
-                    //                   fontSize: width / 125,
-                    //                   overflow: TextOverflow.ellipsis,
-                    //                 ),
-                    //               ),
-                    //             ),
-                    //
-                    //           if (!value.hasSearched)
-                    //             Icon(
-                    //               Icons.arrow_drop_down,
-                    //               color: Colors.grey.shade300,
-                    //               size: width / 70,
-                    //             )
-                    //           else
-                    //             InkWell(
-                    //               onTap: () async {
-                    //                 if (value.hasSearched) {
-                    //                   final from = value.isSearchingExecutive
-                    //                       ? "Executive"
-                    //                       : (value.isSearchingDriver ? "Driver" : "Salesman");
-                    //                   value.setLoadingState(true);
-                    //
-                    //                   await value.getStaff(staff!.staffId,from);
-                    //
-                    //                   if (value.staffList.isNotEmpty) {
-                    //
-                    //                     showMenu(
-                    //                       context: context,
-                    //                       position: RelativeRect.fromLTRB(
-                    //                         width / 2, //  horizontally
-                    //                         height / 8, //  vertically
-                    //                         width / 2,
-                    //                         0,
-                    //                       ),
-                    //                       items: value.staffList.map((staffItem) {
-                    //                         return PopupMenuItem<String>(
-                    //                           value: staffItem.staffName,
-                    //                           child: Text(
-                    //                             staffItem.staffName,
-                    //                             style:  TextStyle(
-                    //                               color: Colors.black,
-                    //                               fontWeight: FontWeight.bold,
-                    //                             ),
-                    //                           ),
-                    //                           onTap: () {
-                    //                             value.setSelectedStaff(staffItem.staffName,staffItem.staffId);
-                    //                             final from = value.isSearchingExecutive
-                    //                                 ? "Executive"
-                    //                                 : (value.isSearchingDriver ? "Driver" : "Salesman");
-                    //
-                    //                             value.setSelectedStaffAndCashier(staffItem.staffId, staff!.staffId);
-                    //                             value.getCashierSettlementData(staffItem.staffId, staff!.staffId, from);
-                    //                             print("iddddddddddddd"+staffItem.staffId);
-                    //                             print("idddddddddddddCasher"+staff!.staffId);
-                    //                           },
-                    //                         );
-                    //                       }).toList(),
-                    //                     );
-                    //                   } else {
-                    //                     ScaffoldMessenger.of(context).showSnackBar(
-                    //                       SnackBar(
-                    //                         content: Text("No Staff"),
-                    //                         duration: Duration(seconds: 2),
-                    //                       ),
-                    //                     );
-                    //                   }
-                    //                 }
-                    //               },
-                    //               child: Icon(
-                    //                 Icons.arrow_drop_down,
-                    //                 color: const Color(0xFF9B9B9B),
-                    //                 size: width / 70,
-                    //               ),
-                    //             ),
-                    //         ],
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ),
+
 
                   SizedBox(
                     width: width / 98,
