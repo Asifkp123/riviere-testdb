@@ -43,7 +43,10 @@ Widget statisticsViewScreen(BuildContext context, String addedById,
     ];
   }).toList();
 
-  return SingleChildScrollView(
+  return
+    managerProvider.filteredRoutesForListing.isEmpty?
+    Text('No routes available'):
+    SingleChildScrollView(
     child: Column(
       children: [
         _buildDataTable(allColumns, allRows, context,addedById,addedByName,addedByPhone,addedRegion),
@@ -82,13 +85,23 @@ List<DataColumn> buildDataColumns(List<String> columnLabels) {
     );
   }).toList();
 }
-Widget _buildDataTable(List<String> columns, List<List<String>> routenumber, BuildContext context,String addedById,
-    String addedByName, String addedByPhone, String addedRegion) {
+Widget _buildDataTable(
+    List<String> columns,
+    List<List<String>> routenumber,
+    BuildContext context,
+    String addedById,
+    String addedByName,
+    String addedByPhone,
+    String addedRegion) {
   DateTime day = DateTime.now();
   DateTime firstDate = DateTime(day.year, day.month, day.day);
   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
   final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
-  final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+  final managerProviderService = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+
+  // Debug: Log the routenumber data
+  print("Route data: $routenumber");
+
   return SingleChildScrollView(
     scrollDirection: Axis.horizontal,
     child: DataTable(
@@ -98,18 +111,24 @@ Widget _buildDataTable(List<String> columns, List<List<String>> routenumber, Bui
       rows: List.generate(routenumber.length, (index) {
         Color rowColor = index.isEven ? whiteFFFF : whiteF4F4;
         String routeNumber = routenumber[index][0]; // First column is route number
+        print("Rendering row $index with route: $routeNumber"); // Debug log
+
         return DataRow(
           color: WidgetStateProperty.resolveWith((states) => rowColor),
-          cells: routenumber[index].map((cellData) {
+          cells: routenumber[index].asMap().entries.map((entry) {
+            int cellIndex = entry.key;
+            String cellData = entry.value;
             return DataCell(
-              GestureDetector(
-
+              InkWell(
                 onTap: () async {
+                  print("Tapped on route: $routeNumber, cell: $cellData, row: $index");
+
+                  final navigator = Navigator.of(context);
 
                   showDialog(
                     context: context,
                     barrierDismissible: false,
-                    builder: (BuildContext context) {
+                    builder: (dialogContext) {
                       return Dialog(
                         backgroundColor: Colors.transparent,
                         elevation: 0,
@@ -120,7 +139,6 @@ Widget _buildDataTable(List<String> columns, List<List<String>> routenumber, Bui
                     },
                   );
 
-
                   try {
                     await Future.wait<void>([
                       managerProvider.getBuildingsAndFloorsByRoute(routeNumber),
@@ -129,50 +147,48 @@ Widget _buildDataTable(List<String> columns, List<List<String>> routenumber, Bui
                       managerProvider.driverForRouteSelect(routeNumber),
                       managerProvider.getBuildingSettings(routeNumber),
                       managerProvider.getSalesmen(),
-                      managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), routeNumber),
+                      managerProviderService.fetchServiceAgreementsForSalesMan(DateTime.now(), routeNumber),
                     ]);
-                    // print("Starting fetchTodayDeliveriesCount...");
-
                     await managerProvider.fetchTodayDeliveriesCount(routeNumber, firstDate, endDate);
-
-
-                    // print("AFTER COMPLETION - Building counts: Total=${managerProvider.totalBuildings}, " +
-                    //     "Delivered=${managerProvider.totalDeliveredBuilding}, " +
-                    //     "Pending=${managerProvider.totalPendingBuilding}");
-
-
-
                   } catch (e, stackTrace) {
-                    print('Error in parallel fetching: $e');
+                    print('Error for route $routeNumber: $e');
                     print(stackTrace);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Failed to load data for route $routeNumber')),
+                    );
                   } finally {
-
+                    navigator.pop(); // Close dialog
                   }
 
-
-                  Navigator.of(context).pop();
-
-
-                  callNext(RouteDetailsScreen(
-                    addedById: addedById,
-                    addedByName: addedByName,
-                    addedByPhone: addedByPhone,
-                    addedRegion: addedRegion,
-                    routeNumber: routeNumber,
-                  ), context);
+                  callNext(
+                    RouteDetailsScreen(
+                      addedById: addedById,
+                      addedByName: addedByName,
+                      addedByPhone: addedByPhone,
+                      addedRegion: addedRegion,
+                      routeNumber: routeNumber,
+                      regionId: '',
+                    ),
+                    context,
+                  );
                 },
-                child: Text_Widget(
-                  text: cellData,
-                  fontSize: font14,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                  child: Text_Widget(
+                    text: cellData,
+                    fontSize: font14,
+                  ),
                 ),
               ),
             );
+
           }).toList(),
+          onSelectChanged: null, // Disable selection to avoid checkboxes
         );
       }),
       headingRowColor: WidgetStateProperty.resolveWith((states) => blue8ED0),
     ),
   );
 }
-
 

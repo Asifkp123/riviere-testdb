@@ -21,10 +21,14 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Constants/progressBarWithLabel_screen.dart';
+import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
+import '../../../controllers/salesExecutiveScreenController.dart';
 import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../salesExecutiveScreen/phone_orders_screen.dart';
 import '../../salesExecutiveScreen/vehicle_status.dart';
@@ -68,12 +72,20 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
   late Future<Widget> contentFuture;
   String? _currentCategory;
   Timer? _debounceTimer;
-
+  DateTime selectedDate = DateTime.now(); // Define this in your State class
+  DateTime currentMonth =  DateTime.now();
+  final ScrollController scrollController = ScrollController();
   @override
   void initState() {
     super.initState();
     _currentCategory = Provider.of<SalesmanProvider_SalesManager>(context, listen: false).selectedSalesMenCategory;
-    contentFuture = getContentForSelectedCategory(_currentCategory!, widget.addedById, widget.addedRegion, context);
+    contentFuture = getContentForSelectedCategory(
+      _currentCategory!,
+      widget.staffId,
+      widget.addedRegion,widget.staffRoutes,
+      context,
+      selectedDate, // Add the selectedDate
+    );
   }
 
   void _debouncedCategoryChange(String category, SalesmanProvider_SalesManager provider) {
@@ -105,7 +117,16 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
 
     if (phoneOrderProvider.selectedSalesMenCategory != _currentCategory) {
       _currentCategory = phoneOrderProvider.selectedSalesMenCategory;
-      contentFuture = getContentForSelectedCategory(_currentCategory!, widget.addedById, widget.addedRegion, context);
+      contentFuture = getContentForSelectedCategory(_currentCategory!, widget.addedById, widget.addedRegion, widget.staffRoutes,context,selectedDate);
+    }
+    void showChangeRouteDialog(BuildContext context) {
+      showDialog(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return _buildOptimizedRouteChangeDialog(
+              dialogContext, widget.staffId,widget.staffRoutes);
+        },
+      );
     }
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -231,17 +252,45 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.end,
                                               children: [
-                                                // InkWell(
-                                                //   onTap: () {
-                                                //     callNext(
-                                                //         EditSalesManForRoute(),
-                                                //         context);
-                                                //   },
-                                                //   child: Image.asset(
-                                                //     "assets/images/edits.png",
-                                                //     scale: 4,
-                                                //   ),
-                                                // ),
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    showChangeRouteDialog(
+                                                        context);
+                                                  },
+                                                  child: Container(
+                                                    width: 97,
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        horizontal: 8,
+                                                        vertical: 4),
+                                                    decoration: BoxDecoration(
+                                                      color: blueDBF3,
+                                                      borderRadius:
+                                                      BorderRadius.circular(
+                                                          30),
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .center,
+                                                      children: [
+                                                        const Icon(
+                                                          Icons
+                                                              .change_circle_outlined,
+                                                          color: blue3F9D,
+                                                          size: 18,
+                                                        ),
+                                                        sizedBoxWT3,
+                                                        Text_Widget(
+                                                          text: 'Change',
+                                                          fontSize: 14,
+                                                          fontweight: wt500,
+                                                          color: blue3F9D,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
                                                 sizedBoxHT10,
                                                 Row(
                                                   crossAxisAlignment:
@@ -389,12 +438,43 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                 ),
               ),
               sizedBoxHT5,
-              Container(
-                padding: EdgeInsets.symmetric(vertical: 17),
-                decoration: BoxDecoration(
-                    color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
-                child: HorizontalCalendar(staffRegionId: '',),
+        Consumer2<SalesExecutiveScreenProvider, SalesManagerMainProvider>(
+          builder: (context, provider, managerPro, _) {
+            return Container(
+              padding: EdgeInsets.symmetric(vertical: 17),
+              decoration: BoxDecoration(
+                color: Colors.white, // Assuming whiteFFFF is Colors.white
+                borderRadius: BorderRadius.circular(13),
               ),
+              child: buildHorizontalCalendar(
+                context: context,
+                staffRegion: widget.staffRoutes,
+                selectedDate: selectedDate,
+                currentMonth: currentMonth,
+                scrollController: scrollController,
+                onMonthChanged: (DateTime newMonth) {
+                  setState(() {
+                    currentMonth = newMonth;
+                  });
+                },
+                onDateSelected: (DateTime date) {
+                  setState(() {
+                    selectedDate = date;
+                    // Update contentFuture with new selectedDate
+                    contentFuture = getContentForSelectedCategory(
+                      _currentCategory ?? "Pending", // Fallback to "Pending" if null
+                      widget.addedById,
+                      widget.addedRegion,widget.staffRoutes,
+                      context,
+                      selectedDate,
+                    );
+                  });
+                  managerPro.setSelectedDate2(date); // Store in provider
+                },
+              ),
+            );
+          },
+        ),
               sizedBoxHT10,
               Consumer<SalesmanProvider_SalesManager>(
                   builder: (context58, provider, child) {
@@ -636,9 +716,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                   final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
                   await managerProviderServive.fetchServiceAgreementsForSalesMan(
                       DateTime.now(),
-                      "",
+                    widget.staffRoutes,
                       agreementType: "NEW",
-                    staffId: widget.staffId,
                   );
                   callNext(ServiceAgreementScreenForSalesManager(route:"routeNumber",
                     userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,staffId: widget.staffId,), context);
@@ -663,7 +742,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                             return Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center, // Center vertically
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Text(
                                     value.serviceAgreementsCount.toString(),
@@ -706,25 +785,31 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                     // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                        child: InkWell(
-                          onTap: () {
-                            print("routeeeeeeeeeeeeeeeeeeeeeee"+widget.staffRoutes);
-                            final value = Provider.of<SalesManagerMainProvider>(context, listen: false);
-                            callNext(VehicleStatus(
-                              addedByName: '',addedById: "staffId",
-                              addedByPhone: '',userRoute:widget.staffRoutes,regionId: "staffRegionId",isExecutive: false,
-                            ),
-                                context);
-                          },
-                          child:  _buildIconColumn(
-                            iconWidget:
-                            Image.asset(
-                              "assets/icons/vehicleStatus_icon.png",
-                              scale: 2,
-                            ),
-                            label: "Vehicle\Status",
-                          ),
+                        child: Consumer<SalesManagerMainProvider>(
+                          builder: (context11,value11,child) {
+                            return InkWell(
+                              onTap: () async{
+                                print("routeeeeeeeeeeeeeeeeeeeeeee"+widget.staffRoutes);
+                                int damagedCount = await value11.fetchDamagedBottlesCount(widget.staffRoutes);
+                                print("damaged count"+damagedCount.toString());
+                                callNext(VehicleStatusForSalesMen(
+                                  addedByName: '',addedById: "staffId",
+                                  addedByPhone: '',userRoute:widget.staffRoutes,regionId:
+                                "staffRegionId",damagedCount:damagedCount
+                                ),
+                                    context);
+                              },
+                              child:  _buildIconColumn(
+                                iconWidget:
+                                Image.asset(
+                                  "assets/icons/vehicleStatus_icon.png",
+                                  scale: 2,
+                                ),
+                                label: "Vehicle\Status",
+                              ),
 
+                            );
+                          }
                         ),
                       ),
                       SizedBox(
@@ -743,12 +828,13 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                               // print("Selected Staff ID: ${executive!.staffId}");
                               // print("Is Sales Executive: $isSalesExecutive");
                               // print("Is Sales Men: $isSalesMen");
+                              print(widget.staffId+"idididdidid");
                               provider.getCustomers(
                                   widget.staffId!,
                                false,
-                                  widget.staffRoutes);
+                                  widget.staffRoutes,'SAVED');
                             }
-                            callNext(CustomersSalesman_salesManager(addedById: widget.addedById, addedByName: widget.addedByName, addedByPhone: widget.addedByPhone,staffRoute: widget.staffRoutes,), context);
+                            callNext(CustomersSalesman_salesManager(addedById: widget.addedById, addedByName: widget.addedByName, addedByPhone: widget.addedByPhone,staffRoute: widget.staffRoutes,staffId:widget.staffId ,staffRegion: widget.addedRegion,), context);
                           },
                           child:
                           _buildIconColumn(
@@ -792,8 +878,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                         width: 5,
                       ),
                       Expanded(
-                        child: Consumer<SaleReportScreenProvider>(
-                            builder: (context12,salesReportPro,child) {
+                        child: Consumer2<SaleReportScreenProvider,SalesManagerMainProvider>(
+                            builder: (context12,salesReportPro,value,child) {
                               return InkWell(
                                 onTap: () {
                                   DateTime day = DateTime.now();
@@ -802,10 +888,11 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                   salesReportPro.setSalesDashboardDateDefault();
                                   salesReportPro.fetchDashboardReportForSalesman(widget.staffId,firstDate,endDate);
                                   salesReportPro.selectCategory('Dashboard');
+                                  value.fetchPhoneOrdersForSalesMan(widget.staffRoutes,'PENDING',widget.staffId);
                                   callNext(PhoneOrdersScreen(userName: widget.addedByName,
-                                    userId: widget.addedById,
+                                    userId: widget.staffId,
                                     userPhone: widget.addedByPhone,
-                                    userDesignation: 'SALESMAN',route: widget.addedRegion,from:'Salesman',whereFrom: ''),context);
+                                    userDesignation: 'SALESMAN',route: widget.staffRoutes,from:'Salesman',whereFrom: ''),context);
                                 },
                                 child:   _buildIconColumn(
 
@@ -823,7 +910,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                             shape: BoxShape.circle,
                                           ),
                                           child: Text(
-                                            '3',
+                                            value.phoneOrderCount.toString(),
                                             style: TextStyle(color: Colors.white, fontSize: 8),
                                           ),
                                         ),
@@ -877,20 +964,76 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
     )));
   }
 
+  // Future<Widget> getContentForSelectedCategory(
+  //     String categoryn, String id, String region,BuildContext context) async {
+  //
+  //   final salesmanProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+  //   bool showPhoneOrderButton = categoryn != "Pending" && categoryn != "Cancelled";
+  //   DateTime day = DateTime.now();
+  //   DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+  //
+  //   try {
+  //     switch (categoryn) {
+  //       case "Pending":
+  //         print('Fetching Pending data for ID: $id');
+  //         await salesmanProvider.fetchRequiredBottlesForPendingBuilding(firstDate, endDate, id,region);
+  //         if (salesmanProvider.filterSalesBuildingsSMData == null ||
+  //             salesmanProvider.filterSalesBuildingsSMData!.buildings.isEmpty) {
+  //           print('No buildings fetched for Pending');
+  //           return const Center(child: Text('No pending buildings available'));
+  //         }
+  //         return PendingSalesmenList_Salesmanager(
+  //           addedByPhone: widget.addedByPhone,
+  //           addedById: widget.addedById,
+  //           addedByName: widget.addedByName,
+  //           addedRegion: widget.addedRegion,
+  //         );
+  //       case "Completed":
+  //         await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, id,region);
+  //         if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
+  //           salesmanProvider.collapseAllBuildings();
+  //         }
+  //         return completedSalesmenList_salesmanager(
+  //           addedByPhone: widget.addedByPhone,
+  //           addedById: widget.addedById,
+  //           addedByName: widget.addedByName,
+  //           addedRegion: widget.addedRegion,
+  //         );
+  //       case "Cancelled":
+  //         await salesmanProvider.fetchCancelledForBuilding(firstDate, endDate, );
+  //         if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
+  //           salesmanProvider.collapseAllBuildings();
+  //         }
+  //         return cancelledOrderList_salesmenSalesmanager(
+  //           addedByPhone: widget.addedByPhone,
+  //           addedById: widget.addedById,
+  //           addedByName: widget.addedByName,
+  //           addedRegion: widget.addedRegion,
+  //         );
+  //       default:
+  //         print('Unknown category: $categoryn');
+  //         return const Center(child: Text('No Orders Available'));
+  //     }
+  //   } catch (e, st) {
+  //     print('Error in getContentForSelectedCategory for $categoryn: $e\n$st');
+  //     return const Center(child: Text('Error loading data'));
+  //   }
+  // }
   Future<Widget> getContentForSelectedCategory(
-      String categoryn, String id, String region,BuildContext context) async {
-
+      String categoryn, String id, String region,String route, BuildContext context, DateTime selectedDate) async {
     final salesmanProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
     bool showPhoneOrderButton = categoryn != "Pending" && categoryn != "Cancelled";
-    DateTime day = DateTime.now();
-    DateTime firstDate = DateTime(day.year, day.month, day.day);
+
+    // Use the selectedDate for filtering
+    DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     try {
       switch (categoryn) {
         case "Pending":
           print('Fetching Pending data for ID: $id');
-          await salesmanProvider.fetchRequiredBottlesForPendingBuilding(firstDate, endDate, id,region);
+          await salesmanProvider.fetchRequiredBottlesForPendingBuilding(firstDate, endDate, id, region,route);
           if (salesmanProvider.filterSalesBuildingsSMData == null ||
               salesmanProvider.filterSalesBuildingsSMData!.buildings.isEmpty) {
             print('No buildings fetched for Pending');
@@ -903,7 +1046,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
             addedRegion: widget.addedRegion,
           );
         case "Completed":
-          await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, id,region);
+          await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, id, region,route);
           if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
             salesmanProvider.collapseAllBuildings();
           }
@@ -914,7 +1057,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
             addedRegion: widget.addedRegion,
           );
         case "Cancelled":
-          await salesmanProvider.fetchCancelledForBuilding(firstDate, endDate, );
+          await salesmanProvider.fetchCancelledForBuilding(firstDate, endDate);
           if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
             salesmanProvider.collapseAllBuildings();
           }
@@ -933,6 +1076,82 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
       return const Center(child: Text('Error loading data'));
     }
   }
+}
+AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,String route) {
+  return AlertDialog(
+    backgroundColor: whiteF4F4,
+    insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(15),
+    ),
+    content: Container(
+      width: 400,
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: Consumer<SalesManagerMainProvider>(
+          builder: (context, value, child) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CustomDropDownButton(
+                  items: value.routeNumberChange,
+                  initialValue: value.changeroutes,
+                  onChanged: (selected) {
+                    if (selected != null) {
+                      value.setChangeRoutes(selected);
+
+                    }
+                  },
+                  label: 'Select Route',
+                  title: 'Change to',
+                  textColor: black1111,
+                ),
+
+                sizedBoxHT10,
+                const CustomDropDownButton(
+                  items: ['Section A', 'Section B'],
+                  label: 'Section A',
+                  title: 'Building Section',
+                  textColor: black1111,
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: SecondaryButton_Widget(
+                        text: 'Cancel',
+                        onPressed: () {
+                          back(context);
+                        },
+                      ),
+                    ),
+                    sizedBoxWT5,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: 'Confirm',
+                        onPressed: () async {
+                          showDialog(context: context, builder: (_) => const Center(child: CircularProgressIndicator()));
+                          await value.updateStaffRoute(staffId: id);
+                          back(context);
+                          back(context);
+
+                          value.getExecutivesForRoute(route);
+                          value.salesMenForRouteSelect(route);
+                          value.driverForRouteSelect(route);
+
+                          back(context);
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                              backgroundColor:Colors.green,content: Text('Route updated')));
+                        },
+
+                      ),
+                    )
+                  ],
+                ),
+              ],
+            );
+          }
+      ),
+    ),
+  );
 }
 Widget _buildIconColumn({required Widget iconWidget, required String label}) {
   return Column(

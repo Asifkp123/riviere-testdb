@@ -102,7 +102,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           staffData['VACATION_STATUS'] ?? '',
           addedDate, vacationFrom,
           vacationTo,
-          isDeactivated: staffData['isDeactivated'] ?? false
+          isDeactivated: staffData['isDeactivated'] ?? false,
+        staffData['CREDIT_LIMIT'] ?? 0,
       );
 
       print("Loaded staff details: ${staffData['STAFF_REGION']} (Region ID: ${staffData['STAFF_REGION_ID']})");
@@ -4839,7 +4840,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           staffData['VACATION_STATUS'] ?? '',
           addedDate, vacationFrom,
           vacationTo,
-          isDeactivated: staffData['isDeactivated'] ?? false
+          isDeactivated: staffData['isDeactivated'] ?? false,
+        staffData['CREDIT_LIMIT'] ?? 0,
       );
 
       // Set the current staff details to global variable
@@ -4896,7 +4898,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               [], // staffRoute
               [], // staffRouteId
               '','','','','', // activeCustomer
-              isDeactivated: false
+              isDeactivated: false,0
           );
           notifyListeners();
 

@@ -68,6 +68,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScr
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
+import 'Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart';
 import 'Modules/Cashier(Web)/Views/LoginScreen/loginScreenForCashier.dart';
 import 'Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 import 'Modules/Cashier(Web)/Views/splashScreen/splashScreenForCashier_screen.dart';
@@ -409,8 +410,9 @@ void main() async {
       create: (context) => ServiceAgreementProvider(),
     ),
         ChangeNotifierProvider(
-          create: (context) => HeadCashierMainProvider(),
-        ),
+          create: (context) => HeadCashierMainProvider(),),
+        ChangeNotifierProvider(
+          create: (context) => CashierSettlementProvider(),),
   ], child: const MyApp()));
 }
 
@@ -452,6 +454,7 @@ class MyApp extends StatelessWidget {
              home: SplashScreenForCashier(),
             // home: LoginScreenForCashier(),
             // home: LoopScreen(),
+            // home: SplashScreenForCashier(),
             // home: SplashScreenForDriver(),
             // home: SplashScreenForSE(),
             

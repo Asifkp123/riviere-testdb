@@ -110,62 +110,62 @@ class PendingSalesmenList_Salesmanager extends StatelessWidget {
                     ],
                   )),
               sizedBoxWT10,
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Consumer<SalesManagerMainProvider>(
-                      builder: (context, value, child) {
-                      return InkWell(
-                        onTap: () {
-                          value.fetchPhoneOrdersForSalesManagerByRoute(addedRegion,'PENDING',addedById);
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => PhoneOrdersScreen(route: addedRegion,userPhone: addedByPhone,userDesignation: 'SALESMAN',userId: addedById,userName: addedByName,from:'Salesman',whereFrom: '',),
-                              ));
-                        },
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 7, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: blue8ED0,
-                            borderRadius: BorderRadius.circular(22),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Image.asset("assets/icons/order.png", scale: 2),
-                              sizedBoxWT5,
-                              Text_Widget(
-                                text: "Phone Orders",
-                                fontSize: 13,
-                                color: Colors.white,
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }
-                  ),
-                  Positioned(
-                    top: -6,
-                    right: 0,
-                    child: CircleAvatar(
-                      radius: 9,
-                      backgroundColor: Colors.red,
-                      child: Text(
-                        "3",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              // Stack(
+              //   clipBehavior: Clip.none,
+              //   children: [
+              //     Consumer<SalesManagerMainProvider>(
+              //         builder: (context, value, child) {
+              //         return InkWell(
+              //           onTap: () {
+              //             value.fetchPhoneOrdersForSalesManagerByRoute(addedRegion,'PENDING',addedById);
+              //             Navigator.push(
+              //                 context,
+              //                 MaterialPageRoute(
+              //                   builder: (context) => PhoneOrdersScreen(route: addedRegion,userPhone: addedByPhone,userDesignation: 'SALESMAN',userId: addedById,userName: addedByName,from:'Salesman',whereFrom: '',),
+              //                 ));
+              //           },
+              //           child: Container(
+              //             padding: EdgeInsets.symmetric(
+              //                 horizontal: 7, vertical: 8),
+              //             decoration: BoxDecoration(
+              //               color: blue8ED0,
+              //               borderRadius: BorderRadius.circular(22),
+              //             ),
+              //             child: Row(
+              //               mainAxisAlignment: MainAxisAlignment.center,
+              //               crossAxisAlignment: CrossAxisAlignment.center,
+              //               children: [
+              //                 Image.asset("assets/icons/order.png", scale: 2),
+              //                 sizedBoxWT5,
+              //                 Text_Widget(
+              //                   text: "Phone Orders",
+              //                   fontSize: 13,
+              //                   color: Colors.white,
+              //                 ),
+              //               ],
+              //             ),
+              //           ),
+              //         );
+              //       }
+              //     ),
+              //     Positioned(
+              //       top: -6,
+              //       right: 0,
+              //       child: CircleAvatar(
+              //         radius: 9,
+              //         backgroundColor: Colors.red,
+              //         child: Text(
+              //           "3",
+              //           style: TextStyle(
+              //             color: Colors.white,
+              //             fontSize: 12,
+              //             fontWeight: FontWeight.w400,
+              //           ),
+              //         ),
+              //       ),
+              //     ),
+              //   ],
+              // ),
             ],
           ),
         ),
@@ -544,7 +544,7 @@ class FloorTile extends StatelessWidget {
       itemBuilder: (context56, index) {
         return Padding(
           padding: const EdgeInsets.only(top: 8.0),
-          child: PendingOrderDetailCard(items: floor.enquiries[index],addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+          child: PendingOrderDetailCard(items: floor.enquiries[index],addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,from:'salesman'),
         );
       },
     );

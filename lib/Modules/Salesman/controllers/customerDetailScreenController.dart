@@ -479,7 +479,65 @@ class CustomerDetailsProvider with ChangeNotifier {
   }
 
   List<PhoneOrderModelForSalesManager>customerPhoneOrdersList=[];
+  fetchPhoneOrdersForCustomerDetailsById(String customerId) async {
+    print("Fetching orders for customerId: $customerId");
+    customerPhoneOrdersList.clear();
+
+    final querySnapshot = await db
+        .collection("PHONE_ORDERS")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      print("Found ${querySnapshot.docs.length} orders");
+      for (var element in querySnapshot.docs) {
+        final map = element.data();
+        print("Order data: $map");
+
+        Map<String, ProductsModel> products = {};
+        if (map['PRODUCTS'] != null) {
+          try {
+            final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+            productsMap.forEach((key, value) {
+              products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+            });
+          } catch (e) {
+            print('Error parsing PRODUCTS: $e');
+          }
+        }
+
+        customerPhoneOrdersList.add(PhoneOrderModelForSalesManager(
+          billId: map["BILL_ID"] ?? '',
+          customerId: map["CUSTOMER_ID"] ?? '',
+          customerName: map["CUSTOMER_NAME"] ?? '',
+          customerPhone: map["CUSTOMER_PHONE"] ?? '',
+          agreementType: map["AGREEMENT_TYPE"] ?? '',
+          buildingName: map["BUILDING_NAME"] ?? '',
+          buildingNumber: map["BUILDING_NUMBER"] ?? '',
+          buildingId: map["BUILDING_ID"] ?? '',
+          region: map["REGION"] ?? '',
+          landMark: map["LANDMARK"] ?? "",
+          roomNumber: map["ROOM_NUMBER"] ?? '',
+          route: map["ROUTE_NUMBER"] ?? '',
+          floor: map["FLOOR"] ?? '',
+          addedDate: map["ADDED_DATE"]?.toDate() ?? DateTime.now(),
+          fiveGallonBottle: map["FIVE_GALLON_BOTTLE"] ?? 0,
+          products: products,
+          isExpanded: false,
+          totalPrice: (map["GRAND_TOTAL"] ?? 0).toDouble(),
+          serviceDay: map["DELIVERY_DAY"] ?? '',
+          email: map["EMAIL_ID"] ?? '',
+        ));
+      }
+
+      notifyListeners();
+    } else {
+      print("No orders found for customer ID: $customerId");
+    }
+  }
+
   fetchPhoneOrdersForCustomer(String customerId,DateTime startDate,DateTime endDate) async {
+    print("dssssssss"+customerId);
     customerPhoneOrdersList.clear();
     final querySnapshot = await db.collection("PHONE_ORDERS")
         .where("CUSTOMER_ID",isEqualTo: customerId)
@@ -722,43 +780,103 @@ class CustomerDetailsProvider with ChangeNotifier {
   }
 List<ActivityModelForCustomer>customerActivityList=[];
 
-  fetchCustomerActivities(String customerId) async {
+  // fetchCustomerActivities(String customerId) async {
+  //   customerActivityList.clear();
+  //   final querySnapshot = await db.collection("CUSTOMER_LOGS")
+  //       .where("CUSTOMER_ID",isEqualTo:customerId).get();
+  //   if(querySnapshot.docs.isNotEmpty){
+  //     customerActivityList.clear();
+  //     for(var element in querySnapshot.docs){
+  //       Map<dynamic,dynamic>map=element.data();
+  //       DateTime addedDate=DateTime.now();
+  //       DateTime vacationToDate=DateTime.now();
+  //       DateTime vacationFromDate=DateTime.now();
+  //       if(map["CREATED_AT"]!=null){
+  //         addedDate=map["CREATED_AT"].toDate();
+  //       }
+  //       if(map["VACATION_TO"]!=null){
+  //         vacationToDate=map["VACATION_TO"].toDate();
+  //       }
+  //       if(map["VACATION_FROM"]!=null){
+  //         vacationFromDate=map["VACATION_FROM"].toDate();
+  //       }
+  //       customerActivityList.add(ActivityModelForCustomer(
+  //           docId: element.id,
+  //           customerId: map["CUSTOMER_ID"]??"",
+  //           customerName: map["CUSTOMER_NAME"]??"",
+  //           customerPhone: map["CUSTOMER_PHONE"]??"",
+  //           activityType: map["CALL_TYPE"]??"",
+  //           remark: map["REMARKS"]??"",
+  //           mainIssue: map["MAIN_ISSUE"]??"",
+  //           shiftLocation: map["SHIFTED_LOCATION"]??"",
+  //           addedDate: addedDate,
+  //           vacationToDate: vacationToDate,
+  //           vacationFromDate: vacationFromDate,));
+  //     }
+  //     notifyListeners();
+  //   }
+  //
+  // }
+  Future<void> fetchCustomerActivities(String customerId) async {
+    print("Ffffffffffff");
     customerActivityList.clear();
     final querySnapshot = await db.collection("CUSTOMER_LOGS")
-        .where("CUSTOMER_ID",isEqualTo:customerId).get();
-    if(querySnapshot.docs.isNotEmpty){
-      customerActivityList.clear();
-      for(var element in querySnapshot.docs){
-        Map<dynamic,dynamic>map=element.data();
-        DateTime addedDate=DateTime.now();
-        DateTime vacationToDate=DateTime.now();
-        DateTime vacationFromDate=DateTime.now();
-        if(map["CREATED_AT"]!=null){
-          addedDate=map["CREATED_AT"].toDate();
-        }
-        if(map["VACATION_TO"]!=null){
-          vacationToDate=map["VACATION_TO"].toDate();
-        }
-        if(map["VACATION_FROM"]!=null){
-          vacationFromDate=map["VACATION_FROM"].toDate();
-        }
-        customerActivityList.add(ActivityModelForCustomer(
-            docId: element.id,
-            customerId: map["CUSTOMER_ID"]??"",
-            customerName: map["CUSTOMER_NAME"]??"",
-            customerPhone: map["CUSTOMER_PHONE"]??"",
-            activityType: map["CALL_TYPE"]??"",
-            remark: map["REMARKS"]??"",
-            mainIssue: map["MAIN_ISSUE"]??"",
-            shiftLocation: map["SHIFTED_LOCATION"]??"",
-            addedDate: addedDate,
-            vacationToDate: vacationToDate,
-            vacationFromDate: vacationFromDate,));
-      }
-      notifyListeners();
-    }
-    
-  }
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .get();
 
+    if (querySnapshot.docs.isNotEmpty) {
+      for (var element in querySnapshot.docs) {
+        Map<dynamic, dynamic> map = element.data();
+        DateTime addedDate = DateTime.now();
+        DateTime vacationToDate = DateTime.now();
+        DateTime vacationFromDate = DateTime.now();
+
+        if (map["CREATED_AT"] != null) {
+          addedDate = map["CREATED_AT"].toDate();
+        }
+        if (map["VACATION_TO"] != null) {
+          vacationToDate = map["VACATION_TO"].toDate();
+        }
+        if (map["VACATION_FROM"] != null) {
+          vacationFromDate = map["VACATION_FROM"].toDate();
+        }
+
+        customerActivityList.add(ActivityModelForCustomer(
+          docId: element.id,
+          customerId: map["CUSTOMER_ID"] ?? "",
+          customerName: map["CUSTOMER_NAME"] ?? "",
+          customerPhone: map["CUSTOMER_PHONE"] ?? "",
+          activityType: map["CALL_TYPE"] ?? "",
+          remark: map["REMARKS"] ?? "",
+          mainIssue: map["MAIN_ISSUE"] ?? "",
+          shiftLocation: map["SHIFTED_LOCATION"] ?? "",
+          addedDate: addedDate,
+          vacationToDate: vacationToDate,
+          vacationFromDate: vacationFromDate,
+        ));
+      }
+
+      print('Customer Activity List (Length: ${customerActivityList.length}):');
+      for (var activity in customerActivityList) {
+        print('Activity: {'
+            'docId: ${activity.docId}, '
+            'customerId: ${activity.customerId}, '
+            'customerName: ${activity.customerName}, '
+            'customerPhone: ${activity.customerPhone}, '
+            'activityType: ${activity.activityType}, '
+            'remark: ${activity.remark}, '
+            'mainIssue: ${activity.mainIssue}, '
+            'shiftLocation: ${activity.shiftLocation}, '
+            'addedDate: ${activity.addedDate}, '
+            'vacationToDate: ${activity.vacationToDate}, '
+            'vacationFromDate: ${activity.vacationFromDate}'
+            '}');
+      }
+
+      notifyListeners();
+    } else {
+      print('No customer activities found for customerId: $customerId');
+    }
+  }
 }
 

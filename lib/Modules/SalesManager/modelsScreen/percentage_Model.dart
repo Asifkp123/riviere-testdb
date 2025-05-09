@@ -5,10 +5,34 @@ class ProgressBarItem {
   double percentage2;
   double percentage3;
 
+
   ProgressBarItem({
     required this.percentage1,
     required this.percentage2,
     required this.percentage3,
+
+  });
+}
+
+class ProgressBarItemRoute {
+  int deliveredCount;
+  int cancelledCount;
+  int pendingCount;
+  int flex1;
+  int flex2;
+  int flex3;
+  String routeNumber;
+  int total;
+
+  ProgressBarItemRoute({
+    required this.deliveredCount,
+    required this.cancelledCount,
+    required this.pendingCount,
+    required this.flex1,
+    required this.flex2,
+    required this.flex3,
+    required this.routeNumber,
+    required this.total,
   });
 }
 
@@ -234,7 +258,7 @@ class CustomerModel {
       addedAdminType: json['ADDED_ADMIN_TYPE'] ?? '',
       customerPhoneNumbers: json['CUSTOMER_PHONE_NUMBERS'] ?? [],
       addedByDate: json['ADDED_BY_DATE'] ?? Timestamp.now(),
-      addedByDateMillis: json['ADDED_BY_DATE_MILLIS'] ?? 0,
+      addedByDateMillis: json['ADDED_BY_DATE_MILLIS'] != null ? json['ADDED_BY_DATE_MILLIS'].toInt() : 0,
       addedById: json['ADDED_BY_ID'] ?? '',
       addedByName: json['ADDED_BY_NAME'] ?? '',
       addedByPhone: json['ADDED_BY_PHONE'] ?? '',
@@ -247,11 +271,11 @@ class CustomerModel {
       buildingNumber: json['BUILDING_NUMBER'] ?? '',
       coupons: json['COUPONS'] ?? {},
       couponAmount: (json['COUPON_AMOUNT'] ?? 0).toDouble(),
-      couponCount: (json['COUPON_COUNT'] ?? 0),
+      couponCount: json['COUPON_COUNT'] != null ? json['COUPON_COUNT'].toInt() : 0,
       couponPurchased: json['COUPON_PURCHASED'] ?? '',
       currentPrize: (json['CURRENT_PRIZE'] ?? 0).toDouble(),
       currentSupplier: json['CURRENT_SUPPLIER'] ?? '',
-      currentWeeklyConsumption: (json['CURRENT_WEEKLY_CONSUMPTION'] ?? 0),
+      currentWeeklyConsumption: json['CURRENT_WEEKLY_CONSUMPTION'] != null ? json['CURRENT_WEEKLY_CONSUMPTION'].toInt() : 0,
       customerCategory: json['CUSTOMER_CATEGORY'] ?? '',
       customerId: json['CUSTOMER_ID'] ?? '',
       customerName: json['CUSTOMER_NAME'] ?? '',
@@ -260,7 +284,7 @@ class CustomerModel {
       customerStatus: json['CUSTOMER_STATUS'] ?? '',
       deliveryDay: json['DELIVERY_DAY'] ?? '',
       dndStatus: json['DND_STATUS'] ?? '',
-      dsrBottles: (json['DSR_BOTTLES'] ?? 0),
+      dsrBottles: json['DSR_BOTTLES'] != null ? json['DSR_BOTTLES'].toInt() : 0,
       emailId: json['EMAIL_ID'] ?? '',
       enquiryDate: json['ENQUIRY_DATE'] ?? Timestamp.now(),
       enquiryId: json['ENQUIRY_ID'] ?? '',
@@ -269,25 +293,25 @@ class CustomerModel {
       fiveGallonBottle: json['FIVE_GALLON_BOTTLE'] ?? {},
       floor: json['FLOOR'] ?? '',
       followUpDate: json['FOLLOW_UP_DATE'] ?? Timestamp.now(),
-      followUpDateMillis: json['FOLLOW_UP_DATE_MILLIS'] ?? 0,
+      followUpDateMillis: json['FOLLOW_UP_DATE_MILLIS'] != null ? json['FOLLOW_UP_DATE_MILLIS'].toInt() : 0,
       landMark: json['LAND_MARK'] ?? '',
       latitude: (json['LATITUDE'] ?? 0).toDouble(),
       location: json['LOCATION'] ?? '',
       longitude: (json['LONGITUDE'] ?? 0).toDouble(),
       mainRoad: json['MAIN_ROAD'] ?? '',
       nameSearch: json['NAME_SEARCH'] ?? '',
-      numberOfDispenser: (json['NUMBER_OF_DISPENSER'] ?? 0),
+      numberOfDispenser: json['NUMBER_OF_DISPENSER'] != null ? json['NUMBER_OF_DISPENSER'].toInt() : 0,
       paymentType: json['PAYMENT_TYPE'] ?? [],
       products: json['PRODUCTS'] ?? {},
       recentlyAdded: json['RECENTLY_ADDED'] ?? '',
       region: json['REGION'] ?? '',
       regionId: json['REGION_ID'] ?? '',
       remarks: json['REMARKS'] ?? '',
-      requiredBottles: (json['REQUIRED_BOTTLES'] ?? 0),
+      requiredBottles: json['REQUIRED_BOTTLES'] != null ? json['REQUIRED_BOTTLES'].toInt() : 0,
       roomNumber: json['ROOM_NUMBER'] ?? '',
       routeNumber: json['ROUTE_NUMBER'] ?? '',
       saleDate: json['SALE_DATE'] ?? Timestamp.now(),
-      saleDateMilli: json['SALE_DATE_MILLI'] ?? 0,
+      saleDateMilli: json['SALE_DATE_MILLI'] != null ? json['SALE_DATE_MILLI'].toInt() : 0,
       sameAsMobile: json['SAME_AS_MOBILE'] ?? false,
       streetName: json['STREET_NAME'] ?? '',
       totalAmount: (json['TOTAL_AMOUNT'] ?? 0).toDouble(),

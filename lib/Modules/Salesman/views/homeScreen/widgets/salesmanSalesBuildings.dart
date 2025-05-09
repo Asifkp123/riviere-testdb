@@ -401,7 +401,7 @@ class FloorTile extends StatelessWidget {
       itemBuilder: (context56, index) {
         return Padding(
           padding: const EdgeInsets.only(top: 8.0),
-          child: PendingOrderDetailCard(items: floor.enquiries[index],addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+          child: PendingOrderDetailCard(items: floor.enquiries[index],addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,from: '',),
         );
       },
     );

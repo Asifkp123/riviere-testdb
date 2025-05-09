@@ -21,7 +21,9 @@ class BuildingWithFloorsCardList extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String region;
-  BuildingWithFloorsCardList({Key? key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.region,}) : super(key: key,);
+  String regionId;
+  BuildingWithFloorsCardList({Key? key,required this.addedById,required this.addedByName,
+    required this.addedByPhone,required this.region,required this.regionId,}) : super(key: key,);
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +46,7 @@ class BuildingWithFloorsCardList extends StatelessWidget {
               building: building,
               provider: provider,
               addedByPhone: addedByPhone,addedById: addedById,
-              addedByName: addedByName,region: region,buildingId:building.buildingId ,
+              addedByName: addedByName,region: region,buildingId:building.buildingId,regionId: regionId,
 
             );
           },
@@ -63,6 +65,7 @@ class BuildingTile extends StatelessWidget {
   String fromWhere;
   String region;
   String buildingId;
+  String regionId;
 
   BuildingTile({
     super.key,
@@ -74,6 +77,7 @@ class BuildingTile extends StatelessWidget {
     required this.fromWhere,
     required this.region,
     required this.buildingId,
+    required this.regionId,
   });
 
   @override
@@ -172,7 +176,7 @@ class BuildingTile extends StatelessWidget {
                                         showDialog(
                                           context: context,
                                           builder: (BuildContext context) {
-                                            return  RouteDayDialog(regionName: region,buildingId: buildingId,);
+                                            return  RouteDayDialog(regionName: region,buildingId: buildingId,regionId: regionId,);
                                           },
                                         );
                                       },
@@ -828,14 +832,15 @@ class IconTextButton_Widget extends StatelessWidget {
   }
 }
 
+
 // class RouteDayDialog extends StatelessWidget {
 //   final String regionName;
 //   final String buildingId;
-//   const RouteDayDialog({Key? key, required this.regionName,required this.buildingId,}) : super(key: key);
+//   final String regionId;
+//   const RouteDayDialog({Key? key, required this.regionName, required this.buildingId,required this.regionId}) : super(key: key);
 //
 //   @override
 //   Widget build(BuildContext context) {
-//
 //     final provider = Provider.of<SalesManagerMainProvider>(context);
 //     const Color blueTab = Color(0xFF008ED0);
 //
@@ -952,8 +957,8 @@ class IconTextButton_Widget extends StatelessWidget {
 //                   Container(
 //                     padding: const EdgeInsets.symmetric(horizontal: 16),
 //                     decoration: BoxDecoration(
-//                       borderRadius: BorderRadius.circular(15),
-//                       color: Colors.white
+//                         borderRadius: BorderRadius.circular(15),
+//                         color: Colors.white
 //                     ),
 //                     child: DropdownButtonHideUnderline(
 //                       child: DropdownButton<String>(
@@ -993,7 +998,6 @@ class IconTextButton_Widget extends StatelessWidget {
 //             // Buttons
 //             Row(
 //               children: [
-//                 // Cancel button
 //                 Expanded(
 //                   child: OutlinedButton(
 //                     onPressed: () {
@@ -1004,12 +1008,12 @@ class IconTextButton_Widget extends StatelessWidget {
 //                       shape: RoundedRectangleBorder(
 //                         borderRadius: BorderRadius.circular(32),
 //                       ),
-//                       side: const BorderSide( color:  Color(0xff2C3F9D),),
+//                       side: const BorderSide(color: Color(0xff2C3F9D),),
 //                     ),
 //                     child: Text(
 //                       'Cancel',
 //                       style: GoogleFonts.poppins(
-//                         color:  Color(0xff2C3F9D),
+//                         color: Color(0xff2C3F9D),
 //                         fontSize: 14,
 //                         fontWeight: FontWeight.w600,
 //                       ),
@@ -1018,22 +1022,98 @@ class IconTextButton_Widget extends StatelessWidget {
 //                 ),
 //                 const SizedBox(width: 16),
 //
-//                 // Submit button
 //                 Expanded(
 //                   child: ElevatedButton(
-//                     onPressed: () {
+//                     onPressed: () async {
+//                       try {
+//                         final bool isRouteUpdate = provider.isRouteTab;
+//                         if (!isRouteUpdate && provider.selectedDay == "Select Day") {
+//                           ScaffoldMessenger.of(context).showSnackBar(
+//                             SnackBar(
+//                               content: Text('Please choose a day'),
+//                               backgroundColor: Colors.red,
+//                               duration: const Duration(seconds: 2),
+//                             ),
+//                           );
+//                           return;
+//                         }
 //
-//                       ScaffoldMessenger.of(context).showSnackBar(
-//                         SnackBar(
-//                           content: Text('Successfully changed'),
-//                           backgroundColor: Colors.green,
-//                           duration: const Duration(seconds: 2),
-//                         ),
-//                       );
-//                       Navigator.pop(context);
+//
+//                         String valueToUpdate;
+//
+//                         if (isRouteUpdate) {
+//
+//                           if (provider.forChangeRoute == "Select Route") {
+//
+//                             ScaffoldMessenger.of(context).showSnackBar(
+//                               SnackBar(
+//                                 content: Text('Please choose a route'),
+//                                 backgroundColor: Colors.red,
+//                                 duration: const Duration(seconds: 2),
+//                               ),
+//                             );
+//                             return;
+//                           }
+//                           valueToUpdate = provider.forChangeRoute;
+//                         } else {
+//
+//                           valueToUpdate = provider.selectedDay;
+//                         }
+//
+//
+//                         await provider.updateRouteOrDay(
+//                           buildingId: buildingId,
+//                           isRouteUpdate: isRouteUpdate,
+//                           newValue: valueToUpdate,
+//                         );
+//
+//
+//                         if (context.mounted) {
+//                           String message = '';
+//
+//                           final bool isRouteChanged = provider.forChangeRoute != "Select Route";
+//                           final bool isDayChanged = provider.selectedDay != "Select Day";
+//
+//                           if (isRouteChanged && isDayChanged) {
+//                             message = 'Route and Day changed successfully';
+//                           } else if (isRouteChanged) {
+//                             message = 'Route changed successfully';
+//                           } else if (isDayChanged) {
+//                             message = 'Day changed successfully';
+//                             // await provider.getCustomerCountsByRouteAndDay(regionId);
+//
+//                           }
+//
+//                           ScaffoldMessenger.of(context).showSnackBar(
+//                             SnackBar(
+//                               content: Text(message),
+//                               backgroundColor: Colors.green,
+//                               duration: const Duration(seconds: 2),
+//                             ),
+//                           );
+//
+//                           provider.forChangeRouteUpdate("Select Route");
+//                           provider.setDay("Select Day");
+//                           provider.setTab(true);
+//                           Navigator.pop(context);
+//                         }
+//
+//
+//                       } catch (e) {
+//
+//                         if (context.mounted) {
+//                           ScaffoldMessenger.of(context).showSnackBar(
+//                             SnackBar(
+//                               content: Text('error: $e'),
+//                               backgroundColor: Colors.red,
+//                               duration: const Duration(seconds: 2),
+//                             ),
+//                           );
+//                         }
+//                       }
 //                     },
 //                     style: ElevatedButton.styleFrom(
-//                       backgroundColor:  Color(0xff2C3F9D),
+//                       backgroundColor: Color(0xff2C3F9D),
 //                       padding: const EdgeInsets.symmetric(vertical: 12),
 //                       shape: RoundedRectangleBorder(
 //                         borderRadius: BorderRadius.circular(32),
@@ -1048,7 +1128,7 @@ class IconTextButton_Widget extends StatelessWidget {
 //                       ),
 //                     ),
 //                   ),
-//                 ),
+//                 )
 //               ],
 //             ),
 //           ],
@@ -1060,7 +1140,8 @@ class IconTextButton_Widget extends StatelessWidget {
 class RouteDayDialog extends StatelessWidget {
   final String regionName;
   final String buildingId;
-  const RouteDayDialog({Key? key, required this.regionName, required this.buildingId}) : super(key: key);
+  final String regionId;
+  const RouteDayDialog({Key? key, required this.regionName, required this.buildingId, required this.regionId}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -1150,10 +1231,10 @@ class RouteDayDialog extends StatelessWidget {
             const SizedBox(height: 16),
 
             if (provider.isRouteTab)
-            // Route dropdown
+            // Route dropdown with hint
               CustomDropDownButton(
-                items: provider.routeNumberChange,
-                initialValue: provider.forChangeRoute,
+                items: provider.routeNumberChange.where((item) => item != "Select Route").toList(),
+                initialValue: provider.forChangeRoute == "Select Route" ? null : provider.forChangeRoute,
                 onChanged: (selected) {
                   if (selected != null) {
                     provider.forChangeRouteUpdate(selected);
@@ -1164,7 +1245,7 @@ class RouteDayDialog extends StatelessWidget {
                 textColor: black1111,
               )
             else
-            // Day dropdown - standard Flutter dropdown
+            // Day dropdown with hint
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1186,7 +1267,14 @@ class RouteDayDialog extends StatelessWidget {
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         isExpanded: true,
-                        value: provider.selectedDay,
+                        value: provider.selectedDay == "Select Day" ? null : provider.selectedDay,
+                        hint: Text(
+                          'Select Day',
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            color: Colors.grey,
+                          ),
+                        ),
                         icon: const Icon(Icons.keyboard_arrow_down),
                         style: GoogleFonts.poppins(
                           fontSize: 14,
@@ -1198,7 +1286,6 @@ class RouteDayDialog extends StatelessWidget {
                           }
                         },
                         items: [
-                          'Select Day',
                           'Monday',
                           'Tuesday',
                           'Wednesday',
@@ -1251,7 +1338,7 @@ class RouteDayDialog extends StatelessWidget {
                     onPressed: () async {
                       try {
                         final bool isRouteUpdate = provider.isRouteTab;
-                        if (!isRouteUpdate && provider.selectedDay == "Select Day") {
+                        if (!isRouteUpdate && (provider.selectedDay == null || provider.selectedDay == "Select Day")) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text('Please choose a day'),
@@ -1267,7 +1354,7 @@ class RouteDayDialog extends StatelessWidget {
 
                         if (isRouteUpdate) {
 
-                          if (provider.forChangeRoute == "Select Route") {
+                          if (provider.forChangeRoute == null || provider.forChangeRoute == "Select Route") {
 
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
@@ -1295,8 +1382,8 @@ class RouteDayDialog extends StatelessWidget {
                         if (context.mounted) {
                           String message = '';
 
-                          final bool isRouteChanged = provider.forChangeRoute != "Select Route";
-                          final bool isDayChanged = provider.selectedDay != "Select Day";
+                          final bool isRouteChanged = provider.forChangeRoute != null && provider.forChangeRoute != "Select Route";
+                          final bool isDayChanged = provider.selectedDay != null && provider.selectedDay != "Select Day";
 
                           if (isRouteChanged && isDayChanged) {
                             message = 'Route and Day changed successfully';
@@ -1304,6 +1391,8 @@ class RouteDayDialog extends StatelessWidget {
                             message = 'Route changed successfully';
                           } else if (isDayChanged) {
                             message = 'Day changed successfully';
+                            // await provider.getCustomerCountsByRouteAndDay(regionId);
+
                           }
 
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -1359,7 +1448,6 @@ class RouteDayDialog extends StatelessWidget {
     );
   }
 }
-
 class CustomDropDownButton extends StatefulWidget {
   final List<String> items;
   final double? fontSize;

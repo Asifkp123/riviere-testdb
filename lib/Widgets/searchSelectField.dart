@@ -13,10 +13,11 @@ import '../Constants/fontWeights.dart';
 
 class SearchSelectWidget extends StatelessWidget {
 String regionId;
+String userId;
 
   bool showSuggestions = false;
 
-  SearchSelectWidget({super.key,required this.regionId});
+  SearchSelectWidget({super.key,required this.regionId,required this.userId});
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +66,7 @@ String regionId;
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 8.0),
                                       child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                         decoration: BoxDecoration(
                                           color: blue3F9D.withOpacity(0.2),
                                           borderRadius: BorderRadius.circular(16),
@@ -74,7 +75,7 @@ String regionId;
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text(
-                                              cashierPro.selectedSearchFilter,
+                                              cashierPro.searchFieldName(cashierPro.selectedSearchFilter),
                                               style: GoogleFonts.poppins(
                                                 color: blue3F9D,
                                                 fontSize: 14,
@@ -85,7 +86,7 @@ String regionId;
                                               onTap: () {
                                                 cashierPro.clearSearchFilter();
                                               },
-                                              child: Icon(
+                                              child: const Icon(
                                                 Icons.close,
                                                 size: 16,
                                                 color: blue3F9D,
@@ -111,12 +112,12 @@ String regionId;
                                             cashierPro.notifyListeners();
                                           }
                                         }
-
                                       },
+                                       readOnly: cashierPro.selectedSearchFilter.isEmpty?true:false,
                                       decoration: InputDecoration(
                                         hintText: cashierPro.selectedSearchFilter.isEmpty
                                             ? 'Search...'
-                                            : 'Search in ${cashierPro.selectedSearchFilter}',
+                                            : 'Search in ${cashierPro.searchFieldName(cashierPro.selectedSearchFilter)}',
                                         prefixIcon: const Icon(Icons.search, color: Colors.grey),
                                         suffixIcon: cashierPro.searchRouteOrSeCt.text.isNotEmpty
                                             ? IconButton(
@@ -129,7 +130,7 @@ String regionId;
                                         )
                                             : (cashierPro.isSearchFocused
                                             ? IconButton(
-                                          icon: Icon(Icons.close),
+                                          icon: const Icon(Icons.close),
                                           onPressed: () {
                                             cashierPro.setSearchFocused(false);
                                             FocusScope.of(context).unfocus();
@@ -148,48 +149,48 @@ String regionId;
                             ),
                           ),
                           const SizedBox(width: 8),
-                          GestureDetector(
-                            onTap: () {
-                              if (cashierPro.selectedSearchFilter.isNotEmpty) {
-                              if (cashierPro.searchRouteOrSeCt.text.isNotEmpty) {
-                                cashierPro.searchSalesExecutiveOrRouteNumber(cashierPro.searchRouteOrSeCt.text, regionId);
-                              } else {
-                                cashierPro.salesExecutiveAndRouteList.clear();
-                                cashierPro.notifyListeners();
-                              }
-                              }
-
-                            },
-                            child: Container(
-                              height: 40,
-                              width: 116,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(30),
-                                color: blue2C3F,
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    "Search",
-                                    style: GoogleFonts.poppins(
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 14,
-                                      color: whiteFFFF,
-                                    ),
-                                  ),
-                                  const SizedBox(
-                                    width: 5,
-                                  ),
-                                  const Icon(
-                                    Icons.search_rounded,
-                                    color: whiteFFFF,
-                                    size: 15,
-                                  )
-                                ],
-                              ),
-                            ),
-                          ),
+                          // GestureDetector(
+                          //   onTap: () {
+                          //     if (cashierPro.selectedSearchFilter.isNotEmpty) {
+                          //     if (cashierPro.searchRouteOrSeCt.text.isNotEmpty) {
+                          //       cashierPro.searchSalesExecutiveOrRouteNumber(cashierPro.searchRouteOrSeCt.text, regionId);
+                          //     } else {
+                          //       cashierPro.salesExecutiveAndRouteList.clear();
+                          //       cashierPro.notifyListeners();
+                          //     }
+                          //     }
+                          //
+                          //   },
+                          //   child: Container(
+                          //     height: 40,
+                          //     width: 116,
+                          //     decoration: BoxDecoration(
+                          //       borderRadius: BorderRadius.circular(30),
+                          //       color: blue2C3F,
+                          //     ),
+                          //     child: Row(
+                          //       mainAxisAlignment: MainAxisAlignment.center,
+                          //       children: [
+                          //         Text(
+                          //           "Search",
+                          //           style: GoogleFonts.poppins(
+                          //             fontWeight: FontWeight.w500,
+                          //             fontSize: 14,
+                          //             color: whiteFFFF,
+                          //           ),
+                          //         ),
+                          //         const SizedBox(
+                          //           width: 5,
+                          //         ),
+                          //         const Icon(
+                          //           Icons.search_rounded,
+                          //           color: whiteFFFF,
+                          //           size: 15,
+                          //         )
+                          //       ],
+                          //     ),
+                          //   ),
+                          // ),
                         ],
                       );
                     }
@@ -205,7 +206,7 @@ String regionId;
                         Expanded(
                           child: GestureDetector(
                             onTap: () {
-                              cashierPro.setSearchFilter('Sales Executive');
+                              cashierPro.setSearchFilter('SALES_EXECUTIVE');
                               cashierPro.searchRouteOrSeCt.clear();
                             },
                             child: Container(
@@ -228,7 +229,7 @@ String regionId;
                         Expanded(
                           child: GestureDetector(
                             onTap: () {
-                              cashierPro.setSearchFilter('Route');
+                              cashierPro.setSearchFilter('ROUTE');
                               cashierPro.searchRouteOrSeCt.clear();
                             },
                             child: Container(
@@ -254,6 +255,7 @@ String regionId;
 
                 Consumer<CashierProvider>(
                   builder: (context33, cashierPro, child) {
+                    Set<String> shownRoutes = {};
                     return cashierPro.salesExecutiveAndRouteList.isNotEmpty && cashierPro.isSearchFocused
                         ? Expanded(
                       child: ListView.builder(
@@ -263,17 +265,24 @@ String regionId;
                           final item = cashierPro.salesExecutiveAndRouteList[index];
                           final query = cashierPro.searchRouteOrSeCt.text;
                           final queryLower = query.toLowerCase();
+
                           bool nameMatches = item.staffName.toLowerCase().contains(queryLower);
                           String displayText = item.staffName;
                           String matchingRoute = "";
+
                           for (String route in item.routeNumber) {
                             if (route.toLowerCase().contains(queryLower)) {
                               matchingRoute = route;
                               break;
                             }
                           }
+
                           // If route matches and name doesn't, show the route instead
                           if (matchingRoute.isNotEmpty && !nameMatches) {
+                            if (shownRoutes.contains(matchingRoute)) {
+                              return SizedBox.shrink(); // Skip duplicates
+                            }
+                            shownRoutes.add(matchingRoute);
                             displayText = matchingRoute;
                           }
 
@@ -289,7 +298,7 @@ String regionId;
                               DateTime day = DateTime.now();
                               DateTime firstDate = DateTime(day.year, day.month, day.day);
                               DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-
+                              cashierPro.clearHomeSearchCt();
                               showDialog(
                                 context: context,
                                 barrierDismissible: false,
@@ -297,35 +306,39 @@ String regionId;
                               );
 
                               try {
-                                cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
-                                if (item.searchType != "Route") {
+                                cashierPro.clearSettlementControllers();
+                                if (item.searchType != "ROUTE") {
+                                  cashierPro.fetchCreditAmount(item.staffId);
+                                  cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
                                   String queryId = "QUERY${DateTime.now().millisecondsSinceEpoch}";
                                   cashierPro.selectCashierDate(day);
-                                  await cashierPro.fetchSeOrRouteSalesReport(item.docId, firstDate, endDate);
+                                  await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
                                   cashierPro.setSearchFocused(false);
                                   FocusScope.of(context).unfocus();
                                   await cashierPro.fetchStoreStatusForCashier(
-                                    item.regionId, item.routeNumber.first, '', 'SALES_EXECUTIVE', firstDate, endDate,);
+                                    item.regionId, '',item.staffId, 'SALES_EXECUTIVE', firstDate, endDate,);
                                   Navigator.of(context).pop(); // Close loading dialog
+                                  cashierPro.setSearchStaffDetails(
+                                      item.staffJobRole,item.staffName,item.staffId,item.staffPhone, item.searchType,
+                                      item.routeNumber, item.creditLimit);
                                   callNext(
                                     CashierHomeScreen(
                                       docId: item.docId,
                                       fromWhere: 'SALES_EXECUTIVE',
                                       regionId: item.regionId,
                                       routeNumber: item.routeNumber.first,
-                                      searchedModel: item,queryId: queryId,
+                                      searchedModel: item,queryId: queryId, cashierId:userId,
                                     ),
                                     context,
                                   );
-                                  List<String> staffNames = [];
-                                  staffNames.add(item.staffName);
-                                  List<String> staffIds = [];
-                                  staffIds.add(item.staffId);
-                                  cashierPro.addCashierSearchedTabsIntoDb('SALES_EXECUTIVE',item.docId, staffNames,staffIds,item.routeNumber.first,queryId);
-                                } else {
+
+                                }
+                                else {
                                   String queryId = "QUERY${DateTime.now().millisecondsSinceEpoch}";
                                   await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
                                   if (cashierPro.searchedSalesMansList.isNotEmpty) {
+                                    cashierPro.fetchCreditAmount(cashierPro.searchedSalesMansList.first.staffId);
+                                    cashierPro.checkSettlementStatus(cashierPro.searchedSalesMansList.first.staffId,firstDate,endDate);
                                     final firstDoc = cashierPro.searchedSalesMansList.first.docId;
                                     await cashierPro.fetchSeOrRouteSalesReport(firstDoc, firstDate, endDate);
                                     cashierPro.setSearchFocused(false);
@@ -334,6 +347,12 @@ String regionId;
                                     await cashierPro.fetchStoreStatusForCashier(
                                       item.regionId, item.routeNumber.first, item.docId, 'ROUTE', firstDate, endDate,
                                     );
+                                    cashierPro.setSearchStaffDetails(cashierPro.searchedSalesMansList.first.staffJobRole,
+                                        cashierPro.searchedSalesMansList.first.staffName,
+                                        cashierPro.searchedSalesMansList.first.staffId,
+                                        cashierPro.searchedSalesMansList.first.staffPhone,
+                                        "ROUTE",
+                                        item.routeNumber,cashierPro.searchedSalesMansList.first.creditLimit);
                                     Navigator.of(context).pop(); // Close loading dialog
                                     callNext(
                                       CashierHomeScreen(
@@ -341,12 +360,12 @@ String regionId;
                                         fromWhere: 'ROUTE',
                                         regionId: item.regionId,
                                         routeNumber: item.routeNumber.first,
-                                        searchedModel: item, queryId: queryId,
+
+                                        searchedModel: item, queryId: queryId,cashierId:userId,
                                       ),
                                       context,
                                     );
-                                    cashierPro.addCashierSearchedTabsIntoDb('ROUTE',item.docId,cashierPro.searchedSalesMansList.map((e) => e.staffName).toList(),
-                                      cashierPro.searchedSalesMansList.map((e) => e.docId).toList(),item.routeNumber.first,queryId);
+
                                   } else {
                                     Navigator.of(context).pop(); // Close if no results
                                     ScaffoldMessenger.of(context).showSnackBar(
@@ -354,8 +373,8 @@ String regionId;
                                     );
                                   }
                                 }
-                               cashierPro.clearSettlementControllers();
-                               cashierPro.fetchCreditAmount(item.staffId);
+
+
 
 
                               } catch (e) {

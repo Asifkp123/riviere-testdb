@@ -2,7 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:excel/excel.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-// import 'dart:html' as html;
 
 import '../models/cashSettleMentModel.dart';
 
@@ -15,39 +14,104 @@ class CashierSettlementProvider with ChangeNotifier {
   bool _isLoading = false;
   bool _hasMoreData = true;
   DocumentSnapshot? _lastDocument;
-  final int _pageSize = 10; // Number of documents per page
-  String _searchQuery = ''; // For search functionality
-  String? _filterDate; // For filtering by date
-  String? _filterCashier; // For filtering by cashier
+  final int _pageSize = 10;
+  int _currentPageIndex = 1;
+  int _totalDocs = 0;
+  String _searchQuery = '';
+  String? _filterDate;
+  String? _filterCashier;
+  List<List<DocumentSnapshot>> _settlementPages = [];
 
   List<CashierSettlement> get settlements => _settlements;
   bool get isLoading => _isLoading;
   bool get hasMoreData => _hasMoreData;
+  int get currentPageIndex => _currentPageIndex;
+  int get pageSize => _pageSize;
+  int get totalDocs => _totalDocs;
 
-  // Fetch settlements with pagination, search, and filtering
-  Future<void> fetchSettlements({bool isRefresh = false}) async {
-    print("Fetching settlements, isRefresh: $isRefresh");
-    if (_isLoading || (!isRefresh && !_hasMoreData)) {
-      print("Exiting: _isLoading: $_isLoading, _hasMoreData: $_hasMoreData");
+  Future<void> fetchTotalDocCount() async {
+    Query query = _settlementReports;
+
+    if (_filterDate != null && _filterDate!.isNotEmpty) {
+      try {
+        List<String> dateParts = _filterDate!.split('/');
+        if (dateParts.length == 3) {
+          int day = int.parse(dateParts[0]);
+          int month = int.parse(dateParts[1]);
+          int year = int.parse(dateParts[2]);
+          DateTime startDate = DateTime(year, month, day);
+          DateTime endDate = DateTime(year, month, day, 23, 59, 59, 999);
+          Timestamp startTimestamp = Timestamp.fromDate(startDate);
+          Timestamp endTimestamp = Timestamp.fromDate(endDate);
+          query = query
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+              .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
+        }
+      } catch (e) {
+        print("Error parsing filterDate: $e");
+      }
+    }
+
+    if (_searchQuery.isNotEmpty) {
+      query = query
+          .where('CASHIER', isGreaterThanOrEqualTo: _searchQuery)
+          .where('CASHIER', isLessThanOrEqualTo: '$_searchQuery\uf8ff');
+    }
+
+    AggregateQuerySnapshot snapshot = await query.count().get();
+    _totalDocs = snapshot.count ?? 0;
+    notifyListeners();
+  }
+
+  void _processFetchedSettlements(List<DocumentSnapshot> docs) {
+    _settlements.clear();
+    _settlements.addAll(docs.map((doc) {
+      return CashierSettlement.fromMap(doc.data() as Map<String, dynamic>, doc.id);
+    }).toList());
+  }
+
+  Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber}) async {
+    print("Fetching settlements, isRefresh: $isRefresh, pageNumber: $pageNumber");
+    if (_isLoading) {
+      print("Exiting: _isLoading: $_isLoading");
       return;
     }
 
     _isLoading = true;
+    notifyListeners();
+
     if (isRefresh) {
-      print("Refreshing: Clearing settlements and resetting lastDocument");
+      print("Refreshing: Clearing settlements and resetting pagination");
       _settlements.clear();
+      _settlementPages.clear();
       _lastDocument = null;
       _hasMoreData = true;
+      _currentPageIndex = 1;
     }
-    notifyListeners();
+
+    if (pageNumber != null) {
+      if (pageNumber <= _settlementPages.length) {
+        _currentPageIndex = pageNumber;
+        _lastDocument = _settlementPages[pageNumber - 1].isNotEmpty ? _settlementPages[pageNumber - 1].last : null;
+        _hasMoreData = pageNumber < (totalDocs / pageSize).ceil();
+        _processFetchedSettlements(_settlementPages[pageNumber - 1]);
+        _isLoading = false;
+        notifyListeners();
+        return;
+      }
+
+      while (_currentPageIndex < pageNumber) {
+        await fetchNextPage();
+        if (!_hasMoreData) break;
+      }
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
 
     try {
       Query query = _settlementReports;
-      print("Collection Path: ${_settlementReports.path}");
-      print("Search Query: $_searchQuery");
-      print("Filter Date: $_filterDate");
 
-      // Apply date filter and order by ADDED_DATE first
       if (_filterDate != null && _filterDate!.isNotEmpty) {
         try {
           List<String> dateParts = _filterDate!.split('/');
@@ -59,87 +123,166 @@ class CashierSettlementProvider with ChangeNotifier {
             DateTime endDate = DateTime(year, month, day, 23, 59, 59, 999);
             Timestamp startTimestamp = Timestamp.fromDate(startDate);
             Timestamp endTimestamp = Timestamp.fromDate(endDate);
-            print("Applying date range filter: $startTimestamp to $endTimestamp");
-            // Order by ADDED_DATE first
             query = query.orderBy('ADDED_DATE');
             query = query
                 .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
                 .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
-          } else {
-            print("Invalid date format: $_filterDate");
           }
         } catch (e) {
           print("Error parsing filterDate: $e");
         }
       }
 
-      // Apply search query if provided (search on CASHIER)
       if (_searchQuery.isNotEmpty) {
-        print("Applying search query on CASHIER");
-        // Add secondary ordering by CASHIER
         query = query.orderBy('CASHIER');
         query = query
             .where('CASHIER', isGreaterThanOrEqualTo: _searchQuery)
             .where('CASHIER', isLessThanOrEqualTo: '$_searchQuery\uf8ff');
       } else if (_filterDate == null || _filterDate!.isEmpty) {
-        // If no date filter, order by document ID
-        print("Ordering by document ID");
         query = query.orderBy(FieldPath.documentId, descending: true);
       }
 
-      // Apply pagination
-      print("Page Size: $_pageSize, Last Document: ${_lastDocument?.id}");
       query = query.limit(_pageSize);
       if (_lastDocument != null) {
         query = query.startAfterDocument(_lastDocument!);
       }
 
       QuerySnapshot snapshot = await query.get();
-      print("Docs fetched: ${snapshot.docs.length}");
-
       if (snapshot.docs.isEmpty) {
-        print("No more data available");
         _hasMoreData = false;
       } else {
         _lastDocument = snapshot.docs.last;
-        _settlements.addAll(snapshot.docs.map((doc) {
-          return CashierSettlement.fromMap(doc.data() as Map<String, dynamic>, doc.id);
-        }).toList());
-        print("Settlements updated: ${_settlements.length}");
+        _settlementPages.add(snapshot.docs);
+        _currentPageIndex = _settlementPages.length;
+        _processFetchedSettlements(snapshot.docs);
+        _hasMoreData = snapshot.docs.length == _pageSize && _currentPageIndex < (totalDocs / pageSize).ceil();
       }
     } catch (e) {
       print("Error fetching settlements: $e");
     } finally {
       _isLoading = false;
-      print("Loading complete, notifying listeners");
       notifyListeners();
     }
   }
+
+  Future<void> fetchNextPage() async {
+    print("Next page fetch started");
+
+    int totalPages = (totalDocs / pageSize).ceil();
+    if (_currentPageIndex >= totalPages) {
+      print("Reached end of pages");
+      _hasMoreData = false;
+      notifyListeners();
+      return;
+    }
+
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      Query query = _settlementReports;
+
+      if (_filterDate != null && _filterDate!.isNotEmpty) {
+        try {
+          List<String> dateParts = _filterDate!.split('/');
+          if (dateParts.length == 3) {
+            int day = int.parse(dateParts[0]);
+            int month = int.parse(dateParts[1]);
+            int year = int.parse(dateParts[2]);
+            DateTime startDate = DateTime(year, month, day);
+            DateTime endDate = DateTime(year, month, day, 23, 59, 59, 999);
+            Timestamp startTimestamp = Timestamp.fromDate(startDate);
+            Timestamp endTimestamp = Timestamp.fromDate(endDate);
+            query = query.orderBy('ADDED_DATE');
+            query = query
+                .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+                .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
+          }
+        } catch (e) {
+          print("Error parsing filterDate: $e");
+        }
+      }
+
+      if (_searchQuery.isNotEmpty) {
+        query = query.orderBy('CASHIER');
+        query = query
+            .where('CASHIER', isGreaterThanOrEqualTo: _searchQuery)
+            .where('CASHIER', isLessThanOrEqualTo: '$_searchQuery\uf8ff');
+      } else if (_filterDate == null || _filterDate!.isEmpty) {
+        query = query.orderBy(FieldPath.documentId, descending: true);
+      }
+
+      query = query.startAfterDocument(_lastDocument!).limit(_pageSize);
+
+      final snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _settlementPages.add(snapshot.docs);
+        _lastDocument = snapshot.docs.last;
+        _currentPageIndex++;
+        _processFetchedSettlements(snapshot.docs);
+        _hasMoreData = snapshot.docs.length == _pageSize && _currentPageIndex < totalPages;
+        print("Fetched ${snapshot.docs.length} documents for page $_currentPageIndex");
+      } else {
+        _hasMoreData = false;
+        print("No more documents to load");
+      }
+    } catch (error) {
+      print("Failed to fetch next page: $error");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchPreviousPage() async {
+    if (_currentPageIndex <= 1 || _isLoading) {
+      return;
+    }
+
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      _currentPageIndex--;
+      _lastDocument = _settlementPages[_currentPageIndex - 1].isNotEmpty
+          ? _settlementPages[_currentPageIndex - 1].last
+          : null;
+      _processFetchedSettlements(_settlementPages[_currentPageIndex - 1]);
+      _hasMoreData = _currentPageIndex < (totalDocs / pageSize).ceil();
+    } catch (error) {
+      print("Failed to fetch previous page: $error");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   void setSearchQuery(String query) {
     _searchQuery = query;
     fetchSettlements(isRefresh: true);
+    fetchTotalDocCount();
   }
 
-  // Set date filter and refresh data
   void setDateFilter(String? date) {
     _filterDate = date;
     fetchSettlements(isRefresh: true);
+    fetchTotalDocCount();
   }
 
-  // Set cashier filter and refresh data
   void setCashierFilter(String? cashier) {
     _filterCashier = cashier;
     fetchSettlements(isRefresh: true);
+    fetchTotalDocCount();
   }
 
-  // Clear all filters and refresh data
   void clearFilters() {
     _searchQuery = '';
     _filterDate = null;
     _filterCashier = null;
     fetchSettlements(isRefresh: true);
+    fetchTotalDocCount();
   }
-
 
   Future<void> generateExcel() async {
     if (_settlements.isEmpty) {
@@ -147,11 +290,9 @@ class CashierSettlementProvider with ChangeNotifier {
       return;
     }
 
-    // Create a new Excel workbook
     final excel = Excel.createExcel();
     final sheet = excel['Settlements'];
 
-    // Title
     sheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
         .value = 'Cashier Settlements Report';
@@ -159,7 +300,6 @@ class CashierSettlementProvider with ChangeNotifier {
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
         .cellStyle = CellStyle(bold: true, fontSize: 14);
 
-    // Headers
     final headers = [
       'Doc ID',
       'Credit Limit',
@@ -191,7 +331,6 @@ class CashierSettlementProvider with ChangeNotifier {
       cell.cellStyle = CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
     }
 
-    // Data Rows
     int row = 3;
     for (var settlement in _settlements) {
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
@@ -242,29 +381,38 @@ class CashierSettlementProvider with ChangeNotifier {
       row++;
     }
 
-    // Auto column width
     for (int i = 0; i < headers.length; i++) {
       sheet.setColAutoFit(i);
     }
 
-    // Save the Excel file
     try {
       final bytes = excel.save();
       if (bytes != null) {
-        // final blob = html.Blob(
-        //     [bytes],
-        //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        // final url = html.Url.createObjectUrlFromBlob(blob);
-        // final anchor = html.AnchorElement(href: url)
-        //   ..setAttribute("download",
-        //       "settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-        //   ..style.display = 'none';
-        // html.document.body?.children.add(anchor);
-        // anchor.click();
-        // html.document.body?.children.remove(anchor);
-        // html.Url.revokeObjectUrl(url);
+        // File saving logic (commented out as in original)
       }
     } catch (e) {
       print('Error downloading Excel: $e');
     }
-  }}
+  }
+
+  void resetAndFetchPendingTaskProvider() {
+    resetPendingFilters();
+    fetchSettlements(isRefresh: true);
+    fetchTotalDocCount();
+  }
+
+  final TextEditingController searchController = TextEditingController();
+
+  void resetPendingFilters() {
+    _searchQuery = '';
+    _filterDate = null;
+    _filterCashier = null;
+    _lastDocument = null;
+    _hasMoreData = true;
+    _currentPageIndex = 1;
+    searchController.clear();
+    _settlements.clear();
+    _settlementPages.clear();
+    notifyListeners();
+  }
+}

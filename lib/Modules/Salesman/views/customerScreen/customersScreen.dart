@@ -27,6 +27,7 @@ class CustomersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("user"+userId);
     return Scaffold(
       backgroundColor: whiteF7F7,
       floatingActionButton: Consumer<SalesExecutiveProvider>(

@@ -1,4 +1,5 @@
- import 'package:flutter/material.dart';
+ import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -20,6 +21,7 @@ import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Finance Manager(Web)/Controllers/dashboardScreenController.dart';
 import '../Controllers/casher_controller.dart';
 import '../models/searchRoute_Model.dart';
+import '../models/search_tabs_Model.dart';
 import 'company_ adjustment_for_cashier.dart';
 import 'corporate_ customers_for_cashier.dart';
 import 'coupon_book_sale_for_cashier.dart';
@@ -28,9 +30,10 @@ import 'credit_settlement_screen.dart';
 import 'maintenancecharge_cashierscreen.dart';
 
 class CashierHomeScreen extends StatelessWidget {
-  String docId,fromWhere,regionId,routeNumber,queryId;
+  String docId,fromWhere,regionId,routeNumber,queryId,cashierId;
   SearchRouteAndSEModel searchedModel;
-  CashierHomeScreen({super.key,required this.docId,required this.fromWhere,required this.regionId,required this.routeNumber,required this.searchedModel,required this.queryId});
+  CashierHomeScreen({super.key,required this.docId,required this.fromWhere,required this.regionId,
+    required this.routeNumber,required this.searchedModel,required this.queryId,required this.cashierId});
 
   List<String> gridcount = [
     "Total Sales Amount",
@@ -82,7 +85,7 @@ class CashierHomeScreen extends StatelessWidget {
     // "Sales By Offline Coupon",
     // "Sales By Online Coupon",
     "Sales By Card",
-    "Penalty",
+    "Bottle Loss",
     // "Company Adjustment",
     "Corporate Customers",
     // "Maintenance Charge",
@@ -116,7 +119,7 @@ class CashierHomeScreen extends StatelessWidget {
     greenA500,
     violet13A2,
   ];
-  final ValueNotifier<int> selectedIndexNotifier = ValueNotifier<int>(0);
+
 
   @override
   Widget build(BuildContext context) {
@@ -143,101 +146,152 @@ class CashierHomeScreen extends StatelessWidget {
                         children: [
                           SizedBox(
                             height: 50,
-                            width: width*.75,
+                            width: width * 0.75,
                             child: Consumer<CashierProvider>(
-                              builder: (context52,cashierPro,child) {
-                                return ValueListenableBuilder<int>(
-                                  valueListenable: selectedIndexNotifier,
-                                  builder: (context56, selectedIndex, child) {
-                                    return ListView.builder(
-                                      shrinkWrap: true,
-                                      scrollDirection: Axis.horizontal,
-                                      itemCount: val.tabs.length,
-                                      itemBuilder: (context, index) {
-                                        final tab = val.tabs[index];
-                                        bool isSelected = index == selectedIndex;
+                              builder: (context98, cashierPro, child) {
+                                return StreamBuilder<List<SearchTabsModel>>(
+                                  stream: cashierPro.fetchCashierSearchedTabs(cashierId),
+                                  builder: (context56, snapshot) {
+                                    if (snapshot.connectionState == ConnectionState.waiting) {
+                                      return const Center(child: CircularProgressIndicator());
+                                    }
 
-                                        return Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 5),
-                                          child: GestureDetector(
-                                            onTap: () {
-                                              selectedIndexNotifier.value = index;
-                                            },
-                                            child: Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 10, vertical: 5),
-                                              width: 175,
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(15),
-                                                color: isSelected
-                                                    ? Colors.white
-                                                    : Colors.white
-                                                        .withOpacity(0.15),
-                                              ),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.spaceBetween,
-                                                children: [
-                                                  Container(
-                                                    height: 25,
-                                                    width: 25,
-                                                    decoration: const BoxDecoration(
-                                                      shape: BoxShape.circle,
-                                                      color:
-                                                          blue008E, // blue008E color
-                                                    ),
-                                                    child: Image.asset(
-                                                      "assets/icons/route.png",
-                                                      scale: 4,
-                                                    ),
+                                    if (snapshot.hasError) {
+                                      return Center(child: Text("Error: ${snapshot.error}"));
+                                    }
+                                    if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                                      cashierPro.cashierSearchedTabList = []; // Clear list
+                                      return const Text("");
+                                    }
+                                    cashierPro.cashierSearchedTabList = snapshot.data!;
+                                    return ValueListenableBuilder<int>(
+                                      valueListenable:cashierPro.selectedIndexNotifier,
+                                      builder: (context69, selectedIndex, _) {
+                                        return ListView.builder(
+                                          scrollDirection: Axis.horizontal,
+                                          itemCount: cashierPro.cashierSearchedTabList.length,
+                                          itemBuilder: (context56, index) {
+                                            final item = cashierPro.cashierSearchedTabList[index];
+                                            final isSelected = index == selectedIndex;
+
+                                            return Padding(
+                                              padding: const EdgeInsets.symmetric(horizontal: 5),
+                                              child: GestureDetector(
+                                                // onTap: () => selectedIndexNotifier.value = index,
+                                                onTap: () async {
+                                                  cashierPro.clearHomeSearchCt();
+                                                  cashierPro.notifySelectedSearchTab(index);
+                                                  DateTime day = DateTime.now();
+                                                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                                  DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                                                  showDialog(
+                                                    context: context,
+                                                    barrierDismissible: false,
+                                                    builder: (_) => const Center(child: CircularProgressIndicator()),
+                                                  );
+                                                  try {
+                                                    cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
+                                                    if (item.queryCategory != "ROUTE") {
+                                                      cashierPro.selectCashierDate(day);
+                                                      await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
+                                                      await cashierPro.fetchStoreStatusForCashier(
+                                                        item.regionId, '', item.staffId, 'SALES_EXECUTIVE', firstDate, endDate,);
+                                                      Navigator.of(context).pop();
+                                                      cashierPro.setSearchStaffDetails(
+                                                          item.staffJobRole,
+                                                          item.staffName,
+                                                          item.staffId,item.staffPhone,"SALES_EXECUTIVE",item.routeNumber,
+                                                          item.creditLimit);
+
+                                                    } else {
+
+                                                      await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
+                                                      if (cashierPro.searchedSalesMansList.isNotEmpty) {
+                                                        final firstDoc = cashierPro.searchedSalesMansList.first.docId;
+                                                        await cashierPro.fetchSeOrRouteSalesReport(firstDoc, firstDate, endDate);
+                                                        await cashierPro.fetchStoreStatusForCashier(
+                                                          item.regionId, item.routeNumber.first,item.staffId, 'ROUTE', firstDate, endDate,
+                                                        );
+                                                        Navigator.of(context).pop();
+                                                        cashierPro.setSalesmanSelection();
+                                                        cashierPro.setSearchStaffDetails(cashierPro.searchedSalesMansList.first.staffJobRole,
+                                                            cashierPro.searchedSalesMansList.first.staffName,
+                                                            cashierPro.searchedSalesMansList.first.staffId, cashierPro.searchedSalesMansList.first.staffPhone,"ROUTE",
+                                                            item.routeNumber,cashierPro.searchedSalesMansList.first.creditLimit);
+
+                                                        // callNextReplacement(
+                                                        //   CashierHomeScreen(
+                                                        //     docId: firstDoc,
+                                                        //     fromWhere: 'ROUTE',
+                                                        //     regionId: item.regionId,
+                                                        //     routeNumber: item.routeNumber,
+                                                        //     searchedModel: searchModel, queryId: item.queryId,cashierId:cashierId,
+                                                        //   ),
+                                                        //   context,
+                                                        // );
+
+                                                      } else {
+                                                        Navigator.of(context).pop(); // Close if no results
+                                                        ScaffoldMessenger.of(context).showSnackBar(
+                                                          const SnackBar(content: Text('No salesman found for this route.')),
+                                                        );
+                                                      }
+                                                    }
+                                                    cashierPro.clearSettlementControllers();
+                                                    cashierPro.fetchCreditAmount(item.staffId);
+
+
+                                                  } catch (e) {
+                                                    Navigator.of(context).pop(); // Ensure dialog is closed on error
+                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                      SnackBar(content: Text('Error: $e')),
+                                                    );
+                                                  }
+                                                },
+                                                child: Container(
+                                                  width: 175,
+                                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                                  decoration: BoxDecoration(
+                                                    borderRadius: BorderRadius.circular(15),
+                                                    color: isSelected ? Colors.white : Colors.white.withOpacity(0.15),
                                                   ),
-                                                  Text(
-                                                    tab["title"]!,
-                                                    style: GoogleFonts.poppins(
-                                                      fontWeight: FontWeight.w600,
-                                                      fontSize: 14,
-                                                      color: isSelected
-                                                          ? black1111
-                                                          : Colors.white,
-                                                    ),
-                                                  ),
-                                                  Consumer<CashierProvider>(
-                                                      builder: (context33, cashierPro, child) {
-                                                      return GestureDetector(
+                                                  child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    children: [
+                                                      Container(
+                                                        height: 25,
+                                                        width: 25,
+                                                        decoration: const BoxDecoration(
+                                                          shape: BoxShape.circle,
+                                                          color: blue008E,
+                                                        ),
+                                                        child: Image.asset(
+                                                          "assets/icons/route.png",
+                                                          scale: 4,
+                                                        ),
+                                                      ),
+                                                      Text(
+                                                        item.routeNumber.isNotEmpty?item.routeNumber.join(','):'',
+                                                        style: GoogleFonts.poppins(
+                                                          fontWeight: FontWeight.w600,
+                                                          fontSize: 14,
+                                                          color: isSelected ? black1111 : Colors.white,
+                                                        ),
+                                                      ),
+                                                      GestureDetector(
                                                         onTap: () {
-
-                                                          val.closeTab(index);
-                                                          if (selectedIndex == index) {
-                                                            if (val.tabs.isNotEmpty) {
-                                                              // Select the nearest tab: either the previous one or the next one
-                                                              selectedIndexNotifier
-                                                                      .value =
-                                                                  index > 0
-                                                                      ? index - 1
-                                                                      : 0;
-                                                            } else {
-                                                              // If no tabs remain, reset selectedIndexNotifier
-                                                              selectedIndexNotifier
-                                                                  .value = -1;
-                                                            }
-                                                          } else if (selectedIndex >
-                                                              index) {
-                                                            // Adjust selectedIndex if a tab before the selected one is closed
-                                                            selectedIndexNotifier
-                                                                    .value =
-                                                                selectedIndex - 1;
+                                                          if(cashierPro.cashierSearchedTabList.length==1){
+                                                            finish(context);
                                                           }
+                                                          cashierPro.clearSearchTabInHome(item.queryId, cashierId);
+
                                                         },
                                                         child: Container(
                                                           height: 25,
                                                           width: 25,
-                                                          decoration:
-                                                              const BoxDecoration(
+                                                          decoration: const BoxDecoration(
                                                             shape: BoxShape.circle,
-                                                            color:
-                                                                greyEBEB, // greyEBEB color
+                                                            color: greyEBEB,
                                                           ),
                                                           child: const Icon(
                                                             Icons.close,
@@ -245,21 +299,22 @@ class CashierHomeScreen extends StatelessWidget {
                                                             size: 18,
                                                           ),
                                                         ),
-                                                      );
-                                                    }
+                                                      ),
+                                                    ],
                                                   ),
-                                                ],
+                                                ),
                                               ),
-                                            ),
-                                          ),
+                                            );
+                                          },
                                         );
                                       },
                                     );
                                   },
                                 );
-                              }
+                              },
                             ),
                           )
+
                         ],
                       ),
                       Row(
@@ -306,7 +361,14 @@ class CashierHomeScreen extends StatelessWidget {
                               builder: (context33, cashierPro, child) {
                               return InkWell(
                                 onTap: () {
-                                  cashierPro.clearHomeSearchCt();
+                                  if(fromWhere=="SALES_EXECUTIVE"){
+                                    cashierPro.addCashierSearchedTabsIntoDb('SALES_EXECUTIVE',docId,
+                                        searchedModel.staffName,searchedModel.staffId,searchedModel.staffPhone,searchedModel.staffJobRole,
+                                        searchedModel.routeNumber,queryId,searchedModel.creditLimit);
+                                  }else{
+                                    cashierPro.addCashierSearchedTabsIntoDb('ROUTE',docId,"","","","",
+                                        searchedModel.routeNumber,queryId,0);
+                                  }
                                   Navigator.pop(context);
                                 },
                                 child: Container(
@@ -332,8 +394,8 @@ class CashierHomeScreen extends StatelessWidget {
                                 onTap: () async {
                                   final prefs = await SharedPreferences.getInstance();
                                   String cashierId= prefs.getString('userId') ?? '';
-                                  cashierPro.clearHomeSearchCt();
                                   cashierPro.clearSearchTabInHome(queryId,cashierId);
+                                  cashierPro.clearHomeSearchCt();
                                   back(context);
                                 },
                                 child: Container(
@@ -390,9 +452,15 @@ class CashierHomeScreen extends StatelessWidget {
                                             DateTime day = DateTime.now();
                                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                                             DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                                            cashierPro.setSalesmanSelectionItemWise(item.docId);
+                                            cashierPro.clearSettlementControllers();
+                                            cashierPro.fetchCreditAmount(item.staffId);
+                                            cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
+                                            cashierPro.setSalesmanSelectionItemWise(item.staffId);
                                             cashierPro.selectCashierDate(day);
-                                            await cashierPro.fetchSeOrRouteSalesReport(item.docId, firstDate, endDate);
+                                            cashierPro.setSearchStaffDetails(
+                                                item.staffJobRole,item.staffName,item.staffId, item.staffPhone,"ROUTE",
+                                                item.routeNumber, item.creditLimit);
+                                            await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
                                             cashierPro.setSearchFocused(false);
                                             FocusScope.of(context).unfocus();
                                           },
@@ -562,29 +630,37 @@ class CashierHomeScreen extends StatelessWidget {
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context55, int index) {
                             return InkWell(
-                              onTap: () {
+                              onTap: () async {
                                 if (index == 0) {
-                                  cashierPro.fetchTotalProductsFromTotalSales(docId);
-                                  callNext(TotalSalesAmountForCashier(totalAmount: cashierPro.cashierSalesReportAmountList[index], userName: searchedModel.staffName, userType: searchedModel.searchType,), context);
+                                  await cashierPro.fetchTotalProductsFromTotalSales(cashierPro.searchStaffId,);
+                                  callNext(TotalSalesAmountForCashier(fromWhere: 'CASHIER',), context);
                                 } else if (index == 1) {
-                                  callNext(const TotalReceivedAmountForCashier(),context);
+                                  DateTime day=cashierPro.selectedCashierDateTime;
+                                  DateTime startDate = DateTime(day.year, day.month, day.day);
+                                  DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                                  await cashierPro.fetchCustomersByCashReceived(cashierPro.searchStaffId,startDate,endDate);
+                                  callNext(TotalReceivedAmountForCashier(fromWhere: 'CASHIER',),context);
                                 } else if (index == 2) {
-                                  callNext(const SalesByCashForCashier(), context);
+                                  await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId,'CASH');
+                                  callNext(SalesByCashForCashier(fromWhere: 'CASHIER'), context);
                                 } else if (index == 3) {
-                                  callNext(const SalesByCreditForCashier(), context);
+                                  await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId,'CARD');
+                                  callNext(SalesByCardForCashier(fromWhere: 'CASHIER'), context);
                                 } else if (index == 4) {
-                                  callNext(const SalesByOfflineCouponCashier(), context);
+                                  await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId,'LOST');
+                                  callNext( BottleLossForCashier(fromWhere: 'CASHIER'), context);
                                 } else if (index == 5) {
-                                  callNext(const SalesByOnlineCouponCashier(), context);
+                                  await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId,'CREDIT');
+                                  callNext( CorporateCustomersForCashier(fromWhere: 'CASHIER'), context);
                                 } else if (index == 6) {
-                                  callNext(const SalesByCardForCashier(), context);
+                                  // callNext(const SalesByCardForCashier(), context);
                                 } else if (index == 7) {
-                                  callNext(const PenaltyForCashier(), context);
+                                  // callNext(const BottleLossForCashier(), context);
                                 } else if (index == 8) {
                                   callNext(const CompanyAdjustmentForCashier(), context);
                                 } else if (index == 9) {
-                                  callNext(const CorporateCustomersForCashier(),
-                                      context);
+                                  // callNext(const CorporateCustomersForCashier(),
+                                  //     context);
                                 } else if (index == 10) {
                                   callNext(const MaintenancechargeCashierscreen(),
                                       context);
@@ -837,14 +913,31 @@ class CashierHomeScreen extends StatelessWidget {
                                             crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                             children: [
-                                              SizedBox(
-                                                width: width / 8,
-                                                child: Text_Widget(
-                                                  text:searchedModel.staffName,
-                                                  fontSize: width / 100,
-                                                  fontweight: wt500,
-                                                  color: black1111,
-                                                ),
+                                              Consumer<CashierProvider>(
+                                                builder: (context32,cashierPro,child) {
+                                                  return SizedBox(
+                                                    width: width / 8,
+                                                    child: Text_Widget(
+                                                      text:cashierPro.searchStaffType,
+                                                      fontSize: width / 110,
+                                                      fontweight: wt500,
+                                                      color: black1111,
+                                                    ),
+                                                  );
+                                                }
+                                              ),
+                                              Consumer<CashierProvider>(
+                                                builder: (context32,cashierPro,child) {
+                                                  return SizedBox(
+                                                    width: width / 8,
+                                                    child: Text_Widget(
+                                                      text:cashierPro.searchStaffName,
+                                                      fontSize: width / 100,
+                                                      fontweight: wt500,
+                                                      color: black1111,
+                                                    ),
+                                                  );
+                                                }
                                               ),
                                             ],
                                           ),
@@ -858,11 +951,15 @@ class CashierHomeScreen extends StatelessWidget {
                                                 fontweight: wt500,
                                                 color: grey5454,
                                               ),
-                                              Text_Widget(
-                                                text: "${searchedModel.creditLimit} AED",
-                                                fontSize: width / 100,
-                                                fontweight: wt500,
-                                                color: grey5454,
+                                              Consumer<CashierProvider>(
+                                                  builder: (context32,cashierPro,child) {
+                                                  return Text_Widget(
+                                                    text: "${cashierPro.searchStaffCreditLimit} AED",
+                                                    fontSize: width / 100,
+                                                    fontweight: wt500,
+                                                    color: grey5454,
+                                                  );
+                                                }
                                               ),
 
                                             ],
@@ -909,7 +1006,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                           children: [
                                                             TextSpan(
                                                               text:
-                                                        "${cashierPro.totalCreditAmountForStaff} AED",
+                                                        "${cashierPro.totalCreditAmountForStaff.abs()} AED",
                                                               style: GoogleFonts
                                                                   .poppins(
                                                                 fontSize:
@@ -932,8 +1029,8 @@ class CashierHomeScreen extends StatelessWidget {
                                                       return InkWell(
                                                           onTap: () async {
                                                             cashierPro.clearEditCt();
-                                                            bool creditRequest=await cashierPro.creditLimitRequestSentOrNot(searchedModel.staffId);
-                                                          if(creditRequest){
+                                                            bool creditRequest=await cashierPro.creditLimitRequestSentOrNot(cashierPro.searchStaffId);
+                                                          if(!creditRequest){
                                                             showDialog(
                                                               context: context,
                                                               builder: (context) =>
@@ -1108,8 +1205,8 @@ class CashierHomeScreen extends StatelessWidget {
                                                                             return InkWell(
                                                                               onTap: (){
                                                                                 if(cashierPro.editCreditLimitCt.text.isNotEmpty){
-                                                                                  cashierPro.editCreditLimit(searchedModel);
                                                                                   finish(context);
+                                                                                  cashierPro.editCreditLimit(searchedModel);
                                                                                 }else{
                                                                                   showSnackbar(context, "Please enter amount");
                                                                                 }
@@ -1270,7 +1367,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                                 ),
                                                                 keyboardType: TextInputType.phone,
                                                                 inputFormatters: [
-                                                                  FilteringTextInputFormatter.digitsOnly,
+                                                                  // FilteringTextInputFormatter.digitsOnly,
                                                                   LengthLimitingTextInputFormatter(7),
                                                                 ],
                                                                 decoration: InputDecoration(

@@ -48,6 +48,7 @@ class SaleExecutiveForRoute extends StatefulWidget {
   final bool isSalesExecutive;
   final bool isDriver;
   final String route;
+  final int? damageCount;
   SaleExecutiveForRoute({
     super.key,
     this.executive,
@@ -55,6 +56,7 @@ class SaleExecutiveForRoute extends StatefulWidget {
     this.isSalesExecutive = false,
     this.isDriver = false,
     required this.route,
+     this.damageCount,
   });
 
   @override
@@ -331,6 +333,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                           SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
                               children: [
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
@@ -505,7 +508,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                             provider.getCustomers(
                                                 widget.executive!.staffId!,
                                                 widget.isSalesExecutive,
-                                                widget.executive!.staffRegionId);
+                                                widget.executive!.staffRegionId,'');
                                           }
                                           callNext(
                                               CustomersForRoute(
@@ -772,61 +775,65 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                 ],
                               )),
                           sizedBoxWT10,
-                          Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              InkWell(
-                                onTap: () {
-                                  print(widget.executive!.staffJobRole+"fffffff");
-                                  Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                            PhoneOrdersScreen(userPhone:widget.executive!.staffPhoneNumber,userDesignation:widget.executive!.staffJobRole ,
-                                                userName:widget.executive!.staffName ,userId:widget.executive!.staffId ,route: widget.executive!.staffRoute.first,from:widget.executive!.staffJobRole,whereFrom: 'route',
-                                            ),
-                                      ));
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 7, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: blue8ED0,
-                                    borderRadius: BorderRadius.circular(22),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                    children: [
-                                      Image.asset("assets/icons/order.png",
-                                          scale: 2),
-                                      sizedBoxWT5,
-                                      const Text_Widget(
-                                        text: "Phone Orders",
-                                        fontSize: 13,
-                                        color: Colors.white,
+                          Consumer<SalesManagerMainProvider>(
+                              builder: (context,value,child) {
+                              return Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      print(widget.executive!.staffJobRole+"fffffff");
+                                      Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                PhoneOrdersScreen(userPhone:widget.executive!.staffPhoneNumber,userDesignation:widget.executive!.staffJobRole ,
+                                                    userName:widget.executive!.staffName ,userId:widget.executive!.staffId ,route: widget.executive!.staffRoute.first,from:widget.executive!.staffJobRole,whereFrom: 'route',
+                                                ),
+                                          ));
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 7, vertical: 8),
+                                      decoration: BoxDecoration(
+                                        color: blue8ED0,
+                                        borderRadius: BorderRadius.circular(22),
                                       ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              const Positioned(
-                                top: -7,
-                                right: 0,
-                                child: CircleAvatar(
-                                  radius: 9,
-                                  backgroundColor: Colors.red,
-                                  child: Text(
-                                    "3",
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w400,
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        children: [
+                                          Image.asset("assets/icons/order.png",
+                                              scale: 2),
+                                          sizedBoxWT5,
+                                          const Text_Widget(
+                                            text: "Phone Orders",
+                                            fontSize: 13,
+                                            color: Colors.white,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ),
-                            ],
+                                   Positioned(
+                                    top: -7,
+                                    right: 0,
+                                    child: CircleAvatar(
+                                      radius: 9,
+                                      backgroundColor: Colors.red,
+                                      child: Text(
+                                       value.phoneOrderCount.toString(),
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }
                           ),
                         ],
                       ),
@@ -890,7 +897,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                                 shape: BoxShape.circle,
                                                 ),
                                                 child: Text(
-                                                '3',
+                                                  provider.phoneOrderCount.toString(),
                                                 style: TextStyle(color: Colors.white, fontSize: 8),
                                                 ),
                                                 ),
@@ -957,12 +964,10 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                               SizedBox(
                                 height: 10,
                               ),
-                              Consumer<DriverProvider>(
+                              Consumer<SalesManagerMainProvider>(
                                   builder: (context2, value, child) {
-                                return FutureBuilder<
-                                        Map<String, List<StockTransferClass>>>(
-                                    future:
-                                        value.getStoreOperatorAddedStockTransfer(),
+                                return FutureBuilder<Map<String, List<StockTransferClass>>>(
+                                    future: value.getStoreOperatorAddedStockTransferForSalesMen(widget.route),
                                     builder: (context, snapshot) {
                                       if (snapshot.connectionState ==
                                           ConnectionState.waiting) {
@@ -1122,7 +1127,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                                               FittedBox(
                                                                 child: Text_Widget(
                                                                   text:
-                                                                  '${value.totalDamagedCount}',
+                                                                  widget.damageCount.toString(),
                                                                   fontSize: font14,
                                                                   fontweight: wt600,
                                                                   color: whiteFFFF,
@@ -1733,12 +1738,7 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,Stri
                   title: 'Change to',
                   textColor: black1111,
                 ),
-                const CustomDropDownButton(
-                  items: ['Section A', 'Section B'],
-                  label: 'Section A',
-                  title: 'Building Section',
-                  textColor: black1111,
-                ),
+
                 sizedBoxHT10,
                 Row(
                   children: [
@@ -1798,7 +1798,7 @@ class CustomerCardWidget extends StatelessWidget {
     final enquiry = items ?? EnquiryModel.dummy();
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<DriverProvider>(builder: (context48, value, child) {
+    return Consumer<SalesManagerMainProvider>(builder: (context48, value, child) {
       return Padding(
         padding: const EdgeInsets.only(top: 10.0),
         child: Row(

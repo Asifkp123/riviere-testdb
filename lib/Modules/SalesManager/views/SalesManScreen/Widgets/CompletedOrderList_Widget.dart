@@ -125,7 +125,7 @@ class CompletedOrderList_Widget extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 5),
         height: height / 28,
-        width: width / 3,
+        width: width / 2.5,
         decoration: BoxDecoration(
           color: shareToDriveButtonColor ?? whiteFFFF,
           borderRadius: BorderRadius.circular(12),

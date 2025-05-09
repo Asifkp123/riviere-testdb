@@ -82,7 +82,7 @@ class _VacationedSalesManDetailsScreenState extends State<VacationedSalesManDeta
   void initState() {
     super.initState();
     _currentCategory = Provider.of<SalesmanProvider_SalesManager>(context, listen: false).selectedSalesMenCategory;
-    contentFuture = getContentForSelectedCategory(_currentCategory!, widget.addedById, widget.addedRegion, context);
+    contentFuture = getContentForSelectedCategory(_currentCategory!, widget.addedById, widget.addedRegion,widget.staffRoutes, context);
   }
 
   void _debouncedCategoryChange(String category, SalesmanProvider_SalesManager provider) {
@@ -91,7 +91,7 @@ class _VacationedSalesManDetailsScreenState extends State<VacationedSalesManDeta
       provider.setSalesMenCategory(category);
       setState(() {
         _currentCategory = category;
-        contentFuture = getContentForSelectedCategory(category, widget.addedById, widget.addedRegion, context);
+        contentFuture = getContentForSelectedCategory(category, widget.addedById, widget.addedRegion,widget.staffRoutes, context);
       });
     });
   }
@@ -453,14 +453,14 @@ class _VacationedSalesManDetailsScreenState extends State<VacationedSalesManDeta
                             onTap: () {
                               final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
                               if (widget.staffId != null) {
-                                provider.getCustomers(widget.staffId!, false, widget.staffRoutes);
+                                // provider.getCustomers(widget.staffId!, false, widget.staffRoutes,);
                               }
                               callNext(
                                 CustomersSalesman_salesManager(
                                   addedById: widget.addedById,
                                   addedByName: widget.addedByName,
                                   addedByPhone: widget.addedByPhone,
-                                  staffRoute: widget.staffRoutes,
+                                  staffRoute: widget.staffRoutes,staffId: widget.staffId,staffRegion: widget.addedRegion,isSalesExecutive: false,
                                 ),
                                 context,
                               );
@@ -545,7 +545,7 @@ class _VacationedSalesManDetailsScreenState extends State<VacationedSalesManDeta
   }
 
   Future<Widget> getContentForSelectedCategory(
-      String category, String id, String region, BuildContext context) async {
+      String category, String id, String region,String route, BuildContext context) async {
     final salesmanProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -555,7 +555,7 @@ class _VacationedSalesManDetailsScreenState extends State<VacationedSalesManDeta
       switch (category) {
         case "Pending":
           print('Fetching Pending data for ID: $id');
-          await salesmanProvider.fetchRequiredBottlesForPendingBuilding(firstDate, endDate, id, region);
+          await salesmanProvider.fetchRequiredBottlesForPendingBuilding(firstDate, endDate, id, region,route);
           if (salesmanProvider.filterSalesBuildingsSMData == null ||
               salesmanProvider.filterSalesBuildingsSMData!.buildings.isEmpty) {
             print('No buildings fetched for Pending');
@@ -568,7 +568,7 @@ class _VacationedSalesManDetailsScreenState extends State<VacationedSalesManDeta
             addedRegion: region,
           );
         case "Completed":
-          await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, id, region);
+          await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, id, region,route);
           if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
             salesmanProvider.collapseAllBuildings();
           }

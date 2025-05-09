@@ -1,33 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
 import '../../../Constants/SizedBox.dart';
+import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
+import '../Controllers/casher_controller.dart';
 
 class CorporateCustomersForCashier extends StatelessWidget {
-  const CorporateCustomersForCashier({super.key});
-
-  static List<Map<String, String>> _getPaymentHistory() {
-    return [
-      {"Customers": "Zayd ibn Khalid", "Bottle": "8","Prize":"4 AED", "Customer ID": "ID987456","Mobile number":"055 748 3347",  "Time": "12.40 PM"},
-      {"Customers": "Amina bint Rafiq", "Bottle": "8","Prize":"4 AED", "Customer ID": "ID987456","Mobile number":"055 748 3347",  "Time": "12.40 PM"},
-      {"Customers": "Omar ibn Tariq", "Bottle": "8","Prize":"4 AED", "Customer ID": "ID987456","Mobile number":"055 748 3347",  "Time": "12.40 PM"},
-      {"Customers": "Fatima al-Sadiq", "Bottle": "8","Prize":"4 AED", "Customer ID": "ID987456","Mobile number":"055 748 3347",  "Time": "12.40 PM"},
-      {"Customers": "Hassan ibn Jamil", "Bottle": "8","Prize":"4 AED", "Customer ID": "ID987456","Mobile number":"055 748 3347",  "Time": "12.40 PM"},
-      {"Customers": "Layla bint Zahir", "Bottle": "8","Prize":"4 AED", "Customer ID": "ID987456","Mobile number":"055 748 3347",  "Time": "12.40 PM"},
-      {"Customers": "Ali ibn Rashid", "Bottle": "8","Prize":"4 AED", "Customer ID": "ID987456","Mobile number":"055 748 3347", "Time": "12.40 PM"},
-      {"Customers": "Samira bint Noor", "Bottle": "8","Prize":"4 AED", "Customer ID": "ID987456","Mobile number":"055 748 3347",  "Time": "12.40 PM"},
-      {"Customers": "Yusuf ibn Malik", "Bottle": "8","Prize":"4 AED", "Customer ID": "ID987456","Mobile number":"055 748 3347",  "Time": "12.40 PM"},
-      {"Customers": "Nadia bint Asim", "Bottle": "8","Prize":"4 AED", "Customer ID": "ID987456","Mobile number":"055 748 3347",  "Time": "12.40 PM"},
-      {"Customers": "Khalid ibn Zain", "Bottle": "8","Prize":"4 AED", "Customer ID": "ID987456","Mobile number":"055 748 3347",  "Time": "12.40 PM"},
-      {"Customers": "Sara bint Idris", "Bottle": "8","Prize":"4 AED", "Customer ID": "ID987456","Mobile number":"055 748 3347",  "Time": "12.40 PM"},
-
-
-    ];
-  }
+  String fromWhere;
+   CorporateCustomersForCashier({super.key,required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
@@ -39,14 +25,22 @@ class CorporateCustomersForCashier extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               child:Column(
                 children: [
-
                   Row(
                     children: [
-                      InkWell(
-                        onTap: () {
-                          back(context);
-                        },
-                        child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                      Consumer<HeadCashierDashboardScreenProvider>(
+                          builder: (context21,hcDPro,child) {
+                            return InkWell(
+                              onTap: () {
+                                if(fromWhere=="CASHIER"){
+                                  back(context);
+                                }else{
+                                  hcDPro.showBackHeadCashierInfo();
+                                }
+
+                              },
+                              child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                            );
+                          }
                       ),
                       sizedBoxWT10,
                       Text_Widget(
@@ -57,9 +51,7 @@ class CorporateCustomersForCashier extends StatelessWidget {
                       ),
                     ],
                   ),
-                  sizedBoxHT20,
-
-
+                  sizedBoxHT10,
                   Expanded(
                     child: Row(
                       children: [
@@ -88,7 +80,7 @@ class CorporateCustomersForCashier extends StatelessWidget {
                             ),
                             child: Column(
                               children: [
-                                Expanded(child: _buildMainTableSection())
+                                Expanded(child: _buildMainTableSection(context))
                               ],
                             ),
                           ),
@@ -125,17 +117,22 @@ class CorporateCustomersForCashier extends StatelessWidget {
                 ),
               ),
               sizedBoxWT5,
-              Text_Widget(text: 'Route 115', fontSize: 14,fontweight: wt600,color: black1111,)
+              Consumer<CashierProvider>(
+                  builder: (context32,cashierPro,child) {
+                    return Text_Widget(text:cashierPro.searchStaffRoute.isNotEmpty?cashierPro.searchStaffRoute.join(','):'',
+                      fontSize: 14,fontweight: wt600,color: black1111,);
+                  }
+              )
             ],
           ),
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
-          _buildSalesmanCard('Salesman 1', 'Sanil Abid', Colors.black),
-          sizedBoxHT10,
-          _buildSalesmanCard('Salesman 2', 'Muhammed Noushad', Colors.black),
-          sizedBoxHT10,
-          _buildSalesmanCard('Driver', 'Muhammed Ameen', Colors.black),
+          Consumer<CashierProvider>(
+              builder: (context32,cashierPro,child) {
+                return _buildSalesmanCard(cashierPro.searchStaffType, cashierPro.searchStaffName, Colors.black);
+              }
+          ),
         ],
       ),
     );
@@ -225,12 +222,16 @@ class CorporateCustomersForCashier extends StatelessWidget {
             ),
           ),
           sizedBoxHT15,
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildSummaryColumn('69', 'Count'),
-              _buildSummaryColumn('280 AED', 'Bottle Quantity'),
-            ],
+          Consumer<CashierProvider>(
+              builder: (context21,cashierPro,child) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildSummaryColumn('${cashierPro.totalSalesByCorporateCustomersCount}', 'Count'),
+                    _buildSummaryColumn('${amountFormat(cashierPro.totalSalesByCorporateCustomers)} AED', 'Payments'),
+                  ],
+                );
+              }
           ),
         ],
       ),
@@ -307,54 +308,52 @@ class CorporateCustomersForCashier extends StatelessWidget {
     );
   }
 
-  Widget _buildMainTableSection() {
-    final paymentHistory = _getPaymentHistory();
-
+  Widget _buildMainTableSection(BuildContext context) {
+    var height=MediaQuery.of(context).size.height;
     return Column(
       children: [
         _buildTableHeader(),
         Expanded(
-          child: ListView.builder(
-            itemCount: paymentHistory.length * 2,
-            itemBuilder: (context, index) {
-              if (index.isOdd) {
-
-                return const Divider(
-                  color: greyDADA,
-                  height: 1,
-                  thickness: 1,
+          child: Consumer<CashierProvider>(
+              builder: (context34,cashierPro,child) {
+                return cashierPro.customersByPaymentTypeList.isNotEmpty?
+                  ListView.separated(
+                  itemCount: cashierPro.customersByPaymentTypeList.length,
+                  separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
+                  itemBuilder: (context, index) => _buildPaymentRow(cashierPro.customersByPaymentTypeList[index],index),
+                ):Container(
+                  height: height/2,
+                  alignment:Alignment.center,
+                  child:  Text_Widget(
+                    text: "No Data found",
+                    fontSize: font14,
+                    fontweight: wt500,
+                    color: Colors.black,
+                  ),
                 );
               }
-              final rowIndex = index ~/ 2;
-              return _buildPaymentRow(paymentHistory[rowIndex]);
-            },
           ),
         ),
       ],
     );
   }
-
   Widget _buildTableHeader() {
-    const headers = ['Customers', 'Bottle', 'Prize', 'Customer ID', 'Mobile number', 'Time'];
-
+    const headers = ['SL No.','Customer Name', 'Mobile number', 'Customer Id',"Amount","Time"];
     return Container(
       color: blueF3FF,
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: headers.map((header) {
+          final isProductColumn = header == 'Customer Name';
           return Expanded(
+            flex:1,
             child: Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 12),
-                child: Text(
-                  header,
-                  style: GoogleFonts.poppins(
-                    textStyle: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+              alignment: isProductColumn ? Alignment.centerLeft : Alignment.center,
+              child: Text(
+                header,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: black1111),
                 ),
               ),
             ),
@@ -363,38 +362,94 @@ class CorporateCustomersForCashier extends StatelessWidget {
       ),
     );
   }
+  Widget _buildPaymentRow(Map<String, dynamic> row,int index) {
 
-  Widget _buildPaymentRow(Map<String, String> payment) {
-    final isTotal = payment["Customers"] == "Total";
-    final keys = ['Customers', 'Bottle', 'Prize', 'Customer ID', 'Mobile number', 'Time'];
-
-    return Container(
-      color: isTotal ? const Color(0xFFF0F0F0) : Colors.transparent,
-      padding: const EdgeInsets.symmetric(vertical: 12),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
       child: Row(
-        children: keys.map((key) {
-          final isProductColumn = key == 'Customers';
-          return Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: isProductColumn
-                    ? const EdgeInsets.only(left: 12)
-                    : const EdgeInsets.only(left: 12),
-                child: Text(
-                  payment[key] ?? '',
-                  style: GoogleFonts.poppins(
-                    textStyle: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black,
-                    ),
-                  ),
+        children: [
+          Expanded(
+            flex: 1,
+            child: Text(
+              '${index + 1}',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black,
                 ),
               ),
             ),
-          );
-        }).toList(),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(row['customer name'] ?? '', style:GoogleFonts.poppins(
+                textStyle:  TextStyle(
+                  fontSize: 14,
+                  fontWeight:wt500,
+                  color:  Colors.black,
+                ),
+              )),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(row['customer phone'] ?? '', style:GoogleFonts.poppins(
+                textStyle:  TextStyle(
+                  fontSize: 14,
+                  fontWeight:wt500,
+                  color:  Colors.black,
+                ),
+              )),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(row['customer id'] ?? '', style:GoogleFonts.poppins(
+                textStyle:  TextStyle(
+                  fontSize: 14,
+                  fontWeight:wt500,
+                  color:  Colors.black,
+                ),
+              )),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text('${row['totalAmount'].toStringAsFixed(2)} AED',  style:GoogleFonts.poppins(
+                textStyle:  TextStyle(
+                  fontSize: 14,
+                  fontWeight:wt500,
+                  color:  Colors.black,
+                ),),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(outputTimeFormat.format(row['time']),
+                textAlign: TextAlign.right,
+                style:GoogleFonts.poppins(
+                  textStyle:  TextStyle(
+                    fontSize: 14,
+                    fontWeight:wt500,
+                    color:  Colors.black,
+                  ),),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

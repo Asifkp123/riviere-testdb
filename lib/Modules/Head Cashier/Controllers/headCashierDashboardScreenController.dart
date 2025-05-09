@@ -3,13 +3,10 @@ import 'package:excel/excel.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import '../model/routeModelHeadCashier.dart';
 import 'package:pdf/widgets.dart' as pw;
 // import 'dart:html' as html;
-
 import '../model/CorporateRequestModelClass.dart';
-
 import '../../Admin(web)/models/adminModels.dart';
 
 class HeadCashierDashboardScreenProvider with ChangeNotifier {
@@ -65,6 +62,7 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
   bool? showCorporateCustomer2DetailScreen;
   bool? showPaymentHistoryScreen;
   bool? showHeadCashierInfoScreen;
+  bool? showHeadCashierEditPage;
   bool? showHeadCashierTotalSalesScreen;
   bool? showHeadCashierTotalReceivedScreen;
   bool? showCorporateRequestsScreen;
@@ -141,6 +139,26 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
   void showHeadCashierInfo(StaffDetailsClass staff,) {
     selectedStaff = staff;
     showHeadCashierInfoScreen = true;
+    notifyListeners();
+  }
+  void showBackHeadCashierInfo() {
+    showHeadCashierInfoScreen = true;
+    showHeadCashierTotalReceivedScreen = false;
+    showSalesByCashHC = false;
+    showSalesByCashHC = false;
+    showSalesByCardHC = false;
+    showPenaltyDetailScreenHC = false;
+    showHeadCashierTotalSalesScreen = false;
+    showCorporateCustomersDetailScreenHC = false;
+    _selectedIndex=1;
+    notifyListeners();
+  }
+
+
+  StaffDetailsClass? edit;
+  void showHeadCashierEditPagee(StaffDetailsClass staff,) {
+    edit = staff;
+    showHeadCashierEditPage = true;
     notifyListeners();
   }
 
@@ -269,6 +287,7 @@ String customerId="";
     showSalesByCard = false;
 
     showHeadCashierInfoScreen = false;
+    showHeadCashierEditPage = false;
     showPenaltyDetailScreen = false;
     showPaymentHistoryScreen = false;
     showCorporateCustomer2DetailScreen = false;

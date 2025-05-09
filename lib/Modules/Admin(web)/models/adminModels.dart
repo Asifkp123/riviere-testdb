@@ -80,6 +80,7 @@ class StaffDetailsClass {
   String vacationFrom;
   String vacationTo;
   bool isDeactivated = false;
+  double creditLimit;
 
 
 
@@ -106,6 +107,7 @@ class StaffDetailsClass {
       this.addedDate,
       this.vacationFrom,
       this.vacationTo,
+  this.creditLimit,
       {this.isDeactivated = false});
 }
 class RouteDetails {
@@ -525,4 +527,64 @@ class CustomerComplaintModel {
     this.coolerProblems = const [],
     this.bottleDispenserIssues = const [],
   });
+}
+class DsrClearanceRequestsModelForAdmin {
+  String docId;
+  String customerCategory;
+  String executiveRemark;
+  String managerRemarkStatus;
+  String managerRemark;
+  String buildingName;
+  String buildingId;
+  String buildingNumber;
+  String floor;
+  String roomNumber;
+  String region;
+  String regionId;
+  String routeNumber;
+  int dsrBottle;
+  double customerPrice;
+  String customerId;
+  String customerName;
+  String customerPhone;
+  DateTime addedDate;
+  String whatsappNumber;
+  String serviceDay;
+  String email;
+  String location;
+  String street;
+  String road;
+  String status;
+  String addedBy;
+
+  DsrClearanceRequestsModelForAdmin(
+      this.docId,
+      this.customerCategory,
+      this.executiveRemark,
+      this.managerRemarkStatus,
+      this.managerRemark,
+      this.buildingName,
+      this.buildingId,
+      this.buildingNumber,
+      this.floor,
+      this.roomNumber,
+      this.region,
+      this.regionId,
+      this.routeNumber,
+      this.dsrBottle,
+      this.customerPrice,
+      this.customerId,
+      this.customerName,
+      this.customerPhone,
+      this.addedDate,
+      this.whatsappNumber,
+      this.serviceDay,
+      this.email,
+      this.location,
+      this.street,
+      this.road,
+      this.status,
+      this.addedBy,
+
+      );
 }

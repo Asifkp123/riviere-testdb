@@ -286,6 +286,7 @@ class SalesManProvider extends ChangeNotifier{
       cancelMap["ORDER_TYPE"]='PHONE_ORDER';
       saleManPhoneOrdersList.removeWhere((e)=>e.phoneOrderId==phoneOrderId);
       db.collection("PHONE_ORDERS").doc(phoneOrderId).set(phoneOrderMap,SetOptions(merge: true));
+      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set(phoneOrderMap,SetOptions(merge: true));
     }else{
       cancelMap["ORDER_TYPE"]='DSR';
       db.collection("BILLS").doc("${customerData.route}_$key").set(cancelMap);
@@ -294,9 +295,7 @@ class SalesManProvider extends ChangeNotifier{
        await db.collection("CUSTOMERS").doc(customerData.customerId).set({"CUSTOMER_STATUS":"INACTIVE","INACTIVE_DATE":DateTime.now()},SetOptions(merge: true));
       }
     }
-    print(phoneOrderId);
-    print("phoneOrderId");
-    db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set(phoneOrderMap,SetOptions(merge: true));
+
 
 notifyListeners();
   }
@@ -1433,6 +1432,7 @@ notifyAgreementPdf(bool value){
        List<String> paymentTypeListNew = [];
        if(customerData.classification=="Corporate Customer"){
          salesMap["CREDIT"] = salesDetailsGrandTotal;
+         paymentTypeListNew.add("CREDIT");
        }
        else{
          if(selectedPaymentTypes.length > 1){
@@ -1709,6 +1709,11 @@ notifyAgreementPdf(bool value){
          "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
          "TOTAL_PRICE": cancelAgreementGrandTotal,
          "CANCELLED_REMARKS": cancelRemarkController.text,
+         'SEARCHABLE_FIELD': [
+           customerData.customerName.toLowerCase() ?? '',
+           customerData.customerPhone,
+           customerData.customerId,
+         ],
        });
 
        await db.collection("CUSTOMERS")
@@ -1837,9 +1842,15 @@ notifyAgreementPdf(bool value){
        "ADDED_BY_DATE": FieldValue.serverTimestamp(),
        "ADDED_ADMIN_TYPE": "SALESMAN",
        "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+       'SEARCHABLE_FIELD': [
+         customerData.customerName.toLowerCase() ?? '',
+         customerData.customerPhone,
+         customerData.customerId,
+       ],
        "TOTAL_PRICE": totalPrice,
        if (extraFields != null) ...extraFields,
      });
+
 
      await db.collection("CUSTOMERS").doc(customerData.customerId).update({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap});
      await db.collection("SERVICE_AGREEMENTS").doc("$prefix$key").set(agreementMap);

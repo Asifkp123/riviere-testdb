@@ -13,6 +13,7 @@ import '../../Admin(web)/models/adminModels.dart';
 import 'HeadCashierMainProvider.dart';
 
 class AuthProviderForHC with ChangeNotifier {
+
   // final FirebaseFirestore db = FirebaseFirestore.instance;
   // final TextEditingController mobileController = TextEditingController();
   // TextEditingController otpController = TextEditingController();
@@ -551,7 +552,6 @@ class AuthProviderForHC with ChangeNotifier {
       return;
     }
 
-
     isHeadCashier = await validateHeadCashier(mobileController.text.trim());
 
     if (!isHeadCashier) {
@@ -564,21 +564,27 @@ class AuthProviderForHC with ChangeNotifier {
       return;
     }
 
+
     if (fixedOtpList.contains(otpController.text)) {
 
       await saveUserDetailsToPrefs(mobileController.text.trim(),context);
-
 
       storeUserDataInFirebase();
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Login successful'),
+          content: Text('Login successful..'),
           backgroundColor: Colors.green,
         ),
       );
+      SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      callNextReplacement(HomeScreenForHeadCashier(), context);
+
+      String? staffRegion = prefs.getString('staffRegion');
+      String? staffRegionId = prefs.getString('staffRegionId');
+      String? staffName = prefs.getString('staffName');
+
+      callNextReplacement(HomeScreenForHeadCashier(adminName: staffName.toString(), adminRegion: staffRegion.toString(), adminRegionId: staffRegionId.toString(),), context);
     } else {
 
       ScaffoldMessenger.of(context).showSnackBar(

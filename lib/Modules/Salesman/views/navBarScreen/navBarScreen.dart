@@ -27,6 +27,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print(userId);
     final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     final List<Widget> pages = [
        HomeScreenForSalesMan(userName: userName,route:route,userPhone: userPhone,userId: userId, userDesignation: '',),

@@ -337,12 +337,14 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
     );
   }
 }
-
 class CustomTabBarForCustomerEnquiries extends StatefulWidget {
   final Function(String) onCategorySelected;
   final int enquiriesCount;
   final int salesCount;
   final int followUpCount;
+  final String staffId;
+  final bool isExecutive;
+  final String regionId;
 
   const CustomTabBarForCustomerEnquiries({
     super.key,
@@ -350,6 +352,9 @@ class CustomTabBarForCustomerEnquiries extends StatefulWidget {
     required this.enquiriesCount,
     required this.salesCount,
     required this.followUpCount,
+    required this.staffId,
+    required this.isExecutive,
+    required this.regionId,
   });
 
   @override
@@ -370,45 +375,69 @@ class _CustomTabBarForCustomerEnquiriesState
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<SalesManagerMainProvider>(
-      builder: (context, provider, child) {
-        return Container(
-          height: 45,
-          decoration: BoxDecoration(
-            border: Border.all(color: const Color(0xFFE6E6E6)),
-            borderRadius: BorderRadius.circular(10.91),
-            color: Colors.white,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _buildTab(
-                  title: "Enquiries",
-                  count: widget.enquiriesCount,
-                  isSelected: _selectedCategory == "Enquiries",
-                  onTap: () => _selectCategory("Enquiries"),
-                ),
-                const SizedBox(width: 10),
-                _buildTab(
-                  title: "Sales",
-                  count: widget.salesCount,
-                  isSelected: _selectedCategory == "Sales",
-                  onTap: () => _selectCategory("Sales"),
-                ),
-                const SizedBox(width: 10),
-                _buildTab(
-                  title: "Follow-Up",
-                  count: widget.followUpCount,
-                  isSelected: _selectedCategory == "Follow-Up",
-                  onTap: () => _selectCategory("Follow-Up"),
-                ),
-              ],
+    print(_selectedCategory);
+    return Container(
+      height: 45,
+      decoration: BoxDecoration(
+        border: Border.all(color: const Color(0xFFE6E6E6)),
+        borderRadius: BorderRadius.circular(10.91),
+        color: Colors.white,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _buildTab(
+              title: "Enquiries",
+              count: widget.enquiriesCount,
+              isSelected: _selectedCategory == "Enquiries",
+              onTap: () {
+                _selectCategory("Enquiries");
+                Provider.of<SalesManagerMainProvider>(context, listen: false)
+                    .getCustomers(
+                  widget.staffId,
+                  widget.isExecutive,
+                  widget.regionId,
+                  'SAVED',
+                );
+              },
             ),
-          ),
-        );
-      },
+            const SizedBox(width: 10),
+            _buildTab(
+              title: "Sales",
+              count: widget.salesCount,
+              isSelected: _selectedCategory == "Sales",
+              onTap: () {
+                _selectCategory("Sales");
+                Provider.of<SalesManagerMainProvider>(context, listen: false)
+                    .getCustomers(
+                  widget.staffId,
+                  widget.isExecutive,
+                  widget.regionId,
+                  'SALE',
+                );
+              },
+            ),
+            const SizedBox(width: 10),
+            _buildTab(
+              title: "Follow-Up",
+              count: widget.followUpCount,
+              isSelected: _selectedCategory == "Follow-Up",
+              onTap: () {
+                _selectCategory("Follow-Up");
+                Provider.of<SalesManagerMainProvider>(context, listen: false)
+                    .getCustomers(
+                  widget.staffId,
+                  widget.isExecutive,
+                  widget.regionId,
+                  'FOLLOW_UP',
+                );
+              },
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -425,7 +454,8 @@ class _CustomTabBarForCustomerEnquiriesState
           height: 27,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(7),
-            color: isSelected ? const Color(0xFF3F9DD4) : const Color(0xFFF3F3F3),
+            color: isSelected ? const Color(0xFF3F9DD4) : const Color(
+                0xFFF3F3F3),
           ),
           child: Center(
             child: Row(

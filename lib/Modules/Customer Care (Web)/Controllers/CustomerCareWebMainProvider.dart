@@ -723,13 +723,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String _regionId = ''; // Store the selected region ID
   String get regionId => _regionId;
 
-  void toggleRegion(String name, String id) {
-    _regionName = name;
-    _regionId = id;
-    print("Selected region: $_regionName with ID: $_regionId");
+  List<String> routesList = [];
+  void toggleRegion(String regionName, String regionId) {
+    _regionName = regionName;
+    routesList.clear(); // Clear routes when region changes
+    routeController.clear(); // Clear route input
+    _routeNo = ''; // Reset route selection
+
+    print(_regionName+"asdasdadasd");
+    notifyListeners(); // Notify to rebuild FutureBuilder
+  }
+  void setroute(String route) {
+    _routeNo = route;
+    routeController.text = route;
     notifyListeners();
   }
-
   // void toggleRegion(String method) {
   //   _regionName = method;
   //   print(_regionName + "ASdasdasdasd");
@@ -788,11 +796,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String _routeNo = "";
 
   String get routeNo => _routeNo;
-
-  void setroute(String route) {
-    _routeNo = route;
-    notifyListeners();
-  }
+  //
+  // void setroute(String route) {
+  //   _routeNo = route;
+  //   notifyListeners();
+  // }
 
   Future<List<String>> getLocationByRoutesCC(BuildContext context,
       String route) async {
@@ -1654,7 +1662,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<String> whatsappNumbers = [];
 
   // void updateMobileNumbers(List<String> numbers, Set<int> whatsappIndexes) {
-  //   customerMobileNumbers = numbers;
+  //   customerMobileNumbers = numbers;fupdateMobileNumbers
   //   selectedWhatsAppIndexes = whatsappIndexes;
   //
   //   // Convert indexes to actual WhatsApp numbers
@@ -1667,7 +1675,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //
   //   notifyListeners();
   // }
-  void updateMobileNumbers(List<String> numbers, Set<int> whatsappIndexes) {
+  void updateMobileNumbers(List<String> numbers, Set<int> whatsappIndexes, [List<String> manualWhatsappNumbers = const []]) {
     customerMobileNumbers = numbers;
     selectedWhatsAppIndexes = whatsappIndexes;
 
@@ -1678,6 +1686,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         whatsappNumbers.add(numbers[index]);
       }
     }
+
+    // Append manual WhatsApp numbers
+    whatsappNumbers.addAll(manualWhatsappNumbers);
 
     notifyListeners();
   }
@@ -5149,25 +5160,29 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
           deliveryDate = map["DELIVARY_DATE"] ?? "-";
         }
 
+        // String phoneOrderDeliveryDate = "-";
+        // if (map["PHONE_ORDER_DELIVERY_DATE"] != null) {
+        //   if (map["PHONE_ORDER_DELIVERY_DATE"] is Timestamp) {
+        //     phoneOrderDeliveryDate = DateFormat('dd-MM-yyyy')
+        //         .format(
+        //         (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate());
+        //   } else if (map["PHONE_ORDER_DELIVERY_DATE"] is String) {
+        //     try {
+        //       DateTime parsedDate = DateTime.parse(
+        //           map["PHONE_ORDER_DELIVERY_DATE"]);
+        //       phoneOrderDeliveryDate =
+        //           DateFormat('dd-MM-yyyy').format(parsedDate);
+        //     } catch (e) {
+        //       phoneOrderDeliveryDate =
+        //       map["PHONE_ORDER_DELIVERY_DATE"]; // Fallback if parsing fails
+        //     }
+        //   }
+        // }
         String phoneOrderDeliveryDate = "-";
         if (map["PHONE_ORDER_DELIVERY_DATE"] != null) {
-          if (map["PHONE_ORDER_DELIVERY_DATE"] is Timestamp) {
-            phoneOrderDeliveryDate = DateFormat('dd-MM-yyyy')
-                .format(
-                (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate());
-          } else if (map["PHONE_ORDER_DELIVERY_DATE"] is String) {
-            try {
-              DateTime parsedDate = DateTime.parse(
-                  map["PHONE_ORDER_DELIVERY_DATE"]);
-              phoneOrderDeliveryDate =
-                  DateFormat('dd-MM-yyyy').format(parsedDate);
-            } catch (e) {
-              phoneOrderDeliveryDate =
-              map["PHONE_ORDER_DELIVERY_DATE"]; // Fallback if parsing fails
-            }
-          }
-        }
+          phoneOrderDeliveryDate = (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate().toString();
 
+        }
         String calledStatus = "";
         if (map["CALLED_STATUS"] != null) {
           calledStatus = map["CALLED_STATUS"] ?? "-";
@@ -6836,7 +6851,7 @@ print("iddddddddddddddd");
         'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '',
-        'ROUTE': customerData['ROUTE'] ?? '',
+        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
         'SEARCHABLE_FIELD': [
@@ -6959,6 +6974,7 @@ print("iddddddddddddddd");
     otherCallLoaded();
     remarkForCallOtherCT.clear();
     customerMessageForCallOtherCT.clear();
+    messageController.clear();
 
 
     // Clear compressed image
@@ -7261,7 +7277,7 @@ print("here activityPhoneOrder");
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
-        'ROUTE': customerData['ROUTE'] ?? '',
+        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
 
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
@@ -7463,7 +7479,7 @@ print("pro.selectedCustomerID");
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
-        'ROUTE': customerData['ROUTE'] ?? '',
+        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
@@ -8710,11 +8726,24 @@ print("pro.selectedCustomerID");
     roomNumberShiftCustomerController.text = item.shiftedRoomNo;
     bottlesCarriedShiftCustomerController.text = item.dsrShift;
     bottlesNeededShiftCustomerController.text = item.requiredBottles.toString();
-    _shiftingDate = item.shiftedDate is Timestamp
-        ? (item.shiftedDate as Timestamp).toDate()
-        : (item.shiftedDate is String
-        ? DateFormat('dd-MM-yyyy').parse(item.shiftedDate)
-        : null);
+    // _shiftingDate = item.shiftedDate is Timestamp
+    //     ? (item.shiftedDate as Timestamp).toDate()
+    //     : (item.shiftedDate is String
+    //     ? DateFormat('dd-MM-yyyy').parse(item.shiftedDate)
+    //     : null);
+    // Handle shiftedDate safely
+    if (item.shiftedDate is Timestamp) {
+      _shiftingDate = (item.shiftedDate as Timestamp).toDate();
+    } else if (item.shiftedDate is String && item.shiftedDate.isNotEmpty) {
+      try {
+        _shiftingDate = DateFormat('dd-MM-yyyy').parse(item.shiftedDate);
+      } catch (e) {
+        print('Error parsing shiftedDate: ${item.shiftedDate}, Error: $e');
+        _shiftingDate = null; // Fallback to null or a default date
+      }
+    } else {
+      _shiftingDate = null; // Fallback for null or invalid cases
+    }
     messageController.text = item.customerMessage ?? "";
     // _radioVal=item.paymentType;
     if (item.paymentType is String) {
@@ -8997,7 +9026,7 @@ print("pro.selectedCustomerID");
   // }
   void updatePhoneOrder(ActivityModel item) {
     print("Updateeeeeeeeeee");
-
+print(item.phoneOrderDeliveryDate);
     _selectedDate = DateTime.parse(item.phoneOrderDeliveryDate);
     selectedProductsForCC = item.productModel;
     messageController.text = item.customerMessage;

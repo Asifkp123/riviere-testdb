@@ -4,8 +4,11 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'package:riviere/Modules/Head%20Cashier/model/CorpurateCustomerListModel.dart';
+import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/views/DashboardScreenForHeadCashier.dart';
+import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Constants/fontWeights.dart';
+import '../../../Controllers/headCashierDashboardScreenController.dart';
 
 class PaymentHistoryForHeadCashier extends StatefulWidget {
   final String customerId;
@@ -45,8 +48,11 @@ class _PaymentHistoryForHeadCashierState
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<MainProvider>(context, listen: false);
+
     return Scaffold(
       backgroundColor: Colors.white,
+
       body: SafeArea(
         child: customer == null
             ? Center(child: Text('Customer not found.'))
@@ -56,7 +62,7 @@ class _PaymentHistoryForHeadCashierState
                     return Center(child: CircularProgressIndicator());
                   }
 
-                  final paymentHistory = provider.paymentDetails;
+                  final paymentHistory = provider.filterpaymentDetails;
 
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -90,6 +96,8 @@ class _PaymentHistoryForHeadCashierState
   }
 
   Widget _buildUserHeader(BuildContext context, CorporateCustomerModel customer) {
+    final provider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -119,7 +127,7 @@ class _PaymentHistoryForHeadCashierState
               color: Color(0xff1C1B1F),
             ),
             onPressed: () {
-              Navigator.pop(context);
+              provider.backToPreviousCustomerScreen();
             },
           ),
           sizedBoxWT10,

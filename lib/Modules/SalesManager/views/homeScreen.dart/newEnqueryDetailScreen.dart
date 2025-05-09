@@ -29,7 +29,7 @@ class Newenquerydetailscreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(
-        title: 'New Requests',
+        title: 'New Enquiries',
         fontWeight: wt600,
         fontSize: 16,
       ),

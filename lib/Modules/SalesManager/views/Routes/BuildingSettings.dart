@@ -98,11 +98,13 @@ class BuildingSettings extends StatelessWidget {
                   itemCount: provider.buildingSettingsList.length,
                   itemBuilder: (context, index) {
                     final building = provider.buildingSettingsList[index];
-                    final number = int.parse(building.buildingNumber);
+                    final buildingNumber = building.buildingNumber;
+                    final number = buildingNumber.isNotEmpty && RegExp(r'^\d+$').hasMatch(buildingNumber)
+                        ? int.parse(buildingNumber)
+                        : 0;
                     final currentSection = provider.getSection(number);
 
                     Color cardColor = Colors.black;
-
 
                     AlignmentGeometry alignment = Alignment.center;
                     if (currentSection == "A") {

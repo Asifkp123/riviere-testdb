@@ -355,87 +355,77 @@ class StaffEditPage extends StatelessWidget {
                                     height: 59,
                                     width: 500,
                                     margin: EdgeInsets.symmetric(horizontal: 4),
-                                    padding: EdgeInsets.symmetric(
-                                        vertical: 3, horizontal: 3),
+                                    padding: EdgeInsets.symmetric(vertical: 3, horizontal: 3),
                                     decoration: BoxDecoration(
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
                                     child: Consumer<AdminProvider>(
-                                      builder:
-                                          (context, databaseProvider, child) {
+                                      builder: (context, databaseProvider, child) {
                                         return Consumer<AdminProvider>(
-                                          builder:
-                                              (context, adminProvider, child) {
+                                          builder: (context, adminProvider, child) {
                                             // Filter routes based on selected region
-                                            List<String> filteredRoutes =
-                                                databaseProvider
-                                                    .routeDetailsList
-                                                    .where((route) =>
-                                                        route.region ==
-                                                        adminProvider
-                                                            .selectedRegion)
-                                                    .map((route) =>
-                                                        route.routeNo)
-                                                    .toList();
+                                            List<String> filteredRoutes = databaseProvider.routeDetailsList
+                                                .where((route) => route.region == adminProvider.selectedRegion)
+                                                .map((route) => route.routeNo)
+                                                .toList();
 
-                                            return Container(
-                                              width: 500,
-                                              decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                borderRadius:
-                                                    BorderRadius.circular(14),
-                                              ),
-                                              child: Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        vertical: 4),
-                                                child: MultiSelectDialogField(
-                                                  items: filteredRoutes
-                                                      .map((routeNo) =>
-                                                          MultiSelectItem<
-                                                                  String>(
-                                                              routeNo, routeNo))
-                                                      .toList(),
-                                                  initialValue: adminProvider
-                                                      .selectedRoutes,
-                                                  title: Text("Select Routes"),
-                                                  buttonText: Text(
-                                                    adminProvider.selectedRoutes
-                                                            .isNotEmpty
-                                                        ? adminProvider
-                                                            .selectedRoutes
-                                                            .join(", ")
-                                                        : "Select Routes",
-                                                    style: TextStyle(
-                                                        color: Colors.black,
-                                                        fontSize: 16),
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                  onConfirm: (values) {
-                                                    adminProvider.updateRoutes(
-                                                        values.cast<String>());
-                                                  },
-                                                  chipDisplay:
-                                                      MultiSelectChipDisplay
-                                                          .none(),
-                                                  decoration: BoxDecoration(),
-                                                  buttonIcon: Icon(
-                                                      Icons
-                                                          .keyboard_arrow_down_sharp,
-                                                      color: Colors.black),
-                                                  dialogWidth:
-                                                      MediaQuery.of(context)
-                                                              .size
-                                                              .width *
-                                                          0.3,
-                                                  dialogHeight:
-                                                      MediaQuery.of(context)
-                                                              .size
-                                                              .height *
-                                                          0.3,
+                                            final jobRole = adminProvider.selectedJobRole.toLowerCase();
+
+                                            final isSingleRoute =
+                                                jobRole == 'driver' || jobRole == 'salesman';
+
+                                            return Padding(
+                                              padding: const EdgeInsets.symmetric(vertical: 4),
+                                              child: isSingleRoute
+                                                  ? DropdownButtonFormField<String>(
+                                                value: adminProvider.selectedRoutes.isNotEmpty
+                                                    ? adminProvider.selectedRoutes.first
+                                                    : null,
+                                                decoration: InputDecoration(
+                                                  border: InputBorder.none,
+                                                  contentPadding: EdgeInsets.symmetric(horizontal: 10),
                                                 ),
+                                                hint: Text("Select Route",
+                                                    style: TextStyle(color: Colors.black, fontSize: 16)),
+                                                items: filteredRoutes.map((routeNo) {
+                                                  return DropdownMenuItem<String>(
+                                                    value: routeNo,
+                                                    child: Text(routeNo),
+                                                  );
+                                                }).toList(),
+                                                onChanged: (selected) {
+                                                  if (selected != null) {
+                                                    adminProvider.updateRoutes([selected]);
+                                                  }
+                                                },
+                                                icon: Icon(Icons.keyboard_arrow_down_sharp,
+                                                    color: Colors.black),
+                                              )
+                                                  : MultiSelectDialogField(
+                                                items: filteredRoutes
+                                                    .map((routeNo) =>
+                                                    MultiSelectItem<String>(routeNo, routeNo))
+                                                    .toList(),
+                                                initialValue: adminProvider.selectedRoutes,
+                                                title: Text("Select Routes"),
+                                                buttonText: Text(
+                                                  adminProvider.selectedRoutes.isNotEmpty
+                                                      ? adminProvider.selectedRoutes.join(", ")
+                                                      : "Select Routes",
+                                                  style: TextStyle(
+                                                      color: Colors.black, fontSize: 16),
+                                                  overflow: TextOverflow.ellipsis,
+                                                ),
+                                                onConfirm: (values) {
+                                                  adminProvider.updateRoutes(values.cast<String>());
+                                                },
+                                                chipDisplay: MultiSelectChipDisplay.none(),
+                                                decoration: BoxDecoration(),
+                                                buttonIcon: Icon(Icons.keyboard_arrow_down_sharp,
+                                                    color: Colors.black),
+                                                dialogWidth: MediaQuery.of(context).size.width * 0.3,
+                                                dialogHeight: MediaQuery.of(context).size.height * 0.3,
                                               ),
                                             );
                                           },
@@ -443,6 +433,7 @@ class StaffEditPage extends StatelessWidget {
                                       },
                                     ),
                                   ),
+
                                 ],
                               ),
                             ),

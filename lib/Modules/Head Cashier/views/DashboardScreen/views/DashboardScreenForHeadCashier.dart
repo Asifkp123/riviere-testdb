@@ -8,8 +8,11 @@ import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/homeScreenF
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/statsGrids.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../Controllers/HeadCashierMainProvider.dart';
+
 class DashboardScreenForHeadCashier extends StatelessWidget {
-  const DashboardScreenForHeadCashier({super.key});
+  String adminRegionId;
+   DashboardScreenForHeadCashier({super.key,required this.adminRegionId});
 
   @override
   Widget build(BuildContext context) {
@@ -33,57 +36,58 @@ class DashboardScreenForHeadCashier extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.max,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(child: StatusCard(title: 'Pending', count: 62)),
-                sizedBoxWT15,
-                Expanded(child: StatusCard(title: 'Completed', count: 60)),
-                sizedBoxWT15,
-                Expanded(
-                  child: StatusCard(
-                    title: 'Pending Routs',
-                    count: 2,
-                    textColor: red30000,
-                  ),
-                ),
-              ],
+            Consumer<HeadCashierMainProvider>(
+              builder: (context25,cashierMainPro,child) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(child: StatusCard(title: 'Total Routes', count: cashierMainPro.totalStaffCount)),
+                    sizedBoxWT15,
+                    Expanded(child: StatusCard(title: 'Completed', count: cashierMainPro.totalCompletedStaffCount)),
+                    sizedBoxWT15,
+                    Expanded(
+                      child: StatusCard(
+                        title: 'Pending Routs',
+                        count: (cashierMainPro.totalStaffCount-cashierMainPro.totalCompletedStaffCount),
+                        textColor: red30000,
+                      ),
+                    ),
+                  ],
+                );
+              }
             ),
             SizedBox(height: 16),
 
-            Divider(
+            const Divider(
               height: 5,
               thickness: 5,
               color: greyF3F3,
             ),
-
             SizedBox(height: 16),
-
-
-            StatsGridForHeadCashier(),
+            StatsGridForHeadCashier(adminRegionId:adminRegionId,),
             SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: Divider(
-                    color: grey5454,
-                  ),
-                ),
-                Text_Widget(
-                  text: '  Allocated Coupon Book  ',
-                  fontSize: 13,
-                  fontweight: wt600,
-                ),
-                Expanded(
-                  child: const Divider(
-                    height: 1,
-                    color: grey5454,
-                  ),
-                )
-              ],
-            ),
-            SizedBox(height: 16),
-            CouponCardSectionForHeadCashier()
+            // Row(
+            //   children: [
+            //     Expanded(
+            //       child: Divider(
+            //         color: grey5454,
+            //       ),
+            //     ),
+            //     Text_Widget(
+            //       text: '  Allocated Coupon Book  ',
+            //       fontSize: 13,
+            //       fontweight: wt600,
+            //     ),
+            //     Expanded(
+            //       child: const Divider(
+            //         height: 1,
+            //         color: grey5454,
+            //       ),
+            //     )
+            //   ],
+            // ),
+            // SizedBox(height: 16),
+            // CouponCardSectionForHeadCashier()
           ],
         ),
       ),

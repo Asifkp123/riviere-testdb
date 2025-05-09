@@ -41,12 +41,14 @@ class RouteDetailsScreen extends StatelessWidget {
   String addedByPhone;
   String addedRegion;
   String routeNumber;
+  String regionId;
   RouteDetailsScreen({
     super.key,required this.addedById,
     required this.addedByName,
     required this.addedByPhone,
     required this.addedRegion,
     required this.routeNumber,
+    required this.regionId,
   });
 
   @override
@@ -265,6 +267,7 @@ class RouteDetailsScreen extends StatelessWidget {
                         routeNumber,
                         agreementType: "NEW"
                     );
+
                     print("Data count: ${managerProviderServive.serviceAgreementsBySalesMan.length}");
                     callNext(ServiceAgreementScreenForSalesManager(route:routeNumber,
                       userId: addedById,userName: addedByName,userPhone: addedByPhone,staffId: '',), context);
@@ -347,7 +350,7 @@ class RouteDetailsScreen extends StatelessWidget {
                     onTap: () { callNext( BuildingSettings(), context); }
                 ),
                 sizedBoxHT20,
-                BuildingWithFloorsCardList(addedByPhone: '',addedById: '',addedByName: '',region: addedRegion,),
+                BuildingWithFloorsCardList(addedByPhone: '',addedById: '',addedByName: '',region: addedRegion,regionId: '',),
                 sizedBoxHT10,
               ]),
             ),
@@ -427,7 +430,7 @@ class RouteDetailsScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 5),
 
                 child: InkWell(
-                  onTap: () {
+                  onTap: ()async {
                     managerProvider.getRouteNumbersForChange(addedRegion);
                     managerProvider.getDriverEnquiry(addedById,'SAVED',addedRegion,filterByDate: true,
                       filterDate: DateTime.now(),);
@@ -529,14 +532,14 @@ class RouteDetailsScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 5),
 
               child: InkWell(
-                onTap: () {
+                onTap: () async{
                   String routeStr = "";
-
+                  int damagedCount = await managerProvider.fetchDamagedBottlesCount(routeNumber);
                   if (executive.staffRoute != null && executive.staffRoute.isNotEmpty) {
                     routeStr = executive.staffRoute[0];
                   }
                   print("Selected route: " + routeStr);
-                  callNext(SaleExecutiveForRoute(executive: executive,isDriver: true,route: routeStr,), context);
+                  callNext(SaleExecutiveForRoute(executive: executive,isDriver: true,route: routeStr,damageCount: damagedCount,), context);
                 },
                 child: Container(
                   child:  _buildContainersCard(
