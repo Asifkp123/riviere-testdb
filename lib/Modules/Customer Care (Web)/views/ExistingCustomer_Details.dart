@@ -656,6 +656,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                   InkWell(
                                     onTap: () {
                                       value.setSelectedIndex();
+                                      value.cleardata();
                                       callNext(
                                           const NewConnectionScreen(), context);
                                     },
