@@ -969,119 +969,148 @@ class ActivitiesOnvacationTabScreenForCare extends StatelessWidget {
                         Row(
                           children: [
                             Expanded(
-                              child: GestureDetector(
-                                onTap: () async {
-                                  DateTime? picked = await showDatePicker(
-                                    context: context,
-                                    initialDate: selectedFromDate ?? DateTime.now(),
-                                    firstDate: DateTime(2000),
-                                    lastDate: DateTime(2100),
-                                  );
-                                  if (picked != null) {
-                                    setState(() {
-                                      selectedFromDate = picked;
-                                    });
-                                  }
-                                },
-                                child: Container(
-                                  height: 45,
-                                  padding: EdgeInsets.symmetric(horizontal: 10),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(color: Colors.grey),
+                              child: Column(
+                                children: [
+                                  Text(
+                                    "Vacation Start Date",
+                                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                                   ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text_Widget(
-                                        text: selectedFromDate != null
-                                            ? DateFormat("dd-MM-yyyy").format(selectedFromDate!)
-                                            : "From Date",
-                                        fontSize: 12,
+                                  SizedBox(height: 5),
+                                  GestureDetector(
+                                    onTap: () async {
+                                      DateTime? picked = await showDatePicker(
+                                        context: context,
+                                        initialDate: selectedFromDate ?? DateTime.now(),
+                                        firstDate: DateTime(2000),
+                                        lastDate: DateTime(2100),
+                                      );
+                                      if (picked != null) {
+                                        setState(() {
+                                          selectedFromDate = picked;
+                                        });
+                                      }
+                                    },
+                                    child: Container(
+                                      height: 45,
+                                      padding: EdgeInsets.symmetric(horizontal: 10),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(color: Colors.grey),
                                       ),
-                                      Icon(Icons.calendar_month, color: violet3F9D),
-                                    ],
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text_Widget(
+                                            text: selectedFromDate != null
+                                                ? DateFormat("dd-MM-yyyy").format(selectedFromDate!)
+                                                : "From Date",
+                                            fontSize: 12,
+                                          ),
+                                          Icon(Icons.calendar_month, color: violet3F9D),
+                                        ],
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
                             ),
                             SizedBox(width: 10),
                             Expanded(
-                              child: GestureDetector(
-                                onTap: () async {
-                                  DateTime? picked = await showDatePicker(
-                                    context: context,
-                                    initialDate: selectedToDate ?? DateTime.now(),
-                                    firstDate: DateTime(2000),
-                                    lastDate: DateTime(2100),
-                                  );
-                                  if (picked != null) {
-                                    setState(() {
-                                      selectedToDate = picked;
-                                    });
-                                  }
-                                },
-                                child: Container(
-                                  height: 45,
-                                  padding: EdgeInsets.symmetric(horizontal: 10),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(color: Colors.grey),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    "Vacation End Date",
+                                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                                   ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text_Widget(
-                                        text: selectedToDate != null
-                                            ? DateFormat("dd-MM-yyyy").format(selectedToDate!)
-                                            : "To Date",
-                                        fontSize: 12,
+                                  SizedBox(height: 5),
+                                  GestureDetector(
+                                    onTap: () async {
+                                      DateTime? picked = await showDatePicker(
+                                        context: context,
+                                        initialDate: selectedToDate ?? DateTime.now(),
+                                        firstDate: DateTime(2000),
+                                        lastDate: DateTime(2100),
+                                      );
+                                      if (picked != null) {
+                                        setState(() {
+                                          selectedToDate = picked;
+                                        });
+                                      }
+                                    },
+                                    child: Container(
+                                      height: 45,
+                                      padding: EdgeInsets.symmetric(horizontal: 10),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(color: Colors.grey),
                                       ),
-                                      Icon(Icons.calendar_month, color: violet3F9D),
-                                    ],
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text_Widget(
+                                            text: selectedToDate != null
+                                                ? DateFormat("dd-MM-yyyy").format(selectedToDate!)
+                                                : "To Date",
+                                            fontSize: 12,
+                                          ),
+                                          Icon(Icons.calendar_month, color: violet3F9D),
+                                        ],
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
                             ),
                             SizedBox(width: 10),
                             Expanded(
-                              child: GestureDetector(
-                                onTap: () async {
-                                  DateTime? picked = await showDatePicker(
-                                    context: context,
-                                    initialDate: selectedNextDeliveryDate ?? DateTime.now(),
-                                    firstDate: DateTime(2000),
-                                    lastDate: DateTime(2100),
-                                  );
-                                  if (picked != null) {
-                                    setState(() {
-                                      selectedNextDeliveryDate = picked;
-                                    });
-                                  }
-                                },
-                                child: Container(
-                                  height: 45,
-                                  padding: EdgeInsets.symmetric(horizontal: 10),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(color: Colors.grey),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    "Next Delivery Date",
+                                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                                   ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text_Widget(
-                                        text: selectedNextDeliveryDate != null
-                                            ? DateFormat("dd-MM-yyyy").format(selectedNextDeliveryDate!)
-                                            : "Next Delivery Date",
-                                        fontSize: 12,
+                                  SizedBox(height: 5),
+                                  GestureDetector(
+                                    onTap: () async {
+                                      DateTime? picked = await showDatePicker(
+                                        context: context,
+                                        initialDate: selectedNextDeliveryDate ?? DateTime.now(),
+                                        firstDate: DateTime(2000),
+                                        lastDate: DateTime(2100),
+                                      );
+                                      if (picked != null) {
+                                        setState(() {
+                                          selectedNextDeliveryDate = picked;
+                                        });
+                                      }
+                                    },
+                                    child: Container(
+                                      height: 45,
+                                      padding: EdgeInsets.symmetric(horizontal: 10),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(color: Colors.grey),
                                       ),
-                                      Icon(Icons.calendar_month, color: violet3F9D),
-                                    ],
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text_Widget(
+                                            text: selectedNextDeliveryDate != null
+                                                ? DateFormat("dd-MM-yyyy").format(selectedNextDeliveryDate!)
+                                                : "Next Delivery Date",
+                                            fontSize: 12,
+                                          ),
+                                          Icon(Icons.calendar_month, color: violet3F9D),
+                                        ],
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
                             ),
                           ],

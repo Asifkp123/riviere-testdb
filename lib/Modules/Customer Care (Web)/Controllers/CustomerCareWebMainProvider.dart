@@ -974,6 +974,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   final TextEditingController locationController = TextEditingController();
   final TextEditingController buildingNameController = TextEditingController();
 
+  void cleardata() {
+    print("SDdssdsd");
+    routeController.clear();
+    locationController.clear();
+    buildingNameController.clear();
+    whatsappNumbers.clear(); // Use clear() instead of reassigning
+    _regionName = 'Dubai'; // Reses='Dubai';
+    notifyListeners(); // Notify widgets of the state change
+  }
   // List<Map<String, dynamic>> _buildings = [];
   //
   // List<Map<String, dynamic>> get buildings => _buildings;
@@ -3107,6 +3116,8 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
     notifyListeners(); // Notify UI to rebuild
   }
 
+
+
   // Existing fetch method
   // Future<List<Map<String, dynamic>>?> fetchCustomerDetailsNewStructure(
   //     String phoneNumber,BuildContext context) async {
@@ -3238,6 +3249,13 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
         pro.selectedCustomerID = '';
         print("No customers found in the list.");
         setSelectedIndexNewStructure(-1); // Reset selection if no data
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: Colors.red,
+            content: Text('No customers found for the provided data.'),
+            duration: Duration(seconds: 3),
+          ),
+        );
       }
 
       notifyListeners();

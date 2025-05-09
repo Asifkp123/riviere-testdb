@@ -77,78 +77,66 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
         SizedBox(
           height: 36,
           child: Consumer<CustomerCareWebMainProvider>(
-              builder: (context, rValue, child) {
-            return ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: rValue.regionList.length,
-              separatorBuilder: (context, index) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final region = rValue.regionList[index];
-                final isSelected = region.regionName == rValue.regionName;
+            builder: (context, rValue, child) {
+              return ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: rValue.regionList.length,
+                separatorBuilder: (context, index) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final region = rValue.regionList[index];
+                  final isSelected = region.regionName == rValue.regionName;
 
-                return InkWell(
-                  onTap: () async {
-                    final adminProvider =
-                    Provider.of<
-                        AdminProvider>(
-                        context,
-                        listen: false);
-                    rValue.toggleRegion(region.regionName ,region.regionId);
+                  return InkWell(
+                    onTap: () async {
+                      final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+                      rValue.toggleRegion(region.regionName, region.regionId);
 
-                    List<String> regionRoutes = await rValue
-                        .getRoutesByRegionCC(context, region.regionName);
-                    print(
-                        "Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
-                    // rValue.fetchCoupons(region.regionName);
-                    rValue.fetchCoupons();
-                    // Update existing product prices for the new region
-                    rValue.updateProductPricesForRegion(region.regionName,adminProvider);
-                    rValue.addDefaultFiveGallonBottle(region.regionName,adminProvider );
-                  },
-                  borderRadius: BorderRadius.circular(18),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
-                      color:
-                          isSelected ? const Color(0xFF3F9DD1) : Colors.white,
-                      boxShadow: [
-                        if (!isSelected)
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
-                            blurRadius: 2,
-                            offset: const Offset(0, 1),
-                          )
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.location_on_rounded,
-                          color: isSelected
-                              ? Colors.white
-                              : const Color(0xFF545454),
-                          size: 14,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          region.regionName,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w400,
-                            color: isSelected
-                                ? Colors.white
-                                : const Color(0xFF545454),
+                      List<String> regionRoutes = await rValue.getRoutesByRegionCC(context, region.regionName);
+                      print("Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
+                      rValue.fetchCoupons();
+                      rValue.updateProductPricesForRegion(region.regionName, adminProvider);
+                      rValue.addDefaultFiveGallonBottle(region.regionName, adminProvider);
+                    },
+                    borderRadius: BorderRadius.circular(18),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        color: isSelected ? const Color(0xFF3F9DD1) : Colors.white,
+                        boxShadow: [
+                          if (!isSelected)
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.05),
+                              blurRadius: 2,
+                              offset: const Offset(0, 1),
+                            )
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.location_on_rounded,
+                            color: isSelected ? Colors.white : const Color(0xFF545454),
+                            size: 14,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 4),
+                          Text(
+                            region.regionName,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w400,
+                              color: isSelected ? Colors.white : const Color(0xFF545454),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                );
-              },
-            );
-          }),
+                  );
+                },
+              );
+            },
+          ),
         ),
       ],
     );
@@ -1318,26 +1306,81 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                               ),
                                             ),
                                             const SizedBox(height: 5),
-                                            KeyboardAutocompleteTextFieldNew(
-                                              hint: 'Select Route',
-                                              nextFocusNode: _customerFormData.locationFocus,
-                                              options: availableRoutes,
-                                              controller: routeValue.routeController,
-                                              focusNode: _customerFormData.routeFocus,
-                                              onOptionSelected: (String selection) async {
-                                                routeValue.setroute(selection);
-                                                routeValue.setRouteSelection(selection);
+                                            // KeyboardAutocompleteTextFieldNew(
+                                            //   hint: 'Select Route',
+                                            //   nextFocusNode: _customerFormData.locationFocus,
+                                            //   options: availableRoutes,
+                                            //   controller: routeValue.routeController,
+                                            //   focusNode: _customerFormData.routeFocus,
+                                            //   onOptionSelected: (String selection) async {
+                                            //     routeValue.setroute(selection);
+                                            //     routeValue.setRouteSelection(selection);
+                                            //
+                                            //     print("Selected route: $selection");
+                                            //
+                                            //     try {
+                                            //       List<String> routesLocation =
+                                            //       await routeValue.getLocationByRoutesCC(context, selection);
+                                            //       print(
+                                            //           "Selected route: $selection, Available Locations: $routesLocation");
+                                            //     } catch (e) {
+                                            //       print("Error fetching locations: $e");
+                                            //     }
+                                            //   },
+                                            // ),
+                                            Consumer<CustomerCareWebMainProvider>(
+                                              builder: (context, routeValue, child) {
+                                                bool isRegionSelected = routeValue.regionName.isNotEmpty;
 
-                                                print("Selected route: $selection");
+                                                return KeyboardAutocompleteTextFieldNew(
+                                                  hint: 'Select Route',
+                                                  nextFocusNode: _customerFormData.locationFocus,
+                                                  options: availableRoutes,
+                                                  controller: routeValue.routeController,
+                                                  focusNode: _customerFormData.routeFocus,
+                                                  onTap: () {
+                                                    if (!isRegionSelected) {
+                                                      // Show SnackBar and prevent interaction if no region is selected
+                                                      ScaffoldMessenger.of(context).showSnackBar(
+                                                        const SnackBar(
+                                                          backgroundColor: Colors.red,
+                                                          content: Text('Please select a region first.'),
+                                                          duration: Duration(seconds: 2),
+                                                        ),
+                                                      );
+                                                      // Prevent the field from gaining focus
+                                                      _customerFormData.routeFocus.unfocus();
+                                                      return;
+                                                    }
+                                                    // Allow interaction if a region is selected
+                                                    _customerFormData.routeFocus.requestFocus();
+                                                  },
+                                                  onOptionSelected: (String selection) async {
+                                                    if (!isRegionSelected) {
+                                                      // Prevent selection if no region is selected
+                                                      ScaffoldMessenger.of(context).showSnackBar(
+                                                        const SnackBar(
+                                                          content: Text('Please select a region first.'),
+                                                          duration: Duration(seconds: 2),
+                                                        ),
+                                                      );
+                                                      return;
+                                                    }
 
-                                                try {
-                                                  List<String> routesLocation =
-                                                  await routeValue.getLocationByRoutesCC(context, selection);
-                                                  print(
-                                                      "Selected route: $selection, Available Locations: $routesLocation");
-                                                } catch (e) {
-                                                  print("Error fetching locations: $e");
-                                                }
+                                                    // Proceed with the selection logic if a region is selected
+                                                    routeValue.setroute(selection);
+                                                    routeValue.setRouteSelection(selection);
+
+                                                    print("Selected route: $selection");
+
+                                                    try {
+                                                      List<String> routesLocation = await routeValue.getLocationByRoutesCC(context, selection);
+                                                      print("Selected route: $selection, Available Locations: $routesLocation");
+                                                    } catch (e) {
+                                                      print("Error fetching locations: $e");
+                                                    }
+                                                  },
+                                                );
                                               },
                                             ),
                                           ],
@@ -1435,25 +1478,81 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                             ),
                                           ),
                                           const SizedBox(height: 8),
-                                          KeyboardAutocompleteTextFieldNew(
-                                            hint: 'Select Location',
-                                            nextFocusNode: _customerFormData.buildingLocationFocus,
-                                            options: availableLoc,
-                                            controller: locValue.locationController,
-                                            focusNode: _customerFormData.locationFocus,
-                                            onOptionSelected: (String selection) async {
-                                              locValue.setBuildingNAme(selection);
-                                              locValue.setLocationSelection(selection);
-                                              print("Selected location-----: $selection");
+                                          // KeyboardAutocompleteTextFieldNew(
+                                          //   hint: 'Select Location',
+                                          //   nextFocusNode: _customerFormData.buildingLocationFocus,
+                                          //   options: availableLoc,
+                                          //   controller: locValue.locationController,
+                                          //   focusNode: _customerFormData.locationFocus,
+                                          //   onOptionSelected: (String selection) async {
+                                          //     locValue.setBuildingNAme(selection);
+                                          //     locValue.setLocationSelection(selection);
+                                          //     print("Selected location-----: $selection");
+                                          //
+                                          //     try {
+                                          //       List locationBuildingNAme = await locValue
+                                          //           .getBuldingNameByLocationCC(context, selection);
+                                          //       print(
+                                          //           "Selected location--: $selection, Available Buildings: $locationBuildingNAme");
+                                          //     } catch (e) {
+                                          //       print("Error fetching buildings: $e");
+                                          //     }
+                                          //   },
+                                          // ),
+                                          Consumer<CustomerCareWebMainProvider>(
+                                            builder: (context, locValue, child) {
+                                              final routeValue = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+                                              bool isRouteSelected = routeValue.routeController.text.isNotEmpty;
 
-                                              try {
-                                                List locationBuildingNAme = await locValue
-                                                    .getBuldingNameByLocationCC(context, selection);
-                                                print(
-                                                    "Selected location--: $selection, Available Buildings: $locationBuildingNAme");
-                                              } catch (e) {
-                                                print("Error fetching buildings: $e");
-                                              }
+                                              return KeyboardAutocompleteTextFieldNew(
+                                                hint: 'Select Location',
+                                                nextFocusNode: _customerFormData.buildingLocationFocus,
+                                                options: availableLoc,
+                                                controller: locValue.locationController,
+                                                focusNode: _customerFormData.locationFocus,
+                                                onTap: () {
+                                                  if (!isRouteSelected) {
+                                                    // Show SnackBar and prevent interaction if no route is selected
+                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                      const SnackBar(
+                                                        backgroundColor: Colors.red,
+                                                        content: Text('Please select a route first.'),
+                                                        duration: Duration(seconds: 2),
+                                                      ),
+                                                    );
+                                                    // Prevent the field from gaining focus
+                                                    _customerFormData.locationFocus.unfocus();
+                                                    return;
+                                                  }
+                                                  // Allow interaction if a route is selected
+                                                  _customerFormData.locationFocus.requestFocus();
+                                                },
+                                                onOptionSelected: (String selection) async {
+                                                  if (!isRouteSelected) {
+                                                    // Prevent selection if no route is selected
+                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                      const SnackBar(
+                                                        backgroundColor: Colors.red,
+                                                        content: Text('Please select a route first.'),
+                                                        duration: Duration(seconds: 2),
+                                                      ),
+                                                    );
+                                                    return;
+                                                  }
+
+                                                  // Proceed with the selection logic if a route is selected
+                                                  locValue.setBuildingNAme(selection);
+                                                  locValue.setLocationSelection(selection);
+                                                  print("Selected location-----: $selection");
+
+                                                  try {
+                                                    List locationBuildingNAme = await locValue.getBuldingNameByLocationCC(context, selection);
+                                                    print("Selected location--: $selection, Available Buildings: $locationBuildingNAme");
+                                                  } catch (e) {
+                                                    print("Error fetching buildings: $e");
+                                                  }
+                                                },
+                                              );
                                             },
                                           ),
                                         ],
@@ -1552,26 +1651,56 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                             ),
                                           ),
                                           const SizedBox(height: 5),
-                                          KeyboardAutocompleteTextFieldNew(
-                                            hint: 'Select Building Name',
-                                            nextFocusNode: _customerFormData
-                                                .buildingNumberFocus,
-                                            options: availablenames,
-                                            controller:
-                                                nValue.buildingNameController,
-                                            focusNode: _customerFormData
-                                                .buildingNameFocus,
-                                            onOptionSelected:
-                                                (String selection) {
-                                              nValue.setBuildingNAme(selection);
-                                              nValue.setBuildingNameSelection(
-                                                  selection);
-                                              // Set the building ID when a name is selected
-                                              String buildingId = nValue.buildingIdMap[selection] ?? "";
-                                              nValue.setBuildingId(buildingId);
-                                              print(
-                                                  "Selected buildingname-----: $selection");
-                                              print("Selected building ID: $buildingId");
+                                          Consumer<CustomerCareWebMainProvider>(
+                                            builder: (context, nValue, child) {
+                                              bool isLocationSelected = nValue.locationController.text.isNotEmpty;
+
+                                              return KeyboardAutocompleteTextFieldNew(
+                                                hint: 'Select Building Name',
+                                                nextFocusNode: _customerFormData.buildingNumberFocus,
+                                                options: availablenames,
+                                                controller: nValue.buildingNameController,
+                                                focusNode: _customerFormData.buildingNameFocus,
+                                                onTap: () {
+                                                  if (!isLocationSelected) {
+                                                    // Show SnackBar and prevent interaction if no location is selected
+                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                      const SnackBar(
+                                                        backgroundColor: Colors.red,
+                                                        content: Text('Please select a location first.'),
+                                                        duration: Duration(seconds: 2),
+                                                      ),
+                                                    );
+                                                    // Prevent the field from gaining focus
+                                                    _customerFormData.buildingNameFocus.unfocus();
+                                                    return;
+                                                  }
+                                                  // Allow interaction if a location is selected
+                                                  _customerFormData.buildingNameFocus.requestFocus();
+                                                },
+                                                onOptionSelected: (String selection) {
+                                                  if (!isLocationSelected) {
+                                                    // Prevent selection if no location is selected
+                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                      const SnackBar(
+                                                        backgroundColor: Colors.red,
+                                                        content: Text('Please select a location first.'),
+                                                        duration: Duration(seconds: 2),
+                                                      ),
+                                                    );
+                                                    return;
+                                                  }
+
+                                                  // Proceed with the selection logic if a location is selected
+                                                  nValue.setBuildingNAme(selection);
+                                                  nValue.setBuildingNameSelection(selection);
+                                                  // Set the building ID when a name is selected
+                                                  String buildingId = nValue.buildingIdMap[selection] ?? "";
+                                                  nValue.setBuildingId(buildingId);
+                                                  print("Selected buildingname-----: $selection");
+                                                  print("Selected building ID: $buildingId");
+                                                },
+                                              );
                                             },
                                           ),
                                         ],
