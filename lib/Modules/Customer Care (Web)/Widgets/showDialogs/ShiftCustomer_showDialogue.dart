@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/GoogleMapLocation/locationPicker.dart';
+import 'package:riviere/GoogleMapLocation/locationPickerWeb.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/PaymentType_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/activityModel.dart';
@@ -209,25 +212,38 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                               ],
                             ),
                             sizedBoxHT5,
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                              height: height / 22,
-                              width: MediaQuery.of(context).size.width * 0.8,
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                    text: "12.401370, 75.716531",
-                                    fontSize: font10,
-                                    fontweight: wt400,
-                                    color: blue8ED0,
+                            InkWell(
+                              onTap: () {
+                                callNext(
+                                  DetailedMapWebScreen(
+                                    onLocationPicked: (LatLng location, String address) {
+                                      print('Picked location: $location, Address: $address');
+                                      // Optionally, you can update your UI or state here with the picked location
+                                    },
                                   ),
-                                  Image.asset("assets/mapButton.png"),
-                                ],
+                                  context,
+                                );
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                height: height / 22,
+                                width: MediaQuery.of(context).size.width * 0.8,
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: "12.401370, 75.716531",
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: blue8ED0,
+                                    ),
+                                    Image.asset("assets/mapButton.png"),
+                                  ],
+                                ),
                               ),
                             ),
                             sizedBoxHT20,

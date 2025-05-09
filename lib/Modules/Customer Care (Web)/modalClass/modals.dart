@@ -147,6 +147,7 @@ class ServiceAgreementModel {
   final int addedByDateMillis;
   final Map<String, dynamic>? products;
   final Map<String, dynamic>? fiveGallonBottle;
+  final String remark;
 
 
   String get derivedSaleType {
@@ -188,6 +189,7 @@ class ServiceAgreementModel {
     required this.addedByDateMillis,
     this.products,
     this.fiveGallonBottle,
+    required this.remark,
 
   });
 

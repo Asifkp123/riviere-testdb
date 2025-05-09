@@ -100,6 +100,7 @@ class _ActivitiesCustomTabCareWebState
                   ontap: () {
                     print("Tapppppppp");
                     carePro.fetchActivityRegions();
+                    carePro.fetchTicketCounts();
                   carePro.fetchInitalActivities("TICKET");
                 },
                 ),

@@ -155,7 +155,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     VoidCallback? onTap,
     VoidCallback? onEditingComplete,
     int? maxLength, // Optional: Limit input length
-    bool isNumeric = false, // NEW: Option to allow only numbers
+    bool isNumeric = false,
+    Function(String)? onChanged,
+    String? Function(String?)? validator,
+    InputDecoration? decoration,// NEW: Option to allow only numbers
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -1798,51 +1801,177 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       )
                                     : const SizedBox();
                               }),
+                              // Row(
+                              //   children: [
+                              //     Expanded(
+                              //       child: _buildFormField(
+                              //         controller:
+                              //             log.weeklyConsumptionController,
+                              //         // _customerFormData.weeklyConsumptionController,
+                              //         label: "Weekly Consumption",
+                              //         hint: "Enter amount",
+                              //         focusNode: _customerFormData
+                              //             .weeklyConsumptionFocus,
+                              //         nextFocus:
+                              //             _customerFormData.bottlePrizeFocus,
+                              //         keyboardType: TextInputType.number,
+                              //         isNumeric: true,
+                              //       ),
+                              //     ),
+                              //     sizedBoxWT14,
+                              //     Expanded(
+                              //       child:
+                              //           Consumer<CustomerCareWebMainProvider>(
+                              //               builder: (context, pro, child) {
+                              //         return _buildFormField(
+                              //           controller: log.bottlePriceController,
+                              //           // _customerFormData .bottlePrizeController,
+                              //           label: "Bottle Price",
+                              //           hint: "Enter price",
+                              //           focusNode:
+                              //               _customerFormData.bottlePrizeFocus,
+                              //           nextFocus: pro.selectedIndex == 0
+                              //               ? _customerFormData
+                              //                   .numberofDispenserFocus
+                              //               : _customerFormData
+                              //                   .fiveGalloneDepositFocusNode,
+                              //           keyboardType: TextInputType.number,
+                              //           isNumeric: true,
+                              //           suffix: const Text(
+                              //             "AED",
+                              //             style: TextStyle(
+                              //               fontSize: 12,
+                              //               color: Color(0xFF9B9B9B),
+                              //             ),
+                              //           ),
+                              //         );
+                              //       }),
+                              //     ),
+                              //   ],
+                              // ),
                               Row(
                                 children: [
                                   Expanded(
-                                    child: _buildFormField(
-                                      controller:
-                                          log.weeklyConsumptionController,
-                                      // _customerFormData.weeklyConsumptionController,
-                                      label: "Weekly Consumption",
-                                      hint: "Enter amount",
-                                      focusNode: _customerFormData
-                                          .weeklyConsumptionFocus,
-                                      nextFocus:
-                                          _customerFormData.bottlePrizeFocus,
-                                      keyboardType: TextInputType.number,
-                                      isNumeric: true,
+                                    child: Consumer<CustomerCareWebMainProvider>(
+                                      builder: (context, pro, child) {
+                                        // Ensure controller is initialized
+                                        if (log.weeklyConsumptionController == null) {
+                                          print("Warning: weeklyConsumptionController is null");
+                                          log.weeklyConsumptionController = TextEditingController();
+                                        }
+                                        return Padding(
+                                          padding: const EdgeInsets.only(bottom: 12),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Padding(
+                                                padding: const EdgeInsets.only(left: 4, bottom: 4),
+                                                child: Row(
+                                                  children: [
+                                                    Text(
+                                                      'Weekly Consumption',
+                                                      style: const TextStyle(
+                                                        fontSize: 12,
+                                                        fontWeight: FontWeight.w500,
+                                                        color: Color(0xFF545454),
+                                                      ),
+                                                    ),
+
+                                                  ],
+                                                ),
+                                              ),
+                                              Container(
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white,
+                                                  borderRadius: BorderRadius.circular(12),
+                                                ),
+                                                child: TextFormField(
+                                                  controller: log.weeklyConsumptionController,
+                                                  focusNode: _customerFormData.weeklyConsumptionFocus,
+                                                  keyboardType: TextInputType.number,
+                                                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                                  enabled: true,
+                                                  decoration: InputDecoration(
+                                                    hintText: 'Enter amount',
+                                                    hintStyle: TextStyle(
+                                                      fontSize: 13,
+                                                      color: Colors.grey[400],
+                                                      fontFamily: 'Google Popins', // Update to 'Poppins' if using GoogleFonts.poppins
+                                                    ),
+                                                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                                    border: InputBorder.none,
+                                                  ),
+                                                  onChanged: (String value) {
+                                                    print("onChanged triggered with value: $value");
+                                                    pro.fetchBottlePriceCalculation(value);
+                                                  },
+                                                  validator: (value) {
+                                                    if (value == null || value.isEmpty) {
+                                                      return 'Please enter Bottle Count';
+                                                    }
+                                                    int? bottleCount = int.tryParse(value);
+                                                    if (bottleCount == null || bottleCount <= 0) {
+                                                      return 'Please enter a valid number greater than zero';
+                                                    }
+                                                    return null;
+                                                  },
+                                                  onFieldSubmitted: (_) {
+                                                    print("onFieldSubmitted triggered");
+                                                    if (_customerFormData.bottlePrizeFocus != null) {
+                                                      FocusScope.of(context).requestFocus(_customerFormData.bottlePrizeFocus);
+                                                    }
+                                                  },
+                                                  onTap: () {
+                                                    print("TextFormField tapped");
+                                                  },
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                      },
                                     ),
                                   ),
                                   sizedBoxWT14,
                                   Expanded(
-                                    child:
-                                        Consumer<CustomerCareWebMainProvider>(
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(left: 20.0),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Consumer<CustomerCareWebMainProvider>(
                                             builder: (context, pro, child) {
-                                      return _buildFormField(
-                                        controller: log.bottlePriceController,
-                                        // _customerFormData .bottlePrizeController,
-                                        label: "Bottle Price",
-                                        hint: "Enter price",
-                                        focusNode:
-                                            _customerFormData.bottlePrizeFocus,
-                                        nextFocus: pro.selectedIndex == 0
-                                            ? _customerFormData
-                                                .numberofDispenserFocus
-                                            : _customerFormData
-                                                .fiveGalloneDepositFocusNode,
-                                        keyboardType: TextInputType.number,
-                                        isNumeric: true,
-                                        suffix: const Text(
-                                          "AED",
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: Color(0xFF9B9B9B),
+                                              return Text(
+                                                "Bottle Price ",
+                                                style: GoogleFonts.poppins(
+                                                  textStyle: TextStyle(
+                                                    color: Color(0xFF545454), // grey5454
+                                                    fontSize: 13, // font13
+                                                    fontWeight: FontWeight.w400, // wt400
+                                                  ),
+                                                ),
+                                              );
+                                            },
                                           ),
-                                        ),
-                                      );
-                                    }),
+                                          sizedBoxHT10,
+                                          Consumer<CustomerCareWebMainProvider>(
+                                            builder: (context, pro, child) {
+                                              print("Bottle Price updated: ${pro.bottlePriceController.text}");
+                                              return Text(
+                                                '${pro.enquiryBottlePrice == 0 ? pro.waterPrice : pro.bottlePriceController.text.toString()} AED',
+                                                style: GoogleFonts.poppins(
+                                                  textStyle: TextStyle(
+                                                    color: Color(0xFF000000), // black0000
+                                                    fontSize: 13, // font13
+                                                    fontWeight: FontWeight.w400, // wt400
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                 ],
                               ),

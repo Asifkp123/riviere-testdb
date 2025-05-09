@@ -25,6 +25,8 @@ class raise_a_ticket extends StatelessWidget {
   final String? subOption;
   final List<String>? subOptionDetails;
   final int? bottleQuantity;
+  // final String from;
+
 
   raise_a_ticket({
     super.key,
@@ -39,6 +41,7 @@ class raise_a_ticket extends StatelessWidget {
     this.subOption,
     this.subOptionDetails,
     this.bottleQuantity,
+    // required  this.from,
   });
 
   @override
@@ -184,14 +187,14 @@ class raise_a_ticket extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT10,
-                  Text_Widget(
-                    text: "Assign to",
-                    fontSize: font11,
-                    fontweight: wt400,
-                    color: grey5454,
-                  ),
-                  sizedBoxHT5,
-                  const Assigncheckboxforcustomer(),
+                  // Text_Widget(
+                  //   text: "Assign to",
+                  //   fontSize: font11,
+                  //   fontweight: wt400,
+                  //   color: grey5454,
+                  // ),
+                  // sizedBoxHT5,
+                  // const Assigncheckboxforcustomer(),
                   sizedBoxHT15,
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -231,7 +234,7 @@ class raise_a_ticket extends StatelessWidget {
                               customerMessage: provider.messageController.text.trim(),
                               issue: provider.chosenComplaint ?? '',
                               briefComplaint: provider.briefForTicketsController.text.trim(),
-                              assignedTo: provider.getSelectedAssignedRoles(),
+                              // assignedTo: provider.getSelectedAssignedRoles(),
                               imageBytes: provider.selectedTicetImage,
                               callType: 'TICKET',
                               mainIssue: mainIssue,
