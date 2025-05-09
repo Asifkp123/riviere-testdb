@@ -144,6 +144,7 @@ class HeadCashierMainProvider with ChangeNotifier {
           vacationFrom,
           vacationTo,
           isDeactivated: data['IS_DEACTIVATED'] ?? false,
+          data['CREDIT_LIMIT'] ?? 0,
         );
 
 
@@ -281,8 +282,7 @@ class HeadCashierMainProvider with ChangeNotifier {
   bool _isSearchingSalesman = false;
   bool get isSearchingSalesman => _isSearchingSalesman;
 
-  String? _selectedStaffId;
-
+  String? selectedStaffId;
   void clearDropdownData() {
     _hasSearched = false;
     _isSearchingDriver = false;
@@ -290,7 +290,7 @@ class HeadCashierMainProvider with ChangeNotifier {
     _isSearchingExecutive = false;
     _staffList = [];
     _selectedStaffName = null;
-    _selectedStaffId = null;
+    selectedStaffId = null;
     _errorMessage = '';
     _loadingDetails = false;
     clearSelectedDate();
@@ -340,7 +340,9 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   void setSelectedStaff(String name, String id) {
     _selectedStaffName = name;
-    _selectedStaffId = id;
+    selectedStaffId = id;
+    print("staf iddd    :  "+selectedStaffId!);
+    print("staf iddd222   :  "+id);
     notifyListeners();
   }
 
@@ -353,10 +355,9 @@ class HeadCashierMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  String? selectedStaffId;
   String? selectedCashierId;
   String? fromDateString;
-
+DateTime selectedDateForCashier=DateTime.now();
   Future<void> selectCusFromDateForCash(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -367,13 +368,13 @@ class HeadCashierMainProvider with ChangeNotifier {
 
     if (picked != null) {
       _selectedDate = picked;
-
+      selectedDateForCashier=picked;
       displayDate = "${picked.day}/${picked.month}/${picked.year}";
       fromDateString = displayDate;
 
       notifyListeners();
 
-      if (_selectedStaffId != null && selectedCashierId != null) {
+      if (selectedStaffId != null && selectedCashierId != null) {
 
 
         final from = _isSearchingExecutive
@@ -448,7 +449,7 @@ class HeadCashierMainProvider with ChangeNotifier {
       final QuerySnapshot staffSnapshot = await FirebaseFirestore.instance
           .collection('CASHIER_SETTLEMENT')
           .where('CASHIER_ID', isEqualTo: cashierId)
-          .where('SEARCH_TYPE', isEqualTo: searchType)
+          .where('STAFF_JOB_ROLE', isEqualTo: searchType)
           .get();
 
       // print("Found ${staffSnapshot.docs.length} $searchType");
@@ -500,7 +501,7 @@ class HeadCashierMainProvider with ChangeNotifier {
           addedDate,
           vacationFrom,
           vacationTo,
-          isDeactivated: data['IS_DEACTIVATED'] ?? false,
+          isDeactivated: data['IS_DEACTIVATED'] ?? false,  data['CREDIT_LIMIT'] ?? 0,
         );
 
         _staffList.add(staff);
@@ -516,6 +517,86 @@ class HeadCashierMainProvider with ChangeNotifier {
     }
   }
 
+  /// get salesMen........
+
+  Future<void> getSalesmen(String routeId) async {
+    try {
+      _staffList.clear();
+      sectionASalesmanName = '';
+      sectionBSalesmanName = '';
+      selectedSalesmanSection = "Section A";
+
+      QuerySnapshot querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
+          .where('STAFF_ROUTE_ID', arrayContains: routeId)
+          .get();
+
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        String section = (data['SECTION'] ?? '').toString().trim();
+        String name = data['STAFF_NAME'] ?? '';
+
+
+        // Only add staff with valid sections
+        if (section.isNotEmpty) {
+          StaffDetailsClass staff = StaffDetailsClass(
+            data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+            section,
+            data['TRANSFER_TO_ROUTE_ID'] ?? '',
+            data['STAFF_JOB_ROLE'] ?? '',
+            data['STAFF_ID'] ?? '',
+            data['STAFF_REGION'] ?? '',
+            data['STAFF_REGION_ID'] ?? [],
+            data['STAFF_EMPLOYEE_ID'] ?? '',
+            data['STAFF_EMIRATES_ID'] ?? '',
+            name,
+            data['STAFF_IMAGE'] ?? '',
+            data['STAFF_PHONE_NUMBER'] ?? '',
+            data['STAFF_WHATSAPP_NUMBER'] ?? '',
+            data['STAFF_LATITUDE']?.toString() ?? '',
+            data['STAFF_LONGITUDE']?.toString() ?? '',
+            (data['STAFF_ROUTE'] ?? []).cast<String>(),
+            (data['STAFF_ROUTE_ID'] ?? []).cast<String>(),
+            data['ACTIVE_CUSTOMER'] ?? '',
+            "",
+            '',
+            '',
+            '',
+            isDeactivated: data['IS_DEACTIVATED'] ?? false,  data['CREDIT_LIMIT'] ?? 0,
+          );
+
+          _staffList.add(staff);
+
+          // Case-insensitive section comparison
+          if (section.toLowerCase() == 'section a'.toLowerCase() && sectionASalesmanName.isEmpty) {
+            sectionASalesmanName = name;
+            // print("Set Section A: $name");
+          } else if (section.toLowerCase() == 'section b'.toLowerCase() && sectionBSalesmanName.isEmpty) {
+            sectionBSalesmanName = name;
+            // print("Set Section B: $name");
+          }
+        }
+      }
+
+      print("FINAL Section A: '$sectionASalesmanName'");
+      print("FINAL Section B: '$sectionBSalesmanName'");
+
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching salesman names: $e');
+      print('Stack trace: ${StackTrace.current}');
+    }
+  }
+
+  void switchSalesmanSection() {
+    if (sectionASalesmanName.isNotEmpty && sectionBSalesmanName.isNotEmpty) {
+      selectedSalesmanSection =
+      selectedSalesmanSection == "Section A" ? "Section B" : "Section A";
+      notifyListeners();
+    }
+  }
 
   /// get cashier settlement data .................
 
@@ -589,7 +670,7 @@ class HeadCashierMainProvider with ChangeNotifier {
           .collection('CASHIER_SETTLEMENT')
           .where('STAFF_ID', isEqualTo: staffId)
           .where('CASHIER_ID', isEqualTo: cashierId)
-          .where('SEARCH_TYPE', isEqualTo: searchType)
+          .where('STAFF_JOB_ROLE', isEqualTo: searchType)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
           .get();
@@ -2315,6 +2396,8 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   bool isFetchingSalesReport = false;
   double totalSalesAmount = 0;
+  int totalStaffCount = 0;
+  int totalCompletedStaffCount = 0;
   double totalSalesByCardAmount = 0;
   int totalCountByCard = 0;
   double totalSalesByCashAmount = 0;
@@ -2330,7 +2413,7 @@ class HeadCashierMainProvider with ChangeNotifier {
   List<int> cashierSalesReportCountList = [];
 
   Future<void> fetchSeOrRouteSalesReportForHeadCashier(
-       DateTime startDate, DateTime endDate) async {
+      String regionId,DateTime startDate, DateTime endDate) async {
     // Prevent multiple simultaneous executions
     if (isFetchingSalesReport) {
       return;
@@ -2348,18 +2431,21 @@ class HeadCashierMainProvider with ChangeNotifier {
       totalSalesByCorporateCustomersCount = 0;
       totalPenalty = 0;
       totalPenaltyCount = 0;
+      totalStaffCount = 0;
+      totalCompletedStaffCount = 0;
+
       // Use Future.wait to run queries in parallel
       final results = await Future.wait([
         // Get total sales amount
         db
             .collection("BILLS")
-            // .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("REGION_ID", isEqualTo: regionId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('GRAND_TOTAL'))
             .get(),
         db.collection("BILLS")
-            // .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("REGION_ID", isEqualTo: regionId)
             .where("PAYMENT_TYPE", arrayContains: "CARD")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -2367,7 +2453,7 @@ class HeadCashierMainProvider with ChangeNotifier {
             .get(),
 
         db.collection("BILLS")
-            // .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("REGION_ID", isEqualTo: regionId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("CARD", isGreaterThan: 0)
@@ -2376,22 +2462,20 @@ class HeadCashierMainProvider with ChangeNotifier {
 
         db
             .collection("BILLS")
-            // .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("REGION_ID", isEqualTo: regionId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('CREDIT'))
             .get(),
-        db
-            .collection("BILLS")
-            // .where("ADDED_BY_ID", isEqualTo: userId)
+        db.collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("CREDIT", isGreaterThan: 0)
             .count()
             .get(),
-        db
-            .collection("BILLS")
-            // .where("ADDED_BY_ID", isEqualTo: userId)
+        db.collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
             .where("PAYMENT_TYPE", arrayContains: "CASH")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -2399,7 +2483,7 @@ class HeadCashierMainProvider with ChangeNotifier {
             .get(),
         db
             .collection("BILLS")
-            // .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("REGION_ID", isEqualTo: regionId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("CASH", isGreaterThan: 0)
@@ -2407,20 +2491,33 @@ class HeadCashierMainProvider with ChangeNotifier {
             .get(),
         db
             .collection("BILLS")
-            // .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("REGION_ID", isEqualTo: regionId)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('TOTAL_PRICE'))
             .get(),
-        db
-            .collection("BILLS")
-            // .where("ADDED_BY_ID", isEqualTo: userId)
+        db.collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
+        db.collection("STAFF_DETAILS")
+            .where("STAFF_REGION_ID", isEqualTo: regionId)
+            .where("STAFF_JOB_ROLE", whereIn: ["Sales Executive","Salesman","Driver"])
+            .count()
+            .get(),
+        db.collection("CASHIER_SETTLEMENT")
+            .where("STAFF_REGION_ID", isEqualTo: regionId)
+            .where("STAFF_JOB_ROLE", whereIn: ["Sales Executive","Salesman","Driver"])
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+            .count()
+            .get(),
+
+
       ]);
 
       // Process results
@@ -2433,6 +2530,9 @@ class HeadCashierMainProvider with ChangeNotifier {
       totalSalesByCashAmountCount = results[6].count ?? 0;
       totalPenalty = results[7].getSum('TOTAL_PRICE') ?? 0;
       totalPenaltyCount = results[8].count ?? 0;
+      totalStaffCount = results[9].count ?? 0;
+      totalCompletedStaffCount = results[10].count ?? 0;
+
       cashierSalesReportAmountList = [
         totalSalesAmount,
         totalSalesByCashAmount + totalSalesByCardAmount,
@@ -2470,7 +2570,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   List<Map<String, dynamic>> customersByPaymentTypeList = [];
 
-  Future<void> fetchCustomersByPaymentTypeForHeadCashier(String fromWhere,DateTime startDate,DateTime endDate) async {
+  Future<void> fetchCustomersByPaymentTypeForHeadCashier(String fromWhere,String regionId,DateTime startDate,DateTime endDate) async {
 
     customersByPaymentTypeList.clear();
     // DateTime startDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day);
@@ -2479,7 +2579,7 @@ class HeadCashierMainProvider with ChangeNotifier {
     switch(fromWhere){
       case "CASH":
         billsSnapshot= await db.collection('BILLS')
-            // .where("ADDED_BY_ID",isEqualTo: staffId)
+            .where("REGION_ID", isEqualTo: regionId)
             .where("CASH", isGreaterThan: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -2487,7 +2587,7 @@ class HeadCashierMainProvider with ChangeNotifier {
         break;
       case "CARD":
         billsSnapshot= await db.collection('BILLS')
-            // .where("ADDED_BY_ID",isEqualTo: staffId)
+            .where("REGION_ID", isEqualTo: regionId)
             .where("CARD", isGreaterThan: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -2495,7 +2595,7 @@ class HeadCashierMainProvider with ChangeNotifier {
         break;
       case "CREDIT":
         billsSnapshot= await db.collection('BILLS')
-            // .where("ADDED_BY_ID",isEqualTo: staffId)
+            .where("REGION_ID", isEqualTo: regionId)
             .where("CREDIT", isGreaterThan: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -2503,7 +2603,7 @@ class HeadCashierMainProvider with ChangeNotifier {
         break;
       case "LOST":
         billsSnapshot=await db.collection("BILLS")
-            // .where("ADDED_BY_ID", isEqualTo: staffId)
+            .where("REGION_ID", isEqualTo: regionId)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
@@ -2532,8 +2632,5 @@ class HeadCashierMainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
-
-
-
 
 }

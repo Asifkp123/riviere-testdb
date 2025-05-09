@@ -350,26 +350,20 @@ class CashierMainHomeScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 15),
                     child:Consumer<CashierProvider>(
                       builder: (context32,cashierPro,child) {
-                        return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                            stream: cashierPro.fetchCashierSearchedTabs(userId), // Pass your cashierId
-                            builder: (context58, snapshot) {
+                        return StreamBuilder<List<SearchTabsModel>>(
+                            stream: cashierPro.fetchCashierSearchedTabs(userId),
+                            builder: (context56, snapshot) {
                               if (snapshot.connectionState == ConnectionState.waiting) {
                                 return const Center(child: CircularProgressIndicator());
                               }
                               if (snapshot.hasError) {
                                 return Center(child: Text("Error: ${snapshot.error}"));
                               }
-                              if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                                cashierPro.cashierSearchedTabList = []; // Clear list if no data
-                                return  const Text("",);
+                              if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                                cashierPro.cashierSearchedTabList = []; // Clear list
+                                return const Text("");
                               }
-                              cashierPro.cashierSearchedTabList = snapshot.data!.docs.map((doc) {
-                                final data = doc.data();
-                                data['queryId'] = doc.id; // Set document ID as queryId
-                                return SearchTabsModel.fromMap(data);
-                              }).toList();
-
-
+                              cashierPro.cashierSearchedTabList = snapshot.data!;
                               return GridView.builder(
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
@@ -392,37 +386,42 @@ class CashierMainHomeScreen extends StatelessWidget {
                                           DateTime day = DateTime.now();
                                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                                           DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-
+                                          cashierPro.clearHomeSearchCt();
                                           showDialog(
                                             context: context,
                                             barrierDismissible: false,
                                             builder: (_) => const Center(child: CircularProgressIndicator()),
                                           );
-
                                           try {
-                                            cashierPro.checkSettlementStatus(item.staffsList.first,firstDate,endDate);
+                                            cashierPro.notifySelectedSearchTab(index);
+                                            cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
                                             if (item.queryCategory != "ROUTE") {
+                                              cashierPro.clearSettlementControllers();
                                               cashierPro.selectCashierDate(day);
-                                              await cashierPro.fetchSeOrRouteSalesReport(item.staffsIdList.first, firstDate, endDate);
+                                              await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
                                               cashierPro.setSearchFocused(false);
                                               FocusScope.of(context).unfocus();
+                                              await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
+                                              cashierPro.fetchCreditAmount(item.staffName);
                                               await cashierPro.fetchStoreStatusForCashier(
-                                                item.regionId, item.routeNumber, '', 'SALES_EXECUTIVE', firstDate, endDate,);
+                                                item.regionId,'', item.staffId, 'SALES_EXECUTIVE', firstDate, endDate,);
                                               Navigator.of(context).pop();
-                                              List<String>routeNumbersList=[];
-                                              routeNumbersList.add(item.routeNumber);
+                                              cashierPro.setSearchStaffDetails(
+                                                  item.staffJobRole,item.staffName,item.staffId,item.staffPhone,'SALES_EXECUTIVE',
+                                                  item.routeNumber, item.creditLimit);
                                               SearchRouteAndSEModel searchModel=
-                                              SearchRouteAndSEModel(item.staffsIdList.first,
-                                                  item.staffsList.first,
-                                                  item.staffsIdList.first,item.staffsPhoneList.first,item.creditLimit,routeNumbersList,item.region,item.regionId,item.queryCategory
+                                              SearchRouteAndSEModel(item.staffId,
+                                                  item.staffName,
+                                                  item.staffId,item.staffPhone,
+                                                  item.creditLimit,item.routeNumber,item.region,item.regionId,item.queryCategory,item.staffJobRole
                                               );
 
                                               callNext(
                                                 CashierHomeScreen(
-                                                  docId: item.staffsIdList.first,
+                                                  docId: item.staffId,
                                                   fromWhere: 'SALES_EXECUTIVE',
                                                   regionId: item.regionId,
-                                                  routeNumber: item.routeNumber,
+                                                  routeNumber: item.routeNumber.first,
                                                   // searchedModel: item,
                                                   searchedModel:searchModel ,
                                                   queryId: item.queryId, cashierId:userId,
@@ -431,32 +430,42 @@ class CashierMainHomeScreen extends StatelessWidget {
                                               );
 
                                             } else {
-                                              await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber);
+                                              await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
                                               if (cashierPro.searchedSalesMansList.isNotEmpty) {
+                                                cashierPro.clearSettlementControllers();
                                                 final firstDoc = cashierPro.searchedSalesMansList.first.docId;
                                                 await cashierPro.fetchSeOrRouteSalesReport(firstDoc, firstDate, endDate);
+                                                cashierPro.fetchCreditAmount(cashierPro.searchedSalesMansList.first.staffName);
+                                                cashierPro.checkSettlementStatus(cashierPro.searchedSalesMansList.first.staffName,firstDate,endDate);
                                                 cashierPro.setSearchFocused(false);
                                                 cashierPro.setSalesmanSelection();
                                                 FocusScope.of(context).unfocus();
                                                 await cashierPro.fetchStoreStatusForCashier(
-                                                  item.regionId, item.routeNumber,item.staffsIdList.first, 'ROUTE', firstDate, endDate,
+                                                  item.regionId, item.routeNumber.first,item.staffId, 'ROUTE', firstDate, endDate,
                                                 );
+                                                cashierPro.setSearchStaffDetails(cashierPro.searchedSalesMansList.first.staffJobRole,
+                                                    cashierPro.searchedSalesMansList.first.staffName,
+                                                    cashierPro.searchedSalesMansList.first.staffId, cashierPro.searchedSalesMansList.first.staffPhone,"ROUTE",
+                                                    item.routeNumber,cashierPro.searchedSalesMansList.first.creditLimit);
                                                 Navigator.of(context).pop();
-                                                List<String>routeNumbersList=[];
-                                                routeNumbersList.add(item.routeNumber);
-                                                SearchRouteAndSEModel searchModel=
-                                                SearchRouteAndSEModel(item.staffsIdList.first,
-                                                    item.staffsList.first,
-                                                    item.staffsIdList.first,item.staffsPhoneList.first,item.creditLimit,routeNumbersList,item.region,item.regionId,item.queryCategory
-                                                );
 
+                                                SearchRouteAndSEModel searchModel=
+                                                SearchRouteAndSEModel(item.staffId,
+                                                    item.staffName,
+                                                    item.staffId,item.staffPhone,
+                                                    item.creditLimit,
+                                                    item.routeNumber,
+                                                    item.region,
+                                                    item.regionId,item.queryCategory,item.staffJobRole
+                                                );
                                                 callNext(
                                                   CashierHomeScreen(
                                                     docId: firstDoc,
                                                     fromWhere: 'ROUTE',
                                                     regionId: item.regionId,
-                                                    routeNumber: item.routeNumber,
-                                                    searchedModel: searchModel, queryId: item.queryId,cashierId:userId,
+                                                    routeNumber: item.routeNumber.first,
+                                                      searchedModel:searchModel ,
+                                                      queryId: item.queryId, cashierId:userId,
                                                   ),
                                                   context,
                                                 );
@@ -468,9 +477,6 @@ class CashierMainHomeScreen extends StatelessWidget {
                                                 );
                                               }
                                             }
-                                            cashierPro.clearSettlementControllers();
-                                            cashierPro.fetchCreditAmount(item.staffsIdList.first);
-
 
                                           } catch (e) {
                                             Navigator.of(context).pop(); // Ensure dialog is closed on error
@@ -523,7 +529,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                                     CrossAxisAlignment.start,
                                                 children: [
                                                   Text(
-                                          "Route : ${item.routeNumber}",
+                                          "Route : ${item.routeNumber.join(", ")}",
                                                     // val.items[index]['route']!,
                                                     style: TextStyle(
                                                         fontSize: width / 100,
@@ -531,8 +537,8 @@ class CashierMainHomeScreen extends StatelessWidget {
                                                         color: black1111),
                                                   ),
                                                   Text(
-                                                    item.queryCategory=="ROUTE"?
-                                                    "Salesman : ${item.staffsList.join(", ")}": "Sales Executive : ${item.staffsList.join()}",
+                                                    item.staffJobRole=="Sales Executive"?item.staffName:
+                                                    "${item.staffJobRole }: ${item.staffNameList.join(", ")}",
                                                     style: TextStyle(
                                                         fontSize: width / 110,
                                                         fontWeight: FontWeight.w400,

@@ -701,7 +701,7 @@ class CustomerDetails_salesmanSalesManager extends StatelessWidget {
                       DateTime day = DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                       DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                      customerPro.fetchPhoneOrdersForCustomer("CT1745991290047",firstDate,endDate);
+                      customerPro.fetchPhoneOrdersForCustomer(customerData!.customerId,firstDate,endDate);
                       callNext(PhoneOrderScreenForSalesman(customerId: customerData!.customerId,), context);
                     },
                     child: Container(

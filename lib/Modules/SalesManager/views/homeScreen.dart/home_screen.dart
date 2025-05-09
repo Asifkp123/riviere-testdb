@@ -89,7 +89,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
               //   },
               // ),
 
-              Consumer<MainProvider>(builder: (context58, mainPro, _) {
+              Consumer<SalesManagerHomeScreenProvider>(builder: (context58, mainPro, _) {
                 return Container(
                   width: width,
                   padding: const EdgeInsets.all(16),
@@ -107,6 +107,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                       // Header
                       InkWell(
                         onTap: () {
+                          mainPro.fetchTodayDeliveriesCountProgress(regionId,DateTime.now(),DateTime.now());
                           callNext( SalesManagerRouteScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion: addedRegion,), context);
                         },
                         child: SizedBox(
@@ -942,7 +943,10 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         return InkWell(
                           onTap: () {
                             print("ggghghhggh");
-                              salesManagerPro.fetchEnquiries(addedRegion);
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                              salesManagerPro.fetchEnquiries(addedRegion,firstDate,endDate);
                             callNext(Newenquerydetailscreen(addedRegion: addedRegion,), context);
                           },
                           child: Container(

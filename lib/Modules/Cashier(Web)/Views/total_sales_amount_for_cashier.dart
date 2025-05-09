@@ -7,11 +7,12 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 
 
 class TotalSalesAmountForCashier extends StatelessWidget {
-  String userName,userType;
-   TotalSalesAmountForCashier({super.key,required this.userName,required this.userType});
+  String fromWhere;
+   TotalSalesAmountForCashier({super.key,required this.fromWhere});
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -22,14 +23,24 @@ class TotalSalesAmountForCashier extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             child: Column(
                   children: [
-
                     Row(
                       children: [
-                        InkWell(
-                          onTap: () {
-                            back(context);
-                          },
-                          child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                        Consumer<HeadCashierDashboardScreenProvider>(
+                            builder: (context21,hcDPro,child) {
+                              return InkWell(
+                                onTap: () {
+                                  if(fromWhere=="CASHIER"){
+                                    back(context);
+                                  } else if(fromWhere=="HC"){
+                                    hcDPro.showBackHeadCashierInfo();
+                                  }else{
+                                    hcDPro.backToPreviousScreen();
+                                  }
+
+                                },
+                                child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                              );
+                            }
                         ),
                         sizedBoxWT10,
                         Text_Widget(
@@ -112,7 +123,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
               sizedBoxWT5,
               Consumer<CashierProvider>(
                   builder: (context32,cashierPro,child) {
-                  return Text_Widget(text: cashierPro.searchStaffRoute,
+                  return Text_Widget(text: cashierPro.searchStaffRoute.isNotEmpty?cashierPro.searchStaffRoute.join(','):'',
                     fontSize: 14,fontweight: wt600,color: black1111,);
                 }
               )

@@ -69,9 +69,10 @@ class MenuScreen extends StatelessWidget {
                     admin.getRouteNumbersForSalesExecutive();
                     admin.clearAllSelections();
                     admin.getSalesManagerCustomerDetails();
+                    print(addedregion+"edd");
                     admin.getCustomersDetailsSalesManagerInactive(addedregion);
                     print(admin.customersListSalesManagerInactive.length.toString());
-                    callNext(NewCustomersForSalesManager(), context);
+                    callNext(NewCustomersForSalesManager(addedRegion: addedregion,), context);
                   })
             ],
           ),

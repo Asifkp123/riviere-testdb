@@ -121,7 +121,6 @@ class LoginProvider extends ChangeNotifier {
       return snapshot.docs.isNotEmpty;
     }
 
-
     // Check if number already exists
     bool numberExists = await checkNumberExist(mobileNumber);
     if (numberExists) {

@@ -4357,6 +4357,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             data['VACATION_STATUS'] ?? '',
             addedDate, vacationFrom,
           vacationTo,
+          (data['CREDIT_LIMIT'] ?? 0).toDouble(),
+
         );
 
         loginStoreOperatorList.add(operator);
@@ -4366,10 +4368,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         }
       }
 
-      // Debug print to check regions
       print("Found regions: $regions");
 
-      // Now fetch all Sales Executives for these regions
       for (String region in regions) {
 
         final salesExecSnapshot = await FirebaseFirestore.instance
@@ -4405,7 +4405,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             vacationTo = DateFormat('dd-MM-yyyy').format((data['VACATION_TO'] as Timestamp).toDate());
           }
 
-// In SalesManagerMainProvider
+
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
           salesExecs.add(StaffDetailsClass(
             data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
@@ -4429,6 +4429,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               data['VACATION_STATUS'] ?? '',
               addedDate, vacationFrom,
             vacationTo,
+            (data['CREDIT_LIMIT'] ?? 0).toDouble(),
           ));
         }
 
@@ -4478,7 +4479,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             '',// staffWhatsappNumber
             [], // staffRoute
             [], '',// staffRouteId
-            'YES','','','' // activeCustomer
+            'YES','','','' ,0// activeCustomer
           );
 
           await fetchSalesExecutives();

@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/route_details_screen.dart';
 
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 
 class SalesManagerRouteScreen extends StatelessWidget {
   String addedById;
@@ -189,249 +191,211 @@ class SalesManagerRouteScreen extends StatelessWidget {
               SizedBox(
                 height: 12,
               ),
-              Consumer<MainProvider>(
-                builder: (context, provider, _) {
-                  return SizedBox(
-                    child: ListView.separated(
-                      separatorBuilder: (BuildContext context, int index) {
-                        return SizedBox(
-                          height: 10,
+          Consumer2<SalesManagerHomeScreenProvider,SalesManagerMainProvider>(
+            builder: (context, provider,smPro, _) {
+              return SizedBox(
+                child: ListView.separated(
+                  separatorBuilder: (BuildContext context, int index) {
+                    return SizedBox(height: 10);
+                  },
+                  itemCount: provider.routeProgressBarsCount.length,
+                  shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
+                  itemBuilder: (context, index) {
+                    final progressBarItem = provider.routeProgressBarsCount[index];
+                    return InkWell(
+                      onTap: () {
+                        smPro.getBuildingsAndFloorsByRoute(progressBarItem.routeNumber);
+                        smPro.getExecutivesForRoute(progressBarItem.routeNumber);
+                        smPro.salesMenForRouteSelect(progressBarItem.routeNumber);
+                        smPro.driverForRouteSelect(progressBarItem.routeNumber);
+                        smPro.getBuildingSettings(progressBarItem.routeNumber);
+                        smPro.getSalesmen();
+                        callNext(
+                          RouteDetailsScreen(
+                            addedById: addedById,
+                            addedByName: addedByName,
+                            addedByPhone: addedByPhone,
+                            addedRegion: addedRegion,
+                            routeNumber: progressBarItem.routeNumber,
+                            regionId: '',
+                          ),
+                          context,
                         );
                       },
-                      itemCount: provider.routeProgressBars.length,
-                      shrinkWrap: true,
-                      physics: NeverScrollableScrollPhysics(),
-                      itemBuilder: (context, index) {
-                        final progressBarItem =
-                            provider.routeProgressBars[index];
-                        return InkWell(
-                          onTap: () {
-                            callNext( RouteDetailsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion: addedRegion,routeNumber: '',regionId: '',), context);
-                          },
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Progress Bar for each item
-                              Container(
-                                width: width,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 10),
-                                decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(6),
-                                    color: whiteFFFF),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      // height:30,
-                                      // width:30,
-                                      padding: EdgeInsets.all(5),
-                                      decoration: BoxDecoration(
-                                        color: blue008E.withOpacity(0.15),
-                                        shape: BoxShape.circle,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Progress Bar for each item
+                          Container(
+                            width: width,
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(6),
+                              color: whiteFFFF,
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.all(5),
+                                  decoration: BoxDecoration(
+                                    color: blue008E.withOpacity(0.15),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Image.asset(
+                                    "assets/images/routeimg.png",
+                                    scale: 4,
+                                  ),
+                                ),
+                                SizedBox(width: 5),
+                                Text(
+                                  progressBarItem.routeNumber,
+                                  style: GoogleFonts.inter(
+                                    color: black1111,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                                SizedBox(width: 9),
+                                Expanded(
+                                  child: Stack(
+                                    children: [
+                                      Container(
+                                        width: width / 1.5,
+                                        height: 30,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(4),
+                                          color: Colors.grey[300],
+                                        ),
                                       ),
-                                      child: Image.asset(
-                                        "assets/images/routeimg.png",
-                                        scale: 4,
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: 5,
-                                    ),
-                                    Text("Route 102",
-                                        style: GoogleFonts.inter(
-                                          color: black1111,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 12,
-                                        )),
-                                    SizedBox(
-                                      width: 9,
-                                    ),
-                                    Expanded(
-                                      child: Stack(
+                                      Row(
                                         children: [
-                                          Container(
-                                            width: width / 1.5,
-                                            height: 30,
-                                            decoration: BoxDecoration(
-                                              borderRadius:
-                                                  BorderRadius.circular(4),
-                                              color: Colors.grey[300],
+                                          // Delivered Section
+                                          Expanded(
+                                            flex: progressBarItem.flex1,
+                                            child: Container(
+                                              height: 30,
+                                              decoration: BoxDecoration(
+                                                color: green34C7,
+                                                borderRadius: BorderRadius.horizontal(
+                                                  left: Radius.circular(4),
+                                                  right: Radius.circular(
+                                                    progressBarItem.cancelledCount == 0 &&
+                                                        progressBarItem.pendingCount == 0
+                                                        ? 4
+                                                        : 0,
+                                                  ),
+                                                ),
+                                              ),
+                                              child: Align(
+                                                alignment: Alignment.centerLeft,
+                                                child: progressBarItem.deliveredCount != 0
+                                                    ? Padding(
+                                                  padding: const EdgeInsets.only(left: 3),
+                                                  child: Text(
+                                                    "${progressBarItem.deliveredCount}",
+                                                    style: GoogleFonts.inter(
+                                                      color: whiteFFFF,
+                                                      fontWeight: FontWeight.w600,
+                                                      fontSize: 12,
+                                                    ),
+                                                  ),
+                                                )
+                                                    : SizedBox(),
+                                              ),
                                             ),
                                           ),
-                                          Row(
-                                            children: [
-                                              // First Section
-                                              Expanded(
-                                                flex: progressBarItem
-                                                    .percentage1
-                                                    .toInt(),
-                                                child: Container(
-                                                  height: 30,
-                                                  decoration: BoxDecoration(
-                                                    color: green34C7,
-                                                    borderRadius:
-                                                        BorderRadius.horizontal(
-                                                      left: Radius.circular(4),
-                                                      right: Radius.circular(
-                                                        progressBarItem.percentage2 ==
-                                                                    0 &&
-                                                                progressBarItem
-                                                                        .percentage3 ==
-                                                                    0
-                                                            ? 4
-                                                            : 0,
-                                                      ),
+                                          // Cancelled Section
+                                          Expanded(
+                                            flex: progressBarItem.flex2,
+                                            child: Container(
+                                              height: 30,
+                                              color: redFF3B30,
+                                              child: Align(
+                                                alignment: Alignment.centerLeft,
+                                                child: progressBarItem.cancelledCount != 0
+                                                    ? Padding(
+                                                  padding: const EdgeInsets.only(left: 3),
+                                                  child: Text(
+                                                    "${progressBarItem.cancelledCount}",
+                                                    style: GoogleFonts.inter(
+                                                      color: whiteFFFF,
+                                                      fontWeight: FontWeight.w600,
+                                                      fontSize: 12,
                                                     ),
                                                   ),
-                                                  child: Align(
-                                                    alignment:
-                                                        Alignment.centerLeft,
-                                                    child: progressBarItem
-                                                                .percentage1 !=
-                                                            0
-                                                        ? Padding(
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .only(
-                                                                    left: 3),
-                                                            child: Text(
-                                                                "${progressBarItem.percentage1.toStringAsFixed(0)}",
-                                                                style:
-                                                                    GoogleFonts
-                                                                        .inter(
-                                                                  color:
-                                                                      whiteFFFF,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w600,
-                                                                  fontSize: 12,
-                                                                )),
-                                                          )
-                                                        : SizedBox(),
+                                                )
+                                                    : SizedBox(),
+                                              ),
+                                            ),
+                                          ),
+                                          // Pending Section
+                                          Expanded(
+                                            flex: progressBarItem.flex3,
+                                            child: Container(
+                                              height: 30,
+                                              decoration: BoxDecoration(
+                                                color: blue32AD,
+                                                borderRadius: BorderRadius.horizontal(
+                                                  right: Radius.circular(4),
+                                                  left: Radius.circular(
+                                                    progressBarItem.deliveredCount == 0 &&
+                                                        progressBarItem.cancelledCount == 0
+                                                        ? 4
+                                                        : 0,
                                                   ),
                                                 ),
                                               ),
-                                              // Second Section
-                                              Expanded(
-                                                flex: progressBarItem
-                                                    .percentage2
-                                                    .toInt(),
-                                                child: Container(
-                                                  height: 30,
-                                                  color: redFF3B30,
-                                                  child: Align(
-                                                    alignment:
-                                                        Alignment.centerLeft,
-                                                    child: progressBarItem
-                                                                .percentage2 !=
-                                                            0
-                                                        ? Padding(
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .only(
-                                                                    left: 3),
-                                                            child: Text(
-                                                                "${progressBarItem.percentage2.toStringAsFixed(0)}",
-                                                                style:
-                                                                    GoogleFonts
-                                                                        .inter(
-                                                                  color:
-                                                                      whiteFFFF,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w600,
-                                                                  fontSize: 12,
-                                                                )),
-                                                          )
-                                                        : SizedBox(),
-                                                  ),
-                                                ),
-                                              ),
-                                              // Third Section
-                                              Expanded(
-                                                flex: progressBarItem
-                                                    .percentage3
-                                                    .toInt(),
-                                                child: Container(
-                                                  height: 30,
-                                                  decoration: BoxDecoration(
-                                                    color: blue32AD,
-                                                    borderRadius:
-                                                        BorderRadius.horizontal(
-                                                      right: Radius.circular(4),
-                                                      left: Radius.circular(
-                                                        progressBarItem.percentage1 ==
-                                                                    0 &&
-                                                                progressBarItem
-                                                                        .percentage2 ==
-                                                                    0
-                                                            ? 4
-                                                            : 0,
-                                                      ),
+                                              child: Align(
+                                                alignment: Alignment.centerLeft,
+                                                child: progressBarItem.pendingCount != 0
+                                                    ? Padding(
+                                                  padding: const EdgeInsets.only(left: 3),
+                                                  child: Text(
+                                                    "${progressBarItem.pendingCount}",
+                                                    style: GoogleFonts.inter(
+                                                      color: whiteFFFF,
+                                                      fontWeight: FontWeight.w600,
+                                                      fontSize: 12,
                                                     ),
                                                   ),
-                                                  child: Align(
-                                                    alignment:
-                                                        Alignment.centerLeft,
-                                                    child: progressBarItem
-                                                                .percentage3 !=
-                                                            0
-                                                        ? Padding(
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .only(
-                                                                    left: 3),
-                                                            child: Text(
-                                                                "${progressBarItem.percentage3.toStringAsFixed(0)}",
-                                                                style:
-                                                                    GoogleFonts
-                                                                        .inter(
-                                                                  color:
-                                                                      whiteFFFF,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w600,
-                                                                  fontSize: 12,
-                                                                )),
-                                                          )
-                                                        : SizedBox(),
-                                                  ),
-                                                ),
+                                                )
+                                                    : SizedBox(),
                                               ),
-                                            ],
+                                            ),
                                           ),
                                         ],
                                       ),
-                                    ),
-                                    SizedBox(
-                                      width: 5,
-                                    ),
-                                    Container(
-                                      // height: 10,
-                                      padding: EdgeInsets.symmetric(
-                                          horizontal: 8, vertical: 5),
-                                      decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(5),
-                                          color: blueDBF3),
-                                      child: Text("180",
-                                          style: GoogleFonts.inter(
-                                            color: black1111,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: 12,
-                                          )),
-                                    )
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
+                                SizedBox(width: 5),
+                                Container(
+                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(5),
+                                    color: blueDBF3,
+                                  ),
+                                  child: Text(
+                                    progressBarItem.total.toString(),
+                                    style: GoogleFonts.inter(
+                                      color: black1111,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        );
-                      },
-                    ),
-                  );
-                },
-              ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
             ],
           ),
         ),

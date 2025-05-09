@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../Controllers/casher_controller.dart';
 
 class SalesByCardForCashier extends StatelessWidget {
-  const SalesByCardForCashier({super.key});
+  String fromWhere;
+   SalesByCardForCashier({super.key,required this.fromWhere});
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -23,11 +26,20 @@ class SalesByCardForCashier extends StatelessWidget {
 
                   Row(
                     children: [
-                      InkWell(
-                        onTap: () {
-                          back(context);
-                        },
-                        child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                      Consumer<HeadCashierDashboardScreenProvider>(
+                          builder: (context21,hcDPro,child) {
+                            return InkWell(
+                              onTap: () {
+                                if(fromWhere=="CASHIER"){
+                                  back(context);
+                                }else{
+                                  hcDPro.showBackHeadCashierInfo();
+                                }
+
+                              },
+                              child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                            );
+                          }
                       ),
                       sizedBoxWT10,
                       Text_Widget(
@@ -107,7 +119,7 @@ class SalesByCardForCashier extends StatelessWidget {
               sizedBoxWT5,
               Consumer<CashierProvider>(
                   builder: (context32,cashierPro,child) {
-                    return Text_Widget(text: cashierPro.searchStaffRoute,
+                    return Text_Widget(text: cashierPro.searchStaffRoute.isNotEmpty?cashierPro.searchStaffRoute.join(','):'',
                       fontSize: 14,fontweight: wt600,color: black1111,);
                   }
               )
@@ -297,16 +309,27 @@ class SalesByCardForCashier extends StatelessWidget {
   }
 
   Widget _buildMainTableSection(BuildContext context) {
+    var height=MediaQuery.of(context).size.height;
     return Column(
       children: [
         _buildTableHeader(),
         Expanded(
           child: Consumer<CashierProvider>(
               builder: (context34,cashierPro,child) {
-                return ListView.separated(
+                return cashierPro.customersByPaymentTypeList.isNotEmpty?
+                  ListView.separated(
                   itemCount: cashierPro.customersByPaymentTypeList.length,
                   separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
                   itemBuilder: (context, index) => _buildPaymentRow(cashierPro.customersByPaymentTypeList[index],index),
+                ):Container(
+                height: height/2,
+                alignment:Alignment.center,
+                child:  Text_Widget(
+                text: "No Data found",
+                fontSize: font14,
+                fontweight: wt500,
+                color: Colors.black,
+                ),
                 );
               }
           ),

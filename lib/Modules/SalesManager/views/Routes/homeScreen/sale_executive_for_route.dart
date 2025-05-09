@@ -48,6 +48,7 @@ class SaleExecutiveForRoute extends StatefulWidget {
   final bool isSalesExecutive;
   final bool isDriver;
   final String route;
+  final int? damageCount;
   SaleExecutiveForRoute({
     super.key,
     this.executive,
@@ -55,6 +56,7 @@ class SaleExecutiveForRoute extends StatefulWidget {
     this.isSalesExecutive = false,
     this.isDriver = false,
     required this.route,
+     this.damageCount,
   });
 
   @override
@@ -331,6 +333,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                           SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
                               children: [
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
@@ -961,12 +964,10 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                               SizedBox(
                                 height: 10,
                               ),
-                              Consumer<DriverProvider>(
+                              Consumer<SalesManagerMainProvider>(
                                   builder: (context2, value, child) {
-                                return FutureBuilder<
-                                        Map<String, List<StockTransferClass>>>(
-                                    future:
-                                        value.getStoreOperatorAddedStockTransfer(),
+                                return FutureBuilder<Map<String, List<StockTransferClass>>>(
+                                    future: value.getStoreOperatorAddedStockTransferForSalesMen(widget.route),
                                     builder: (context, snapshot) {
                                       if (snapshot.connectionState ==
                                           ConnectionState.waiting) {
@@ -1126,7 +1127,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                                               FittedBox(
                                                                 child: Text_Widget(
                                                                   text:
-                                                                  '${value.totalDamagedCount}',
+                                                                  widget.damageCount.toString(),
                                                                   fontSize: font14,
                                                                   fontweight: wt600,
                                                                   color: whiteFFFF,
@@ -1797,7 +1798,7 @@ class CustomerCardWidget extends StatelessWidget {
     final enquiry = items ?? EnquiryModel.dummy();
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<DriverProvider>(builder: (context48, value, child) {
+    return Consumer<SalesManagerMainProvider>(builder: (context48, value, child) {
       return Padding(
         padding: const EdgeInsets.only(top: 10.0),
         child: Row(
