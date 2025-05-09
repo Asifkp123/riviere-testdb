@@ -168,7 +168,7 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
                                               children: [
                                                 Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
                                                 SizedBox(width: 8),
-                                                Text( formatDate(value.toDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
+                                                Text( ToDate(value.toDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
                                               ],
                                             ),
                                           ),
@@ -827,7 +827,7 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
       "SalesMan",
       "Sale Type",
       "Amount",
-      "Remarks",
+
       "Pdf"
     ];
 
@@ -919,7 +919,7 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
                         agreement.addedByName,
                         saleType, // Sale Type
                         "${agreement.totalPrice} AED",
-                        "", // Remarks field
+
                         "Download"
                       ];
 

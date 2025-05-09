@@ -192,12 +192,12 @@ class HeadCashierMainProvider with ChangeNotifier {
 
         if (cashierId.isEmpty) continue;
 
-        final QuerySnapshot cashierCollections = await FirebaseFirestore.instance
+        final QuerySnapshot cashierCollections = await db
             .collection('DAILY_COLLECTION')
             .where('CASHIER_ID', isEqualTo: cashierId)
             .get();
 
-        print("Found ${cashierCollections.docs.length} collection documents for cashier $cashierId");
+        // print("Found ${cashierCollections.docs.length} collection documents for cashier $cashierId");
 
         double totalCashForCashier = 0.0;
         List<Map<String, dynamic>> transactions = [];
@@ -449,7 +449,7 @@ DateTime selectedDateForCashier=DateTime.now();
       final QuerySnapshot staffSnapshot = await FirebaseFirestore.instance
           .collection('CASHIER_SETTLEMENT')
           .where('CASHIER_ID', isEqualTo: cashierId)
-          .where('SEARCH_TYPE', isEqualTo: searchType)
+          .where('STAFF_JOB_ROLE', isEqualTo: searchType)
           .get();
 
       // print("Found ${staffSnapshot.docs.length} $searchType");
@@ -670,7 +670,7 @@ DateTime selectedDateForCashier=DateTime.now();
           .collection('CASHIER_SETTLEMENT')
           .where('STAFF_ID', isEqualTo: staffId)
           .where('CASHIER_ID', isEqualTo: cashierId)
-          .where('SEARCH_TYPE', isEqualTo: searchType)
+          .where('STAFF_JOB_ROLE', isEqualTo: searchType)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
           .get();
@@ -688,7 +688,7 @@ DateTime selectedDateForCashier=DateTime.now();
         salesByOfflineCoupon = (data['SALES_BY_OFFLINE_COUPON'] as num?)?.toDouble();
         salesByOfflineCouponCount = (data['SALES_BY_OFFLINE_COUPON_COUNT'] as num?)?.toInt();
         salesByOnlineCoupon = (data['SALES_BY_ONLINE_COUPON'] as num?)?.toDouble();
-        totalSaleAmount = (data['TOTAL_SALE_AMOUNT'] as num?)?.toDouble();
+        totalSaleAmount = (data['TOTAL_SALES_AMOUNT'] as num?)?.toDouble();
         salesByOnlineCouponCount = (data['SALES_BY_ONLINE_COUPON_COUNT'] as num?)?.toInt();
         penalty = (data['PENALTY'] as num?)?.toDouble();
         penaltyCount = (data['PENALTY_COUNT'] as num?)?.toInt();

@@ -173,6 +173,7 @@ class _ServiceAgreementWidgetState extends State<ServiceAgreementWidget> {
                             //     context);
                               servicePro.fetchInitalPendingTasks("NEW",'',context);
                               servicePro.resetPendingFilters();
+                              servicePro.fetchActivityRegions();
 
                               callNext( ServiceAgremenScreen(fromWhere: '',), context);
 

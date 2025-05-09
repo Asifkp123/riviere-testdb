@@ -63,31 +63,41 @@ class ServiceAgremenScreen extends StatelessWidget {
                   tabNames: const ["New", "Extra", "Return", "Lost", "Cancel"],
                   onCategorySelected: (selectedCategory) {
                     homePro.selectCategory(selectedCategory);
-                    extraProvider.fetchActivityRegions();
                     if (selectedCategory == "New") {
+                      servicePro.fetchActivityRegions();
+
                       print("Tap on the new btn");
                       // extraProvider.fetchNewAgreements();
                       // extraProvider.fetchNewAgreements();
+                      // extraProvider.fetchActivityRegions();
 
                       servicePro.fetchInitalPendingTasks("NEW",fromWhere,context);
 
                     }
                     if (selectedCategory == "Extra") {
+                      servicePro.fetchActivityRegions();
+
                       servicePro.fetchInitalPendingTasks("EXTRA",fromWhere,context);
                       // extraProvider.fetchExtraAgreements();
                     }
                   if (selectedCategory == "Return") {
+                    servicePro.fetchActivityRegions();
+
                     servicePro.fetchInitalPendingTasks("RETURN",fromWhere,context);
 
                     // extraProvider.fetchReturnAgreements();
                   }
                     if (selectedCategory == "Lost") {
+                      servicePro.fetchActivityRegions();
+
                       // extraProvider.fetchLostAgreements();
                       servicePro.fetchInitalPendingTasks("LOST",fromWhere,context);
 
                     }
 
                 if (selectedCategory == "Cancel") {
+                  servicePro.fetchActivityRegions();
+
                   servicePro.fetchInitalPendingTasks("CANCEL",fromWhere,context);
 
                   // extraProvider.fetchCancelAgreements();
