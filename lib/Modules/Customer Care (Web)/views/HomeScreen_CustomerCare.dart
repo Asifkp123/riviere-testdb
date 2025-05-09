@@ -51,7 +51,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
             width: width / 1,
             decoration: BoxDecoration(
               image: const DecorationImage(
-                  image: AssetImage("assets/WaterDrop.gif"), fit: BoxFit.cover,opacity: 0.7),
+                  image: AssetImage("assets/WaterDrop.gif"), fit: BoxFit.cover,opacity: 0.2),
               color: Colors.white.withAlpha(5),
             ),
             child: Consumer3<CustomerCareWebMainProvider,PendingTasksProvider,ActivityLogsProvider>(
