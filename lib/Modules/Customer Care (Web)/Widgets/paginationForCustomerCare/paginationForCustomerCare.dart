@@ -94,11 +94,12 @@ class PaginationWidget extends StatelessWidget {
 
               // Forward button
               InkWell(
-                onTap: () {
-                  if (currentPage < totalPages) {
-                    val.fetchNextActivity(callType);
-                  }
-                },
+        onTap: val.isFetching || currentPage >= totalPages
+        ? null // Disable tap when fetching or at the last page
+            : () {
+        val.fetchNextActivity(callType);
+        },
+
                 child: Icon(
                   Icons.arrow_forward_ios_outlined,
                   size: 15,

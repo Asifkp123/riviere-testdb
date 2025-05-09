@@ -3038,7 +3038,7 @@ print("reached here");
             CustomerSearch search = CustomerSearch(
               customer.customerId,
               customer.customerName,
-              customer.customerMainNumber,
+              customer.customerMainNumber??"",
               customer.customerRegion,
               customer.customerMainRoad,
               customer.customerBuildingName,
@@ -4321,8 +4321,11 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
     isLoadingFetchActivity = false;
     notifyListeners();
   }
-
+  bool _isFetching = false;
+  bool get isFetching => _isFetching;
   Future<void> fetchNextActivity(String callType) async {
+    if (_isFetching) return; // Prevent multiple fetches
+    _isFetching = true;
     print("Next activity fetch started");
 
     // Check if we've reached the total number of pages
@@ -4373,6 +4376,7 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
       print("Failed to fetch next activity: $error");
     } finally {
       isLoadingFetchActivity = false;
+      _isFetching = false;
       notifyListeners();
     }
   }
@@ -5527,7 +5531,7 @@ String mainIssue = "";
             map["CUSTOMER_NAME"] ?? "-",
             map["CUSTOMER_PHONE_NUMBERS"] ?? "-",
             map["REGION"] ?? "-",
-            map["ROUTE"] ?? "-",
+            map["ROUTE"] ?? map["ROUTE_NUMBER"] ??"-",
             formattedDate,
             map["FORWARDED_BY_ID"] ?? "-",
             map["ADDED_BY_NAME"] ?? "-",
@@ -7728,6 +7732,19 @@ print("pro.selectedCustomerID");
 
   List<CustomerDetails> _allCustomers = []; // Store all customers
   List<CustomerDetails> customerList = []; // Store filtered customers
+  int get totalCustomers => customerList.length;
+
+  int get activeCustomers =>
+      customerList.where((c) => c.status == 'ACTIVE').length;
+
+  int get onVacationCustomers =>
+      customerList.where((c) => c.status == 'ON_VACATION').length;
+
+  int get notActiveCustomers =>
+      customerList.where((c) => c.status == 'IN_ACTIVE').length;
+
+  int get deactivatedCustomers =>
+      customerList.where((c) => c.status == 'DEACTIVATED').length;
 
   Future<void> getCustomerData() async {
     try {
