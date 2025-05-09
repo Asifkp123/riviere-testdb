@@ -136,11 +136,16 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: TextField(
+
+                        child:
+
+                        TextField(
                             controller: sidebarProvider.selectedIndex == 5
                                 ? value22.searchCorporateCustomerCT
                                 : sidebarProvider.selectedIndex == 2
                                 ? sidebarProvider.searchRouteCT
+                                : sidebarProvider.selectedIndex == 1
+                                ? value22.searchHeadCashierCT
                                 : TextEditingController(),
 
 
@@ -169,10 +174,29 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                 borderRadius: BorderRadius.all(Radius.circular(30.0)),
                               ),
                             ),
+                            // onChanged: (value) {
+                            //   print("heloooooo");
+                            //   print(sidebarProvider.showCorporateRequestsScreen);
+                            //   print(sidebarProvider.selectedIndex);
+                            //
+                            //   if (sidebarProvider.selectedIndex == 5) {
+                            //     if (sidebarProvider.showCorporateRequestsScreen == true) {
+                            //       print("Calling searchCorporateCustomerRequests");
+                            //       value22.searchCorporateCustomerRequests(value);
+                            //     } else {
+                            //       print("Calling searchCorporateCustomer");
+                            //       value22.searchCorporateCustomer(value);
+                            //     }
+                            //   } else if (sidebarProvider.selectedIndex == 2) {
+                            //     print("Calling searchRouteHC");
+                            //     sidebarProvider.searchRouteHC(value);
+                            //   }
+                            //
+                            //   value22.searchHeadCashier(value, executeSearch: true);
+                            // }
                             onChanged: (value) {
-                              print("heloooooo");
-                              print(sidebarProvider.showCorporateRequestsScreen);
-                              print(sidebarProvider.selectedIndex);
+                              print("Search value: $value");
+                              print("Selected index: ${sidebarProvider.selectedIndex}");
 
                               if (sidebarProvider.selectedIndex == 5) {
                                 if (sidebarProvider.showCorporateRequestsScreen == true) {
@@ -185,9 +209,10 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                               } else if (sidebarProvider.selectedIndex == 2) {
                                 print("Calling searchRouteHC");
                                 sidebarProvider.searchRouteHC(value);
+                              } else if (sidebarProvider.selectedIndex == 1) {
+                                print("Calling searchHeadCashier");
+                                value22.searchHeadCashier(value);
                               }
-
-                              value22.searchHeadCashier(value, executeSearch: true);
                             }
 
                         ),

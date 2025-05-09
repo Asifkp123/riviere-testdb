@@ -5550,6 +5550,49 @@ notifyListeners();
     return snapshot.docs.isNotEmpty;
   }
 
+
+  /// Delivery day function....
+  List<DeliveryModel> deliveryDayList = [];
+
+
+  Future<void> fetchDeliveryDays() async {
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection("DEFAULTS")
+          .doc("DELIVERY_DAYS")
+          .get();
+
+      if (doc.exists) {
+        deliveryDayList.clear();
+        print("Document found: ${doc.data()}");
+        final List<dynamic> fetchedDays = doc.data()?['DELIVERY_DAYS'] ?? [];
+
+        if (fetchedDays.isNotEmpty) {
+          deliveryDayList = fetchedDays
+              .map((e) => DeliveryModel(day: e.toString()))
+              .toList();
+          // print("Mapped Days: ${deliveryDayList.map((e) => e.day).toList()}");
+        } else {
+          // print("No 'DELIVERY_DAYS' array found or it's empty.");
+        }
+      } else {
+        // print("Document 'DELIVERY_DAYS' not found.");
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching DELIVERY_DAYS: $e");
+    }
+  }
+
+
+
+  void pickWeekkk(DeliveryModel selectedDay) {
+    enquiryCustomerDeliveryDayCt.text = selectedDay.day;
+    notifyListeners();
+  }
+
+
 }
 class UpdateButtonState {
   static bool isProcessing = false;
