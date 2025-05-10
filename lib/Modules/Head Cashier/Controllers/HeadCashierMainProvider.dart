@@ -753,11 +753,13 @@ DateTime selectedDateForCashier=DateTime.now();
       final Map<String, dynamic> updateData = {};
 
       if (fromDate != null && toDate != null) {
+        final prefs = await SharedPreferences.getInstance();
+        final loggedInStaffId = prefs.getString('staffJobRole');
         updateData['VACATION_FROM'] = fromDate;
         updateData['VACATION_TO'] = toDate;
         updateData['VACATION_STATUS'] = 'On Vacation';
         updateData['VACATION_UPDATED_AT'] = DateTime.now();
-        updateData['VACATION_UPDATED_BY'] = staff.staffJobRole;
+        updateData['VACATION_UPDATED_BY'] = loggedInStaffId;
       }
 
       await staffRef.set(updateData, SetOptions(merge: true));
