@@ -492,7 +492,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                     ? SizedBox()
                                     : Expanded(
                                         child: _buildColumn(
-                                            "Customers",
+                                            "Referrals",
                                             "assets/images/user-group.png",
                                             width,
                                             context, () {
@@ -775,66 +775,66 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                 ],
                               )),
                           sizedBoxWT10,
-                          Consumer<SalesManagerMainProvider>(
-                              builder: (context,value,child) {
-                              return Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  InkWell(
-                                    onTap: () {
-                                      print(widget.executive!.staffJobRole+"fffffff");
-                                      Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) =>
-                                                PhoneOrdersScreen(userPhone:widget.executive!.staffPhoneNumber,userDesignation:widget.executive!.staffJobRole ,
-                                                    userName:widget.executive!.staffName ,userId:widget.executive!.staffId ,route: widget.executive!.staffRoute.first,from:widget.executive!.staffJobRole,whereFrom: 'route',
-                                                ),
-                                          ));
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 7, vertical: 8),
-                                      decoration: BoxDecoration(
-                                        color: blue8ED0,
-                                        borderRadius: BorderRadius.circular(22),
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                        children: [
-                                          Image.asset("assets/icons/order.png",
-                                              scale: 2),
-                                          sizedBoxWT5,
-                                          const Text_Widget(
-                                            text: "Phone Orders",
-                                            fontSize: 13,
-                                            color: Colors.white,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                   Positioned(
-                                    top: -7,
-                                    right: 0,
-                                    child: CircleAvatar(
-                                      radius: 9,
-                                      backgroundColor: Colors.red,
-                                      child: Text(
-                                       value.phoneOrderCount.toString(),
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              );
-                            }
-                          ),
+                          // Consumer<SalesManagerMainProvider>(
+                          //     builder: (context,value,child) {
+                          //     return Stack(
+                          //       clipBehavior: Clip.none,
+                          //       children: [
+                          //         InkWell(
+                          //           onTap: () {
+                          //             print(widget.executive!.staffJobRole+"fffffff");
+                          //             Navigator.push(
+                          //                 context,
+                          //                 MaterialPageRoute(
+                          //                   builder: (context) =>
+                          //                       PhoneOrdersScreen(userPhone:widget.executive!.staffPhoneNumber,userDesignation:widget.executive!.staffJobRole ,
+                          //                           userName:widget.executive!.staffName ,userId:widget.executive!.staffId ,route: widget.executive!.staffRoute.first,from:widget.executive!.staffJobRole,whereFrom: 'route',
+                          //                       ),
+                          //                 ));
+                          //           },
+                          //           child: Container(
+                          //             padding: const EdgeInsets.symmetric(
+                          //                 horizontal: 7, vertical: 8),
+                          //             decoration: BoxDecoration(
+                          //               color: blue8ED0,
+                          //               borderRadius: BorderRadius.circular(22),
+                          //             ),
+                          //             child: Row(
+                          //               mainAxisAlignment: MainAxisAlignment.center,
+                          //               crossAxisAlignment: CrossAxisAlignment.center,
+                          //               children: [
+                          //                 Image.asset("assets/icons/order.png",
+                          //                     scale: 2),
+                          //                 sizedBoxWT5,
+                          //                 const Text_Widget(
+                          //                   text: "Phone Orders",
+                          //                   fontSize: 13,
+                          //                   color: Colors.white,
+                          //                 ),
+                          //               ],
+                          //             ),
+                          //           ),
+                          //         ),
+                          //          Positioned(
+                          //           top: -7,
+                          //           right: 0,
+                          //           child: CircleAvatar(
+                          //             radius: 9,
+                          //             backgroundColor: Colors.red,
+                          //             child: Text(
+                          //              value.phoneOrderCount.toString(),
+                          //               style: TextStyle(
+                          //                 color: Colors.white,
+                          //                 fontSize: 12,
+                          //                 fontWeight: FontWeight.w400,
+                          //               ),
+                          //             ),
+                          //           ),
+                          //         ),
+                          //       ],
+                          //     );
+                          //   }
+                          // ),
                         ],
                       ),
                     ),
@@ -1433,8 +1433,12 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
                   onTap: () {
+                    print('Tapped item at index $index: ${item.customerName}');
+                    // ScaffoldMessenger.of(context).showSnackBar(
+                    //   SnackBar(content: Text('Tapped ${item.customerName}')),
+                    // );
                     callNext(CustomerDetailScreenForSalesExecutive(
-                        customerData: item
+                        customerData: item,customerRegion:  widget.executive!.staffRegion,
                     ), context);
                   },
                   child: Container(
@@ -1534,7 +1538,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                   child: InkWell(
                     onTap: () {
                       callNext(
-                        CustomerDetailScreenForSalesExecutive(customerData: item),
+                        CustomerDetailScreenForSalesExecutive( customerData: item,customerRegion:  widget.executive!.staffRegion,),
                         context,
                       );
                     },
@@ -1605,7 +1609,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: InkWell(
                     onTap: () {
-                      callNext(CustomerDetailScreenForSalesExecutive(customerData: item), context);
+                      callNext(CustomerDetailScreenForSalesExecutive( customerData: item,customerRegion:  widget.executive!.staffRegion,), context);
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),

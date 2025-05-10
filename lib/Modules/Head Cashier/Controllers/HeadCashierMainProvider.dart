@@ -23,7 +23,7 @@ import '../model/CorpurateCustomerListModel.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:path_provider/path_provider.dart';
 import 'dart:typed_data';                    // For Uint8List
-import 'package:universal_html/html.dart' as html; // For Blob, AnchorElement, and Url
+// import 'package:universal_html/html.dart' as html; // For Blob, AnchorElement, and Url
 import 'package:intl/intl.dart';            // For date formatting
 import 'package:excel/excel.dart';
 
@@ -1003,19 +1003,19 @@ DateTime selectedDateForCashier=DateTime.now();
     try {
       final bytes = excel.save();
       if (bytes != null) {
-        final blob = html.Blob(
-            [bytes],
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-        );
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download",
-              "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.xlsx")
-          ..style.display = 'none';
-        html.document.body?.children.add(anchor);
-        anchor.click();
-        html.document.body?.children.remove(anchor);
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob(
+        //     [bytes],
+        //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        // );
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download",
+        //       "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.xlsx")
+        //   ..style.display = 'none';
+        // html.document.body?.children.add(anchor);
+        // anchor.click();
+        // html.document.body?.children.remove(anchor);
+        // html.Url.revokeObjectUrl(url);
       }
     } catch (e) {
       print('Error downloading Excel: $e');
@@ -1453,39 +1453,39 @@ DateTime selectedDateForCashier=DateTime.now();
 
     try {
       final bytes = await pdf.save();
-      if (kIsWeb) {
-        final blob = html.Blob([bytes], 'application/pdf');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        try {
-          final anchor = html.document.createElement('a') as html.AnchorElement
-            ..href = url
-            ..style.display = 'none'
-            ..download = "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.pdf";
-
-          html.document.body?.append(anchor);
-          anchor.click();
-          anchor.remove();
-        } catch (e) {
-          print('Download approach 1 failed: $e');
-
-          html.window.open(url, "_blank");
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("PDF opened in new tab. Please save it manually."),
-              duration: Duration(seconds: 5),
-            ),
-          );
-        }
-
-        Future.delayed(Duration(seconds: 5), () {
-          html.Url.revokeObjectUrl(url);
-        });
-      } else {
-        // Handle non-web platforms if needed
-        // (Not implementing here as your issue is web-specific)
-      }
+      // if (kIsWeb) {
+      //   final blob = html.Blob([bytes], 'application/pdf');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //
+      //   try {
+      //     final anchor = html.document.createElement('a') as html.AnchorElement
+      //       ..href = url
+      //       ..style.display = 'none'
+      //       ..download = "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.pdf";
+      //
+      //     html.document.body?.append(anchor);
+      //     anchor.click();
+      //     anchor.remove();
+      //   } catch (e) {
+      //     print('Download approach 1 failed: $e');
+      //
+      //     html.window.open(url, "_blank");
+      //
+      //     ScaffoldMessenger.of(context).showSnackBar(
+      //       SnackBar(
+      //         content: Text("PDF opened in new tab. Please save it manually."),
+      //         duration: Duration(seconds: 5),
+      //       ),
+      //     );
+      //   }
+      //
+      //   Future.delayed(Duration(seconds: 5), () {
+      //     html.Url.revokeObjectUrl(url);
+      //   });
+      // } else {
+      //   // Handle non-web platforms if needed
+      //   // (Not implementing here as your issue is web-specific)
+      // }
     } catch (e) {
       print('Error generating PDF: $e');
       ScaffoldMessenger.of(context).showSnackBar(
@@ -2303,12 +2303,12 @@ DateTime selectedDateForCashier=DateTime.now();
       }
 
       final bytes = Uint8List.fromList(excel.encode()!);
-      final blob = html.Blob([bytes]);
-      final url = html.Url.createObjectUrlFromBlob(blob);
-      final anchor = html.AnchorElement(href: url)
-        ..setAttribute('download', 'customer_payments.xlsx')
-        ..click();
-      html.Url.revokeObjectUrl(url);
+      // final blob = html.Blob([bytes]);
+      // final url = html.Url.createObjectUrlFromBlob(blob);
+      // final anchor = html.AnchorElement(href: url)
+      //   ..setAttribute('download', 'customer_payments.xlsx')
+      //   ..click();
+      // html.Url.revokeObjectUrl(url);
     } catch (e) {
       print("Error exporting to Excel (Web): $e");
     }
