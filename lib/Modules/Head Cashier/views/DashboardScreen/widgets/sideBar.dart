@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/sideBarItem.dart';
 
 import '../../../Controllers/HeadCashierMainProvider.dart';
 
 
   class SidebarForHeadCashier extends StatelessWidget {
-
-  SidebarForHeadCashier({ super.key});
+final String regionId;
+  SidebarForHeadCashier({ super.key, required this.regionId});
 
   @override
   Widget build(BuildContext context) {
@@ -16,6 +17,7 @@ import '../../../Controllers/HeadCashierMainProvider.dart';
         Provider.of<HeadCashierDashboardScreenProvider>(context);
     final provider =
         Provider.of<HeadCashierMainProvider>(context);
+        final headCashierProvider=Provider.of<HeadCashierProvider>(context);
 
     return Container(
       decoration: BoxDecoration(
@@ -66,7 +68,9 @@ import '../../../Controllers/HeadCashierMainProvider.dart';
             icon: "assets/finantialManager/creditsettlement.png",
             label: 'Credit Settlement',
             selected: sidebarProvider.selectedIndex == 4,
-            onTap: () => sidebarProvider.setSelectedIndex(4),
+            onTap: () { sidebarProvider.setSelectedIndex(4);
+            headCashierProvider.getCreditSettlementReport(regionId);
+            },
           ),
           SidebarItem(
             icon: "assets/finantialManager/corporatecustomermain.png",
