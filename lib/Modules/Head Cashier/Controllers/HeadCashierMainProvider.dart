@@ -582,8 +582,7 @@ DateTime selectedDateForCashier=DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-      print("Search date range: $firstDate to $endDate");
-      print("Staff ID: $staffId, Cashier ID: $cashierId, Search Type: $searchType");
+      // print("Staff ID: $staffId, Cashier ID: $cashierId, Search Type: $searchType");
       final snapshot = await FirebaseFirestore.instance
           .collection('CASHIER_SETTLEMENT')
           .where('STAFF_ID', isEqualTo: staffId)

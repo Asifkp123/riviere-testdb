@@ -251,7 +251,7 @@ class CorporateCustomersForCashier extends StatelessWidget {
                     textStyle: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w600,
-                      color: blue8ED0,
+                      color: yellowB500,
                     ),
                   )
               ),
@@ -261,7 +261,7 @@ class CorporateCustomersForCashier extends StatelessWidget {
                     textStyle: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: grey5454,
+                      color: yellowB500,
                     ),
                   )
               ),
@@ -274,7 +274,7 @@ class CorporateCustomersForCashier extends StatelessWidget {
               textStyle:  const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w600,
-                color: blue8ED0,
+                color: yellowB500,
               ),
             )
         ),
