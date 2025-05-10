@@ -29,6 +29,7 @@ import '../modalClass/customerSearch.dart';
 import '../modalClass/jobRoles.dart';
 import 'activityLogsProvider.dart';
 import 'customer.dart';
+import 'mapProvider.dart';
 
 
 class CustomerCareWebMainProvider with ChangeNotifier {
@@ -5591,6 +5592,8 @@ String mainIssue = "";
           phoneOrderStatus,
             phoneOrderPaymentStatus,
           map["CUSTOMER_PHONE"],
+          map["SHIFTING_LOCATION"]?.toString()??"No Location selected",
+
 
 
 
@@ -8342,6 +8345,7 @@ print("pro.selectedCustomerID");
 
   Future<TicketResult> addShiftLocation(String customerId,BuildContext context) async {
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+    final mapPro = Provider.of<MapProvider>(context, listen: false);
 
     final selectedJobRoll = jobRollsList.firstWhere(
           (role) => role.isJobRollSelected == true,
@@ -8447,6 +8451,9 @@ print("pro.selectedCustomerID");
         ticketData['SHIFTED_STREET_NAME'] =
             streetNameForShiftCustomerController.text;
       }
+      if (mapPro.address.isNotEmpty) {
+        ticketData['SHIFTING_LOCATION'] = mapPro.address;
+      }
       if (landmarkShiftCustomerController.text.isNotEmpty) {
         ticketData['SHIFTED_LAND_MARK'] = landmarkShiftCustomerController.text;
       }
@@ -8469,7 +8476,9 @@ print("pro.selectedCustomerID");
         ticketData['DSR_IN_SHIFT'] = bottlesCarriedShiftCustomerController.text;
       }
       if (bottlesNeededShiftCustomerController.text.isNotEmpty) {
-        ticketData['REQUIRED_BOTTLES'] = int.parse(bottlesNeededShiftCustomerController.text);
+        final parsedBottles = int.tryParse(bottlesNeededShiftCustomerController.text);
+        ticketData['REQUIRED_BOTTLES'] = parsedBottles;
+
       }
       if (selectedShiftedRegion != null) {
         ticketData['SHIFTED_REGION'] = selectedShiftedRegion;
@@ -8505,6 +8514,8 @@ print("pro.selectedCustomerID");
 
   Future<TicketResult> editShiftLocation(String customerId, String callType,
       String docId, context) async {
+    final mapPro = Provider.of<MapProvider>(context, listen: false);
+
     try {
       PendingTasksProvider pendingTaskPro = Provider.of<PendingTasksProvider>(
           context, listen: false);
@@ -8549,7 +8560,7 @@ print("pro.selectedCustomerID");
       // customerData.forEach((key, value) {
       //   print("  $key: $value");
       // });
-      final updatedData = {
+      Map<String, dynamic> updatedData = {
         'SHIFTING_DATE': formattedDate,
         'PAYMENT_TYPE': _radioVal,
         'ASSIGNED_TO': selectedRole,
@@ -8559,6 +8570,10 @@ print("pro.selectedCustomerID");
       //   print("  $key: $value");
       // });
 
+
+      if (mapPro.address.isNotEmpty) {
+        updatedData['SHIFTING_LOCATION'] = mapPro.address;
+      }
       if (streetNameForShiftCustomerController.text.isNotEmpty) {
         updatedData['SHIFTED_STREET_NAME'] =
             streetNameForShiftCustomerController.text;
@@ -8586,8 +8601,10 @@ print("pro.selectedCustomerID");
             bottlesCarriedShiftCustomerController.text;
       }
       if (bottlesNeededShiftCustomerController.text.isNotEmpty) {
-        updatedData['REQUIRED_BOTTLES'] =
-            bottlesNeededShiftCustomerController.text;
+        final parsedBottles = int.tryParse(bottlesNeededShiftCustomerController.text) ?? 0;
+        updatedData['REQUIRED_BOTTLES'] = parsedBottles; // Assign int
+      } else {
+        updatedData['REQUIRED_BOTTLES'] = 0; // Default for empty input
       }
       if (selectedShiftedRegion.isNotEmpty) {
         updatedData['SHIFTED_REGION'] = selectedShiftedRegion;

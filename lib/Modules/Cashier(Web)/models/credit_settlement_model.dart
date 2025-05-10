@@ -38,26 +38,26 @@ class CreditSettlementModel {
   factory CreditSettlementModel.fromJson(Map<String, dynamic> json, String id) {
     return CreditSettlementModel(
       id: id,
-      salesmanId: json['SALESMAN_ID'] ?? '',
-      settlementDate: (json['SETTLEMENT_DATE'] as Timestamp).toDate(),
+      salesmanId: json['STAFF_ID'] ?? '',
+      settlementDate: (json['SETTLEMENT_DATE']),
       totalCredit: (json['TOTAL_CREDIT'] ?? 0.0).toDouble(),
       receivedAmount: (json['RECEIVED_AMOUNT'] ?? 0.0).toDouble(),
       pendingAmount: (json['PENDING_AMOUNT'] ?? 0.0).toDouble(),
-      addedByDate: (json['ADDED_BY_DATE'] as Timestamp).toDate(),
+      addedByDate: (json['ADDED_BY_DATE']),
       addedByName: json['ADDED_BY_NAME'] ?? '',
       employeeId: json['EMPLOYEE_ID'] ?? '',
       cashierId: json['CASHIER_ID'] ?? '',
       cashierPhone: json['CASHIER_PHONE'] ?? '',
       region: json['REGION'] ?? '',
       regionId: json['REGION_ID'] ?? '',
-      salesmanName: json['SALESMAN_NAME'] ?? '',
-      salesmanRoute: json['SALESMAN_ROUTE'] ?? '',
+      salesmanName: json['STAFF_NAME'] ?? '',
+      salesmanRoute: json['STAFF_ROUTE'] ?? '',
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'SALESMAN_ID': salesmanId,
+      'STAFF_ID': salesmanId,
       'SETTLEMENT_DATE': settlementDate,
       'TOTAL_CREDIT': totalCredit,
       'RECEIVED_AMOUNT': receivedAmount,
@@ -69,8 +69,9 @@ class CreditSettlementModel {
       'CASHIER_PHONE': cashierPhone,
       'REGION': region,
       'REGION_ID': regionId,
-      'SALESMAN_NAME': salesmanName,
-      'SALESMAN_ROUTE': salesmanRoute,
+      'STAFF_NAME': salesmanName,
+      'STAFF_ROUTE': salesmanRoute,
+      'TYPE': 'SETTLED',
     };
   }
 }
