@@ -210,7 +210,7 @@ class BottleLossForCashier extends StatelessWidget {
                   Image.asset('assets/finantialManager/penalty.png', scale: 4),
                   const SizedBox(width: 8),
                   Text(
-                    'Penalty',
+                    'Bottle Loss',
                     style: GoogleFonts.poppins(
                         textStyle: TextStyle(
                             fontSize: 14,
@@ -253,7 +253,7 @@ class BottleLossForCashier extends StatelessWidget {
                     textStyle: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w600,
-                      color: black1111,
+                      color: blue51C2,
                     ),
                   )
               ),
@@ -263,7 +263,7 @@ class BottleLossForCashier extends StatelessWidget {
                     textStyle: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: grey5454,
+                      color: blue51C2,
                     ),
                   )
               ),
@@ -276,7 +276,7 @@ class BottleLossForCashier extends StatelessWidget {
               textStyle:  const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w600,
-                color: redFF0000,
+                color: blue51C2,
               ),
             )
         ),

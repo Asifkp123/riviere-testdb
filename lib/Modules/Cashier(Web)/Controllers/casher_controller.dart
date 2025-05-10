@@ -148,12 +148,19 @@ class CashierProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  setSalesmanSelectionItemWise(String itemId) {
-    for (var element in searchedSalesMansList) {
-      element.isSelected = false;
-      if (element.staffId == itemId) {
-        element.isSelected = true;
-      }
+  // setSalesmanSelectionItemWise(String itemId) {
+  //   for (var element in searchedSalesMansList) {
+  //     element.isSelected = false;
+  //     if (element.staffId == itemId) {
+  //       element.isSelected = true;
+  //     }
+  //   }
+  //   notifyListeners();
+  // }
+
+  void setSalesmanSelectionItemWiseSr(String staffId) {
+    for (int i = 0; i < searchedSalesMansList.length; i++) {
+      searchedSalesMansList[i].isSelected = searchedSalesMansList[i].staffId == staffId;
     }
     notifyListeners();
   }
@@ -952,7 +959,11 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
   clearSettlementControllers(){
     salesPendingAmount=0;
     receiveAmountCt.clear();
-    salesPendingAmount=totalSalesByCashAmount;
+    // salesPendingAmount=totalSalesByCashAmount;
+    notifyListeners();
+  }
+  void updatePendingAmountAfterFetch() {
+    salesPendingAmount = totalSalesByCashAmount;
     notifyListeners();
   }
   void calculateDailySettlementPendingAmount(double payableAmount, String enterAmount) {
@@ -1347,15 +1358,26 @@ bool isLoadingDailySettlement=false;
     customersByCashReceivedList.clear();
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
-      customersByCashReceivedList.add({
-        'customer name': data["CUSTOMER_NAME"]??"",
-        'customer phone': data["CUSTOMER_PHONE"]??"",
-        'customer id': data["CUSTOMER_ID"]??"",
-        'by cash': data["CASH"]??0,
-        'by card': data["CARD"]??0,
-        'totalAmount': data["GRAND_TOTAL"]??0,
-        'time': data["ADDED_BY_DATE"].toDate(),
-      });
+      // customersByCashReceivedList.add({
+      //   'customer name': data["CUSTOMER_NAME"]??"",
+      //   'customer phone': data["CUSTOMER_PHONE"]??"",
+      //   'customer id': data["CUSTOMER_ID"]??"",
+      //   'by cash': data["CASH"]??0,
+      //   'by card': data["CARD"]??0,
+      //   'totalAmount': data["GRAND_TOTAL"]??0,
+      //   'time': data["ADDED_BY_DATE"].toDate(),
+      // });
+      if (data["CUSTOMER_CATEGORY"] != "Corporate Customer") {
+        customersByCashReceivedList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'by cash': data["CASH"] ?? 0,
+          'by card': data["CARD"] ?? 0,
+          'totalAmount': data["GRAND_TOTAL"] ?? 0,
+          'time': data["ADDED_BY_DATE"].toDate(),
+        });
+      }
     }
     notifyListeners();
   }

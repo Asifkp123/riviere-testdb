@@ -190,7 +190,6 @@ class SalesManagerMainProvider with ChangeNotifier {
       "TIMESTAMP": FieldValue.serverTimestamp(),
     };
 
-    // Save to CUSTOMER_CATEGORY collection directly
     db.collection("CUSTOMER_CATEGORY").doc(categoryId).set(categoryData);
 
     // Update current category ID
