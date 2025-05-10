@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -8,6 +9,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/cashiers_home.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/cashiers_info.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/total_recieved_amount_all.dart';
@@ -73,6 +75,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
       HeadCashierCreditSettlement(),
       CorporateCustomersScreen()
     ];
+    final provider = Provider.of<HeadCashierProvider>(context);
     final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     final sidebarProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
 
@@ -132,23 +135,32 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                               spreadRadius: 1,
                               blurRadius: 2,
                               offset:
-                              const Offset(0, 1), // changes position of shadow
+                              const Offset(0, 1),
                             ),
                           ],
                         ),
 
                         child:
 
-                        TextField(
-                            controller: sidebarProvider.selectedIndex == 5
-                                ? value22.searchCorporateCustomerCT
-                                : sidebarProvider.selectedIndex == 2
-                                ? sidebarProvider.searchRouteCT
-                                : sidebarProvider.selectedIndex == 1
-                                ? value22.searchHeadCashierCT
-                                : TextEditingController(),
 
+                        sidebarProvider.selectedIndex == 1 && sidebarProvider.showHeadCashierInfoScreen == true
+                            ? Container(color: Colors.transparent,)
+                            : TextField(
+                            controller: () {
+                              switch (sidebarProvider.selectedIndex) {
 
+                              case 5:
+                                return value22.searchCorporateCustomerCT;
+                              case 4:
+                                return provider.creditSearchController;
+                              case 2:
+                                return sidebarProvider.searchRouteCT;
+                              case 1:
+                                return value22.searchHeadCashierCT;
+                              default:
+                                return TextEditingController();
+                              }
+                            }(),
                             decoration: const InputDecoration(
                               hintText: 'Search...',
                               prefixIcon: Icon(Icons.search),
@@ -174,48 +186,37 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                 borderRadius: BorderRadius.all(Radius.circular(30.0)),
                               ),
                             ),
-                            // onChanged: (value) {
-                            //   print("heloooooo");
-                            //   print(sidebarProvider.showCorporateRequestsScreen);
-                            //   print(sidebarProvider.selectedIndex);
-                            //
-                            //   if (sidebarProvider.selectedIndex == 5) {
-                            //     if (sidebarProvider.showCorporateRequestsScreen == true) {
-                            //       print("Calling searchCorporateCustomerRequests");
-                            //       value22.searchCorporateCustomerRequests(value);
-                            //     } else {
-                            //       print("Calling searchCorporateCustomer");
-                            //       value22.searchCorporateCustomer(value);
-                            //     }
-                            //   } else if (sidebarProvider.selectedIndex == 2) {
-                            //     print("Calling searchRouteHC");
-                            //     sidebarProvider.searchRouteHC(value);
-                            //   }
-                            //
-                            //   value22.searchHeadCashier(value, executeSearch: true);
-                            // }
                             onChanged: (value) {
                               print("Search value: $value");
                               print("Selected index: ${sidebarProvider.selectedIndex}");
 
-                              if (sidebarProvider.selectedIndex == 5) {
-                                if (sidebarProvider.showCorporateRequestsScreen == true) {
+                                switch (sidebarProvider.selectedIndex) {
+                                case 5:
+                                  if (sidebarProvider.showCorporateRequestsScreen == true) {
                                   print("Calling searchCorporateCustomerRequests");
                                   value22.searchCorporateCustomerRequests(value);
-                                } else {
+                                  } else {
                                   print("Calling searchCorporateCustomer");
                                   value22.searchCorporateCustomer(value);
+                                  }
+                                  break;
+                                case 4:
+                                  print("Calling searchCreditSettlement");
+                                  provider.filterSettlements();
+                                  break;
+                                case 2:
+                                  print("Calling searchRouteHC");
+                                  sidebarProvider.searchRouteHC(value);
+                                  break;
+                                case 1:
+                                  print("Calling searchHeadCashier");
+                                  value22.searchHeadCashier(value);
+                                  break;
+                                default:
+                                  print("No matching case for selectedIndex: ${sidebarProvider.selectedIndex}");
                                 }
-                              } else if (sidebarProvider.selectedIndex == 2) {
-                                print("Calling searchRouteHC");
-                                sidebarProvider.searchRouteHC(value);
-                              } else if (sidebarProvider.selectedIndex == 1) {
-                                print("Calling searchHeadCashier");
-                                value22.searchHeadCashier(value);
-                              }
                             }
-
-                        ),
+                        )
                       ):SizedBox(),
                       sidebarProvider.selectedIndex==0|| sidebarProvider.selectedIndex==1|| sidebarProvider.selectedIndex==2||
                           sidebarProvider.selectedIndex==3|| sidebarProvider.selectedIndex==4||sidebarProvider.showPaymentHistoryScreen == true
@@ -228,7 +229,31 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                           ? SizedBox.shrink()
                           :      sidebarProvider.selectedIndex!=3?InkWell(
                         onTap: () async {
-                          DateTime? pickedDate = await showDatePicker(
+
+if(sidebarProvider.selectedIndex==4)
+                            {DateTimeRange? dateRange =
+                                  await showDateRangePicker(
+                                context: context,
+                                firstDate: DateTime(2020),
+                                lastDate: DateTime.now(),
+                                initialDateRange:
+                                    provider.filterStartDate != null &&
+                                            provider.filterEndDate != null
+                                        ? DateTimeRange(
+                                            start: provider.filterStartDate!,
+                                            end: provider.filterEndDate!,
+                                          )
+                                        : null,
+                              );
+
+                              if (dateRange != null) {
+                                provider.setDateFilter(
+                                    dateRange.start, dateRange.end);
+                              }}
+                              else
+
+
+                          {DateTime? pickedDate = await showDatePicker(
                             context: context,
                             initialDate: dateProvider.selectedDate,
                             firstDate: DateTime(2000),
@@ -238,9 +263,11 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                           DateTime endDate = DateTime(pickedDate!.year, pickedDate!.month, pickedDate!.day, 23, 59, 59, 999);
 
                           if (pickedDate != null) {
+                            
                             dateProvider.updateDate(pickedDate); // Update the selected date in the provider
 
-                            if (sidebarProvider.selectedIndex == 5) {
+                            switch (sidebarProvider.selectedIndex) {
+                              case 5:
                               if (sidebarProvider.showCorporateRequestsScreen == true) {
                                 print("Calling searchCorporateCustomerRequests");
                                 value22.fetchCorporateCustomersDateWiseRequests(pickedDate, pickedDate); // Call the function to fetch corporate customer requests
@@ -248,32 +275,40 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                 print("Calling searchCorporateCustomer");
                                 value22.fetchCorporateCustomer(pickedDate, pickedDate); // Call the function to fetch corporate customers
                               }
-                              if(sidebarProvider.selectedIndex == 5 && sidebarProvider.showPaymentHistoryScreen==true){
-                                value22.getPaymentDetailsByDate( pickedDate, pickedDate,customerId:value22.selectedCustomerId );
+                              if (sidebarProvider.showPaymentHistoryScreen == true) {
+                                value22.getPaymentDetailsByDate(pickedDate, pickedDate, customerId: value22.selectedCustomerId);
                               }
-                            } else if (sidebarProvider.selectedIndex == 2) {
+                              break;
+                              
+                              case 2:
                               print("Calling searchddffRouteHC");
-                              sidebarProvider.fetchRouteDateWiseRequests(pickedDate, pickedDate,); // Call the function to fetch route details
-                            }
-                            else if( sidebarProvider.selectedIndex == 0){
+                              sidebarProvider.fetchRouteDateWiseRequests(pickedDate, pickedDate); // Call the function to fetch route details
+                              break;
+
+                              case 0:
                               print("dashboardscreen");
-                              value22.fetchSeOrRouteSalesReportForHeadCashier(adminRegionId,firstDate,endDate);
-                              if(sidebarProvider.showSalesByCash == true){
+                              value22.fetchSeOrRouteSalesReportForHeadCashier(adminRegionId, firstDate, endDate);
+
+                              if (sidebarProvider.showSalesByCash == true) {
                                 print("showSalesByCash");
-                                value22.fetchCustomersByPaymentTypeForHeadCashier('CASH',adminRegionId,firstDate,endDate);
-                              }
-                              else if(sidebarProvider.showSalesByCard == true){
+                                value22.fetchCustomersByPaymentTypeForHeadCashier('CASH', adminRegionId, firstDate, endDate);
+                              } else if (sidebarProvider.showSalesByCard == true) {
                                 print("showSalesByCard");
-                                value22.fetchCustomersByPaymentTypeForHeadCashier('CARD',adminRegionId,firstDate,endDate);
-                              }else if(sidebarProvider.showCorporateCustomersDetailScreen == true){
+                                value22.fetchCustomersByPaymentTypeForHeadCashier('CARD', adminRegionId, firstDate, endDate);
+                              } else if (sidebarProvider.showCorporateCustomersDetailScreen == true) {
                                 print("showCorporateCustomersDetailScreen");
-                                value22.fetchCustomersByPaymentTypeForHeadCashier('CREDIT',adminRegionId,firstDate,endDate);
-                              }else if(sidebarProvider.showPenaltyDetailScreen == true){
+                                value22.fetchCustomersByPaymentTypeForHeadCashier('CREDIT', adminRegionId, firstDate, endDate);
+                              } else if (sidebarProvider.showPenaltyDetailScreen == true) {
                                 print("showPenaltyDetailScreen");
-                                value22.fetchCustomersByPaymentTypeForHeadCashier('LOST',adminRegionId,firstDate,endDate);
+                                value22.fetchCustomersByPaymentTypeForHeadCashier('LOST', adminRegionId, firstDate, endDate);
                               }
+                              break;
+
+                              default:
+                              print("No matching case for selectedIndex: ${sidebarProvider.selectedIndex}");
+                              break;
                             }
-                          }
+                          }}
                         },
 
                         child: Container(
@@ -298,7 +333,9 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
+                                Text(sidebarProvider.selectedIndex==4? provider.filterStartDate != null
+                                        ? "${DateFormat('dd/MM/yyyy').format(provider.filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(provider.filterEndDate!)}"
+                                        : "Select Date Range":
                                   dateProvider.selectedDate == DateTime.now()
                                       ? "Today"
                                       : "${dateProvider.selectedDate.toLocal()}"
@@ -329,34 +366,34 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                         children: [
                           InkWell(
                             onTap: () {
-                              if (sidebarProvider.selectedIndex == 5) {
-                                if (sidebarProvider.showCorporateRequestsScreen == true) {
+                                switch (sidebarProvider.selectedIndex) {
+                                case 5:
+                                  if (sidebarProvider.showCorporateRequestsScreen == true) {
                                   print("Calling searchCorporateCustomerRequests");
-
                                   value22.downloadCorporateCustomerRequestPDF();
-                                } else{
+                                  } else {
                                   print("Calling searchCorporateCustomer");
                                   value22.downloadCorporateCustomerPDF();
-                                }
-                                if (sidebarProvider.showPaymentHistoryScreen == true) {
+                                  }
+                                  if (sidebarProvider.showPaymentHistoryScreen == true) {
                                   print("exportPaymentsToPDF");
                                   value22.exportPaymentsToPDF();
+                                  }
+                                  break;
+
+                                case 4:
+                                  print("Calling downloadCreditSettlementPDF");
+                                  provider.downloadFilteredSettlementsAsPDF();
+                                  break;
+                                case 2:
+                                  print("Calling downloadpdf");
+                                  sidebarProvider.downloadRoutePDF(); // Call the function to fetch route details
+                                  break;
+
+                                default:
+                                  print("No matching case for selectedIndex: ${sidebarProvider.selectedIndex}");
+                                  break;
                                 }
-                              }
-                              // else if (sidebarProvider.selectedIndex == 5) {
-                              //   if (sidebarProvider.showPaymentHistoryScreen == true) {
-                              //     print("exportPaymentsToPDF");
-                              //
-                              //     value22.exportPaymentsToPDF();
-                              //   } else{
-                              //     print("not exportPaymentsToPDF");
-                              //     value22.exportPaymentsToPDF();
-                              //   }
-                              // }
-                              else if (sidebarProvider.selectedIndex == 2) {
-                                print("Calling downloadpdf");
-                                sidebarProvider.downloadRoutePDF(); // Call the function to fetch route details
-                              }
 
 
                             },
@@ -385,26 +422,33 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                           ),
                           InkWell(
                             onTap: () {
-                              if (sidebarProvider.selectedIndex == 5) {
-                                if (sidebarProvider.showCorporateRequestsScreen == true) {
+                                switch (sidebarProvider.selectedIndex) {
+                                case 5:
+                                  if (sidebarProvider.showCorporateRequestsScreen == true) {
                                   print("Calling searchCorporateCustomerRequests");
-
                                   value22.downloadCorporateCustomerRequestExcel();
-                                } else {
+                                  } else {
                                   print("Calling searchCorporateCustomer");
                                   value22.downloadCorporateCustomerExcel();
-                                }
-                                if (sidebarProvider.showPaymentHistoryScreen == true) {
+                                  }
+                                  if (sidebarProvider.showPaymentHistoryScreen == true) {
                                   print("exportPaymentsToExcel");
                                   value22.exportPaymentsToExcel();
+                                  }
+                                  break;
+                                case 4:
+                                  print("Calling downloadCreditSettlementExcel");
+                                  provider.downloadFilteredSettlementsAsExcel();
+                                  break;
+                                case 2:
+                                  print("Calling excel");
+                                  sidebarProvider.downloadRouteExcel(); // Call the function to fetch route details
+                                  break;
+
+                                default:
+                                  print("No matching case for selectedIndex: ${sidebarProvider.selectedIndex}");
+                                  break;
                                 }
-                              }
-
-
-                              else if (sidebarProvider.selectedIndex == 2) {
-                                print("Calling excel");
-                                sidebarProvider.downloadRouteExcel(); // Call the function to fetch route details
-                              }
 
 
                             },
@@ -440,7 +484,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SidebarForHeadCashier(),
+                        SidebarForHeadCashier(regionId: adminRegionId,),
                         sizedBoxWT10,
                         // Main Content
                         Expanded(

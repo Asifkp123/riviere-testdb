@@ -10,6 +10,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/GoogleMapLocation/locationPicker.dart';
 import 'package:riviere/GoogleMapLocation/locationPickerWeb.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/mapProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/PaymentType_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/activityModel.dart';
@@ -61,8 +62,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
       color: black1111,
     );
 
-    return Consumer<CustomerCareWebMainProvider>(
-      builder: (context2, provider, child) {
+    return Consumer2<CustomerCareWebMainProvider,MapProvider>(
+      builder: (context2, provider,mapPro, child) {
         return AlertDialog(
           backgroundColor: whiteF7F7,
           shape: RoundedRectangleBorder(
@@ -236,7 +237,9 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text_Widget(
-                                      text: "12.401370, 75.716531",
+                                      text: mapPro.selectedLocation != null
+                                          ? ' ${mapPro.address}'
+                                          : 'No location selected',
                                       fontSize: font10,
                                       fontweight: wt400,
                                       color: blue8ED0,

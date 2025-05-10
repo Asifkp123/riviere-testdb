@@ -59,7 +59,6 @@ import 'package:riviere/Modules/Salesman/controllers/authProviderForSalesMan.dar
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
-import 'package:riviere/Modules/Service%20Technician/Providers/serviceTechnicianProvider.dart';
 import 'package:riviere/Modules/Service%20Technician/controllers/authProviderForServiceTechnician.dart';
 import 'package:riviere/Modules/Service%20Technician/views/splashScreen/splashScreenForServiceTechnician.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOperator.dart';
@@ -326,9 +325,6 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => ServiceAgreementProviderForSE(),
     ),
-        ChangeNotifierProvider(
-          create: (context) => ServiceTechnicianProvider(),
-        ),
     // ChangeNotifierProvider(
     //   create: (context) => DatabaseFunctionProvider(),
     // ),
@@ -447,11 +443,11 @@ class MyApp extends StatelessWidget {
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById: '',),
-            // home: SplashScreenForSalesMan(),
+            home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: SplashScreenForSalesManager(),
             // home: const SplashScreen(),
-            home: SplashScreenForServiceTechnician(),
+            // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),
             // home: LoginScreenForCashier(),
@@ -459,8 +455,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForCashier(),
             // home: SplashScreenForDriver(),
             // home: SplashScreenForSE(),
-            //  home: SplashScreenForHeadCashier(),
-            // home: SplashScreenForHeadCashier(),
+            home: SplashScreenForHeadCashier(),
             // home: LoginScreenForHC(),
             //  home: LoginScreenForHC(),
           );

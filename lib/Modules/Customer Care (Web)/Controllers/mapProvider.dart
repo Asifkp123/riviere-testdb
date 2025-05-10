@@ -1,0 +1,307 @@
+import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
+import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+
+class MapProvider with ChangeNotifier {
+  GoogleMapController? _mapController;
+  final TextEditingController _searchController = TextEditingController();
+  LatLng? _selectedLocation;
+  String _address = '';
+  Set<Marker> _markers = {};
+  bool _isLoading = false;
+  bool _isMapDisposed = false;
+  bool _isMapInitialized = false;
+
+  static const CameraPosition _defaultPosition = CameraPosition(
+    target: LatLng(0, 0),
+    zoom: 2,
+  );
+
+  // Getters
+  GoogleMapController? get mapController => _mapController;
+  TextEditingController get searchController => _searchController;
+  LatLng? get selectedLocation => _selectedLocation;
+  String get address => _address;
+  Set<Marker> get markers => _markers;
+  bool get isLoading => _isLoading;
+  bool get isMapInitialized => _isMapInitialized;
+  CameraPosition get defaultPosition => _defaultPosition;
+
+  MapProvider() {
+    _initializeMap();
+  }
+
+  Future<void> _initializeMap() async {
+    if (kIsWeb) {
+      await Future.delayed(const Duration(seconds: 2));
+      if (!_isMapDisposed) {
+        _isMapInitialized = true;
+        notifyListeners();
+        await getCurrentLocation();
+      }
+    } else {
+      _isMapInitialized = true;
+      notifyListeners();
+      await getCurrentLocation();
+    }
+  }
+
+  void dispose() {
+    _isMapDisposed = true;
+    _mapController?.dispose();
+    _searchController.dispose();
+    notifyListeners();
+  }
+
+  void setMapController(GoogleMapController controller) {
+    if (!_isMapDisposed) {
+      _mapController = controller;
+      debugPrint('Map controller initialized');
+      if (_selectedLocation != null) {
+        animateCamera(_selectedLocation!, 15);
+      }
+      notifyListeners();
+    }
+  }
+
+  Future<void> getCurrentLocation() async {
+    if (_isMapDisposed || !_isMapInitialized) return;
+
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          debugPrint('Location permissions are denied');
+          return;
+        }
+      }
+
+      if (permission == LocationPermission.deniedForever) {
+        debugPrint('Location permissions are permanently denied');
+        return;
+      }
+
+      Position position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.bestForNavigation,
+        ),
+      );
+
+      final LatLng location = LatLng(position.latitude, position.longitude);
+      await updateSelectedLocation(location);
+      await animateCamera(location, 15);
+      debugPrint('Set device location: $location (Platform: ${kIsWeb ? "Web" : "Mobile"})');
+    } catch (e) {
+      debugPrint('Error in _getCurrentLocation: $e');
+
+      const defaultLocation = LatLng(11.0526464, 76.0741888);
+      await updateSelectedLocation(defaultLocation);
+      await animateCamera(defaultLocation, 15);
+      debugPrint('Falling back to default location: $defaultLocation');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> animateCamera(LatLng location, double zoom) async {
+    if (_isMapDisposed || _mapController == null || !_isMapInitialized) {
+      debugPrint('Cannot animate camera: map disposed or controller not ready');
+      return;
+    }
+    try {
+      await _mapController!.animateCamera(CameraUpdate.newLatLngZoom(location, zoom));
+      debugPrint('Camera animated to $location with zoom $zoom');
+    } catch (e) {
+      debugPrint('Error animating camera: $e');
+    }
+  }
+
+  Future<void> updateSelectedLocation(LatLng location) async {
+    if (location.latitude == null || location.longitude == null) {
+      debugPrint('Invalid location: $location');
+      _address = 'Invalid location';
+      _selectedLocation = location;
+      _markers = {};
+      notifyListeners();
+      return;
+    }
+
+    debugPrint('Processing location: ${location.latitude}, ${location.longitude}');
+
+    try {
+      final url =
+          'https://nominatim.openstreetmap.org/reverse?format=json&lat=${location.latitude}&lon=${location.longitude}&zoom=18&addressdetails=1';
+      final response = await http.get(Uri.parse(url));
+      debugPrint('Nominatim response: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        debugPrint('Nominatim details: $data');
+
+        if (data['address'] != null) {
+          _address = data['name'];
+          // _address = [
+          //   if (address['sublocality'] != null) address['sublocality'],
+          //   if (address['city'] != null) address['city'],
+          //   if (address['postcode'] != null) address['postcode'],
+          //   if (address['country'] != null) address['country'],
+          // ].where((e) => e != null && e.isNotEmpty).join(', ');
+          if (_address.isEmpty) {
+            _address = data['display_name'] ?? 'Unknown address';
+          }
+        } else {
+          _address = 'Unknown address';
+          debugPrint('No valid address found');
+        }
+      } else {
+        _address = 'Unknown address';
+        debugPrint('Nominatim request failed: ${response.statusCode}');
+      }
+    } catch (e, stackTrace) {
+      debugPrint('Error in Nominatim geocoding: $e\n$stackTrace');
+      _address = 'Error retrieving address';
+    }
+
+    _selectedLocation = location;
+    _markers = {
+      Marker(
+        markerId: const MarkerId('selected_location'),
+        position: location,
+        draggable: true,
+        onDragEnd: (newPosition) => updateSelectedLocation(newPosition),
+        infoWindow: InfoWindow(
+          title: 'Selected Location',
+          snippet: _address.isNotEmpty ? _address : 'No address available',
+        ),
+      ),
+    };
+    notifyListeners();
+  }
+
+  Future<LatLng?> _manualGeocode(String query) async {
+    try {
+      const apiKey = 'AIzaSyDt5IYoohBMbd1acA5cv5Qd7kMQSTSREM4';
+      final url =
+          'https://maps.googleapis.com/maps/api/geocode/json?address=${Uri.encodeComponent(query)}&key=$apiKey';
+      debugPrint('Making manual geocoding request: $url');
+      final response = await http.get(Uri.parse(url));
+      debugPrint('Geocoding response status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data['status'] == 'OK' && data['results'].isNotEmpty) {
+          final location = data['results'][0]['geometry']['location'];
+          debugPrint('Geocoding successful: Lat: ${location['lat']}, Lng: ${location['lng']}');
+          return LatLng(location['lat'], location['lng']);
+        } else {
+          debugPrint('Geocoding API error: ${data['status']} - ${data['error_message']}');
+          return null;
+        }
+      } else {
+        debugPrint('Geocoding request failed with status: ${response.statusCode}');
+        return null;
+      }
+    } catch (e) {
+      debugPrint('Error in manual geocoding: $e');
+      return null;
+    }
+  }
+
+  Future<LatLng?> _nominatimGeocode(String query) async {
+    try {
+      final url = 'https://nominatim.openstreetmap.org/search?q=${Uri.encodeComponent(query)}&format=json';
+      debugPrint('Making Nominatim geocoding request: $url');
+      final response = await http.get(
+        Uri.parse(url),
+        headers: {'User-Agent': 'YourAppName/1.0'},
+      );
+      debugPrint('Nominatim response status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data.isNotEmpty) {
+          final lat = double.parse(data[0]['lat']);
+          final lon = double.parse(data[0]['lon']);
+          debugPrint('Nominatim geocoding successful: Lat: $lat, Lng: $lon');
+          return LatLng(lat, lon);
+        } else {
+          debugPrint('Nominatim geocoding failed: No results found');
+          return null;
+        }
+      } else {
+        debugPrint('Nominatim request failed with status: ${response.statusCode}');
+        return null;
+      }
+    } catch (e) {
+      debugPrint('Error in Nominatim geocoding: $e');
+      return null;
+    }
+  }
+
+  Future<void> searchLocation(String query) async {
+    if (query.isEmpty || _isMapDisposed || !_isMapInitialized) {
+      debugPrint('Search aborted: empty query, map disposed, or not initialized');
+      return;
+    }
+
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      debugPrint('Searching for location: $query');
+      LatLng? location;
+
+      if (kIsWeb) {
+        String refinedQuery = query;
+        if (!query.toLowerCase().contains('india')) {
+          refinedQuery = '$query, Kerala, India';
+        }
+        debugPrint('Refined query for web: $refinedQuery');
+
+        location = await _manualGeocode(refinedQuery);
+        if (location == null) {
+          debugPrint('Google Geocoding failed, falling back to Nominatim');
+          location = await _nominatimGeocode(refinedQuery);
+        }
+      } else {
+        List<Location> locations = await locationFromAddress(query);
+        debugPrint('Mobile geocoding result: $locations');
+        if (locations.isNotEmpty) {
+          location = LatLng(
+            locations.first.latitude,
+            locations.first.longitude,
+          );
+          debugPrint('Location found on mobile: $location');
+        }
+      }
+
+      if (location != null) {
+        await updateSelectedLocation(location);
+        await animateCamera(location, 15);
+        debugPrint('Location set successfully: $location');
+      } else {
+        debugPrint('No locations found for query: $query');
+      }
+    } catch (e) {
+      debugPrint('Error searching location: $e');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void showSnackBar(String message, BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+}

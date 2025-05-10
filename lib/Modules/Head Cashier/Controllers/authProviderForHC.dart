@@ -524,7 +524,7 @@ class AuthProviderForHC with ChangeNotifier {
 
 
         HeadCashierMainProvider head = Provider.of<HeadCashierMainProvider>(context, listen: false);
-        head.getCashiers(staffRegionId);
+        head.loadCurrentUserHeadCashierData();
       }
     } catch (e) {
       print("Error saving user details: $e");
