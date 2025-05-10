@@ -413,6 +413,8 @@ void main() async {
           create: (context) => HeadCashierMainProvider(),),
         ChangeNotifierProvider(
           create: (context) => CashierSettlementProvider(),),
+        ChangeNotifierProvider(
+          create: (context) => AuthProviderForServiceTechnician(),),
   ], child: const MyApp()));
 }
 
@@ -443,7 +445,7 @@ class MyApp extends StatelessWidget {
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById: '',),
-            // home: SplashScreenForSalesMan(),
+            home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             home: SplashScreenForSalesManager(),
             // home: const SplashScreen(),

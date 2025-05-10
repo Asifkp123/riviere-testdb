@@ -15,7 +15,15 @@ import '../../Widgets/serviceTech_Alertwidget_Screen.dart';
 import '../../controllers/serviceTech_Provider.dart';
 
 class OtherBrandProductScreen extends StatelessWidget {
-  const OtherBrandProductScreen({super.key});
+  String userName;
+  String userId;
+  String userPhone;
+  String userRouteNumber;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+  String userPhoto;
+   OtherBrandProductScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
   Future<void> _selectDate(BuildContext context) async {
     final homeProvider =
         Provider.of<ServiceTechProvider>(context, listen: false);
@@ -498,7 +506,7 @@ class OtherBrandProductScreen extends StatelessWidget {
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       resizeToAvoidBottomInset: false,
       floatingActionButton: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16),
+        margin:  EdgeInsets.symmetric(horizontal: 16),
         height: 41,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -527,7 +535,17 @@ class OtherBrandProductScreen extends StatelessWidget {
             Consumer<MainProvider>(builder: (context, mainPro, _) {
               return InkWell(
                 onTap: () {
-                  alertOtherBrand(context);
+                  alertOtherBrand(
+                    context,
+                    userName,
+                    userId,
+                    userPhone,
+                    userRouteNumber,
+                    userRegionId,
+                    userRegion,
+                    userDesignation,userPhoto
+                  );
+
                 },
                 child: Container(
                   width: width / 2.25,
