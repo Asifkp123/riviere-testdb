@@ -1431,33 +1431,40 @@ notifyAgreementPdf(bool value){
        salesMap["COUPON"] = 0.0;
        List<String> paymentTypeListNew = [];
        if(customerData.classification=="Corporate Customer"){
-         salesMap["CREDIT"] = salesDetailsGrandTotal;
-         paymentTypeListNew.add("CREDIT");
+         if(isCancelAgreement != "YES"){
+           salesMap["CREDIT"] = salesDetailsGrandTotal;
+           paymentTypeListNew.add("CREDIT");
+         }
        }
        else{
          if(selectedPaymentTypes.length > 1){
-           for (var paymentType in selectedPaymentTypes) {
-             String textValue = paymentControllers[paymentType]?.text ?? '0';
-             double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
-             salesMap[paymentType.toUpperCase()] = parsedValue;
-             if (parsedValue > 0 && !paymentTypeList.contains(paymentType.toUpperCase())) {
-               // paymentTypeList.add(paymentType.toUpperCase());
-               if(paymentType=="Cash"){
-                 salesMap["RECEIVABLE_AMOUNT"]=parsedValue;
+           if(isCancelAgreement != "YES"){
+             for (var paymentType in selectedPaymentTypes) {
+               String textValue = paymentControllers[paymentType]?.text ?? '0';
+               double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
+               salesMap[paymentType.toUpperCase()] = parsedValue;
+               if (parsedValue > 0 && !paymentTypeList.contains(paymentType.toUpperCase())) {
+                 // paymentTypeList.add(paymentType.toUpperCase());
+                 if(paymentType=="Cash"){
+                   salesMap["RECEIVABLE_AMOUNT"]=parsedValue;
+                 }
+                 paymentTypeListNew.add(paymentType.toUpperCase());
                }
-               paymentTypeListNew.add(paymentType.toUpperCase());
              }
            }
          }else{
-           String selectedType = selectedPaymentTypes.first.toUpperCase();
-           for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
-             salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal : 0;
-             if(type=="CASH"){
-               salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal;
+           if(isCancelAgreement != "YES"){
+             String selectedType = selectedPaymentTypes.first.toUpperCase();
+             for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
+               salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal : 0;
+               if(type=="CASH"){
+                 salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal;
+               }
              }
+             // paymentTypeList.add(selectedType);
+             paymentTypeListNew.add(selectedType);
            }
-           // paymentTypeList.add(selectedType);
-           paymentTypeListNew.add(selectedType);
+
          }
 
        }
@@ -2278,6 +2285,7 @@ clearExtraAgreementControllers(){
       notifyAgreementPdf(true);
       salesDetailsGrandTotalSum(customerData);
       dsrSaleCount=0;
+      print("djjjjjjjjjjjjjjjjj "+agreementType);
       switch(agreementType){
         case "Cancel":
           String key = DateTime.now().microsecondsSinceEpoch.toString();
