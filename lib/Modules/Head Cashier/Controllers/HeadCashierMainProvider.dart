@@ -37,48 +37,76 @@ class HeadCashierMainProvider with ChangeNotifier {
 
 
   /// lode Details............
-  Future<void> loadCurrentUserHeadCashierData() async {
+  // Future<void> loadCurrentUserHeadCashierData() async {
+  //   try {
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     String? savedRegionId = prefs.getString('staffRegionId');
+  //
+  //     if (savedRegionId != null && savedRegionId.isNotEmpty) {
+  //       await getCashiers(savedRegionId);
+  //     }
+  //   } catch (e) {
+  //     print("Error loading head cashier data: $e");
+  //     errorMessage = e.toString();
+  //     notifyListeners();
+  //   }
+  // }
+  loadCurrentUserHeadCashierData() async {
     try {
+      isLoading = true;
+      notifyListeners();
+      cashierDataList.clear();
+      totalCashAmount = 0.0;
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? savedRegionId = prefs.getString('staffRegionId');
-
+      DateTime day = DateTime.now();
       if (savedRegionId != null && savedRegionId.isNotEmpty) {
         await getCashiers(savedRegionId);
-        await loadCashierCollectionData(savedRegionId);
+        for (var staff in filteredList) {
+          String staffId = staff.staffId ?? staff.staffEmployeeId ?? '';
+
+          if (staffId.isEmpty) continue;
+
+          await fetchSettlementForCashier(staffId);
+          DateTime firstDate = DateTime(day.year, day.month, day.day);
+          DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+          await fetchSeOrRouteSalesReportForHeadCashier(savedRegionId!,firstDate,endDate);
+        }
+        notifyListeners();
       }
+
+      isLoading = false;
+      notifyListeners();
     } catch (e) {
-      print("Error loading head cashier data: $e");
+      isLoading = false;
       errorMessage = e.toString();
+      print("Error loading head cashier data: $e");
       notifyListeners();
     }
   }
+  ///  cashier fetch function ........
 
-  /// Head cashier fetch function ........
-
-  List<StaffDetailsClass> headCashierList = [];
+  List<StaffDetailsClass> cashierList = [];
   List<StaffDetailsClass> filteredList = [];
 
   String searchText = '';
   bool isLoading = false;
   String errorMessage = 'Error fetching head cashier';
 
-  void searchHeadCashier(String text, {bool executeSearch = false}) {
-    if (executeSearch) {
-      searchText = text.toLowerCase();
+  void searchHeadCashier(String text) {
+    searchText = text.toLowerCase();
 
-      if (searchText.isEmpty) {
-        filteredList = List.from(headCashierList);
-      } else {
-        filteredList = headCashierList.where((staff) =>
-        staff.staffName.toLowerCase().contains(searchText) ||
-            staff.staffEmployeeId.toLowerCase().contains(searchText) ||
-            staff.staffPhoneNumber.toLowerCase().contains(searchText)
-        ).toList();
-      }
-
-      notifyListeners();
-
+    if (searchText.isEmpty) {
+      filteredList = List.from(cashierList);
+    } else {
+      filteredList = cashierList.where((staff) =>
+      staff.staffName.toLowerCase().contains(searchText) ||
+          staff.staffEmployeeId.toLowerCase().contains(searchText) ||
+          staff.staffPhoneNumber.toLowerCase().contains(searchText)
+      ).toList();
     }
+
+    notifyListeners();
   }
 
   Future<void> getCashiers(String regionId) async {
@@ -86,7 +114,7 @@ class HeadCashierMainProvider with ChangeNotifier {
       isLoading = true;
       notifyListeners();
 
-      headCashierList.clear();
+      cashierList.clear();
       filteredList.clear();
 
       final QuerySnapshot staffSnapshot = await FirebaseFirestore.instance
@@ -148,10 +176,10 @@ class HeadCashierMainProvider with ChangeNotifier {
         );
 
 
-        headCashierList.add(staff);
+        cashierList.add(staff);
       }
 
-      filteredList = List.from(headCashierList);
+      filteredList = List.from(cashierList);
 
       isLoading = false;
       notifyListeners();
@@ -169,86 +197,58 @@ class HeadCashierMainProvider with ChangeNotifier {
   double totalCashAmount = 0.0;
 
 
-  Future<void> loadCashierCollectionData(String regionId) async {
-    try {
-      isCashierDataLoading = true;
-      cashierDataErrorMessage = '';
-      cashierDataList.clear();
-      totalCashAmount = 0.0;
-      notifyListeners();
 
-      final QuerySnapshot cashierSnapshot = await FirebaseFirestore.instance
-          .collection('STAFF_DETAILS')
-          .where('STAFF_JOB_ROLE', isEqualTo: "Cashier")
-          .where('STAFF_REGION_ID', isEqualTo: regionId)
+  Future<void> fetchSettlementForCashier(String cashierId,) async {
+    try {
+
+      DateTime now = DateTime.now();
+      DateTime firstDate = DateTime(now.year, now.month, now.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+      final QuerySnapshot settlementDocs = await FirebaseFirestore.instance
+          .collection('CASHIER_SETTLEMENT')
+          .where('CASHIER_ID', isEqualTo: cashierId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
-      print("Found ${cashierSnapshot.docs.length} cashiers in the region");
-
-
-      for (var cashierDoc in cashierSnapshot.docs) {
-        Map<String, dynamic> cashierData = cashierDoc.data() as Map<String, dynamic>;
-        String cashierId = cashierData['STAFF_ID'] ?? '';
-
-        if (cashierId.isEmpty) continue;
-
-        final QuerySnapshot cashierCollections = await db
-            .collection('DAILY_COLLECTION')
-            .where('CASHIER_ID', isEqualTo: cashierId)
-            .get();
-
-        // print("Found ${cashierCollections.docs.length} collection documents for cashier $cashierId");
-
-        double totalCashForCashier = 0.0;
-        List<Map<String, dynamic>> transactions = [];
-
-
-        for (var collectionDoc in cashierCollections.docs) {
-          Map<String, dynamic> collectionData = collectionDoc.data() as Map<String, dynamic>;
-
-          double cashReceived = 0.0;
-          if (collectionData['CASH_RECEIVED'] != null) {
-            cashReceived = (collectionData['CASH_RECEIVED'] is int)
-                ? (collectionData['CASH_RECEIVED'] as int).toDouble()
-                : (collectionData['CASH_RECEIVED'] as double);
-          }
-
-          totalCashForCashier += cashReceived;
-
-
-          transactions.add({
-            'DOC_ID': collectionData['DOC_ID'] ?? '',
-            'DATE': collectionData['DATE'] ?? '',
-            'CASH_RECEIVED': cashReceived,
-            'STAFF_NAME': collectionData['STAFF_NAME'] ?? '',
-            'TOTAL_SALES_AMOUNT': collectionData['TOTAL_SALES_AMOUNT'] ?? 0.0,
-          });
+      double totalCashForCashier = 0.0;
+      List<Map<String, dynamic>> transactions = [];
+      for (var doc in settlementDocs.docs) {
+        Map<String, dynamic> settlementData = doc.data() as Map<String, dynamic>;
+        double cashReceived = 0.0;
+        if (settlementData['CASH_RECEIVED'] != null) {
+          cashReceived = (settlementData['CASH_RECEIVED'] is int)
+              ? (settlementData['CASH_RECEIVED'] as int).toDouble()
+              : (settlementData['CASH_RECEIVED'] as double);
         }
 
+        // Add to cashier's total
+        totalCashForCashier += cashReceived;
 
-        totalCashAmount += totalCashForCashier;
-
-
-        CashierData cashier = CashierData(
-          cashierId: cashierId,
-          cashierName: cashierData['STAFF_NAME'] ?? 'Unknown',
-          cashierPhone: cashierData['STAFF_PHONE_NUMBER'] ?? '',
-          totalCashReceived: totalCashForCashier,
-          transactions: transactions,
-        );
-
-        cashierDataList.add(cashier);
+        // Store transaction details
+        transactions.add({
+          'DOC_ID': settlementData['DOC_ID'] ?? '',
+          'DATE': settlementData['DATE'] ?? '',
+          'CASH_RECEIVED': cashReceived,
+          'CASHIER': settlementData['CASHIER'] ?? '',
+          'TOTAL_SALES_AMOUNT': settlementData['TOTAL_SALES_AMOUNT'] ?? 0.0,
+        });
       }
 
-      print("Total cash amount from all cashiers: $totalCashAmount");
+      totalCashAmount += totalCashForCashier;
+      CashierData cashier = CashierData(
+        cashierId: cashierId,
+        cashierName: "cashierName",
+        cashierPhone: "cashierPhone",
+        totalCashReceived: totalCashForCashier,
+        transactions: transactions,
+      );
 
-      isCashierDataLoading = false;
-      notifyListeners();
+      cashierDataList.add(cashier);
+
     } catch (e) {
-      isCashierDataLoading = false;
-      cashierDataErrorMessage = e.toString();
-      print("Error fetching cashier collection data: $e");
-      notifyListeners();
+      print("Error fetching settlement data for cashier $cashierId: $e");
     }
   }
 
@@ -517,87 +517,6 @@ DateTime selectedDateForCashier=DateTime.now();
     }
   }
 
-  /// get salesMen........
-
-  Future<void> getSalesmen(String routeId) async {
-    try {
-      _staffList.clear();
-      sectionASalesmanName = '';
-      sectionBSalesmanName = '';
-      selectedSalesmanSection = "Section A";
-
-      QuerySnapshot querySnapshot = await db
-          .collection('STAFF_DETAILS')
-          .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
-          .where('STAFF_ROUTE_ID', arrayContains: routeId)
-          .get();
-
-
-      for (var doc in querySnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        String section = (data['SECTION'] ?? '').toString().trim();
-        String name = data['STAFF_NAME'] ?? '';
-
-
-        // Only add staff with valid sections
-        if (section.isNotEmpty) {
-          StaffDetailsClass staff = StaffDetailsClass(
-            data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
-            section,
-            data['TRANSFER_TO_ROUTE_ID'] ?? '',
-            data['STAFF_JOB_ROLE'] ?? '',
-            data['STAFF_ID'] ?? '',
-            data['STAFF_REGION'] ?? '',
-            data['STAFF_REGION_ID'] ?? [],
-            data['STAFF_EMPLOYEE_ID'] ?? '',
-            data['STAFF_EMIRATES_ID'] ?? '',
-            name,
-            data['STAFF_IMAGE'] ?? '',
-            data['STAFF_PHONE_NUMBER'] ?? '',
-            data['STAFF_WHATSAPP_NUMBER'] ?? '',
-            data['STAFF_LATITUDE']?.toString() ?? '',
-            data['STAFF_LONGITUDE']?.toString() ?? '',
-            (data['STAFF_ROUTE'] ?? []).cast<String>(),
-            (data['STAFF_ROUTE_ID'] ?? []).cast<String>(),
-            data['ACTIVE_CUSTOMER'] ?? '',
-            "",
-            '',
-            '',
-            '',
-            isDeactivated: data['IS_DEACTIVATED'] ?? false,  data['CREDIT_LIMIT'] ?? 0,
-          );
-
-          _staffList.add(staff);
-
-          // Case-insensitive section comparison
-          if (section.toLowerCase() == 'section a'.toLowerCase() && sectionASalesmanName.isEmpty) {
-            sectionASalesmanName = name;
-            // print("Set Section A: $name");
-          } else if (section.toLowerCase() == 'section b'.toLowerCase() && sectionBSalesmanName.isEmpty) {
-            sectionBSalesmanName = name;
-            // print("Set Section B: $name");
-          }
-        }
-      }
-
-      print("FINAL Section A: '$sectionASalesmanName'");
-      print("FINAL Section B: '$sectionBSalesmanName'");
-
-      notifyListeners();
-    } catch (e) {
-      print('Error fetching salesman names: $e');
-      print('Stack trace: ${StackTrace.current}');
-    }
-  }
-
-  void switchSalesmanSection() {
-    if (sectionASalesmanName.isNotEmpty && sectionBSalesmanName.isNotEmpty) {
-      selectedSalesmanSection =
-      selectedSalesmanSection == "Section A" ? "Section B" : "Section A";
-      notifyListeners();
-    }
-  }
-
   /// get cashier settlement data .................
 
   double? salesByCash = 0.0;
@@ -657,7 +576,6 @@ DateTime selectedDateForCashier=DateTime.now();
       cashierPhone = "";
       date = "";
       notifyListeners();
-
       String searchType = from == "Executive" ? "Sales Executive" :
       (from == "Driver" ? "Driver" : "Salesman");
       DateTime day = pickedDate ?? DateTime.now();
@@ -754,8 +672,6 @@ DateTime selectedDateForCashier=DateTime.now();
 
   /// cashier EDIT functions.........
 
-
-
   Future<void> updateStaffDetails({
     required BuildContext context,
     required StaffDetailsClass staff,
@@ -837,11 +753,13 @@ DateTime selectedDateForCashier=DateTime.now();
       final Map<String, dynamic> updateData = {};
 
       if (fromDate != null && toDate != null) {
+        final prefs = await SharedPreferences.getInstance();
+        final loggedInStaffId = prefs.getString('staffJobRole');
         updateData['VACATION_FROM'] = fromDate;
         updateData['VACATION_TO'] = toDate;
         updateData['VACATION_STATUS'] = 'On Vacation';
         updateData['VACATION_UPDATED_AT'] = DateTime.now();
-        updateData['VACATION_UPDATED_BY'] = staff.staffJobRole;
+        updateData['VACATION_UPDATED_BY'] = loggedInStaffId;
       }
 
       await staffRef.set(updateData, SetOptions(merge: true));
@@ -933,7 +851,7 @@ DateTime selectedDateForCashier=DateTime.now();
   }
 
 /// cashier Exel and Pdf...........
-  ///
+
   Future<void> downloadSettlementExcel(BuildContext context) async {
     if (selectedStaffId == null || selectedCashierId == null) {
       showDialog(
@@ -1732,6 +1650,8 @@ DateTime selectedDateForCashier=DateTime.now();
   /// search  corporate customers
 
   TextEditingController searchCorporateCustomerCT = TextEditingController();
+  TextEditingController searchHeadCashierCT = TextEditingController();
+
   void searchCorporateCustomer(String query) {
     filteredCorporateCustomerList = corporatesCustomerModelList.where((customer) {
       final name = customer.buildingName.toLowerCase();

@@ -709,9 +709,9 @@ class CreditSettlementScreen extends StatelessWidget {
                                     SizedBox(width: 30),
                                     InkWell(
                                       onTap: () {
-                                        provider.searchSalesmanFromBills(
-                                            provider.searchController.text,
-                                            regionId);
+                                        provider.fetchSalesExecutives(
+                                            
+                                            regionId,provider.searchController.text,);
                                         print(regionId);
                                       },
                                       child: Container(

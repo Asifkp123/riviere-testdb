@@ -873,6 +873,8 @@ String selectedCustomerRegion="";
           phoneOrderStatus,
           phoneOrderPaymentStatus,
         map["CUSTOMER_PHONE"],
+        map["SHIFTING_LOCATION"]?.toString()??"No Location selected",
+
 
       ));
 

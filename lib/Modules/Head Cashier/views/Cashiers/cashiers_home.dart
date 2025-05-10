@@ -52,7 +52,7 @@ class CashiersHome extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10)),
                     child: Center(
                       child: Text_Widget(
-                        text:value.headCashierList.length.toString(),
+                        text:value.cashierList.length.toString(),
                         fontSize: 24,
                         fontweight: wt600,
                         color: blue3F9D,

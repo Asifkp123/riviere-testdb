@@ -1,10 +1,23 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:riviere/Modules/Cashier(Web)/models/credit_settlement_model.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'dart:html' as html;
+import 'package:excel/excel.dart';
 
 class HeadCashierProvider with ChangeNotifier {
   /// tab for CorporateCustomers
-
-
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+    bool isLoadingSettlements = false;
+  TextEditingController searchController = TextEditingController();
+  TextEditingController recivedAmountController = TextEditingController();
+  String selectedDate = '';
+  double pendingAmount = 0.0;
+  String selectedSalesmanId = '';
+  double selectedSalesmanCredit = 0.0;
   String _selectedTab = 'All';
 
   String get selectedTab => _selectedTab;
@@ -37,4 +50,405 @@ class HeadCashierProvider with ChangeNotifier {
   bool isSelected(int index) {
     return _selectedIndex == index;
   }
+
+
+
+
+
+
+List<Map<String, dynamic>> salesmanList = [];
+  bool isLoadingSalesmen = false;
+
+  Future<void> fetchSalesExecutives(String regionId, String query) async {
+    try {
+      isLoadingSalesmen = true;
+      notifyListeners();
+
+      final querySnapshot = await db
+          .collection("CREDIT_SETTLEMENT")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("SEARCH_TYPE", isEqualTo: "Sales Executive")
+          .get();
+
+      Map<String, Map<String, dynamic>> uniqueSalesmen = {};
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+        final salesmanId = data['STAFF_ID'] ?? '';
+        final salesmanName = data['STAFF_NAME'] ?? '';
+        final route = data['ROUTE_NUMBER'] ?? '';
+
+        if (salesmanName.toLowerCase().contains(query.toLowerCase())) {
+          if (!uniqueSalesmen.containsKey(salesmanId)) {
+            uniqueSalesmen[salesmanId] = {
+              'id': salesmanId,
+              'name': salesmanName,
+              'route': route,
+              'creditAmount': 0.0,
+            };
+          }
+        }
+      }
+selectedSalesmanId = uniqueSalesmen.values.first['id'];
+      salesmanList = uniqueSalesmen.values.toList();
+      print("Salesman List: $salesmanList"); 
+      calculateSalesmanCredits();
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching sales executives: $e');
+      salesmanList.clear();
+    } finally {
+      isLoadingSalesmen = false;
+      notifyListeners();
+    }
+  }
+void calculatePendingAmount() {
+    pendingAmount =
+        selectedSalesmanCredit - (double.parse(recivedAmountController.text));
+    notifyListeners();
+  }
+  Future<void> calculateSalesmanCredits() async {
+    try {
+      for (var salesman in salesmanList) {
+        final results = await Future.wait([
+          db
+              .collection("CREDIT_SETTLEMENT")
+              .where('TYPE', isEqualTo: "CREDIT")
+              .where('STAFF_ID', isEqualTo: salesman['id'])
+              .aggregate(sum('CREDIT_AMOUNT'))
+              .get(),
+          db
+              .collection("CREDIT_SETTLEMENT")
+              .where('TYPE', isEqualTo: "SETTLED")
+              .where('STAFF_ID', isEqualTo: salesman['id'])
+              .aggregate(sum('RECEIVED_AMOUNT'))
+              .get(),
+        ]);
+
+        final totalCreditQuery = results[0];
+        final totalSettledQuery = results[1];
+
+        double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
+        double totalSettleAmount = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
+print('Total Credit Amount: $totalCreditAmount');
+        print('Total Settle Amount: $totalSettleAmount');
+        salesman['creditAmount'] = totalCreditAmount - totalSettleAmount;
+        selectedSalesmanCredit = salesman['creditAmount'];
+        print(selectedSalesmanCredit);
+      }
+
+      notifyListeners();
+    } catch (e) {
+     
+    }
+  }
+
+  Future<void> addCreditsettlementReport() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+print(selectedSalesmanId);
+      // Ensure selectedSalesmanId exists in salesmanList
+      final salesman = salesmanList.firstWhere(
+        (element) => element['id'] == selectedSalesmanId,
+        orElse: () => {}, // Handle case where salesman is not found
+      );
+
+      if (salesman == null) {
+        print('Error: Salesman not found in the list.');
+        return;
+      }
+
+      final settlement = CreditSettlementModel(
+        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        salesmanId: selectedSalesmanId,
+        settlementDate: DateTime.now(),
+        totalCredit: selectedSalesmanCredit,
+        receivedAmount: double.parse(recivedAmountController.text),
+        pendingAmount: pendingAmount,
+        addedByDate: DateTime.now(),
+        addedByName: prefs.getString('userName') ?? '',
+        employeeId: prefs.getString('employeeId') ?? '',
+        cashierId: prefs.getString('userId') ?? '',
+        cashierPhone: prefs.getString('phoneNumber') ?? '',
+        region: prefs.getString('region') ?? '',
+        regionId: prefs.getString('regionId') ?? '',
+                salesmanName: salesmanList.firstWhere(
+            (element) => element['id'] == selectedSalesmanId)['name'],
+        salesmanRoute: (salesmanList.firstWhere(
+            (element) => element['id'] == selectedSalesmanId)['route'] as List<dynamic>).join(', '), // Ensure route is stored as a string
+
+      );
+
+      await db
+          .collection('CREDIT_SETTLEMENT')
+          .doc(settlement.id)
+          .set(settlement.toJson());
+
+      // Update credit settlement status in bills
+      await updateCreditSettlementStatus(
+        prefs.getString('regionId') ?? '',
+        selectedSalesmanId,
+      );
+
+      // Clear controllers after successful addition
+      recivedAmountController.clear();
+      selectedSalesmanId = '';
+      selectedSalesmanCredit = 0.0;
+      pendingAmount = 0.0;
+
+      notifyListeners();
+    } catch (e) {
+      print('Error adding credit settlement: $e');
+    }
+  }
+
+  Future<void> updateCreditSettlementStatus(
+      String regionId, String salesmanId) async {
+    try {
+      final querySnapshot = await db
+          .collection('BILLS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ADDED_BY_ID', isEqualTo: salesmanId)
+          .where("CREDIT_SETTLEMENT_STATUS", isEqualTo: "Pending")
+          .get();
+
+      final batch = db.batch();
+      for (var doc in querySnapshot.docs) {
+        batch.update(doc.reference, {'CREDIT_SETTLEMENT_STATUS': 'Completed'});
+      }
+      await batch.commit();
+    } catch (e) {
+      print('Error updating credit settlement status: $e');
+    }
+  }
+
+  List<CreditSettlementModel> creditSettlements = [];
+
+  TextEditingController creditSearchController = TextEditingController();
+  DateTime? filterStartDate;
+  DateTime? filterEndDate;
+  List<CreditSettlementModel> filteredSettlements = [];
+
+  void filterSettlements() {
+    if (creditSearchController.text.isEmpty && filterStartDate == null) {
+      filteredSettlements = List.from(creditSettlements);
+      notifyListeners();
+      return;
+    }
+
+    filteredSettlements = creditSettlements.where((settlement) {
+      bool matchesSearch = true;
+      bool matchesDate = true;
+
+      // Search by name, route, or employee ID
+      if (creditSearchController.text.isNotEmpty) {
+        String searchTerm = creditSearchController.text.toLowerCase();
+        matchesSearch =
+            settlement.salesmanName.toLowerCase().contains(searchTerm) ||
+                settlement.salesmanRoute.toLowerCase().contains(searchTerm) ||
+                settlement.employeeId.toLowerCase().contains(searchTerm);
+      }
+
+      // Date filter
+      if (filterStartDate != null && filterEndDate != null) {
+        matchesDate = settlement.settlementDate.isAfter(filterStartDate!) &&
+            settlement.settlementDate
+                .isBefore(filterEndDate!.add(Duration(days: 1)));
+      }
+
+      return matchesSearch && matchesDate;
+    }).toList();
+
+    calculateTotals(); // Add this line after filtering
+    notifyListeners();
+  }
+
+  void setDateFilter(DateTime? start, DateTime? end) {
+    filterStartDate = start;
+    filterEndDate = end;
+    filterSettlements();
+  }
+
+  void clearFilters() {
+    creditSearchController.clear();
+    filterStartDate = null;
+    filterEndDate = null;
+    filterSettlements();
+    calculateTotals(); // Add this line after clearing
+  }
+
+  Future<void> getCreditSettlementReport(String regionId) async {
+  try {
+    isLoadingSettlements = true;
+    notifyListeners();
+    
+    final snapshot = await db
+        .collection('CREDIT_SETTLEMENT')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('TYPE', isEqualTo: "SETTLED")
+        .orderBy('SETTLEMENT_DATE', descending: true)
+        .get();
+    
+    creditSettlements = snapshot.docs.map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      return CreditSettlementModel(
+        id: doc.id,
+        salesmanId: data['STAFF_ID'] ?? '',
+        settlementDate: data['SETTLEMENT_DATE'] != null 
+            ? (data['SETTLEMENT_DATE'] as Timestamp).toDate() 
+            : DateTime.now(),
+        totalCredit: (data['TOTAL_CREDIT'] ?? 0.0).toDouble(),
+        receivedAmount: (data['RECEIVED_AMOUNT'] ?? 0.0).toDouble(),
+        pendingAmount: (data['PENDING_AMOUNT'] ?? 0.0).toDouble(),
+        addedByDate: data['ADDED_BY_DATE'] != null 
+            ? (data['ADDED_BY_DATE'] as Timestamp).toDate() 
+            : DateTime.now(),
+        addedByName: data['ADDED_BY_NAME'] ?? '',
+        employeeId: data['EMPLOYEE_ID'] ?? '',
+        cashierId: data['CASHIER_ID'] ?? '',
+        cashierPhone: data['CASHIER_PHONE'] ?? '',
+        region: data['REGION'] ?? '',
+        regionId: data['REGION_ID'] ?? '',
+        salesmanName: data['STAFF_NAME'] ?? '',
+        salesmanRoute: data['STAFF_ROUTE'] ?? '',
+      );
+    }).toList();
+    
+    filteredSettlements = List.from(creditSettlements);
+    calculateTotals();
+    
+    notifyListeners();
+  } catch (e) {
+    print('Error fetching credit settlements: $e');
+    creditSettlements = [];
+    filteredSettlements = [];
+  } finally {
+    isLoadingSettlements = false;
+    notifyListeners();
+  }
+}
+
+  // Add these properties
+  double totalCreditAmount = 0.0;
+  double totalReceivedAmount = 0.0;
+  double totalPendingAmount = 0.0;
+
+  void calculateTotals() {
+    totalCreditAmount = 0.0;
+    totalReceivedAmount = 0.0;
+    totalPendingAmount = 0.0;
+
+    for (var settlement in filteredSettlements) {
+      totalCreditAmount += settlement.totalCredit;
+      totalReceivedAmount += settlement.receivedAmount;
+      totalPendingAmount += settlement.pendingAmount;
+    }
+    notifyListeners();
+  }
+
+  Future<void> downloadFilteredSettlementsAsPDF() async {
+  final pdf = pw.Document();
+
+  pdf.addPage(pw.Page(
+    build: (context) {
+      return pw.Column(children: [
+        pw.Text(
+          'Credit Settlement Report',
+          style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
+        ),
+        pw.SizedBox(height: 10),
+        pw.Text(filterStartDate != null
+            ? '${DateFormat('dd/MM/yyyy').format(filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(filterEndDate!)}'
+            : 'All Dates'),
+        pw.SizedBox(height: 20),
+        pw.Table(
+          border: pw.TableBorder.all(),
+          children: [
+            pw.TableRow(
+              children: [
+                pw.Text('Date'),
+                pw.Text('Cashier'),
+                pw.Text('Route'),
+                pw.Text('Salesman'),
+                pw.Text('Credit Amount'),
+                pw.Text('Amount Paid'),
+                pw.Text('Balance'),
+              ],
+            ),
+            ...filteredSettlements.map((settlement) => pw.TableRow(
+                  children: [
+                    pw.Text(DateFormat('dd/MM/yyyy').format(settlement.settlementDate)),
+                    pw.Text(settlement.addedByName),
+                    pw.Text(settlement.salesmanRoute),
+                    pw.Text(settlement.salesmanName),
+                    pw.Text('${NumberFormat("#,##0.00").format(settlement.totalCredit)} AED'),
+                    pw.Text('${NumberFormat("#,##0.00").format(settlement.receivedAmount)} AED'),
+                    pw.Text('${NumberFormat("#,##0.00").format(settlement.pendingAmount)} AED'),
+                  ],
+                )),
+          ],
+        ),
+      ]);
+    },
+  ));
+
+  try {
+    final bytes = await pdf.save();
+    // Save and download logic for web
+    final blob = html.Blob([bytes], 'application/pdf');
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute("download", "credit_settlements_${DateTime.now().toString()}.pdf")
+      ..click();
+    html.Url.revokeObjectUrl(url);
+  } catch (e) {
+    print('Error generating PDF: $e');
+  }
+}
+
+Future<void> downloadFilteredSettlementsAsExcel() async {
+  final excel = Excel.createExcel();
+  final sheet = excel['Credit Settlements'];
+
+  sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value = 'Credit Settlement Report';
+  sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value = filterStartDate != null
+      ? '${DateFormat('dd/MM/yyyy').format(filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(filterEndDate!)}'
+      : 'All Dates';
+
+  final headers = ['Date', 'Cashier', 'Route', 'Salesman', 'Credit Amount', 'Amount Paid', 'Balance'];
+  for (var i = 0; i < headers.length; i++) {
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3)).value = headers[i];
+  }
+
+  var row = 4;
+  for (var settlement in filteredSettlements) {
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
+        DateFormat('dd/MM/yyyy').format(settlement.settlementDate);
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = settlement.addedByName;
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = settlement.salesmanRoute;
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = settlement.salesmanName;
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value =
+        '${NumberFormat("#,##0.00").format(settlement.totalCredit)} AED';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value =
+        '${NumberFormat("#,##0.00").format(settlement.receivedAmount)} AED';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value =
+        '${NumberFormat("#,##0.00").format(settlement.pendingAmount)} AED';
+    row++;
+  }
+
+  try {
+    final bytes = excel.save();
+    if (bytes != null) {
+      final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute("download", "credit_settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+        ..click();
+      html.Url.revokeObjectUrl(url);
+    }
+  } catch (e) {
+    print('Error generating Excel: $e');
+  }
+}
+
 }

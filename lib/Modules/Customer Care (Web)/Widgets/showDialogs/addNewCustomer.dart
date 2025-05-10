@@ -1309,83 +1309,29 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                               ),
                                             ),
                                             const SizedBox(height: 5),
-                                            // KeyboardAutocompleteTextFieldNew(
-                                            //   hint: 'Select Route',
-                                            //   nextFocusNode: _customerFormData.locationFocus,
-                                            //   options: availableRoutes,
-                                            //   controller: routeValue.routeController,
-                                            //   focusNode: _customerFormData.routeFocus,
-                                            //   onOptionSelected: (String selection) async {
-                                            //     routeValue.setroute(selection);
-                                            //     routeValue.setRouteSelection(selection);
-                                            //
-                                            //     print("Selected route: $selection");
-                                            //
-                                            //     try {
-                                            //       List<String> routesLocation =
-                                            //       await routeValue.getLocationByRoutesCC(context, selection);
-                                            //       print(
-                                            //           "Selected route: $selection, Available Locations: $routesLocation");
-                                            //     } catch (e) {
-                                            //       print("Error fetching locations: $e");
-                                            //     }
-                                            //   },
-                                            // ),
-                                            Consumer<CustomerCareWebMainProvider>(
-                                              builder: (context, routeValue, child) {
-                                                bool isRegionSelected = routeValue.regionName.isNotEmpty;
+                                            KeyboardAutocompleteTextFieldNew(
+                                              hint: 'Select Route',
+                                              nextFocusNode: _customerFormData.locationFocus,
+                                              options: availableRoutes,
+                                              controller: routeValue.routeController,
+                                              focusNode: _customerFormData.routeFocus,
+                                              onOptionSelected: (String selection) async {
+                                                routeValue.setroute(selection);
+                                                routeValue.setRouteSelection(selection);
 
-                                                return KeyboardAutocompleteTextFieldNew(
-                                                  hint: 'Select Route',
-                                                  nextFocusNode: _customerFormData.locationFocus,
-                                                  options: availableRoutes,
-                                                  controller: routeValue.routeController,
-                                                  focusNode: _customerFormData.routeFocus,
-                                                  onTap: () {
-                                                    if (!isRegionSelected) {
-                                                      // Show SnackBar and prevent interaction if no region is selected
-                                                      ScaffoldMessenger.of(context).showSnackBar(
-                                                        const SnackBar(
-                                                          backgroundColor: Colors.red,
-                                                          content: Text('Please select a region first.'),
-                                                          duration: Duration(seconds: 2),
-                                                        ),
-                                                      );
-                                                      // Prevent the field from gaining focus
-                                                      _customerFormData.routeFocus.unfocus();
-                                                      return;
-                                                    }
-                                                    // Allow interaction if a region is selected
-                                                    _customerFormData.routeFocus.requestFocus();
-                                                  },
-                                                  onOptionSelected: (String selection) async {
-                                                    if (!isRegionSelected) {
-                                                      // Prevent selection if no region is selected
-                                                      ScaffoldMessenger.of(context).showSnackBar(
-                                                        const SnackBar(
-                                                          content: Text('Please select a region first.'),
-                                                          duration: Duration(seconds: 2),
-                                                        ),
-                                                      );
-                                                      return;
-                                                    }
+                                                print("Selected route: $selection");
 
-                                                    // Proceed with the selection logic if a region is selected
-                                                    routeValue.setroute(selection);
-                                                    routeValue.setRouteSelection(selection);
-
-                                                    print("Selected route: $selection");
-
-                                                    try {
-                                                      List<String> routesLocation = await routeValue.getLocationByRoutesCC(context, selection);
-                                                      print("Selected route: $selection, Available Locations: $routesLocation");
-                                                    } catch (e) {
-                                                      print("Error fetching locations: $e");
-                                                    }
-                                                  },
-                                                );
+                                                try {
+                                                  List<String> routesLocation =
+                                                  await routeValue.getLocationByRoutesCC(context, selection);
+                                                  print(
+                                                      "Selected route: $selection, Available Locations: $routesLocation");
+                                                } catch (e) {
+                                                  print("Error fetching locations: $e");
+                                                }
                                               },
                                             ),
+
                                           ],
                                         );
                                       },
