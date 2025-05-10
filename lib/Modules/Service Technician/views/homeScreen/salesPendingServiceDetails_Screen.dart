@@ -14,7 +14,15 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/serviceTech_Provider.dart';
 
 class SalesPendingServiceDetailsScreen extends StatelessWidget {
-  const SalesPendingServiceDetailsScreen({super.key});
+  String userName;
+  String userId;
+  String userPhone;
+  String userRouteNumber;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+  String userPhoto;
+   SalesPendingServiceDetailsScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
   Future<void> _selectDate(BuildContext context) async {
     final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
@@ -476,7 +484,13 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                   builder: (context,mainPro,_) {
                     return InkWell(
                       onTap: (){
-                        callNextReplacement(ServiceTechnicianHomeScreen(selectedServiceCategory: "In Progress",), context);
+                        callNextReplacement(ServiceTechnicianHomeScreen(selectedServiceCategory: "In Progress",userId: userId,
+                          userName: userName,
+                          userPhone: userPhone,
+                          userRouteNumber: userRouteNumber,
+                          userRegionId: userRegionId,
+                          userRegion: userRegion,
+                          userDesignation: userDesignation,userPhoto: userPhoto), context);
                       },
                       child: Container(
                         width: width/2.25,

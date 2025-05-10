@@ -6,6 +6,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Service%20Technician/controllers/serviceTech_Provider.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
@@ -234,30 +235,75 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from) {
                           ),
                         ),
 
-                       InkWell(
-                         onTap: (){
-                           callNextReplacement(
-                               from =="Postponed"?ServiceTechnicianHomeScreen(selectedServiceCategory: "Postponed",):
-                               ServiceTechnicianHomeScreen(selectedServiceCategory: "In Progress",),
-                               context);
-                         },
-                         child: Container(
-                              width: width/2.6,
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(50),
-                                  color: blue2C3F
-                              ),
-                              child: Center(
-                                child: Text_Widget(
-                                  text: 'Update',
-                                  fontSize: font14,
-                                  color: whiteFFFF,
-                                  fontweight: wt600,),
-                              ),
-                            ),
-                       ),
-                      ],
+              InkWell(
+                onTap: () async {
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  String staffEmployeeId = '';
+                  String staffPhone = '';
+                  String staffRegion = '';
+                  String staffRegionId = '';
+                  String staffId = '';
+                  String staffName = '';
+                  String staffRouteNumber = ''; // if required
+                  String staffDesignation = '';
+                  String userPhoto = '';
+                  // Save staff details to SharedPreferences
+                  await prefs.setString('serviceTechnicianEmployeeId', staffEmployeeId);
+                  await prefs.setString('serviceTechnicianphoneNumber', staffPhone);
+                  await prefs.setString('region', staffRegion);
+                  await prefs.setString('regionId', staffRegionId);
+                  await prefs.setString('userId', staffId);
+                  await prefs.setString('userName', staffName);
+                  await prefs.setString('staff_phone', staffPhone);
+                  await prefs.setString('job_role', staffDesignation);
+                  await prefs.setString('userimage', userPhoto);
+
+                  // Call navigation
+                  callNextReplacement(
+                    from == "Postponed"
+                        ? ServiceTechnicianHomeScreen(
+                      selectedServiceCategory: "Postponed",
+                      userPhone: staffPhone,
+                      userId: staffId,
+                      userName: staffName,
+                      userRouteNumber: staffRouteNumber, // ensure this variable is defined
+                      userRegionId: staffRegionId,
+                      userRegion: staffRegion,
+                      userDesignation: staffDesignation,
+                        userPhoto: userPhoto
+
+                    )
+                        : ServiceTechnicianHomeScreen(
+                      selectedServiceCategory: "In Progress", userPhone: staffPhone,
+                      userId: staffId,
+                      userName: staffName,
+                      userRouteNumber: staffRouteNumber, // ensure this variable is defined
+                      userRegionId: staffRegionId,
+                      userRegion: staffRegion,
+                      userDesignation: staffDesignation,userPhoto: userPhoto
+                    ),
+                    context,
+                  );
+                },
+                child: Container(
+                  width: width / 2.6,
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(50),
+                    color: blue2C3F,
+                  ),
+                  child: Center(
+                    child: Text_Widget(
+                      text: 'Update',
+                      fontSize: font14,
+                      color: whiteFFFF,
+                      fontweight: wt600,
+                    ),
+                  ),
+                ),
+              ),
+
+              ],
                     ),
                   )
                 ],
@@ -269,7 +315,15 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from) {
     },
   );
 }
-void servicedSuccessAlertDialog(BuildContext context) {
+void servicedSuccessAlertDialog(BuildContext context,  String userId,
+     String userName,
+     String userPhone,
+     String userRouteNumber,
+     String userRegionId,
+     String userRegion,
+     String userDesignation,
+     String userPhoto
+    ) {
   showDialog(
     context: context,
     builder: (context) {
@@ -281,7 +335,13 @@ void servicedSuccessAlertDialog(BuildContext context) {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (context) =>  ServiceTechnicianHomeScreen(selectedServiceCategory: "Serviced",),
+            builder: (context) =>  ServiceTechnicianHomeScreen(selectedServiceCategory: "Serviced",userId: userId,
+              userName: userName,
+              userPhone: userPhone,
+              userRouteNumber: userRouteNumber,
+              userRegionId: userRegionId,
+              userRegion: userRegion,
+              userDesignation: userDesignation,userPhoto: userPhoto),
         ));
       });
 
@@ -325,7 +385,15 @@ void servicedSuccessAlertDialog(BuildContext context) {
     },
   );
 }
-void servicedSuccessAlertDialogForSales(BuildContext context) {
+void servicedSuccessAlertDialogForSales(BuildContext context, String userName,
+String userId,
+String userPhone,
+String userRouteNumber,
+String userRegionId,
+String userRegion,
+String userDesignation,
+String userPhoto
+    ) {
   showDialog(
     context: context,
     builder: (context) {
@@ -337,7 +405,13 @@ void servicedSuccessAlertDialogForSales(BuildContext context) {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (context) =>  SalesPendingServiceDetailsInvoiceScreen(),
+            builder: (context) =>  SalesPendingServiceDetailsInvoiceScreen(userId: userId,
+              userName: userName,
+              userPhone: userPhone,
+              userRouteNumber: userRouteNumber,
+              userRegionId: userRegionId,
+              userRegion: userRegion,
+              userDesignation: userDesignation,userPhoto:userPhoto),
         ));
       });
 
@@ -381,7 +455,15 @@ void servicedSuccessAlertDialogForSales(BuildContext context) {
     },
   );
 }
-void salesPendingSuccessAlertDialog(BuildContext context) {
+void salesPendingSuccessAlertDialog(BuildContext context, String userName,
+String userId,
+String userPhone,
+String userRouteNumber,
+String userRegionId,
+String userRegion,
+String userDesignation,
+String userPhoto,
+    ) {
   showDialog(
     context: context,
     builder: (context) {
@@ -393,7 +475,13 @@ void salesPendingSuccessAlertDialog(BuildContext context) {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (context) => SalesPendingServiceDetailsInvoiceScreen(),
+            builder: (context) => SalesPendingServiceDetailsInvoiceScreen(userId: userId,
+              userName: userName,
+              userPhone: userPhone,
+              userRouteNumber: userRouteNumber,
+              userRegionId: userRegionId,
+              userRegion: userRegion,
+              userDesignation: userDesignation,userPhoto: userPhoto),
           ),
         );
       });
@@ -437,7 +525,15 @@ void salesPendingSuccessAlertDialog(BuildContext context) {
   );
 }
 
-void alertScanQr(BuildContext context){
+void alertScanQr(BuildContext context, String userName,
+String userId,
+String userPhone,
+String userRouteNumber,
+String userRegionId,
+String userRegion,
+String userDesignation,
+String userPhoto,
+    ){
   showDialog(
       context: context,
       builder: (context){
@@ -475,7 +571,13 @@ void alertScanQr(BuildContext context){
                         InkWell(
                           onTap:(){
                             Navigator.of(context).pop();
-                           callNextReplacement(ServiceTechnicianHomeScreen(), context);
+                           callNextReplacement(ServiceTechnicianHomeScreen(userId: userId,
+                             userName: userName,
+                             userPhone: userPhone,
+                             userRouteNumber: userRouteNumber,
+                             userRegionId: userRegionId,
+                             userRegion: userRegion,
+                             userDesignation: userDesignation,userPhoto: userPhoto), context);
                           },
                           child: Container(
                             width: width/2.55,
@@ -500,7 +602,13 @@ void alertScanQr(BuildContext context){
                         InkWell(
                           onTap: (){
                             Navigator.of(context).pop();
-                            callNextReplacement(ServiceDetailsScreen2(), context);
+                            callNextReplacement(ServiceDetailsScreen2(userId: userId,
+                              userName: userName,
+                              userPhone: userPhone,
+                              userRouteNumber: userRouteNumber,
+                              userRegionId: userRegionId,
+                              userRegion: userRegion,
+                              userDesignation: userDesignation,userPhoto: userPhoto), context);
                           },
                           child: Container(
                             width: width/2.55,
@@ -528,7 +636,15 @@ void alertScanQr(BuildContext context){
       });
 }
 
-void alertOtherBrand(BuildContext context){
+void alertOtherBrand(BuildContext context, String userName,
+String userId,
+String userPhone,
+String userRouteNumber,
+String userRegionId,
+String userRegion,
+String userDesignation,
+String userPhoto,
+    ){
   showDialog(
       context: context,
       builder: (context){
@@ -631,7 +747,13 @@ void alertOtherBrand(BuildContext context){
                             Navigator.of(context).pop();
                             callNextReplacement(
                                 ServiceTechnicianHomeScreen(
-                                  selectedServiceCategory: "Pending",
+                                  selectedServiceCategory: "Pending",userId: userId,
+                                  userName: userName,
+                                  userPhone: userPhone,
+                                  userRouteNumber: userRouteNumber,
+                                  userRegionId: userRegionId,
+                                  userRegion: userRegion,
+                                  userDesignation: userDesignation,userPhoto: userPhoto
                                 ),
                                 context);
                           },
@@ -661,7 +783,13 @@ void alertOtherBrand(BuildContext context){
 
 }
 
-void alertDialogForPostponed(BuildContext context) {
+void alertDialogForPostponed(BuildContext context,  String userName,
+String userId,
+String userPhone,
+String userRouteNumber,
+String userRegionId,
+String userRegion,
+String userDesignation,String userPhoto) {
   List<String> generateReasons() {
     return [
       'Reason 1',
@@ -1007,8 +1135,34 @@ void alertDialogForPostponed(BuildContext context) {
                           ),
 
                           InkWell(
-                            onTap: (){
-                              callNextReplacement(ServiceTechnicianHomeScreen(selectedServiceCategory: "Postponed",), context);
+                            onTap: ()async{
+                              SharedPreferences prefs = await SharedPreferences.getInstance();
+
+
+                              String staffEmployeeId = '';
+                              String staffPhone = '';
+                              String staffRegion = '';
+                              String staffRegionId = '';
+                              String staffId = '';
+                              String staffName = '';
+                              String staffRouteNumber = ''; // if required
+                              String staffDesignation = '';
+                              // Save staff details to SharedPreferences
+                              await prefs.setString('serviceTechnicianEmployeeId', staffEmployeeId);
+                              await prefs.setString('serviceTechnicianphoneNumber', staffPhone);
+                              await prefs.setString('region', staffRegion);
+                              await prefs.setString('regionId', staffRegionId);
+                              await prefs.setString('userId', staffId);
+                              await prefs.setString('userName', staffName);
+                              await prefs.setString('staff_phone', staffPhone);
+                              await prefs.setString('job_role', staffDesignation);
+                              callNextReplacement(ServiceTechnicianHomeScreen(selectedServiceCategory: "Postponed",userId: staffId,
+                                userName: staffName,
+                                userPhone: staffPhone,
+                                userRouteNumber: staffRouteNumber,
+                                userRegionId: staffRegionId,
+                                userRegion: staffRegion,
+                                userDesignation: staffDesignation,userPhoto: userPhoto), context);
                             },
                             child: Container(
                               width: width/2.6,

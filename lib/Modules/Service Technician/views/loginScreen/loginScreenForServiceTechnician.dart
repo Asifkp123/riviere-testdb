@@ -11,7 +11,11 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class LoginScreenForServiceTechnician extends StatelessWidget {
-  const LoginScreenForServiceTechnician({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+
+   LoginScreenForServiceTechnician({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {

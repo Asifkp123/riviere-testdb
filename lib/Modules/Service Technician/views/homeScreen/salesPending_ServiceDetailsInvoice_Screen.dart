@@ -12,7 +12,15 @@ import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 
 class SalesPendingServiceDetailsInvoiceScreen extends StatelessWidget {
-  const SalesPendingServiceDetailsInvoiceScreen({super.key});
+  String userName;
+  String userId;
+  String userPhone;
+  String userRouteNumber;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+  String userPhoto;
+   SalesPendingServiceDetailsInvoiceScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
 
   @override
   Widget build(BuildContext context) {
@@ -159,7 +167,13 @@ class SalesPendingServiceDetailsInvoiceScreen extends StatelessWidget {
             PrimaryButton_Widget(
                 text: "Continue",
                 onPressed: (){
-                  callNextReplacement(ServiceTechnicianHomeScreen(selectedServiceCategory: 'Serviced',), context);
+                  callNextReplacement(ServiceTechnicianHomeScreen(selectedServiceCategory: 'Serviced',userId: userId,
+                    userName: userName,
+                    userPhone: userPhone,
+                    userRouteNumber: userRouteNumber,
+                    userRegionId: userRegionId,
+                    userRegion: userRegion,
+                    userDesignation: userDesignation,userPhoto: userPhoto), context);
                 })
           ],
         ),
