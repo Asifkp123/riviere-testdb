@@ -413,6 +413,8 @@ void main() async {
           create: (context) => HeadCashierMainProvider(),),
         ChangeNotifierProvider(
           create: (context) => CashierSettlementProvider(),),
+        ChangeNotifierProvider(
+          create: (context) => AuthProviderForServiceTechnician(),),
   ], child: const MyApp()));
 }
 
