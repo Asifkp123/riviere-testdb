@@ -4373,7 +4373,7 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
     _buildingSections[buildingNumber] = section;
     notifyListeners();
   }
-  String _changeroutes = "Select Route";
+  String _changeroutes = "";
   String get changeroutes => _changeroutes;
 
   void setChangeRoutes(String newRoute) {
@@ -4403,6 +4403,7 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
 
   Map<String, String> routeIdMap = {};
   Future<void> getRouteNumbersForChange(String addedRegion) async {
+    print(addedRegion+"jjjjs");
     try {
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("ROUTES")
@@ -4421,7 +4422,8 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
         }
       }
 
-      allRoutesSalesExecutiveChange = ["Select Route", ...fetchedRoutes];
+      allRoutesSalesExecutiveChange = [ ...fetchedRoutes];
+      print(fetchedRoutes.length.toString()+"fdddddddddddd");
       routeNumberChange = List.from(allRoutesSalesExecutiveChange);
 
       notifyListeners();

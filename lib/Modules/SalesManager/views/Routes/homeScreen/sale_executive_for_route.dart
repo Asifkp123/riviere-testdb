@@ -135,6 +135,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
             child: Consumer<SalesExecutiveScreenProvider>(
                 builder: (context, value, child) {
               void showChangeRouteDialog(BuildContext context) {
+
                 showDialog(
                   context: context,
                   builder: (BuildContext dialogContext) {
@@ -258,6 +259,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
         
                                                 GestureDetector(
                                                   onTap: () {
+
                                                     showChangeRouteDialog(
                                                         context);
                                                   },
@@ -1756,18 +1758,22 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,Stri
     content: Container(
       width: 400,
       padding: const EdgeInsets.symmetric(vertical: 1),
-      child: Consumer<SalesManagerMainProvider>(
+      child: SingleChildScrollView( // <-- Wrap in scroll view
+        child: Consumer<SalesManagerMainProvider>(
           builder: (context, value, child) {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+
                 CustomDropDownButton(
                   items: value.routeNumberChange,
-                  initialValue: value.changeroutes,
+                  initialValue: value.changeroutes.isNotEmpty &&
+                      value.routeNumberChange.contains(value.changeroutes)
+                      ? value.changeroutes
+                      : null,
                   onChanged: (selected) {
                     if (selected != null) {
                       value.setChangeRoutes(selected);
-
                     }
                   },
                   label: 'Select Route',
@@ -1791,29 +1797,47 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,Stri
                       child: PrimaryButton_Widget(
                         text: 'Confirm',
                         onPressed: () async {
-                          showDialog(context: context, builder: (_) => const Center(child: CircularProgressIndicator()));
+                          if (value.changeroutes.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                backgroundColor: Colors.red,
+                                content: Text('Please select a valid route'),
+                              ),
+                            );
+                            return;
+                          }
+
+                          showDialog(
+                              context: context,
+                              builder: (_) => const Center(child: CircularProgressIndicator()));
+
                           await value.updateStaffRoute(staffId: id);
-                          back(context);
-                          back(context);
+                          back(context); // loading
+                          back(context); // dialog
+                          back(context); // dialog
 
                           value.getExecutivesForRoute(route);
                           value.salesMenForRouteSelect(route);
                           value.driverForRouteSelect(route);
 
-                          back(context);
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                              backgroundColor:Colors.green,content: Text('Route updated')));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              backgroundColor: Colors.green,
+                              content: Text('Route updated'),
+                            ),
+                          );
                         },
-
                       ),
-                    )
+                    ),
                   ],
                 ),
               ],
             );
-          }
+          },
+        ),
       ),
     ),
+
   );
 }
 
