@@ -818,40 +818,40 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                 );
               }
             ),
-            InkWell(
-              onTap: () => showServiceRequestDialog(context),
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: Color(0xFFFFF5EC),
-                      child: ImageIcon(
-                          AssetImage('assets/icons/power-service.png'),
-                          color: red70000,
-                          size: 20),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: "Service",
-                      fontSize: font14,
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () => showServiceRequestDialog(context),
-                      icon: Icon(
-                        Icons.navigate_next_outlined,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            // InkWell(
+            //   onTap: () => showServiceRequestDialog(context),
+            //   child: Container(
+            //     margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            //     padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+            //     decoration: BoxDecoration(
+            //       borderRadius: BorderRadius.circular(8),
+            //       color: whiteFFFF,
+            //     ),
+            //     child: Row(
+            //       children: [
+            //         const CircleAvatar(
+            //           backgroundColor: Color(0xFFFFF5EC),
+            //           child: ImageIcon(
+            //               AssetImage('assets/icons/power-service.png'),
+            //               color: red70000,
+            //               size: 20),
+            //         ),
+            //         sizedBoxWT10,
+            //         Text_Widget(
+            //           text: "Service",
+            //           fontSize: font14,
+            //         ),
+            //         const Spacer(),
+            //         IconButton(
+            //           onPressed: () => showServiceRequestDialog(context),
+            //           icon: Icon(
+            //             Icons.navigate_next_outlined,
+            //           ),
+            //         ),
+            //       ],
+            //     ),
+            //   ),
+            // ),
 
             ///shift location
             // InkWell(
