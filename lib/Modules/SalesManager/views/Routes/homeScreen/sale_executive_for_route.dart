@@ -1499,7 +1499,18 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                             ),
                           ],
                         ),
-                        sizedBoxHT8,
+                        sizedBoxHT3,
+                        item.dndStatus=="YES"?
+                        Align(
+                          alignment: Alignment.topRight,
+                          child: Icon(
+                            Icons.remove_circle,
+                            size: 12,
+                            color: red30000,
+                          ),
+                        ):SizedBox(),
+                        sizedBoxHT5,
+
                         Row(
                           children: [
                             Container(
@@ -1598,9 +1609,20 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                 fontweight: FontWeight.w500,
                                 color: black1111,
                               ),
+
                             ],
                           ),
-                          sizedBoxHT8,
+                          sizedBoxHT3,
+                          item.dndStatus=="YES"?
+                          Align(
+                            alignment: Alignment.topRight,
+                            child: Icon(
+                              Icons.remove_circle,
+                              size: 12,
+                              color: red30000,
+                            ),
+                          ):SizedBox(),
+                          sizedBoxHT5,
                           CustomerCardWidget(
                             showContactButtons: true,
                             items: item,
@@ -1669,7 +1691,18 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                               ),
                             ],
                           ),
-                          sizedBoxHT8,
+                          sizedBoxHT3,
+                          item.dndStatus=="YES"?
+                          Align(
+                            alignment: Alignment.topRight,
+                            child: Icon(
+                              Icons.remove_circle,
+                              size: 12,
+                              color: red30000,
+                            ),
+                          ):SizedBox(),
+                          sizedBoxHT5,
+
                           Row(
                             children: [
                               Container(

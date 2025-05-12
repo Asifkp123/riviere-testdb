@@ -110,8 +110,24 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
 
   void _debouncedCategoryChange(String category, SalesmanProvider_SalesManager provider) {
     if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
-    _debounceTimer = Timer(Duration(milliseconds: 300), () {
+    _debounceTimer = Timer(Duration(milliseconds: 100), () {
       provider.setSalesMenCategory(category);
+      // Clear the search controller and reset the search query
+      _searchController.clear();
+      _searchQuery = '';
+      final salesmanProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+      salesmanProvider.setSearchQuery(''); // Reset the search query in the provider
+      // Update contentFuture to reflect the new category and cleared search
+      setState(() {
+        contentFuture = getContentForSelectedCategory(
+          category,
+          widget.staffId,
+          widget.addedRegion,
+          widget.staffRoutes,
+          context,
+          selectedDate,
+        );
+      });
     });
   }
   List<String> productType = [
@@ -958,6 +974,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                SearchBar_Widget(
                 label: "Search",
                 onChanged: _onSearchChanged,
+                 controller: _searchController,
               ),
               // sizedBoxHT28,
               sizedBoxHT18,
