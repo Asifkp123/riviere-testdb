@@ -3348,7 +3348,7 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
   Map<String, Map<String, int>> routeCustomerCounts = {};
 
   Future<void> getSalesManagerRoutes(String regionId) async {
-print("Fdddddddddd$regionId");
+    print("Fdddddddddd$regionId");
 
     try {
       // String regionId = currentStaff!.staffRegionId;
@@ -3373,6 +3373,8 @@ print("Fdddddddddd$regionId");
       notifyListeners();
     }
   }
+
+
 
 
 //  customer details fetch ......
