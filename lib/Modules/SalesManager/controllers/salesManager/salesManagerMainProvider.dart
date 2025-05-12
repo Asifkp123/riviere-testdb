@@ -613,13 +613,16 @@ class SalesManagerMainProvider with ChangeNotifier {
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: jobRole)
           .where("STAFF_REGION", isEqualTo: region)
+
           // .where("STAFF_REGION", isEqualTo: "Dubai")
           .get();
 
       if (datas.docs.isNotEmpty) {
         for (var element in datas.docs) {
           Map<String, dynamic> map = element.data();
-
+          if (map['VACATION_STATUS']?.toString() == "On Vacation") {
+            continue;
+          }
           List<String> routes = [];
           List<String> routeIds = [];
 
@@ -4073,9 +4076,9 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
  /// Building Settings......
 
   List<CustomerModel> buildingSettingsList = [];
-
   Future<void> getBuildingSettings(String routeNumber) async {
     try {
+
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String region = prefs.getString('region') ?? '';
       String regionId = prefs.getString('regionId') ?? '';
@@ -4093,16 +4096,126 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
           .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
           .get();
 
+      Map<String, List<CustomerModel>> buildingGroupMap = {};
+      for (var doc in buildingsSnapshot.docs) {
+        CustomerModel customer = CustomerModel.fromJson(doc.data() as Map<String, dynamic>);
 
-      buildingSettingsList = buildingsSnapshot.docs
-          .map((doc) => CustomerModel.fromJson(doc.data() as Map<String, dynamic>))
-          .toList();
+        if (customer.buildingNumber.isNotEmpty) {
+          if (!buildingGroupMap.containsKey(customer.buildingNumber)) {
+            buildingGroupMap[customer.buildingNumber] = [];
+          }
+          buildingGroupMap[customer.buildingNumber]!.add(customer);
+        }
+      }
 
-   notifyListeners();
+
+      buildingSettingsList = buildingGroupMap.entries.map((entry) {
+        int totalBuildingBottles = entry.value.fold(0, (sum, customer) => sum + customer.dsrBottles);
+        CustomerModel firstCustomer = entry.value.first;
+        return CustomerModel(
+          addedAdminType: firstCustomer.addedAdminType,
+          customerPhoneNumbers: firstCustomer.customerPhoneNumbers,
+          addedByDate: firstCustomer.addedByDate,
+          addedByDateMillis: firstCustomer.addedByDateMillis,
+          addedById: firstCustomer.addedById,
+          addedByName: firstCustomer.addedByName,
+          addedByPhone: firstCustomer.addedByPhone,
+          addedDate: firstCustomer.addedDate,
+          bachelor: firstCustomer.bachelor,
+          buildingId: firstCustomer.buildingId,
+          buildingLocation: firstCustomer.buildingLocation,
+          buildingName: firstCustomer.buildingName,
+          buildingNameSearch: firstCustomer.buildingNameSearch,
+          buildingNumber: firstCustomer.buildingNumber,
+          coupons: firstCustomer.coupons,
+          couponAmount: firstCustomer.couponAmount,
+          couponCount: firstCustomer.couponCount,
+          couponPurchased: firstCustomer.couponPurchased,
+          currentPrize: firstCustomer.currentPrize,
+          currentSupplier: firstCustomer.currentSupplier,
+          currentWeeklyConsumption: firstCustomer.currentWeeklyConsumption,
+          customerCategory: firstCustomer.customerCategory,
+          customerId: firstCustomer.customerId,
+          customerName: firstCustomer.customerName,
+          customerPhone: firstCustomer.customerPhone,
+          customerPrice: firstCustomer.customerPrice,
+          customerStatus: firstCustomer.customerStatus,
+          deliveryDay: firstCustomer.deliveryDay,
+          dndStatus: firstCustomer.dndStatus,
+          // IMPORTANT: Override dsrBottles with total building bottles
+          dsrBottles: totalBuildingBottles,
+          emailId: firstCustomer.emailId,
+          enquiryDate: firstCustomer.enquiryDate,
+          enquiryId: firstCustomer.enquiryId,
+          enquiryStatus: firstCustomer.enquiryStatus,
+          existingCustomer: firstCustomer.existingCustomer,
+          fiveGallonBottle: firstCustomer.fiveGallonBottle,
+          floor: firstCustomer.floor,
+          followUpDate: firstCustomer.followUpDate,
+          followUpDateMillis: firstCustomer.followUpDateMillis,
+          landMark: firstCustomer.landMark,
+          latitude: firstCustomer.latitude,
+          location: firstCustomer.location,
+          longitude: firstCustomer.longitude,
+          mainRoad: firstCustomer.mainRoad,
+          nameSearch: firstCustomer.nameSearch,
+          numberOfDispenser: firstCustomer.numberOfDispenser,
+          paymentType: firstCustomer.paymentType,
+          products: firstCustomer.products,
+          recentlyAdded: firstCustomer.recentlyAdded,
+          region: firstCustomer.region,
+          regionId: firstCustomer.regionId,
+          remarks: firstCustomer.remarks,
+          requiredBottles: firstCustomer.requiredBottles,
+          roomNumber: firstCustomer.roomNumber,
+          routeNumber: firstCustomer.routeNumber,
+          saleDate: firstCustomer.saleDate,
+          saleDateMilli: firstCustomer.saleDateMilli,
+          sameAsMobile: firstCustomer.sameAsMobile,
+          streetName: firstCustomer.streetName,
+          totalAmount: firstCustomer.totalAmount,
+          whatsappNumber: firstCustomer.whatsappNumber,
+        );
+      }).toList();
+
+      // Notify listeners about the updated list
+      notifyListeners();
     } catch (e) {
+      // Print any errors that occur during the process
       print('Error fetching buildings: $e');
     }
   }
+
+  // Future<void> getBuildingSettings(String routeNumber) async {
+  //   try {
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     String region = prefs.getString('region') ?? '';
+  //     String regionId = prefs.getString('regionId') ?? '';
+  //
+  //     if (regionId.isEmpty) {
+  //       print('Region ID is empty');
+  //       notifyListeners();
+  //       return;
+  //     }
+  //
+  //     QuerySnapshot buildingsSnapshot = await db
+  //         .collection('CUSTOMERS')
+  //         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+  //         .where('REGION_ID', isEqualTo: regionId)
+  //         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+  //         .get();
+  //
+  //
+  //     buildingSettingsList = buildingsSnapshot.docs
+  //         .map((doc) => CustomerModel.fromJson(doc.data() as Map<String, dynamic>))
+  //         .toList();
+  //
+  //  notifyListeners();
+  //   } catch (e) {
+  //     print('Error fetching buildings: $e');
+  //   }
+  // }
+
 
   // update building section...
 
@@ -4737,9 +4850,20 @@ print("clmelvmev" +focDoc.id);
     }
   }
 
+
+  bool _isLoadingForFoc = false;
+
+  bool get isLoadingForFoc => _isLoadingForFoc;
+
+  void setLoading(bool value) {
+    _isLoadingForFoc = value;
+    notifyListeners();
+  }
   Future<void> fetchFOCStatusWiseData(String addedRegion,String status,DateTime startDate, DateTime endDate,) async {
     print('fvfvfvfv');
     try {
+        _isLoadingForFoc = true;
+      notifyListeners();
       combinedList.clear();
 
       // Fetch all FOC requests with status = PENDING for the given region
@@ -4790,6 +4914,8 @@ print("clmelvmev" +focDoc.id);
       notifyListeners();
 
       countFOC = getFOCCount().toString();
+      _isLoadingForFoc = false;
+      notifyListeners();
       print("Total FOC: $countFOC");
     } catch (e, stack) {
       print("Error fetching FOC data: $e\n$stack");

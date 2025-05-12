@@ -873,7 +873,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                     child:Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
                         builder: (context32,salesManagerPro,smPro,child) {
                         return InkWell(
-                          onTap: () {
+                          onTap: () async{
                             salesManagerPro.selectedRoute='';
                             salesManagerPro.salesReportFromDate='';
                             salesManagerPro.salesReportToDate='';
@@ -881,9 +881,9 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-                            salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',firstDate,endDate);
+                            await salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',firstDate,endDate);
                             print("region id "+addedRegion);
-                            salesManagerPro.getRouteNumbersForChange(addedRegion);
+                            await salesManagerPro.getRouteNumbersForChange(addedRegion);
                             callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion: addedRegion,), context);
                           },
                           child: Container(
