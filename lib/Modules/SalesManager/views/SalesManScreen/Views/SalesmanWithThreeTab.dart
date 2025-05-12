@@ -223,11 +223,14 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.start,
                                             children: [
-                                              Text_Widget(
-                                                text: widget.staffName,
-                                                fontSize: 14,
-                                                fontweight: FontWeight.w500,
-                                                color: black1111,
+                                              SizedBox(
+                                                width:100,
+                                                child: Text_Widget(
+                                                  text: widget.staffName,
+                                                  fontSize: 14,
+                                                  fontweight: FontWeight.w500,
+                                                  color: black1111,
+                                                ),
                                               ),
                                               RichText(
                                                 text: TextSpan(
