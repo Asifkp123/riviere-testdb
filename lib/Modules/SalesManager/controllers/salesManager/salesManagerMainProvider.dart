@@ -3348,7 +3348,7 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
   Map<String, Map<String, int>> routeCustomerCounts = {};
 
   Future<void> getSalesManagerRoutes(String regionId) async {
-print("Fdddddddddd$regionId");
+    print("Fdddddddddd$regionId");
 
     try {
       // String regionId = currentStaff!.staffRegionId;
@@ -3373,6 +3373,8 @@ print("Fdddddddddd$regionId");
       notifyListeners();
     }
   }
+
+
 
 
 //  customer details fetch ......
@@ -3802,6 +3804,7 @@ print("Fdddddddddd$regionId");
           .where("ROUTE_NUMBER", isEqualTo: route)
           .where("STATUS", isEqualTo: "COMPLETED")
           .get(),
+
       db.collection("BILLS")
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
@@ -3909,7 +3912,7 @@ print("Fdddddddddd$regionId");
     notifyListeners();
   }
   Future<void> fetchTodayDeliveriesCount(String rote, DateTime startDate, DateTime endDate) async {
-    print("ibgubgtbt  "+rote);
+    print("DEBUG: Route=$rote, StartDate=$startDate, EndDate=$endDate");
 
     totalCustomersCount=0;
     completedCustomersCount=0;
@@ -3923,6 +3926,7 @@ print("Fdddddddddd$regionId");
     notifyListeners();
 
     String today = DateFormat('EEEE').format(DateTime.now());
+
     final results = await Future.wait([
       db.collection('CUSTOMERS')
           .where("ROUTE_NUMBER", isEqualTo: rote)
@@ -4052,6 +4056,10 @@ print("Fdddddddddd$regionId");
     await fetchTodayOverView(rote, startDate, endDate);
 
     await fetchPetBottlesOverview(rote);
+    print("DEBUG: Total Customers: $totalCustomersCount");
+    print("DEBUG: Completed Bills Query Count: ${billQuerySnapshot.docs.length}");
+    print("DEBUG: Completed IDs: $billCustomerIds");
+    print("DEBUG: FilteredCustomers: ${filteredCustomers.length}");
 
     notifyListeners();
   }
