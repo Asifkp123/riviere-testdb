@@ -3174,36 +3174,57 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   }
 
 
-  Future<void> fetchSalesMangerRoutes(String regionId) async {
-    print("regionID" +regionId);
+  Future<void> fetchSalesManagerRoutes(String regionId) async {
+    print("regionIDsssssss: $regionId");  // Log the regionId to ensure it's correct
+
     try {
       salesManagerRoutes.clear();
+      // Adding the "All" route first
       salesManagerRoutes.add(RoutesForSalesManagerModel(
-        "",
-        "All",
-        "", '',
-      ),);
+        "", "All", "", '',
+      ));
+
+      // Query Firestore for routes by REGION_ID
       final querySnapshot = await db
           .collection("ROUTES")
           .where("REGION_ID", isEqualTo: regionId)
           .get();
+
+      print("🔥 Docs found: ${querySnapshot.docs.length}");
+
+      // Log each document to inspect its data
+      for (var doc in querySnapshot.docs) {
+        print("Document data: ${doc.data()}");  // Logs all route data
+      }
+
+      // Add each route to the list
       for (final doc in querySnapshot.docs) {
         final data = doc.data();
-        salesManagerRoutes.add(
-          RoutesForSalesManagerModel(
-            data["ROUTE_ID"] ?? "",
-            data["ROUTE_NAME"] ?? "",
-            data["REGION_NAME"] ?? "",
-            regionId,
-          ),
-        );
+
+        // Ensure data fields are present, log any missing fields
+        final routeId = data["ROUTE_ID"] ?? "";
+        final routeName = data["ROUTE_NO"] ?? "";
+        final regionName = data["REGION_NAME"] ?? "";
+
+        print("Adding route: $routeName with ID: $routeId");
+
+        // Add the route to the list
+        salesManagerRoutes.add(RoutesForSalesManagerModel(
+          routeId, routeName, regionName, regionId,
+        ));
       }
-print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
+
+      // Check the length of the final list
+      print("dnhnsubhudsbbv: ${salesManagerRoutes.length}");
+
+      // Notify listeners to update UI
       notifyListeners();
     } catch (e) {
+      // Log the error message
       debugPrint("❌ Error fetching sales manager routes: $e");
     }
   }
+
   void incrementMissing(ProductsForSalesManagerModel product) {
     product.quantity++;
     notifyListeners();
@@ -4690,6 +4711,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   }
 
   Future<void> fetchFOCData(String addedRegion) async {
+    print(addedRegion+"foc");
     try {
       combinedList.clear();
 
@@ -4729,9 +4751,10 @@ print("clmelvmev" +focDoc.id);
       }
 
       originalList = List.from(combinedList); // 🔥 Important
-      notifyListeners();
+      print(originalList.length.toString());
       countFOC = getFOCCount().toString();
 
+      notifyListeners();
       // Print the count
       print("Total FOC: $countFOC");
     } catch (e) {

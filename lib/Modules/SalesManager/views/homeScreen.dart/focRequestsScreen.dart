@@ -20,8 +20,9 @@ class FocRequestsScreen extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String addedRegion;
+  String addedRegionId;
 
-   FocRequestsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
+   FocRequestsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion,required this.addedRegionId});
 
   @override
   Widget build(BuildContext context) {
@@ -55,11 +56,14 @@ class FocRequestsScreen extends StatelessWidget {
                         salesManagerPro.selectedRoute='';
                         salesManagerPro.salesReportFromDate='';
                         salesManagerPro.salesReportToDate='';
+                        // salesManagerPro.getSalesManagerRoutes(addedRegionId);
                         salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',firstDate,endDate);
                       }else{
                         salesManagerPro.selectedRoute='';
                         salesManagerPro.salesReportFromDate='';
                         salesManagerPro.salesReportToDate='';
+                        // salesManagerPro.getSalesManagerRoutes(addedRegionId);
+
                         salesManagerPro.fetchFOCStatusWiseData(addedRegion,'APPROVED',firstDate,endDate);
                       }
                       },
@@ -80,7 +84,7 @@ class FocRequestsScreen extends StatelessWidget {
   Widget _getContentForSelectedCategory(String category, BuildContext context,String addedById,String addedByName,String addedByPhone) {
     switch (category) {
       case "Pending":
-        return PendingFocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion:addedRegion ,);
+        return PendingFocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion:addedRegion ,regionId:addedRegionId);
       case "Approved":
         return ApprovedFocRequestsScreen(addedRegion: addedRegion,);
       default:

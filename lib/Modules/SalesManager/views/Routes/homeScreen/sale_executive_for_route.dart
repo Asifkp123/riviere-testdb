@@ -582,7 +582,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                   label: "Search",
                                   length: width / 1.28,
                                   controller: _searchController,
-                                  focusNode: _searchFocusNode, //// Pass the controller
+                                  focusNode: _searchFocusNode,
                                   onChanged: (value) {
                                     provider.searchDriverEnquiry(value);
                                   },

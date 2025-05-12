@@ -1017,8 +1017,8 @@ notifyListeners();
       final aggregateQueryfoc =    await db
           .collection('FOC_REQUESTS')
           .where('REGION', isEqualTo: regionId)
-        .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
-        .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+        .where("REQUEST_DATE", isGreaterThanOrEqualTo: firstDate)
+        .where("REQUEST_DATE", isLessThanOrEqualTo: endDate)
           .count()
           .get();
 
