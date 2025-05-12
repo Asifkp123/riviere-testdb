@@ -10,6 +10,7 @@ class BuildingsSMData {
       buildings: buildings ?? this.buildings,
     );
   }
+
   factory BuildingsSMData.fromEnquiries(
       List<Map<String, dynamic>> rawEnquiries,
       List<String> buildingIdsWithYesStatus) {

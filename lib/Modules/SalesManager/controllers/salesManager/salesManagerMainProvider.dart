@@ -3177,36 +3177,57 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   }
 
 
-  Future<void> fetchSalesMangerRoutes(String regionId) async {
-    print("regionID" +regionId);
+  Future<void> fetchSalesManagerRoutes(String regionId) async {
+    print("regionIDsssssss: $regionId");  // Log the regionId to ensure it's correct
+
     try {
       salesManagerRoutes.clear();
+      // Adding the "All" route first
       salesManagerRoutes.add(RoutesForSalesManagerModel(
-        "",
-        "All",
-        "", '',
-      ),);
+        "", "All", "", '',
+      ));
+
+      // Query Firestore for routes by REGION_ID
       final querySnapshot = await db
           .collection("ROUTES")
           .where("REGION_ID", isEqualTo: regionId)
           .get();
+
+      print("🔥 Docs found: ${querySnapshot.docs.length}");
+
+      // Log each document to inspect its data
+      for (var doc in querySnapshot.docs) {
+        print("Document data: ${doc.data()}");  // Logs all route data
+      }
+
+      // Add each route to the list
       for (final doc in querySnapshot.docs) {
         final data = doc.data();
-        salesManagerRoutes.add(
-          RoutesForSalesManagerModel(
-            data["ROUTE_ID"] ?? "",
-            data["ROUTE_NAME"] ?? "",
-            data["REGION_NAME"] ?? "",
-            regionId,
-          ),
-        );
+
+        // Ensure data fields are present, log any missing fields
+        final routeId = data["ROUTE_ID"] ?? "";
+        final routeName = data["ROUTE_NO"] ?? "";
+        final regionName = data["REGION_NAME"] ?? "";
+
+        print("Adding route: $routeName with ID: $routeId");
+
+        // Add the route to the list
+        salesManagerRoutes.add(RoutesForSalesManagerModel(
+          routeId, routeName, regionName, regionId,
+        ));
       }
-print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
+
+      // Check the length of the final list
+      print("dnhnsubhudsbbv: ${salesManagerRoutes.length}");
+
+      // Notify listeners to update UI
       notifyListeners();
     } catch (e) {
+      // Log the error message
       debugPrint("❌ Error fetching sales manager routes: $e");
     }
   }
+
   void incrementMissing(ProductsForSalesManagerModel product) {
     product.quantity++;
     notifyListeners();
@@ -4486,7 +4507,7 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
     _buildingSections[buildingNumber] = section;
     notifyListeners();
   }
-  String _changeroutes = "Select Route";
+  String _changeroutes = "";
   String get changeroutes => _changeroutes;
 
   void setChangeRoutes(String newRoute) {
@@ -4516,6 +4537,7 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
 
   Map<String, String> routeIdMap = {};
   Future<void> getRouteNumbersForChange(String addedRegion) async {
+    print(addedRegion+"jjjjs");
     try {
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("ROUTES")
@@ -4534,7 +4556,8 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
         }
       }
 
-      allRoutesSalesExecutiveChange = ["Select Route", ...fetchedRoutes];
+      allRoutesSalesExecutiveChange = [ ...fetchedRoutes];
+      print(fetchedRoutes.length.toString()+"fdddddddddddd");
       routeNumberChange = List.from(allRoutesSalesExecutiveChange);
 
       notifyListeners();
@@ -4801,6 +4824,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   }
 
   Future<void> fetchFOCData(String addedRegion) async {
+    print(addedRegion+"foc");
     try {
       combinedList.clear();
 
@@ -4840,9 +4864,10 @@ print("clmelvmev" +focDoc.id);
       }
 
       originalList = List.from(combinedList); // 🔥 Important
-      notifyListeners();
+      print(originalList.length.toString());
       countFOC = getFOCCount().toString();
 
+      notifyListeners();
       // Print the count
       print("Total FOC: $countFOC");
     } catch (e) {
@@ -5391,14 +5416,19 @@ print("clmelvmev" +focDoc.id);
   DateTime? get selectedDatess => _selectedDates;
   bool get isStatusLoadings => _isStatusLoading;
 
+  bool needsDataRefresh = true; // Add this flag
+  // ... other fields
 
+  void setNeedsDataRefresh(bool value) {
+    needsDataRefresh = value;
+    notifyListeners();
+  }
   Future<void> getDriverEnquiry(
       String staffId,
       String status,
       String region, {
         bool filterByDate = false,
         DateTime? filterDate,
-
       }) async {
     print("Staff ID: $staffId, Region: $region");
     try {
@@ -5413,6 +5443,7 @@ print("clmelvmev" +focDoc.id);
       }
 
       driverEnquiryList.clear();
+      filterdriverEnquiryList.clear();
 
       Query query = FirebaseFirestore.instance
           .collection("ENQUIRIES")
@@ -5424,6 +5455,7 @@ print("clmelvmev" +focDoc.id);
 
       if (querySnapshot.docs.isNotEmpty) {
         driverEnquiryList.clear();
+        filterdriverEnquiryList.clear();
 
         DateTime selectedDateTime = filterDate ?? _selectedDates ?? DateTime.now();
         DateTime selectedDateStart = DateTime(
@@ -5440,7 +5472,7 @@ print("clmelvmev" +focDoc.id);
         DateTime tomorrowEnd = todayEnd.add(const Duration(days: 1));
 
         int filteredCount = 0;
-       print(status+"fddddddddddd");
+        print(status + "fddddddddddd");
         for (var element in querySnapshot.docs) {
           Map<String, dynamic> map = element.data() as Map<String, dynamic>;
 
@@ -5456,9 +5488,10 @@ print("clmelvmev" +focDoc.id);
             Timestamp timestamp = map['FOLLOW_UP_DATE'];
             followUpDate = timestamp.toDate();
           }
-         print(selectedDateStart.toString()+"fffffffffffffffffe"+selectedDateEnd.toString());
+          print(selectedDateStart.toString() + "fffffffffffffffffe" + selectedDateEnd.toString());
+
           bool includeRecord = true;
-          if (isDateFilterActive ) {
+          if (isDateFilterActive) {
             if (status == "FOLLOW_UP") {
               includeRecord = followUpDate.isAfter(selectedDateStart) &&
                   followUpDate.isBefore(selectedDateEnd);
@@ -5466,10 +5499,8 @@ print("clmelvmev" +focDoc.id);
               includeRecord = enquiryDate.isAfter(selectedDateStart) &&
                   enquiryDate.isBefore(selectedDateEnd);
             }
-
-
           } else {
-            // ✅ Default filter for today/tomorrow
+            // Default filter for today/tomorrow
             bool isToday = enquiryDate.isAfter(todayStart) && enquiryDate.isBefore(todayEnd);
             bool isTomorrow =
                 enquiryDate.isAfter(tomorrowStart) && enquiryDate.isBefore(tomorrowEnd);
@@ -5510,6 +5541,7 @@ print("clmelvmev" +focDoc.id);
               "",
               map["LATITUDE"] ?? "",
               map["LONGITUDE"] ?? "",
+
             ));
           }
         }
@@ -5523,7 +5555,15 @@ print("clmelvmev" +focDoc.id);
           followUpCount = isDateFilterActive ? filteredCount : followUpCount;
         }
 
-        filterdriverEnquiryList = driverEnquiryList;
+        // Apply search filter if searchQuery exists
+        filterdriverEnquiryList = List.from(driverEnquiryList);
+        if (searchQuery.isNotEmpty) {
+          filterdriverEnquiryList = driverEnquiryList
+              .where((enquiry) =>
+          enquiry.customerName.toLowerCase().contains(searchQuery.toLowerCase()) ||
+              enquiry.buildingName.toLowerCase().contains(searchQuery.toLowerCase()))
+              .toList();
+        }
       } else {
         print("No records found for query");
         if (status == "SAVED") {
@@ -5542,12 +5582,26 @@ print("clmelvmev" +focDoc.id);
     }
   }
 
+  void searchDriverEnquiry(String query) {
+    searchQuery = query; // Store the query
+    if (query.isEmpty) {
+      filterdriverEnquiryList = List.from(driverEnquiryList); // Reset to full list
+    } else {
+      filterdriverEnquiryList = driverEnquiryList
+          .where((enquiry) =>
+      enquiry.customerName.toLowerCase().contains(query.toLowerCase()) ||
+          enquiry.buildingName.toLowerCase().contains(query.toLowerCase()))
+          .toList();
+    }
+    notifyListeners();
+  }
+
 
 
   void filterEnquiriesByDate(DateTime date) {
     _selectedDates = date;
     isDateFilterActive = true;
-
+    setNeedsDataRefresh(true); // Trigge
     // Resetting filtered list each time to avoid cumulative filters
     _filterdriverEnquiryList.clear();
 
@@ -7203,11 +7257,16 @@ print("clmelvmev" +focDoc.id);
     _selectedDate2 = date;
     notifyListeners();
   }
+
+
   Future<void> fetchRequiredBottlesForPendingBuilding(DateTime startDate, DateTime endDate, String id,String region,String route) async {
     buildingCustomerCount = 0;
     print('Starting fetchRequiredBottlesForPendingBuilding for ID: $id');
     salesBuildingsSMData = await fetchBuildingFloorPendingEnquiry(startDate, endDate, id,region,route);
     filterSalesBuildingsSMData = salesBuildingsSMData;
+    if (_searchQuery.isNotEmpty) {
+      filterBuildingsBySearchQuery(_searchQuery); // Reapply search
+    }
     print('filterSalesBuildingsSMData buildings: ${salesBuildingsSMData?.buildings.keys.toList()}');
     buildingCustomerCount = salesBuildingsSMData?.buildings.values.fold<int>(0, (total, building) {
       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
@@ -7292,6 +7351,9 @@ print("clmelvmev" +focDoc.id);
   Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate,String id,String region,String route) async {
     buildingCustomerCount=0;
     filterSalesBuildingsSMData = await fetchCompletedBuildingFloorEnquiry(startDate,endDate,id,region,route);
+    if (_searchQuery.isNotEmpty) {
+      filterBuildingsBySearchQuery(_searchQuery); // Reapply search
+    }
     buildingCustomerCount=filterSalesBuildingsSMData?.buildings.values.fold<int>(0, (total, building) {
       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
         return floorTotal + floor.enquiries.length;});})?? 0;
@@ -7344,6 +7406,9 @@ print("clmelvmev" +focDoc.id);
   Future<void> fetchCancelledForBuilding (var startDate,var endDate) async {
     buildingCustomerCount=0;
     filterSalesBuildingsSMData = await fetchCancelledBuildingFloorEnquiry(startDate,endDate);
+    if (_searchQuery.isNotEmpty) {
+      filterBuildingsBySearchQuery(_searchQuery); // Reapply search
+    }
     buildingCustomerCount=filterSalesBuildingsSMData?.buildings.values.fold<int>(0, (total, building) {
       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
         return floorTotal + floor.enquiries.length;});})?? 0;
@@ -7381,6 +7446,32 @@ print("clmelvmev" +focDoc.id);
 
     filterSalesBuildingsSMData = filterSalesBuildingsSMData!.copyWith(buildings: updatedBuildings);
     // notifyIsExpandingList(false);
+    notifyListeners();
+  }
+  String _searchQuery = '';
+
+
+  void setSearchQuery(String query) {
+    _searchQuery = query;
+    filterBuildingsBySearchQuery(query);
+  }
+  void filterBuildingsBySearchQuery(String query) {
+    if (query.trim().isEmpty || salesBuildingsSMData == null) {
+      // Reset to original data if query is empty
+      filterSalesBuildingsSMData = salesBuildingsSMData;
+    } else {
+      // Use the searchEnquiries method to filter data
+
+      filterSalesBuildingsSMData = salesBuildingsSMData!.searchEnquiries(query);
+    }
+
+    // Recalculate buildingCustomerCount
+    buildingCustomerCount = filterSalesBuildingsSMData?.buildings.values.fold<int>(0, (total, building) {
+      return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
+        return floorTotal + floor.enquiries.length;
+      });
+    }) ?? 0;
+
     notifyListeners();
   }
 

@@ -435,7 +435,9 @@ print("generate otp $generatedOTP");
       await smHomePro.fetchAllTabsCount(staffRegion,"All",staffRegionId);
 
       smMainPro.productWiseSalesTotalAmount(staffRegionId,firstDate, endDate);
-      smMainPro.fetchSalesMangerRoutes(staffRegionId);
+      smMainPro.fetchSalesManagerRoutes(staffRegionId);
+      smMainPro.fetchFOCData(staffRegion);
+      smMainPro.fetchEnquiries(staffRegion,firstDate, endDate);
       // await smMainPro.getBuildingSettings(staffRegionId);
       callNextReplacement(SalesManagerNavBarScreen(addedById: staffId,addedByName:
       staffName,addedByPhone: staffPhone,salesmanRegion:staffRegion,sMRegionId: staffRegionId,), context);

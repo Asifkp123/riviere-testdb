@@ -1097,6 +1097,7 @@ const SizedBox(height: 10,),
                           child: PrimaryButton_Widget(
                             text: 'Continue',
                             onPressed: () {
+
                               if (formKey.currentState!.validate()) {
                                 value3.continueEnquiryOff();
                                 value3.clearSalesDetailsControllers();
@@ -1108,11 +1109,12 @@ const SizedBox(height: 10,),
                                     if(fromWhere=="NEW"){
                                       key="EN${DateTime.now().millisecondsSinceEpoch}";
                                       customerId="CT${DateTime.now().millisecondsSinceEpoch}";
-
+                                       print(customerId+"dsssssssssssss");
                                     }else{
                                       key=enquiryId;
                                       String newCode=enquiryId.replaceFirst("EN", "");
                                       customerId= "CT$newCode";
+                                      print(customerId+"existing");
                                     }
                                     callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '',), context);
 
