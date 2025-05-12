@@ -107,7 +107,11 @@ class SalesManagerHomeScreen extends StatelessWidget {
                       // Header
                       InkWell(
                         onTap: () {
-                          mainPro.fetchTodayDeliveriesCountProgress(regionId,DateTime.now(),DateTime.now());
+                          DateTime day = DateTime.now();
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                           mainPro.fetchTodayDeliveriesCount(regionId,firstDate,endDate);
+                          mainPro.fetchTodayDeliveriesCountProgress(regionId,firstDate,endDate);
                           callNext( SalesManagerRouteScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion: addedRegion,), context);
                         },
                         child: SizedBox(

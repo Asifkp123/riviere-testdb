@@ -644,6 +644,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         int deliveredCount = filteredCustomers
             .where((customer) => customer['ROUTE_NUMBER']?.toString() == routeNumber)
             .length;
+
         int cancelledCount = cancelFilteredCustomers
             .where((customer) => customer['ROUTE_NUMBER']?.toString() == routeNumber)
             .length;
