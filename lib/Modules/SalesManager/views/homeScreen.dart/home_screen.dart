@@ -891,7 +891,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             salesManagerPro.getRouteNumbersForChange(addedRegion);
                             callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion: addedRegion,addedRegionId: regionId,), context);
                             await salesManagerPro.getRouteNumbersForChange(addedRegion);
-                            callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion: addedRegion,), context);
+                            callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion: addedRegion,addedRegionId: regionId,), context);
                           },
                           child: Container(
                             width: width / 2.3,
