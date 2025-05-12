@@ -141,7 +141,7 @@ class CustomersForRoute extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(
-        title: "Customers",
+        title: "Referrals",
         fontSize: 16,
         fontWeight: wt600,
       ),
