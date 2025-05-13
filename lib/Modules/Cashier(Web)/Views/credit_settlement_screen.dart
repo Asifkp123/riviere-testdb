@@ -1661,7 +1661,7 @@ class CreditSettlementScreen extends StatelessWidget {
   //                                       decoration: InputDecoration(
   //                                         border: InputBorder.none,
   //                                         hintText:
-  //                                             "Search by Name, ID, or Phone",
+  //                                         "Search by Name, ID, or Phone",
   //                                         hintStyle: GoogleFonts.poppins(
   //                                           fontWeight: FontWeight.w400,
   //                                           fontSize: 12,
@@ -1672,9 +1672,9 @@ class CreditSettlementScreen extends StatelessWidget {
   //                                   SizedBox(width: 30),
   //                                   InkWell(
   //                                     onTap: () {
+  //                                       // provider.selectedSalesmanCredit =0.0;
   //                                       provider.fetchSalesExecutives(
-  //
-  //                                           regionId,provider.searchController.text,);
+  //                                         regionId,provider.searchController.text,);
   //                                       print(regionId);
   //                                     },
   //                                     child: Container(
@@ -1683,18 +1683,18 @@ class CreditSettlementScreen extends StatelessWidget {
   //                                       decoration: BoxDecoration(
   //                                         color: blue3F9D,
   //                                         borderRadius:
-  //                                             BorderRadius.circular(28),
+  //                                         BorderRadius.circular(28),
   //                                       ),
   //                                       child: Row(
   //                                         mainAxisAlignment:
-  //                                             MainAxisAlignment.center,
+  //                                         MainAxisAlignment.center,
   //                                         children: [
   //                                           if (provider.isLoadingSalesmen)
   //                                             SizedBox(
   //                                               width: 20,
   //                                               height: 20,
   //                                               child:
-  //                                                   CircularProgressIndicator(
+  //                                               CircularProgressIndicator(
   //                                                 color: Colors.white,
   //                                                 strokeWidth: 2,
   //                                               ),
@@ -1747,7 +1747,7 @@ class CreditSettlementScreen extends StatelessWidget {
   //                         ),
   //                         Text_Widget(
   //                           text:
-  //                               "${NumberFormat('#,##0.00').format(provider.selectedSalesmanCredit)} AED",
+  //                           "${NumberFormat('#,##0.00').format(provider.selectedSalesmanCredit)} AED",
   //                           fontSize: 20,
   //                           fontweight: wt600,
   //                           color: Colors.white,
@@ -1768,102 +1768,102 @@ class CreditSettlementScreen extends StatelessWidget {
   //                   children: [
   //                     Consumer<CashierProvider>(
   //                         builder: (context, provider, _) {
-  //                       return Container(
-  //                         padding: EdgeInsets.symmetric(
-  //                             horizontal: 13, vertical: 10),
-  //                         height: 100,
-  //                         width: width / 6.2,
-  //                         decoration: BoxDecoration(
-  //                           color: whiteF4F4,
-  //                           borderRadius: BorderRadius.circular(10),
-  //                         ),
-  //                         child: Column(
-  //                           crossAxisAlignment: CrossAxisAlignment.start,
-  //                           mainAxisAlignment: MainAxisAlignment.center,
-  //                           children: [
-  //                             Text_Widget(
-  //                               text: "Receiving Amount",
-  //                               fontSize: 14,
-  //                               fontweight: wt500,
-  //                               color: grey5454,
+  //                           return Container(
+  //                             padding: EdgeInsets.symmetric(
+  //                                 horizontal: 13, vertical: 10),
+  //                             height: 100,
+  //                             width: width / 6.2,
+  //                             decoration: BoxDecoration(
+  //                               color: whiteF4F4,
+  //                               borderRadius: BorderRadius.circular(10),
   //                             ),
-  //                             TextField(
-  //                               controller: provider.recivedAmountController,
-  //                               style: GoogleFonts.poppins(
-  //                                 color: Colors.black,
-  //                                 fontSize: 20,
-  //                                 fontWeight: wt600,
-  //                               ),
-  //                               onChanged: (value) {
-  //                                 provider.calculatePendingAmount();
-  //                               },
-  //                               decoration: InputDecoration(
-  //                                 border: InputBorder.none,
-  //                                 hintText: "Enter amount",
-  //                                 hintStyle: GoogleFonts.poppins(
+  //                             child: Column(
+  //                               crossAxisAlignment: CrossAxisAlignment.start,
+  //                               mainAxisAlignment: MainAxisAlignment.center,
+  //                               children: [
+  //                                 Text_Widget(
+  //                                   text: "Receiving Amount",
+  //                                   fontSize: 14,
+  //                                   fontweight: wt500,
   //                                   color: grey5454,
-  //                                   fontSize: 13,
-  //                                   fontWeight: wt600,
   //                                 ),
-  //                                 suffixText: "AED",
-  //                                 suffixStyle: GoogleFonts.poppins(
-  //                                   color: grey5454,
-  //                                   fontSize: 13,
-  //                                   fontWeight: wt600,
-  //                                 ),
-  //                               ),
-  //                               keyboardType: TextInputType.number,
-  //                             ),
-  //                           ],
-  //                         ),
-  //                       );
-  //                     }),
-  //                     Consumer<CashierProvider>(
-  //                         builder: (context, provider, _) {
-  //                       return Container(
-  //                         padding: EdgeInsets.symmetric(
-  //                             horizontal: 13, vertical: 10),
-  //                         height: 74,
-  //                         width: width / 6.2,
-  //                         decoration: BoxDecoration(
-  //                           color: whiteF4F4,
-  //                           borderRadius: BorderRadius.circular(10),
-  //                         ),
-  //                         child: Column(
-  //                           crossAxisAlignment: CrossAxisAlignment.start,
-  //                           mainAxisAlignment: MainAxisAlignment.center,
-  //                           children: [
-  //                             Text_Widget(
-  //                               text: "Pending Amount",
-  //                               fontSize: 14,
-  //                               fontweight: wt500,
-  //                               color: grey5454,
-  //                             ),
-  //                             RichText(
-  //                               text: TextSpan(
-  //                                 text: "${provider.pendingAmount}",
-  //                                 // "${(provider.selectedSalesmanCredit - (double.tryParse(provider.recivedAmountController.text) ?? 0.0)).toStringAsFixed(2)}",
-  //                                 style: GoogleFonts.poppins(
-  //                                   color: Colors.black,
-  //                                   fontSize: 20,
-  //                                   fontWeight: wt600,
-  //                                 ),
-  //                                 children: <TextSpan>[
-  //                                   TextSpan(
-  //                                     text: " AED",
-  //                                     style: GoogleFonts.poppins(
+  //                                 TextField(
+  //                                   controller: provider.recivedAmountController,
+  //                                   style: GoogleFonts.poppins(
+  //                                     color: Colors.black,
+  //                                     fontSize: 20,
+  //                                     fontWeight: wt600,
+  //                                   ),
+  //                                   onChanged: (value) {
+  //                                     provider.calculatePendingAmount();
+  //                                   },
+  //                                   decoration: InputDecoration(
+  //                                     border: InputBorder.none,
+  //                                     hintText: "Enter amount",
+  //                                     hintStyle: GoogleFonts.poppins(
+  //                                       color: grey5454,
+  //                                       fontSize: 13,
+  //                                       fontWeight: wt600,
+  //                                     ),
+  //                                     suffixText: "AED",
+  //                                     suffixStyle: GoogleFonts.poppins(
   //                                       color: grey5454,
   //                                       fontSize: 13,
   //                                       fontWeight: wt600,
   //                                     ),
   //                                   ),
-  //                                 ],
-  //                               ),
+  //                                   keyboardType: TextInputType.number,
+  //                                 ),
+  //                               ],
   //                             ),
-  //                           ],
-  //                         ),
-  //                       );
-  //                     }),
+  //                           );
+  //                         }),
+  //                     Consumer<CashierProvider>(
+  //                         builder: (context, provider, _) {
+  //                           return Container(
+  //                             padding: EdgeInsets.symmetric(
+  //                                 horizontal: 13, vertical: 10),
+  //                             height: 74,
+  //                             width: width / 6.2,
+  //                             decoration: BoxDecoration(
+  //                               color: whiteF4F4,
+  //                               borderRadius: BorderRadius.circular(10),
+  //                             ),
+  //                             child: Column(
+  //                               crossAxisAlignment: CrossAxisAlignment.start,
+  //                               mainAxisAlignment: MainAxisAlignment.center,
+  //                               children: [
+  //                                 Text_Widget(
+  //                                   text: "Pending Amount",
+  //                                   fontSize: 14,
+  //                                   fontweight: wt500,
+  //                                   color: grey5454,
+  //                                 ),
+  //                                 RichText(
+  //                                   text: TextSpan(
+  //                                     text: "${provider.pendingAmount}",
+  //                                     // "${(provider.selectedSalesmanCredit - (double.tryParse(provider.recivedAmountController.text) ?? 0.0)).toStringAsFixed(2)}",
+  //                                     style: GoogleFonts.poppins(
+  //                                       color: Colors.black,
+  //                                       fontSize: 20,
+  //                                       fontWeight: wt600,
+  //                                     ),
+  //                                     children: <TextSpan>[
+  //                                       TextSpan(
+  //                                         text: " AED",
+  //                                         style: GoogleFonts.poppins(
+  //                                           color: grey5454,
+  //                                           fontSize: 13,
+  //                                           fontWeight: wt600,
+  //                                         ),
+  //                                       ),
+  //                                     ],
+  //                                   ),
+  //                                 ),
+  //                               ],
+  //                             ),
+  //                           );
+  //                         }),
   //                   ],
   //                 ),
   //                 sizedBoxHT20,
@@ -1886,9 +1886,44 @@ class CreditSettlementScreen extends StatelessWidget {
   //                         child: PrimaryButton_Widget(
   //                           text: 'Submit',
   //                           onPressed: () {
+  //                             // Added validation logic
+  //                             if (provider.searchController.text.trim().isEmpty) {
+  //                               ScaffoldMessenger.of(context).showSnackBar(
+  //                                 SnackBar(
+  //                                   content: Text('Search field is required'),
+  //                                   backgroundColor: Colors.red,
+  //                                   duration: Duration(seconds: 3),
+  //                                 ),
+  //                               );
+  //                               return;
+  //                             }
+  //
+  //                             if (provider.recivedAmountController.text.trim().isEmpty) {
+  //                               ScaffoldMessenger.of(context).showSnackBar(
+  //                                 SnackBar(
+  //                                   content: Text('Received amount is required'),
+  //                                   backgroundColor: Colors.red,
+  //                                   duration: Duration(seconds: 3),
+  //                                 ),
+  //                               );
+  //                               return;
+  //                             }
+  //
+  //                             double receivedAmount = double.tryParse(provider.recivedAmountController.text.trim()) ?? 0.0;
+  //                             if (receivedAmount > provider.selectedSalesmanCredit) {
+  //                               ScaffoldMessenger.of(context).showSnackBar(
+  //                                 SnackBar(
+  //                                   content: Text('Received amount cannot exceed the credit amount'),
+  //                                   backgroundColor: Colors.red,
+  //                                   duration: Duration(seconds: 3),
+  //                                 ),
+  //                               );
+  //                               return;
+  //                             }
+  //
   //                             provider.addCreditsettlementReport();
   //                             provider.getCreditSettlementReport(regionId);
-  //                             // Handle submission logic here (e.g., save receiving amount)
+  //                             provider.searchController.clear();
   //                             Navigator.pop(context);
   //                           },
   //                           height: 45,
@@ -1949,26 +1984,122 @@ class CreditSettlementScreen extends StatelessWidget {
                                 Row(
                                   children: [
                                     Expanded(
-                                      child: TextField(
-                                        controller: provider.searchController,
-                                        onChanged: (value) {},
-                                        decoration: InputDecoration(
-                                          border: InputBorder.none,
-                                          hintText:
-                                          "Search by Name, ID, or Phone",
-                                          hintStyle: GoogleFonts.poppins(
-                                            fontWeight: FontWeight.w400,
-                                            fontSize: 12,
-                                          ),
-                                        ),
+                                      child: Autocomplete<Map<String, dynamic>>(
+                                        optionsBuilder:
+                                            (TextEditingValue textEditingValue) {
+                                          // Return the current salesmanList filtered by query
+                                          if (textEditingValue.text.isEmpty) {
+                                            return provider.salesmanList;
+                                          }
+                                          return provider.salesmanList.where(
+                                                (salesman) => salesman['name']
+                                                .toString()
+                                                .toLowerCase()
+                                                .contains(textEditingValue.text
+                                                .toLowerCase()),
+                                          );
+                                        },
+                                        displayStringForOption:
+                                            (Map<String, dynamic> option) =>
+                                        option['name'],
+                                        fieldViewBuilder: (BuildContext context,
+                                            TextEditingController
+                                            textEditingController,
+                                            FocusNode focusNode,
+                                            VoidCallback onFieldSubmitted) {
+                                          // Sync the provider's searchController with the Autocomplete's controller
+                                          provider.searchController =
+                                              textEditingController;
+                                          return TextField(
+                                            controller: textEditingController,
+                                            focusNode: focusNode,
+                                            onChanged: (value) {
+                                              // ഇവിടെ ഡാറ്റ fetch ചെയ്യുന്നു, പക്ഷേ credit calculate ചെയ്യുന്നില്ല
+                                              provider.fetchSalesExecutives(
+                                                  regionId, value);
+                                            },
+                                            decoration: InputDecoration(
+                                              border: InputBorder.none,
+                                              hintText:
+                                              "Search by Name, ID, or Phone",
+                                              hintStyle: GoogleFonts.poppins(
+                                                fontWeight: FontWeight.w400,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        optionsViewBuilder: (BuildContext context,
+                                            AutocompleteOnSelected<
+                                                Map<String, dynamic>>
+                                            onSelected,
+                                            Iterable<Map<String, dynamic>> options) {
+                                          return Align(
+                                            alignment: Alignment.topLeft,
+                                            child: Material(
+                                              elevation: 4.0,
+                                              child: Container(
+                                                width: width / 3 - 32,
+                                                constraints: BoxConstraints(
+                                                    maxHeight: 200),
+                                                child: ListView.builder(
+                                                  padding: EdgeInsets.zero,
+                                                  shrinkWrap: true,
+                                                  itemCount: options.length,
+                                                  itemBuilder: (context, index) {
+                                                    final option =
+                                                    options.elementAt(index);
+                                                    return ListTile(
+                                                      title: Text(
+                                                        option['name'],
+                                                        style:
+                                                        GoogleFonts.poppins(
+                                                          fontSize: 14,
+                                                          fontWeight:
+                                                          FontWeight.w400,
+                                                        ),
+                                                      ),
+                                                      subtitle: Text(
+                                                        'ID: ${option['id']} | Route: ${option['route']}',
+                                                        style:
+                                                        GoogleFonts.poppins(
+                                                          fontSize: 12,
+                                                          color: grey5454,
+                                                        ),
+                                                      ),
+                                                      onTap: () {
+                                                        onSelected(option);
+                                                        provider.selectedSalesmanId =
+                                                        option['id'];
+                                                        // ഇവിടെ മാത്രം credit calculate ചെയ്യുന്നു - suggestion ക്ലിക്ക് ചെയ്യുമ്പോൾ
+                                                        provider.calculateSalesmanCredits();
+                                                      },
+                                                    );
+                                                  },
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        onSelected:
+                                            (Map<String, dynamic> selection) {
+                                          // Update selected salesman
+                                          provider.selectedSalesmanId =
+                                          selection['id'];
+                                          // ഇവിടെയും credit calculate ചെയ്യുന്നു - suggestion തിരഞ്ഞെടുക്കുമ്പോൾ
+                                          provider.calculateSalesmanCredits();
+                                        },
                                       ),
                                     ),
                                     SizedBox(width: 30),
                                     InkWell(
                                       onTap: () {
-                                        // provider.selectedSalesmanCredit =0.0;
+                                        // സെർച്ച് ബട്ടൺ ക്ലിക്ക് ചെയ്യുമ്പോൾ, salesmen ഡാറ്റ fetch ചെയ്യുന്നു
+                                        // പക്ഷേ credit ഇവിടെ calculate ചെയ്യുന്നില്ല!
                                         provider.fetchSalesExecutives(
-                                          regionId,provider.searchController.text,);
+                                          regionId,
+                                          provider.searchController.text,
+                                        );
                                         print(regionId);
                                       },
                                       child: Container(
@@ -1987,8 +2118,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                               SizedBox(
                                                 width: 20,
                                                 height: 20,
-                                                child:
-                                                CircularProgressIndicator(
+                                                child: CircularProgressIndicator(
                                                   color: Colors.white,
                                                   strokeWidth: 2,
                                                 ),
@@ -2076,7 +2206,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Text_Widget(
-                                    text: "Receiving Amount",
+                                    text: "Received Amount",
                                     fontSize: 14,
                                     fontweight: wt500,
                                     color: grey5454,
@@ -2136,7 +2266,6 @@ class CreditSettlementScreen extends StatelessWidget {
                                   RichText(
                                     text: TextSpan(
                                       text: "${provider.pendingAmount}",
-                                      // "${(provider.selectedSalesmanCredit - (double.tryParse(provider.recivedAmountController.text) ?? 0.0)).toStringAsFixed(2)}",
                                       style: GoogleFonts.poppins(
                                         color: Colors.black,
                                         fontSize: 20,
@@ -2169,6 +2298,11 @@ class CreditSettlementScreen extends StatelessWidget {
                           child: SecondaryButton_Widget(
                             text: 'Cancel',
                             onPressed: () {
+                              provider.searchController.clear();
+                              provider.recivedAmountController.clear();
+                              provider.selectedSalesmanCredit = 0.0;
+                              provider.pendingAmount=0;
+                              // provider.selectedSalesmanId = null;
                               Navigator.pop(context);
                             },
                             height: 45,
@@ -2180,7 +2314,6 @@ class CreditSettlementScreen extends StatelessWidget {
                           child: PrimaryButton_Widget(
                             text: 'Submit',
                             onPressed: () {
-                              // Added validation logic
                               if (provider.searchController.text.trim().isEmpty) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
@@ -2203,11 +2336,16 @@ class CreditSettlementScreen extends StatelessWidget {
                                 return;
                               }
 
-                              double receivedAmount = double.tryParse(provider.recivedAmountController.text.trim()) ?? 0.0;
-                              if (receivedAmount > provider.selectedSalesmanCredit) {
+                              double receivedAmount = double.tryParse(provider
+                                  .recivedAmountController.text
+                                  .trim()) ??
+                                  0.0;
+                              if (receivedAmount >
+                                  provider.selectedSalesmanCredit) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text('Received amount cannot exceed the credit amount'),
+                                    content: Text(
+                                        'Received amount cannot exceed the credit amount'),
                                     backgroundColor: Colors.red,
                                     duration: Duration(seconds: 3),
                                   ),

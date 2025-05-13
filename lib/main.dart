@@ -54,7 +54,6 @@ import 'package:riviere/Modules/SalesManager/controllers/notificationScreenContr
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import 'package:riviere/Modules/SalesManager/views/splashScreen/splashScreenForSalesManager.dart';
-import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.dart';
 import 'package:riviere/Modules/Salesman/controllers/authProviderForSalesMan.dart';
 // import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
@@ -121,6 +120,8 @@ import 'Modules/store manager (Web)/views/homeScreen/home_screen.dart';
 import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
+import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
+
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -417,7 +418,7 @@ void main() async {
         ChangeNotifierProvider(
           create: (context) => AuthProviderForServiceTechnician(),),
         ChangeNotifierProvider(
-          create: (context) => Servicerequestcontrollers(),),
+          create: (context) => MapProvider(),),
   ], child: const MyApp()));
 }
 
@@ -448,16 +449,16 @@ class MyApp extends StatelessWidget {
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById: '',),
-            home: SplashScreenForSalesMan(),
+            // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
-            // home: SplashScreenForSalesManager(),
+            home: SplashScreenForSalesManager(),
             // home: const SplashScreen(),
             // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),
             // home: LoginScreenForCashier/(),
             // home: LoopScreen(),
-            // home: const SplashScreenForCashier(),
+            // home: SplashScreenForCashier(),
             // home: SplashScreenForDriver(flutter build web),
             // home: SplashScreenForSE(),
             // home: SplashScreenForHeadCashier(),

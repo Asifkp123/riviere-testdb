@@ -125,7 +125,6 @@ class PhoneOrderDetailsClass {
 }
 
 class ServiceAgreementModel {
-
   final int serialNumber;
   final String? roomNumber;
   final String? floorNumber;
@@ -148,7 +147,8 @@ class ServiceAgreementModel {
   final Map<String, dynamic>? products;
   final Map<String, dynamic>? fiveGallonBottle;
   final String remark;
-
+  final int extraDeposit; // New variable
+  final int extraFacility; // New variable
 
   String get derivedSaleType {
     if (fiveGallonBottle == null) return "";
@@ -190,8 +190,10 @@ class ServiceAgreementModel {
     this.products,
     this.fiveGallonBottle,
     required this.remark,
-
-  });
+    int? extraDeposit, // Allow null for initialization
+    int? extraFacility, // Allow null for initialization
+  })  : extraDeposit = extraDeposit ?? fiveGallonBottle?["DEPOSIT"] ?? 0, // Initialize from map or default to 0
+        extraFacility = extraFacility ?? fiveGallonBottle?["FACILITY"] ?? 0; // Initialize from map or default to 0
 
   @override
   String toString() {
@@ -202,6 +204,8 @@ class ServiceAgreementModel {
         'addedByDateMillis: $addedByDateMillis, '
         'totalPrice: $totalPrice, '
         'region: $region, '
-        'route: $route)';
+        'route: $route, '
+        'extraDeposit: $extraDeposit, '
+        'extraFacility: $extraFacility)';
   }
 }

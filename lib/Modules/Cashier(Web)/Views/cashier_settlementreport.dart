@@ -83,6 +83,7 @@ class CashierSettlementReport extends StatelessWidget {
                             onChanged: (value) {
                               Provider.of<CashierSettlementProvider>(context, listen: false)
                                   .setSearchQuery(value);
+
                             },
                           ),
                         );
@@ -272,7 +273,7 @@ class CashierSettlementReport extends StatelessWidget {
                                     SizedBox(
                                       width: width / 6,
                                       child: Text(
-                                        "Salesman",
+                                        "Staff",
                                         style: GoogleFonts.poppins(
                                           color: black1111,
                                           fontWeight: FontWeight.w500,
@@ -404,7 +405,8 @@ class CashierSettlementReport extends StatelessWidget {
                                                       child: Padding(
                                                         padding: const EdgeInsets.only(left: 5),
                                                         child: Text(
-                                                          "${(provider.currentPageIndex - 1) * provider.pageSize + index + 1}",
+                                                          "${provider.pageSize * (provider.currentPageIndex - 1) + index + 1}",
+
                                                           style: GoogleFonts.poppins(
                                                             color: black1111,
                                                             fontWeight: FontWeight.w500,

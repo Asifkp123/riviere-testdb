@@ -922,7 +922,7 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
                         agreement.addedByName,
                         saleType, // Sale Type
                         "${agreement.totalPrice} AED",
-                        "", // Remarks field
+                        agreement.remark, // Remarks field
                         "Download"
                       ];
 
