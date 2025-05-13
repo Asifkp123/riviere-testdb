@@ -521,8 +521,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .get(),
 
         // Query 5: Get completed bottles count
-        db
-            .collection("BILLS")
+        db.collection("BILLS")
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
             .where("STATUS", isEqualTo: "COMPLETED")
