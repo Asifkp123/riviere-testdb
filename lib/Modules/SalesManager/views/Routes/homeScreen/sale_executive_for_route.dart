@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
@@ -1536,7 +1537,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                               ),
                               child: Center(
                                 child: Text_Widget(
-                                  text: "Follow-Up : 05-11-2019",
+                                  text: "Follow-Up : ${DateFormat('dd-MM-yyyy').format(item.followUpDate)}",
                                   fontSize: 10,
                                   fontweight: wt400,
                                 ),
@@ -1729,7 +1730,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                 ),
                                 child: Center(
                                     child: Text_Widget(
-                                      text: "Follow-Up : 05-11-2019",
+                                      text: "Follow-Up :${DateFormat('dd-MM-yyyy').format(item.followUpDate)}",
                                       fontSize: 10,
                                       fontweight: wt400,
                                     )),

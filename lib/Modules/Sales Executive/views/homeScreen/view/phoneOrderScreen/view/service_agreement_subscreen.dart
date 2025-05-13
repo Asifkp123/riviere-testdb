@@ -130,7 +130,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                     hasValidationErrors = true;
                                   }
                                   if(salesmanPro.extraFiveGallonDepositQty!=0|| salesmanPro.extraFiveGallonFacilityQty!=0||
-                                      salesmanPro.getSelectedExtraAgreementItems().any((e) => e.isSelected&&e.salesCount!=0)){
+                                 salesmanPro.getSelectedExtraAgreementItems().any((e) => e.isSelected&&e.salesCount!=0)){
                                     if (!hasValidationErrors) {
                                       if (authPro.fixedOtpList.contains("9048521267")){
                                         callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267", customerDetailsModel: customerData, fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
@@ -141,7 +141,6 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                   }else{
                                     salesExPro.showSnackbar(context, "Please add the extra agreement count");
                                   }
-
                                   break;
                                 case "Return":
                                   if(salesmanPro.fiveGallonReturnDeposit!=0|| salesmanPro.fiveGallonReturnFacility!=0||
