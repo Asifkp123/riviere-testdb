@@ -79,6 +79,7 @@ clearSalesDetailsControllers(){
 
 bool isFocRequestSuccess=false;
 requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,String addedPhone,String region,String regionId,String route,String customerId){
+  print(customerId+"idsssssssssssssssssssssssssss");
   String key = "FR${DateTime.now().millisecondsSinceEpoch}";
   HashMap<String, Object> focMap = HashMap();
   focMap["REQUEST_DATE"]=DateTime.now();

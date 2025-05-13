@@ -48,16 +48,16 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
     salesManagerPro.selectRouteNumber("All");
 
     // Fetch all approved FOC requests for the region with a default date range
-    DateTime defaultStartDate = DateTime.utc(2025, 1, 1);
-    DateTime defaultEndDate = DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
-    // salesManagerPro.setSalesReportFromDate(defaultStartDate);
-    // salesManagerPro.setSalesReportToDate(defaultEndDate);
-    salesManagerPro.fetchFOCStatusWiseData(
-      widget.addedRegion,
-      'APPROVED',
-      defaultStartDate,
-      defaultEndDate,
-    );
+    // DateTime defaultStartDate = DateTime.utc(2025, 1, 1);
+    // DateTime defaultEndDate = DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
+    // // salesManagerPro.setSalesReportFromDate(defaultStartDate);
+    // // salesManagerPro.setSalesReportToDate(defaultEndDate);
+    // salesManagerPro.fetchFOCStatusWiseData(
+    //   widget.addedRegion,
+    //   'APPROVED',
+    //   defaultStartDate,
+    //   defaultEndDate,
+    // );
   }
 
   @override
