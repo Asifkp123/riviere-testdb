@@ -419,6 +419,8 @@ void main() async {
           create: (context) => AuthProviderForServiceTechnician(),),
         ChangeNotifierProvider(
           create: (context) => MapProvider(),),
+        ChangeNotifierProvider(
+          create: (context) => Servicerequestcontrollers(),),
   ], child: const MyApp()));
 }
 
