@@ -190,7 +190,6 @@ class SalesManagerMainProvider with ChangeNotifier {
       "TIMESTAMP": FieldValue.serverTimestamp(),
     };
 
-    // Save to CUSTOMER_CATEGORY collection directly
     db.collection("CUSTOMER_CATEGORY").doc(categoryId).set(categoryData);
 
     // Update current category ID
@@ -614,13 +613,16 @@ class SalesManagerMainProvider with ChangeNotifier {
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: jobRole)
           .where("STAFF_REGION", isEqualTo: region)
+
           // .where("STAFF_REGION", isEqualTo: "Dubai")
           .get();
 
       if (datas.docs.isNotEmpty) {
         for (var element in datas.docs) {
           Map<String, dynamic> map = element.data();
-
+          if (map['VACATION_STATUS']?.toString() == "On Vacation") {
+            continue;
+          }
           List<String> routes = [];
           List<String> routeIds = [];
 
@@ -3175,36 +3177,57 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   }
 
 
-  Future<void> fetchSalesMangerRoutes(String regionId) async {
-    print("regionID" +regionId);
+  Future<void> fetchSalesManagerRoutes(String regionId) async {
+    print("regionIDsssssss: $regionId");  // Log the regionId to ensure it's correct
+
     try {
       salesManagerRoutes.clear();
+      // Adding the "All" route first
       salesManagerRoutes.add(RoutesForSalesManagerModel(
-        "",
-        "All",
-        "", '',
-      ),);
+        "", "All", "", '',
+      ));
+
+      // Query Firestore for routes by REGION_ID
       final querySnapshot = await db
           .collection("ROUTES")
           .where("REGION_ID", isEqualTo: regionId)
           .get();
+
+      print("🔥 Docs found: ${querySnapshot.docs.length}");
+
+      // Log each document to inspect its data
+      for (var doc in querySnapshot.docs) {
+        print("Document data: ${doc.data()}");  // Logs all route data
+      }
+
+      // Add each route to the list
       for (final doc in querySnapshot.docs) {
         final data = doc.data();
-        salesManagerRoutes.add(
-          RoutesForSalesManagerModel(
-            data["ROUTE_ID"] ?? "",
-            data["ROUTE_NAME"] ?? "",
-            data["REGION_NAME"] ?? "",
-            regionId,
-          ),
-        );
+
+        // Ensure data fields are present, log any missing fields
+        final routeId = data["ROUTE_ID"] ?? "";
+        final routeName = data["ROUTE_NO"] ?? "";
+        final regionName = data["REGION_NAME"] ?? "";
+
+        print("Adding route: $routeName with ID: $routeId");
+
+        // Add the route to the list
+        salesManagerRoutes.add(RoutesForSalesManagerModel(
+          routeId, routeName, regionName, regionId,
+        ));
       }
-print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
+
+      // Check the length of the final list
+      print("dnhnsubhudsbbv: ${salesManagerRoutes.length}");
+
+      // Notify listeners to update UI
       notifyListeners();
     } catch (e) {
+      // Log the error message
       debugPrint("❌ Error fetching sales manager routes: $e");
     }
   }
+
   void incrementMissing(ProductsForSalesManagerModel product) {
     product.quantity++;
     notifyListeners();
@@ -3349,7 +3372,7 @@ print("dnhnsubhudsbbv : ${salesManagerRoutes.length}");
   Map<String, Map<String, int>> routeCustomerCounts = {};
 
   Future<void> getSalesManagerRoutes(String regionId) async {
-print("Fdddddddddd$regionId");
+    print("Fdddddddddd$regionId");
 
     try {
       // String regionId = currentStaff!.staffRegionId;
@@ -3374,6 +3397,8 @@ print("Fdddddddddd$regionId");
       notifyListeners();
     }
   }
+
+
 
 
 //  customer details fetch ......
@@ -3803,6 +3828,7 @@ print("Fdddddddddd$regionId");
           .where("ROUTE_NUMBER", isEqualTo: route)
           .where("STATUS", isEqualTo: "COMPLETED")
           .get(),
+
       db.collection("BILLS")
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
@@ -3910,7 +3936,7 @@ print("Fdddddddddd$regionId");
     notifyListeners();
   }
   Future<void> fetchTodayDeliveriesCount(String rote, DateTime startDate, DateTime endDate) async {
-    print("ibgubgtbt  "+rote);
+    print("DEBUG: Route=$rote, StartDate=$startDate, EndDate=$endDate");
 
     totalCustomersCount=0;
     completedCustomersCount=0;
@@ -3924,6 +3950,7 @@ print("Fdddddddddd$regionId");
     notifyListeners();
 
     String today = DateFormat('EEEE').format(DateTime.now());
+
     final results = await Future.wait([
       db.collection('CUSTOMERS')
           .where("ROUTE_NUMBER", isEqualTo: rote)
@@ -4053,6 +4080,10 @@ print("Fdddddddddd$regionId");
     await fetchTodayOverView(rote, startDate, endDate);
 
     await fetchPetBottlesOverview(rote);
+    print("DEBUG: Total Customers: $totalCustomersCount");
+    print("DEBUG: Completed Bills Query Count: ${billQuerySnapshot.docs.length}");
+    print("DEBUG: Completed IDs: $billCustomerIds");
+    print("DEBUG: FilteredCustomers: ${filteredCustomers.length}");
 
     notifyListeners();
   }
@@ -4066,9 +4097,9 @@ print("Fdddddddddd$regionId");
  /// Building Settings......
 
   List<CustomerModel> buildingSettingsList = [];
-
   Future<void> getBuildingSettings(String routeNumber) async {
     try {
+
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String region = prefs.getString('region') ?? '';
       String regionId = prefs.getString('regionId') ?? '';
@@ -4086,16 +4117,126 @@ print("Fdddddddddd$regionId");
           .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
           .get();
 
+      Map<String, List<CustomerModel>> buildingGroupMap = {};
+      for (var doc in buildingsSnapshot.docs) {
+        CustomerModel customer = CustomerModel.fromJson(doc.data() as Map<String, dynamic>);
 
-      buildingSettingsList = buildingsSnapshot.docs
-          .map((doc) => CustomerModel.fromJson(doc.data() as Map<String, dynamic>))
-          .toList();
+        if (customer.buildingNumber.isNotEmpty) {
+          if (!buildingGroupMap.containsKey(customer.buildingNumber)) {
+            buildingGroupMap[customer.buildingNumber] = [];
+          }
+          buildingGroupMap[customer.buildingNumber]!.add(customer);
+        }
+      }
 
-   notifyListeners();
+
+      buildingSettingsList = buildingGroupMap.entries.map((entry) {
+        int totalBuildingBottles = entry.value.fold(0, (sum, customer) => sum + customer.dsrBottles);
+        CustomerModel firstCustomer = entry.value.first;
+        return CustomerModel(
+          addedAdminType: firstCustomer.addedAdminType,
+          customerPhoneNumbers: firstCustomer.customerPhoneNumbers,
+          addedByDate: firstCustomer.addedByDate,
+          addedByDateMillis: firstCustomer.addedByDateMillis,
+          addedById: firstCustomer.addedById,
+          addedByName: firstCustomer.addedByName,
+          addedByPhone: firstCustomer.addedByPhone,
+          addedDate: firstCustomer.addedDate,
+          bachelor: firstCustomer.bachelor,
+          buildingId: firstCustomer.buildingId,
+          buildingLocation: firstCustomer.buildingLocation,
+          buildingName: firstCustomer.buildingName,
+          buildingNameSearch: firstCustomer.buildingNameSearch,
+          buildingNumber: firstCustomer.buildingNumber,
+          coupons: firstCustomer.coupons,
+          couponAmount: firstCustomer.couponAmount,
+          couponCount: firstCustomer.couponCount,
+          couponPurchased: firstCustomer.couponPurchased,
+          currentPrize: firstCustomer.currentPrize,
+          currentSupplier: firstCustomer.currentSupplier,
+          currentWeeklyConsumption: firstCustomer.currentWeeklyConsumption,
+          customerCategory: firstCustomer.customerCategory,
+          customerId: firstCustomer.customerId,
+          customerName: firstCustomer.customerName,
+          customerPhone: firstCustomer.customerPhone,
+          customerPrice: firstCustomer.customerPrice,
+          customerStatus: firstCustomer.customerStatus,
+          deliveryDay: firstCustomer.deliveryDay,
+          dndStatus: firstCustomer.dndStatus,
+          // IMPORTANT: Override dsrBottles with total building bottles
+          dsrBottles: totalBuildingBottles,
+          emailId: firstCustomer.emailId,
+          enquiryDate: firstCustomer.enquiryDate,
+          enquiryId: firstCustomer.enquiryId,
+          enquiryStatus: firstCustomer.enquiryStatus,
+          existingCustomer: firstCustomer.existingCustomer,
+          fiveGallonBottle: firstCustomer.fiveGallonBottle,
+          floor: firstCustomer.floor,
+          followUpDate: firstCustomer.followUpDate,
+          followUpDateMillis: firstCustomer.followUpDateMillis,
+          landMark: firstCustomer.landMark,
+          latitude: firstCustomer.latitude,
+          location: firstCustomer.location,
+          longitude: firstCustomer.longitude,
+          mainRoad: firstCustomer.mainRoad,
+          nameSearch: firstCustomer.nameSearch,
+          numberOfDispenser: firstCustomer.numberOfDispenser,
+          paymentType: firstCustomer.paymentType,
+          products: firstCustomer.products,
+          recentlyAdded: firstCustomer.recentlyAdded,
+          region: firstCustomer.region,
+          regionId: firstCustomer.regionId,
+          remarks: firstCustomer.remarks,
+          requiredBottles: firstCustomer.requiredBottles,
+          roomNumber: firstCustomer.roomNumber,
+          routeNumber: firstCustomer.routeNumber,
+          saleDate: firstCustomer.saleDate,
+          saleDateMilli: firstCustomer.saleDateMilli,
+          sameAsMobile: firstCustomer.sameAsMobile,
+          streetName: firstCustomer.streetName,
+          totalAmount: firstCustomer.totalAmount,
+          whatsappNumber: firstCustomer.whatsappNumber,
+        );
+      }).toList();
+
+      // Notify listeners about the updated list
+      notifyListeners();
     } catch (e) {
+      // Print any errors that occur during the process
       print('Error fetching buildings: $e');
     }
   }
+
+  // Future<void> getBuildingSettings(String routeNumber) async {
+  //   try {
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     String region = prefs.getString('region') ?? '';
+  //     String regionId = prefs.getString('regionId') ?? '';
+  //
+  //     if (regionId.isEmpty) {
+  //       print('Region ID is empty');
+  //       notifyListeners();
+  //       return;
+  //     }
+  //
+  //     QuerySnapshot buildingsSnapshot = await db
+  //         .collection('CUSTOMERS')
+  //         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+  //         .where('REGION_ID', isEqualTo: regionId)
+  //         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+  //         .get();
+  //
+  //
+  //     buildingSettingsList = buildingsSnapshot.docs
+  //         .map((doc) => CustomerModel.fromJson(doc.data() as Map<String, dynamic>))
+  //         .toList();
+  //
+  //  notifyListeners();
+  //   } catch (e) {
+  //     print('Error fetching buildings: $e');
+  //   }
+  // }
+
 
   // update building section...
 
@@ -4366,7 +4507,7 @@ print("Fdddddddddd$regionId");
     _buildingSections[buildingNumber] = section;
     notifyListeners();
   }
-  String _changeroutes = "Select Route";
+  String _changeroutes = "";
   String get changeroutes => _changeroutes;
 
   void setChangeRoutes(String newRoute) {
@@ -4396,6 +4537,7 @@ print("Fdddddddddd$regionId");
 
   Map<String, String> routeIdMap = {};
   Future<void> getRouteNumbersForChange(String addedRegion) async {
+    print(addedRegion+"jjjjs");
     try {
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("ROUTES")
@@ -4414,7 +4556,8 @@ print("Fdddddddddd$regionId");
         }
       }
 
-      allRoutesSalesExecutiveChange = ["Select Route", ...fetchedRoutes];
+      allRoutesSalesExecutiveChange = [ ...fetchedRoutes];
+      print(fetchedRoutes.length.toString()+"fdddddddddddd");
       routeNumberChange = List.from(allRoutesSalesExecutiveChange);
 
       notifyListeners();
@@ -4681,6 +4824,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   }
 
   Future<void> fetchFOCData(String addedRegion) async {
+    print(addedRegion+"foc");
     try {
       combinedList.clear();
 
@@ -4720,9 +4864,10 @@ print("clmelvmev" +focDoc.id);
       }
 
       originalList = List.from(combinedList); // 🔥 Important
-      notifyListeners();
+      print(originalList.length.toString());
       countFOC = getFOCCount().toString();
 
+      notifyListeners();
       // Print the count
       print("Total FOC: $countFOC");
     } catch (e) {
@@ -4730,9 +4875,20 @@ print("clmelvmev" +focDoc.id);
     }
   }
 
+
+  bool _isLoadingForFoc = false;
+
+  bool get isLoadingForFoc => _isLoadingForFoc;
+
+  void setLoading(bool value) {
+    _isLoadingForFoc = value;
+    notifyListeners();
+  }
   Future<void> fetchFOCStatusWiseData(String addedRegion,String status,DateTime startDate, DateTime endDate,) async {
     print('fvfvfvfv');
     try {
+        _isLoadingForFoc = true;
+      notifyListeners();
       combinedList.clear();
 
       // Fetch all FOC requests with status = PENDING for the given region
@@ -4783,6 +4939,8 @@ print("clmelvmev" +focDoc.id);
       notifyListeners();
 
       countFOC = getFOCCount().toString();
+      _isLoadingForFoc = false;
+      notifyListeners();
       print("Total FOC: $countFOC");
     } catch (e, stack) {
       print("Error fetching FOC data: $e\n$stack");
@@ -5258,14 +5416,19 @@ print("clmelvmev" +focDoc.id);
   DateTime? get selectedDatess => _selectedDates;
   bool get isStatusLoadings => _isStatusLoading;
 
+  bool needsDataRefresh = true; // Add this flag
+  // ... other fields
 
+  void setNeedsDataRefresh(bool value) {
+    needsDataRefresh = value;
+    notifyListeners();
+  }
   Future<void> getDriverEnquiry(
       String staffId,
       String status,
       String region, {
         bool filterByDate = false,
         DateTime? filterDate,
-
       }) async {
     print("Staff ID: $staffId, Region: $region");
     try {
@@ -5280,6 +5443,7 @@ print("clmelvmev" +focDoc.id);
       }
 
       driverEnquiryList.clear();
+      filterdriverEnquiryList.clear();
 
       Query query = FirebaseFirestore.instance
           .collection("ENQUIRIES")
@@ -5291,6 +5455,7 @@ print("clmelvmev" +focDoc.id);
 
       if (querySnapshot.docs.isNotEmpty) {
         driverEnquiryList.clear();
+        filterdriverEnquiryList.clear();
 
         DateTime selectedDateTime = filterDate ?? _selectedDates ?? DateTime.now();
         DateTime selectedDateStart = DateTime(
@@ -5307,7 +5472,7 @@ print("clmelvmev" +focDoc.id);
         DateTime tomorrowEnd = todayEnd.add(const Duration(days: 1));
 
         int filteredCount = 0;
-       print(status+"fddddddddddd");
+        print(status + "fddddddddddd");
         for (var element in querySnapshot.docs) {
           Map<String, dynamic> map = element.data() as Map<String, dynamic>;
 
@@ -5323,9 +5488,10 @@ print("clmelvmev" +focDoc.id);
             Timestamp timestamp = map['FOLLOW_UP_DATE'];
             followUpDate = timestamp.toDate();
           }
-         print(selectedDateStart.toString()+"fffffffffffffffffe"+selectedDateEnd.toString());
+          print(selectedDateStart.toString() + "fffffffffffffffffe" + selectedDateEnd.toString());
+
           bool includeRecord = true;
-          if (isDateFilterActive ) {
+          if (isDateFilterActive) {
             if (status == "FOLLOW_UP") {
               includeRecord = followUpDate.isAfter(selectedDateStart) &&
                   followUpDate.isBefore(selectedDateEnd);
@@ -5333,10 +5499,8 @@ print("clmelvmev" +focDoc.id);
               includeRecord = enquiryDate.isAfter(selectedDateStart) &&
                   enquiryDate.isBefore(selectedDateEnd);
             }
-
-
           } else {
-            // ✅ Default filter for today/tomorrow
+            // Default filter for today/tomorrow
             bool isToday = enquiryDate.isAfter(todayStart) && enquiryDate.isBefore(todayEnd);
             bool isTomorrow =
                 enquiryDate.isAfter(tomorrowStart) && enquiryDate.isBefore(tomorrowEnd);
@@ -5377,6 +5541,7 @@ print("clmelvmev" +focDoc.id);
               "",
               map["LATITUDE"] ?? "",
               map["LONGITUDE"] ?? "",
+
             ));
           }
         }
@@ -5390,7 +5555,15 @@ print("clmelvmev" +focDoc.id);
           followUpCount = isDateFilterActive ? filteredCount : followUpCount;
         }
 
-        filterdriverEnquiryList = driverEnquiryList;
+        // Apply search filter if searchQuery exists
+        filterdriverEnquiryList = List.from(driverEnquiryList);
+        if (searchQuery.isNotEmpty) {
+          filterdriverEnquiryList = driverEnquiryList
+              .where((enquiry) =>
+          enquiry.customerName.toLowerCase().contains(searchQuery.toLowerCase()) ||
+              enquiry.buildingName.toLowerCase().contains(searchQuery.toLowerCase()))
+              .toList();
+        }
       } else {
         print("No records found for query");
         if (status == "SAVED") {
@@ -5409,12 +5582,26 @@ print("clmelvmev" +focDoc.id);
     }
   }
 
+  void searchDriverEnquiry(String query) {
+    searchQuery = query; // Store the query
+    if (query.isEmpty) {
+      filterdriverEnquiryList = List.from(driverEnquiryList); // Reset to full list
+    } else {
+      filterdriverEnquiryList = driverEnquiryList
+          .where((enquiry) =>
+      enquiry.customerName.toLowerCase().contains(query.toLowerCase()) ||
+          enquiry.buildingName.toLowerCase().contains(query.toLowerCase()))
+          .toList();
+    }
+    notifyListeners();
+  }
+
 
 
   void filterEnquiriesByDate(DateTime date) {
     _selectedDates = date;
     isDateFilterActive = true;
-
+    setNeedsDataRefresh(true); // Trigge
     // Resetting filtered list each time to avoid cumulative filters
     _filterdriverEnquiryList.clear();
 
@@ -7070,11 +7257,16 @@ print("clmelvmev" +focDoc.id);
     _selectedDate2 = date;
     notifyListeners();
   }
+
+
   Future<void> fetchRequiredBottlesForPendingBuilding(DateTime startDate, DateTime endDate, String id,String region,String route) async {
     buildingCustomerCount = 0;
     print('Starting fetchRequiredBottlesForPendingBuilding for ID: $id');
     salesBuildingsSMData = await fetchBuildingFloorPendingEnquiry(startDate, endDate, id,region,route);
     filterSalesBuildingsSMData = salesBuildingsSMData;
+    if (_searchQuery.isNotEmpty) {
+      filterBuildingsBySearchQuery(_searchQuery); // Reapply search
+    }
     print('filterSalesBuildingsSMData buildings: ${salesBuildingsSMData?.buildings.keys.toList()}');
     buildingCustomerCount = salesBuildingsSMData?.buildings.values.fold<int>(0, (total, building) {
       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
@@ -7159,6 +7351,9 @@ print("clmelvmev" +focDoc.id);
   Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate,String id,String region,String route) async {
     buildingCustomerCount=0;
     filterSalesBuildingsSMData = await fetchCompletedBuildingFloorEnquiry(startDate,endDate,id,region,route);
+    if (_searchQuery.isNotEmpty) {
+      filterBuildingsBySearchQuery(_searchQuery); // Reapply search
+    }
     buildingCustomerCount=filterSalesBuildingsSMData?.buildings.values.fold<int>(0, (total, building) {
       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
         return floorTotal + floor.enquiries.length;});})?? 0;
@@ -7211,6 +7406,9 @@ print("clmelvmev" +focDoc.id);
   Future<void> fetchCancelledForBuilding (var startDate,var endDate) async {
     buildingCustomerCount=0;
     filterSalesBuildingsSMData = await fetchCancelledBuildingFloorEnquiry(startDate,endDate);
+    if (_searchQuery.isNotEmpty) {
+      filterBuildingsBySearchQuery(_searchQuery); // Reapply search
+    }
     buildingCustomerCount=filterSalesBuildingsSMData?.buildings.values.fold<int>(0, (total, building) {
       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
         return floorTotal + floor.enquiries.length;});})?? 0;
@@ -7248,6 +7446,32 @@ print("clmelvmev" +focDoc.id);
 
     filterSalesBuildingsSMData = filterSalesBuildingsSMData!.copyWith(buildings: updatedBuildings);
     // notifyIsExpandingList(false);
+    notifyListeners();
+  }
+  String _searchQuery = '';
+
+
+  void setSearchQuery(String query) {
+    _searchQuery = query;
+    filterBuildingsBySearchQuery(query);
+  }
+  void filterBuildingsBySearchQuery(String query) {
+    if (query.trim().isEmpty || salesBuildingsSMData == null) {
+      // Reset to original data if query is empty
+      filterSalesBuildingsSMData = salesBuildingsSMData;
+    } else {
+      // Use the searchEnquiries method to filter data
+
+      filterSalesBuildingsSMData = salesBuildingsSMData!.searchEnquiries(query);
+    }
+
+    // Recalculate buildingCustomerCount
+    buildingCustomerCount = filterSalesBuildingsSMData?.buildings.values.fold<int>(0, (total, building) {
+      return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
+        return floorTotal + floor.enquiries.length;
+      });
+    }) ?? 0;
+
     notifyListeners();
   }
 

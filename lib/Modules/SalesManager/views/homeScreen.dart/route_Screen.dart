@@ -210,7 +210,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                         smPro.salesMenForRouteSelect(progressBarItem.routeNumber);
                         smPro.driverForRouteSelect(progressBarItem.routeNumber);
                         smPro.getBuildingSettings(progressBarItem.routeNumber);
-                        smPro.getSalesmen();
+                        // smPro.getSalesmen(progressBarItem.routeI);
                         callNext(
                           RouteDetailsScreen(
                             addedById: addedById,

@@ -79,7 +79,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                               ),
                               child: Column(
                                 children: [
-                                  Expanded(child: _buildMainTableSection(context))
+                                   Expanded(child: _buildMainTableSection(context))
                                 ],
                               ),
                             ),
@@ -199,7 +199,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                 text: "${amountFormat(cashier.totalSalesByCashAmount+cashier.totalSalesByCardAmount)} AED",
                 fontSize: 32,
                 fontweight: wt800,
-                color: green3F9D2C,
+                color: greenCB00,
               );
             }
           ),

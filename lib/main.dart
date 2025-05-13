@@ -413,6 +413,8 @@ void main() async {
           create: (context) => HeadCashierMainProvider(),),
         ChangeNotifierProvider(
           create: (context) => CashierSettlementProvider(),),
+        ChangeNotifierProvider(
+          create: (context) => AuthProviderForServiceTechnician(),),
   ], child: const MyApp()));
 }
 
@@ -450,10 +452,10 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForStoreOperator(),
             // home: HomeScreenForAdmin(),
-            // home: LoginScreenForCashier(),
+            // home: LoginScreenForCashier/(),
             // home: LoopScreen(),
             // home: const SplashScreenForCashier(),
-            // home: SplashScreenForDriver(),
+            // home: SplashScreenForDriver(flutter build web),
             // home: SplashScreenForSE(),
             // home: SplashScreenForHeadCashier(),
             // home: LoginScreenForHC(),

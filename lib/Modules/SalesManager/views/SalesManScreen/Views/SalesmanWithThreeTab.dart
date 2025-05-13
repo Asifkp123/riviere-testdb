@@ -75,6 +75,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
   DateTime selectedDate = DateTime.now(); // Define this in your State class
   DateTime currentMonth =  DateTime.now();
   final ScrollController scrollController = ScrollController();
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
   @override
   void initState() {
     super.initState();
@@ -87,11 +89,45 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
       selectedDate, // Add the selectedDate
     );
   }
+  void _onSearchChanged(String query) {
+    if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
+    _debounceTimer = Timer(Duration(milliseconds: 300), () {
+      setState(() {
+        _searchQuery = query;
+        final salesmanProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+        salesmanProvider.setSearchQuery(query);
+        contentFuture = getContentForSelectedCategory(
+          _currentCategory!,
+          widget.staffId,
+          widget.addedRegion,
+          widget.staffRoutes,
+          context,
+          selectedDate,
+        );
+      });
+    });
+  }
 
   void _debouncedCategoryChange(String category, SalesmanProvider_SalesManager provider) {
     if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
-    _debounceTimer = Timer(Duration(milliseconds: 300), () {
+    _debounceTimer = Timer(Duration(milliseconds: 100), () {
       provider.setSalesMenCategory(category);
+      // Clear the search controller and reset the search query
+      _searchController.clear();
+      _searchQuery = '';
+      final salesmanProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+      salesmanProvider.setSearchQuery(''); // Reset the search query in the provider
+      // Update contentFuture to reflect the new category and cleared search
+      setState(() {
+        contentFuture = getContentForSelectedCategory(
+          category,
+          widget.staffId,
+          widget.addedRegion,
+          widget.staffRoutes,
+          context,
+          selectedDate,
+        );
+      });
     });
   }
   List<String> productType = [
@@ -187,11 +223,14 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.start,
                                             children: [
-                                              Text_Widget(
-                                                text: widget.staffName,
-                                                fontSize: 14,
-                                                fontweight: FontWeight.w500,
-                                                color: black1111,
+                                              SizedBox(
+                                                width:100,
+                                                child: Text_Widget(
+                                                  text: widget.staffName,
+                                                  fontSize: 14,
+                                                  fontweight: FontWeight.w500,
+                                                  color: black1111,
+                                                ),
                                               ),
                                               RichText(
                                                 text: TextSpan(
@@ -931,11 +970,14 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
               CustomTabBarThree(
               showServiceTab: false,
               onCategorySelected: (category) => _debouncedCategoryChange(category, phoneOrderProvider),
+
     ),
 
               sizedBoxHT10,
-              const SearchBar_Widget(
+               SearchBar_Widget(
                 label: "Search",
+                onChanged: _onSearchChanged,
+                 controller: _searchController,
               ),
               // sizedBoxHT28,
               sizedBoxHT18,

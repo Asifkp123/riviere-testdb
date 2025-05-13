@@ -107,7 +107,11 @@ class SalesManagerHomeScreen extends StatelessWidget {
                       // Header
                       InkWell(
                         onTap: () {
-                          mainPro.fetchTodayDeliveriesCountProgress(regionId,DateTime.now(),DateTime.now());
+                          DateTime day = DateTime.now();
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                           mainPro.fetchTodayDeliveriesCount(regionId,firstDate,endDate);
+                          mainPro.fetchTodayDeliveriesCountProgress(regionId,firstDate,endDate);
                           callNext( SalesManagerRouteScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion: addedRegion,), context);
                         },
                         child: SizedBox(
@@ -873,7 +877,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                     child:Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
                         builder: (context32,salesManagerPro,smPro,child) {
                         return InkWell(
-                          onTap: () {
+                          onTap: () async{
                             salesManagerPro.selectedRoute='';
                             salesManagerPro.salesReportFromDate='';
                             salesManagerPro.salesReportToDate='';
@@ -881,10 +885,13 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-                            salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',firstDate,endDate);
+                            await salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',firstDate,endDate);
                             print("region id "+addedRegion);
+                            print("region  "+regionId);
                             salesManagerPro.getRouteNumbersForChange(addedRegion);
-                            callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion: addedRegion,), context);
+                            callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion: addedRegion,addedRegionId: regionId,), context);
+                            await salesManagerPro.getRouteNumbersForChange(addedRegion);
+                            callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion: addedRegion,addedRegionId: regionId,), context);
                           },
                           child: Container(
                             width: width / 2.3,

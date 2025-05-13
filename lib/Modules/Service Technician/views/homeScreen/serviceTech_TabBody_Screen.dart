@@ -33,7 +33,15 @@ import 'fecilityCompletedServiceDetails_Screen.dart';
 import 'otherBrandProduct_Screen.dart';
 
 class ServiceTechTabBodyScreen extends StatelessWidget {
-  const ServiceTechTabBodyScreen({super.key});
+  String userName;
+  String userId;
+  String userPhone;
+  String userRouteNumber;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+  String userPhoto;
+   ServiceTechTabBodyScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
 
   @override
   Widget build(BuildContext context) {
@@ -42,64 +50,74 @@ class ServiceTechTabBodyScreen extends StatelessWidget {
     return
       Scaffold(
         backgroundColor: whiteF4F4,
-            body:
-            SingleChildScrollView(
-              child: Consumer<ServiceTechProvider>(
-                  builder: (context,value,_) {
-                    String selectedCategory = value.selectedCategoryForServiceTech;
-                    return Column(
-                      children: [
-                         sizedBoxHT12,
-                        ServiceTechTabBar2(
-                          selectedCategory: selectedCategory,
-                          onCategorySelected: (category) {
-                            value.setCategoryForServiceTechCategory(category);
-                          },
-                          firstCategory: 'Facility',
-                          secondCategory: 'Sale',
-
-                        ),
-              
-                        sizedBoxHT8,
-                        _getContentForAllSelectedCategoryForServiceTech(selectedCategory,context),
-                        sizedBoxHT25,
-              
-                      ],
-                    );
-                  }
-              ),
-            ),
+        body: SingleChildScrollView(
+          child: Consumer<ServiceTechProvider>(
+            builder: (context, value, _) {
+              String selectedCategory = value.selectedCategoryForServiceTech;
+              return SizedBox(
+                height: MediaQuery.of(context).size.height, // Constrain to screen height
+                child: Column(
+                  children: [
+                    sizedBoxHT12,
+                    ServiceTechTabBar2(
+                      selectedCategory: selectedCategory,
+                      onCategorySelected: (category) {
+                        value.setCategoryForServiceTechCategory(category);
+                      },
+                      firstCategory: 'Facility',
+                      secondCategory: 'Sale',
+                    ),
+                    sizedBoxHT8,
+                    Expanded( // Use Expanded to give remaining space to content
+                      child: _getContentForAllSelectedCategoryForServiceTech(
+                        selectedCategory,
+                        context,
+                        userId,
+                        userName,
+                        userPhone,
+                        userRouteNumber,
+                        userRegionId,
+                        userRegion,
+                        userDesignation,
+                        userPhoto,
+                      ),
+                    ),
+                    sizedBoxHT25,
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
         resizeToAvoidBottomInset: false,
-        floatingActionButton: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        floatingActionButton: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             SizedBox(),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                padding: EdgeInsets.symmetric(vertical: 13,horizontal: 8),
+                padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
                 elevation: 5,
                 backgroundColor: blue008E,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                // fixedSize: Size.fromHeight(50)
               ),
               onPressed: () {
                 print("Service Report Button clicked");
                 callNext(ServiceReportScreen(), context);
               },
               child: Container(
-                // padding: EdgeInsets.symmetric(vertical: 5),
-                child: Row(mainAxisSize: MainAxisSize.min,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Image.asset("assets/images/report.png",scale: 4,),
-                    const SizedBox(width: 5,),
+                    Image.asset("assets/images/report.png", scale: 4),
+                    const SizedBox(width: 5),
                     Text(
                       "Service Report",
-                      style: GoogleFonts.poppins(
-                          fontSize: 14, color: Colors.white
-                      ),
+                      style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
                     ),
                   ],
                 ),
@@ -108,55 +126,170 @@ class ServiceTechTabBodyScreen extends StatelessWidget {
           ],
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-
-            );
+      );
   }
 }
 
 class IssueListScreen extends StatelessWidget {
-  final List<Map<String, dynamic>> issues = [
-    {'status': 'Picked Up', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/pickupVan.png"},
-    {'status': 'Pending', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/avg_pace.png"},
-    {'status': 'In Progress', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/loading.png"},
-    {'status': 'Postponed', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/postponedTime.png"},
-    {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
-    {'status': 'Returned', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/truck-return.png"},
-    {'status': 'Completed', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/tick.png"},
+  final String userName;
+  final String userId;
+  final String userPhone;
+  final String userRouteNumber;
+  final String userRegionId;
+  final String userRegion;
+  final String userDesignation;
+  final String userPhoto;
 
+  // Static const list of issues
+  static const List<Map<String, String>> issues = [
+    {
+      'status': 'Picked Up',
+      'title': 'Overheating',
+      'subtitle': 'Mini Water Dispenser',
+      'image': 'assets/images/pickupVan.png'
+    },
+    {
+      'status': 'Pending',
+      'title': 'Overheating',
+      'subtitle': 'Mini Water Dispenser',
+      'image': 'assets/images/avg_pace.png'
+    },
+    {
+      'status': 'In Progress',
+      'title': 'Overheating',
+      'subtitle': 'Mini Water Dispenser',
+      'image': 'assets/images/loading.png'
+    },
+    {
+      'status': 'Postponed',
+      'title': 'Overheating',
+      'subtitle': 'Mini Water Dispenser',
+      'image': 'assets/images/postponedTime.png'
+    },
+    {
+      'status': 'Serviced',
+      'title': 'Overheating',
+      'subtitle': 'Mini Water Dispenser',
+      'image': 'assets/images/power-service.png'
+    },
+    {
+      'status': 'Returned',
+      'title': 'Overheating',
+      'subtitle': 'Mini Water Dispenser',
+      'image': 'assets/images/truck-return.png'
+    },
+    {
+      'status': 'Completed',
+      'title': 'Overheating',
+      'subtitle': 'Mini Water Dispenser',
+      'image': 'assets/images/tick.png'
+    },
   ];
+
+  const IssueListScreen({
+    Key? key,
+    required this.userName,
+    required this.userId,
+    required this.userPhone,
+    required this.userRouteNumber,
+    required this.userRegionId,
+    required this.userRegion,
+    required this.userDesignation,
+    required this.userPhoto,
+  }) : super(key: key);
+
+  // Map index to destination screen
+  Widget _getDestinationScreen(int index) {
+    switch (index) {
+      case 0:
+        return ScanQrScreen(
+          userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          userRouteNumber: userRouteNumber,
+          userRegionId: userRegionId,
+          userRegion: userRegion,
+          userDesignation: userDesignation,
+            userPhoto: userPhoto
+        );
+      case 1:
+        return FacilityPendingServiceDetailsScreen(
+          userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          userRouteNumber: userRouteNumber,
+          userRegionId: userRegionId,
+          userRegion: userRegion,
+          userDesignation: userDesignation,
+            userPhoto: userPhoto
+        );
+      case 2:
+        return FacilityInProgressServiceDetailsScreen(
+          userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          userRouteNumber: userRouteNumber,
+          userRegionId: userRegionId,
+          userRegion: userRegion,
+          userDesignation: userDesignation,
+            userPhoto: userPhoto
+        );
+      case 3:
+        return FacilityPostponedServiceDetailsScreen(
+          userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          userRouteNumber: userRouteNumber,
+          userRegionId: userRegionId,
+          userRegion: userRegion,
+          userDesignation: userDesignation,userPhoto: userPhoto
+        );
+      case 4:
+        return const FacilityServicedServiceDetailsScreen();
+      case 5:
+        return const FacilityReturnServiceDetailsScreen();
+      case 6:
+      default:
+        return const FacilityCompletedServiceDetailsScreen();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-        scrollDirection: Axis.vertical,
-        physics: const ScrollPhysics(),
-        shrinkWrap: true,
-        itemCount: issues.length,
-        itemBuilder: (context, index) {
-          final issue = issues[index];
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4,vertical: 8),
-            child: InkWell(
-              onTap: (){
-                callNext(index==0?ScanQrScreen():
-                index==1?FacilityPendingServiceDetailsScreen():
-                index==2?FacilityInProgressServiceDetailsScreen():
-                index==3?FacilityPostponedServiceDetailsScreen():
-                index==4?FacilityServicedServiceDetailsScreen():
-                index==5?FacilityReturnServiceDetailsScreen():
-                FacilityCompletedServiceDetailsScreen(), context);
+    return Scaffold(
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView.builder(
+              scrollDirection: Axis.vertical,
+              physics: const AlwaysScrollableScrollPhysics(),
+              shrinkWrap: true,
+              itemCount: issues.length,
+              itemBuilder: (context, index) {
+                final issue = issues[index];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                  child: InkWell(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => _getDestinationScreen(index)),
+                      );
+                    },
+                    child: IssueCard(
+                      status: issue['status']!,
+                      title: issue['title']!,
+                      subtitle: issue['subtitle']!,
+                      image: issue['image']!,
+                    ),
+                  ),
+                );
               },
-              child: IssueCard(
-                status: issue['status'],
-                title: issue['title'],
-                subtitle: issue['subtitle'],
-                image: issue['image'],
-              ),
             ),
-          );
-        },
-      );
-
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -567,6 +700,15 @@ class IssueCard extends StatelessWidget {
 }
 
 class SalesIssueListScreen extends StatelessWidget {
+  final String userName;
+  final String userId;
+  final String userPhone;
+  final String userRouteNumber;
+  final String userRegionId;
+  final String userRegion;
+  final String userDesignation;
+ final String userPhoto;
+
   final List<Map<String, dynamic>> issues = [
     {'status': 'Picked Up', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/pickupVan.png"},
     {'status': 'Pending', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/avg_pace.png"},
@@ -577,7 +719,17 @@ class SalesIssueListScreen extends StatelessWidget {
     {'status': 'Completed', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/tick.png"},
 
   ];
-
+   SalesIssueListScreen({
+    Key? key,
+    required this.userName,
+    required this.userId,
+    required this.userPhone,
+    required this.userRouteNumber,
+    required this.userRegionId,
+    required this.userRegion,
+    required this.userDesignation,
+     required this.userPhoto
+  }) : super(key: key);
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
@@ -591,10 +743,42 @@ class SalesIssueListScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 4,vertical: 8),
             child: InkWell(
               onTap: (){
-                callNext(index==0?ScanQrScreen():
-                index==1?SalesPendingServiceDetailsScreen():
-                index==2?SalesInProgressServiceDetailsScreen():
-                index==3?SalesPostponedServiceDetailsScreen():
+                callNext(index==0?ScanQrScreen(userId: userId,
+                  userName: userName,
+                  userPhone: userPhone,
+                  userRouteNumber: userRouteNumber,
+                  userRegionId: userRegionId,
+                  userRegion: userRegion,
+                  userDesignation: userDesignation,
+                    userPhoto: userPhoto
+                ):
+                index==1?SalesPendingServiceDetailsScreen(userId: userId,
+                  userName: userName,
+                  userPhone: userPhone,
+                  userRouteNumber: userRouteNumber,
+                  userRegionId: userRegionId,
+                  userRegion: userRegion,
+                  userDesignation: userDesignation,
+                    userPhoto: userPhoto):
+                index==2?SalesInProgressServiceDetailsScreen(userId: userId,
+                  userName: userName,
+                  userPhone: userPhone,
+                  userRouteNumber: userRouteNumber,
+                  userRegionId: userRegionId,
+                  userRegion: userRegion,
+                  userDesignation: userDesignation,
+                    userPhoto: userPhoto
+                ):
+                index==3?SalesPostponedServiceDetailsScreen(userId: userId,
+                  userName: userName,
+                  userPhone: userPhone,
+                  userRouteNumber: userRouteNumber,
+                  userRegionId: userRegionId,
+                  userRegion: userRegion,
+                  userDesignation: userDesignation,
+                    userPhoto: userPhoto
+                ):
+
                 index==4?SalesServicedServiceDetailsScreen():
                 index==5?SalesReturnServiceDetailsScreen():
                 SalesCompletedServiceDetailsScreen(), context);
@@ -1018,20 +1202,52 @@ class SalesIssueCard extends StatelessWidget {
   }
 }
 
-Widget _getContentForAllSelectedCategoryForServiceTech(String category,BuildContext context) {
+Widget _getContentForAllSelectedCategoryForServiceTech(String category,BuildContext context, String userName,
+String userId,
+String userPhone,
+String userRouteNumber,
+String userRegionId,
+String userRegion,
+String userDesignation,
+    String userPhoto
+    ) {
   switch (category) {
     case "Facility":
-      return IssueListScreen();
+      return IssueListScreen(userId: userId,
+        userName: userName,
+        userPhone: userPhone,
+        userRouteNumber: userRouteNumber,
+        userRegionId: userRegionId,
+        userRegion: userRegion,
+        userDesignation: userDesignation,
+          userPhoto: userPhoto
+      );
     case "Sale":
-      return SalesIssueListScreen();
+      return SalesIssueListScreen(userId: userId,
+        userName: userName,
+        userPhone: userPhone,
+        userRouteNumber: userRouteNumber,
+        userRegionId: userRegionId,
+        userRegion: userRegion,
+        userDesignation: userDesignation,
+          userPhoto: userPhoto
+      );
     default:
       return const Center(child: Text("No Data Available"));
   }
 }
 
 class ServiceTechTabBodyScreenPickedUp extends StatelessWidget {
+  String userName;
+  String userId;
+  String userPhone;
+  String userRouteNumber;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+  String userPhoto;
   String? selectedServiceSubCategory;
-  ServiceTechTabBodyScreenPickedUp({super.key,this.selectedServiceSubCategory});
+  ServiceTechTabBodyScreenPickedUp({super.key,this.selectedServiceSubCategory,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
 
   @override
   Widget build(BuildContext context) {
@@ -1065,7 +1281,13 @@ class ServiceTechTabBodyScreenPickedUp extends StatelessWidget {
                   ),
 
                   const SizedBox(height: 10,),
-                  _getContentForPickupSelectedCategoryForServiceTech(selectedCategory,context),
+                  _getContentForPickupSelectedCategoryForServiceTech(selectedCategory,context, userId,
+                     userName,
+                     userPhone,
+                     userRouteNumber,
+                     userRegionId,
+                     userRegion,
+                     userDesignation,userPhoto),
 
                 ],
               );
@@ -1075,23 +1297,61 @@ class ServiceTechTabBodyScreenPickedUp extends StatelessWidget {
     );
   }
 }
-Widget _getContentForPickupSelectedCategoryForServiceTech(String category,BuildContext context) {
+Widget _getContentForPickupSelectedCategoryForServiceTech(String category,BuildContext context,  String userName,
+String userId,
+String userPhone,
+String userRouteNumber,
+String userRegionId,
+String userRegion,
+String userDesignation,
+String userPhoto,
+    ) {
   switch (category) {
     case "Facility":
-      return IssueListScreenPickedUp();
+      return IssueListScreenPickedUp(userId: userId,
+        userName: userName,
+        userPhone: userPhone,
+        userRouteNumber: userRouteNumber,
+        userRegionId: userRegionId,
+        userRegion: userRegion,
+        userDesignation: userDesignation,userPhoto: userPhoto);
     case "Sale":
-      return SalesIssueListScreenPickedUp();
+      return SalesIssueListScreenPickedUp(userId: userId,
+        userName: userName,
+        userPhone: userPhone,
+        userRouteNumber: userRouteNumber,
+        userRegionId: userRegionId,
+        userRegion: userRegion,
+        userDesignation: userDesignation,userPhoto: userPhoto);
     default:
       return const Center(child: Text("No Data Available"));
   }
 }
 
 class IssueListScreenPickedUp extends StatelessWidget {
+  final String userName;
+  final String userId;
+  final String userPhone;
+  final String userRouteNumber;
+  final String userRegionId;
+  final String userRegion;
+  final String userDesignation;
+  final String userPhoto;
   final List<Map<String, dynamic>> issues = [
     {'status': 'Picked Up', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/pickupVan.png"},
     {'status': 'Picked Up', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/pickupVan.png"},
   ];
-
+  IssueListScreenPickedUp({
+    Key? key,
+    required this.userName,
+    required this.userId,
+    required this.userPhone,
+    required this.userRouteNumber,
+    required this.userRegionId,
+    required this.userRegion,
+    required this.userDesignation,
+    required this.userPhoto,
+  }) : super(key: key);
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
@@ -1105,7 +1365,19 @@ class IssueListScreenPickedUp extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: InkWell(
             onTap:(){
-              callNext(index==0?ScanQrScreen():OtherBrandProductScreen(), context);
+              callNext(index==0?ScanQrScreen(userId: userId,
+                userName: userName,
+                userPhone: userPhone,
+                userRouteNumber: userRouteNumber,
+                userRegionId: userRegionId,
+                userRegion: userRegion,
+                userDesignation: userDesignation,userPhoto:userPhoto):OtherBrandProductScreen(userId: userId,
+                userName: userName,
+                userPhone: userPhone,
+                userRouteNumber: userRouteNumber,
+                userRegionId: userRegionId,
+                userRegion: userRegion,
+                userDesignation: userDesignation,userPhoto:userPhoto), context);
             },
             child: IssueCardPickedUp(
               status: issue['status'], // Correct key
@@ -1373,11 +1645,29 @@ class IssueCardPickedUp extends StatelessWidget {
 }
 
 class SalesIssueListScreenPickedUp extends StatelessWidget {
+  final String userName;
+  final String userId;
+  final String userPhone;
+  final String userRouteNumber;
+  final String userRegionId;
+  final String userRegion;
+  final String userDesignation;
+  final String userPhoto;
   final List<Map<String, dynamic>> issues = [
     {'status': 'Picked Up', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/pickupVan.png"},
     {'status': 'Picked Up', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/pickupVan.png"},
   ];
-
+   SalesIssueListScreenPickedUp({
+    Key? key,
+    required this.userName,
+    required this.userId,
+    required this.userPhone,
+    required this.userRouteNumber,
+    required this.userRegionId,
+    required this.userRegion,
+    required this.userDesignation,
+    required this.userPhoto,
+  }) : super(key: key);
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
@@ -1391,7 +1681,19 @@ class SalesIssueListScreenPickedUp extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: InkWell(
             onTap: (){
-              callNext(index==0?ScanQrScreen():OtherBrandProductScreen(), context);
+              callNext(index==0?ScanQrScreen(userId: userId,
+                userName: userName,
+                userPhone: userPhone,
+                userRouteNumber: userRouteNumber,
+                userRegionId: userRegionId,
+                userRegion: userRegion,
+                userDesignation: userDesignation,userPhoto: userPhoto):OtherBrandProductScreen(userId: userId,
+                userName: userName,
+                userPhone: userPhone,
+                userRouteNumber: userRouteNumber,
+                userRegionId: userRegionId,
+                userRegion: userRegion,
+                userDesignation: userDesignation,userPhoto: userPhoto), context);
             },
             child: SalesIssueCardPickedUp(
               status: issue['status'], // Correct key
@@ -1659,7 +1961,15 @@ class SalesIssueCardPickedUp extends StatelessWidget {
 }
 
 class ServiceTechTabBodyScreenPending extends StatelessWidget {
-  const ServiceTechTabBodyScreenPending({super.key});
+  String userName;
+  String userId;
+  String userPhone;
+  String userRouteNumber;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+  String userPhoto;
+   ServiceTechTabBodyScreenPending({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
 
   @override
   Widget build(BuildContext context) {
@@ -1685,7 +1995,13 @@ class ServiceTechTabBodyScreenPending extends StatelessWidget {
                   ),
 
                   const SizedBox(height: 10,),
-                  _getContentForPendingSelectedCategoryForServiceTech(selectedCategory,context),
+                  _getContentForPendingSelectedCategoryForServiceTech(selectedCategory,context, userId,
+                     userName,
+                     userPhone,
+                     userRouteNumber,
+                     userRegionId,
+                     userRegion,
+                     userDesignation,userPhoto),
 
                 ],
               );
@@ -1696,12 +2012,31 @@ class ServiceTechTabBodyScreenPending extends StatelessWidget {
   }
 }
 
-Widget _getContentForPendingSelectedCategoryForServiceTech(String category,BuildContext context) {
+Widget _getContentForPendingSelectedCategoryForServiceTech(String category,BuildContext context, String userName,
+String userId,
+String userPhone,
+String userRouteNumber,
+String userRegionId,
+String userRegion,
+String userDesignation,
+String userPhoto) {
   switch (category) {
     case "Facility":
-      return IssueListScreenPending();
+      return IssueListScreenPending(userId: userId,
+        userName: userName,
+        userPhone: userPhone,
+        userRouteNumber: userRouteNumber,
+        userRegionId: userRegionId,
+        userRegion: userRegion,
+        userDesignation: userDesignation,userPhoto: userPhoto);
     case "Sale":
-      return SalesIssueListScreenPending();
+      return SalesIssueListScreenPending(userId: userId,
+        userName: userName,
+        userPhone: userPhone,
+        userRouteNumber: userRouteNumber,
+        userRegionId: userRegionId,
+        userRegion: userRegion,
+        userDesignation: userDesignation,userPhoto: userPhoto);
     default:
       return const Center(child: Text("No Data Available"));
   }
@@ -1709,11 +2044,29 @@ Widget _getContentForPendingSelectedCategoryForServiceTech(String category,Build
 
 
 class IssueListScreenPending extends StatelessWidget {
+  final String userName;
+  final String userId;
+  final String userPhone;
+  final String userRouteNumber;
+  final String userRegionId;
+  final String userRegion;
+  final String userDesignation;
+  final String userPhoto;
   final List<Map<String, dynamic>> issues = [
     {'status': 'Pending', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/avg_pace.png"},
     {'status': 'Pending', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/avg_pace.png"},
   ];
-
+   IssueListScreenPending({
+    Key? key,
+    required this.userName,
+    required this.userId,
+    required this.userPhone,
+    required this.userRouteNumber,
+    required this.userRegionId,
+    required this.userRegion,
+    required this.userDesignation,
+    required this.userPhoto,
+  }) : super(key: key);
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
@@ -1727,7 +2080,13 @@ class IssueListScreenPending extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: InkWell(
             onTap: (){
-              callNext(FacilityPendingServiceDetailsScreen(), context);
+              callNext(FacilityPendingServiceDetailsScreen(userId: userId,
+                userName: userName,
+                userPhone: userPhone,
+                userRouteNumber: userRouteNumber,
+                userRegionId: userRegionId,
+                userRegion: userRegion,
+                userDesignation: userDesignation,userPhoto: userPhoto), context);
             },
             child: IssueCardPending(
               status: issue['status'], // Correct key
@@ -2024,10 +2383,29 @@ class IssueCardPending extends StatelessWidget {
 }
 
 class SalesIssueListScreenPending extends StatelessWidget {
+  final String userName;
+  final String userId;
+  final String userPhone;
+  final String userRouteNumber;
+  final String userRegionId;
+  final String userRegion;
+  final String userDesignation;
+  final String userPhoto;
   final List<Map<String, dynamic>> issues = [
     {'status': 'Pending', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/avg_pace.png"},
     {'status': 'Pending', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/avg_pace.png"},
   ];
+   SalesIssueListScreenPending({
+    Key? key,
+    required this.userName,
+    required this.userId,
+    required this.userPhone,
+    required this.userRouteNumber,
+    required this.userRegionId,
+    required this.userRegion,
+    required this.userDesignation,
+    required this.userPhoto,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -2042,7 +2420,13 @@ class SalesIssueListScreenPending extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: InkWell(
             onTap: (){
-              callNext(SalesPendingServiceDetailsScreen(), context);
+              callNext(SalesPendingServiceDetailsScreen(userId: userId,
+                userName: userName,
+                userPhone: userPhone,
+                userRouteNumber: userRouteNumber,
+                userRegionId: userRegionId,
+                userRegion: userRegion,
+                userDesignation: userDesignation,userPhoto:userPhoto), context);
             },
             child: SalesIssueCardPending(
               status: issue['status'], // Correct key
@@ -2339,7 +2723,15 @@ class SalesIssueCardPending extends StatelessWidget {
 }
 
 class ServiceTechTabBodyScreenInProgress extends StatelessWidget {
-  const ServiceTechTabBodyScreenInProgress({super.key});
+  String userName;
+  String userId;
+  String userPhone;
+  String userRouteNumber;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+  String userPhoto;
+   ServiceTechTabBodyScreenInProgress({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
 
   @override
   Widget build(BuildContext context) {
@@ -2365,7 +2757,12 @@ class ServiceTechTabBodyScreenInProgress extends StatelessWidget {
                   ),
 
                   const SizedBox(height: 10,),
-                  _getContentForInProgressSelectedCategoryForServiceTech(selectedCategory,context),
+                  _getContentForInProgressSelectedCategoryForServiceTech(selectedCategory,context, userId,
+                     userName,
+                     userPhone,
+                     userRouteNumber,
+                     userRegionId,
+                     userRegion,  userDesignation,userPhoto),
 
                 ],
               );
@@ -2376,12 +2773,31 @@ class ServiceTechTabBodyScreenInProgress extends StatelessWidget {
   }
 }
 
-Widget _getContentForInProgressSelectedCategoryForServiceTech(String category,BuildContext context) {
+Widget _getContentForInProgressSelectedCategoryForServiceTech(String category,BuildContext context,  String userName,
+String userId,
+String userPhone,
+String userRouteNumber,
+String userRegionId,
+String userRegion,
+String userDesignation,
+String userPhoto) {
   switch (category) {
     case "Facility":
-      return IssueListScreenInProgress();
+      return IssueListScreenInProgress(userId: userId,
+        userName: userName,
+        userPhone: userPhone,
+        userRouteNumber: userRouteNumber,
+        userRegionId: userRegionId,
+        userRegion: userRegion,
+        userDesignation: userDesignation,userPhoto: userPhoto);
     case "Sale":
-      return SalesIssueListScreenInProgress();
+      return SalesIssueListScreenInProgress(userId: userId,
+        userName: userName,
+        userPhone: userPhone,
+        userRouteNumber: userRouteNumber,
+        userRegionId: userRegionId,
+        userRegion: userRegion,
+        userDesignation: userDesignation,userPhoto: userPhoto);
     default:
       return const Center(child: Text("No Data Available"));
   }
@@ -2389,10 +2805,29 @@ Widget _getContentForInProgressSelectedCategoryForServiceTech(String category,Bu
 
 
 class IssueListScreenInProgress extends StatelessWidget {
+  final String userName;
+  final String userId;
+  final String userPhone;
+  final String userRouteNumber;
+  final String userRegionId;
+  final String userRegion;
+  final String userDesignation;
+  final String userPhoto;
   final List<Map<String, dynamic>> issues = [
     {'status': 'In Progress', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/loading.png"},
     {'status': 'In Progress', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/loading.png"},
   ];
+   IssueListScreenInProgress({
+    Key? key,
+    required this.userName,
+    required this.userId,
+    required this.userPhone,
+    required this.userRouteNumber,
+    required this.userRegionId,
+    required this.userRegion,
+    required this.userDesignation,
+    required this.userPhoto,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -2407,7 +2842,13 @@ class IssueListScreenInProgress extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: InkWell(
             onTap: (){
-              callNext(FacilityInProgressServiceDetailsScreen(), context);
+              callNext(FacilityInProgressServiceDetailsScreen(userId: userId,
+                userName: userName,
+                userPhone: userPhone,
+                userRouteNumber: userRouteNumber,
+                userRegionId: userRegionId,
+                userRegion: userRegion,
+                userDesignation: userDesignation,userPhoto: userPhoto), context);
             },
             child: IssueCardPending(
               status: issue['status'], // Correct key
@@ -2712,11 +3153,29 @@ class IssueCardInProgress extends StatelessWidget {
 }
 
 class SalesIssueListScreenInProgress extends StatelessWidget {
+  final String userName;
+  final String userId;
+  final String userPhone;
+  final String userRouteNumber;
+  final String userRegionId;
+  final String userRegion;
+  final String userDesignation;
+  final String userPhoto;
   final List<Map<String, dynamic>> issues = [
     {'status': 'In Progress', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/loading.png"},
     {'status': 'In Progress', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/loading.png"},
   ];
-
+   SalesIssueListScreenInProgress({
+    Key? key,
+    required this.userName,
+    required this.userId,
+    required this.userPhone,
+    required this.userRouteNumber,
+    required this.userRegionId,
+    required this.userRegion,
+    required this.userDesignation,
+    required this.userPhoto,
+  }) : super(key: key);
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
@@ -2730,7 +3189,13 @@ class SalesIssueListScreenInProgress extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: InkWell(
             onTap: (){
-              callNext(SalesInProgressServiceDetailsScreen(), context);
+              callNext(SalesInProgressServiceDetailsScreen(userId: userId,
+                userName: userName,
+                userPhone: userPhone,
+                userRouteNumber: userRouteNumber,
+                userRegionId: userRegionId,
+                userRegion: userRegion,
+                userDesignation: userDesignation,userPhoto: userPhoto,), context);
             },
             child: SalesIssueCardInProgress(
               status: issue['status'], // Correct key
@@ -3035,7 +3500,15 @@ class SalesIssueCardInProgress extends StatelessWidget {
 }
 
 class ServiceTechTabBodyScreenInPostponed extends StatelessWidget {
-  const ServiceTechTabBodyScreenInPostponed({super.key});
+  String userName;
+  String userId;
+  String userPhone;
+  String userRouteNumber;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+  String userPhoto;
+   ServiceTechTabBodyScreenInPostponed({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
 
   @override
   Widget build(BuildContext context) {
@@ -3061,7 +3534,12 @@ class ServiceTechTabBodyScreenInPostponed extends StatelessWidget {
                   ),
 
                   const SizedBox(height: 10,),
-                  _getContentForInPostponedSelectedCategoryForServiceTech(selectedCategory,context),
+                  _getContentForInPostponedSelectedCategoryForServiceTech(selectedCategory,context, userId,  userName,
+                     userPhone,
+                     userRouteNumber,
+                     userRegionId,
+                     userRegion,
+                     userDesignation,userPhoto),
 
                 ],
               );
@@ -3072,23 +3550,61 @@ class ServiceTechTabBodyScreenInPostponed extends StatelessWidget {
   }
 }
 
-Widget _getContentForInPostponedSelectedCategoryForServiceTech(String category,BuildContext context) {
+Widget _getContentForInPostponedSelectedCategoryForServiceTech(String category,BuildContext context,  String userName,
+String userId,
+String userPhone,
+String userRouteNumber,
+String userRegionId,
+String userRegion,
+String userDesignation,
+String userPhoto
+    ) {
   switch (category) {
     case "Facility":
-      return IssueListScreenInPostponed();
+      return IssueListScreenInPostponed(userId: userId,
+userName: userName,
+userPhone: userPhone,
+userRouteNumber: userRouteNumber,
+userRegionId: userRegionId,
+userRegion: userRegion,
+userDesignation: userDesignation,userPhoto: userPhoto);
     case "Sale":
-      return SalesIssueListScreenInPostponed();
+      return SalesIssueListScreenInPostponed(userId: userId,
+userName: userName,
+userPhone: userPhone,
+userRouteNumber: userRouteNumber,
+userRegionId: userRegionId,
+userRegion: userRegion,
+userDesignation: userDesignation,userPhoto: userPhoto);
     default:
       return const Center(child: Text("No Data Available"));
   }
 }
 
 class IssueListScreenInPostponed extends StatelessWidget {
+final String userName;
+final String userId;
+final String userPhone;
+final String userRouteNumber;
+final String userRegionId;
+final String userRegion;
+final String userDesignation;
+final String userPhoto;
   final List<Map<String, dynamic>> issues = [
     {'status': 'Postponed', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/postponedTime.png"},
     {'status': 'Postponed', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/postponedTime.png"},
   ];
-
+ IssueListScreenInPostponed({
+Key? key,
+required this.userName,
+required this.userId,
+required this.userPhone,
+required this.userRouteNumber,
+required this.userRegionId,
+required this.userRegion,
+required this.userDesignation,
+required this.userPhoto,
+}) : super(key: key);
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
@@ -3102,7 +3618,13 @@ class IssueListScreenInPostponed extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: InkWell(
             onTap:(){
-              callNext(FacilityPostponedServiceDetailsScreen(), context);
+              callNext(FacilityPostponedServiceDetailsScreen(userId: userId,
+              userName: userName,
+userPhone: userPhone,
+userRouteNumber: userRouteNumber,
+userRegionId: userRegionId,
+userRegion: userRegion,
+userDesignation: userDesignation,userPhoto: userPhoto), context);
             },
             child: IssueCardInPostponed(
               status: issue['status'],
@@ -3434,11 +3956,30 @@ class IssueCardInPostponed extends StatelessWidget {
 }
 
 class SalesIssueListScreenInPostponed extends StatelessWidget {
+final String userName;
+final String userId;
+final String userPhone;
+final String userRouteNumber;
+final String userRegionId;
+final String userRegion;
+final String userDesignation;
+final String userPhoto;
+
   final List<Map<String, dynamic>> issues = [
     {'status': 'Postponed', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/postponedTime.png"},
     {'status': 'Postponed', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/postponedTime.png"},
   ];
-
+ SalesIssueListScreenInPostponed({
+Key? key,
+required this.userName,
+required this.userId,
+required this.userPhone,
+required this.userRouteNumber,
+required this.userRegionId,
+required this.userRegion,
+required this.userDesignation,
+required this.userPhoto,
+}) : super(key: key);
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
@@ -3452,7 +3993,13 @@ class SalesIssueListScreenInPostponed extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: InkWell(
             onTap:(){
-              callNext(SalesPostponedServiceDetailsScreen(), context);
+              callNext(SalesPostponedServiceDetailsScreen(userId: userId,
+              userName: userName,
+userPhone: userPhone,
+userRouteNumber: userRouteNumber,
+userRegionId: userRegionId,
+userRegion: userRegion,
+userDesignation: userDesignation,userPhoto: userPhoto), context);
             },
             child: SalesIssueCardInPostponed(
               status: issue['status'], // Correct key

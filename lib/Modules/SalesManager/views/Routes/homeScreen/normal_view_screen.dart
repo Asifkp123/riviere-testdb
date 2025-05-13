@@ -39,7 +39,6 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
   return InkWell(
     onTap: () async {
-
       showDialog(
         context: context,
         barrierDismissible: false,

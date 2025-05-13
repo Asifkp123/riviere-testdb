@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:html' as html;
+// import 'dart:html' as html;
 import 'package:excel/excel.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -148,12 +148,19 @@ class CashierProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  setSalesmanSelectionItemWise(String itemId) {
-    for (var element in searchedSalesMansList) {
-      element.isSelected = false;
-      if (element.staffId == itemId) {
-        element.isSelected = true;
-      }
+  // setSalesmanSelectionItemWise(String itemId) {
+  //   for (var element in searchedSalesMansList) {
+  //     element.isSelected = false;
+  //     if (element.staffId == itemId) {
+  //       element.isSelected = true;
+  //     }
+  //   }
+  //   notifyListeners();
+  // }
+
+  void setSalesmanSelectionItemWiseSr(String staffId) {
+    for (int i = 0; i < searchedSalesMansList.length; i++) {
+      searchedSalesMansList[i].isSelected = searchedSalesMansList[i].staffId == staffId;
     }
     notifyListeners();
   }
@@ -891,12 +898,12 @@ print(selectedSalesmanId);
   try {
     final bytes = await pdf.save();
     // Save and download logic for web
-    final blob = html.Blob([bytes], 'application/pdf');
-    final url = html.Url.createObjectUrlFromBlob(blob);
-    final anchor = html.AnchorElement(href: url)
-      ..setAttribute("download", "credit_settlements_${DateTime.now().toString()}.pdf")
-      ..click();
-    html.Url.revokeObjectUrl(url);
+    // final blob = html.Blob([bytes], 'application/pdf');
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    // final anchor = html.AnchorElement(href: url)
+    //   ..setAttribute("download", "credit_settlements_${DateTime.now().toString()}.pdf")
+    //   ..click();
+    // html.Url.revokeObjectUrl(url);
   } catch (e) {
     print('Error generating PDF: $e');
   }
@@ -935,12 +942,12 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
   try {
     final bytes = excel.save();
     if (bytes != null) {
-      final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      final url = html.Url.createObjectUrlFromBlob(blob);
-      final anchor = html.AnchorElement(href: url)
-        ..setAttribute("download", "credit_settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-        ..click();
-      html.Url.revokeObjectUrl(url);
+      // final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      // final url = html.Url.createObjectUrlFromBlob(blob);
+      // final anchor = html.AnchorElement(href: url)
+      //   ..setAttribute("download", "credit_settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+      //   ..click();
+      // html.Url.revokeObjectUrl(url);
     }
   } catch (e) {
     print('Error generating Excel: $e');
@@ -952,7 +959,11 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
   clearSettlementControllers(){
     salesPendingAmount=0;
     receiveAmountCt.clear();
-    salesPendingAmount=totalSalesByCashAmount;
+    // salesPendingAmount=totalSalesByCashAmount;
+    notifyListeners();
+  }
+  void updatePendingAmountAfterFetch() {
+    salesPendingAmount = totalSalesByCashAmount;
     notifyListeners();
   }
   void calculateDailySettlementPendingAmount(double payableAmount, String enterAmount) {
@@ -1347,15 +1358,26 @@ bool isLoadingDailySettlement=false;
     customersByCashReceivedList.clear();
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
-      customersByCashReceivedList.add({
-        'customer name': data["CUSTOMER_NAME"]??"",
-        'customer phone': data["CUSTOMER_PHONE"]??"",
-        'customer id': data["CUSTOMER_ID"]??"",
-        'by cash': data["CASH"]??0,
-        'by card': data["CARD"]??0,
-        'totalAmount': data["GRAND_TOTAL"]??0,
-        'time': data["ADDED_BY_DATE"].toDate(),
-      });
+      // customersByCashReceivedList.add({
+      //   'customer name': data["CUSTOMER_NAME"]??"",
+      //   'customer phone': data["CUSTOMER_PHONE"]??"",
+      //   'customer id': data["CUSTOMER_ID"]??"",
+      //   'by cash': data["CASH"]??0,
+      //   'by card': data["CARD"]??0,
+      //   'totalAmount': data["GRAND_TOTAL"]??0,
+      //   'time': data["ADDED_BY_DATE"].toDate(),
+      // });
+      if (data["CUSTOMER_CATEGORY"] != "Corporate Customer") {
+        customersByCashReceivedList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'by cash': data["CASH"] ?? 0,
+          'by card': data["CARD"] ?? 0,
+          'totalAmount': data["GRAND_TOTAL"] ?? 0,
+          'time': data["ADDED_BY_DATE"].toDate(),
+        });
+      }
     }
     notifyListeners();
   }
