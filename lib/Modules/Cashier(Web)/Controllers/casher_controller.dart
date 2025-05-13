@@ -562,6 +562,7 @@ String searchFieldName(String fieldName){
   List<Map<String, dynamic>> salesmanList = [];
   bool isLoadingSalesmen = false;
 
+
   Future<void> fetchSalesExecutives(String regionId, String query) async {
     try {
       isLoadingSalesmen = true;
@@ -591,10 +592,11 @@ String searchFieldName(String fieldName){
           }
         }
       }
-selectedSalesmanId = uniqueSalesmen.values.first['id'];
+
+     selectedSalesmanId = uniqueSalesmen.values.first['id'];
       salesmanList = uniqueSalesmen.values.toList();
       print("Salesman List: $salesmanList"); 
-      calculateSalesmanCredits();
+      // calculateSalesmanCredits();
       notifyListeners();
     } catch (e) {
       print('Error fetching sales executives: $e');
@@ -611,6 +613,7 @@ selectedSalesmanId = uniqueSalesmen.values.first['id'];
         selectedSalesmanCredit - (double.parse(recivedAmountController.text));
     notifyListeners();
   }
+
   Future<void> calculateSalesmanCredits() async {
     try {
       for (var salesman in salesmanList) {
