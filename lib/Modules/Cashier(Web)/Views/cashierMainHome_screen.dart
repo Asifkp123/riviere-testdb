@@ -465,7 +465,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                                     regionId: item.regionId,
                                                     routeNumber: item.routeNumber.first,
                                                       searchedModel:searchModel ,
-                                                      queryId: item.queryId, cashierId:userId,
+                                                      queryId: item.queryId, cashierId:userId,isSalesmenRequired: true,
                                                   ),
                                                   context,
                                                 );

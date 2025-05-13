@@ -570,7 +570,6 @@ String searchFieldName(String fieldName){
       final querySnapshot = await db
           .collection("CREDIT_SETTLEMENT")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("SEARCH_TYPE", isEqualTo: "Sales Executive")
           .get();
 
       Map<String, Map<String, dynamic>> uniqueSalesmen = {};
@@ -605,7 +604,9 @@ selectedSalesmanId = uniqueSalesmen.values.first['id'];
       notifyListeners();
     }
   }
-void calculatePendingAmount() {
+
+
+  void calculatePendingAmount() {
     pendingAmount =
         selectedSalesmanCredit - (double.parse(recivedAmountController.text));
     notifyListeners();

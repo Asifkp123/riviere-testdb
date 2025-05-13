@@ -32,8 +32,10 @@ import 'maintenancecharge_cashierscreen.dart';
 class CashierHomeScreen extends StatelessWidget {
   String docId,fromWhere,regionId,routeNumber,queryId,cashierId;
   SearchRouteAndSEModel searchedModel;
+  final bool isSalesmenRequired;
   CashierHomeScreen({super.key,required this.docId,required this.fromWhere,required this.regionId,
-    required this.routeNumber,required this.searchedModel,required this.queryId,required this.cashierId});
+    required this.routeNumber,required this.searchedModel,required this.queryId,required this.cashierId,
+    this.isSalesmenRequired = false,});
 
   List<String> gridcount = [
     "Total Sales Amount",
@@ -49,20 +51,6 @@ class CashierHomeScreen extends StatelessWidget {
     "Total Recieved Amount",
     "Total Recieved Amount",
   ];
-  // List<String> gridname = [
-  //   "13,360 AED",
-  //   "10,460 AED",
-  //   "10,460 AED",
-  //   "10,460 AED",
-  //   "10,460 AED",
-  //   "10,460 AED",
-  //   "10,460 AED",
-  //   "10,460 AED",
-  //   "10,460 AED",
-  //   "10,460 AED",
-  //   "10,460 AED",
-  //   "10,460 AED",
-  // ];
   List<String> headimage = [
     "",
     "",
@@ -77,16 +65,16 @@ class CashierHomeScreen extends StatelessWidget {
     // "assets/images/crop_rotate_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
     // "assets/images/lsicon_coupon-outline.png",
   ];
-  List<Color> headColors = [
+  List<Color> get headColors => [
     Colors.transparent,
     Colors.transparent,
     orange770A,
     green7100,
-    blue51C2,
+    if (isSalesmenRequired) blue51C2,
     yellowB500,
   ];
 
-  List<String> headname = [
+  List<String> get headname => [
     "",
     "",
     "Sales By Cash",
@@ -94,7 +82,7 @@ class CashierHomeScreen extends StatelessWidget {
     // "Sales By Offline Coupon",
     // "Sales By Online Coupon",
     "Sales By Card",
-    "Bottle Loss",
+    if (isSalesmenRequired) "Bottle Loss",
     // "Company Adjustment",
     "Corporate Customers",
     // "Maintenance Charge",
@@ -737,7 +725,49 @@ class CashierHomeScreen extends StatelessWidget {
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context55, int index) {
                             return InkWell(
+                              // onTap: () async {
+                              //   if (index == 0) {
+                              //     await cashierPro.fetchTotalProductsFromTotalSales(cashierPro.searchStaffId,);
+                              //     callNext(TotalSalesAmountForCashier(fromWhere: 'CASHIER',), context);
+                              //   } else if (index == 1) {
+                              //     DateTime day=cashierPro.selectedCashierDateTime;
+                              //     DateTime startDate = DateTime(day.year, day.month, day.day);
+                              //     DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                              //     await cashierPro.fetchCustomersByCashReceived(cashierPro.searchStaffId,startDate,endDate);
+                              //     callNext(TotalReceivedAmountForCashier(fromWhere: 'CASHIER',),context);
+                              //   } else if (index == 2) {
+                              //     await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId,'CASH');
+                              //     callNext(SalesByCashForCashier(fromWhere: 'CASHIER'), context);
+                              //   } else if (index == 3) {
+                              //     await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId,'CARD');
+                              //     callNext(SalesByCardForCashier(fromWhere: 'CASHIER'), context);
+                              //   } else if (index == 4) {
+                              //     await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId,'LOST');
+                              //     callNext( BottleLossForCashier(fromWhere: 'CASHIER'), context);
+                              //   } else if (index == 5) {
+                              //     await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId,'CREDIT');
+                              //     callNext( CorporateCustomersForCashier(fromWhere: 'CASHIER'), context);
+                              //   } else if (index == 6) {
+                              //     // callNext(const SalesByCardForCashier(), context);
+                              //   } else if (index == 7) {
+                              //     // callNext(const BottleLossForCashier(), context);
+                              //   } else if (index == 8) {
+                              //     callNext(const CompanyAdjustmentForCashier(), context);
+                              //   } else if (index == 9) {
+                              //     // callNext(const CorporateCustomersForCashier(),
+                              //     //     context);
+                              //   } else if (index == 10) {
+                              //     callNext(const MaintenancechargeCashierscreen(),
+                              //         context);
+                              //   } else if (index == 11) {
+                              //     callNext(
+                              //         const CouponBookSaleForCashier(), context);
+                              //   }
+                              //   // gridcount[index]==0?callNext(const TotalSalesAmountForHeadCashiers(), context):null;
+                              //   // print('dnfdkjdf'+gridcount[index]);
+                              // },
                               onTap: () async {
+                                String currentItem = headname[index];
                                 if (index == 0) {
                                   await cashierPro.fetchTotalProductsFromTotalSales(cashierPro.searchStaffId,);
                                   callNext(TotalSalesAmountForCashier(fromWhere: 'CASHIER',), context);
@@ -753,12 +783,13 @@ class CashierHomeScreen extends StatelessWidget {
                                 } else if (index == 3) {
                                   await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId,'CARD');
                                   callNext(SalesByCardForCashier(fromWhere: 'CASHIER'), context);
-                                } else if (index == 4) {
-                                  await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId,'LOST');
-                                  callNext( BottleLossForCashier(fromWhere: 'CASHIER'), context);
-                                } else if (index == 5) {
+                                } else if (index == 4 && isSalesmenRequired) {
+                                  await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'LOST');
+                                  callNext(BottleLossForCashier(fromWhere: 'CASHIER'), context);
+                                } else if ((index == 4 && !isSalesmenRequired) || (index == 5 && isSalesmenRequired)) {
+                                  // Corporate Customers logic
                                   await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId,'CREDIT');
-                                  callNext( CorporateCustomersForCashier(fromWhere: 'CASHIER'), context);
+                                  callNext(CorporateCustomersForCashier(fromWhere: 'CASHIER'), context);
                                 } else if (index == 6) {
                                   // callNext(const SalesByCardForCashier(), context);
                                 } else if (index == 7) {
