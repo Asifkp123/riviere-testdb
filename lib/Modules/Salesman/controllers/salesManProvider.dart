@@ -1696,7 +1696,7 @@ notifyAgreementPdf(bool value){
          "AGREEMENT_TYPE": "CANCEL",
          "DSR_BOTTLES": customerData.dsrBottles,
          "REQUIRED_BOTTLES": customerData.dsrBottles,
-         "CUSTOMER_TYPE": customerData.classification,
+         "CUSTOMER_CATEGORY": customerData.classification,
          "CUSTOMER_ID": customerData.customerId,
          "CUSTOMER_NAME": customerData.customerName,
          "CUSTOMER_PHONE": customerData.customerPhone,
@@ -1827,7 +1827,7 @@ notifyAgreementPdf(bool value){
        "AGREEMENT_TYPE": agreementType,
        "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
        "REQUIRED_BOTTLES": customerData.dsrBottles,
-       "CUSTOMER_TYPE": customerData.classification,
+       "CUSTOMER_CATEGORY": customerData.classification,
        "CUSTOMER_ID": customerData.customerId,
        "CUSTOMER_NAME": customerData.customerName,
        "CUSTOMER_PHONE": customerData.customerPhone,
@@ -1871,7 +1871,7 @@ notifyAgreementPdf(bool value){
    double lostFiveGallonTotalPrice=0;
    List<ProductsModel>lostAccessoriesList=[];
    void incrementLostQuantity(int deposit, int facility,double depositPrice) {
-     int totalQuantity = facility;
+     int totalQuantity = facility+deposit;
      if (lostDepositQuantity < totalQuantity) {
        lostDepositQuantity++;
        showDSRSaleCount--;

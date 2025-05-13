@@ -1078,7 +1078,7 @@ bool isLoadingDailySettlement=false;
       if (salesPendingAmount > 0) {
         final creditData = {
           ...baseData,
-          'CREDIT_AMOUNT': -salesPendingAmount,
+          'CREDIT_AMOUNT': salesPendingAmount,
           'TYPE': "CREDIT",
         };
         await db.collection('CREDIT_SETTLEMENT').doc(millisEpoch).set(creditData);
