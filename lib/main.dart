@@ -120,6 +120,8 @@ import 'Modules/store manager (Web)/views/homeScreen/home_screen.dart';
 import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
+import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
+
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -415,6 +417,8 @@ void main() async {
           create: (context) => CashierSettlementProvider(),),
         ChangeNotifierProvider(
           create: (context) => AuthProviderForServiceTechnician(),),
+        ChangeNotifierProvider(
+          create: (context) => MapProvider(),),
   ], child: const MyApp()));
 }
 

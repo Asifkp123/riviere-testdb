@@ -34,6 +34,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
      required this.userPhone,required this.region,required this.regionId,required this.route,required this.fromWhere,required this.loginUserType,required this.customerId,required this.fromAddedEnquiry,});
   @override
   Widget build(BuildContext context) {
+    print(customerId+"idssssddddddddddddddddddddddssssssssssssssssssssssss");
     final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;

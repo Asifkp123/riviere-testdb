@@ -822,8 +822,10 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
       "Customer ID",
       "Mobile Number",
       "DSR",
+      "Deposit",
+      "Facility",
       "Product Type",
-      "Extra",
+      // "Extra",
       "SalesMan",
       "Sale Type",
       "Amount",
@@ -914,8 +916,10 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
                         agreement.customerId,
                         agreement.customerPhone,
                         agreement.dsrBottle.toString(), // DSR field
+                        agreement.extraDeposit.toString(),
+                        agreement.extraFacility.toString(),
                         productType,
-                        extraQuantity,
+                        // extraQuantity,
                         agreement.addedByName,
                         saleType, // Sale Type
                         "${agreement.totalPrice} AED",

@@ -51,14 +51,14 @@ class _PendingFocRequestsScreenState extends State<PendingFocRequestsScreen> {
 
     salesManagerPro.fetchSalesManagerRoutes(widget.regionId);
     // Fetch all FOC requests for the region with a default date range
-    DateTime defaultStartDate = DateTime.utc(2025, 1, 1);
-    DateTime defaultEndDate = DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
-    salesManagerPro.fetchFOCStatusWiseData(
-      widget.addedRegion,
-      'PENDING',
-      defaultStartDate,
-      defaultEndDate,
-    );
+    // DateTime defaultStartDate = DateTime.utc(2025, 1, 1);
+    // DateTime defaultEndDate = DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
+    // salesManagerPro.fetchFOCStatusWiseData(
+    //   widget.addedRegion,
+    //   'PENDING',
+    //   defaultStartDate,
+    //   defaultEndDate,
+    // );
   }
 
   @override
@@ -488,12 +488,14 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                       onTap: () async {
                         print("elblknilejbgvkuerrhg" +customerType.id.toString());
                         print("kajfnja" +id);
-
+                        DateTime startDate = salesManagerPro.salesReportFromDateTime ?? DateTime.utc(2025, 1, 1);
+                        DateTime endDate = salesManagerPro.salesReportToDateTime ?? DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
                         focProvider.toggleApprovalStatus(index);
                         await Future.delayed(const Duration(seconds: 1));
                         assignSuccessAlertDialog(context, addedId, addedByName, addedByPhone);
                         await Future.delayed(const Duration(seconds: 2));
                         salesManagerPro.changeStatusOfFocRequest(id,addedId, addedByName, addedByPhone,context,addedRegion);
+                        salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',startDate,endDate);
                         back(context);
                       },
                       child: Consumer<SalesManagerHomeScreenProvider>(
@@ -513,8 +515,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                               ),
                               child: Center(
                                 child: Text_Widget(
-                                  text: !isPending
-                                      ? "Already Approved"
+                                  text
                                       : isApproved
                                       ? "Approved"
                                       : "Approve",
@@ -899,7 +900,7 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                                 //sizedBoxWT5,
                                 InkWell(
                                   onTap: () {
-                                    launchUrl(Uri.parse("tel://$customerPhone"));
+                                    launchUrl(Uri.parse("tel:$customerPhone"));
                                   },
                                   child: Image.asset(
                                     'assets/callButton.png',

@@ -3103,8 +3103,50 @@ String excessToDate="";
   }
   double totalProductSaleAmount=0;
 
-   productWiseSalesTotalAmount(String regionId, DateTime startDate, DateTime endDate) async {
-     totalProductSaleAmount = 0.0;
+  //  productWiseSalesTotalAmount(String regionId, DateTime startDate, DateTime endDate) async {
+  //    totalProductSaleAmount = 0.0;
+  //
+  //   final billSnapshot = await db
+  //       .collection("BILLS")
+  //       .where("REGION_ID", isEqualTo: regionId)
+  //       .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //       .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //       .get();
+  //
+  //   if (billSnapshot.docs.isEmpty) return totalProductSaleAmount;
+  //   totalProductSaleAmount = billSnapshot.docs.fold(0.0, (total, bill) {
+  //     final billData = bill.data();
+  //     double billTotal = 0.0;
+  //     final bottleData = billData["FIVE_GALLON_BOTTLE"];
+  //     if (bottleData is Map<String, dynamic>) {
+  //       int bottleCount = (bottleData["TOTAL_COUNT"] ?? 0) is int
+  //           ? bottleData["TOTAL_COUNT"]
+  //           : (bottleData["TOTAL_COUNT"] ?? 0).toInt();
+  //       billTotal += bottleCount * 6.5;
+  //     }
+  //     final productData = billData["PRODUCTS"];
+  //     if (productData is Map<String, dynamic>) {
+  //       productData.forEach((productName, info) {
+  //         final int quantity = (info['QUANTITY'] ?? 0).toInt();
+  //         final String plan = info['PLAN'] ?? '';
+  //         final double price = (info['PRICE'] ?? 0).toDouble();
+  //         bool isPetBottle = productName.contains('Pet Bottles') || productName.contains('Pet Bottles');
+  //         if (quantity > 0 && (plan == 'Sale' || (isPetBottle && plan == 'Facility'))) {
+  //           billTotal += quantity * price;
+  //         }
+  //       });
+  //     }
+  //     return total + billTotal;
+  //   });
+  //   print("dkmsjnjcni $totalProductSaleAmount");
+  //   notifyListeners();
+  // }
+  Future<double> productWiseSalesTotalAmount(
+      String regionId,
+      DateTime startDate,
+      DateTime endDate,
+      ) async {
+    totalProductSaleAmount = 0.0;
 
     final billSnapshot = await db
         .collection("BILLS")
@@ -3113,33 +3155,23 @@ String excessToDate="";
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
         .get();
 
-    if (billSnapshot.docs.isEmpty) return totalProductSaleAmount;
+    if (billSnapshot.docs.isEmpty) {
+      notifyListeners();
+      return totalProductSaleAmount;
+    }
+
     totalProductSaleAmount = billSnapshot.docs.fold(0.0, (total, bill) {
       final billData = bill.data();
-      double billTotal = 0.0;
-      final bottleData = billData["FIVE_GALLON_BOTTLE"];
-      if (bottleData is Map<String, dynamic>) {
-        int bottleCount = (bottleData["TOTAL_COUNT"] ?? 0) is int
-            ? bottleData["TOTAL_COUNT"]
-            : (bottleData["TOTAL_COUNT"] ?? 0).toInt();
-        billTotal += bottleCount * 6.5;
-      }
-      final productData = billData["PRODUCTS"];
-      if (productData is Map<String, dynamic>) {
-        productData.forEach((productName, info) {
-          final int quantity = (info['QUANTITY'] ?? 0).toInt();
-          final String plan = info['PLAN'] ?? '';
-          final double price = (info['PRICE'] ?? 0).toDouble();
-          bool isPetBottle = productName.contains('Pet Bottles') || productName.contains('Pet Bottles');
-          if (quantity > 0 && (plan == 'Sale' || (isPetBottle && plan == 'Facility'))) {
-            billTotal += quantity * price;
-          }
-        });
-      }
-      return total + billTotal;
+      final dynamic grandTotalRaw = billData["GRAND_TOTAL"];
+      final double grandTotal = grandTotalRaw is num
+          ? grandTotalRaw.toDouble()
+          : double.tryParse(grandTotalRaw.toString()) ?? 0.0;
+      return total + grandTotal;
     });
-    print("dkmsjnjcni $totalProductSaleAmount");
+
+    print("Total Grand Sale Amount: $totalProductSaleAmount");
     notifyListeners();
+    return totalProductSaleAmount;
   }
 
   Future<Map<String, String?>> getUserData() async {
@@ -4823,18 +4855,45 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     return originalList.length; // This directly returns the count of enquiries
   }
 
+  String errorMessage = '';
+  List<dynamic> focData = []; // Adjust type based on your data structure
+
+
+
+  void clearFocData() {
+    focData.clear();
+    notifyListeners();
+  }
+
+  void setErrorMessage(String message) {
+    errorMessage = message;
+    notifyListeners();
+  }
   Future<void> fetchFOCData(String addedRegion) async {
-    print(addedRegion+"foc");
+    print("Fetching FOC data for region: $addedRegion");
+
     try {
       combinedList.clear();
+      originalList.clear(); // Make sure both lists are reset
+
+      final Set<String> seenDocIds = {};
 
       QuerySnapshot focSnapshot = await db
           .collection('FOC_REQUESTS')
           .where('REGION', isEqualTo: addedRegion)
           .get();
 
+      print("FOC snapshot count: ${focSnapshot.docs.length}");
+
       if (focSnapshot.docs.isNotEmpty) {
         for (var focDoc in focSnapshot.docs) {
+          if (seenDocIds.contains(focDoc.id)) {
+            print("Skipping duplicate FOC ID: ${focDoc.id}");
+            continue;
+          }
+
+          seenDocIds.add(focDoc.id);
+
           final focData = focDoc.data() as Map<String, dynamic>;
           final customerId = focData['CUSTOMER_ID'] as String?;
 
@@ -4842,38 +4901,49 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
           if (customerId != null) {
             final enquirySnapshot = await db
-                .collection('ENQUIRIES')
+                .collection('CUSTOMERS')
                 .where('CUSTOMER_ID', isEqualTo: customerId)
                 .where('REGION', isEqualTo: addedRegion)
                 .get();
 
             if (enquirySnapshot.docs.isNotEmpty) {
-              enquiryData = enquirySnapshot.docs.first.data() as Map<String, dynamic>;
+              enquiryData =
+              enquirySnapshot.docs.first.data() as Map<String, dynamic>;
             }
           }
 
           final combined = FOCCombinedModel.fromData(
             focData: focData,
-            enquiryData: enquiryData, id: focDoc.id,
+            enquiryData: enquiryData,
+            id: focDoc.id,
           );
-print("clmelvmev" +focDoc.id);
-          combinedList.add(combined);
+
+          // Avoid adding duplicates even if Firestore returns duplicate docs
+          if (!combinedList.any((e) => e.id == focDoc.id)) {
+            combinedList.add(combined);
+            print("Added FOC ID: ${focDoc.id}");
+          } else {
+            print("Duplicate detected in logic: ${focDoc.id} not added");
+          }
         }
       } else {
         print("No FOC requests found for region: $addedRegion");
       }
 
-      originalList = List.from(combinedList); // 🔥 Important
-      print(originalList.length.toString());
+      originalList = List.from(combinedList); // Deep copy for filtering
+      print("Combined List Count: ${combinedList.length}");
+      print("Original List Count: ${originalList.length}");
+
       countFOC = getFOCCount().toString();
+      print("Total FOC: $countFOC");
 
       notifyListeners();
-      // Print the count
-      print("Total FOC: $countFOC");
     } catch (e) {
-      print("Error fetching data: $e");
+      print("Error fetching FOC data: $e");
     }
   }
+
+
 
 
   bool _isLoadingForFoc = false;
@@ -4884,68 +4954,67 @@ print("clmelvmev" +focDoc.id);
     _isLoadingForFoc = value;
     notifyListeners();
   }
-  Future<void> fetchFOCStatusWiseData(String addedRegion,String status,DateTime startDate, DateTime endDate,) async {
-    print('fvfvfvfv');
+  Future<void> fetchFOCStatusWiseData(
+      String addedRegion,
+      String status,
+      DateTime startDate,
+      DateTime endDate,
+      ) async {
+    _isLoadingForFoc = true;
+    notifyListeners();
     try {
-        _isLoadingForFoc = true;
-      notifyListeners();
-      combinedList.clear();
 
-      // Fetch all FOC requests with status = PENDING for the given region
-      QuerySnapshot focSnapshot = await db
+
+      combinedList.clear();
+      originalList.clear();
+
+      final focSnapshot = await db
           .collection('FOC_REQUESTS')
           .where('REGION', isEqualTo: addedRegion)
           .where('STATUS', isEqualTo: status)
-        .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
-
+          .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
           .get();
 
-      if (focSnapshot.docs.isNotEmpty) {
-        for (var focDoc in focSnapshot.docs) {
-          final focData = focDoc.data() as Map<String, dynamic>;
-          final customerId = focData['CUSTOMER_ID'] as String?;
+      for (var focDoc in focSnapshot.docs) {
+        final focData = focDoc.data() as Map<String, dynamic>;
+        final customerId = focData['CUSTOMER_ID'] as String?;
 
-          Map<String, dynamic>? enquiryData;
+        Map<String, dynamic>? enquiryData;
 
-          // If customer ID is available, try to fetch their ENQUIRIES data
-          if (customerId != null) {
-            final enquirySnapshot = await db
-                .collection('CUSTOMERS')
-                .where('CUSTOMER_ID', isEqualTo: customerId)
-                .where('REGION', isEqualTo: addedRegion)
-                .limit(1)
-                .get();
+        if (customerId != null) {
+          final enquirySnapshot = await db
+              .collection('CUSTOMERS')
+              .where('CUSTOMER_ID', isEqualTo: customerId)
+              .where('REGION', isEqualTo: addedRegion)
+              .limit(1)
+              .get();
 
-            if (enquirySnapshot.docs.isNotEmpty) {
-              enquiryData = enquirySnapshot.docs.first.data() as Map<String, dynamic>;
-            }
+          if (enquirySnapshot.docs.isNotEmpty) {
+            enquiryData = enquirySnapshot.docs.first.data() as Map<String, dynamic>;
           }
-
-          // Combine both FOC and ENQUIRY data into the model
-          final combined = FOCCombinedModel.fromData(
-            focData: focData,
-            enquiryData: enquiryData, id: focDoc.id,
-          );
-          print("clmelvmev" +focDoc.id);
-
-          combinedList.add(combined);
         }
-      } else {
-        print("No FOC requests found for region: $addedRegion");
+
+        final combined = FOCCombinedModel.fromData(
+          focData: focData,
+          enquiryData: enquiryData,
+          id: focDoc.id,
+        );
+
+        combinedList.add(combined);
       }
 
-      originalList = List.from(combinedList); // store a copy
-      notifyListeners();
-
+      originalList = List.from(combinedList);
       countFOC = getFOCCount().toString();
-      _isLoadingForFoc = false;
-      notifyListeners();
-      print("Total FOC: $countFOC");
+
     } catch (e, stack) {
       print("Error fetching FOC data: $e\n$stack");
+    } finally {
+      _isLoadingForFoc = false;
+      notifyListeners();
     }
   }
+
 
   // Future<void> fetchFOCStatusRouteWiseData(String addedRegion,String status,DateTime startDate, DateTime endDate,String routeNumber) async {
   //   print('fvfvfvfv');
@@ -5096,7 +5165,7 @@ print("clmelvmev" +focDoc.id);
       'ADDED_BY_PHONE':addedByPhone,
       'APPROVED_TIME':DateTime.now(),
     },);
-    fetchFOCStatusWiseData(addedregion,'PENDING',DateTime.now(),DateTime.now(),);
+
   }
 
 
@@ -5387,7 +5456,7 @@ print("clmelvmev" +focDoc.id);
     QuerySnapshot followUpSnapshot = await FirebaseFirestore.instance
         .collection("ENQUIRIES")
         .where("ADDED_BY_ID", isEqualTo: staffId)
-        .where("ENQUIRY_STATUS", isEqualTo: "FOLLOW_UP")
+        .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOW_UP'])
 
         .get();
 
@@ -5430,7 +5499,7 @@ print("clmelvmev" +focDoc.id);
         bool filterByDate = false,
         DateTime? filterDate,
       }) async {
-    print("Staff ID: $staffId, Region: $region");
+    print("Staff ID: $staffId, Status: $status, Region: $region");
     try {
       isStatusLoading = true;
       notifyListeners();
@@ -5445,11 +5514,18 @@ print("clmelvmev" +focDoc.id);
       driverEnquiryList.clear();
       filterdriverEnquiryList.clear();
 
+      // Build the Firestore query
       Query query = FirebaseFirestore.instance
           .collection("ENQUIRIES")
           .where("ADDED_BY_ID", isEqualTo: staffId)
-          .where("ENQUIRY_STATUS", isEqualTo: status)
           .where("REGION", isEqualTo: region);
+
+      // Adjust query based on status
+      if (status == "FOLLOW_UP") {
+        query = query.where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP']);
+      } else {
+        query = query.where("ENQUIRY_STATUS", isEqualTo: status);
+      }
 
       QuerySnapshot querySnapshot = await query.get();
 
@@ -5472,7 +5548,7 @@ print("clmelvmev" +focDoc.id);
         DateTime tomorrowEnd = todayEnd.add(const Duration(days: 1));
 
         int filteredCount = 0;
-        print(status + "fddddddddddd");
+
         for (var element in querySnapshot.docs) {
           Map<String, dynamic> map = element.data() as Map<String, dynamic>;
 
@@ -5488,11 +5564,11 @@ print("clmelvmev" +focDoc.id);
             Timestamp timestamp = map['FOLLOW_UP_DATE'];
             followUpDate = timestamp.toDate();
           }
-          print(selectedDateStart.toString() + "fffffffffffffffffe" + selectedDateEnd.toString());
 
           bool includeRecord = true;
           if (isDateFilterActive) {
             if (status == "FOLLOW_UP") {
+              // For FOLLOW_UP, check FOLLOW_UP_DATE regardless of ENQUIRY_STATUS
               includeRecord = followUpDate.isAfter(selectedDateStart) &&
                   followUpDate.isBefore(selectedDateEnd);
             } else {
@@ -5500,7 +5576,7 @@ print("clmelvmev" +focDoc.id);
                   enquiryDate.isBefore(selectedDateEnd);
             }
           } else {
-            // Default filter for today/tomorrow
+            // Default filter for today/tomorrow based on ENQUIRY_DATE
             bool isToday = enquiryDate.isAfter(todayStart) && enquiryDate.isBefore(todayEnd);
             bool isTomorrow =
                 enquiryDate.isAfter(tomorrowStart) && enquiryDate.isBefore(tomorrowEnd);
@@ -5541,7 +5617,6 @@ print("clmelvmev" +focDoc.id);
               "",
               map["LATITUDE"] ?? "",
               map["LONGITUDE"] ?? "",
-
             ));
           }
         }
@@ -5574,8 +5649,8 @@ print("clmelvmev" +focDoc.id);
           followUpCount = 0;
         }
       }
-    } catch (e) {
-      print("Error fetching driver enquiries: $e");
+    } catch (e, stackTrace) {
+      print("Error fetching driver enquiries: $e\n$stackTrace");
     } finally {
       isStatusLoading = false;
       notifyListeners();

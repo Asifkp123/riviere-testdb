@@ -729,8 +729,9 @@ class ReturnServiceAgreementScreen extends StatelessWidget {
       "Customer ID",
       "Mobile Number",
       "DSR",
+      "Deposit",
+      "Facility",
       "Product Type",
-      "Return",
       "SalesMan",
       "Sale Type",
       "Amount",
@@ -812,8 +813,10 @@ class ReturnServiceAgreementScreen extends StatelessWidget {
                   agreement.customerId,
                   agreement.customerPhone,
                   agreement.dsrBottle.toString(), // DSR field
+                  agreement.extraDeposit.toString(), // DSR field
+                  agreement.extraFacility.toString(), // DSR field
                   productType,
-                  extraQuantity,
+                  // extraQuantity,
                   agreement.addedByName,
                   saleType, // Sale Type
                   "${agreement.totalPrice} AED",
