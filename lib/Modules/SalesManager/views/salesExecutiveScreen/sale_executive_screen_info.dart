@@ -589,23 +589,23 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                   ],
                                 ),
                               ),
-                              SizedBox(
-                                child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.circle,
-                                      size: 12,
-                                      color: greenCF08,
-                                    ),
-                                    sizedBoxWT3,
-                                    Text_Widget(
-                                      text: 'New',
-                                      fontSize: font12,
-                                      color: grey8181,
-                                    ),
-                                  ],
-                                ),
-                              ),
+                              // SizedBox(
+                              //   child: Row(
+                              //     children: [
+                              //       const Icon(
+                              //         Icons.circle,
+                              //         size: 12,
+                              //         color: greenCF08,
+                              //       ),
+                              //       sizedBoxWT3,
+                              //       Text_Widget(
+                              //         text: 'New',
+                              //         fontSize: font12,
+                              //         color: grey8181,
+                              //       ),
+                              //     ],
+                              //   ),
+                              // ),
                               SizedBox(
                                   child: Row(
                                 children: [

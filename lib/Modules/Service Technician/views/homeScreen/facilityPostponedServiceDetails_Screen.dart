@@ -11,7 +11,15 @@ import '../../Widgets/serviceTech_Alertwidget_Screen.dart';
 import '../../controllers/serviceTech_Provider.dart';
 
 class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
-  const FacilityPostponedServiceDetailsScreen({super.key});
+  String userName;
+  String userId;
+  String userPhone;
+  String userRouteNumber;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+  String userPhoto;
+   FacilityPostponedServiceDetailsScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
 
   @override
   Widget build(BuildContext context) {
@@ -898,7 +906,13 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
             children: [
               InkWell(
                 onTap: (){
-                  alertDialogForPostponed(context);
+                  alertDialogForPostponed(context, userId,
+                     userName,
+                     userPhone,
+                     userRouteNumber,
+                     userRegionId,
+                     userRegion,
+                     userDesignation,userPhoto);
                 },
                 child: Container(
                   width: width/2.25,
@@ -920,7 +934,13 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
               ),
               InkWell(
                 onTap: (){
-                  servicedSuccessAlertDialog(context);
+                  servicedSuccessAlertDialog(context, userId,
+                     userName,
+                     userPhone,
+                     userRouteNumber,
+                     userRegionId,
+                     userRegion,
+                     userDesignation,userPhoto);
                 },
                 child: Container(
                   width: width/2.25,

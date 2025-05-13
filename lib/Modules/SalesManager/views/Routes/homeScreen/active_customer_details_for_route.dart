@@ -131,7 +131,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                       child: Column(
                                         children: [
                                           Text_Widget(
-                                            text: 'Weekly Average Consumption',
+                                            text: 'Last Weekly Consumption',
                                             fontSize: 10,
                                             fontweight: wt400,
                                           ),
@@ -1192,6 +1192,9 @@ class CustomerDetailsForExecutive extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    double depositPrice = (customerData!.fiveGallonBottle['DEPOSIT'] ?? 0).toDouble();
+    double facilityPrice = (customerData!.fiveGallonBottle['FACILITY'] ?? 0).toDouble();
+    double totalPrice = depositPrice + facilityPrice;
     var width=MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -1289,13 +1292,13 @@ class CustomerDetailsForExecutive extends StatelessWidget {
                                         child: Column(
                                           children: [
                                             Text_Widget(
-                                              text: 'Weekly Average Consumption',
+                                              text: 'Last Weekly Consumption',
                                               fontSize: 10,
                                               fontweight: wt400,
                                             ),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                              text: '14',
+                                              text: totalPrice.toStringAsFixed(0),
                                               fontSize: 16,
                                               fontweight: wt700,
                                               color: blue8ED0,
@@ -1333,7 +1336,7 @@ class CustomerDetailsForExecutive extends StatelessWidget {
                                       ),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                        text: 'Dubai',
+                                        text: customerData!.region??"",
                                         fontSize: 14,
                                         fontweight: wt400,
                                         color: black1111,
@@ -1457,23 +1460,23 @@ class CustomerDetailsForExecutive extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-                                        Expanded(
-                                          child: SizedBox(
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                sizedBoxHT10,
-                                                Text_Widget(
-                                                    text: "Next Service Date",
-                                                    color: grey9B9B,
-                                                    fontSize: font12),
-                                                sizedBoxHT5,
-                                                Text_Widget(
-                                                    text: "12/12/2024", fontSize: font14),
-                                              ],
-                                            ),
-                                          ),
-                                        )
+                                        // Expanded(
+                                        //   child: SizedBox(
+                                        //     child: Column(
+                                        //       crossAxisAlignment: CrossAxisAlignment.start,
+                                        //       children: [
+                                        //         sizedBoxHT10,
+                                        //         Text_Widget(
+                                        //             text: "Next Service Date",
+                                        //             color: grey9B9B,
+                                        //             fontSize: font12),
+                                        //         sizedBoxHT5,
+                                        //         Text_Widget(
+                                        //             text: "12/12/2024", fontSize: font14),
+                                        //       ],
+                                        //     ),
+                                        //   ),
+                                        // )
                                       ],
                                     ),
                                     sizedBoxHT10,
@@ -1610,7 +1613,7 @@ class CustomerDetailsForExecutive extends StatelessWidget {
                           builder: (context25,customerPro,child) {
                             return InkWell(
                               onTap: () {
-                                customerPro.fetchCustomerActivities('CT1745991290047');
+                                customerPro.fetchCustomerActivities(customerData!.customerId??"");
                                 callNext(const CustomerDetailsActivity(), context);
 
                               },

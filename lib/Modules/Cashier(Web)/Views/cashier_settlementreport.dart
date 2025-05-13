@@ -215,6 +215,17 @@ class CashierSettlementReport extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.start,
                                   children: [
                                     SizedBox(
+                                      width: width / 20,
+                                      child: Text(
+                                        "Sl No",
+                                        style: GoogleFonts.poppins(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
                                       width: width / 10,
                                       child: Text(
                                         "Date",
@@ -368,16 +379,17 @@ class CashierSettlementReport extends StatelessWidget {
                                         children: [
                                           Table(
                                             columnWidths: {
-                                              0: FixedColumnWidth(width / 10),
-                                              1: FixedColumnWidth(width / 8),
-                                              2: FixedColumnWidth(width / 9),
+                                              0: FixedColumnWidth(width / 20),
+                                              1: FixedColumnWidth(width / 10),
+                                              2: FixedColumnWidth(width / 8),
                                               3: FixedColumnWidth(width / 9),
-                                              4: FixedColumnWidth(width / 5.8),
-                                              5: FixedColumnWidth(width / 6),
+                                              4: FixedColumnWidth(width / 9),
+                                              5: FixedColumnWidth(width / 5.8),
                                               6: FixedColumnWidth(width / 6),
                                               7: FixedColumnWidth(width / 6),
                                               8: FixedColumnWidth(width / 6),
-                                              9: FixedColumnWidth(width / 5.5),
+                                              9: FixedColumnWidth(width / 6),
+                                              10: FixedColumnWidth(width / 5.5),
                                             },
                                             children: List.generate(provider.settlements.length, (index) {
                                               Color colorRow = index.isEven ? Colors.white : whiteF4F4;
@@ -385,6 +397,23 @@ class CashierSettlementReport extends StatelessWidget {
                                               return TableRow(
                                                 decoration: BoxDecoration(color: colorRow),
                                                 children: [
+                                                  TableCell(
+                                                    child: Container(
+                                                      alignment: Alignment.center,
+                                                      height: height / 15,
+                                                      child: Padding(
+                                                        padding: const EdgeInsets.only(left: 5),
+                                                        child: Text(
+                                                          "${(provider.currentPageIndex - 1) * provider.pageSize + index + 1}",
+                                                          style: GoogleFonts.poppins(
+                                                            color: black1111,
+                                                            fontWeight: FontWeight.w500,
+                                                            fontSize: 12,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
                                                   TableCell(
                                                     child: Container(
                                                       alignment: Alignment.centerLeft,
@@ -676,6 +705,20 @@ class CashierSettlementReport extends StatelessWidget {
                                           Row(
                                             children: [
                                               Container(
+                                                width: width / 20,
+                                                alignment: Alignment.centerLeft,
+                                                height: height / 20,
+                                                color: blueDBF3,
+                                                child: Text(
+                                                  "",
+                                                  style: GoogleFonts.poppins(
+                                                    color: black1111,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                              ),
+                                              Container(
                                                 width: width / 10,
                                                 alignment: Alignment.centerLeft,
                                                 height: height / 20,
@@ -896,42 +939,102 @@ class CashierSettlementReport extends StatelessWidget {
   }
 }
 
+// class DatePickersettlement extends StatelessWidget {
+//   const DatePickersettlement();
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Container(
+//       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+//       decoration: BoxDecoration(
+//         color: Colors.white,
+//         borderRadius: BorderRadius.circular(30),
+//         border: Border.all(color: Colors.grey),
+//         boxShadow: [
+//           BoxShadow(
+//             color: Colors.black.withOpacity(0.1),
+//             offset: const Offset(0, 4),
+//             blurRadius: 8,
+//             spreadRadius: -2,
+//           ),
+//         ],
+//       ),
+//       child: Consumer<CashierProvider>(
+//         builder: (context, dateProvider, _) => Row(
+//           mainAxisSize: MainAxisSize.min,
+//           children: [
+//             GestureDetector(
+//               onTap: () => _showDatePicker(context, dateProvider),
+//               child: Text(
+//                 dateProvider.selectedsettlementdate.isEmpty
+//                     ? 'Today'
+//                     : dateProvider.selectedsettlementdate,
+//                 style: const TextStyle(fontSize: 14),
+//               ),
+//             ),
+//             const SizedBox(width: 25),
+//             const Icon(Icons.calendar_month),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+//
+//   Future<void> _showDatePicker(
+//       BuildContext context, CashierProvider dateProvider) async {
+//     final DateTime? pickedDate = await showDatePicker(
+//       context: context,
+//       initialDate: DateTime.now(),
+//       firstDate: DateTime(2000),
+//       lastDate: DateTime(2101),
+//     );
+//
+//     if (pickedDate != null) {
+//       final formattedDate =
+//           "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
+//       dateProvider.selectSettlementDate(formattedDate);
+//       Provider.of<CashierSettlementProvider>(context, listen: false)
+//           .setDateFilter(formattedDate);
+//     }
+//   }
+// }
+
 class DatePickersettlement extends StatelessWidget {
   const DatePickersettlement();
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.grey),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            offset: const Offset(0, 4),
-            blurRadius: 8,
-            spreadRadius: -2,
+    return Consumer<CashierProvider>(
+      builder: (context, dateProvider, _) => GestureDetector(
+        onTap: () => _showDatePicker(context, dateProvider),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: Colors.grey),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                offset: const Offset(0, 4),
+                blurRadius: 8,
+                spreadRadius: -2,
+              ),
+            ],
           ),
-        ],
-      ),
-      child: Consumer<CashierProvider>(
-        builder: (context, dateProvider, _) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            GestureDetector(
-              onTap: () => _showDatePicker(context, dateProvider),
-              child: Text(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
                 dateProvider.selectedsettlementdate.isEmpty
                     ? 'Today'
                     : dateProvider.selectedsettlementdate,
                 style: const TextStyle(fontSize: 14),
               ),
-            ),
-            const SizedBox(width: 25),
-            const Icon(Icons.calendar_month),
-          ],
+              const SizedBox(width: 25),
+              const Icon(Icons.calendar_month),
+            ],
+          ),
         ),
       ),
     );

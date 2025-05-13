@@ -17,7 +17,15 @@ import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../controllers/serviceTech_Provider.dart';
 
 class ServiceDetailsScreen2 extends StatelessWidget {
-  const ServiceDetailsScreen2({super.key});
+  String userName;
+  String userId;
+  String userPhone;
+  String userRouteNumber;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+   String userPhoto;
+   ServiceDetailsScreen2({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
   Future<void> _selectDate(BuildContext context) async {
     final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
@@ -466,7 +474,13 @@ class ServiceDetailsScreen2 extends StatelessWidget {
           children: [
             InkWell(
               onTap: (){
-                callNextReplacement(ServiceTechnicianHomeScreen(), context);
+                callNextReplacement(ServiceTechnicianHomeScreen(userId: userId,
+                  userName: userName,
+                  userPhone: userPhone,
+                  userRouteNumber: userRouteNumber,
+                  userRegionId: userRegionId,
+                  userRegion: userRegion,
+                  userDesignation: userDesignation,userPhoto: userPhoto), context);
               },
               child: Container(
                 width: width/2.25,
@@ -490,7 +504,13 @@ class ServiceDetailsScreen2 extends StatelessWidget {
               builder: (context,mainPro,_) {
                 return InkWell(
                   onTap: (){
-                    callNextReplacement(ServiceTechnicianHomeScreen(selectedServiceCategory: "Pending",), context);
+                    callNextReplacement(ServiceTechnicianHomeScreen(selectedServiceCategory: "Pending",userId: userId,
+                      userName: userName,
+                      userPhone: userPhone,
+                      userRouteNumber: userRouteNumber,
+                      userRegionId: userRegionId,
+                      userRegion: userRegion,
+                      userDesignation: userDesignation,userPhoto: userPhoto), context);
                     mainPro.setServiceTechCategory("Pending");
                   },
                   child: Container(

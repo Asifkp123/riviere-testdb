@@ -6,14 +6,28 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/serviceTech_Alertwidget_Screen.dart';
 
 class ScanQrScreen extends StatelessWidget {
-  const ScanQrScreen({super.key});
+  String userName;
+  String userId;
+  String userPhone;
+  String userRouteNumber;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+  String userPhoto;
+   ScanQrScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     Future.delayed(const Duration(seconds: 2), () {
-      alertScanQr(context);
+      alertScanQr(context, userId,
+         userName,
+         userPhone,
+         userRouteNumber,
+         userRegionId,
+         userRegion,
+         userDesignation,userPhoto);
     });
     return Scaffold(
       backgroundColor: whiteFFFF,

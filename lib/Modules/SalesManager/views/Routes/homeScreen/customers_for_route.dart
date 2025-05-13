@@ -141,21 +141,12 @@ class CustomersForRoute extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(
-        title: "Customers",
+        title: "Referrals",
         fontSize: 16,
         fontWeight: wt600,
       ),
-      body: Consumer<SalesManagerMainProvider>(
+      body:Consumer<SalesManagerMainProvider>(
         builder: (context, customerProvider, child) {
-          // Get the right list based on search status and user type
-          final customerList = isSalesExecutive
-              ? (customerProvider.isSearching
-              ? customerProvider.filteredCustomerListForExecutive
-              : customerProvider.customerListForExecutive)
-              : (customerProvider.isSearching
-              ? customerProvider.filteredCustomerListForSalesMen
-              : customerProvider.customerListForSalesMen);
-
           return SingleChildScrollView(
             child: Column(
               children: [
@@ -167,14 +158,14 @@ class CustomersForRoute extends StatelessWidget {
                     iconColor: grey5454,
                     controller: searchController,
                     onChanged: (value) {
-                      customerProvider.searchCustomers(value);
+                      customerProvider.searchCustomersForExecutive(value);
                     },
-                    suffixIcon: customerProvider.isSearching
+                    suffixIcon: customerProvider.isSearchingForExecutive
                         ? IconButton(
                       icon: Icon(Icons.clear, color: grey5454),
                       onPressed: () {
                         searchController.clear();
-                        customerProvider.searchCustomers('');
+                        customerProvider.searchCustomersForExecutive('');
                       },
                     )
                         : null,
@@ -182,25 +173,29 @@ class CustomersForRoute extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  child: customerList.isEmpty
+                  child:  customerProvider.filteredCustomerListForExecutiveCurtomer.isEmpty &&
+                      customerProvider.isSearchingForExecutive
                       ? Center(
-                      child: Text(
-                          customerProvider.isSearching
-                              ? "No search results found"
-                              : "No Customers Found for this ${isSalesExecutive ? 'Executive' : 'Salesman'}",
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)
-                      )
+                    child: Text(
+                      "No Customer",
+                      style: TextStyle(
+                        color: grey5454,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   )
-                      : ListView.builder(
+                      :
+                  ListView.builder(
                     shrinkWrap: true,
-                    itemCount: customerList.length,
+                    itemCount: provider.filteredCustomerListForExecutiveCurtomer.length,
                     physics: const NeverScrollableScrollPhysics(),
                     itemBuilder: (context, index) {
-                      final customerItem = customerList[index];
+                      final customerItem = provider.filteredCustomerListForExecutiveCurtomer[index];
                       return InkWell(
                         onTap: (){
-                          customerProvider.getCustomerFollowUps(customerItem.customerId,isSalesExecutive,);
-                          callNext( ActiveCustomerDetailsForRoute(customerData: customerItem,), context);
+                          // customerProvider.getCustomerFollowUps(customerItem.customerId,isSalesExecutive,);
+                          callNext( CustomerDetailsForExecutive(customerData: customerItem,), context);
                         },
                         child: Padding(
                           padding: const EdgeInsets.only(bottom: 10),
@@ -214,7 +209,7 @@ class CustomersForRoute extends StatelessWidget {
                                 child: CustomerCardWidget(
                                   showContactButtons: true,
                                   items: customerItem,
-                                  isSalesExecutive: isSalesExecutive,
+
                                 ),
                               )
                           ),

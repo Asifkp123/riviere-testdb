@@ -17,6 +17,7 @@ class SearchBar_Widget extends StatelessWidget {
   final String? hintText;
   final Color? textColor;
   final TextEditingController? controller;
+  final FocusNode? focusNode;
   final void Function()? onTap;
   final void Function(String)? onSubmitted;
   final void Function(String)? onChanged;
@@ -40,6 +41,7 @@ class SearchBar_Widget extends StatelessWidget {
     this.hintText,
     this.suffixIcon,
     this.controller,
+    this.focusNode,
     this.onChanged,
     this.selectedContainer,
     this.containerWidget,
@@ -65,6 +67,7 @@ class SearchBar_Widget extends StatelessWidget {
           readOnly: readOnly ?? false,
           onTap: onTap,
           controller: controller,
+          focusNode: focusNode,
           onChanged: onChanged,
           decoration: InputDecoration(
             contentPadding: const EdgeInsets.only(bottom: 11),

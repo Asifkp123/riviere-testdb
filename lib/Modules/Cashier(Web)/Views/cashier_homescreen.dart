@@ -77,6 +77,15 @@ class CashierHomeScreen extends StatelessWidget {
     // "assets/images/crop_rotate_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
     // "assets/images/lsicon_coupon-outline.png",
   ];
+  List<Color> headColors = [
+    Colors.transparent,
+    Colors.transparent,
+    orange770A,
+    green7100,
+    blue51C2,
+    yellowB500,
+  ];
+
   List<String> headname = [
     "",
     "",
@@ -95,7 +104,7 @@ class CashierHomeScreen extends StatelessWidget {
     orange770A,
     blueAFC2,
     orange770A,
-    blueAFC2,
+    green7100,
     blue51C2,
     green500,
     green71000,
@@ -109,7 +118,9 @@ class CashierHomeScreen extends StatelessWidget {
     orange770A,
     blueAFC2,
     orange770A,
-    blueAFC2,
+
+    green7100,
+
     blue51C2,
     green500,
     green71000,
@@ -455,7 +466,7 @@ class CashierHomeScreen extends StatelessWidget {
                                             cashierPro.clearSettlementControllers();
                                             cashierPro.fetchCreditAmount(item.staffId);
                                             cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
-                                            cashierPro.setSalesmanSelectionItemWise(item.staffId);
+                                            cashierPro.setSalesmanSelectionItemWiseSr(item.staffId);
                                             cashierPro.selectCashierDate(day);
                                             cashierPro.setSearchStaffDetails(
                                                 item.staffJobRole,item.staffName,item.staffId, item.staffPhone,"ROUTE",
@@ -527,85 +538,181 @@ class CashierHomeScreen extends StatelessWidget {
                             const SizedBox(
                               width: 30,
                             ),
+                            // Consumer<CashierProvider>(
+                            // builder: (context58, cashierPro,child){
+                            //     return InkWell(
+                            //       onTap: (){
+                            //         selectDateDialogue(
+                            //           context: context,
+                            //           lastDate: DateTime.now(),
+                            //           firstDate: DateTime(2015),
+                            //           initialDate:DateTime.now() ,
+                            //           iconColor: blue3F9D,
+                            //           onDateSelected: (DateTime selectedDate) async {
+                            //             DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                            //             DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                            //             cashierPro.selectCashierDate(selectedDate);
+                            //             await cashierPro.fetchSeOrRouteSalesReport(docId,firstDate,endDate);
+                            //
+                            //             if(fromWhere!="ROUTE"){
+                            //               cashierPro.selectCashierDate(selectedDate);
+                            //               await cashierPro.fetchSeOrRouteSalesReport(docId, firstDate, endDate);
+                            //               cashierPro.fetchStoreStatusForCashier(regionId,routeNumber,'','SALES_EXECUTIVE',firstDate,endDate);
+                            //             }
+                            //             else{
+                            //               await cashierPro.checkSalesmanExistOrNotInRoute(regionId,routeNumber);
+                            //               if(cashierPro.searchedSalesMansList.isNotEmpty){
+                            //                 String? selectedDocId;
+                            //                 try {
+                            //                   selectedDocId = cashierPro.searchedSalesMansList
+                            //                       .firstWhere((item) => item.isSelected)
+                            //                       .docId;
+                            //                 } catch (e) {
+                            //                   selectedDocId = null;
+                            //                 }
+                            //                 await cashierPro.fetchSeOrRouteSalesReport(cashierPro.searchedSalesMansList.first.docId, firstDate, endDate);
+                            //                 cashierPro.fetchStoreStatusForCashier(regionId,routeNumber,'ROUTE',selectedDocId!,firstDate,endDate);
+                            //
+                            //               }
+                            //
+                            //             }
+                            //             cashierPro.checkSettlementStatus(docId,firstDate,endDate);
+                            //           },
+                            //         );
+                            //       },
+                            //       child: Container(
+                            //         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            //         decoration: BoxDecoration(
+                            //           color: Colors.white,
+                            //           borderRadius: BorderRadius.circular(30),
+                            //           border: Border.all(color: Colors.grey),
+                            //           boxShadow: [
+                            //             BoxShadow(
+                            //               color: Colors.black.withOpacity(0.1),
+                            //               offset: const Offset(0, 4),
+                            //               blurRadius: 8,
+                            //               spreadRadius: -2,
+                            //             ),
+                            //           ],
+                            //         ),
+                            //         child: Row(
+                            //           mainAxisSize: MainAxisSize.min,
+                            //           children: [
+                            //             Consumer<CashierProvider>(
+                            //                 builder: (context33, cashierPro, child) {
+                            //                   return Text(
+                            //                     cashierPro.selectedCashierDate.isEmpty
+                            //                         ? 'Select Date'
+                            //                         : cashierPro.selectedCashierDate,
+                            //                     style: const TextStyle(fontSize: 14),
+                            //                   );
+                            //                 }
+                            //             ),
+                            //             const SizedBox(width: 5),
+                            //             Container(color: Colors.grey, width: 1, height: 20),
+                            //             const SizedBox(width: 5),
+                            //             const Icon(Icons.calendar_month),
+                            //           ],
+                            //         ),
+                            //       ),
+                            //     );
+                            //   }
+                            // ),
                             Consumer<CashierProvider>(
-                            builder: (context58, cashierPro,child){
-                                return InkWell(
-                                  onTap: (){
-                                    selectDateDialogue(
-                                      context: context,
-                                      lastDate: DateTime.now(),
-                                      firstDate: DateTime(2015),
-                                      initialDate:DateTime.now() ,
-                                      iconColor: blue3F9D,
-                                      onDateSelected: (DateTime selectedDate) async {
-                                        DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                                        DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
-                                        cashierPro.selectCashierDate(selectedDate);
-                                        await cashierPro.fetchSeOrRouteSalesReport(docId,firstDate,endDate);
+                                builder: (context58, cashierPro, child) {
+                                  return InkWell(
+                                    onTap: () {
+                                      selectDateDialogue(
+                                        context: context,
+                                        lastDate: DateTime.now(),
+                                        firstDate: DateTime(2015),
+                                        initialDate: DateTime.now(),
+                                        iconColor: blue3F9D,
+                                        onDateSelected: (DateTime selectedDate) async {
+                                          String? currentlySelectedStaffId;
 
-                                        if(fromWhere!="ROUTE"){
-                                          cashierPro.selectCashierDate(selectedDate);
-                                          await cashierPro.fetchSeOrRouteSalesReport(docId, firstDate, endDate);
-                                          cashierPro.fetchStoreStatusForCashier(regionId,routeNumber,'','SALES_EXECUTIVE',firstDate,endDate);
-                                        }
-                                        else{
-                                          await cashierPro.checkSalesmanExistOrNotInRoute(regionId,routeNumber);
-                                          if(cashierPro.searchedSalesMansList.isNotEmpty){
-                                            String? selectedDocId;
+                                          if (cashierPro.searchedSalesMansList.isNotEmpty) {
                                             try {
-                                              selectedDocId = cashierPro.searchedSalesMansList
-                                                  .firstWhere((item) => item.isSelected)
-                                                  .docId;
+                                              var selectedSalesman = cashierPro.searchedSalesMansList
+                                                  .firstWhere((item) => item.isSelected);
+                                              currentlySelectedStaffId = selectedSalesman.staffId;
                                             } catch (e) {
-                                              selectedDocId = null;
+                                              currentlySelectedStaffId = null;
                                             }
-                                            await cashierPro.fetchSeOrRouteSalesReport(cashierPro.searchedSalesMansList.first.docId, firstDate, endDate);
-                                            cashierPro.fetchStoreStatusForCashier(regionId,routeNumber,'ROUTE',selectedDocId!,firstDate,endDate);
-
                                           }
 
-                                        }
-                                        cashierPro.checkSettlementStatus(docId,firstDate,endDate);
-                                      },
-                                    );
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(30),
-                                      border: Border.all(color: Colors.grey),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withOpacity(0.1),
-                                          offset: const Offset(0, 4),
-                                          blurRadius: 8,
-                                          spreadRadius: -2,
-                                        ),
-                                      ],
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Consumer<CashierProvider>(
-                                            builder: (context33, cashierPro, child) {
-                                              return Text(
-                                                cashierPro.selectedCashierDate.isEmpty
-                                                    ? 'Select Date'
-                                                    : cashierPro.selectedCashierDate,
-                                                style: const TextStyle(fontSize: 14),
-                                              );
+                                          DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                          DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                          cashierPro.selectCashierDate(selectedDate);
+
+                                          if (fromWhere != "ROUTE") {
+                                            await cashierPro.fetchSeOrRouteSalesReport(docId, firstDate, endDate);
+                                            cashierPro.fetchStoreStatusForCashier(regionId, routeNumber, '', 'SALES_EXECUTIVE', firstDate, endDate);
+                                          } else {
+                                            await cashierPro.checkSalesmanExistOrNotInRoute(regionId, routeNumber);
+                                            if (cashierPro.searchedSalesMansList.isNotEmpty) {
+                                              if (currentlySelectedStaffId != null) {
+                                                cashierPro.setSalesmanSelectionItemWiseSr(currentlySelectedStaffId);
+                                              }
+
+                                              String? selectedDocId;
+                                              try {
+                                                selectedDocId = cashierPro.searchedSalesMansList
+                                                    .firstWhere((item) => item.isSelected)
+                                                    .docId;
+                                              } catch (e) {
+                                                selectedDocId = cashierPro.searchedSalesMansList.first.docId;
+                                              }
+
+                                              String staffIdToUse = currentlySelectedStaffId ?? cashierPro.searchedSalesMansList.first.staffId;
+                                              String docIdToUse = selectedDocId ?? cashierPro.searchedSalesMansList.first.docId;
+
+                                              await cashierPro.fetchSeOrRouteSalesReport(staffIdToUse, firstDate, endDate);
+                                              cashierPro.fetchStoreStatusForCashier(regionId, routeNumber, 'ROUTE', docIdToUse, firstDate, endDate);
                                             }
-                                        ),
-                                        const SizedBox(width: 5),
-                                        Container(color: Colors.grey, width: 1, height: 20),
-                                        const SizedBox(width: 5),
-                                        const Icon(Icons.calendar_month),
-                                      ],
+                                          }
+
+                                          cashierPro.checkSettlementStatus(docId, firstDate, endDate);
+                                        },
+                                      );
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(30),
+                                        border: Border.all(color: Colors.grey),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withOpacity(0.1),
+                                            offset: const Offset(0, 4),
+                                            blurRadius: 8,
+                                            spreadRadius: -2,
+                                          ),
+                                        ],
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Consumer<CashierProvider>(
+                                              builder: (context33, cashierPro, child) {
+                                                return Text(
+                                                  cashierPro.selectedCashierDate.isEmpty
+                                                      ? 'Select Date'
+                                                      : cashierPro.selectedCashierDate,
+                                                  style: const TextStyle(fontSize: 14),
+                                                );
+                                              }
+                                          ),
+                                          const SizedBox(width: 5),
+                                          Container(color: Colors.grey, width: 1, height: 20),
+                                          const SizedBox(width: 5),
+                                          const Icon(Icons.calendar_month),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                );
-                              }
+                                  );
+                                }
                             ),
                           ],
                         ),
@@ -737,7 +844,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                 children: [
                                                   Image.asset(
                                                     headimage[index],
-                                                    scale: 3.8,
+                                                    scale: 3.8,color:headColors[index],
                                                   ),
                                                   const SizedBox(
                                                       width: 5), // Adjust spacing
@@ -1388,13 +1495,28 @@ class CashierHomeScreen extends StatelessWidget {
                                                                   ),
                                                                 ),
                                                                 textAlign: TextAlign.center,
-                                                               onChanged: (text){
-                                                                  if(cashierPro.totalSalesByCashAmount>0){
-                                                                    cashierPro.calculateDailySettlementPendingAmount(
-                                                                        cashierPro.totalSalesByCashAmount,text);
+                                                                  onChanged: (text){
+                                                                    if(cashierPro.totalSalesByCashAmount>0){
+                                                                      if (text.isNotEmpty && double.tryParse(text) != null && double.parse(text) > cashierPro.totalSalesByCashAmount) {
+                                                                        ScaffoldMessenger.of(context58).showSnackBar(
+                                                                          SnackBar(
+                                                                            content: Text(
+                                                                              "Cannot pay more than the amount due",
+                                                                              style: GoogleFonts.poppins(
+                                                                                fontSize: 14,
+                                                                                fontWeight: FontWeight.w500,
+                                                                              ),
+                                                                            ),
+                                                                            backgroundColor: Colors.red,
+                                                                            duration: const Duration(seconds: 2),
+                                                                          ),
+                                                                        );
+                                                                        cashierPro.receiveAmountCt.text = cashierPro.totalSalesByCashAmount.toString();
+                                                                      }
+                                                                      cashierPro.calculateDailySettlementPendingAmount(
+                                                                          cashierPro.totalSalesByCashAmount, text);
+                                                                    }
                                                                   }
-                            
-                                                               },
                                                               ),
                                                             );
                                                           }

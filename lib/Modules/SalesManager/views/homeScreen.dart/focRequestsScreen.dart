@@ -20,8 +20,9 @@ class FocRequestsScreen extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String addedRegion;
+  String addedRegionId;
 
-   FocRequestsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
+   FocRequestsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion,required this.addedRegionId});
 
   @override
   Widget build(BuildContext context) {
@@ -38,34 +39,75 @@ class FocRequestsScreen extends StatelessWidget {
           String selectedCategory = value.selectedFocScreenCategory;
           return Column(
             children: [
+              // Consumer<SalesManagerMainProvider>(
+              //     builder: (context32,salesManagerPro,child) {
+              //     return CustomToggleSwitchForRoute(
+              //       categories: const ['Pending', 'Approved'],
+              //       selectedCategory: selectedCategory,
+              //       onCategorySelected: (category) {
+              //         value.setFocScreenCategory(category);
+              //       },
+              //       onToggleIndexChanged: (index)async {
+              //         DateTime day = DateTime.now();
+              //         DateTime firstDate = DateTime(day.year, day.month, day.day);
+              //         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+              //         value.setPageIndex;
+              //         if(  selectedCategory=='Pending'){
+              //           salesManagerPro.selectedRoute='';
+              //           salesManagerPro.salesReportFromDate='';
+              //           salesManagerPro.salesReportToDate='';
+              //           await salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',firstDate,endDate);
+              //         }else{
+              //           salesManagerPro.selectedRoute='';
+              //           salesManagerPro.salesReportFromDate='';
+              //           salesManagerPro.salesReportToDate='';
+              //           await salesManagerPro.fetchFOCStatusWiseData(addedRegion,'APPROVED',firstDate,endDate);
+              //         }
+              //         },
+              //     );
+              //   }
+              // ),
               Consumer<SalesManagerMainProvider>(
-                  builder: (context32,salesManagerPro,child) {
-                  return CustomToggleSwitchForRoute(
+                builder: (context, salesManagerPro, child) {
+                  return salesManagerPro.isLoadingForFoc
+                      ? const Center(
+                    child: CircularProgressIndicator(),
+                  )
+                      : CustomToggleSwitchForRoute(
                     categories: const ['Pending', 'Approved'],
                     selectedCategory: selectedCategory,
                     onCategorySelected: (category) {
                       value.setFocScreenCategory(category);
                     },
                     onToggleIndexChanged: (index) {
-                      DateTime day = DateTime.now();
-                      DateTime firstDate = DateTime(day.year, day.month, day.day);
-                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                      value.setPageIndex;
-                      if(  selectedCategory=='Pending'){
-                        salesManagerPro.selectedRoute='';
-                        salesManagerPro.salesReportFromDate='';
-                        salesManagerPro.salesReportToDate='';
-                        salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',firstDate,endDate);
-                      }else{
-                        salesManagerPro.selectedRoute='';
-                        salesManagerPro.salesReportFromDate='';
-                        salesManagerPro.salesReportToDate='';
-                        salesManagerPro.fetchFOCStatusWiseData(addedRegion,'APPROVED',firstDate,endDate);
-                      }
-                      },
+                      Future.microtask(() async {
+                        DateTime day = DateTime.now();
+                        DateTime firstDate = DateTime(day.year, day.month, day.day);
+                        DateTime endDate = firstDate.add(
+                            const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                        value.setPageIndex;
+
+                        salesManagerPro.setLoading(true);
+                        salesManagerPro.selectedRoute = '';
+                        salesManagerPro.salesReportFromDate = '';
+                        salesManagerPro.salesReportToDate = '';
+
+                        if (selectedCategory == 'Pending') {
+                          await salesManagerPro.fetchFOCStatusWiseData(
+                              addedRegion, 'PENDING', firstDate, endDate);
+                        } else {
+                          await salesManagerPro.fetchFOCStatusWiseData(
+                              addedRegion, 'APPROVED', firstDate, endDate);
+                        }
+
+                        salesManagerPro.setLoading(false);
+                      });
+                    },
                   );
-                }
+                },
               ),
+
               Expanded(
                 child:
                     _getContentForSelectedCategory(selectedCategory, context,addedById,addedByName,addedByPhone),
@@ -80,7 +122,7 @@ class FocRequestsScreen extends StatelessWidget {
   Widget _getContentForSelectedCategory(String category, BuildContext context,String addedById,String addedByName,String addedByPhone) {
     switch (category) {
       case "Pending":
-        return PendingFocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion:addedRegion ,);
+        return PendingFocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion:addedRegion ,regionId:addedRegionId);
       case "Approved":
         return ApprovedFocRequestsScreen(addedRegion: addedRegion,);
       default:

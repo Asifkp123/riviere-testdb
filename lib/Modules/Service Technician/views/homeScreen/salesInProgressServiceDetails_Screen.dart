@@ -16,7 +16,17 @@ import '../../Widgets/serviceTech_Alertwidget_Screen.dart';
 import '../../controllers/serviceTech_Provider.dart';
 
 class SalesInProgressServiceDetailsScreen extends StatelessWidget {
-  const SalesInProgressServiceDetailsScreen({super.key});
+  String userName;
+  String userId;
+  String userPhone;
+  String userRouteNumber;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+  String userPhoto;
+   SalesInProgressServiceDetailsScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,
+     required this.userPhoto
+   });
 
   @override
   Widget build(BuildContext context) {
@@ -1063,7 +1073,13 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                             child: SecondaryButton_Widget(
                               text:"Postponed",
                               onPressed: () {
-                                alertDialogForPostponed(context);
+                                alertDialogForPostponed(context, userId,
+                                   userName,
+                                   userPhone,
+                                   userRouteNumber,
+                                   userRegionId,
+                                   userRegion,
+                                   userDesignation,userPhoto);
                                 },),
                           ),
 
@@ -1072,7 +1088,13 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                             child: PrimaryButton_Widget(
                               text:"Serviced",
                               onPressed: () {
-                                servicedSuccessAlertDialogForSales(context);
+                                servicedSuccessAlertDialogForSales(context, userId,
+                                   userName,
+                                   userPhone,
+                                   userRouteNumber,
+                                   userRegionId,
+                                   userRegion,
+                                   userDesignation,userPhoto);
                               },),
                           ),
                         ],
