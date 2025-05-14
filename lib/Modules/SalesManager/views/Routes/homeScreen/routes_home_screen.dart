@@ -20,7 +20,6 @@ class RoutesHomeScreen extends StatelessWidget {
   String addedByPhone;
   String addedRegion;
    RoutesHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
-
   @override
   Widget build(BuildContext context) {
     final managerProvider = Provider.of<SalesManagerMainProvider>(context);
@@ -40,9 +39,8 @@ class RoutesHomeScreen extends StatelessWidget {
                 },
                 onToggleIndexChanged: (index) {
                   managerProvider.searchController.clear();
-                  managerProvider.searchRoutes(''); // Reset search results
+                  managerProvider.searchRoutes('');
                   value.setPageIndex(index);
-
                 },
 
               ),

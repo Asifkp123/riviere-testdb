@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Manager/views/Home%20Screen/view/routeScreen_storeManager.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/SizedBox.dart';

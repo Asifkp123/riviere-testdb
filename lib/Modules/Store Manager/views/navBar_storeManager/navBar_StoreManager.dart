@@ -17,8 +17,6 @@ class NavBarStoreManager extends StatelessWidget {
   String addedByPhone;
   NavBarStoreManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
-
-
   @override
   Widget build(BuildContext context) {
     final List<Widget> _pages = [
