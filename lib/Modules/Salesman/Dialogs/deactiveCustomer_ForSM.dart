@@ -351,7 +351,7 @@ void showServiceRequestForSMDialog(
                       Consumer<Servicerequestcontrollers>(
                         builder: (context, pro, child) {
                           return Expanded(
-                            child: pro.isLoading
+                            child: pro.isSubmittingRequest
                                 ? const Center(child: CircularProgressIndicator())
                                 : PrimaryButton_Widget(
                               onPressed: () async {

@@ -69,7 +69,21 @@ class Servicerequestcontrollers extends ChangeNotifier {
   String serviceRequestPhotoNetwork = '';
   bool _isLoading = false;
   bool _isUploading = false;
+  bool _isPhotoUploading = false;
+  bool _isSubmittingRequest = false;
 
+  bool get isPhotoUploading => _isPhotoUploading;
+  bool get isSubmittingRequest => _isSubmittingRequest;
+
+  void setPhotoUploading(bool value) {
+    _isPhotoUploading = value;
+    notifyListeners();
+  }
+
+  void setSubmittingRequest(bool value) {
+    _isSubmittingRequest = value;
+    notifyListeners();
+  }
   File? get serviceRequestPhotoFile => _serviceRequestPhotoFile;
   bool get isLoading => _isLoading;
   bool get isUploading => _isUploading;
