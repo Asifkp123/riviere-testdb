@@ -11,6 +11,7 @@ import '../../../../../Widgets/buttonWidgets/containerButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../roomClipper.dart';
 import '../../../controllers/salesmanHomeScreenController.dart';
+import '../../../models/serviceRequestSalesman.dart';
 import '../../serviceAgreementScreen/views/ServiceAgreementForRetrun.dart';
 import '../views/phoneOrderScreen/ReturnedForReturnedList.dart';
 import '../views/phoneOrderScreen/service_screen_for_phone_orders.dart';
@@ -33,6 +34,7 @@ class IssueListScreen extends StatelessWidget {
   late String addedById;
   late String addedByName;
   late String addedByPhone;
+  late final ServiceRequestSalesMan request;
   final List<Map<String, dynamic>> issues = [
     {
       'status': 'Pending',
@@ -72,7 +74,7 @@ class IssueListScreen extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                       builder: (context) =>
-                           ServiceScreenForPhoneOrders(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
+                           ServiceScreenForPhoneOrders(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request ,)),
                 );
               }
               else if (issue['status'] == 'Serviced') {
