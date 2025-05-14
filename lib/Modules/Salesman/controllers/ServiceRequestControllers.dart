@@ -5,6 +5,7 @@ import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:riviere/Modules/Salesman/models/serviceRequestSalesman.dart';
 
 class Servicerequestcontrollers extends ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -193,6 +194,33 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
+  List<ServiceRequestSalesMan> _serviceRequests = [];
+
+
+  List<ServiceRequestSalesMan> get serviceRequests => _serviceRequests;
+
+
+  // Fetch service requests from Firestore
+  Future<void> fetchServiceRequests() async {
+    try {
+      _isLoading = true;
+      notifyListeners();
+
+      final db = FirebaseFirestore.instance;
+      final querySnapshot = await db.collection('SERVICE_REQUESTS').get();
+
+      _serviceRequests = querySnapshot.docs
+          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
+          .toList();
+
+      _isLoading = false;
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching service requests: $e');
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
   @override
   void dispose() {
     complaintTitleController.dispose();
@@ -201,3 +229,4 @@ class Servicerequestcontrollers extends ChangeNotifier {
     super.dispose();
   }
 }
+
