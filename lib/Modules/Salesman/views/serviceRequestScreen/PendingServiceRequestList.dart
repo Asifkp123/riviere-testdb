@@ -8,6 +8,8 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/views/Service%20Agreement%20For%20PhoneOrder.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../controllers/ServiceRequestControllers.dart';
 import '../../models/serviceRequestSalesman.dart';
 import '../homeScreen/views/phoneOrderScreen/replace_screen.dart';
@@ -313,42 +315,42 @@ class IssueCard extends StatelessWidget {
                           ),
                           Expanded(
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                InkWell(
-                                  onTap: () {
-                                    value1.launchGoogleMaps();
-                                    print('map Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/mapButton.png',
-                                    scale: 2.9,
-                                  ),
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              InkWell(
+                                onTap: () {
+                                  value1.launchGoogleMaps();
+                                  print('map Button clicked');
+                                },
+                                child: Image.asset(
+                                  'assets/mapButton.png',
+                                  scale: 2.9,
                                 ),
-                                sizedBoxWT10,
-                                InkWell(
-                                  onTap: () {
-                                    value1.launchWhatsApp();
-                                    print('whatsapp Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/whatsAppButton.png',
-                                    scale: 2.9,
-                                  ),
+                              ),
+                              sizedBoxWT10,
+                              InkWell(
+                                onTap: () {
+                                  whatsappLaunch(number: request.customerPhone, message: '');
+                                  print('whatsapp Button clicked');
+                                },
+                                child: Image.asset(
+                                  'assets/whatsAppButton.png',
+                                  scale: 2.9,
                                 ),
-                                sizedBoxWT10,
-                                InkWell(
-                                  onTap: () {
-                                    value1.launchPhoneDialer();
-                                    print('call Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/callButton.png',
-                                    scale: 2.67,
-                                  ),
+                              ),
+                              sizedBoxWT10,
+                              InkWell(
+                                onTap: () {
+                                  launchUrl(Uri.parse("tel://${request.customerPhone}"));
+                                  print('call Button clicked');
+                                },
+                                child: Image.asset(
+                                  'assets/callButton.png',
+                                  scale: 2.67,
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
+                          ),
                           ),
                         ],
                       ),
