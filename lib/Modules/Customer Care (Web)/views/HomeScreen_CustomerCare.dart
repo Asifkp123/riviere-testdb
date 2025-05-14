@@ -245,6 +245,8 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                     children: [
                                       InkWell(
                                         onTap: () {
+                                          carePro.fetchActivityRegions();
+
                                           carePro.fetchInitalActivities("TICKET");
                                           carePro.fetchTicketCounts();
                                           callNext(const ActivitiesCustomTabCareWeb(), context);
