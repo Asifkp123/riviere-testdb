@@ -15,6 +15,7 @@ import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesRepor
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/my_functions.dart';
+import '../../controllers/ServiceRequestControllers.dart';
 import '../../controllers/customerStatusScreenController.dart';
 import '../../controllers/saleReportScreenController.dart';
 import '../../controllers/salesManProvider.dart';
@@ -123,18 +124,23 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                 ],
               ),
               actions: [
-                IconButton(
-                  onPressed: () {
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => Servicerequestlistscreen(addedById:userId ,addedbyName: userName,addedbyPhone: userPhone,),
-                        ));
-                  },
-                  icon: const Icon(
-                    Icons.task_outlined,
-                    color: blue3F9D,
-                  ),
+                Consumer<Servicerequestcontrollers>(
+                    builder: (context23,provider,child) {
+                    return IconButton(
+                      onPressed: () {
+                        provider.fetchPendingServiceRequests(route);
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => Servicerequestlistscreen(addedById:userId ,addedbyName: userName,addedbyPhone: userPhone,addedRoute:route),
+                            ));
+                      },
+                      icon: const Icon(
+                        Icons.task_outlined,
+                        color: blue3F9D,
+                      ),
+                    );
+                  }
                 ),
                 IconButton(
                   onPressed: () {

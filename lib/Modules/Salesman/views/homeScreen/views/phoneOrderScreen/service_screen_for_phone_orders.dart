@@ -1,8 +1,11 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/pick_up_screen.dart';
@@ -11,6 +14,7 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/standby_screen.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
@@ -19,74 +23,60 @@ import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../models/serviceRequestSalesman.dart';
 import '../sales_details_screen.dart';
 
 class ServiceScreenForPhoneOrders extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   ServiceScreenForPhoneOrders({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  final ServiceRequestSalesMan request;
+   ServiceScreenForPhoneOrders({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.request});
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Scaffold(
-      body: IssueListScreen(),
+    return
+      Scaffold(
+        backgroundColor: whiteF4F4,
+        appBar: const Appbar_Widget(
+          title: "Service",
+          fontSize: 16,
+        ),
+      body: IssueListScreen(addedByName: addedByName,addedByPhone: addedByPhone,addedById: addedById,request:request),
     );
   }
 }
 
 class IssueListScreen extends StatelessWidget {
-  late String addedById;
-  late String addedByName;
-  late String addedByPhone;
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+  final ServiceRequestSalesMan request;
 
-  final List<Map<String, dynamic>> issues = [
-    {
-      'status': 'Pending',
-      'title': 'Overheating',
-      'subtitle': 'Mini Water Dispenser',
-      'image': "assets/images/avg_pace.png"
-    },
-  ];
+  const IssueListScreen({
+    super.key,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.request,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: whiteF4F4,
-      appBar: Appbar_Widget(
-        title: "Service",
-        fontSize: 16,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              ListView.builder(
-                scrollDirection: Axis.vertical,
-                physics: ScrollPhysics(),
-                shrinkWrap: true,
-                itemCount: issues.length,
-                itemBuilder: (context, index) {
-                  final issue = issues[index];
-                  return Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                    child: IssueCard(
-                      status: issue['status'],
-                      title: issue['title'],
-                      subtitle: issue['subtitle'],
-                      image: issue['image'],
-                      addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
-
-                    ),
-                  );
-                },
-              )
-            ],
-          ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            IssueCard(
+              request: request,
+              addedById: addedById,
+              addedByName: addedByName,
+              addedByPhone: addedByPhone,
+            ),
+          ],
         ),
       ),
     );
@@ -94,20 +84,20 @@ class IssueListScreen extends StatelessWidget {
 }
 
 class IssueCard extends StatelessWidget {
-  final String status;
-  final String title;
-  final String subtitle;
-  final String image;
+
   String addedById;
   String addedByName;
   String addedByPhone;
+  final ServiceRequestSalesMan request;
 
+
+  String formatDate(Timestamp timestamp) {
+    final date = timestamp.toDate();
+    return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
+  }
   IssueCard({
-    required this.status,
-    required this.title,
-    required this.subtitle,
-    required this.image,
-    required this.addedById,required this.addedByName,required this.addedByPhone
+
+    required this.addedById,required this.addedByName,required this.addedByPhone,required this.request
   });
   List<String> gridname = ["Serviced", "Pick up", "Stand by"];
   List<String> grindsecond = [
@@ -156,7 +146,7 @@ class IssueCard extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(left: 8),
                       child: Text_Widget(
-                        text: 'Demo Building Name',
+                        text: request.buildingname,
                         fontSize: font14,
                         fontweight: wt500,
                       ),
@@ -175,8 +165,11 @@ class IssueCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
                     image: DecorationImage(
-                      image: AssetImage('assets/images/water.png'),
+                      image: request.servicePhoto.isNotEmpty
+                          ? NetworkImage(request.servicePhoto)
+                          : AssetImage('assets/images/water.png') as ImageProvider,
                       fit: BoxFit.cover,
+                      onError: (exception, stackTrace) => AssetImage('assets/images/water.png'),
                     ),
                   ),
                 ),
@@ -186,34 +179,34 @@ class IssueCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text_Widget(
-                        text: title,
+                        text: request.complaintTitle,
                         color: blue8ED0,
                         fontweight: FontWeight.w600,
                         fontSize: 16,
                       ),
                       Text_Widget(
-                        text: subtitle,
+                        text: request.complaintDetails,
                         color: Colors.black,
                         fontweight: FontWeight.w500,
                         fontSize: 10,
                       ),
-                      const SizedBox(height: 4),
-                      Text_Widget(
-                        text:
-                            "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.",
-                        fontSize: 12,
-                        fontweight: wt400,
-                      ),
+                      // const SizedBox(height: 4),
+                      // Text_Widget(
+                      //   text:
+                      //       "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.",
+                      //   fontSize: 12,
+                      //   fontweight: wt400,
+                      // ),
                       SizedBox(height: 4),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            '12-08-2024   12:40 PM',
+                            formatDate(request.createdDate),
                             style: TextStyle(color: Colors.grey, fontSize: 12),
                           ),
                           Text_Widget(
-                            text: status == "Returned" ? "4 AED" : "",
+                            text: request.requestStatus == "Returned" ? "4 AED" : "",
                             fontSize: 15,
                             fontweight: wt600,
                             color: blue3F9D,
@@ -236,7 +229,7 @@ class IssueCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text_Widget(
-                      text: 'Muhammed Faris kk',
+                      text: request.customerName,
                       color: black0000,
                       fontweight: wt400,
                       fontSize: font10),
@@ -247,13 +240,13 @@ class IssueCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text_Widget(
-                            text: '055 7483347 ',
+                            text:request.customerPhone,
                             fontweight: wt400,
                             fontSize: font10,
                             color: grey5A5A,
                           ),
                           Text_Widget(
-                            text: 'J14602',
+                            text: request.customerId,
                             fontweight: wt400,
                             fontSize: font10,
                             color: grey5A5A,
@@ -263,43 +256,43 @@ class IssueCard extends StatelessWidget {
                       Expanded(
                         child: Consumer<SalesmenHomescreenProvider>(
                             builder: (context1, value1, child) {
-                          return Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
+                          return  Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
                               InkWell(
-                                onTap: () {
-                                  value1.launchGoogleMaps();
-                                  print('map Button clicked');
-                                },
-                                child: Image.asset(
-                                  'assets/mapButton.png',
-                                  scale: 2.9,
-                                ),
+                              onTap: () {
+                              value1.launchGoogleMaps();
+                              print('map Button clicked');
+                              },
+                              child: Image.asset(
+                              'assets/mapButton.png',
+                              scale: 2.9,
+                              ),
                               ),
                               sizedBoxWT10,
                               InkWell(
-                                onTap: () {
-                                  value1.launchWhatsApp();
-                                  print('whatapp Button clicked');
-                                },
-                                child: Image.asset(
-                                  'assets/whatsAppButton.png',
-                                  scale: 2.9,
-                                ),
+                              onTap: () {
+                              whatsappLaunch(number: request.customerPhone, message: '');
+                              print('whatsapp Button clicked');
+                              },
+                              child: Image.asset(
+                              'assets/whatsAppButton.png',
+                              scale: 2.9,
+                              ),
                               ),
                               sizedBoxWT10,
                               InkWell(
-                                onTap: () {
-                                  value1.launchPhoneDialer();
-                                  print('call Button clicked');
-                                },
-                                child: Image.asset(
-                                  'assets/callButton.png',
-                                  scale: 2.67,
-                                ),
+                              onTap: () {
+                              launchUrl(Uri.parse("tel://${request.customerPhone}"));
+                              print('call Button clicked');
+                              },
+                              child: Image.asset(
+                              'assets/callButton.png',
+                              scale: 2.67,
                               ),
-                            ],
-                          );
+                              ),
+                              ],
+                              );
                         }),
                       ),
                     ],
@@ -329,7 +322,7 @@ class IssueCard extends StatelessWidget {
                         width: 2,
                       ),
                       Text_Widget(
-                        text: '1025',
+                        text: request.floorno,
                         fontSize: font14,
                         fontweight: wt500,
                       ),
@@ -355,7 +348,7 @@ class IssueCard extends StatelessWidget {
                         width: 2,
                       ),
                       Text_Widget(
-                        text: '5',
+                        text: request.routeno,
                         fontSize: font14,
                         fontweight: wt500,
                       ),
@@ -381,7 +374,7 @@ class IssueCard extends StatelessWidget {
                         width: 2,
                       ),
                       Text_Widget(
-                        text: '200',
+                        text: request.buildingno,
                         fontSize: font14,
                         fontweight: wt500,
                       ),
@@ -412,7 +405,7 @@ class IssueCard extends StatelessWidget {
                 return InkWell(
                   onTap: () {
                     index == 0
-                        ? showServicedDialog(context,addedById,addedByName,addedByPhone)
+                        ? showServicedDialog(context,addedById,addedByName,addedByPhone,request.serviceRequestId)
                         : index == 1
                             ? callNextReplacement( PickUpScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context)
                             : index == 2
@@ -462,7 +455,7 @@ class IssueCard extends StatelessWidget {
               itemBuilder: (context, index) {
                 return InkWell(
                   onTap: () {
-                    index == 0 ? showServicedDialog(context,addedById,addedByName,addedByPhone) : null;
+                    index == 0 ? showServicedDialog(context,addedById,addedByName,addedByPhone,request.serviceRequestId) : null;
                     index == 1
                         ? showPickUpDialog(context)
                         : index == 2
@@ -495,9 +488,11 @@ class IssueCard extends StatelessWidget {
     );
   }
 
-  void showServicedDialog(BuildContext context,String addedById,String addedByName,String addedByPhone) {
+  void showServicedDialog(BuildContext context,String addedById,String addedByName,String addedByPhone,String reqId) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    final formKey = GlobalKey<FormState>();
+    final remarksController = TextEditingController();
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -513,53 +508,59 @@ class IssueCard extends StatelessWidget {
             fontSize: font14,
             fontweight: wt600,
           )),
-          content: Container(
-            width: double.infinity,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextFormField_Widget(
-                  hintText: 'Remarks',
-                  title: "Remarks",
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter Remarks';
-                    }
-                    return null;
-                  },
-                ),
-                sizedBoxHT20,
-                Row(
-                  children: [
-                    Expanded(
-                      child: SecondaryButton_Widget(
-                        text: 'Cancel',
-                        fontSize: font14,
-                        onPressed: () {
-                          Navigator.pop(context);
-                        },
-                        width: width / 3,
+          content: Form(
+            key: formKey,
+            child: Container(
+              width: double.infinity,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextFormField_Widget(
+                    hintText: 'Remarks',
+                    title: "Remarks",
+                    controller: remarksController,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter Remarks';
+                      }
+                      return null;
+                    },
+                  ),
+                  sizedBoxHT20,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SecondaryButton_Widget(
+                          text: 'Cancel',
+                          fontSize: font14,
+                          onPressed: () {
+                            Navigator.pop(context);
+                          },
+                          width: width / 3,
+                        ),
                       ),
-                    ),
-                    sizedBoxWT5,
-                    Expanded(
-                      child: PrimaryButton_Widget(
-                        text: 'Serviced',
-                        fontSize: font14,
-                        onPressed: () {
-                          // callNext(const PhoneOrderScreen(), context);
-                          Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) =>
-                                       PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userRouteNumber: '', fromWhere: '', userDesignation: '',)));
-                        },
-                        width: width / 3,
-                      ),
-                    )
-                  ],
-                )
-              ],
+                      sizedBoxWT5,
+                      Consumer<Servicerequestcontrollers>(
+                          builder: (context1, value1, child) {
+                          return Expanded(
+                            child: PrimaryButton_Widget(
+                              text: 'Serviced',
+                              fontSize: font14,
+                              onPressed: () {
+                                value1.updateServiceRequestStatus(context, reqId, "SERVICED", remarksController.text);
+                                finish(context);
+
+                                // callNext(const PhoneOrderScreen(), context);
+                              },
+                              width: width / 3,
+                            ),
+                          );
+                        }
+                      )
+                    ],
+                  )
+                ],
+              ),
             ),
           ),
         );

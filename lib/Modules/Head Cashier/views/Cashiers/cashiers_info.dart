@@ -47,33 +47,37 @@ class CashiersDetailsScreen extends StatelessWidget {
     "10,460 AED",
     "10,460 AED",
   ];
+  // List<String> headimage = [
+  //   "",
+  //   "",
+  //   "assets/images/cash Icon.png",
+  //   "assets/images/credit-card-svgrepo-com (1) 1.png",
+  //   // "assets/images/mobile_off_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+  //   // "assets/images/smartphone_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+  //   // "assets/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+  //   "assets/images/credit red.png",
+  //   "assets/images/credit green.png",
+  //   "assets/images/company-enterprise-icon 1.png",
+  //   // "assets/finantialManager/maintenancecharge.png",
+  //   // "assets/images/lsicon_coupon-outline.png",
+  // ];
   List<String> headimage = [
-    "",
-    "",
+    "assets/images/sales_icon.png", // Add appropriate icons
+    "assets/images/received_icon.png",
     "assets/images/cash Icon.png",
     "assets/images/credit-card-svgrepo-com (1) 1.png",
-    // "assets/images/mobile_off_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    // "assets/images/smartphone_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    // "assets/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
     "assets/images/credit red.png",
     "assets/images/credit green.png",
-    "assets/images/company-enterprise-icon 1.png",
-    // "assets/finantialManager/maintenancecharge.png",
-    // "assets/images/lsicon_coupon-outline.png",
+
   ];
+
   List<String> headname = [
-    "",
-    "",
+    "Total Sales",
+    "Total Received",
     "Sales By Cash",
-    // "Sales By Credit",
-    // "Sales By Offline Coupon",
-    // "Sales By Online Coupon",
     "Sales By Card",
     "Bottle Loss",
-    // "Company Adjustment",
     "Corporate Customers",
-    // "Maintenance Charge",
-    // "Coupon Book Sale",
   ];
 
   @override
@@ -640,6 +644,46 @@ class CashiersDetailsScreen extends StatelessWidget {
                     shrinkWrap: true,
                     itemBuilder: (BuildContext context58, int index) {
                       return InkWell(
+                        // onTap: () async {
+                        //   if (index == 0) {
+                        //     await cashierPro.fetchTotalProductsFromTotalSales(value.selectedStaffId!);
+                        //     provider.showHeadCashierTotalSales();
+                        //   } else if (index == 1) {
+                        //     DateTime day = value.selectedDateForCashier;
+                        //     DateTime startDate = DateTime(day.year, day.month, day.day);
+                        //     DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                        //     await cashierPro.fetchCustomersByCashReceived(value.selectedStaffId!,startDate,endDate);
+                        //     provider.showHeadCashierTotalReceived();
+                        //   } else if (index == 2) {
+                        //     await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CASH');
+                        //     provider.showSalesByCashScreenHC();
+                        //   } else if (index == 3) {
+                        //     await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CARD');
+                        //     provider.showSalesByCardScreenHC();
+                        //   } else if (index == 4) {
+                        //     await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'LOST');
+                        //     provider.showPenaltyScreenHC();
+                        //     // provider.showOfflineCouponScreenHC();
+                        //   } else if (index == 5) {
+                        //     await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CREDIT');
+                        //     provider.showCorporateCustomersScreenHC();
+                        //     // provider.showOnlineCouponScreenHC();
+                        //   } else if (index == 6) {
+                        //     provider.showSalesByCardScreenHC();
+                        //   } else if (index == 7) {
+                        //
+                        //   } else if (index == 8) {
+                        //     provider.showCompanyAdjustmentScreenHC();
+                        //   } else if (index == 9) {
+                        //
+                        //   } else if (index == 10) {
+                        //     provider.showMaintenanceChargeScreenHC();
+                        //   } else if (index == 11) {
+                        //     provider.showCouponBookSaleScreenHC();
+                        //   }
+                        //   // gridcount[index]==0?callNext(const TotalSalesAmountForHeadCashiers(), context):null;
+                        //   // print('dnfdkjdf'+gridcount[index]);
+                        // },
                         onTap: () async {
                           if (index == 0) {
                             await cashierPro.fetchTotalProductsFromTotalSales(value.selectedStaffId!);
@@ -648,37 +692,33 @@ class CashiersDetailsScreen extends StatelessWidget {
                             DateTime day = value.selectedDateForCashier;
                             DateTime startDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                            await cashierPro.fetchCustomersByCashReceived(value.selectedStaffId!,startDate,endDate);
+                            await cashierPro.fetchCustomersByCashReceived(value.selectedStaffId!, startDate, endDate);
                             provider.showHeadCashierTotalReceived();
                           } else if (index == 2) {
-                            await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CASH');
+                            await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!, 'CASH');
                             provider.showSalesByCashScreenHC();
                           } else if (index == 3) {
-                            await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CARD');
+                            await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!, 'CARD');
                             provider.showSalesByCardScreenHC();
                           } else if (index == 4) {
-                            await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'LOST');
+                            await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!, 'LOST');
                             provider.showPenaltyScreenHC();
-                            // provider.showOfflineCouponScreenHC();
                           } else if (index == 5) {
-                            await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CREDIT');
+                            await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!, 'CREDIT');
                             provider.showCorporateCustomersScreenHC();
-                            // provider.showOnlineCouponScreenHC();
                           } else if (index == 6) {
-                            provider.showSalesByCardScreenHC();
+                            // This is handled by index 3 now
                           } else if (index == 7) {
-
+                            // Future implementation
                           } else if (index == 8) {
                             provider.showCompanyAdjustmentScreenHC();
                           } else if (index == 9) {
-
+                            // This is handled by index 5 now
                           } else if (index == 10) {
                             provider.showMaintenanceChargeScreenHC();
                           } else if (index == 11) {
                             provider.showCouponBookSaleScreenHC();
                           }
-                          // gridcount[index]==0?callNext(const TotalSalesAmountForHeadCashiers(), context):null;
-                          // print('dnfdkjdf'+gridcount[index]);
                         },
                         child: Container(
                             padding: const EdgeInsets.symmetric(
@@ -759,21 +799,42 @@ class CashiersDetailsScreen extends StatelessWidget {
                                                 CrossAxisAlignment.start,
                                             children: [
                                               Text_Widget(
+                                                  // text: index == 2 // Sales By Cash
+                                                  //     ? "${value.salesByCashCount ?? 0}"
+                                                  //     : index == 3 // Sales By Credit
+                                                  //     ? "${value.salesByCreditCount ?? 0}"
+                                                  //     : index == 4 // Sales By Offline Coupon
+                                                  //     ? "${value.salesByOfflineCouponCount ?? 0}"
+                                                  //     : index == 5 // Sales By Online Coupon
+                                                  //     ? "${value.salesByOnlineCouponCount ?? 0}"
+                                                  //     : index == 6 // Sales By Card
+                                                  //     ? "${value.salesByCardCount ?? 0}"
+                                                  //     : index == 7 // Penalty
+                                                  //     ? "${value.penaltyCount ?? 0}"
+                                                  //     : index == 8 // Company Adjustment
+                                                  //     ? "${value.companyAdjustmentCount ?? 0}"
+                                                  //     : index == 9 // Corporate Customers
+                                                  //     ? "${value.corporateCustomerCount ?? 0}"
+                                                  //     : index == 10 // Maintenance Charge
+                                                  //     ? "${value.maintenanceChargeCount ?? 0}"
+                                                  //     : index == 11 // Coupon Book Sale
+                                                  //     ? "${value.couponBookSaleCount ?? 0}"
+                                                  //     : "0",
                                                   text: index == 2 // Sales By Cash
                                                       ? "${value.salesByCashCount ?? 0}"
-                                                      : index == 3 // Sales By Credit
-                                                      ? "${value.salesByCreditCount ?? 0}"
-                                                      : index == 4 // Sales By Offline Coupon
-                                                      ? "${value.salesByOfflineCouponCount ?? 0}"
-                                                      : index == 5 // Sales By Online Coupon
-                                                      ? "${value.salesByOnlineCouponCount ?? 0}"
-                                                      : index == 6 // Sales By Card
+                                                      : index == 3 // Sales By Card
                                                       ? "${value.salesByCardCount ?? 0}"
-                                                      : index == 7 // Penalty
+                                                      : index == 4 // Penalty
                                                       ? "${value.penaltyCount ?? 0}"
+                                                      : index == 5 // Corporate Customers
+                                                      ? "${value.corporateCustomerCount ?? 0}"
+                                                      : index == 6 // Sales By Card (duplicate, using correct value)
+                                                      ? "${value.salesByCardCount ?? 0}"
+                                                      : index == 7 // Reserved for future use
+                                                      ? "0"
                                                       : index == 8 // Company Adjustment
                                                       ? "${value.companyAdjustmentCount ?? 0}"
-                                                      : index == 9 // Corporate Customers
+                                                      : index == 9 // Corporate Customers (duplicate, using correct value)
                                                       ? "${value.corporateCustomerCount ?? 0}"
                                                       : index == 10 // Maintenance Charge
                                                       ? "${value.maintenanceChargeCount ?? 0}"
@@ -826,21 +887,42 @@ class CashiersDetailsScreen extends StatelessWidget {
                                               Row(
                                                 children: [
                                                   Text_Widget(
+                                                      // text: index == 2 // Sales By Cash
+                                                      //     ? "${value.salesByCash?.toStringAsFixed(0) ?? '0'}"
+                                                      //     : index == 3 // Sales By Credit
+                                                      //     ? "${value.salesByCredit?.toStringAsFixed(0) ?? '0'}"
+                                                      //     : index == 4 // Sales By Offline Coupon
+                                                      //     ? "${value.salesByOfflineCoupon?.toStringAsFixed(0) ?? '0'}"
+                                                      //     : index == 5 // Sales By Online Coupon
+                                                      //     ? "${value.salesByOnlineCoupon?.toStringAsFixed(0) ?? '0'}"
+                                                      //     : index == 6 // Sales By Card
+                                                      //     ? "${value.salesByCard?.toStringAsFixed(0) ?? '0'}"
+                                                      //     : index == 7 // Penalty
+                                                      //     ? "${value.penalty?.toStringAsFixed(0) ?? '0'}"
+                                                      //     : index == 8 // Company Adjustment
+                                                      //     ? "${value.companyAdjustment?.toStringAsFixed(0) ?? '0'}"
+                                                      //     : index == 9 // Corporate Customers
+                                                      //     ? "${value.corporateCustomerAmount?.toStringAsFixed(0) ?? '0'}"
+                                                      //     : index == 10 // Maintenance Charge
+                                                      //     ? "${value.maintenanceChargeAmount?.toStringAsFixed(0) ?? '0'}"
+                                                      //     : index == 11 // Coupon Book Sale
+                                                      //     ? "${value.couponBookSaleAmount?.toStringAsFixed(0) ?? '0'}"
+                                                      //     : "0",
                                                       text: index == 2 // Sales By Cash
                                                           ? "${value.salesByCash?.toStringAsFixed(0) ?? '0'}"
-                                                          : index == 3 // Sales By Credit
-                                                          ? "${value.salesByCredit?.toStringAsFixed(0) ?? '0'}"
-                                                          : index == 4 // Sales By Offline Coupon
-                                                          ? "${value.salesByOfflineCoupon?.toStringAsFixed(0) ?? '0'}"
-                                                          : index == 5 // Sales By Online Coupon
-                                                          ? "${value.salesByOnlineCoupon?.toStringAsFixed(0) ?? '0'}"
-                                                          : index == 6 // Sales By Card
+                                                          : index == 3 // Sales By Card
                                                           ? "${value.salesByCard?.toStringAsFixed(0) ?? '0'}"
-                                                          : index == 7 // Penalty
+                                                          : index == 4 // Penalty
                                                           ? "${value.penalty?.toStringAsFixed(0) ?? '0'}"
+                                                          : index == 5 // Corporate Customers
+                                                          ? "${value.corporateCustomerAmount?.toStringAsFixed(0) ?? '0'}"
+                                                          : index == 6 // Sales By Card (duplicate, using correct value)
+                                                          ? "${value.salesByCard?.toStringAsFixed(0) ?? '0'}"
+                                                          : index == 7 // Reserved for future use
+                                                          ? "0"
                                                           : index == 8 // Company Adjustment
                                                           ? "${value.companyAdjustment?.toStringAsFixed(0) ?? '0'}"
-                                                          : index == 9 // Corporate Customers
+                                                          : index == 9 // Corporate Customers (duplicate, using correct value)
                                                           ? "${value.corporateCustomerAmount?.toStringAsFixed(0) ?? '0'}"
                                                           : index == 10 // Maintenance Charge
                                                           ? "${value.maintenanceChargeAmount?.toStringAsFixed(0) ?? '0'}"

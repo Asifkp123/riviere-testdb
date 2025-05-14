@@ -14,6 +14,7 @@ import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../Provider/DbProviderForStoreOperator.dart';
 import '../views/navBar_StoreOperator/navBar_storeOperator.dart';
 import '../views/routeHomeScreen/Widget/LoadedAndUnLoadedList_Approved.dart';
+import 'dailyClosingTable.dart';
 
 
 class DailyfinalclosingscreenForRoute extends StatelessWidget {
@@ -132,509 +133,515 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
               body: SingleChildScrollView(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+                  // child: Column(
+                  //   crossAxisAlignment: CrossAxisAlignment.start,
+                  //   children: [
+                  //     Text_Widget(
+                  //       text: 'Transfer Log',
+                  //       fontSize: font22,
+                  //       fontweight: wt500,
+                  //     ),
+                  //     sizedBoxHT10,
+                  //     Row(
+                  //       children: [
+                  //         Icon(
+                  //           CupertinoIcons.arrow_up_circle_fill,
+                  //           color: greenA140,
+                  //           size: 20,
+                  //         ),
+                  //         sizedBoxWT5,
+                  //         Text_Widget(
+                  //           text: 'Loaded',
+                  //           fontSize: font11,
+                  //           color: grey5454,
+                  //           fontweight: wt400,
+                  //         ),
+                  //         sizedBoxWT10,
+                  //         Icon(
+                  //           CupertinoIcons.arrow_down_circle_fill,
+                  //           size: 20,
+                  //           color: grey5D5D,
+                  //         ),
+                  //         sizedBoxWT5,
+                  //         Text_Widget(
+                  //           text: 'UnLoaded',
+                  //           color: grey5454,
+                  //           fontSize: font11,
+                  //           fontweight: wt400,
+                  //         ),
+                  //       ],
+                  //     ),
+                  //     sizedBoxHT5,
+                  //     // Five Gallon Bottles Section
+                  //     // fiveGallonLoadingList.isEmpty?SizedBox():
+                  //     Padding(
+                  //       padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4),
+                  //       child: Text_Widget(
+                  //         text: '5 Gallon Bottles',
+                  //         fontSize: font14,
+                  //         fontweight: wt600,
+                  //       ),
+                  //     ),
+                  //     sizedBoxHT5,
+                  //     // Five Gallon Products List
+                  //     // fiveGallonLoadingList.isEmpty?SizedBox():
+                  //     ListView.builder(
+                  //       shrinkWrap: true,
+                  //       physics: NeverScrollableScrollPhysics(),
+                  //       itemCount: gallonBottleName.length,
+                  //       itemBuilder: (context, index) {
+                  //         String productName = gallonBottleName[index];
+                  //
+                  //         // Find loaded quantity
+                  //         int loadedCount = 0;
+                  //         var loadedItem = fiveGallonLoadingList.firstWhere(
+                  //                 (e) => e["productName"] == productName,
+                  //             orElse: () => {"quantity": 0}
+                  //         );
+                  //         if (loadedItem.containsKey("quantity")) {
+                  //           loadedCount = loadedItem["quantity"] ?? 0;
+                  //         }
+                  //
+                  //
+                  //         int unloadedCount = 0;
+                  //         var unloadedItem = fiveGallonUnloadingList.firstWhere(
+                  //                 (e) => e["productName"] == productName,
+                  //             orElse: () => {"quantity": 0}
+                  //         );
+                  //         if (unloadedItem.containsKey("quantity")) {
+                  //           unloadedCount = unloadedItem["quantity"] ?? 0;
+                  //         }
+                  //         return ProductCard(
+                  //           productName: productName,
+                  //           productImage: gallonBottleImg[index],
+                  //           loadedCount: loadedCount,
+                  //           unloadedCount: unloadedCount,
+                  //         );
+                  //       },
+                  //     ),
+                  //     allPetBottleProducts.isEmpty?SizedBox():
+                  //     Padding(
+                  //       padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  //       child: Text_Widget(
+                  //         text: 'Pet Bottles',
+                  //         fontSize: font14,
+                  //         fontweight: wt600,
+                  //       ),
+                  //     ),
+                  //     ListView.builder(
+                  //       shrinkWrap: true,
+                  //       physics: NeverScrollableScrollPhysics(),
+                  //       itemCount: allPetBottleProducts.length,
+                  //       itemBuilder: (context, index) {
+                  //         String productName = allPetBottleProducts[index];
+                  //
+                  //         int loadedQuantity = value.petBottlesLoadingListForRoute
+                  //             .where((item) => item['productName'].toString() == productName)
+                  //             .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
+                  //             .fold(0, (prev, quantity) => prev + quantity);
+                  //
+                  //         // Calculate unloaded quantities
+                  //         int unloadedQuantity = value.petBottlesUnloadingListForRoute
+                  //             .where((item) => item['productName'].toString() == productName)
+                  //             .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
+                  //             .fold(0, (prev, quantity) => prev + quantity);
+                  //
+                  //         return ProductCard(
+                  //           productName: productName,
+                  //           productImage: petBottleImg[index % petBottleImg.length],
+                  //           loadedCount: loadedQuantity,
+                  //           unloadedCount: unloadedQuantity,
+                  //         );
+                  //       },
+                  //     ),
+                  //     totalAccessoriesStock.isEmpty?SizedBox():
+                  //     Padding(
+                  //       padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  //       child: Text_Widget(
+                  //         text: 'Accessories',
+                  //         fontSize: font14,
+                  //         fontweight: wt600,
+                  //       ),
+                  //     ),
+                  //
+                  //     ListView.builder(
+                  //       shrinkWrap: true,
+                  //       physics: NeverScrollableScrollPhysics(),
+                  //       itemCount: allAccessoryProducts.length,
+                  //       itemBuilder: (context, index) {
+                  //         String productName = allAccessoryProducts[index];
+                  //
+                  //         // Calculate loaded quantities for accessories
+                  //         int loadedQuantity = value.accessoriesLoadingListForRoute
+                  //             .where((item) => item['productName'].toString() == productName)
+                  //             .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
+                  //             .fold(0, (prev, quantity) => prev + quantity);
+                  //
+                  //         // Calculate unloaded quantities for accessories
+                  //         int unloadedQuantity = value.accessoriesUnloadingListForRoute
+                  //             .where((item) => item['productName'].toString() == productName)
+                  //             .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
+                  //             .fold(0, (prev, quantity) => prev + quantity);
+                  //
+                  //         return ProductCard(
+                  //             productName: productName,
+                  //             productImage: petBottleImg[index % petBottleImg.length],
+                  //             loadedCount: loadedQuantity,
+                  //             unloadedCount: unloadedQuantity,
+                  //         );
+                  //   },
+                  // ),
+                  //
+                  // //
+                  // //       // only loaded ............
+                  // //       sizedBoxHT15,
+                  // //     if (hasOnlyLoadedItems)
+                  // //     Container(
+                  // //       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                  // //       //margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  // //       decoration: BoxDecoration(
+                  // //         color: whiteFFFF,
+                  // //         borderRadius: BorderRadius.circular(16),
+                  // //         boxShadow: [
+                  // //           BoxShadow(
+                  // //             color: grey.withOpacity(0.2),
+                  // //             spreadRadius: 1,
+                  // //             blurRadius: 4,
+                  // //             offset: const Offset(0, 1),
+                  // //           ),
+                  // //         ],
+                  // //       ),
+                  // //       child: Column(
+                  // //         children: [
+                  // //           Row(
+                  // //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  // //             children: [
+                  // //               SizedBox(
+                  // //                 child: Column(
+                  // //                   crossAxisAlignment: CrossAxisAlignment.start,
+                  // //                   children: [
+                  // //                     Text_Widget(
+                  // //                       text: "Route No:${routeName ?? 'Route Name'}",
+                  // //                       fontSize: font16,
+                  // //                       fontweight: wt500,
+                  // //                     ),
+                  // //                     Text_Widget(
+                  // //                       text: '08/12/2024',
+                  // //                       fontSize: font14,
+                  // //                       fontweight: wt500,
+                  // //                     ),
+                  // //                   ],
+                  // //                 ),
+                  // //               ),
+                  // //               SizedBox(
+                  // //                 child: Column(
+                  // //                   crossAxisAlignment: CrossAxisAlignment.end,
+                  // //                   children: [
+                  // //                     Text_Widget(
+                  // //                       text: 'Approved',
+                  // //                       fontSize: font14,
+                  // //                       fontweight: wt500,
+                  // //                       color: greenB315,
+                  // //                     ),
+                  // //                     Text_Widget(
+                  // //                       text: '09:00 AM',
+                  // //                       fontSize: font14,
+                  // //                       fontweight: wt500,
+                  // //                       color: grey5454,
+                  // //                     ),
+                  // //                   ],
+                  // //                 ),
+                  // //               ),
+                  // //             ],
+                  // //           ),
+                  // //           // loaded
+                  // //       StockTransferContainer_WidgetClose(
+                  // //         title: 'Loaded',
+                  // //         filledCount: fiveGallonLoadingList
+                  // //             .where((item) => item["productName"] == "Five Gallon Bottle")
+                  // //             .map((item) => (item["quantity"] ?? 0) as int)
+                  // //             .fold(0, (prev, qty) => prev + qty),
+                  // //
+                  // //         emptyCount: fiveGallonLoadingList
+                  // //             .where((item) => item["productName"] == "Empty Five Gallon")
+                  // //             .map((item) => (item["quantity"] ?? 0) as int)
+                  // //             .fold(0, (prev, qty) => prev + qty),
+                  // //         items: [
+                  // //           // Loaded PET Bottles
+                  // //           ...value.petBottlesLoadingListForRoute.map((item) {
+                  // //             return {
+                  // //               'label': item["productName"],
+                  // //               'count': (item["quantity"] ?? 0).toString(),
+                  // //             };
+                  // //           }),
+                  // //           // Loaded Accessories
+                  // //           ...value.accessoriesLoadingListForRoute.map((item) {
+                  // //             return {
+                  // //               'label': item["productName"],
+                  // //               'count': (item["quantity"] ?? 0).toString(),
+                  // //             };
+                  // //           }),
+                  // //         ],
+                  // //         icon: CupertinoIcons.arrow_up_circle_fill,
+                  // //         color: greenA140,
+                  // //         backgroundColor: const Color.fromRGBO(186, 255, 186, 0.5),
+                  // //         items2: [],
+                  // //       ),
+                  // //       ]
+                  // //     ),
+                  // //
+                  // //     ),
+                  // //
+                  // //
+                  // // // loaded and unloaded at a same time list .......
+                  // //     if (hasBothLoadedAndUnloadedItems)
+                  // //     sizedBoxHT10,
+                  // //       ListView.builder(
+                  // //         shrinkWrap: true,
+                  // //         itemCount: 1,
+                  // //         physics: ScrollPhysics(),
+                  // //         itemBuilder: (context, index) {
+                  // //           return Container(
+                  // //             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                  // //             decoration: BoxDecoration(
+                  // //               color: whiteFFFF,
+                  // //               borderRadius: BorderRadius.circular(16),
+                  // //               boxShadow: [
+                  // //                 BoxShadow(
+                  // //                   color: grey.withOpacity(0.2),
+                  // //                   spreadRadius: 1,
+                  // //                   blurRadius: 4,
+                  // //                   offset: const Offset(0, 1),
+                  // //                 ),
+                  // //               ],
+                  // //             ),
+                  // //             margin: const EdgeInsets.only(bottom: 8), // Add spacing if needed
+                  // //             child: Column(
+                  // //               children: [
+                  // //                 // Header Section (Route & Date)
+                  // //                 Row(
+                  // //                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  // //                   children: [
+                  // //                     SizedBox(
+                  // //                       child: Column(
+                  // //                         crossAxisAlignment: CrossAxisAlignment.start,
+                  // //                         children: [
+                  // //                           Text_Widget(
+                  // //                             text: "Route 106",
+                  // //                             fontSize: font16,
+                  // //                             fontweight: wt500,
+                  // //                           ),
+                  // //                           Text_Widget(
+                  // //                             text: '08/12/2024',
+                  // //                             fontSize: font14,
+                  // //                             fontweight: wt500,
+                  // //                           ),
+                  // //                         ],
+                  // //                       ),
+                  // //                     ),
+                  // //                     SizedBox(
+                  // //                       child: Column(
+                  // //                         crossAxisAlignment: CrossAxisAlignment.end,
+                  // //                         children: [
+                  // //                           Text_Widget(
+                  // //                             text: 'Approved',
+                  // //                             fontSize: font14,
+                  // //                             fontweight: wt500,
+                  // //                             color: greenB315,
+                  // //                           ),
+                  // //                           Text_Widget(
+                  // //                             text: '11:30 AM',
+                  // //                             fontSize: font14,
+                  // //                             fontweight: wt500,
+                  // //                             color: grey5454,
+                  // //                           ),
+                  // //                         ],
+                  // //                       ),
+                  // //                     ),
+                  // //                   ],
+                  // //                 ),
+                  // //
+                  // //                 // **Unloaded Section (only show if unloading data exists)**
+                  // //
+                  // //                 StockTransferContainer_WidgetClose(
+                  // //                   title: 'UnLoaded',
+                  // //                   filledCount: fiveGallonUnloadingList
+                  // //                       .where((item) => item["productName"] == "Five Gallon Bottle")
+                  // //                       .map((item) => (item["quantity"] ?? 0) as int)
+                  // //                       .fold(0, (prev, qty) => prev + qty),
+                  // //
+                  // //                   emptyCount: fiveGallonUnloadingList
+                  // //                       .where((item) => item["productName"] == "Empty Five Gallon")
+                  // //                       .map((item) => (item["quantity"] ?? 0) as int)
+                  // //                       .fold(0, (prev, qty) => prev + qty),
+                  // //                   items: [
+                  // //                     // Unloaded PET Bottles
+                  // //                     ...value.petBottlesUnloadingListForRoute.map((item) {
+                  // //                       return {
+                  // //                         'label': item["productName"],
+                  // //                         'count': (item["quantity"] ?? 0).toString(),
+                  // //                       };
+                  // //                     }),
+                  // //                     // Unloaded Accessories
+                  // //                     ...value.accessoriesUnloadingListForRoute.map((item) {
+                  // //                       return {
+                  // //                         'label': item["productName"],
+                  // //                         'count': (item["quantity"] ?? 0).toString(),
+                  // //                       };
+                  // //                     }),
+                  // //                   ],
+                  // //                   icon: CupertinoIcons.arrow_down_circle_fill,
+                  // //                   color: grey5454,
+                  // //                   backgroundColor: const Color.fromRGBO(255, 208, 202, 0.5),
+                  // //                   items2: [],
+                  // //                 ),
+                  // //
+                  // //                 StockTransferContainer_WidgetClose(
+                  // //                   title: 'Loaded',
+                  // //                   filledCount: fiveGallonLoadingList
+                  // //                       .where((item) => item["productName"] == "Five Gallon Bottle")
+                  // //                       .map((item) => (item["quantity"] ?? 0) as int)
+                  // //                       .fold(0, (prev, qty) => prev + qty),
+                  // //
+                  // //                   emptyCount: fiveGallonLoadingList
+                  // //                       .where((item) => item["productName"] == "Empty Five Gallon")
+                  // //                       .map((item) => (item["quantity"] ?? 0) as int)
+                  // //                       .fold(0, (prev, qty) => prev + qty),
+                  // //                   items: [
+                  // //                     // Loaded PET Bottles
+                  // //                     ...value.petBottlesLoadingListForRoute.map((item) {
+                  // //                       return {
+                  // //                         'label': item["productName"],
+                  // //                         'count': (item["quantity"] ?? 0).toString(),
+                  // //                       };
+                  // //                     }),
+                  // //                     // Loaded Accessories
+                  // //                     ...value.accessoriesLoadingListForRoute.map((item) {
+                  // //                       return {
+                  // //                         'label': item["productName"],
+                  // //                         'count': (item["quantity"] ?? 0).toString(),
+                  // //                       };
+                  // //                     }),
+                  // //                   ],
+                  // //                   icon: CupertinoIcons.arrow_up_circle_fill,
+                  // //                   color: greenA140,
+                  // //                   backgroundColor: const Color.fromRGBO(186, 255, 186, 0.5),
+                  // //                   items2: [],
+                  // //                 ),
+                  // //               ],
+                  // //             ),
+                  // //           );
+                  // //         },
+                  // //       ),
+                  // //
+                  // //     //  UnLoaded only ......
+                  // //     if (hasOnlyUnloadedItems)
+                  // //     sizedBoxHT10,
+                  // //       Container(
+                  // //         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                  // //         //margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  // //         decoration: BoxDecoration(
+                  // //           color: whiteFFFF,
+                  // //           borderRadius: BorderRadius.circular(16),
+                  // //           boxShadow: [
+                  // //             BoxShadow(
+                  // //               color: grey.withOpacity(0.2),
+                  // //               spreadRadius: 1,
+                  // //               blurRadius: 4,
+                  // //               offset: const Offset(0, 1),
+                  // //             ),
+                  // //           ],
+                  // //         ),
+                  // //         child: Column(
+                  // //           children: [
+                  // //             Row(
+                  // //               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  // //               children: [
+                  // //                 SizedBox(
+                  // //                   child: Column(
+                  // //                     crossAxisAlignment: CrossAxisAlignment.start,
+                  // //                     children: [
+                  // //                       Text_Widget(
+                  // //                         text: routeName ?? "Route Name",
+                  // //                         fontSize: font16,
+                  // //                         fontweight: wt500,
+                  // //                       ),
+                  // //                       Text_Widget(
+                  // //                         text: '08/12/2024',
+                  // //                         fontSize: font14,
+                  // //                         fontweight: wt500,
+                  // //                       ),
+                  // //                     ],
+                  // //                   ),
+                  // //                 ),
+                  // //                 SizedBox(
+                  // //                   child: Column(
+                  // //                     crossAxisAlignment: CrossAxisAlignment.end,
+                  // //                     children: [
+                  // //                       Text_Widget(
+                  // //                         text: 'Approved',
+                  // //                         fontSize: font14,
+                  // //                         fontweight: wt500,
+                  // //                         color: greenB315,
+                  // //                       ),
+                  // //                       Text_Widget(
+                  // //                         text: '06:00 PM',
+                  // //                         fontSize: font14,
+                  // //                         fontweight: wt500,
+                  // //                         color: grey5454,
+                  // //                       ),
+                  // //                     ],
+                  // //                   ),
+                  // //                 ),
+                  // //               ],
+                  // //             ),
+                  // //             // unloaded
+                  // //
+                  // //
+                  // //             StockTransferContainer_WidgetClose(
+                  // //               title: 'UnLoaded',
+                  // //               filledCount: fiveGallonUnloadingList
+                  // //                   .where((item) => item["productName"] == "Five Gallon Bottle")
+                  // //                   .map((item) => (item["quantity"] ?? 0) as int)
+                  // //                   .fold(0, (prev, qty) => prev + qty),
+                  // //
+                  // //               emptyCount: fiveGallonUnloadingList
+                  // //                   .where((item) => item["productName"] == "Empty Five Gallon")
+                  // //                   .map((item) => (item["quantity"] ?? 0) as int)
+                  // //                   .fold(0, (prev, qty) => prev + qty),
+                  // //               items: [
+                  // //                 // Unloaded PET Bottles
+                  // //                 ...value.petBottlesUnloadingListForRoute.map((item) {
+                  // //                   return {
+                  // //                     'label': item["productName"],
+                  // //                     'count': (item["quantity"] ?? 0).toString(),
+                  // //                   };
+                  // //                 }),
+                  // //                 // Unloaded Accessories
+                  // //                 ...value.accessoriesUnloadingListForRoute.map((item) {
+                  // //                   return {
+                  // //                     'label': item["productName"],
+                  // //                     'count': (item["quantity"] ?? 0).toString(),
+                  // //                   };
+                  // //                 }),
+                  // //               ],
+                  // //               icon: CupertinoIcons.arrow_down_circle_fill,
+                  // //               color: grey5454,
+                  // //               backgroundColor: const Color.fromRGBO(255, 208, 202, 0.5),
+                  // //               items2: [],
+                  // //             ),
+                  // //
+                  // //           ],
+                  // //         ),
+                  // //       ),//
+                  //   ],
+                  //
+                  // ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text_Widget(
-                        text: 'Transfer Log',
-                        fontSize: font22,
-                        fontweight: wt500,
-                      ),
-                      sizedBoxHT10,
-                      Row(
-                        children: [
-                          Icon(
-                            CupertinoIcons.arrow_up_circle_fill,
-                            color: greenA140,
-                            size: 20,
-                          ),
-                          sizedBoxWT5,
-                          Text_Widget(
-                            text: 'Loaded',
-                            fontSize: font11,
-                            color: grey5454,
-                            fontweight: wt400,
-                          ),
-                          sizedBoxWT10,
-                          Icon(
-                            CupertinoIcons.arrow_down_circle_fill,
-                            size: 20,
-                            color: grey5D5D,
-                          ),
-                          sizedBoxWT5,
-                          Text_Widget(
-                            text: 'UnLoaded',
-                            color: grey5454,
-                            fontSize: font11,
-                            fontweight: wt400,
-                          ),
-                        ],
-                      ),
-                      sizedBoxHT5,
-                      // Five Gallon Bottles Section
-                      // fiveGallonLoadingList.isEmpty?SizedBox():
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4),
-                        child: Text_Widget(
-                          text: '5 Gallon Bottles',
-                          fontSize: font14,
-                          fontweight: wt600,
-                        ),
-                      ),
-                      sizedBoxHT5,
-                      // Five Gallon Products List
-                      // fiveGallonLoadingList.isEmpty?SizedBox():
-                      ListView.builder(
-                        shrinkWrap: true,
-                        physics: NeverScrollableScrollPhysics(),
-                        itemCount: gallonBottleName.length,
-                        itemBuilder: (context, index) {
-                          String productName = gallonBottleName[index];
-
-                          // Find loaded quantity
-                          int loadedCount = 0;
-                          var loadedItem = fiveGallonLoadingList.firstWhere(
-                                  (e) => e["productName"] == productName,
-                              orElse: () => {"quantity": 0}
-                          );
-                          if (loadedItem.containsKey("quantity")) {
-                            loadedCount = loadedItem["quantity"] ?? 0;
-                          }
-
-
-                          int unloadedCount = 0;
-                          var unloadedItem = fiveGallonUnloadingList.firstWhere(
-                                  (e) => e["productName"] == productName,
-                              orElse: () => {"quantity": 0}
-                          );
-                          if (unloadedItem.containsKey("quantity")) {
-                            unloadedCount = unloadedItem["quantity"] ?? 0;
-                          }
-                          return ProductCard(
-                            productName: productName,
-                            productImage: gallonBottleImg[index],
-                            loadedCount: loadedCount,
-                            unloadedCount: unloadedCount,
-                          );
-                        },
-                      ),
-                      allPetBottleProducts.isEmpty?SizedBox():
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8.0),
-                        child: Text_Widget(
-                          text: 'Pet Bottles',
-                          fontSize: font14,
-                          fontweight: wt600,
-                        ),
-                      ),
-                      ListView.builder(
-                        shrinkWrap: true,
-                        physics: NeverScrollableScrollPhysics(),
-                        itemCount: allPetBottleProducts.length,
-                        itemBuilder: (context, index) {
-                          String productName = allPetBottleProducts[index];
-
-                          int loadedQuantity = value.petBottlesLoadingListForRoute
-                              .where((item) => item['productName'].toString() == productName)
-                              .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
-                              .fold(0, (prev, quantity) => prev + quantity);
-
-                          // Calculate unloaded quantities
-                          int unloadedQuantity = value.petBottlesUnloadingListForRoute
-                              .where((item) => item['productName'].toString() == productName)
-                              .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
-                              .fold(0, (prev, quantity) => prev + quantity);
-
-                          return ProductCard(
-                            productName: productName,
-                            productImage: petBottleImg[index % petBottleImg.length],
-                            loadedCount: loadedQuantity,
-                            unloadedCount: unloadedQuantity,
-                          );
-                        },
-                      ),
-                      totalAccessoriesStock.isEmpty?SizedBox():
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8.0),
-                        child: Text_Widget(
-                          text: 'Accessories',
-                          fontSize: font14,
-                          fontweight: wt600,
-                        ),
-                      ),
-
-                      ListView.builder(
-                        shrinkWrap: true,
-                        physics: NeverScrollableScrollPhysics(),
-                        itemCount: allAccessoryProducts.length,
-                        itemBuilder: (context, index) {
-                          String productName = allAccessoryProducts[index];
-
-                          // Calculate loaded quantities for accessories
-                          int loadedQuantity = value.accessoriesLoadingListForRoute
-                              .where((item) => item['productName'].toString() == productName)
-                              .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
-                              .fold(0, (prev, quantity) => prev + quantity);
-
-                          // Calculate unloaded quantities for accessories
-                          int unloadedQuantity = value.accessoriesUnloadingListForRoute
-                              .where((item) => item['productName'].toString() == productName)
-                              .map((item) => int.tryParse(item['quantity']?.toString() ?? '0') ?? 0)
-                              .fold(0, (prev, quantity) => prev + quantity);
-
-                          return ProductCard(
-                              productName: productName,
-                              productImage: petBottleImg[index % petBottleImg.length],
-                              loadedCount: loadedQuantity,
-                              unloadedCount: unloadedQuantity,
-                          );
-                    },
-                  ),
-
-                  //
-                  //       // only loaded ............
-                  //       sizedBoxHT15,
-                  //     if (hasOnlyLoadedItems)
-                  //     Container(
-                  //       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                  //       //margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  //       decoration: BoxDecoration(
-                  //         color: whiteFFFF,
-                  //         borderRadius: BorderRadius.circular(16),
-                  //         boxShadow: [
-                  //           BoxShadow(
-                  //             color: grey.withOpacity(0.2),
-                  //             spreadRadius: 1,
-                  //             blurRadius: 4,
-                  //             offset: const Offset(0, 1),
-                  //           ),
-                  //         ],
-                  //       ),
-                  //       child: Column(
-                  //         children: [
-                  //           Row(
-                  //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //             children: [
-                  //               SizedBox(
-                  //                 child: Column(
-                  //                   crossAxisAlignment: CrossAxisAlignment.start,
-                  //                   children: [
-                  //                     Text_Widget(
-                  //                       text: "Route No:${routeName ?? 'Route Name'}",
-                  //                       fontSize: font16,
-                  //                       fontweight: wt500,
-                  //                     ),
-                  //                     Text_Widget(
-                  //                       text: '08/12/2024',
-                  //                       fontSize: font14,
-                  //                       fontweight: wt500,
-                  //                     ),
-                  //                   ],
-                  //                 ),
-                  //               ),
-                  //               SizedBox(
-                  //                 child: Column(
-                  //                   crossAxisAlignment: CrossAxisAlignment.end,
-                  //                   children: [
-                  //                     Text_Widget(
-                  //                       text: 'Approved',
-                  //                       fontSize: font14,
-                  //                       fontweight: wt500,
-                  //                       color: greenB315,
-                  //                     ),
-                  //                     Text_Widget(
-                  //                       text: '09:00 AM',
-                  //                       fontSize: font14,
-                  //                       fontweight: wt500,
-                  //                       color: grey5454,
-                  //                     ),
-                  //                   ],
-                  //                 ),
-                  //               ),
-                  //             ],
-                  //           ),
-                  //           // loaded
-                  //       StockTransferContainer_WidgetClose(
-                  //         title: 'Loaded',
-                  //         filledCount: fiveGallonLoadingList
-                  //             .where((item) => item["productName"] == "Five Gallon Bottle")
-                  //             .map((item) => (item["quantity"] ?? 0) as int)
-                  //             .fold(0, (prev, qty) => prev + qty),
-                  //
-                  //         emptyCount: fiveGallonLoadingList
-                  //             .where((item) => item["productName"] == "Empty Five Gallon")
-                  //             .map((item) => (item["quantity"] ?? 0) as int)
-                  //             .fold(0, (prev, qty) => prev + qty),
-                  //         items: [
-                  //           // Loaded PET Bottles
-                  //           ...value.petBottlesLoadingListForRoute.map((item) {
-                  //             return {
-                  //               'label': item["productName"],
-                  //               'count': (item["quantity"] ?? 0).toString(),
-                  //             };
-                  //           }),
-                  //           // Loaded Accessories
-                  //           ...value.accessoriesLoadingListForRoute.map((item) {
-                  //             return {
-                  //               'label': item["productName"],
-                  //               'count': (item["quantity"] ?? 0).toString(),
-                  //             };
-                  //           }),
-                  //         ],
-                  //         icon: CupertinoIcons.arrow_up_circle_fill,
-                  //         color: greenA140,
-                  //         backgroundColor: const Color.fromRGBO(186, 255, 186, 0.5),
-                  //         items2: [],
-                  //       ),
-                  //       ]
-                  //     ),
-                  //
-                  //     ),
-                  //
-                  //
-                  // // loaded and unloaded at a same time list .......
-                  //     if (hasBothLoadedAndUnloadedItems)
-                  //     sizedBoxHT10,
-                  //       ListView.builder(
-                  //         shrinkWrap: true,
-                  //         itemCount: 1,
-                  //         physics: ScrollPhysics(),
-                  //         itemBuilder: (context, index) {
-                  //           return Container(
-                  //             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                  //             decoration: BoxDecoration(
-                  //               color: whiteFFFF,
-                  //               borderRadius: BorderRadius.circular(16),
-                  //               boxShadow: [
-                  //                 BoxShadow(
-                  //                   color: grey.withOpacity(0.2),
-                  //                   spreadRadius: 1,
-                  //                   blurRadius: 4,
-                  //                   offset: const Offset(0, 1),
-                  //                 ),
-                  //               ],
-                  //             ),
-                  //             margin: const EdgeInsets.only(bottom: 8), // Add spacing if needed
-                  //             child: Column(
-                  //               children: [
-                  //                 // Header Section (Route & Date)
-                  //                 Row(
-                  //                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //                   children: [
-                  //                     SizedBox(
-                  //                       child: Column(
-                  //                         crossAxisAlignment: CrossAxisAlignment.start,
-                  //                         children: [
-                  //                           Text_Widget(
-                  //                             text: "Route 106",
-                  //                             fontSize: font16,
-                  //                             fontweight: wt500,
-                  //                           ),
-                  //                           Text_Widget(
-                  //                             text: '08/12/2024',
-                  //                             fontSize: font14,
-                  //                             fontweight: wt500,
-                  //                           ),
-                  //                         ],
-                  //                       ),
-                  //                     ),
-                  //                     SizedBox(
-                  //                       child: Column(
-                  //                         crossAxisAlignment: CrossAxisAlignment.end,
-                  //                         children: [
-                  //                           Text_Widget(
-                  //                             text: 'Approved',
-                  //                             fontSize: font14,
-                  //                             fontweight: wt500,
-                  //                             color: greenB315,
-                  //                           ),
-                  //                           Text_Widget(
-                  //                             text: '11:30 AM',
-                  //                             fontSize: font14,
-                  //                             fontweight: wt500,
-                  //                             color: grey5454,
-                  //                           ),
-                  //                         ],
-                  //                       ),
-                  //                     ),
-                  //                   ],
-                  //                 ),
-                  //
-                  //                 // **Unloaded Section (only show if unloading data exists)**
-                  //
-                  //                 StockTransferContainer_WidgetClose(
-                  //                   title: 'UnLoaded',
-                  //                   filledCount: fiveGallonUnloadingList
-                  //                       .where((item) => item["productName"] == "Five Gallon Bottle")
-                  //                       .map((item) => (item["quantity"] ?? 0) as int)
-                  //                       .fold(0, (prev, qty) => prev + qty),
-                  //
-                  //                   emptyCount: fiveGallonUnloadingList
-                  //                       .where((item) => item["productName"] == "Empty Five Gallon")
-                  //                       .map((item) => (item["quantity"] ?? 0) as int)
-                  //                       .fold(0, (prev, qty) => prev + qty),
-                  //                   items: [
-                  //                     // Unloaded PET Bottles
-                  //                     ...value.petBottlesUnloadingListForRoute.map((item) {
-                  //                       return {
-                  //                         'label': item["productName"],
-                  //                         'count': (item["quantity"] ?? 0).toString(),
-                  //                       };
-                  //                     }),
-                  //                     // Unloaded Accessories
-                  //                     ...value.accessoriesUnloadingListForRoute.map((item) {
-                  //                       return {
-                  //                         'label': item["productName"],
-                  //                         'count': (item["quantity"] ?? 0).toString(),
-                  //                       };
-                  //                     }),
-                  //                   ],
-                  //                   icon: CupertinoIcons.arrow_down_circle_fill,
-                  //                   color: grey5454,
-                  //                   backgroundColor: const Color.fromRGBO(255, 208, 202, 0.5),
-                  //                   items2: [],
-                  //                 ),
-                  //
-                  //                 StockTransferContainer_WidgetClose(
-                  //                   title: 'Loaded',
-                  //                   filledCount: fiveGallonLoadingList
-                  //                       .where((item) => item["productName"] == "Five Gallon Bottle")
-                  //                       .map((item) => (item["quantity"] ?? 0) as int)
-                  //                       .fold(0, (prev, qty) => prev + qty),
-                  //
-                  //                   emptyCount: fiveGallonLoadingList
-                  //                       .where((item) => item["productName"] == "Empty Five Gallon")
-                  //                       .map((item) => (item["quantity"] ?? 0) as int)
-                  //                       .fold(0, (prev, qty) => prev + qty),
-                  //                   items: [
-                  //                     // Loaded PET Bottles
-                  //                     ...value.petBottlesLoadingListForRoute.map((item) {
-                  //                       return {
-                  //                         'label': item["productName"],
-                  //                         'count': (item["quantity"] ?? 0).toString(),
-                  //                       };
-                  //                     }),
-                  //                     // Loaded Accessories
-                  //                     ...value.accessoriesLoadingListForRoute.map((item) {
-                  //                       return {
-                  //                         'label': item["productName"],
-                  //                         'count': (item["quantity"] ?? 0).toString(),
-                  //                       };
-                  //                     }),
-                  //                   ],
-                  //                   icon: CupertinoIcons.arrow_up_circle_fill,
-                  //                   color: greenA140,
-                  //                   backgroundColor: const Color.fromRGBO(186, 255, 186, 0.5),
-                  //                   items2: [],
-                  //                 ),
-                  //               ],
-                  //             ),
-                  //           );
-                  //         },
-                  //       ),
-                  //
-                  //     //  UnLoaded only ......
-                  //     if (hasOnlyUnloadedItems)
-                  //     sizedBoxHT10,
-                  //       Container(
-                  //         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                  //         //margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  //         decoration: BoxDecoration(
-                  //           color: whiteFFFF,
-                  //           borderRadius: BorderRadius.circular(16),
-                  //           boxShadow: [
-                  //             BoxShadow(
-                  //               color: grey.withOpacity(0.2),
-                  //               spreadRadius: 1,
-                  //               blurRadius: 4,
-                  //               offset: const Offset(0, 1),
-                  //             ),
-                  //           ],
-                  //         ),
-                  //         child: Column(
-                  //           children: [
-                  //             Row(
-                  //               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //               children: [
-                  //                 SizedBox(
-                  //                   child: Column(
-                  //                     crossAxisAlignment: CrossAxisAlignment.start,
-                  //                     children: [
-                  //                       Text_Widget(
-                  //                         text: routeName ?? "Route Name",
-                  //                         fontSize: font16,
-                  //                         fontweight: wt500,
-                  //                       ),
-                  //                       Text_Widget(
-                  //                         text: '08/12/2024',
-                  //                         fontSize: font14,
-                  //                         fontweight: wt500,
-                  //                       ),
-                  //                     ],
-                  //                   ),
-                  //                 ),
-                  //                 SizedBox(
-                  //                   child: Column(
-                  //                     crossAxisAlignment: CrossAxisAlignment.end,
-                  //                     children: [
-                  //                       Text_Widget(
-                  //                         text: 'Approved',
-                  //                         fontSize: font14,
-                  //                         fontweight: wt500,
-                  //                         color: greenB315,
-                  //                       ),
-                  //                       Text_Widget(
-                  //                         text: '06:00 PM',
-                  //                         fontSize: font14,
-                  //                         fontweight: wt500,
-                  //                         color: grey5454,
-                  //                       ),
-                  //                     ],
-                  //                   ),
-                  //                 ),
-                  //               ],
-                  //             ),
-                  //             // unloaded
-                  //
-                  //
-                  //             StockTransferContainer_WidgetClose(
-                  //               title: 'UnLoaded',
-                  //               filledCount: fiveGallonUnloadingList
-                  //                   .where((item) => item["productName"] == "Five Gallon Bottle")
-                  //                   .map((item) => (item["quantity"] ?? 0) as int)
-                  //                   .fold(0, (prev, qty) => prev + qty),
-                  //
-                  //               emptyCount: fiveGallonUnloadingList
-                  //                   .where((item) => item["productName"] == "Empty Five Gallon")
-                  //                   .map((item) => (item["quantity"] ?? 0) as int)
-                  //                   .fold(0, (prev, qty) => prev + qty),
-                  //               items: [
-                  //                 // Unloaded PET Bottles
-                  //                 ...value.petBottlesUnloadingListForRoute.map((item) {
-                  //                   return {
-                  //                     'label': item["productName"],
-                  //                     'count': (item["quantity"] ?? 0).toString(),
-                  //                   };
-                  //                 }),
-                  //                 // Unloaded Accessories
-                  //                 ...value.accessoriesUnloadingListForRoute.map((item) {
-                  //                   return {
-                  //                     'label': item["productName"],
-                  //                     'count': (item["quantity"] ?? 0).toString(),
-                  //                   };
-                  //                 }),
-                  //               ],
-                  //               icon: CupertinoIcons.arrow_down_circle_fill,
-                  //               color: grey5454,
-                  //               backgroundColor: const Color.fromRGBO(255, 208, 202, 0.5),
-                  //               items2: [],
-                  //             ),
-                  //
-                  //           ],
-                  //         ),
-                  //       ),//
+                      BottleTrackerTable(),
                     ],
-
                   ),
                 ),
               ),

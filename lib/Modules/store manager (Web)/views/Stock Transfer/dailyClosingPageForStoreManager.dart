@@ -44,6 +44,7 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
 
       },
     ];
+
     final List<String> gallonBottleImg = [
       'assets/bottleFilled_Img.png',
       'assets/bottleEmpty_Img.png'

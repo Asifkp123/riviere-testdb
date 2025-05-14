@@ -5,6 +5,7 @@ import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:riviere/Modules/Salesman/models/serviceRequestSalesman.dart';
 
 class Servicerequestcontrollers extends ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -68,7 +69,21 @@ class Servicerequestcontrollers extends ChangeNotifier {
   String serviceRequestPhotoNetwork = '';
   bool _isLoading = false;
   bool _isUploading = false;
+  bool _isPhotoUploading = false;
+  bool _isSubmittingRequest = false;
 
+  bool get isPhotoUploading => _isPhotoUploading;
+  bool get isSubmittingRequest => _isSubmittingRequest;
+
+  void setPhotoUploading(bool value) {
+    _isPhotoUploading = value;
+    notifyListeners();
+  }
+
+  void setSubmittingRequest(bool value) {
+    _isSubmittingRequest = value;
+    notifyListeners();
+  }
   File? get serviceRequestPhotoFile => _serviceRequestPhotoFile;
   bool get isLoading => _isLoading;
   bool get isUploading => _isUploading;
@@ -112,6 +127,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       String customerName,
       String customerPhone,
       String customerType,
+      String customerRoute,
       ) async {
     print("Service request started");
     final db = FirebaseFirestore.instance;
@@ -125,26 +141,64 @@ class Servicerequestcontrollers extends ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         backgroundColor: Colors.red,
         content: Text("Please provide both title and details for your complaint"),
-        duration: Duration(milliseconds: 3000),
+        duration: Duration(seconds: 3),
+      ));
+      return;
+    } String key = DateTime
+        .now()
+        .microsecondsSinceEpoch
+        .toString();
+
+    // Fetch customer data (assuming pro is a provider or global variable)
+    DocumentSnapshot customerDoc;
+    try {
+      customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+      if (!customerDoc.exists) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          backgroundColor: Colors.red,
+          content: Text("Customer not found"),
+          duration: Duration(seconds: 3),
+        ));
+        return;
+      }
+    } catch (e) {
+      print("Error fetching customer: $e");
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        backgroundColor: Colors.red,
+        content: Text("Failed to fetch customer data"),
+        duration: Duration(seconds: 3),
       ));
       return;
     }
 
+    Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+
     setServiceRequestLoad(true);
 
     try {
-      String serviceRequestId = DateTime.now().millisecondsSinceEpoch.toString();
+      String serviceRequestId = key; // Firestore auto-ID
 
       // Upload photo if it exists and URL is empty
       if (_serviceRequestPhotoFile != null && photoUrl.isEmpty) {
-        await uploadServiceRequestPhoto(_serviceRequestPhotoFile!);
-        photoUrl = photoUrlController.text.trim();
+        try {
+          await uploadServiceRequestPhoto(_serviceRequestPhotoFile!);
+          photoUrl = photoUrlController.text.trim();
+        } catch (e) {
+          print("Error uploading photo: $e");
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            backgroundColor: Colors.red,
+            content: Text("Failed to upload photo"),
+            duration: Duration(seconds: 3),
+          ));
+          setServiceRequestLoad(false);
+          return;
+        }
       }
 
       Map<String, dynamic> serviceRequestMap = {
         "SERVICE_REQUEST_ID": serviceRequestId,
         "CUSTOMER_ID": customerId,
-        "REQUEST_STATUS": "PENDING",
+        "REQUEST_STATUS": "PENDING", // Standardized casing
         "CREATED_DATE": Timestamp.now(),
         "CREATED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
         "COMPLAINT_TITLE": complaintTitle,
@@ -153,11 +207,16 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "CUSTOMER_NAME": customerName,
         "CUSTOMER_PHONE": customerPhone,
         "CUSTOMER_TYPE": customerType,
+        "ROUTE": customerRoute,
+        "ROOM_NUMBER": customerData['ROOM_NUMBER'] ?? '',
+        "FLOOR": customerData['FLOOR'] ?? '',
+        "BUILDING_NAME": customerData['BUILDING_NAME'] ?? '',
+        "ADDED_ADMIN_TYPE":'SALESMAN'
       };
 
       await db
-          .collection("SERVICE_REQUESTS")
-          .doc(serviceRequestId)
+          .collection("SERVICE_REQUEST")
+          .doc(key)
           .set(serviceRequestMap, SetOptions(merge: true));
 
       await db.collection("CUSTOMERS").doc(customerId).update({
@@ -167,7 +226,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         backgroundColor: Colors.green,
         content: Text("Service request submitted successfully!"),
-        duration: Duration(milliseconds: 3000),
+        duration: Duration(seconds: 3),
       ));
 
       // Clear form fields
@@ -183,16 +242,125 @@ class Servicerequestcontrollers extends ChangeNotifier {
     } catch (e, stackTrace) {
       print("Error submitting service request: $e");
       print("Stack trace: $stackTrace");
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         backgroundColor: Colors.red,
-        content: Text("Failed to submit service request. Please try again."),
-        duration: Duration(milliseconds: 3000),
+        content: Text("Failed to submit service request: ${e.toString()}"),
+        duration: const Duration(seconds: 3),
       ));
     } finally {
       setServiceRequestLoad(false);
     }
   }
 
+  List<ServiceRequestSalesMan> _pendingserviceRequests = [];
+  List<ServiceRequestSalesMan> _approvedserviceRequests = [];
+
+
+
+
+  String? _error;
+
+
+  List<ServiceRequestSalesMan> get pendingserviceRequests => _pendingserviceRequests;
+  List<ServiceRequestSalesMan> get approvedserviceRequests => _approvedserviceRequests;
+  String? get error => _error;
+
+  Future<void> fetchPendingServiceRequests(String salesmanroute) async {
+    print(salesmanroute+"dddddddddd");
+  try {
+  _isLoading = true;
+  _error = null;
+  notifyListeners();
+
+  final db = FirebaseFirestore.instance;
+  final querySnapshot = await db
+      .collection('SERVICE_REQUEST')
+      .where('REQUEST_STATUS', isEqualTo: 'PENDING')
+      .where('ROUTE',isEqualTo: salesmanroute)
+      .get();
+
+  _pendingserviceRequests = querySnapshot.docs
+      .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
+      .toList();
+
+  _isLoading = false;
+  notifyListeners();
+  print("Fetched ${_pendingserviceRequests.length} pending service requests for addedById: ");
+  } catch (e) {
+  print('Error fetching service requests: $e');
+  _error = e.toString();
+  _isLoading = false;
+  notifyListeners();
+  }
+  }
+  Future<void> fetchApprovedServiceRequests(String salesmanroute ) async {
+    try {
+      _isLoading = true;
+      _error = null;
+      notifyListeners();
+
+      final db = FirebaseFirestore.instance;
+      final querySnapshot = await db
+          .collection('SERVICE_REQUEST')
+          .where('REQUEST_STATUS', isEqualTo: 'SERVICED').where('ROUTE',isEqualTo: salesmanroute)
+
+          .get();
+
+      _approvedserviceRequests = querySnapshot.docs
+          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
+          .toList();
+
+      _isLoading = false;
+      notifyListeners();
+      print("Fetched ${_approvedserviceRequests.length} pending service requests for addedById: ");
+    } catch (e) {
+      print('Error fetching service requests: $e');
+      _error = e.toString();
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> updateServiceRequestStatus(
+     BuildContext context,
+     String serviceRequestId,
+     String status,
+     String remarks,
+  ) async {
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(child: CircularProgressIndicator()),
+      );
+      await FirebaseFirestore.instance
+          .collection("SERVICE_REQUEST")
+          .doc(serviceRequestId)
+          .update({
+        "REQUEST_STATUS": status,
+        "SERVICE_REMARKS": remarks,
+        "UPDATED_AT": Timestamp.now(),
+      });
+      Navigator.pop(context); // Close loading dialog
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.green,
+          content: Text("Service request marked as $status"),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    } catch (e) {
+      Navigator.pop(context); // Close loading dialog
+      print("Error updating service request: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.red,
+          content: Text("Failed to update service request: $e"),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
+  }
   @override
   void dispose() {
     complaintTitleController.dispose();
@@ -201,3 +369,4 @@ class Servicerequestcontrollers extends ChangeNotifier {
     super.dispose();
   }
 }
+

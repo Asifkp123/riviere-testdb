@@ -155,7 +155,7 @@ void showDeactivateCustomersForSMDialog(BuildContext context) {
 }
 
 void showServiceRequestForSMDialog(
-    BuildContext context, String customerId, String customerName, String customerPhone, String customerType) {
+    BuildContext context, String customerId, String customerName, String customerPhone, String customerType,String customerRoute) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   final _formKey = GlobalKey<FormState>();
@@ -351,7 +351,7 @@ void showServiceRequestForSMDialog(
                       Consumer<Servicerequestcontrollers>(
                         builder: (context, pro, child) {
                           return Expanded(
-                            child: pro.isLoading
+                            child: pro.isSubmittingRequest
                                 ? const Center(child: CircularProgressIndicator())
                                 : PrimaryButton_Widget(
                               onPressed: () async {
@@ -361,7 +361,7 @@ void showServiceRequestForSMDialog(
                                     customerId,
                                     customerName,
                                     customerPhone,
-                                    customerType,
+                                    customerType,customerRoute
                                   );
                                   // Removed finish(context) as it's not standard; dialog is popped in provider
                                 }
