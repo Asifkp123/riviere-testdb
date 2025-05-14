@@ -685,7 +685,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
               ),
             ),
             InkWell(
-              onTap: () => showServiceRequestForSMDialog(context,customerData!.customerId,customerData!.customerName,customerData!.customerPhone,customerData!.designation),
+              onTap: () => showServiceRequestForSMDialog(context,customerData!.customerId,customerData!.customerName,customerData!.customerPhone,customerData!.designation,customerData!.route),
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
@@ -709,7 +709,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                     ),
                     const Spacer(),
                     IconButton(
-                      onPressed: () => showServiceRequestForSMDialog(context,customerData!.customerId,customerData!.customerName,customerData!.customerPhone,customerData!.designation),
+                      onPressed: () => showServiceRequestForSMDialog(context,customerData!.customerId,customerData!.customerName,customerData!.customerPhone,customerData!.designation,customerData!.route),
                       icon: const Icon(
                         Icons.navigate_next_outlined,
                       ),

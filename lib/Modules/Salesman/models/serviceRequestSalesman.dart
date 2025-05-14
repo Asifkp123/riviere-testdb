@@ -12,6 +12,10 @@ class ServiceRequestSalesMan {
   final String customerName;
   final String customerPhone;
   final String customerType;
+  final String buildingname;
+  final String buildingno;
+  final String routeno;
+  final String floorno;
 
   ServiceRequestSalesMan({
     required this.serviceRequestId,
@@ -25,6 +29,10 @@ class ServiceRequestSalesMan {
     required this.customerName,
     required this.customerPhone,
     required this.customerType,
+    required this.buildingname,
+    required this.buildingno,
+    required this.routeno,
+    required this.floorno,
   });
 
   // Factory method to create a ServiceRequest from Firestore document
@@ -41,6 +49,10 @@ class ServiceRequestSalesMan {
       customerName: data['CUSTOMER_NAME'] ?? '',
       customerPhone: data['CUSTOMER_PHONE'] ?? '',
       customerType: data['CUSTOMER_TYPE'] ?? '',
+      buildingname: data['BUILDING_NAME'] ?? '',
+      buildingno: data['ROOM_NUMBER'] ?? '',
+      routeno: data['ROUTE'] ?? '',
+      floorno: data['FLOOR'] ?? '',
     );
   }
 
@@ -58,6 +70,10 @@ class ServiceRequestSalesMan {
       'CUSTOMER_NAME': customerName,
       'CUSTOMER_PHONE': customerPhone,
       'CUSTOMER_TYPE': customerType,
+      'BUILDING_NAME': buildingname,
+      'ROOM_NUMBER': buildingno,
+      'ROUTE': routeno,
+      'FLOOR': floorno,
     };
   }
 }
