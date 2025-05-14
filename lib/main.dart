@@ -100,6 +100,7 @@ import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart
 import 'Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'Modules/SalesManager/controllers/serviceAgrementSEController.dart';
 import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
+import 'Modules/Salesman/controllers/ServiceRequestControllers.dart';
 import 'Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'Modules/Salesman/controllers/salesManProvider.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
@@ -419,6 +420,8 @@ void main() async {
           create: (context) => AuthProviderForServiceTechnician(),),
         ChangeNotifierProvider(
           create: (context) => MapProvider(),),
+        ChangeNotifierProvider(
+          create: (context) => Servicerequestcontrollers(),),
   ], child: const MyApp()));
 }
 

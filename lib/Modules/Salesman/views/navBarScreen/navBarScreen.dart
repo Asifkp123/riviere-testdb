@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/customersScreen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/homeScreen.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/service_request_orderlist.dart';
 import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -20,6 +21,7 @@ import '../../controllers/salesManProvider.dart';
 import '../../controllers/serviceAgreementController.dart';
 import '../loginScreen/profileScreenForSalesman.dart';
 import '../serviceAgreementScreen/serviceAgreementScreen.dart';
+import '../serviceRequestScreen/serviceRequestListScreen.dart';
 
 class NavBarScreenForSaleMan extends StatelessWidget {
   String userId,userName,userPhone,region,regionId,route,userDesignation;
@@ -121,19 +123,32 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                 ],
               ),
               actions: [
-                // IconButton(
-                //   onPressed: () {
-                //     Navigator.push(
-                //         context,
-                //         MaterialPageRoute(
-                //           builder: (context) => NotificationScreen(),
-                //         ));
-                //   },
-                //   icon: const Icon(
-                //     Icons.notifications_outlined,
-                //     color: blue3F9D,
-                //   ),
-                // ),
+                IconButton(
+                  onPressed: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => Servicerequestlistscreen(addedById:userId ,addedbyName: userName,addedbyPhone: userPhone,),
+                        ));
+                  },
+                  icon: const Icon(
+                    Icons.task_outlined,
+                    color: blue3F9D,
+                  ),
+                ),
+                IconButton(
+                  onPressed: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => NotificationScreen(),
+                        ));
+                  },
+                  icon: const Icon(
+                    Icons.notifications_outlined,
+                    color: blue3F9D,
+                  ),
+                ),
                 Consumer<SalesManProvider>(
                   builder: (context45,salesmanPro,child) {
                     return IconButton(
