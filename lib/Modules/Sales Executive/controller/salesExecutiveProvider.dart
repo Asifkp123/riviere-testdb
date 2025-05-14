@@ -79,6 +79,7 @@ clearSalesDetailsControllers(){
 
 bool isFocRequestSuccess=false;
 requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,String addedPhone,String region,String regionId,String route,String customerId){
+  print(customerId+"idsssssssssssssssssssssssssss");
   String key = "FR${DateTime.now().millisecondsSinceEpoch}";
   HashMap<String, Object> focMap = HashMap();
   focMap["REQUEST_DATE"]=DateTime.now();
@@ -2080,11 +2081,15 @@ if(fromWhere == "NEW"){
         customerData.customerPhone,
         customerData.customerId,
       ],
+      "STATUS": "COMPLETED",
     });
+    Map<String, dynamic> serviceAgreementMap = Map<String, dynamic>.from(salesMap);
+    serviceAgreementMap.remove("STATUS");
 
-    // Save to Firestore
+    // Save to Firestore...
+
     await db.collection("BILLS").doc("${customerData.route}_$documentId").set(salesMap);
-    await db.collection("SERVICE_AGREEMENTS").doc("Nw$documentId").set(salesMap);
+    await db.collection("SERVICE_AGREEMENTS").doc("Nw$documentId").set(serviceAgreementMap);
 
     isContinueEnquiry = false;
     notifyListeners();

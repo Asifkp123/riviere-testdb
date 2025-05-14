@@ -929,14 +929,15 @@ const SizedBox(height: 10,),
                                 String key;
                                 String customerId;
                                 if(fromWhere=="NEW"){
+
                                   key="EN${DateTime.now().millisecondsSinceEpoch}";
                                   customerId="CT${DateTime.now().millisecondsSinceEpoch}";
-
+                                  print(customerId.toString()+"neeeewwww");
                                 }else{
                                   key=enquiryId;
                                   String newCode=enquiryId.replaceFirst("EN", "");
                                   customerId= "CT$newCode";
-                                }
+                                }   print(customerId.toString()+"neeeeexisttttwwww");
                                 if (loginUserType == "SALESMAN") {
                                   if (value3.selectedCustomerCategory.isNotEmpty) {
 

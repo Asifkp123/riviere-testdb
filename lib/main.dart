@@ -100,6 +100,7 @@ import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart
 import 'Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'Modules/SalesManager/controllers/serviceAgrementSEController.dart';
 import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
+import 'Modules/Salesman/controllers/ServiceRequestControllers.dart';
 import 'Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'Modules/Salesman/controllers/salesManProvider.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
@@ -120,6 +121,8 @@ import 'Modules/store manager (Web)/views/homeScreen/home_screen.dart';
 import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
+import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
+
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -415,6 +418,10 @@ void main() async {
           create: (context) => CashierSettlementProvider(),),
         ChangeNotifierProvider(
           create: (context) => AuthProviderForServiceTechnician(),),
+        ChangeNotifierProvider(
+          create: (context) => MapProvider(),),
+        ChangeNotifierProvider(
+          create: (context) => Servicerequestcontrollers(),),
   ], child: const MyApp()));
 }
 
@@ -454,9 +461,9 @@ class MyApp extends StatelessWidget {
             // home: HomeScreenForAdmin(),
             // home: LoginScreenForCashier/(),
             // home: LoopScreen(),
-            home: const SplashScreenForCashier(),
+            home: SplashScreenForCashier(),
             // home: SplashScreenForDriver(flutter build web),
-            // home: SplashScreenForSE(),
+            home: SplashScreenForSE(),
             // home: SplashScreenForHeadCashier(),
             // home: LoginScreenForHC(),
             //  home: LoginScreenForHC(),

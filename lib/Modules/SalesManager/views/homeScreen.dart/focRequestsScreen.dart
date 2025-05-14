@@ -8,7 +8,6 @@ import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/pendi
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:url_launcher/url_launcher.dart';
-
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
@@ -16,13 +15,20 @@ import '../../Widgets/CustomTabBar_ForRoute.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 
 class FocRequestsScreen extends StatelessWidget {
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-  String addedRegion;
-  String addedRegionId;
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+  final String addedRegion;
+  final String addedRegionId;
 
-   FocRequestsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion,required this.addedRegionId});
+  FocRequestsScreen({
+    super.key,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.addedRegion,
+    required this.addedRegionId,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -39,79 +45,45 @@ class FocRequestsScreen extends StatelessWidget {
           String selectedCategory = value.selectedFocScreenCategory;
           return Column(
             children: [
-              // Consumer<SalesManagerMainProvider>(
-              //     builder: (context32,salesManagerPro,child) {
-              //     return CustomToggleSwitchForRoute(
-              //       categories: const ['Pending', 'Approved'],
-              //       selectedCategory: selectedCategory,
-              //       onCategorySelected: (category) {
-              //         value.setFocScreenCategory(category);
-              //       },
-              //       onToggleIndexChanged: (index)async {
-              //         DateTime day = DateTime.now();
-              //         DateTime firstDate = DateTime(day.year, day.month, day.day);
-              //         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-              //         value.setPageIndex;
-              //         if(  selectedCategory=='Pending'){
-              //           salesManagerPro.selectedRoute='';
-              //           salesManagerPro.salesReportFromDate='';
-              //           salesManagerPro.salesReportToDate='';
-              //           await salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',firstDate,endDate);
-              //         }else{
-              //           salesManagerPro.selectedRoute='';
-              //           salesManagerPro.salesReportFromDate='';
-              //           salesManagerPro.salesReportToDate='';
-              //           await salesManagerPro.fetchFOCStatusWiseData(addedRegion,'APPROVED',firstDate,endDate);
-              //         }
-              //         },
-              //     );
-              //   }
-              // ),
               Consumer<SalesManagerMainProvider>(
                 builder: (context, salesManagerPro, child) {
-                  return salesManagerPro.isLoadingForFoc
-                      ? const Center(
-                    child: CircularProgressIndicator(),
-                  )
-                      : CustomToggleSwitchForRoute(
+                  return
+                       CustomToggleSwitchForRoute(
                     categories: const ['Pending', 'Approved'],
                     selectedCategory: selectedCategory,
                     onCategorySelected: (category) {
                       value.setFocScreenCategory(category);
+                      _fetchDataForCategory(
+                          context, category, salesManagerPro);
                     },
                     onToggleIndexChanged: (index) {
-                      Future.microtask(() async {
-                        DateTime day = DateTime.now();
-                        DateTime firstDate = DateTime(day.year, day.month, day.day);
-                        DateTime endDate = firstDate.add(
-                            const Duration(hours: 23, seconds: 59, minutes: 59));
-
-                        value.setPageIndex;
-
-                        salesManagerPro.setLoading(true);
-                        salesManagerPro.selectedRoute = '';
-                        salesManagerPro.salesReportFromDate = '';
-                        salesManagerPro.salesReportToDate = '';
-
-                        if (selectedCategory == 'Pending') {
-                          await salesManagerPro.fetchFOCStatusWiseData(
-                              addedRegion, 'PENDING', firstDate, endDate);
-                        } else {
-                          await salesManagerPro.fetchFOCStatusWiseData(
-                              addedRegion, 'APPROVED', firstDate, endDate);
-                        }
-
-                        salesManagerPro.setLoading(false);
-                      });
+                      // No need for this since onCategorySelected handles data fetching
                     },
                   );
                 },
               ),
-
-              Expanded(
-                child:
-                    _getContentForSelectedCategory(selectedCategory, context,addedById,addedByName,addedByPhone),
-              )
+              Consumer<SalesManagerMainProvider>(
+                  builder: (context, salesManagerPro, child) {
+                  return Expanded(
+                    child: salesManagerPro.isLoadingForFoc
+                        ? const Center(child: CircularProgressIndicator())
+                        : salesManagerPro.errorMessage.isNotEmpty
+                        ? Center(
+                      child: Text(
+                        salesManagerPro.errorMessage,
+                        style: TextStyle(color: Colors.red),
+                      ),
+                    )
+                        : _getContentForSelectedCategory(
+                      selectedCategory,
+                      context,
+                      addedById,
+                      addedByName,
+                      addedByPhone,
+                    ),
+                  );
+                }
+              ),
             ],
           );
         }),
@@ -119,18 +91,53 @@ class FocRequestsScreen extends StatelessWidget {
     );
   }
 
-  Widget _getContentForSelectedCategory(String category, BuildContext context,String addedById,String addedByName,String addedByPhone) {
+  void _fetchDataForCategory(BuildContext context, String category,
+      SalesManagerMainProvider salesManagerPro) async {
+    try {
+      salesManagerPro.setLoading(true);
+      salesManagerPro.clearFocData(); // Clear previous data
+      salesManagerPro.errorMessage = ''; // Reset error message
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate =
+      firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+      salesManagerPro.selectedRoute = '';
+      salesManagerPro.salesReportFromDate = '';
+      salesManagerPro.salesReportToDate = '';
+
+      await salesManagerPro.fetchFOCStatusWiseData(
+        addedRegion,
+        category == 'Pending' ? 'PENDING' : 'APPROVED',
+        firstDate,
+        endDate,
+      );
+    } catch (e) {
+      salesManagerPro.errorMessage = 'Failed to load data: $e';
+    } finally {
+      salesManagerPro.setLoading(false);
+    }
+  }
+
+  Widget _getContentForSelectedCategory(String category, BuildContext context,
+      String addedById, String addedByName, String addedByPhone) {
     switch (category) {
       case "Pending":
-        return PendingFocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion:addedRegion ,regionId:addedRegionId);
+        return PendingFocRequestsScreen(
+          addedById: addedById,
+          addedByName: addedByName,
+          addedByPhone: addedByPhone,
+          addedRegion: addedRegion,
+          regionId: addedRegionId,
+        );
       case "Approved":
-        return ApprovedFocRequestsScreen(addedRegion: addedRegion,);
+        return ApprovedFocRequestsScreen(addedRegion: addedRegion);
       default:
         return const Center(child: Text("No Data Available"));
     }
   }
 }
-
 class CustomerCardWidgetForSalesManager extends StatelessWidget {
   const CustomerCardWidgetForSalesManager(
       {super.key,

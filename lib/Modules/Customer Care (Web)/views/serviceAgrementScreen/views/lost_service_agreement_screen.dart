@@ -58,7 +58,7 @@ class LostServiceAgreementScreen extends StatelessWidget {
                                   color: Colors.black.withOpacity(0.1),
                                   blurRadius: 10,
                                   spreadRadius: 2,
-                                  offset: Offset(0, 1),
+                                  offset: const Offset(0, 1),
                                 ),
                               ],
                             ),
@@ -115,7 +115,7 @@ class LostServiceAgreementScreen extends StatelessWidget {
                                               mainAxisAlignment: MainAxisAlignment.center,
                                               children: [
                                                 Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                                                SizedBox(width: 8),
+                                                const SizedBox(width: 8),
                                                 Text(  formatDate(value.fromDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
                                               ],
                                             ),
@@ -123,7 +123,7 @@ class LostServiceAgreementScreen extends StatelessWidget {
                                         );
                                       },
                                     ),
-                                    SizedBox(width: 5),
+                                    const SizedBox(width: 5),
                                     Consumer<ServiceAgreementProvider>(
                                       builder: (context, value, child) {
                                         return ElevatedButton(
@@ -149,7 +149,7 @@ class LostServiceAgreementScreen extends StatelessWidget {
                                               mainAxisAlignment: MainAxisAlignment.center,
                                               children: [
                                                 Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                                                SizedBox(width: 8),
+                                                const SizedBox(width: 8),
                                                 Text( ToDate(value.toDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
                                               ],
                                             ),
@@ -157,7 +157,7 @@ class LostServiceAgreementScreen extends StatelessWidget {
                                         );
                                       },
                                     ),
-                                    SizedBox(width: 5),
+                                    const SizedBox(width: 5),
 
                                     Consumer<ServiceAgreementProvider>(
                                         builder: (context, cu, _) {
@@ -280,7 +280,7 @@ class LostServiceAgreementScreen extends StatelessWidget {
                                               });
                                         }),
 
-                                    SizedBox(width: 5),
+                                    const SizedBox(width: 5),
 
                                     Consumer<ServiceAgreementProvider>(
                                         builder: (context, cu, _) {
@@ -631,7 +631,7 @@ class LostServiceAgreementScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SizedBox(width: 16.0),
+                  const SizedBox(width: 16.0),
                   Consumer<ServiceAgreementProvider>(
                       builder: (context888,value100,child) {
                         return Row(
@@ -640,19 +640,19 @@ class LostServiceAgreementScreen extends StatelessWidget {
                               onTap: () => value100.fetchInitalPendingTasks("LOST",fromWhere,context),
                               child: Container(
                                 width: 160,
-                                padding: EdgeInsets.symmetric(vertical: 12),
+                                padding: const EdgeInsets.symmetric(vertical: 12),
                                 decoration: BoxDecoration(
                                     color: blue3F9D,
                                     borderRadius: BorderRadius.circular(27)),
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(
+                                    const Icon(
                                       Icons.search,
                                       color: whiteFFFF,
                                     ),
                                     sizedBoxWT5,
-                                    Text_Widget(
+                                    const Text_Widget(
                                       text: 'Search',
                                       fontSize: 15,
                                       fontweight: FontWeight.w500,
@@ -671,12 +671,12 @@ class LostServiceAgreementScreen extends StatelessWidget {
                                     },
                                     child: Container(
                                       width: 50,
-                                      padding: EdgeInsets.all(10),
-                                      decoration: BoxDecoration(
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: const BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: blue3F9D,
                                       ),
-                                      child: Icon(
+                                      child: const Icon(
                                         Icons.replay,
                                         size: 30,
                                         color: whiteFFFF,
@@ -699,9 +699,9 @@ class LostServiceAgreementScreen extends StatelessWidget {
         Flexible(
           fit: FlexFit.tight,
           child: servicePro.isLoadingFetchpendingTask
-              ? Center(child: CircularProgressIndicator())
+              ? const Center(child: CircularProgressIndicator())
               : servicePro.pendingTaskList.isEmpty
-              ? Center(child: Text("No New service agreements found"))
+              ? const Center(child: Text("No New service agreements found"))
               : _buildAgreementsTable(servicePro.pendingTaskList, context: context, ),
         ),
 
@@ -802,12 +802,14 @@ class LostServiceAgreementScreen extends StatelessWidget {
       "Customer ID",
       "Mobile Number",
       "DSR",
+      "Deposit",
+      "Facility",
       "Product Type",
-      "Lost",
+      // "Lost",
       "SalesMan",
       "Sale Type",
       "Amount",
-      "Remarks",
+      // "Remarks",
       "Pdf"
     ];
 
@@ -893,12 +895,14 @@ class LostServiceAgreementScreen extends StatelessWidget {
                   agreement.customerId,
                   agreement.customerPhone,
                   agreement.dsrBottle.toString(), // DSR field
+                  agreement.extraDeposit.toString(),
+                  agreement.extraFacility.toString(),
                   productType,
-                  extraQuantity,
+                  // extraQuantity,
                   agreement.addedByName,
                   saleType, // Sale Type
                   "${agreement.totalPrice} AED",
-                  "", // Remarks field
+                  // "", // Remarks field
                   "Download"
                 ];
 
@@ -922,8 +926,8 @@ TableRow _buildTableRow(
   return TableRow(
     decoration: BoxDecoration(
       borderRadius: BorderRadius.only(
-          topLeft: isHeading ? Radius.circular(10) : Radius.circular(0),
-          topRight: isHeading ? Radius.circular(10) : Radius.circular(0)),
+          topLeft: isHeading ? const Radius.circular(10) : const Radius.circular(0),
+          topRight: isHeading ? const Radius.circular(10) : const Radius.circular(0)),
       color: isHeading ? blueDDF3 : (isOddRow ? whiteF4F4 : whiteFFFF),
     ),
     children: cells.map((cell) {

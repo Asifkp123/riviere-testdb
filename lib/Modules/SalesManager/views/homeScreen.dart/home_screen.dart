@@ -877,20 +877,21 @@ class SalesManagerHomeScreen extends StatelessWidget {
                     child:Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
                         builder: (context32,salesManagerPro,smPro,child) {
                         return InkWell(
-                          onTap: () async{
+                          onTap: () {
                             salesManagerPro.selectedRoute='';
                             salesManagerPro.salesReportFromDate='';
                             salesManagerPro.salesReportToDate='';
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-                            await salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',firstDate,endDate);
+                            salesManagerPro.getRouteNumbersForChange(addedRegion);
+                             salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',firstDate,endDate);
                             print("region id "+addedRegion);
                             print("region  "+regionId);
-                            salesManagerPro.getRouteNumbersForChange(addedRegion);
-                            callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion: addedRegion,addedRegionId: regionId,), context);
-                            await salesManagerPro.getRouteNumbersForChange(addedRegion);
+
+
+                            // callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion: addedRegion,addedRegionId: regionId,), context);
+                            // await salesManagerPro.getRouteNumbersForChange(addedRegion);
                             callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion: addedRegion,addedRegionId: regionId,), context);
                           },
                           child: Container(

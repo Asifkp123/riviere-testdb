@@ -329,6 +329,7 @@ String userId;
                                       regionId: item.regionId,
                                       routeNumber: item.routeNumber.first,
                                       searchedModel: item,queryId: queryId, cashierId:userId,
+                                      isSalesmenRequired: false,
                                     ),
                                     context,
                                   );
@@ -361,8 +362,8 @@ String userId;
                                         fromWhere: 'ROUTE',
                                         regionId: item.regionId,
                                         routeNumber: item.routeNumber.first,
-
                                         searchedModel: item, queryId: queryId,cashierId:userId,
+                                        isSalesmenRequired: true,
                                       ),
                                       context,
                                     );

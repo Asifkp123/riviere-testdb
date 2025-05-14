@@ -750,7 +750,7 @@ class CustomerDetails_salesmanSalesManager extends StatelessWidget {
               ///Service
               InkWell(
                 onTap: () {
-                  showServiceRequestForSMDialog(context);
+                  showServiceRequestForSMDialog(context,customerData!.customerId,customerData!.customerName,customerData!.customerPhone,customerData!.designation);
                 },
                 child: Container(
                   padding:

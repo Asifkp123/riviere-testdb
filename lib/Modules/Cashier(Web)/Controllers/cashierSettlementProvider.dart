@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:excel/excel.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +11,11 @@ class CashierSettlementProvider with ChangeNotifier {
   final CollectionReference _settlementReports =
   FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
   var outputDateFormat = DateFormat('dd-MM-yyyy');
+
+
+
+  String loadingArrowDirection = '';
+
 
   List<CashierSettlement> _settlements = [];
   bool _isLoading = false;
@@ -71,6 +78,7 @@ class CashierSettlementProvider with ChangeNotifier {
   }
 
   Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber}) async {
+    if (isLoading && !isRefresh) return;
     print("Fetching settlements, isRefresh: $isRefresh, pageNumber: $pageNumber");
     if (_isLoading) {
       print("Exiting: _isLoading: $_isLoading");
@@ -167,11 +175,18 @@ class CashierSettlementProvider with ChangeNotifier {
 
   Future<void> fetchNextPage() async {
     print("Next page fetch started");
+    if (isLoading) return;
+
+    loadingArrowDirection = 'next';
+    _isLoading = true;
+    notifyListeners();
 
     int totalPages = (totalDocs / pageSize).ceil();
     if (_currentPageIndex >= totalPages) {
       print("Reached end of pages");
       _hasMoreData = false;
+      _isLoading = false;
+      loadingArrowDirection = '';
       notifyListeners();
       return;
     }
@@ -258,11 +273,29 @@ class CashierSettlementProvider with ChangeNotifier {
     }
   }
 
+  // void setSearchQuery(String query) {
+  //   _searchQuery = query;
+  //   fetchSettlements(isRefresh: true);
+  //   fetchTotalDocCount();
+  // }
+  Timer? _debounceTimer;
   void setSearchQuery(String query) {
     _searchQuery = query;
-    fetchSettlements(isRefresh: true);
-    fetchTotalDocCount();
+
+    if (_debounceTimer?.isActive ?? false) {
+      _debounceTimer!.cancel();
+    }
+
+    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+      fetchSettlements(isRefresh: true);
+      if (_searchQuery.isEmpty) {
+        fetchTotalDocCount();
+      }
+    });
+
+    notifyListeners();
   }
+
 
   void setDateFilter(String? date) {
     _filterDate = date;
