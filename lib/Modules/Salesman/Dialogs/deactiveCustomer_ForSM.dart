@@ -1,16 +1,19 @@
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/buttonWidgets/containerButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../General Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
+import '../controllers/ServiceRequestControllers.dart';
 
 void showDeactivateCustomersForSMDialog(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
@@ -151,194 +154,281 @@ void showDeactivateCustomersForSMDialog(BuildContext context) {
   );
 }
 
-void showServiceRequestForSMDialog(BuildContext context) {
+void showServiceRequestForSMDialog(
+    BuildContext context, String customerId, String customerName, String customerPhone, String customerType,String customerRoute) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
+  final _formKey = GlobalKey<FormState>();
+  final serviceProvider = Provider.of<Servicerequestcontrollers>(context, listen: false);
+
   showDialog(
     context: context,
     builder: (BuildContext context) {
       return Dialog(
-        insetPadding: EdgeInsets.symmetric(horizontal: 10),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 10),
         backgroundColor: whiteF7F7,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20.0),
         ),
         child: Container(
           width: 400,
-          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text_Widget(
-                  text: 'Service',
-                  fontSize: font13,
-                  fontweight: wt600,
-                  color: black1111,
-                ),
-                sizedBoxHT10,
-                Container(
-                  height: 100,
-                  width: 100,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(19),
-                    image: DecorationImage(
-                      image: AssetImage('assets/images/water.png'),
-                      fit: BoxFit.cover,
-                    ),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text_Widget(
+                    text: 'Service',
+                    fontSize: font13,
+                    fontweight: wt600,
+                    color: black1111,
                   ),
-                ),
-                sizedBoxHT20,
-                // Row(
-                //   children: [
-                //     const SizedBox(
-                //       width: 16,
-                //     ),
-                //     Text_Widget(
-                //       text: 'Product',
-                //       fontSize: font11,
-                //       color: grey5454,
-                //       fontweight: wt400,
-                //     ),
-                //   ],
-                // ),
-                // const SizedBox(
-                //   height: 2,
-                // ),
-                // Container(
-                //   // height: height / 18.7,
-                //   width: width / 1.2,
-                //   decoration: BoxDecoration(
-                //     borderRadius: BorderRadius.circular(14),
-                //     color: whiteFFFF,
-                //   ),
-                //   child: const DropDownButton_Widget(
-                //     label: 'Select Product',
-                //     items: [
-                //       'Hot & Cool Dispenser',
-                //       'Bottle Rak',
-                //       'Mini Water Dispenser',
-                //       'Manual Pump',
-                //
-                //     ],
-                //     // hint:'Building Name' ,
-                //   ),
-                // ),
-                sizedBoxHT10,
-                Row(
-                  children: [
-                    const SizedBox(
-                      width: 16,
-                    ),
-                    Text_Widget(
-                      text: 'Complaint',
-                      fontSize: font11,
-                      color: grey5454,
-                      fontweight: wt400,
-                    ),
-                  ],
-                ),
-                const SizedBox(
-                  height: 2,
-                ),
-                Container(
-
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color: whiteFFFF,
-                  ),
-                  child: const DropDownButton_Widget(
-                    label: 'Select Complaint',
-                    items: [
-                      'Overheating',
-                      'Leakage',
-                    ],
-                    // hint:'Building Name' ,
-                  ),
-                ),
-                sizedBoxHT10,
-                Row(
-                  children: [
-                    const SizedBox(
-                      width: 16,
-                    ),
-                    Text_Widget(
-                      text: 'Brief the Complaint',
-                      fontSize: font13,
-                      color: grey5454,
-                      fontweight: wt400,
-                    ),
-                  ],
-                ),
-                const SizedBox(
-                  height: 2,
-                ),
-                Container(
-                  height: height / 15,
-                  width: width / 1.1,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color: whiteFFFF,
-                  ),
-                  child: TextFormField(
-                    keyboardType: TextInputType.name,
-                    decoration: InputDecoration(
-                      hintText: 'Remarks',
-                      hintStyle: GoogleFonts.poppins(
-                          textStyle: TextStyle(
-                              color: grey9B9B,
-                              fontSize: font12,
-                              fontWeight: wt400)),
-                      labelStyle: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                          fontSize: font14,
-                          color: black0000,
+                  sizedBoxHT10,
+                  Consumer<Servicerequestcontrollers>(
+                    builder: (context, pro, child) {
+                      return InkWell(
+                        onTap: () {
+                          showBottomSheet(context, 'ServiceRequest', customerId, pro);
+                        },
+                        child: Container(
+                          height: height / 7,
+                          width: 120,
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: whiteFFFF),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: whiteEBEB,
+                                blurRadius: 6,
+                                spreadRadius: -0.25,
+                                offset: Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: pro.isUploading
+                              ? const Center(
+                            child: CircularProgressIndicator(
+                              color: Colors.blue,
+                              strokeWidth: 3,
+                            ),
+                          )
+                              : pro.serviceRequestPhotoFile != null
+                              ? ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: Image.file(
+                              pro.serviceRequestPhotoFile!,
+                              fit: BoxFit.cover,
+                              width: 120,
+                              height: height / 7,
+                              errorBuilder: (context, error, stackTrace) {
+                                return const Center(
+                                  child: Text('Error loading image'),
+                                );
+                              },
+                            ),
+                          )
+                              : Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                "assets/images/add_photo_alternate.png",
+                                scale: 4,
+                              ),
+                              const Text_Widget(
+                                text: "Upload Photo",
+                                fontSize: 14,
+                                fontweight: FontWeight.w400,
+                                color: black1111,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      floatingLabelBehavior: FloatingLabelBehavior.always,
-                      border: OutlineInputBorder(
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter Remarks';
-                      }
-                      return null;
+                      );
                     },
                   ),
-                ),
-                sizedBoxHT20,
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: SecondaryButton_Widget(
-                        text: 'Cancel',
-                        fontSize: font12,
-                        onPressed: () {
-                          Navigator.pop(context);
+                  sizedBoxHT20,
+                  Row(
+                    children: [
+                      const SizedBox(width: 16),
+                      Text_Widget(
+                        text: 'Complaint',
+                        fontSize: font11,
+                        color: grey5454,
+                        fontweight: wt400,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Consumer<Servicerequestcontrollers>(
+                    builder: (context, pro, child) {
+                      return Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color: whiteFFFF,
+                        ),
+                        child: DropDownButton_Widget(
+                          label: 'Select Complaint',
+                          items: const ['Overheating', 'Leakage'],
+                          onChanged: (value) {
+                            pro.complaintTitleController.text = value ?? '';
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                  sizedBoxHT10,
+                  Row(
+                    children: [
+                      const SizedBox(width: 16),
+                      Text_Widget(
+                        text: 'Brief the Complaint',
+                        fontSize: font13,
+                        color: grey5454,
+                        fontweight: wt400,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Consumer<Servicerequestcontrollers>(
+                    builder: (context, pro, child) {
+                      return Container(
+                        height: height / 15,
+                        width: width / 1.1,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color: whiteFFFF,
+                        ),
+                        child: TextFormField(
+                          controller: pro.complaintDetailsController,
+                          keyboardType: TextInputType.name,
+                          decoration: InputDecoration(
+                            hintText: 'Remarks',
+                            hintStyle: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: grey9B9B,
+                                fontSize: font12,
+                                fontWeight: wt400,
+                              ),
+                            ),
+                            labelStyle: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                fontSize: font14,
+                                color: black0000,
+                              ),
+                            ),
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                            border: const OutlineInputBorder(
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter Remarks';
+                            }
+                            return null;
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                  sizedBoxHT20,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: SecondaryButton_Widget(
+                          text: 'Cancel',
+                          fontSize: font12,
+                          onPressed: () {
+                            Navigator.pop(context);
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Consumer<Servicerequestcontrollers>(
+                        builder: (context, pro, child) {
+                          return Expanded(
+                            child: pro.isLoading
+                                ? const Center(child: CircularProgressIndicator())
+                                : PrimaryButton_Widget(
+                              onPressed: () async {
+                                if (_formKey.currentState!.validate()) {
+                                  await pro.addServiceRequestSalesman(
+                                    context,
+                                    customerId,
+                                    customerName,
+                                    customerPhone,
+                                    customerType,customerRoute
+                                  );
+                                  // Removed finish(context) as it's not standard; dialog is popped in provider
+                                }
+                              },
+                              text: 'Submit',
+                            ),
+                          );
                         },
                       ),
-                    ),
-                    SizedBox(
-                      width: 5,
-                    ),
-                    Expanded(
-                      child: PrimaryButton_Widget(
-                        onPressed: () {
-                          Navigator.pop(context);
-                        },
-                        text: 'Submit',
-                      ),
-                    ),
-                  ],
-                )
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       );
     },
+  );
+}
+void showBottomSheet(
+    BuildContext context,
+    String from,
+    String id,
+    Servicerequestcontrollers customer,
+    ) {
+  showModalBottomSheet(
+      elevation: 10,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(10.0),
+            topRight: Radius.circular(10.0),
+          )
+      ),
+      context: context,
+      builder: (BuildContext bc) {
+        return SafeArea(
+          child: Wrap(
+            children: <Widget>[
+              ListTile(
+                  leading: const Icon(
+                    Icons.camera_enhance_sharp,
+                  ),
+                  title: const Text(
+                    'Camera',
+                  ),
+                  onTap: () => {
+                    customer.imageFromCamera(from, id, context),
+                    Navigator.pop(context)
+                  }
+              ),
+              ListTile(
+                  leading:  Icon(
+                    Icons.photo,
+                  ),
+                  title: const Text(
+                    'Gallery',
+                  ),
+                  onTap: () => {
+                    customer.imageFromGallery(from, id, context),
+                    Navigator.pop(context),
+                  }
+              ),
+            ],
+          ),
+        );
+      }
   );
 }

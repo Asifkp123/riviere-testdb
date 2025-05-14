@@ -2081,11 +2081,15 @@ if(fromWhere == "NEW"){
         customerData.customerPhone,
         customerData.customerId,
       ],
+      "STATUS": "COMPLETED",
     });
+    Map<String, dynamic> serviceAgreementMap = Map<String, dynamic>.from(salesMap);
+    serviceAgreementMap.remove("STATUS");
 
-    // Save to Firestore
+    // Save to Firestore...
+
     await db.collection("BILLS").doc("${customerData.route}_$documentId").set(salesMap);
-    await db.collection("SERVICE_AGREEMENTS").doc("Nw$documentId").set(salesMap);
+    await db.collection("SERVICE_AGREEMENTS").doc("Nw$documentId").set(serviceAgreementMap);
 
     isContinueEnquiry = false;
     notifyListeners();

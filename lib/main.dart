@@ -100,6 +100,7 @@ import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart
 import 'Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'Modules/SalesManager/controllers/serviceAgrementSEController.dart';
 import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
+import 'Modules/Salesman/controllers/ServiceRequestControllers.dart';
 import 'Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'Modules/Salesman/controllers/salesManProvider.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
@@ -419,6 +420,8 @@ void main() async {
           create: (context) => AuthProviderForServiceTechnician(),),
         ChangeNotifierProvider(
           create: (context) => MapProvider(),),
+        ChangeNotifierProvider(
+          create: (context) => Servicerequestcontrollers(),),
   ], child: const MyApp()));
 }
 
@@ -449,7 +452,7 @@ class MyApp extends StatelessWidget {
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById: '',),
-            // home: SplashScreenForSalesMan(),
+            home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: SplashScreenForSalesManager(),
             home: const SplashScreen(),
@@ -458,7 +461,7 @@ class MyApp extends StatelessWidget {
             // home: HomeScreenForAdmin(),
             // home: LoginScreenForCashier/(),
             // home: LoopScreen(),
-            // home: const SplashScreenForCashier(),
+            // home: SplashScreenForCashier(),
             // home: SplashScreenForDriver(flutter build web),
             // home: SplashScreenForSE(),
             // home: SplashScreenForHeadCashier(),
