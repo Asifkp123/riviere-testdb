@@ -463,7 +463,7 @@ class MyApp extends StatelessWidget {
             // home: LoopScreen(),
             // home: SplashScreenForCashier(),
             // home: SplashScreenForDriver(flutter build web),
-            // home: SplashScreenForSE(),
+            home: SplashScreenForSE(),
             // home: SplashScreenForHeadCashier(),
             // home: LoginScreenForHC(),
             //  home: LoginScreenForHC(),
