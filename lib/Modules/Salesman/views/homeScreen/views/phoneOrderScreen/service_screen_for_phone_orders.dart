@@ -407,13 +407,13 @@ class IssueCard extends StatelessWidget {
                     index == 0
                         ? showServicedDialog(context,addedById,addedByName,addedByPhone,request.serviceRequestId)
                         : index == 1
-                            ? callNextReplacement( PickUpScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context)
+                            ? callNextReplacement( PickUpScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId: request.serviceRequestId,), context)
                             : index == 2
                                 ? callNextReplacement(
-                                     ReplaceScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context)
+                                     ReplaceScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:request.serviceRequestId,), context)
                                 : index == 3
                                     ? callNextReplacement(
-                                         StandbyForProduct(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context)
+                                         StandbyForProduct(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId: request.serviceRequestId,), context)
                                     : null;
                   },
                   child: Container(
@@ -714,7 +714,7 @@ class IssueCard extends StatelessWidget {
                         text: 'Continue',
                         fontSize: font14,
                         onPressed: () {
-                          callNext( StandbyScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
+                          callNext( StandbyScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId: request.serviceRequestId,), context);
                         },
                         width: width / 3,
                       ),

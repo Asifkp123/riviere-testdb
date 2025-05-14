@@ -20,12 +20,13 @@ class StandbyForProduct extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   StandbyForProduct({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String requestId;
+   StandbyForProduct({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.requestId});
 
   @override
   Widget build(BuildContext context) {
     Future.delayed(const Duration(seconds: 2), () {
-      alertStandByScanQr(context,addedById,addedByName,addedByPhone);
+      alertStandByScanQr(context,addedById,addedByName,addedByPhone,requestId);
     });
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -103,7 +104,7 @@ class StandbyForProduct extends StatelessWidget {
     );
   }
 
-  void alertStandByScanQr(BuildContext context,addedById,addedByName,addedByPhone) {
+  void alertStandByScanQr(BuildContext context,addedById,addedByName,addedByPhone,requestId) {
     showDialog(
       context: context,
       builder: (context) {
@@ -128,7 +129,7 @@ class StandbyForProduct extends StatelessWidget {
                 color: grey5454,
               ),
               Text_Widget(
-                text: "RD987456321254",
+                text: requestId,
                 fontSize: 16,
                 fontweight: FontWeight.w500,
                 color: black1111,
@@ -163,7 +164,7 @@ class StandbyForProduct extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                     callNextReplacement(Standby2Screen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
+                     callNextReplacement(Standby2Screen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId: requestId,), context);
                     },
                     child: Container(
                       width: width / 2.55,
@@ -195,7 +196,8 @@ class Standby2Screen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   Standby2Screen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String requestId;
+   Standby2Screen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.requestId});
 
 
   @override
