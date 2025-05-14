@@ -123,7 +123,7 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
           return Scaffold(
               backgroundColor: whiteF7F7,
               appBar: Appbar_Widget(
-                  title: "Daily Closing",
+                  title: "Daily Final Closing",
                   onBackPressed: () {
                     Navigator.pop(
                       context,

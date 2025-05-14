@@ -331,6 +331,12 @@ class TransferStoreWeb extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
+
+
+
+
+
+
                           Text_Widget(
                             text: 'Loading',
                             fontSize: font22,

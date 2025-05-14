@@ -695,7 +695,7 @@ class RoutePendingScreen extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       child: PrimaryButton_Widget(
-                        text: 'Daily Closing',
+                        text: 'Daily Final Closing',
                         width: width / 1.1,
                         height: height / 16,
                         onPressed: () async {
