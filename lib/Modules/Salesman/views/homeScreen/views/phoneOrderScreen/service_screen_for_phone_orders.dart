@@ -14,6 +14,7 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/standby_screen.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
@@ -255,43 +256,43 @@ class IssueCard extends StatelessWidget {
                       Expanded(
                         child: Consumer<SalesmenHomescreenProvider>(
                             builder: (context1, value1, child) {
-                          return Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
+                          return  Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
                               InkWell(
-                                onTap: () {
-                                  value1.launchGoogleMaps();
-                                  print('map Button clicked');
-                                },
-                                child: Image.asset(
-                                  'assets/mapButton.png',
-                                  scale: 2.9,
-                                ),
+                              onTap: () {
+                              value1.launchGoogleMaps();
+                              print('map Button clicked');
+                              },
+                              child: Image.asset(
+                              'assets/mapButton.png',
+                              scale: 2.9,
+                              ),
                               ),
                               sizedBoxWT10,
                               InkWell(
-                                onTap: () {
-                                  value1.launchWhatsApp();
-                                  print('whatapp Button clicked');
-                                },
-                                child: Image.asset(
-                                  'assets/whatsAppButton.png',
-                                  scale: 2.9,
-                                ),
+                              onTap: () {
+                              whatsappLaunch(number: request.customerPhone, message: '');
+                              print('whatsapp Button clicked');
+                              },
+                              child: Image.asset(
+                              'assets/whatsAppButton.png',
+                              scale: 2.9,
+                              ),
                               ),
                               sizedBoxWT10,
                               InkWell(
-                                onTap: () {
-                                  value1.launchPhoneDialer();
-                                  print('call Button clicked');
-                                },
-                                child: Image.asset(
-                                  'assets/callButton.png',
-                                  scale: 2.67,
-                                ),
+                              onTap: () {
+                              launchUrl(Uri.parse("tel://${request.customerPhone}"));
+                              print('call Button clicked');
+                              },
+                              child: Image.asset(
+                              'assets/callButton.png',
+                              scale: 2.67,
                               ),
-                            ],
-                          );
+                              ),
+                              ],
+                              );
                         }),
                       ),
                     ],
