@@ -428,10 +428,15 @@ DateTime selectedDateForCashier=DateTime.now();
       print("casherId"+cashierId);
 
       // print("Fetching $searchType for cashier ID: $cashierId");
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
       final QuerySnapshot staffSnapshot = await FirebaseFirestore.instance
           .collection('CASHIER_SETTLEMENT')
           .where('CASHIER_ID', isEqualTo: cashierId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('STAFF_JOB_ROLE', isEqualTo: searchType)
           .get();
 
