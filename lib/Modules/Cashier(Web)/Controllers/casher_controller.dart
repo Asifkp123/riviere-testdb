@@ -449,21 +449,37 @@ print("route  "+route );
       totalSalesByCashAmountCount = results[6].count ?? 0;
       totalPenalty = results[7].getSum('TOTAL_PRICE') ?? 0;
       totalPenaltyCount = results[8].count ?? 0;
+      // cashierSalesReportAmountList = [
+      //   totalSalesAmount,
+      //   totalSalesByCashAmount + totalSalesByCardAmount,
+      //   totalSalesByCashAmount,
+      //   totalSalesByCardAmount,
+      //   totalPenalty,
+      //   totalSalesByCorporateCustomers,
+      // ];
       cashierSalesReportAmountList = [
         totalSalesAmount,
         totalSalesByCashAmount + totalSalesByCardAmount,
         totalSalesByCashAmount,
         totalSalesByCardAmount,
-        totalPenalty,
         totalSalesByCorporateCustomers,
+        totalPenalty,
       ];
+      // cashierSalesReportCountList = [
+      //   0,
+      //   0,
+      //   totalSalesByCashAmountCount,
+      //   totalCountByCard,
+      //   totalPenaltyCount,
+      //   totalSalesByCorporateCustomersCount,
+      // ];
       cashierSalesReportCountList = [
         0,
         0,
         totalSalesByCashAmountCount,
         totalCountByCard,
-        totalPenaltyCount,
         totalSalesByCorporateCustomersCount,
+        totalPenaltyCount,
       ];
       notifyListeners();
     }catch(e){
@@ -650,6 +666,47 @@ print('Total Credit Amount: $totalCreditAmount');
     }
   }
 
+  /// For selected Staff......
+
+  Future<void> calculateSalesmanCreditsForSelectedStaff(String staffId) async {
+    try {
+
+      selectedSalesmanCredit = 0;
+
+      final results = await Future.wait([
+        db
+            .collection("CREDIT_SETTLEMENT")
+            .where('TYPE', isEqualTo: "CREDIT")
+            .where('STAFF_ID', isEqualTo: staffId)
+            .aggregate(sum('CREDIT_AMOUNT'))
+            .get(),
+        db
+            .collection("CREDIT_SETTLEMENT")
+            .where('TYPE', isEqualTo: "SETTLED")
+            .where('STAFF_ID', isEqualTo: staffId)
+            .aggregate(sum('RECEIVED_AMOUNT'))
+            .get(),
+      ]);
+
+      final totalCreditQuery = results[0];
+      final totalSettledQuery = results[1];
+
+      double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
+      double totalSettleAmount = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
+
+      selectedSalesmanCredit = totalCreditAmount - totalSettleAmount;
+      print('Updated selectedSalesmanCredit: $selectedSalesmanCredit');
+
+      notifyListeners();
+      return;
+    } catch (e) {
+      print('Error calculating salesman credits: $e');
+      selectedSalesmanCredit = 0;
+      notifyListeners();
+    }
+  }
+
+
   Future<void> addCreditsettlementReport() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -708,6 +765,99 @@ print(selectedSalesmanId);
       print('Error adding credit settlement: $e');
     }
   }
+
+
+
+
+  Future<void> addCreditsettlementReportForSe(String Route,String staffName) async {
+    try {
+      print('route........'+Route);
+      final prefs = await SharedPreferences.getInstance();
+      print('Selected Salesman ID: $selectedSalesmanId');
+
+      Map<String, dynamic>? selectedSalesman;
+
+      if (salesmanList.isNotEmpty) {
+        try {
+          selectedSalesman = salesmanList.firstWhere(
+                (element) => element['id'] == selectedSalesmanId,
+            orElse: () => <String, dynamic>{},
+          );
+        } catch (e) {
+          print('Error finding salesman: $e');
+          selectedSalesman = <String, dynamic>{};
+        }
+      }
+
+      // If no salesman found or salesmanList is empty, try to get details from other sources
+      String salesmanName = "";
+      String salesmanRoute = "";
+
+      if (selectedSalesman != null && selectedSalesman.isNotEmpty) {
+        salesmanName = selectedSalesman['name'] ?? '';
+
+        if (selectedSalesman.containsKey('route') && selectedSalesman['route'] is List) {
+          salesmanRoute = (selectedSalesman['route'] as List<dynamic>).join(', ');
+        }
+      } else {
+
+        try {
+          final salesmanDoc = await db.collection('STAFF').doc(selectedSalesmanId).get();
+          if (salesmanDoc.exists) {
+            final data = salesmanDoc.data() as Map<String, dynamic>;
+            salesmanName = data['name'] ?? '';
+
+            if (data.containsKey('route') && data['route'] is List) {
+              salesmanRoute = (data['route'] as List<dynamic>).join(', ');
+            }
+          }
+        } catch (e) {
+          print('Error fetching salesman details: $e');
+        }
+      }
+      final double receivedAmount = double.tryParse(recivedAmountController.text.trim()) ?? 0.0;
+
+      final settlement = CreditSettlementModel(
+        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        salesmanId: selectedSalesmanId,
+        settlementDate: DateTime.now(),
+        totalCredit: selectedSalesmanCredit,
+        receivedAmount: receivedAmount,
+        pendingAmount: pendingAmount,
+        addedByDate: DateTime.now(),
+        addedByName: prefs.getString('userName') ?? '',
+        employeeId: prefs.getString('employeeId') ?? '',
+        cashierId: prefs.getString('userId') ?? '',
+        cashierPhone: prefs.getString('phoneNumber') ?? '',
+        region: prefs.getString('region') ?? '',
+        regionId: prefs.getString('regionId') ?? '',
+        salesmanName: staffName,
+        salesmanRoute: Route,
+      );
+
+      await db
+          .collection('CREDIT_SETTLEMENT')
+          .doc(settlement.id)
+          .set(settlement.toJson());
+
+      await updateCreditSettlementStatus(
+        prefs.getString('regionId') ?? '',
+        selectedSalesmanId,
+      );
+
+      recivedAmountController.clear();
+      selectedSalesmanId = '';
+      selectedSalesmanCredit = 0.0;
+      pendingAmount = 0.0;
+
+      notifyListeners();
+    } catch (e) {
+      print('Error adding credit settlement: $e');
+    }
+  }
+
+
+
 
   Future<void> updateCreditSettlementStatus(
       String regionId, String salesmanId) async {
@@ -834,6 +984,94 @@ print(selectedSalesmanId);
     notifyListeners();
   }
 }
+
+/// For selected Staff
+  Future<void> getSelectedStaffCreditSettlementReport(String staffId) async {
+    try {
+      isLoadingSettlements = true;
+      notifyListeners();
+
+      final snapshot = await db
+          .collection('CREDIT_SETTLEMENT')
+          .where('STAFF_ID', isEqualTo: staffId)
+          .where('TYPE', isEqualTo: "SETTLED")
+          .orderBy('SETTLEMENT_DATE', descending: true)
+          .get();
+
+      creditSettlements = snapshot.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return CreditSettlementModel(
+          id: doc.id,
+          salesmanId: data['STAFF_ID'] ?? '',
+          settlementDate: data['SETTLEMENT_DATE'] != null
+              ? (data['SETTLEMENT_DATE'] as Timestamp).toDate()
+              : DateTime.now(),
+          totalCredit: (data['TOTAL_CREDIT'] ?? 0.0).toDouble(),
+          receivedAmount: (data['RECEIVED_AMOUNT'] ?? 0.0).toDouble(),
+          pendingAmount: (data['PENDING_AMOUNT'] ?? 0.0).toDouble(),
+          addedByDate: data['ADDED_BY_DATE'] != null
+              ? (data['ADDED_BY_DATE'] as Timestamp).toDate()
+              : DateTime.now(),
+          addedByName: data['ADDED_BY_NAME'] ?? '',
+          employeeId: data['EMPLOYEE_ID'] ?? '',
+          cashierId: data['CASHIER_ID'] ?? '',
+          cashierPhone: data['CASHIER_PHONE'] ?? '',
+          region: data['REGION'] ?? '',
+          regionId: data['REGION_ID'] ?? '',
+          salesmanName: data['STAFF_NAME'] ?? '',
+          salesmanRoute: data['STAFF_ROUTE'] ?? '',
+        );
+      }).toList();
+
+      filteredSettlements = List.from(creditSettlements);
+      calculateTotals();
+
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching credit settlements: $e');
+      creditSettlements = [];
+      filteredSettlements = [];
+    } finally {
+      isLoadingSettlements = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadStaffCreditInfo(String staffId) async {
+    try {
+      // Fetch the staff information from your database
+      final staffDoc = await db.collection('STAFF').doc(staffId).get();
+
+      if (staffDoc.exists) {
+        final staffData = staffDoc.data() as Map<String, dynamic>;
+
+        // Set the selected staff information
+        selectedSalesmanId = staffId;
+
+        // Put the staff in salesmanList for use in addCreditsettlementReport
+        salesmanList = [
+          {
+            'id': staffId,
+            'name': staffData['NAME'] ?? '',
+            'route': staffData['ROUTE'] ?? [],
+            // Add other necessary fields
+          }
+        ];
+
+        // Calculate the staff's credit
+        await calculateSalesmanCredits();
+      } else {
+        print('Staff not found with ID: $staffId');
+        selectedSalesmanCredit = 0.0;
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('Error loading staff credit info: $e');
+      selectedSalesmanCredit = 0.0;
+      notifyListeners();
+    }
+  }
 
   // Add these properties
   double totalCreditAmount = 0.0;

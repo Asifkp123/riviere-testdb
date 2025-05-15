@@ -30,11 +30,11 @@ import 'credit_settlement_screen.dart';
 import 'maintenancecharge_cashierscreen.dart';
 
 class CashierHomeScreen extends StatelessWidget {
-  String docId,fromWhere,regionId,routeNumber,queryId,cashierId;
+  String docId,fromWhere,regionId,routeNumber,queryId,cashierId,staffName,routeList;
   SearchRouteAndSEModel searchedModel;
   final bool isSalesmenRequired;
   CashierHomeScreen({super.key,required this.docId,required this.fromWhere,required this.regionId,
-    required this.routeNumber,required this.searchedModel,required this.queryId,required this.cashierId,
+    required this.routeNumber,required this.searchedModel,required this.queryId,required this.cashierId,required this.staffName,required this.routeList,
     this.isSalesmenRequired = false,});
 
   List<String> gridcount = [
@@ -122,7 +122,7 @@ class CashierHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenProvider>(context, listen: false);
+    final rrrrrrrrrr = Provider.of<CashierProvider>(context, listen: false);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -320,7 +320,27 @@ class CashierHomeScreen extends StatelessWidget {
                         children: [
                           InkWell(
                             onTap: () {
-                              callNext(CreditSettlementScreen(), context);
+                              print("ddddddddddddddddd");
+                              if (fromWhere == 'ROUTE') {
+                                final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
+
+                                SearchSalesmanDetailsModel? selectedSalesman;
+
+                                try {
+                                  selectedSalesman = cashierProvider.searchedSalesMansList
+                                      .firstWhere((element) => element.isSelected);
+                                } catch (e) {
+                                  selectedSalesman = null;
+                                }
+
+                                final staffIdToUse = selectedSalesman != null ? selectedSalesman.staffId : docId;
+                                final staffNameToUse = selectedSalesman != null ? selectedSalesman.staffName : staffName;
+                                print("Selected Staff ID (ROUTE): $staffIdToUse");
+
+                                callNext(CreditSettlementScreen(staffId: staffIdToUse,route: routeNumber,staffName: staffNameToUse,routeList: routeList,isSelectedStaff: true), context);
+                              } else if (fromWhere == 'SALES_EXECUTIVE') {
+                                callNext(CreditSettlementScreen(staffId: docId,route: routeNumber ,staffName: staffName, routeList: routeList,isSelectedStaff: true), context);
+                              }
                             },
                             child: Container(
                                 height: 40,
@@ -1722,4 +1742,3 @@ class CashierHomeScreen extends StatelessWidget {
     );
   }
 }
-
