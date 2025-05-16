@@ -329,6 +329,8 @@ String userId;
                                       regionId: item.regionId,
                                       routeNumber: item.routeNumber.first,
                                       searchedModel: item,queryId: queryId, cashierId:userId,
+                                      staffName: item.staffName,
+                                      routeList: item.routeNumber.join(','),
                                       isSalesmenRequired: false,
                                     ),
                                     context,
@@ -363,7 +365,10 @@ String userId;
                                         regionId: item.regionId,
                                         routeNumber: item.routeNumber.first,
                                         searchedModel: item, queryId: queryId,cashierId:userId,
+                                        staffName: item.staffName,
+                                        routeList: item.routeNumber.join(','),
                                         isSalesmenRequired: true,
+
                                       ),
                                       context,
                                     );

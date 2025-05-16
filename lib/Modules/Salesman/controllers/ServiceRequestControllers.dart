@@ -259,8 +259,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
 
   String? _error;
-
-
+  int _pendingServiceRequestsCount = 0;
+  int get pendingServiceRequestsCount => _pendingServiceRequestsCount;
   List<ServiceRequestSalesMan> get pendingserviceRequests => _pendingserviceRequests;
   List<ServiceRequestSalesMan> get approvedserviceRequests => _approvedserviceRequests;
   String? get error => _error;
@@ -282,12 +282,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
   _pendingserviceRequests = querySnapshot.docs
       .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
       .toList();
-
+  _pendingServiceRequestsCount = _pendingserviceRequests.length;
   _isLoading = false;
   notifyListeners();
   print("Fetched ${_pendingserviceRequests.length} pending service requests for addedById: ");
   } catch (e) {
   print('Error fetching service requests: $e');
+  _pendingServiceRequestsCount = 0; // Reset count on error
+  _pendingserviceRequests = [];
   _error = e.toString();
   _isLoading = false;
   notifyListeners();

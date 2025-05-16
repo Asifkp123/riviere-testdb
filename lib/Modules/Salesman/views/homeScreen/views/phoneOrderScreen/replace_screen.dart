@@ -24,12 +24,13 @@ class ReplaceScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   ReplaceScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String requestId;
+   ReplaceScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.requestId});
 
   @override
   Widget build(BuildContext context) {
     Future.delayed(const Duration(seconds: 2), () {
-      alertReplaceScanQr(context,addedById,addedByName,addedByPhone);
+      alertReplaceScanQr(context,addedById,addedByName,addedByPhone,requestId);
     });
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -106,7 +107,7 @@ class ReplaceScreen extends StatelessWidget {
     );
   }
 
-  void alertReplaceScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone) {
+  void alertReplaceScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone,String requestId) {
     showDialog(
       context: context,
       builder: (context) {
@@ -131,7 +132,7 @@ class ReplaceScreen extends StatelessWidget {
                 color: grey5454,
               ),
               Text_Widget(
-                text: "RD987456321254",
+                text: requestId,
                 fontSize: 16,
                 fontweight: FontWeight.w500,
                 color: black1111,
@@ -169,7 +170,7 @@ class ReplaceScreen extends StatelessWidget {
                       // callNextReplacement(const Replace2Screen(), context);
                       callNextReplacement(
                            ServiceAgreementForStandBy(
-                            addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+                            addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:requestId
                           ), context);
                     },
                     child: Container(
@@ -542,7 +543,8 @@ class ServiceAgreementForStandBy extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   ServiceAgreementForStandBy({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String requestId;
+   ServiceAgreementForStandBy({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.requestId});
 
   @override
   Widget build(BuildContext context) {
@@ -637,7 +639,7 @@ class ServiceAgreementForStandBy extends StatelessWidget {
                             fontweight: wt400,
                           ),
                           Text_Widget(
-                            text: 'RD987456321359',
+                            text: requestId,
                             fontSize: font12,
                             color: Colors.black,
                             fontweight: wt400,

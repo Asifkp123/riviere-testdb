@@ -23,6 +23,7 @@ import '../../../Constants/myColors.dart';
 import '../../../updateScreen.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../views/loginScreen/loginScreenForSalesMan.dart';
+import 'ServiceRequestControllers.dart';
 
 class AuthProviderForSalesMan with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -217,6 +218,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     staffEmployeeId = "";
     staffDesignation = "";
     SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
+    Servicerequestcontrollers salesManRequestProvider=Provider.of<Servicerequestcontrollers>(context,listen: false);
     SalesmenHomescreenProvider salesmanHomeProvider=Provider.of<SalesmenHomescreenProvider>(context,listen: false);
     SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
 
@@ -291,6 +293,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
           salesManProvider.fetchBuildingsRouteWise(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsFloorsWise(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsRoomsWise(staffRegionId,staffRoute);
+      salesManRequestProvider.fetchPendingServiceRequests(staffRoute);
           callNextReplacement(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute, userDesignation: staffDesignation,), context);
         //   break;
         // default:
