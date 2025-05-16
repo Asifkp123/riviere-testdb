@@ -344,10 +344,155 @@ print("route  "+route );
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
 
+  // Future<void> fetchSeOrRouteSalesReport(
+  //     String userId, DateTime startDate, DateTime endDate) async {
+  //   print("user id    "+userId);
+  //   // Prevent multiple simultaneous executions
+  //   if (isFetchingSalesReport) {
+  //     return;
+  //   }
+  //   try {
+  //     cashierSalesReportAmountList.clear();
+  //     cashierSalesReportCountList.clear();
+  //     isFetchingSalesReport = true;
+  //     // Initialize variables
+  //     totalSalesAmount = 0;
+  //     totalSalesByCardAmount = 0;
+  //     totalSalesByCashAmount = 0;
+  //     totalSalesByCashAmountCount = 0;
+  //     totalSalesByCorporateCustomers = 0;
+  //     totalSalesByCorporateCustomersCount = 0;
+  //     totalPenalty = 0;
+  //     totalPenaltyCount = 0;
+  //     // Use Future.wait to run queries in parallel
+  //     final results = await Future.wait([
+  //       // Get total sales amount
+  //       db
+  //           .collection("BILLS")
+  //           .where("ADDED_BY_ID", isEqualTo: userId)
+  //           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //           .aggregate(sum('GRAND_TOTAL'))
+  //           .get(),
+  //       db.collection("BILLS")
+  //           .where("ADDED_BY_ID", isEqualTo: userId)
+  //           .where("PAYMENT_TYPE", arrayContains: "CARD")
+  //           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //           .aggregate(sum('CARD'))
+  //           .get(),
+  //
+  //       db.collection("BILLS")
+  //           .where("ADDED_BY_ID", isEqualTo: userId)
+  //           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //           .where("CARD", isGreaterThan: 0)
+  //           .count()
+  //           .get(),
+  //
+  //       db
+  //           .collection("BILLS")
+  //           .where("ADDED_BY_ID", isEqualTo: userId)
+  //           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //           .aggregate(sum('CREDIT'))
+  //           .get(),
+  //       db
+  //           .collection("BILLS")
+  //           .where("ADDED_BY_ID", isEqualTo: userId)
+  //           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //           .where("CREDIT", isGreaterThan: 0)
+  //           .count()
+  //           .get(),
+  //       db
+  //           .collection("BILLS")
+  //           .where("ADDED_BY_ID", isEqualTo: userId)
+  //           .where("PAYMENT_TYPE", arrayContains: "CASH")
+  //           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //           .aggregate(sum('CASH'))
+  //           .get(),
+  //       db
+  //           .collection("BILLS")
+  //           .where("ADDED_BY_ID", isEqualTo: userId)
+  //           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //           .where("CASH", isGreaterThan: 0)
+  //           .count()
+  //           .get(),
+  //       db
+  //           .collection("BILLS")
+  //           .where("ADDED_BY_ID", isEqualTo: userId)
+  //           .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+  //           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //           .aggregate(sum('TOTAL_PRICE'))
+  //           .get(),
+  //       db
+  //           .collection("BILLS")
+  //           .where("ADDED_BY_ID", isEqualTo: userId)
+  //           .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+  //           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //           .count()
+  //           .get(),
+  //     ]);
+  //
+  //     // Process results
+  //     totalSalesAmount = results[0].getSum('GRAND_TOTAL') ?? 0;
+  //     totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
+  //     totalCountByCard = results[2].count ?? 0;
+  //     totalSalesByCorporateCustomers = results[3].getSum('CREDIT') ?? 0;
+  //     totalSalesByCorporateCustomersCount = results[4].count ?? 0;
+  //     totalSalesByCashAmount = results[5].getSum('CASH') ?? 0;
+  //     totalSalesByCashAmountCount = results[6].count ?? 0;
+  //     totalPenalty = results[7].getSum('TOTAL_PRICE') ?? 0;
+  //     totalPenaltyCount = results[8].count ?? 0;
+  //     // cashierSalesReportAmountList = [
+  //     //   totalSalesAmount,
+  //     //   totalSalesByCashAmount + totalSalesByCardAmount,
+  //     //   totalSalesByCashAmount,
+  //     //   totalSalesByCardAmount,
+  //     //   totalPenalty,
+  //     //   totalSalesByCorporateCustomers,
+  //     // ];
+  //     cashierSalesReportAmountList = [
+  //       totalSalesAmount,
+  //       totalSalesByCashAmount + totalSalesByCardAmount,
+  //       totalSalesByCashAmount,
+  //       totalSalesByCardAmount,
+  //       totalSalesByCorporateCustomers,
+  //       totalPenalty,
+  //     ];
+  //     // cashierSalesReportCountList = [
+  //     //   0,
+  //     //   0,
+  //     //   totalSalesByCashAmountCount,
+  //     //   totalCountByCard,
+  //     //   totalPenaltyCount,
+  //     //   totalSalesByCorporateCustomersCount,
+  //     // ];
+  //     cashierSalesReportCountList = [
+  //       0,
+  //       0,
+  //       totalSalesByCashAmountCount,
+  //       totalCountByCard,
+  //       totalSalesByCorporateCustomersCount,
+  //       totalPenaltyCount,
+  //     ];
+  //     notifyListeners();
+  //   }catch(e){
+  //     debugPrint("djjjjjjjjjjjj : "+e.toString());
+  //   }
+  //   finally {
+  //
+  //     isFetchingSalesReport = false;
+  //   }
+  // }
+
   Future<void> fetchSeOrRouteSalesReport(
-      String userId, DateTime startDate, DateTime endDate) async {
-    print("user id    "+userId);
-    // Prevent multiple simultaneous executions
+      String userId, DateTime startDate, DateTime endDate,{bool isSalesmenRequired=false}) async {
     if (isFetchingSalesReport) {
       return;
     }
@@ -355,7 +500,7 @@ print("route  "+route );
       cashierSalesReportAmountList.clear();
       cashierSalesReportCountList.clear();
       isFetchingSalesReport = true;
-      // Initialize variables
+
       totalSalesAmount = 0;
       totalSalesByCardAmount = 0;
       totalSalesByCashAmount = 0;
@@ -364,9 +509,8 @@ print("route  "+route );
       totalSalesByCorporateCustomersCount = 0;
       totalPenalty = 0;
       totalPenaltyCount = 0;
-      // Use Future.wait to run queries in parallel
+
       final results = await Future.wait([
-        // Get total sales amount
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
@@ -374,22 +518,22 @@ print("route  "+route );
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('GRAND_TOTAL'))
             .get(),
-        db.collection("BILLS")
+        db
+            .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("PAYMENT_TYPE", arrayContains: "CARD")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('CARD'))
             .get(),
-
-        db.collection("BILLS")
+        db
+            .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("CARD", isGreaterThan: 0)
             .count()
             .get(),
-
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
@@ -439,7 +583,6 @@ print("route  "+route );
             .get(),
       ]);
 
-      // Process results
       totalSalesAmount = results[0].getSum('GRAND_TOTAL') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
@@ -449,44 +592,48 @@ print("route  "+route );
       totalSalesByCashAmountCount = results[6].count ?? 0;
       totalPenalty = results[7].getSum('TOTAL_PRICE') ?? 0;
       totalPenaltyCount = results[8].count ?? 0;
-      // cashierSalesReportAmountList = [
-      //   totalSalesAmount,
-      //   totalSalesByCashAmount + totalSalesByCardAmount,
-      //   totalSalesByCashAmount,
-      //   totalSalesByCardAmount,
-      //   totalPenalty,
-      //   totalSalesByCorporateCustomers,
-      // ];
-      cashierSalesReportAmountList = [
-        totalSalesAmount,
-        totalSalesByCashAmount + totalSalesByCardAmount,
-        totalSalesByCashAmount,
-        totalSalesByCardAmount,
-        totalSalesByCorporateCustomers,
-        totalPenalty,
-      ];
-      // cashierSalesReportCountList = [
-      //   0,
-      //   0,
-      //   totalSalesByCashAmountCount,
-      //   totalCountByCard,
-      //   totalPenaltyCount,
-      //   totalSalesByCorporateCustomersCount,
-      // ];
-      cashierSalesReportCountList = [
-        0,
-        0,
-        totalSalesByCashAmountCount,
-        totalCountByCard,
-        totalSalesByCorporateCustomersCount,
-        totalPenaltyCount,
-      ];
-      notifyListeners();
-    }catch(e){
-      debugPrint("djjjjjjjjjjjj : "+e.toString());
-    }
-    finally {
 
+
+      if (isSalesmenRequired) {
+        cashierSalesReportAmountList = [
+          totalSalesAmount, // index 0
+          totalSalesByCashAmount + totalSalesByCardAmount, // index 1
+          totalSalesByCashAmount, // index 2
+          totalSalesByCardAmount, // index 3
+          totalSalesByCorporateCustomers, // index 4 (Corporate Customers)
+          totalPenalty, // index 5 (Penalty)
+        ];
+        cashierSalesReportCountList = [
+          0, // index 0
+          0, // index 1
+          totalSalesByCashAmountCount, // index 2
+          totalCountByCard, // index 3
+          totalSalesByCorporateCustomersCount, // index 4 (Corporate Customers)
+          totalPenaltyCount, // index 5 (Penalty)
+        ];
+      } else {
+        cashierSalesReportAmountList = [
+          totalSalesAmount, // index 0
+          totalSalesByCashAmount + totalSalesByCardAmount, // index 1
+          totalSalesByCashAmount, // index 2
+          totalSalesByCardAmount, // index 3
+          totalSalesByCorporateCustomers, // index 4 (Corporate Customers)
+          totalPenalty, // index 5 (Penalty)
+        ];
+        cashierSalesReportCountList = [
+          0, // index 0
+          0, // index 1
+          totalSalesByCashAmountCount, // index 2
+          totalCountByCard, // index 3
+          totalSalesByCorporateCustomersCount, // index 4 (Corporate Customers)
+          totalPenaltyCount, // index 5 (Penalty)
+        ];
+      }
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error: $e");
+    } finally {
       isFetchingSalesReport = false;
     }
   }

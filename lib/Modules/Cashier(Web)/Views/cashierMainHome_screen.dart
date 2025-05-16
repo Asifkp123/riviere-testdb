@@ -398,7 +398,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                             if (item.queryCategory != "ROUTE") {
                                               cashierPro.clearSettlementControllers();
                                               cashierPro.selectCashierDate(day);
-                                              await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
+                                              await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate,isSalesmenRequired: false);
                                               cashierPro.setSearchFocused(false);
                                               FocusScope.of(context).unfocus();
                                               await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
@@ -437,7 +437,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                               if (cashierPro.searchedSalesMansList.isNotEmpty) {
                                                 cashierPro.clearSettlementControllers();
                                                 final firstDoc = cashierPro.searchedSalesMansList.first.docId;
-                                                await cashierPro.fetchSeOrRouteSalesReport(firstDoc, firstDate, endDate);
+                                                await cashierPro.fetchSeOrRouteSalesReport(firstDoc, firstDate, endDate,isSalesmenRequired: true);
                                                 cashierPro.fetchCreditAmount(cashierPro.searchedSalesMansList.first.staffName);
                                                 cashierPro.checkSettlementStatus(cashierPro.searchedSalesMansList.first.staffName,firstDate,endDate);
                                                 cashierPro.setSearchFocused(false);
