@@ -407,8 +407,14 @@ class CashierMainHomeScreen extends StatelessWidget {
                                                 item.regionId,'', item.staffId, 'SALES_EXECUTIVE', firstDate, endDate,);
                                               Navigator.of(context).pop();
                                               cashierPro.setSearchStaffDetails(
-                                                  item.staffJobRole,item.staffName,item.staffId,item.staffPhone,'SALES_EXECUTIVE',
-                                                  item.routeNumber, item.creditLimit);
+                                                  item.staffJobRole,
+                                                  item.staffName,
+                                                  item.staffId,
+                                                  item.staffPhone,
+                                                  'SALES_EXECUTIVE',
+                                                  item.routeNumber,
+                                                  item.creditLimit
+                                              );
                                               SearchRouteAndSEModel searchModel=
                                               SearchRouteAndSEModel(item.staffId,
                                                   item.staffName,
@@ -446,10 +452,15 @@ class CashierMainHomeScreen extends StatelessWidget {
                                                 await cashierPro.fetchStoreStatusForCashier(
                                                   item.regionId, item.routeNumber.first,item.staffId, 'ROUTE', firstDate, endDate,
                                                 );
-                                                cashierPro.setSearchStaffDetails(cashierPro.searchedSalesMansList.first.staffJobRole,
+
+                                                cashierPro.setSearchStaffDetails(
+                                                    cashierPro.searchedSalesMansList.first.staffJobRole,
                                                     cashierPro.searchedSalesMansList.first.staffName,
-                                                    cashierPro.searchedSalesMansList.first.staffId, cashierPro.searchedSalesMansList.first.staffPhone,"ROUTE",
-                                                    item.routeNumber,cashierPro.searchedSalesMansList.first.creditLimit);
+                                                    cashierPro.searchedSalesMansList.first.staffId,
+                                                    cashierPro.searchedSalesMansList.first.staffPhone,
+                                                    "ROUTE",
+                                                    item.routeNumber,
+                                                    cashierPro.searchedSalesMansList.first.creditLimit);
                                                 Navigator.of(context).pop();
 
                                                 SearchRouteAndSEModel searchModel=
@@ -459,7 +470,9 @@ class CashierMainHomeScreen extends StatelessWidget {
                                                     item.creditLimit,
                                                     item.routeNumber,
                                                     item.region,
-                                                    item.regionId,item.queryCategory,item.staffJobRole
+                                                    item.regionId,
+                                                    item.queryCategory,
+                                                    item.staffJobRole
                                                 );
                                                 callNext(
                                                   CashierHomeScreen(
