@@ -2434,7 +2434,7 @@ class AdminProvider with ChangeNotifier {
       "PRODUCT_CATEGORY_ID": selectedCategoryId,
       "PRODUCT_IMAGE": productImageUrl,
       "PRODUCT_DESCRIPTION": productDescriptionController.text,
-      "ADDED_BY": "Sreerag",
+      "ADDED_BY": "",
       "ADDED_BY_NAME": "",
       "ADDED_TIME": DateTime.now(),
       "PRODUCT_PRICE": productPrices,
