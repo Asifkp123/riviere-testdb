@@ -2270,8 +2270,16 @@ class CreditSettlementScreen extends StatelessWidget {
                                       fontSize: 20,
                                       fontWeight: wt600,
                                     ),
+                                    // onChanged: (value) {
+                                    //   provider.calculatePendingAmount();
+                                    // },
                                     onChanged: (value) {
-                                      provider.calculatePendingAmount();
+                                      if (value.trim().isEmpty) {
+                                        provider.pendingAmount = 0.0;
+                                        provider.notifyListeners();
+                                      } else {
+                                        provider.calculatePendingAmount();
+                                      }
                                     },
                                     decoration: InputDecoration(
                                       border: InputBorder.none,

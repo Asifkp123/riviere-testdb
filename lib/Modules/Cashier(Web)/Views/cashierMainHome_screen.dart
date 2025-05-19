@@ -153,7 +153,6 @@ class CashierMainHomeScreen extends StatelessWidget {
                               value10.resetAndFetchPendingTaskProvider();
 
                               // value10.fetchSettlements();
-
                               callNext(CashierSettlementReport(), context);
                             },
                             child: Container(
@@ -197,6 +196,9 @@ class CashierMainHomeScreen extends StatelessWidget {
                           CashierProvider cashierProvider =
                               Provider.of<CashierProvider>(context,
                                   listen: false);
+                          cashierProvider.filterStartDate = null;
+                          cashierProvider.filterEndDate = null;
+
                           cashierProvider.getCreditSettlementReport(regionId);
                           callNext(
                               CreditSettlementScreen(
@@ -368,11 +370,11 @@ class CashierMainHomeScreen extends StatelessWidget {
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
                                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 5, // Number of items per row
+                                  crossAxisCount: 5,
                                   crossAxisSpacing: 15,
                                   mainAxisSpacing: 20,
                                   mainAxisExtent: 70,
-                                  childAspectRatio: 5, // Adjust the height/width ratio
+                                  childAspectRatio: 5,
                                 ),
                                 itemCount:cashierPro.cashierSearchedTabList.length,
                                 itemBuilder: (BuildContext context69, int index) {
