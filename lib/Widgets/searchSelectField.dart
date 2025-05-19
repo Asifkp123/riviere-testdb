@@ -339,7 +339,9 @@ String userId;
                                 }
                                 else {
                                   String queryId = "QUERY${DateTime.now().millisecondsSinceEpoch}";
-                                  await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
+                                  String selectedRoute = matchingRoute.isNotEmpty ? matchingRoute : item.routeNumber.first;
+                                  // await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
+                                  await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, selectedRoute);
                                   if (cashierPro.searchedSalesMansList.isNotEmpty) {
                                     cashierPro.fetchCreditAmount(cashierPro.searchedSalesMansList.first.staffId);
                                     cashierPro.checkSettlementStatus(cashierPro.searchedSalesMansList.first.staffId,firstDate,endDate);

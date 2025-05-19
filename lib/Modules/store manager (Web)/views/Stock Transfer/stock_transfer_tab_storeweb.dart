@@ -71,7 +71,7 @@ class StockTransferTabStoreweb extends StatelessWidget {
   }
 
   void _navigateToTransferStore(BuildContext context) {
-    callNext(const TransferStoreWeb(), context);
+    callNext(const StockTransferPageStoreManagerWeb(), context);
   }
 
   Widget _buildCategoryContent(BuildContext context, String category) {

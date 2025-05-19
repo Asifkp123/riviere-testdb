@@ -207,6 +207,10 @@ print("route  "+route );
           map["CREDIT_LIMIT"] ?? 0,map["STAFF_JOB_ROLE"] ?? "",
         ));
       }
+      print("searchedSalesMansList length: ${searchedSalesMansList.length}");
+      for (var salesman in searchedSalesMansList) {
+        print("Salesman name: ${salesman.staffName}");
+      }
       notifyListeners();
     }
   }
@@ -1436,7 +1440,7 @@ bool isLoadingDailySettlement=false;
         'STAFF_NAME':searchStaffName,
         'STAFF_ID': searchStaffId,
         'STAFF_PHONE':searchStaffPhone,
-        'STAFF_JOB_ROLE': item.staffJobRole,
+        'STAFF_JOB_ROLE': searchStaffType,
         'PENALTY': penaltyAmount,
         'PENALTY_COUNT': penaltyCount,
         'COMPANY_ADJUSTMENT': 0.0,
@@ -1449,8 +1453,8 @@ bool isLoadingDailySettlement=false;
         'COUPON_BOOK_SALE_AMOUNT': 0,
         'COUPON_BOOK_SALE_COUNT': 0,
         'CREDIT': 0.0,
-        'SALES_BY_CREDIT': 0.0,
-        'SALES_BY_CREDIT_COUNT': 0.0,
+        'SALES_BY_CREDIT': totalSalesByCorporateCustomers,
+        'SALES_BY_CREDIT_COUNT': totalSalesByCorporateCustomersCount,
         'SALES_BY_OFFLINE_COUPON': 0.0,
         'SALES_BY_OFFLINE_COUPON_COUNT':0.0,
         'SALES_BY_ONLINE_COUPON': 0.0,

@@ -2288,7 +2288,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "EXISTING CUSTOMER";
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
-        map["BOTTLE_PRIZE"] = bottlePriceController.text;
+        map["CUSTOMER_PRICE"] = bottlePriceController.text;
         map["CUSTOMER_STATUS"] = "PENDING";
         map["TIME"] = formattedTime;
 

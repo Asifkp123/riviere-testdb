@@ -915,7 +915,7 @@ print("phoneNumbers");
                             color: grey9B9B,
                           ),
                           Text_Widget(
-                            text: "${value.getCustomerValue("BOTTLE_PRIZE", "-")} AED",
+                            text: "${value.getCustomerValue("CUSTOMER_PRICE", "-")} AED",
                             fontSize: font12,
                             fontweight: wt700,
                             color: blue3F9D,
@@ -941,7 +941,7 @@ print("phoneNumbers");
                             color: grey9B9B,
                           ),
                           Text_Widget(
-                            text: value.getServiceDay("DELIVARY_DATE", "-"),
+                            text: value.getServiceDay("DELIVERY_DAY", "-"),
                             fontSize: font10,
                             fontweight: wt400,
                             color: black1111,

@@ -771,7 +771,7 @@ class SalesmenHomescreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // Add Product for phoneOrder Salse Details Sreerag.....
+  // Add Product for phoneOrder Salse Details
 
 // 220ml variables
   bool _is220mlServiceAgreeSelected = false;
@@ -1037,8 +1037,7 @@ class SalesmenHomescreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-// Add Product for Accessories ServiceAgreement Sreerag.....
-
+// Add Product for Accessories ServiceAgreement
 // Hot Cool Dispenser Sale
   bool _isHotCoolDispenserSaleSelected = false;
   int _salesHotCoolDispenserSaleCount = 0;

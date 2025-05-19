@@ -2671,14 +2671,14 @@ class CreditSettlementScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    // Get the provider first to set the staffId
+
     final provider = Provider.of<CashierProvider>(context, listen: false);
     provider.selectedSalesmanId = staffId;
     provider.calculateSalesmanCredits();
 
     showDialog(
       context: context,
-      barrierDismissible: false, // Prevent dismissal while processing
+      barrierDismissible: false,
       builder: (BuildContext context) {
         return Dialog(
           insetPadding: EdgeInsets.symmetric(horizontal: 15),
@@ -2765,7 +2765,12 @@ class CreditSettlementScreen extends StatelessWidget {
                                       fontWeight: wt600,
                                     ),
                                     onChanged: (value) {
-                                      provider.calculatePendingAmount();
+                                      if (value.trim().isEmpty) {
+                                        provider.pendingAmount = 0.0; // Set pendingAmount to 0.0 if empty
+                                        provider.notifyListeners(); // Notify UI to update
+                                      } else {
+                                        provider.calculatePendingAmount(); // Call existing method for non-empty input
+                                      }
                                     },
                                     decoration: InputDecoration(
                                       border: InputBorder.none,

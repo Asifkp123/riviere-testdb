@@ -786,8 +786,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                         ServiceAgreementWidget(customerId: customer),
                         sizedBoxHT25,
                         //Credit History
-                        const CreditHistory_Widget(),
-                        sizedBoxHT120,
+                        // const CreditHistory_Widget(),
+                        // sizedBoxHT120,
                       ],
                     ),
                   ),

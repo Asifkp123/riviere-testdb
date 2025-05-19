@@ -185,4 +185,6 @@ class DBProviderForStoreManager with ChangeNotifier {
     _filteredOperators = List.from(_storeOperators);
     notifyListeners();
   }
+
+
 }
