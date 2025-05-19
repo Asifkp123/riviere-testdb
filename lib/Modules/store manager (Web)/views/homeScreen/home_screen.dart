@@ -64,7 +64,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
         if (sidebarProvider.showTransferPreviewForRoute == true) {
           return TransferPreviewStoreweb();
         } else if (sidebarProvider.showTransferStatusForRoute == true) {
-          return TransferStoreWeb();
+          return StockTransferPageStoreManagerWeb();
         } else if (sidebarProvider.showDailyClosing == true) {
           return DailyClosingPageStoreManagerWeb(
               executive: sidebarProvider.isExecutiveClosing);
@@ -80,7 +80,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
         if (sidebarProvider.showTransferPreview == true) {
           return TransferPreviewStoreweb();
         } else if (sidebarProvider.showTransferStatus == true) {
-          return TransferStoreWeb();
+          return StockTransferPageStoreManagerWeb();
         } else if (sidebarProvider.showPendingTransferStatus == true ||
             sidebarProvider.showApprovedTransferStatus == true) {
           return TransferStatusStoreweb();

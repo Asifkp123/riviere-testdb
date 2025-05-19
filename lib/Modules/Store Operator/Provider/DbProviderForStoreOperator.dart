@@ -3494,6 +3494,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
   //     print("Stack trace: $stackTrace");
   //   }
   // }
+
+
   Future<void> getStockTransferForRouteStock(String routeNumber) async {
     try {
       _stockTransferDataForRoute = StockTransferClass(

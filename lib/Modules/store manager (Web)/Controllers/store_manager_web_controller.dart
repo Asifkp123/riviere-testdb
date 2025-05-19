@@ -6297,4 +6297,32 @@ class StoreManagerWebProvider with ChangeNotifier {
   TextEditingController unloadedEmptyFiveGallonBottleWareHouseController = TextEditingController();
   TextEditingController loadedEmptyFiveGallonBottleWareHouseController = TextEditingController();
 
+
+
+
+  /// new stock transfer funciotns.................
+
+  Set<String> _expandedItems = {};
+
+  String _getUniqueKey(String productId, String sectionType) {
+    return "$productId:$sectionType";
+  }
+
+  bool isItemExpanded(String productId, {String sectionType = 'unloaded'}) {
+    final uniqueKey = _getUniqueKey(productId, sectionType);
+    return _expandedItems.contains(uniqueKey);
+  }
+  void toggleItemExpansion(String productId,
+      {String sectionType = 'unloaded'}) {
+    final uniqueKey = _getUniqueKey(productId, sectionType);
+
+    if (_expandedItems.contains(uniqueKey)) {
+      _expandedItems.remove(uniqueKey);
+    } else {
+      _expandedItems.add(uniqueKey);
+    }
+
+    notifyListeners();
+  }
+
 }

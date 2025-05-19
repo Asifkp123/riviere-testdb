@@ -691,8 +691,8 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                                               padding: EdgeInsets.only(bottom: 2),
                                               child: ProductsWidget(
                                                 controller: TextEditingController(),
-                                                iconData: Icons.arrow_upward_outlined,
-                                                productColor: greenFFBA,
+                                                iconData: Icons.arrow_downward_sharp,
+                                                productColor: redD0CA,
                                                 backgroundColor: Colors.white,
                                                 quantityBoxColor: whiteF7F7,
                                                 bottleText: itemName,
