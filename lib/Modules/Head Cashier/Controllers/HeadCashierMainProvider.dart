@@ -22,12 +22,11 @@ import '../model/CorporateRequestModelClass.dart';
 import '../model/CorpurateCustomerListModel.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:path_provider/path_provider.dart';
-import 'dart:typed_data';                    // For Uint8List
-import 'package:universal_html/html.dart' as html; // For Blob, AnchorElement, and Url
+import 'dart:typed_data';
+import 'package:universal_html/html.dart' as html;
 
 import '../model/modelClass.dart';
 
-// import 'dart:html' as html;
 
 
 class HeadCashierMainProvider with ChangeNotifier {
@@ -429,10 +428,15 @@ DateTime selectedDateForCashier=DateTime.now();
       print("casherId"+cashierId);
 
       // print("Fetching $searchType for cashier ID: $cashierId");
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
       final QuerySnapshot staffSnapshot = await FirebaseFirestore.instance
           .collection('CASHIER_SETTLEMENT')
           .where('CASHIER_ID', isEqualTo: cashierId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('STAFF_JOB_ROLE', isEqualTo: searchType)
           .get();
 
@@ -610,35 +614,35 @@ DateTime selectedDateForCashier=DateTime.now();
       }
 
       // Print all variables after fetching data
-      // print("=============== CASHIER SETTLEMENT DATA ===============");
-      // print("salesByCash: $salesByCash");
-      // print("salesByCashCount: $salesByCashCount");
-      // print("salesByCard: $salesByCard");
-      // print("salesByCardCount: $salesByCardCount");
-      // print("salesByCredit: $salesByCredit");
-      // print("salesByCreditCount: $salesByCreditCount");
-      // print("salesByOfflineCoupon: $salesByOfflineCoupon");
-      // print("salesByOfflineCouponCount: $salesByOfflineCouponCount");
-      // print("salesByOnlineCoupon: $salesByOnlineCoupon");
-      // print("salesByOnlineCouponCount: $salesByOnlineCouponCount");
-      // print("penalty: $penalty");
-      // print("penaltyCount: $penaltyCount");
-      // print("companyAdjustment: $companyAdjustment");
-      // print("companyAdjustmentCount: $companyAdjustmentCount");
-      // print("corporateCustomerAmount: $corporateCustomerAmount");
-      // print("corporateCustomerCount: $corporateCustomerCount");
-      // print("maintenanceChargeAmount: $maintenanceChargeAmount");
-      // print("maintenanceChargeCount: $maintenanceChargeCount");
-      // print("couponBookSaleAmount: $couponBookSaleAmount");
-      // print("couponBookSaleCount: $couponBookSaleCount");
-      // print("cashReceived: $cashReceived");
-      // print("pendingAmount: $pendingAmount");
-      // print("totalSalseAmount: $totalSaleAmount");
-      // print("cashierId: $cashierId");
-      // print("cashier: $cashier");
-      // print("cashierPhone: $cashierPhone");
-      // print("date: $date");
-      // print("===================================================");
+      print("=============== CASHIER SETTLEMENT DATA ===============");
+      print("salesByCash: $salesByCash");
+      print("salesByCashCount: $salesByCashCount");
+      print("salesByCard: $salesByCard");
+      print("salesByCardCount: $salesByCardCount");
+      print("salesByCredit: $salesByCredit");
+      print("salesByCreditCount: $salesByCreditCount");
+      print("salesByOfflineCoupon: $salesByOfflineCoupon");
+      print("salesByOfflineCouponCount: $salesByOfflineCouponCount");
+      print("salesByOnlineCoupon: $salesByOnlineCoupon");
+      print("salesByOnlineCouponCount: $salesByOnlineCouponCount");
+      print("penalty: $penalty");
+      print("penaltyCount: $penaltyCount");
+      print("companyAdjustment: $companyAdjustment");
+      print("companyAdjustmentCount: $companyAdjustmentCount");
+      print("corporateCustomerAmount: $corporateCustomerAmount");
+      print("corporateCustomerCount: $corporateCustomerCount");
+      print("maintenanceChargeAmount: $maintenanceChargeAmount");
+      print("maintenanceChargeCount: $maintenanceChargeCount");
+      print("couponBookSaleAmount: $couponBookSaleAmount");
+      print("couponBookSaleCount: $couponBookSaleCount");
+      print("cashReceived: $cashReceived");
+      print("pendingAmount: $pendingAmount");
+      print("totalSalseAmount: $totalSaleAmount");
+      print("cashierId: $cashierId");
+      print("cashier: $cashier");
+      print("cashierPhone: $cashierPhone");
+      print("date: $date");
+      print("===================================================");
       selectedStaffId = staffId;
       selectedCashierId = cashierId;
       _loadingDetails = false;

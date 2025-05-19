@@ -14,7 +14,7 @@ class AuthProviderForStoreManager with ChangeNotifier {
   TextEditingController otpController = TextEditingController();
   AuthProviderForStoreManager() {
 
-    //sreerag
+
     FirebaseDatabase.instance.databaseURL = "https://riviere-a1ff4-default-rtdb.firebaseio.com";
     fixedOtpChecking();
   }
@@ -222,7 +222,7 @@ class AuthProviderForStoreManager with ChangeNotifier {
 
   // 🔹 Validate OTP & Navigate to Next Screen
 
-  // sreerag .
+
   Future<void> login(BuildContext context) async {
     if (_mobileNumber.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(

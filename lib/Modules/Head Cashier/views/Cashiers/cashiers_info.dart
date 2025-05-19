@@ -61,6 +61,7 @@ class CashiersDetailsScreen extends StatelessWidget {
     // "assets/finantialManager/maintenancecharge.png",
     // "assets/images/lsicon_coupon-outline.png",
   ];
+
   List<String> headname = [
     "",
     "",
@@ -75,7 +76,6 @@ class CashiersDetailsScreen extends StatelessWidget {
     // "Maintenance Charge",
     // "Coupon Book Sale",
   ];
-
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
@@ -624,161 +624,591 @@ class CashiersDetailsScreen extends StatelessWidget {
                 ],
               ),
              sizedBoxHT20,
+              // Consumer2<HeadCashierMainProvider,CashierProvider>(
+              //     builder: (context, value,cashierPro,child) {
+              //       bool hasSelectedStaff = value.selectedStaffName?.isNotEmpty ?? false;
+              //       return hasSelectedStaff
+              //           ? GridView.builder(
+              //       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              //           // childAspectRatio: 3.5,
+              //           crossAxisSpacing: 14,
+              //           crossAxisCount: 3,
+              //           mainAxisSpacing: 14,
+              //           mainAxisExtent: 140),
+              //       physics: const NeverScrollableScrollPhysics(),
+              //       itemCount: headname.length,
+              //       shrinkWrap: true,
+              //       itemBuilder: (BuildContext context58, int index) {
+              //         return InkWell(
+              //           // onTap: () async {
+              //           //   if (index == 0) {
+              //           //     await cashierPro.fetchTotalProductsFromTotalSales(value.selectedStaffId!);
+              //           //     provider.showHeadCashierTotalSales();
+              //           //   } else if (index == 1) {
+              //           //     DateTime day = value.selectedDateForCashier;
+              //           //     DateTime startDate = DateTime(day.year, day.month, day.day);
+              //           //     DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+              //           //     await cashierPro.fetchCustomersByCashReceived(value.selectedStaffId!,startDate,endDate);
+              //           //     provider.showHeadCashierTotalReceived();
+              //           //   } else if (index == 2) {
+              //           //     await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CASH');
+              //           //     provider.showSalesByCashScreenHC();
+              //           //   } else if (index == 3) {
+              //           //     await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CARD');
+              //           //     provider.showSalesByCardScreenHC();
+              //           //   } else if (index == 4) {
+              //           //     await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'LOST');
+              //           //     provider.showPenaltyScreenHC();
+              //           //     // provider.showOfflineCouponScreenHC();
+              //           //   } else if (index == 5) {
+              //           //     await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CREDIT');
+              //           //     provider.showCorporateCustomersScreenHC();
+              //           //     // provider.showOnlineCouponScreenHC();
+              //           //   } else if (index == 6) {
+              //           //     provider.showSalesByCardScreenHC();
+              //           //   } else if (index == 7) {
+              //           //
+              //           //   } else if (index == 8) {
+              //           //     provider.showCompanyAdjustmentScreenHC();
+              //           //   } else if (index == 9) {
+              //           //
+              //           //   } else if (index == 10) {
+              //           //     provider.showMaintenanceChargeScreenHC();
+              //           //   } else if (index == 11) {
+              //           //     provider.showCouponBookSaleScreenHC();
+              //           //   }
+              //           //   // gridcount[index]==0?callNext(const TotalSalesAmountForHeadCashiers(), context):null;
+              //           //   // print('dnfdkjdf'+gridcount[index]);
+              //           // },
+              //           onTap: () async {
+              //             if (index == 0) {
+              //               await cashierPro.fetchTotalProductsFromTotalSales(value.selectedStaffId!);
+              //               provider.showHeadCashierTotalSales();
+              //             } else if (index == 1) {
+              //               DateTime day = value.selectedDateForCashier;
+              //               DateTime startDate = DateTime(day.year, day.month, day.day);
+              //               DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+              //               await cashierPro.fetchCustomersByCashReceived(value.selectedStaffId!, startDate, endDate);
+              //               provider.showHeadCashierTotalReceived();
+              //             } else if (index == 2) {
+              //               await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!, 'CASH');
+              //               provider.showSalesByCashScreenHC();
+              //             } else if (index == 3) {
+              //               await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!, 'CARD');
+              //               provider.showSalesByCardScreenHC();
+              //             } else if (index == 4) {
+              //               await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!, 'LOST');
+              //               provider.showPenaltyScreenHC();
+              //             } else if (index == 5) {
+              //               await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!, 'CREDIT');
+              //               provider.showCorporateCustomersScreenHC();
+              //             } else if (index == 6) {
+              //               // This is handled by index 3 now
+              //             } else if (index == 7) {
+              //               // Future implementation
+              //             } else if (index == 8) {
+              //               provider.showCompanyAdjustmentScreenHC();
+              //             } else if (index == 9) {
+              //               // This is handled by index 5 now
+              //             } else if (index == 10) {
+              //               provider.showMaintenanceChargeScreenHC();
+              //             } else if (index == 11) {
+              //               provider.showCouponBookSaleScreenHC();
+              //             }
+              //           },
+              //           child: Container(
+              //               padding: const EdgeInsets.symmetric(
+              //                   horizontal: 8, vertical: 10),
+              //               decoration: BoxDecoration(
+              //                 borderRadius: BorderRadius.circular(18),
+              //                 boxShadow: [
+              //                   BoxShadow(
+              //                     color: Colors.grey.withOpacity(0.2),
+              //                     spreadRadius: 2,
+              //                     blurRadius: 13.5,
+              //                     offset: const Offset(0, 3),
+              //                   ),
+              //                 ],
+              //                 image: const DecorationImage(
+              //                     image: AssetImage(
+              //                       "assets/images/bachgroundmain.png",
+              //                     ),
+              //                     fit: BoxFit.fill),
+              //               ),
+              //               child: index == 0 || index == 1
+              //                   ? Column(
+              //                 mainAxisAlignment: MainAxisAlignment.center,
+              //                 crossAxisAlignment: CrossAxisAlignment.center,
+              //                 children: [
+              //                   Text_Widget(
+              //                       text: index == 0
+              //                           ? "${value.totalSaleAmount} AED"
+              //                           : "${value.cashReceived} AED",
+              //                       fontSize: 32,
+              //                       fontweight: wt800,
+              //                       color: index == 0
+              //                           ? blue3F9D
+              //                           : index == 1
+              //                           ? greenC346
+              //                           : Colors.black),
+              //                   sizedBoxHT8,
+              //                   Text_Widget(
+              //                       text: gridcount[index],
+              //                       fontSize: 12,
+              //                       fontweight: wt500,
+              //                       color: index == 2
+              //                           ? Colors.red
+              //                           : Colors.black),
+              //                 ],
+              //               )
+              //                   : Column(
+              //                       crossAxisAlignment: CrossAxisAlignment.start,
+              //                       children: [
+              //                         Container(
+              //                           padding: EdgeInsets.symmetric(
+              //                               horizontal: 10, vertical: 5),
+              //                           decoration: BoxDecoration(
+              //                             color: whiteEBEB,
+              //                             borderRadius: BorderRadius.circular(20),
+              //                           ),
+              //                           child: Row(
+              //                             mainAxisSize: MainAxisSize.min,
+              //                             children: [
+              //                               Image.asset(
+              //                                 headimage[index],
+              //                                 scale: 3.8,
+              //                               ),
+              //                               SizedBox(width: 5), // Adjust spacing
+              //                               Text_Widget(
+              //                                 text: headname[index],
+              //                                 fontSize: 14,
+              //                                 fontweight: wt600,
+              //                               ),
+              //                             ],
+              //                           ),
+              //                         ),
+              //                         sizedBoxHT28,
+              //                         Row(
+              //                           children: [
+              //                             Column(
+              //                               crossAxisAlignment:
+              //                                   CrossAxisAlignment.start,
+              //                               children: [
+              //                                 Text_Widget(
+              //                                     // text: index == 2 // Sales By Cash
+              //                                     //     ? "${value.salesByCashCount ?? 0}"
+              //                                     //     : index == 3 // Sales By Credit
+              //                                     //     ? "${value.salesByCreditCount ?? 0}"
+              //                                     //     : index == 4 // Sales By Offline Coupon
+              //                                     //     ? "${value.salesByOfflineCouponCount ?? 0}"
+              //                                     //     : index == 5 // Sales By Online Coupon
+              //                                     //     ? "${value.salesByOnlineCouponCount ?? 0}"
+              //                                     //     : index == 6 // Sales By Card
+              //                                     //     ? "${value.salesByCardCount ?? 0}"
+              //                                     //     : index == 7 // Penalty
+              //                                     //     ? "${value.penaltyCount ?? 0}"
+              //                                     //     : index == 8 // Company Adjustment
+              //                                     //     ? "${value.companyAdjustmentCount ?? 0}"
+              //                                     //     : index == 9 // Corporate Customers
+              //                                     //     ? "${value.corporateCustomerCount ?? 0}"
+              //                                     //     : index == 10 // Maintenance Charge
+              //                                     //     ? "${value.maintenanceChargeCount ?? 0}"
+              //                                     //     : index == 11 // Coupon Book Sale
+              //                                     //     ? "${value.couponBookSaleCount ?? 0}"
+              //                                     //     : "0",
+              //                                     text: index == 2 // Sales By Cash
+              //                                         ? "${value.salesByCashCount ?? 0}"
+              //                                         : index == 3 // Sales By Card
+              //                                         ? "${value.salesByCardCount ?? 0}"
+              //                                         : index == 4 // Penalty
+              //                                         ? "${value.penaltyCount ?? 0}"
+              //                                         : index == 5 // Corporate Customers
+              //                                         ? "${value.corporateCustomerCount ?? 0}"
+              //                                         : index == 6 // Sales By Card (duplicate, using correct value)
+              //                                         ? "${value.salesByCardCount ?? 0}"
+              //                                         : index == 7 // Reserved for future use
+              //                                         ? "0"
+              //                                         : index == 8 // Company Adjustment
+              //                                         ? "${value.companyAdjustmentCount ?? 0}"
+              //                                         : index == 9 // Corporate Customers (duplicate, using correct value)
+              //                                         ? "${value.corporateCustomerCount ?? 0}"
+              //                                         : index == 10 // Maintenance Charge
+              //                                         ? "${value.maintenanceChargeCount ?? 0}"
+              //                                         : index == 11 // Coupon Book Sale
+              //                                         ? "${value.couponBookSaleCount ?? 0}"
+              //                                         : "0",
+              //                                     fontSize: 24,
+              //                                     fontweight: wt600,
+              //                                     color: index == 0
+              //                                         ? orange770A
+              //                                         : index == 1
+              //                                         ? blueAFC2
+              //                                         : index == 2
+              //                                         ? orange770A
+              //                                         : index == 3
+              //                                         ? blueAFC2
+              //                                         : index == 4
+              //                                         ? blue51C2
+              //                                         : index == 5
+              //                                         ? green500
+              //                                         : index == 6
+              //                                         ? green71000
+              //                                         : index == 7
+              //                                         ? red70000
+              //                                         : index == 8
+              //                                         ? greenC5000
+              //                                         : index == 9
+              //                                         ? blue8ED0
+              //                                         : index == 10
+              //                                         ? greenA500
+              //                                         : index == 11
+              //                                         ? violet13A2
+              //                                         : blue51C2
+              //                                 ),
+              //                                 Text_Widget(
+              //                                   text: "Count",
+              //                                   fontSize: 12,
+              //                                   fontweight: wt500,
+              //                                   color: grey5454,
+              //                                 ),
+              //                               ],
+              //                             ),
+              //                             SizedBox(
+              //                               width: width / 16,
+              //                             ),
+              //                             Column(
+              //                               crossAxisAlignment:
+              //                                   CrossAxisAlignment.start,
+              //                               children: [
+              //                                 Row(
+              //                                   children: [
+              //                                     Text_Widget(
+              //                                         // text: index == 2 // Sales By Cash
+              //                                         //     ? "${value.salesByCash?.toStringAsFixed(0) ?? '0'}"
+              //                                         //     : index == 3 // Sales By Credit
+              //                                         //     ? "${value.salesByCredit?.toStringAsFixed(0) ?? '0'}"
+              //                                         //     : index == 4 // Sales By Offline Coupon
+              //                                         //     ? "${value.salesByOfflineCoupon?.toStringAsFixed(0) ?? '0'}"
+              //                                         //     : index == 5 // Sales By Online Coupon
+              //                                         //     ? "${value.salesByOnlineCoupon?.toStringAsFixed(0) ?? '0'}"
+              //                                         //     : index == 6 // Sales By Card
+              //                                         //     ? "${value.salesByCard?.toStringAsFixed(0) ?? '0'}"
+              //                                         //     : index == 7 // Penalty
+              //                                         //     ? "${value.penalty?.toStringAsFixed(0) ?? '0'}"
+              //                                         //     : index == 8 // Company Adjustment
+              //                                         //     ? "${value.companyAdjustment?.toStringAsFixed(0) ?? '0'}"
+              //                                         //     : index == 9 // Corporate Customers
+              //                                         //     ? "${value.corporateCustomerAmount?.toStringAsFixed(0) ?? '0'}"
+              //                                         //     : index == 10 // Maintenance Charge
+              //                                         //     ? "${value.maintenanceChargeAmount?.toStringAsFixed(0) ?? '0'}"
+              //                                         //     : index == 11 // Coupon Book Sale
+              //                                         //     ? "${value.couponBookSaleAmount?.toStringAsFixed(0) ?? '0'}"
+              //                                         //     : "0",
+              //                                         text: index == 2 // Sales By Cash
+              //                                             ? "${value.salesByCash?.toStringAsFixed(0) ?? '0'}"
+              //                                             : index == 3 // Sales By Card
+              //                                             ? "${value.salesByCard?.toStringAsFixed(0) ?? '0'}"
+              //                                             : index == 4 // Penalty
+              //                                             ? "${value.penalty?.toStringAsFixed(0) ?? '0'}"
+              //                                             : index == 5 // Corporate Customers
+              //                                             ? "${value.corporateCustomerAmount?.toStringAsFixed(0) ?? '0'}"
+              //                                             : index == 6 // Sales By Card (duplicate, using correct value)
+              //                                             ? "${value.salesByCard?.toStringAsFixed(0) ?? '0'}"
+              //                                             : index == 7 // Reserved for future use
+              //                                             ? "0"
+              //                                             : index == 8 // Company Adjustment
+              //                                             ? "${value.companyAdjustment?.toStringAsFixed(0) ?? '0'}"
+              //                                             : index == 9 // Corporate Customers (duplicate, using correct value)
+              //                                             ? "${value.corporateCustomerAmount?.toStringAsFixed(0) ?? '0'}"
+              //                                             : index == 10 // Maintenance Charge
+              //                                             ? "${value.maintenanceChargeAmount?.toStringAsFixed(0) ?? '0'}"
+              //                                             : index == 11 // Coupon Book Sale
+              //                                             ? "${value.couponBookSaleAmount?.toStringAsFixed(0) ?? '0'}"
+              //                                             : "0",
+              //                                         fontSize: 24,
+              //                                         fontweight: wt600,
+              //                                         color: index == 0
+              //                                             ? orange770A
+              //                                             : index == 1
+              //                                             ? blueAFC2
+              //                                             : index == 2
+              //                                             ? orange770A
+              //                                             : index == 3
+              //                                             ? blueAFC2
+              //                                             : index == 4
+              //                                             ? blue51C2
+              //                                             : index == 5
+              //                                             ? green500
+              //                                             : index == 6
+              //                                             ? green71000
+              //                                             : index == 7
+              //                                             ? red70000
+              //                                             : index == 8
+              //                                             ? greenC5000
+              //                                             : index == 9
+              //                                             ? blue8ED0
+              //                                             : index == 10
+              //                                             ? greenA500
+              //                                             : index == 11
+              //                                             ? violet13A2
+              //                                             : blue51C2
+              //                                     ),
+              //                                     Text_Widget(
+              //                                         text: "AED",
+              //                                         fontSize: 16,
+              //                                         fontweight: wt600,
+              //                                         color: grey5454
+              //                                     ),
+              //                                   ],
+              //                                 ),
+              //                                 Text_Widget(
+              //                                   text: "Payments",
+              //                                   fontSize: 12,
+              //                                   fontweight: wt500,
+              //                                   color: grey5454,
+              //                                 ),
+              //                               ],
+              //                             ),
+              //                           ],
+              //                         ),
+              //                       ],
+              //                     )),
+              //         );
+              //       },
+              //     ):Center(
+              //           child: Text(
+              //           "Select staff",
+              //           style: TextStyle(
+              //           fontSize: 15,
+              //           fontWeight: wt400,
+              //           color: Colors.black,
+              //       ),
+              //       )
+              //       );
+              //   }
+              // ),
               Consumer2<HeadCashierMainProvider,CashierProvider>(
                   builder: (context, value,cashierPro,child) {
                     bool hasSelectedStaff = value.selectedStaffName?.isNotEmpty ?? false;
                     return hasSelectedStaff
                         ? GridView.builder(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         // childAspectRatio: 3.5,
-                        crossAxisSpacing: 14,
-                        crossAxisCount: 3,
-                        mainAxisSpacing: 14,
-                        mainAxisExtent: 140),
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: headname.length,
-                    shrinkWrap: true,
-                    itemBuilder: (BuildContext context58, int index) {
-                      return InkWell(
-                        onTap: () async {
-                          if (index == 0) {
-                            await cashierPro.fetchTotalProductsFromTotalSales(value.selectedStaffId!);
-                            provider.showHeadCashierTotalSales();
-                          } else if (index == 1) {
-                            DateTime day = value.selectedDateForCashier;
-                            DateTime startDate = DateTime(day.year, day.month, day.day);
-                            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                            await cashierPro.fetchCustomersByCashReceived(value.selectedStaffId!,startDate,endDate);
-                            provider.showHeadCashierTotalReceived();
-                          } else if (index == 2) {
-                            await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CASH');
-                            provider.showSalesByCashScreenHC();
-                          } else if (index == 3) {
-                            await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CARD');
-                            provider.showSalesByCardScreenHC();
-                          } else if (index == 4) {
-                            await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'LOST');
-                            provider.showPenaltyScreenHC();
-                            // provider.showOfflineCouponScreenHC();
-                          } else if (index == 5) {
-                            await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CREDIT');
-                            provider.showCorporateCustomersScreenHC();
-                            // provider.showOnlineCouponScreenHC();
-                          } else if (index == 6) {
-                            provider.showSalesByCardScreenHC();
-                          } else if (index == 7) {
+                          crossAxisSpacing: 14,
+                          crossAxisCount: 3,
+                          mainAxisSpacing: 14,
+                          mainAxisExtent: 140),
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: headname.length,
+                      shrinkWrap: true,
+                      itemBuilder: (BuildContext context58, int index) {
+                        return InkWell(
+                          onTap: () async {
+                            if (index == 0) {
+                              await cashierPro.fetchTotalProductsFromTotalSales(value.selectedStaffId!);
+                              provider.showHeadCashierTotalSales();
+                            } else if (index == 1) {
+                              DateTime day = value.selectedDateForCashier;
+                              DateTime startDate = DateTime(day.year, day.month, day.day);
+                              DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                              await cashierPro.fetchCustomersByCashReceived(value.selectedStaffId!,startDate,endDate);
+                              provider.showHeadCashierTotalReceived();
+                            } else if (index == 2) {
+                              await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CASH');
+                              provider.showSalesByCashScreenHC();
+                            } else if (index == 3) {
+                              await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CARD');
+                              provider.showSalesByCardScreenHC();
+                            } else if (index == 4) {
+                              await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'LOST');
+                              provider.showPenaltyScreenHC();
+                              // provider.showOfflineCouponScreenHC();
+                            } else if (index == 5) {
+                              await cashierPro.fetchCustomersByPaymentType(value.selectedStaffId!,'CREDIT');
+                              provider.showCorporateCustomersScreenHC();
+                              // provider.showOnlineCouponScreenHC();
+                            } else if (index == 6) {
+                              provider.showSalesByCardScreenHC();
+                            } else if (index == 7) {
 
-                          } else if (index == 8) {
-                            provider.showCompanyAdjustmentScreenHC();
-                          } else if (index == 9) {
+                            } else if (index == 8) {
+                              provider.showCompanyAdjustmentScreenHC();
+                            } else if (index == 9) {
 
-                          } else if (index == 10) {
-                            provider.showMaintenanceChargeScreenHC();
-                          } else if (index == 11) {
-                            provider.showCouponBookSaleScreenHC();
-                          }
-                          // gridcount[index]==0?callNext(const TotalSalesAmountForHeadCashiers(), context):null;
-                          // print('dnfdkjdf'+gridcount[index]);
-                        },
-                        child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 10),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(18),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.grey.withOpacity(0.2),
-                                  spreadRadius: 2,
-                                  blurRadius: 13.5,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
-                              image: const DecorationImage(
-                                  image: AssetImage(
-                                    "assets/images/bachgroundmain.png",
+                            } else if (index == 10) {
+                              provider.showMaintenanceChargeScreenHC();
+                            } else if (index == 11) {
+                              provider.showCouponBookSaleScreenHC();
+                            }
+                            // gridcount[index]==0?callNext(const TotalSalesAmountForHeadCashiers(), context):null;
+                            // print('dnfdkjdf'+gridcount[index]);
+                          },
+                          child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 10),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(18),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.2),
+                                    spreadRadius: 2,
+                                    blurRadius: 13.5,
+                                    offset: const Offset(0, 3),
                                   ),
-                                  fit: BoxFit.fill),
-                            ),
-                            child: index == 0 || index == 1
-                                ? Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Text_Widget(
-                                    text: index == 0
-                                        ? "${value.totalSaleAmount} AED"
-                                        : "${value.cashReceived} AED",
-                                    fontSize: 32,
-                                    fontweight: wt800,
-                                    color: index == 0
-                                        ? blue3F9D
-                                        : index == 1
-                                        ? greenC346
-                                        : Colors.black),
-                                sizedBoxHT8,
-                                Text_Widget(
-                                    text: gridcount[index],
-                                    fontSize: 12,
-                                    fontweight: wt500,
-                                    color: index == 2
-                                        ? Colors.red
-                                        : Colors.black),
-                              ],
-                            )
-                                : Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                ],
+                                image: const DecorationImage(
+                                    image: AssetImage(
+                                      "assets/images/bachgroundmain.png",
+                                    ),
+                                    fit: BoxFit.fill),
+                              ),
+                              child: index == 0 || index == 1
+                                  ? Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Text_Widget(
+                                      text: index == 0
+                                          ? "${value.totalSaleAmount} AED"
+                                          : "${value.cashReceived} AED",
+                                      fontSize: 32,
+                                      fontweight: wt800,
+                                      color: index == 0
+                                          ? blue3F9D
+                                          : index == 1
+                                          ? greenC346
+                                          : Colors.black),
+                                  sizedBoxHT8,
+                                  Text_Widget(
+                                      text: gridcount[index],
+                                      fontSize: 12,
+                                      fontweight: wt500,
+                                      color: index == 2
+                                          ? Colors.red
+                                          : Colors.black),
+                                ],
+                              )
+                                  : Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 5),
+                                    decoration: BoxDecoration(
+                                      color: whiteEBEB,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Image.asset(
+                                          headimage[index],
+                                          scale: 3.8,
+                                        ),
+                                        SizedBox(width: 5), // Adjust spacing
+                                        Text_Widget(
+                                          text: headname[index],
+                                          fontSize: 14,
+                                          fontweight: wt600,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  sizedBoxHT28,
+                                  Row(
                                     children: [
-                                      Container(
-                                        padding: EdgeInsets.symmetric(
-                                            horizontal: 10, vertical: 5),
-                                        decoration: BoxDecoration(
-                                          color: whiteEBEB,
-                                          borderRadius: BorderRadius.circular(20),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Image.asset(
-                                              headimage[index],
-                                              scale: 3.8,
-                                            ),
-                                            SizedBox(width: 5), // Adjust spacing
-                                            Text_Widget(
-                                              text: headname[index],
-                                              fontSize: 14,
-                                              fontweight: wt600,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      sizedBoxHT28,
-                                      Row(
+                                      Column(
+                                        crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                         children: [
-                                          Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
+                                          Text_Widget(
+                                              text: index == 2 // Sales By Cash
+                                                  ? "${value.salesByCashCount ?? 0}"
+                                                  : index == 3 // Sales By Credit
+                                                  ? "${value.salesByCardCount ?? 0}"
+                                                  : index == 4 // Sales By Offline Coupon
+                                                  ? "${value.salesByOfflineCouponCount ?? 0}"
+                                                  : index == 5 // Sales By Online Coupon
+                                                  ? "${value.corporateCustomerCount ?? 0}"
+                                                  : index == 6 // Sales By Card
+                                                  ? "${value.salesByCardCount ?? 0}"
+                                                  : index == 7 // Penalty
+                                                  ? "${value.penaltyCount ?? 0}"
+                                                  : index == 8 // Company Adjustment
+                                                  ? "${value.companyAdjustmentCount ?? 0}"
+                                                  : index == 9 // Corporate Customers
+                                                  ? "${value.corporateCustomerCount ?? 0}"
+                                                  : index == 10 // Maintenance Charge
+                                                  ? "${value.maintenanceChargeCount ?? 0}"
+                                                  : index == 11 // Coupon Book Sale
+                                                  ? "${value.couponBookSaleCount ?? 0}"
+                                                  : "0",
+                                              fontSize: 24,
+                                              fontweight: wt600,
+                                              color: index == 0
+                                                  ? orange770A
+                                                  : index == 1
+                                                  ? blueAFC2
+                                                  : index == 2
+                                                  ? orange770A
+                                                  : index == 3
+                                                  ? blueAFC2
+                                                  : index == 4
+                                                  ? blue51C2
+                                                  : index == 5
+                                                  ? green500
+                                                  : index == 6
+                                                  ? green71000
+                                                  : index == 7
+                                                  ? red70000
+                                                  : index == 8
+                                                  ? greenC5000
+                                                  : index == 9
+                                                  ? blue8ED0
+                                                  : index == 10
+                                                  ? greenA500
+                                                  : index == 11
+                                                  ? violet13A2
+                                                  : blue51C2
+                                          ),
+                                          Text_Widget(
+                                            text: "Count",
+                                            fontSize: 12,
+                                            fontweight: wt500,
+                                            color: grey5454,
+                                          ),
+                                        ],
+                                      ),
+                                      SizedBox(
+                                        width: width / 16,
+                                      ),
+                                      Column(
+                                        crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
                                             children: [
                                               Text_Widget(
                                                   text: index == 2 // Sales By Cash
-                                                      ? "${value.salesByCashCount ?? 0}"
+                                                      ? "${value.salesByCash?.toStringAsFixed(0) ?? '0'}"
                                                       : index == 3 // Sales By Credit
-                                                      ? "${value.salesByCreditCount ?? 0}"
+                                                      ? "${value.salesByCard?.toStringAsFixed(0) ?? '0'}"
                                                       : index == 4 // Sales By Offline Coupon
-                                                      ? "${value.salesByOfflineCouponCount ?? 0}"
+                                                      ? "${value.salesByOfflineCoupon?.toStringAsFixed(0) ?? '0'}"
                                                       : index == 5 // Sales By Online Coupon
-                                                      ? "${value.salesByOnlineCouponCount ?? 0}"
+                                                      ? "${value.corporateCustomerAmount?.toStringAsFixed(0) ?? '0'}"
                                                       : index == 6 // Sales By Card
-                                                      ? "${value.salesByCardCount ?? 0}"
+                                                      ? "${value.salesByCard?.toStringAsFixed(0) ?? '0'}"
                                                       : index == 7 // Penalty
-                                                      ? "${value.penaltyCount ?? 0}"
+                                                      ? "${value.penalty?.toStringAsFixed(0) ?? '0'}"
                                                       : index == 8 // Company Adjustment
-                                                      ? "${value.companyAdjustmentCount ?? 0}"
+                                                      ? "${value.companyAdjustment?.toStringAsFixed(0) ?? '0'}"
                                                       : index == 9 // Corporate Customers
-                                                      ? "${value.corporateCustomerCount ?? 0}"
+                                                      ? "${value.corporateCustomerAmount?.toStringAsFixed(0) ?? '0'}"
                                                       : index == 10 // Maintenance Charge
-                                                      ? "${value.maintenanceChargeCount ?? 0}"
+                                                      ? "${value.maintenanceChargeAmount?.toStringAsFixed(0) ?? '0'}"
                                                       : index == 11 // Coupon Book Sale
-                                                      ? "${value.couponBookSaleCount ?? 0}"
+                                                      ? "${value.couponBookSaleAmount?.toStringAsFixed(0) ?? '0'}"
                                                       : "0",
                                                   fontSize: 24,
                                                   fontweight: wt600,
@@ -809,105 +1239,43 @@ class CashiersDetailsScreen extends StatelessWidget {
                                                       : blue51C2
                                               ),
                                               Text_Widget(
-                                                text: "Count",
-                                                fontSize: 12,
-                                                fontweight: wt500,
-                                                color: grey5454,
-                                              ),
-                                            ],
-                                          ),
-                                          SizedBox(
-                                            width: width / 16,
-                                          ),
-                                          Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Row(
-                                                children: [
-                                                  Text_Widget(
-                                                      text: index == 2 // Sales By Cash
-                                                          ? "${value.salesByCash?.toStringAsFixed(0) ?? '0'}"
-                                                          : index == 3 // Sales By Credit
-                                                          ? "${value.salesByCredit?.toStringAsFixed(0) ?? '0'}"
-                                                          : index == 4 // Sales By Offline Coupon
-                                                          ? "${value.salesByOfflineCoupon?.toStringAsFixed(0) ?? '0'}"
-                                                          : index == 5 // Sales By Online Coupon
-                                                          ? "${value.salesByOnlineCoupon?.toStringAsFixed(0) ?? '0'}"
-                                                          : index == 6 // Sales By Card
-                                                          ? "${value.salesByCard?.toStringAsFixed(0) ?? '0'}"
-                                                          : index == 7 // Penalty
-                                                          ? "${value.penalty?.toStringAsFixed(0) ?? '0'}"
-                                                          : index == 8 // Company Adjustment
-                                                          ? "${value.companyAdjustment?.toStringAsFixed(0) ?? '0'}"
-                                                          : index == 9 // Corporate Customers
-                                                          ? "${value.corporateCustomerAmount?.toStringAsFixed(0) ?? '0'}"
-                                                          : index == 10 // Maintenance Charge
-                                                          ? "${value.maintenanceChargeAmount?.toStringAsFixed(0) ?? '0'}"
-                                                          : index == 11 // Coupon Book Sale
-                                                          ? "${value.couponBookSaleAmount?.toStringAsFixed(0) ?? '0'}"
-                                                          : "0",
-                                                      fontSize: 24,
-                                                      fontweight: wt600,
-                                                      color: index == 0
-                                                          ? orange770A
-                                                          : index == 1
-                                                          ? blueAFC2
-                                                          : index == 2
-                                                          ? orange770A
-                                                          : index == 3
-                                                          ? blueAFC2
-                                                          : index == 4
-                                                          ? blue51C2
-                                                          : index == 5
-                                                          ? green500
-                                                          : index == 6
-                                                          ? green71000
-                                                          : index == 7
-                                                          ? red70000
-                                                          : index == 8
-                                                          ? greenC5000
-                                                          : index == 9
-                                                          ? blue8ED0
-                                                          : index == 10
-                                                          ? greenA500
-                                                          : index == 11
-                                                          ? violet13A2
-                                                          : blue51C2
-                                                  ),
-                                                  Text_Widget(
-                                                      text: "AED",
-                                                      fontSize: 16,
-                                                      fontweight: wt600,
-                                                      color: grey5454
-                                                  ),
-                                                ],
+                                                  text: "AED",
+                                                  fontSize: 16,
+                                                  fontweight: wt600,
+                                                  color: grey5454
                                               ),
                                               Text_Widget(
-                                                text: "Payments",
-                                                fontSize: 12,
-                                                fontweight: wt500,
-                                                color: grey5454,
-                                              ),
+                                                  text: "AED",
+                                                  fontSize: 16,
+                                                  fontweight: wt600,
+                                                  color: grey5454),
                                             ],
+                                          ),
+                                          Text_Widget(
+                                            text: "Payments",
+                                            fontSize: 12,
+                                            fontweight: wt500,
+                                            color: grey5454,
                                           ),
                                         ],
                                       ),
                                     ],
-                                  )),
-                      );
-                    },
-                  ):Center(
+                                  ),
+                                ],
+                              )),
+                        );
+                      },
+                    ):Center(
                         child: Text(
-                        "Select staff",
-                        style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: wt400,
-                        color: Colors.black,
-                    ),
-                    )
+                          "Select staff",
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: wt400,
+                            color: Colors.black,
+                          ),
+                        )
                     );
-                }
+                  }
               ),
               sizedBoxHT12,
             ],

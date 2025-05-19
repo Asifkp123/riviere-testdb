@@ -69,7 +69,21 @@ class Servicerequestcontrollers extends ChangeNotifier {
   String serviceRequestPhotoNetwork = '';
   bool _isLoading = false;
   bool _isUploading = false;
+  bool _isPhotoUploading = false;
+  bool _isSubmittingRequest = false;
 
+  bool get isPhotoUploading => _isPhotoUploading;
+  bool get isSubmittingRequest => _isSubmittingRequest;
+
+  void setPhotoUploading(bool value) {
+    _isPhotoUploading = value;
+    notifyListeners();
+  }
+
+  void setSubmittingRequest(bool value) {
+    _isSubmittingRequest = value;
+    notifyListeners();
+  }
   File? get serviceRequestPhotoFile => _serviceRequestPhotoFile;
   bool get isLoading => _isLoading;
   bool get isUploading => _isUploading;
@@ -245,8 +259,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
 
   String? _error;
-
-
+  int _pendingServiceRequestsCount = 0;
+  int get pendingServiceRequestsCount => _pendingServiceRequestsCount;
   List<ServiceRequestSalesMan> get pendingserviceRequests => _pendingserviceRequests;
   List<ServiceRequestSalesMan> get approvedserviceRequests => _approvedserviceRequests;
   String? get error => _error;
@@ -268,12 +282,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
   _pendingserviceRequests = querySnapshot.docs
       .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
       .toList();
-
+  _pendingServiceRequestsCount = _pendingserviceRequests.length;
   _isLoading = false;
   notifyListeners();
   print("Fetched ${_pendingserviceRequests.length} pending service requests for addedById: ");
   } catch (e) {
   print('Error fetching service requests: $e');
+  _pendingServiceRequestsCount = 0; // Reset count on error
+  _pendingserviceRequests = [];
   _error = e.toString();
   _isLoading = false;
   notifyListeners();

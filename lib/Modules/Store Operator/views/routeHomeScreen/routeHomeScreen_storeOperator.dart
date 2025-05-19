@@ -1367,24 +1367,21 @@ class _RouteListWidgetState extends State<RouteListWidget> {
     String? userRegion = widget.currentStaffDetails?.staffRegion;
 
     if (userRegion != null) {
-
       final routes = await provider.getRouteNumbersByRegion(userRegion);
-
       Map<String, int> counts = {'Pending': 0, 'Approval Pending': 0, 'Closed': 0};
 
-      for (String route in routes) {
+      // Fetch all statuses in parallel
+      final statusFutures = routes.map((route) async {
         String status = await provider.getRouteStatus(route);
-
-        if (status.isEmpty) {
-          status = "";
-        }
-
+        status = status.isEmpty ? "" : status;
         routeStatusMap[route] = status;
 
         if (counts.containsKey(status)) {
           counts[status] = (counts[status] ?? 0) + 1;
         }
-      }
+      });
+
+      await Future.wait(statusFutures); // Wait for all to complete together
 
       if (mounted) {
         setState(() {
@@ -1398,6 +1395,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
     }
   }
 
+
   void _navigateToScreen(BuildContext context, String routeName, String status) async {
     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
     final value3 = Provider.of<DriverProvider>(context, listen: false);
@@ -1406,14 +1404,13 @@ class _RouteListWidgetState extends State<RouteListWidget> {
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
-        return Center(
-          child: Image.asset('assets/loading.gif', scale: 5),
-        );
+        return Center(child: Image.asset('assets/loading.gif', scale: 5));
       },
     );
 
     try {
       if (status == "Pending" || status == '') {
+        // Run all fetches in parallel
         await Future.wait([
           provider.getStockTransferForRouteStock(routeName),
           provider.getOperatorSpecialOrders(routeName),
@@ -1425,8 +1422,9 @@ class _RouteListWidgetState extends State<RouteListWidget> {
         await provider.getStockTransferForRouteStock(routeName);
       }
 
-      Navigator.pop(context);
+      Navigator.pop(context); // Close the loading dialog
 
+      // Navigation
       if (status == "Pending" || status == '') {
         Navigator.push(
           context,
@@ -1469,6 +1467,115 @@ class _RouteListWidgetState extends State<RouteListWidget> {
       );
     }
   }
+
+
+  // Future<void> _loadData() async {
+  //   final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+  //   String? userRegion = widget.currentStaffDetails?.staffRegion;
+  //
+  //   if (userRegion != null) {
+  //
+  //     final routes = await provider.getRouteNumbersByRegion(userRegion);
+  //
+  //     Map<String, int> counts = {'Pending': 0, 'Approval Pending': 0, 'Closed': 0};
+  //
+  //     for (String route in routes) {
+  //       String status = await provider.getRouteStatus(route);
+  //
+  //       if (status.isEmpty) {
+  //         status = "";
+  //       }
+  //
+  //       routeStatusMap[route] = status;
+  //
+  //       if (counts.containsKey(status)) {
+  //         counts[status] = (counts[status] ?? 0) + 1;
+  //       }
+  //     }
+  //
+  //     if (mounted) {
+  //       setState(() {
+  //         allRoutes = routes;
+  //         filteredRoutesNotifier.value = routes;
+  //         statusCounts = counts;
+  //         isLoading = false;
+  //         isStatusLoading = false;
+  //       });
+  //     }
+  //   }
+  // }
+  //
+  // void _navigateToScreen(BuildContext context, String routeName, String status) async {
+  //   final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+  //   final value3 = Provider.of<DriverProvider>(context, listen: false);
+  //
+  //   showDialog(
+  //     context: context,
+  //     barrierDismissible: false,
+  //     builder: (BuildContext context) {
+  //       return Center(
+  //         child: Image.asset('assets/loading.gif', scale: 5),
+  //       );
+  //     },
+  //   );
+  //
+  //   try {
+  //     if (status == "Pending" || status == '') {
+  //       await Future.wait([
+  //         provider.getStockTransferForRouteStock(routeName),
+  //         provider.getOperatorSpecialOrders(routeName),
+  //         provider.fetchDamageDataForOperator(routeName),
+  //         provider.getExcessShortageData(routeName),
+  //         provider.checkApprovedByStatus(routeName),
+  //       ]);
+  //     } else if (status == "Approval Pending" || status == "Closed") {
+  //       await provider.getStockTransferForRouteStock(routeName);
+  //     }
+  //
+  //     Navigator.pop(context);
+  //
+  //     if (status == "Pending" || status == '') {
+  //       Navigator.push(
+  //         context,
+  //         MaterialPageRoute(
+  //           builder: (context) => RoutePendingScreen(
+  //             addedById: widget.addedById,
+  //             addedByName: widget.addedByName,
+  //             addedByPhone: widget.addedByPhone,
+  //           ),
+  //           settings: RouteSettings(arguments: routeName),
+  //         ),
+  //       );
+  //     } else if (status == "Approval Pending") {
+  //       Navigator.push(
+  //         context,
+  //         MaterialPageRoute(
+  //           builder: (context) => DailyfinalclosingscreenForRoute(
+  //             routeName: routeName,
+  //             addedByPhone: widget.addedByPhone,
+  //             addedById: widget.addedById,
+  //             addedByName: widget.addedByName,
+  //             isApprovalPending: true,
+  //           ),
+  //           settings: RouteSettings(arguments: routeName),
+  //         ),
+  //       );
+  //     } else if (status == "Closed") {
+  //       Navigator.push(
+  //         context,
+  //         MaterialPageRoute(
+  //           builder: (context) => ClosedScreen(),
+  //           settings: RouteSettings(arguments: routeName),
+  //         ),
+  //       );
+  //     }
+  //   } catch (e) {
+  //     Navigator.pop(context);
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(content: Text("Error loading data: ${e.toString()}")),
+  //     );
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {

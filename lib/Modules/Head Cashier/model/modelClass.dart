@@ -126,7 +126,7 @@ class CashierSettlementClass {
       salesByOfflineCoupon: (data['SALES_BY_OFFLINE_COUPON'] as num?)?.toDouble(),
       salesByOfflineCouponCount: (data['SALES_BY_OFFLINE_COUPON_COUNT'] as num?)?.toInt(),
       salesByOnlineCoupon: (data['SALES_BY_ONLINE_COUPON'] as num?)?.toDouble(),
-      totalSaleAmount: (data['TOTAL_SALE_AMOUNT'] as num?)?.toDouble(),
+      totalSaleAmount: (data['TOTAL_SALES_AMOUNT'] as num?)?.toDouble(),
       salesByOnlineCouponCount: (data['SALES_BY_ONLINE_COUPON_COUNT'] as num?)?.toInt(),
       searchType: data['SEARCH_TYPE']?.toString(),
       staffId: data['STAFF_ID']?.toString(),
