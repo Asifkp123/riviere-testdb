@@ -7,6 +7,7 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../Controllers/casher_controller.dart';
 
@@ -193,6 +194,17 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       padding: const EdgeInsets.only(top: 12,bottom: 12,left: 14,right: 14),
       child: Column(
         children: [
+          fromWhere == "HC"
+              ? Consumer<HeadCashierMainProvider>(
+            builder: (context, hcProvider, child) {
+              return Text_Widget(
+                text: "${hcProvider.cashReceived} AED",
+                fontSize: 32,
+                fontweight: wt800,
+                color: blue3F9D,
+              );
+            },
+          ):
           Consumer<CashierProvider>(
             builder: (context32,cashier,child) {
               return Text_Widget(

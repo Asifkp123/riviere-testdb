@@ -9,6 +9,7 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 
 class SalesByCashForCashier extends StatelessWidget {
@@ -218,6 +219,18 @@ class SalesByCashForCashier extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 15),
+          fromWhere == "HC"
+              ? Consumer<HeadCashierMainProvider>(
+            builder: (context, hcProvider, child) {
+               return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSummaryColumn('${hcProvider.salesByCashCount}', 'Count'),
+                  _buildSummaryColumn('${hcProvider.salesByCash} AED', 'Payments'),
+                ],
+              );
+            },
+          ):
           Consumer<CashierProvider>(
             builder: (context21,cashierPro,child) {
               return Row(
