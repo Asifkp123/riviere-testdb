@@ -1,4 +1,5 @@
 import 'dart:collection';
+import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -18,6 +19,174 @@ import '../models/credit_settlement_model.dart';
 import '../models/search_tabs_Model.dart';
 
 class CashierProvider with ChangeNotifier {
+
+  // for headCash total fetch home page
+  Future<void> fetchTotalProductsFromTotalSalesForHC(String regionId) async {
+    final Map<String, Map<String, dynamic>> productMap = {};
+    double totalDeposit = 0.0;
+    double totalDepositPrice = 0.0;
+    double totalFacility = 0.0;
+    double totalDsrBottles=0.0;
+    double totalDsrBottlesAmount=0.0;
+    totalSalesProductsHistory.clear();
+    DateTime startDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day);
+    DateTime endDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day, 23, 59, 59, 999);
+    QuerySnapshot<Map<String, dynamic>>  billsSnapshot= await db.collection('BILLS')
+        .where("REGION_ID",isEqualTo: regionId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
+    // switch(fromWhere){
+    //   case "TOTAL_SALES":
+    //     billsSnapshot= await db.collection('BILLS')
+    //         .where("ADDED_BY_ID",isEqualTo: staffId)
+    //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+    //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
+    //     break;
+    //   case "SALES_BY_CASH":
+    //     billsSnapshot= await db.collection('BILLS')
+    //         .where("ADDED_BY_ID",isEqualTo: staffId)
+    //         .where("PAYMENT_TYPE", arrayContains: "CASH")
+    //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+    //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+    //         .get();
+    //     break;
+    //   case "SALES_BY_CARD":
+    //     billsSnapshot= await db.collection('BILLS')
+    //         .where("ADDED_BY_ID",isEqualTo: staffId)
+    //         .where("PAYMENT_TYPE", arrayContains: "CARD")
+    //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+    //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+    //         .get();
+    //     break;
+    //     default:
+    //     break;
+    // }
+    totalSalesProductsHistory.clear();
+    for (var doc in billsSnapshot.docs) {
+      final data = doc.data();
+      totalDsrBottles+= (data["DSR_BOTTLES"] ?? 0).toDouble();
+      totalDsrBottlesAmount+=(data["DSR_BOTTLES"] ?? 0).toDouble()*(data["CUSTOMER_PRICE"] ?? 0).toDouble();
+      if (data['PRODUCTS'] is Map<String, dynamic>) {
+        final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
+
+        for (var entry in productsMap.entries) {
+          final productData = Map<String, dynamic>.from(entry.value);
+          final name = (productData["NAME"] ?? "").toString();
+          final quantity = (productData["QUANTITY"] ?? 0).toDouble();
+          final price = (productData["PRICE"] ?? 0).toDouble();
+          final category = (productData["CATEGORY"] ?? "").toString();
+
+          if (name.isNotEmpty) {
+            if (!productMap.containsKey(name)) {
+              productMap[name] = {
+                'name': name,
+                'count': 0.0,
+                'totalAmount': 0.0,
+                'category':category,
+
+              };
+            }
+            productMap[name]!['count'] += quantity;
+            productMap[name]!['totalAmount'] += quantity * price;
+          }
+        }
+      }
+      // --- FIVE_GALLON_BOTTLE ---
+      if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
+        final bottleData = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+
+        totalDeposit += (bottleData["DEPOSIT"] ?? 0).toDouble();
+        totalDepositPrice = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
+        totalFacility += (bottleData["FACILITY"] ?? 0).toDouble();
+      }
+    }
+    totalSalesProductsHistory = productMap.values.toList();
+
+    totalSalesProductsHistory.add({
+      'name': 'Water',
+      'count': totalDsrBottles,
+      'totalAmount': totalDsrBottlesAmount,
+      'category': 'Water',
+    });
+    totalSalesProductsHistory.add({
+      'name': 'Five Gallon Bottle Deposit',
+      'count': totalDeposit,
+      'totalAmount': totalDeposit*totalDepositPrice,
+      'category': 'Five Gallon Deposit',
+    });
+    totalSalesProductsHistory.add({
+      'name': 'Five Gallon Bottle Facility',
+      'count': totalFacility,
+      'totalAmount': 0,
+      'category': 'Five Gallon Facility',
+    });
+
+    totalSalesProductsHistory.add({
+      'name': 'Total',
+      'count': totalSalesProductsHistory.fold(0.0, (price, item) => price + item['count']??0.0),
+      'totalAmount': totalSalesProductsHistory.fold(0.0, (price, item) => price + item['totalAmount']??0.0),
+      'category': 'Total',
+    });
+    List<String> customOrder = [
+      "Water",
+      "Five Gallon Deposit",
+      "Five Gallon Facility",
+      "Accessories",
+      "Pet Bottles",
+      "Total",
+    ];
+    totalSalesProductsHistory.sort((a, b) {
+      int indexA = customOrder.indexOf(a['category']);
+      int indexB = customOrder.indexOf(b['category']);
+      indexA = indexA == -1 ? customOrder.length : indexA;
+      indexB = indexB == -1 ? customOrder.length : indexB;
+
+      return indexA.compareTo(indexB);
+    });
+
+
+    notifyListeners();
+  }
+
+  Future<void> fetchCustomersByCashReceivedForHC(String regionId) async {
+    customersByCashReceivedList.clear();
+    DateTime day = DateTime.now();
+    DateTime firstDate = DateTime(day.year, day.month, day.day);
+    DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+    final billsSnapshot= await db.collection('BILLS')
+        .where("REGION_ID",isEqualTo: regionId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .get();
+    customersByCashReceivedList.clear();
+    for (var doc in billsSnapshot.docs) {
+      final data = doc.data();
+      // customersByCashReceivedList.add({
+      //   'customer name': data["CUSTOMER_NAME"]??"",
+      //   'customer phone': data["CUSTOMER_PHONE"]??"",
+      //   'customer id': data["CUSTOMER_ID"]??"",
+      //   'by cash': data["CASH"]??0,
+      //   'by card': data["CARD"]??0,
+      //   'totalAmount': data["GRAND_TOTAL"]??0,
+      //   'time': data["ADDED_BY_DATE"].toDate(),
+      // });
+      if (data["CUSTOMER_CATEGORY"] != "Corporate Customer") {
+        customersByCashReceivedList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'by cash': data["CASH"] ?? 0,
+          'by card': data["CARD"] ?? 0,
+          'totalAmount': data["GRAND_TOTAL"] ?? 0,
+          'time': data["ADDED_BY_DATE"].toDate(),
+        });
+      }
+    }
+    notifyListeners();
+  }
+
+
+
   ///select date for coupon details
   final FirebaseFirestore db = FirebaseFirestore.instance;
   bool isLoadingSettlements = false;
@@ -1372,6 +1541,7 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
 
   double totalCreditAmountForStaff=0;
 fetchCreditAmount(String staffId) async {
+  print("stafId....................."+staffId);
   totalCreditAmountForStaff=0;
   final results = await Future.wait([
   db.collection("CREDIT_SETTLEMENT")
@@ -1949,4 +2119,88 @@ clearPreviousSearchTabs(String cashierId) async {
   notifyListeners();
 }
 
+
+
+/// page
+
+  int _currentPage = 1;
+  int _itemsPerPage = 10;
+  int get currentPage => _currentPage;
+  int get itemsPerPage => _itemsPerPage;
+  int get totalPages => (filteredSettlements.isEmpty) ? 1 : ((filteredSettlements.length / _itemsPerPage).ceil());
+
+  // Get paginated settlements
+  List<CreditSettlementModel> get paginatedSettlements {
+    if (filteredSettlements.isEmpty) return [];
+
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+    final endIndex = min(startIndex + _itemsPerPage, filteredSettlements.length);
+
+    if (startIndex >= filteredSettlements.length) {
+
+      _currentPage = 1;
+      return paginatedSettlements;
+    }
+
+    return filteredSettlements.sublist(startIndex, endIndex);
+  }
+
+  void setPage(int page) {
+    if (page < 1 || page > totalPages) return;
+    _currentPage = page;
+    notifyListeners();
+  }
+
+
+  void nextPage() {
+    if (_currentPage < totalPages) {
+      _currentPage++;
+      notifyListeners();
+    }
+  }
+
+
+  void prevPage() {
+    if (_currentPage > 1) {
+      _currentPage--;
+      notifyListeners();
+    }
+  }
+
+
+  void filterSettlementsForCredit() {
+    final searchTerm = creditSearchController.text.toLowerCase();
+
+    if (searchTerm.isEmpty && filterStartDate == null) {
+      filteredSettlements = List.from(creditSettlements);
+    } else {
+      filteredSettlements = creditSettlements.where((settlement) {
+        bool matchesSearch = searchTerm.isEmpty ||
+            settlement.salesmanName.toLowerCase().contains(searchTerm) ||
+            settlement.salesmanRoute.toLowerCase().contains(searchTerm) ||
+            settlement.salesmanId.toLowerCase().contains(searchTerm);
+
+        bool matchesDateRange = filterStartDate == null ||
+            (settlement.settlementDate.isAfter(filterStartDate!) &&
+                settlement.settlementDate.isBefore(filterEndDate!.add(Duration(days: 1))));
+
+        return matchesSearch && matchesDateRange;
+      }).toList();
+    }
+
+    _currentPage = 1;
+    calculateTotals();
+    notifyListeners();
+  }
+
+
+  void clearFiltersForCredit() {
+    creditSearchController.clear();
+    filterStartDate = null;
+    filterEndDate = null;
+    filteredSettlements = List.from(creditSettlements);
+    _currentPage = 1;
+    calculateTotals();
+    notifyListeners();
+  }
 }

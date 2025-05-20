@@ -28,20 +28,24 @@ class StatsGridForHeadCashier extends StatelessWidget {
             builder: (context58,mainPro,cashierPro,child) {
             return InkWell(
               onTap: () async {
-                // await cashierPro.fetchTotalProductsFromTotalSales(docId,);
+                cashierPro.totalSalesAmount = mainPro.totalSalesAmount;
+                await cashierPro.fetchTotalProductsFromTotalSalesForHC(adminRegionId);
                 provider.showTotalSalesAmountScreen();
               },
               child: TotalAmountCardForHeadCashier(
                   title: "Total Sales Amount",
-                  amount:  amountFormat(mainPro.totalSalesAmount),
+                  amount: amountFormat(mainPro.totalSalesAmount),
                   amountColor: blue3F9D),
             );
           }
         ),
-        Consumer<HeadCashierMainProvider>(
-          builder: (context58,mainPro,child) {
+        Consumer2<HeadCashierMainProvider,CashierProvider>(
+            builder: (context58,mainPro,cashierPro,child) {
             return InkWell(
-              onTap: () {
+              onTap: () async{
+                cashierPro.totalSalesByCashAmount = mainPro.totalSalesByCashAmount;
+                cashierPro.totalSalesByCardAmount = mainPro.totalSalesByCardAmount;
+                await cashierPro.fetchCustomersByCashReceivedForHC(adminRegionId);
                 provider.showTotalReceivedScreen();
               },
               child: TotalAmountCardForHeadCashier(

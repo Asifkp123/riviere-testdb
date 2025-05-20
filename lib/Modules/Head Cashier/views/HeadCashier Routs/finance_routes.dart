@@ -241,7 +241,7 @@ class HeadCashierRoutes extends StatelessWidget {
                                                       text: TextSpan(
                                                         children: [
                                                           TextSpan(
-                                                            text: route.creditAmount.toStringAsFixed(2),
+                                                            text: route.cashReceived.toStringAsFixed(2),
                                                             style: GoogleFonts.poppins(
                                                               color: black1111,
                                                               fontWeight: FontWeight.w500,
@@ -270,7 +270,7 @@ class HeadCashierRoutes extends StatelessWidget {
                                                     text: TextSpan(
                                                       children: [
                                                         TextSpan(
-                                                          text: route.cashReceived.toStringAsFixed(2),
+                                                          text: route.creditAmount.toStringAsFixed(2),
                                                           style: GoogleFonts.poppins(
                                                             color: black1111,
                                                             fontWeight: FontWeight.w500,
@@ -295,7 +295,7 @@ class HeadCashierRoutes extends StatelessWidget {
                                                   alignment: Alignment.center,
                                                   height: height / 15,
                                                   child: Text(
-                                                    route.salesmanName,
+                                                    route.cashierName,
                                                     style: GoogleFonts.poppins(
                                                       color: black1111,
                                                       fontWeight: FontWeight.w500,

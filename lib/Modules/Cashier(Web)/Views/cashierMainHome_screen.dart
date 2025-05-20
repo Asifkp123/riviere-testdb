@@ -201,6 +201,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                           cashierProvider.filterEndDate = null;
 
                           cashierProvider.getCreditSettlementReport(regionId);
+                          cashierProvider.clearFiltersForCredit();
                           callNext(
                               CreditSettlementScreen(
                                 regionid: regionId,
@@ -405,7 +406,8 @@ class CashierMainHomeScreen extends StatelessWidget {
                                               cashierPro.setSearchFocused(false);
                                               FocusScope.of(context).unfocus();
                                               await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
-                                              cashierPro.fetchCreditAmount(item.staffName);
+                                              cashierPro.fetchCreditAmount(item.staffId);
+
                                               await cashierPro.fetchStoreStatusForCashier(
                                                 item.regionId,'', item.staffId, 'SALES_EXECUTIVE', firstDate, endDate,);
                                               Navigator.of(context).pop();

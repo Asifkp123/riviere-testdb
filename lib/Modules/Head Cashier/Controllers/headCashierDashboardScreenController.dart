@@ -311,15 +311,94 @@ String customerId="";
   int completedCount = 0;
   int pendingCount = 0;
 
-  Future<void> fetchHeadCashierRoutesByRegion() async {
+  // Future<void> fetchHeadCashierRoutesByRegion() async {
+  //   final prefs = await SharedPreferences.getInstance();
+  //   String? region = prefs.getString('staffRegion');
+  //   print(region.toString() +"region ,region");
+  //   if (region.toString().isEmpty) {
+  //     print("No region selected, no routes to display");
+  //     return;
+  //   }
+  //
+  //
+  //   try {
+  //     final querySnapshot = await db
+  //         .collection("ROUTES")
+  //         .where("REGION_NAME", isEqualTo: region.toString())
+  //         .get();
+  //
+  //     routeList.clear();
+  //     routeSettlementList.clear();
+  //     filterrouteSettlementList.clear();
+  //
+  //     totalRouteCount = querySnapshot.docs.length;
+  //
+  //     for (var doc in querySnapshot.docs) {
+  //       final data = doc.data();
+  //
+  //       String routeNo = data["ROUTE_NO"] ?? "";
+  //       String region = data["REGION_NAME"] ?? "";
+  //       DateTime addedDate = data['ADDED_DATE'] is Timestamp
+  //           ? (data['ADDED_DATE'] as Timestamp).toDate()
+  //           : DateTime.now();
+  //
+  //       String salesmanName = '';
+  //       double creditAmount = 0;
+  //       String cashierName = '';
+  //       double cashReceived = 0;
+  //
+  //       final cashSnap = await db
+  //           .collection("CASHIER_SETTLEMENT")
+  //           .where("ROUTE_NO", isEqualTo: routeNo)
+  //           .get();
+  //
+  //       if (cashSnap.docs.isNotEmpty) {
+  //         final cashData = cashSnap.docs.first.data();
+  //         creditAmount = _toDouble(cashData["PENDING_AMOUNT"]);
+  //         cashReceived = _toDouble(cashData["CASH_RECEIVED"]);
+  //         salesmanName = cashData['STAFF_NAME'] ?? "";
+  //         cashierName = cashData['CASHIER'] ?? "";
+  //
+  //         if (creditAmount > 0) {
+  //           pendingCount++;
+  //         } else {
+  //           completedCount++;
+  //         }
+  //       } else {
+  //         pendingCount++; // No settlement yet, mark as pending
+  //       }
+  //
+  //       routeSettlementList.add(RouteSettlement(
+  //         routeNo: routeNo,
+  //         salesmanName: salesmanName,
+  //         regionName: region,
+  //         creditAmount: creditAmount,
+  //         cashReceived: cashReceived,
+  //         cashierName: cashierName,
+  //         addedDate: addedDate,
+  //       ));
+  //
+  //       routeList.add(routeNo);
+  //     }
+  //
+  //     filterrouteSettlementList = List.from(routeSettlementList);
+  //
+  //     print("Total: $totalRouteCount | Completed: $completedCount | Pending: $pendingCount");
+  //
+  //     selectedActivityRoute.value = null;
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("Error fetching route details for region $region.toString(): $e");
+  //   }
+  // }
+  Future fetchHeadCashierRoutesByRegion() async {
     final prefs = await SharedPreferences.getInstance();
     String? region = prefs.getString('staffRegion');
-    print(region.toString() +"region ,region");
+    print(region.toString() + "region ,region");
     if (region.toString().isEmpty) {
       print("No region selected, no routes to display");
       return;
     }
-
 
     try {
       final querySnapshot = await db
@@ -332,6 +411,8 @@ String customerId="";
       filterrouteSettlementList.clear();
 
       totalRouteCount = querySnapshot.docs.length;
+      completedCount = 0;
+      pendingCount = 0;
 
       for (var doc in querySnapshot.docs) {
         final data = doc.data();
@@ -349,13 +430,14 @@ String customerId="";
 
         final cashSnap = await db
             .collection("CASHIER_SETTLEMENT")
-            .where("ROUTE_NO", isEqualTo: routeNo)
+            .where("ROUTE_NUMBER", arrayContains: routeNo)
             .get();
 
         if (cashSnap.docs.isNotEmpty) {
           final cashData = cashSnap.docs.first.data();
           creditAmount = _toDouble(cashData["PENDING_AMOUNT"]);
           cashReceived = _toDouble(cashData["CASH_RECEIVED"]);
+          salesmanName = cashData['STAFF_NAME'] ?? "";
           cashierName = cashData['CASHIER'] ?? "";
 
           if (creditAmount > 0) {
@@ -364,7 +446,7 @@ String customerId="";
             completedCount++;
           }
         } else {
-          pendingCount++; // No settlement yet, mark as pending
+          pendingCount++;
         }
 
         routeSettlementList.add(RouteSettlement(
@@ -390,7 +472,6 @@ String customerId="";
       print("Error fetching route details for region $region.toString(): $e");
     }
   }
-
 
 
   TextEditingController searchRouteCT = TextEditingController();
