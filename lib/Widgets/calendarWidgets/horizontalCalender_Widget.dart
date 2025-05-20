@@ -46,6 +46,8 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
         final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
         print('Initializing filter with selectedDate: $selectedDate');
         provider.filterEnquiriesByDate(selectedDate);
+        final homeProvider = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+        homeProvider.updateSelectedDate(selectedDate);
         print('Initial filter applied. Filtered list length: ${provider.filterdriverEnquiryLists.length}');
       } catch (e) {
         print('Error accessing provider in initState: $e');
@@ -129,6 +131,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                           selectedDate,
                           selectedDate,
                         );
+                        sale.updateSelectedDate(date);
                       });
                     }
                         : null,

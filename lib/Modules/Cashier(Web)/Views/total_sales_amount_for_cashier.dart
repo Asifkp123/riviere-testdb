@@ -467,11 +467,11 @@ class TotalSalesAmountForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
-          Consumer<CashierProvider>(
-              builder: (context32,cashierPro,child) {
-                return _buildSalesmanCard(cashierPro.searchStaffType, cashierPro.searchStaffName, Colors.black);
-              }
-          ),
+          // Consumer<CashierProvider>(
+          //     builder: (context32,cashierPro,child) {
+          //       return _buildSalesmanCard(cashierPro.searchStaffType, cashierPro.searchStaffName, Colors.black);
+          //     }
+          // ),
           sizedBoxHT10,
         ],
       ),

@@ -165,25 +165,30 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                   );
                                 }
                               ),
-                              SizedBox(
-                                width: width / 4.6,
-                                child: RichText(
-                                    text: TextSpan(children: [
-                                  TextSpan(
-                                      text: "${outputDateFormat1.format(DateTime.now())}\n",
-                                      style: GoogleFonts.inter(
-                                        color: whiteFFFF,
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: 13,
-                                      )),
-                                  TextSpan(
-                                      text: weekdayFormat.format(DateTime.now()),
-                                      style: GoogleFonts.inter(
-                                        color: whiteFFFF,
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 13,
-                                      )),
-                                ])),
+                              Consumer<SalesManagerHomeScreenProvider>(
+                                  builder: (context, smMainPro, _) {
+                                    DateTime displayDate = smMainPro.selectedDateForHome ?? DateTime.now();
+                                  return SizedBox(
+                                    width: width / 4.6,
+                                    child: RichText(
+                                        text: TextSpan(children: [
+                                      TextSpan(
+                                          text: "${outputDateFormat1.format(displayDate)}\n",
+                                          style: GoogleFonts.inter(
+                                            color: whiteFFFF,
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 13,
+                                          )),
+                                      TextSpan(
+                                          text: weekdayFormat.format(displayDate),
+                                          style: GoogleFonts.inter(
+                                            color: whiteFFFF,
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 13,
+                                          )),
+                                    ])),
+                                  );
+                                }
                               ),
                             ],
                           ),

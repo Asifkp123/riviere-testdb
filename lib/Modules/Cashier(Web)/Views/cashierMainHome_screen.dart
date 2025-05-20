@@ -16,6 +16,7 @@ import '../../store manager (Web)/Controllers/authProviderForStoreManager.dart';
 import '../../store manager (Web)/Controllers/store_manager_web_controller.dart';
 import '../../store manager (Web)/views/LoginScreen/loginScreenForStoreManager.dart';
 import '../../store manager (Web)/views/widgets/sideBar.dart';
+import '../Controllers/authProviderForCashier.dart';
 import '../Controllers/casher_controller.dart';
 import '../Controllers/cashierSettlementProvider.dart';
 import 'LoginScreen/loginScreenForCashier.dart';
@@ -200,6 +201,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                           cashierProvider.filterEndDate = null;
 
                           cashierProvider.getCreditSettlementReport(regionId);
+                          cashierProvider.clearFiltersForCredit();
                           callNext(
                               CreditSettlementScreen(
                                 regionid: regionId,
@@ -404,7 +406,8 @@ class CashierMainHomeScreen extends StatelessWidget {
                                               cashierPro.setSearchFocused(false);
                                               FocusScope.of(context).unfocus();
                                               await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
-                                              cashierPro.fetchCreditAmount(item.staffName);
+                                              cashierPro.fetchCreditAmount(item.staffId);
+
                                               await cashierPro.fetchStoreStatusForCashier(
                                                 item.regionId,'', item.staffId, 'SALES_EXECUTIVE', firstDate, endDate,);
                                               Navigator.of(context).pop();
@@ -703,8 +706,11 @@ void showProfileDialog2(BuildContext context, String name, String phone) {
                   text: "Logout",
                   onPressed: () async {
                     AuthProviderForCustomerCare log = Provider.of<AuthProviderForCustomerCare>(context, listen: false);
-
-                    // Clear SharedPreferences
+                    AuthProviderForCashier authCashier = Provider.of<AuthProviderForCashier>(context, listen: false);
+                    authCashier.stopLoading();
+                    authCashier.mobileController.clear();
+                    authCashier.otpController.clear();
+                    authCashier.notifyOtpSendValue(false);
                     SharedPreferences prefs = await SharedPreferences.getInstance();
                     await prefs.clear();
 
