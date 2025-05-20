@@ -278,6 +278,7 @@ print(selectedSalesmanId);
   }
 
   Future<void> getCreditSettlementReport(String regionId) async {
+    print(regionId+"regionnnnn");
   try {
     isLoadingSettlements = true;
     notifyListeners();

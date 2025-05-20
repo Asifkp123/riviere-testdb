@@ -1529,8 +1529,8 @@ DateTime selectedDateForCashier=DateTime.now();
       final snapshot = await db
           .collection("CUSTOMERS")
           .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
-          .where('timestamp', isGreaterThanOrEqualTo: start)
-          .where('timestamp', isLessThan: end)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
+          .where('ADDED_BY_DATE', isLessThan:  end)
           .get();
 
       if (snapshot.docs.isNotEmpty) {
@@ -1562,7 +1562,19 @@ DateTime selectedDateForCashier=DateTime.now();
               ),
             );
           }
+          DateTime timestamp = DateTime.now();
+          if (map["timestamp"] != null && map["timestamp"] is Timestamp) {
+            timestamp = (map["timestamp"] as Timestamp).toDate();
+          } else {
+            print("Warning: 'timestamp' field is missing or invalid for document ${element.id}");
+          }
 
+          DateTime followUpDate = DateTime.now();
+          if (map["FOLLOW_UP_DATE"] != null && map["FOLLOW_UP_DATE"] is Timestamp) {
+            followUpDate = (map["FOLLOW_UP_DATE"] as Timestamp).toDate();
+          } else {
+            print("Warning: 'FOLLOW_UP_DATE' field is missing or invalid for document ${element.id}");
+          }
           corporatesCustomerModelList.add(
             CorporateCustomerModel(
               element.id,
@@ -1581,7 +1593,7 @@ DateTime selectedDateForCashier=DateTime.now();
               map["CUSTOMER_CATEGORY"]?.toString() ?? '',
               map["BUILDING_NAME"]?.toString() ?? '',
               map["BUILDING_NUMBER"]?.toString() ?? '',
-              (map["timestamp"] as Timestamp).toDate(),
+                timestamp,
               bottleList,
               map["EMAIL"]?.toString() ?? '',
               map["BACHELOR"]?.toString() ?? '',
@@ -1616,9 +1628,7 @@ DateTime selectedDateForCashier=DateTime.now();
                   : 0.0,
               map["BUILDING_LOCATION"]?.toString() ?? '',
               map["CURRENT_SUPPLIER"]?.toString() ?? '',
-              map["FOLLOW_UP_DATE"] != null
-                  ? (map["FOLLOW_UP_DATE"] as Timestamp).toDate()
-                  : DateTime.now(),
+                followUpDate
             ),
           );
         }
