@@ -36,6 +36,10 @@ class AuthProviderForCashier with ChangeNotifier {
 
   bool _canResendOtp = true;
   bool _isLoading = false;
+  void stopLoading() {
+    _isLoading = false;
+    notifyListeners();
+  }
 
   bool get canResendOtp => _canResendOtp;
   bool get isLoading => _isLoading;
