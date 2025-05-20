@@ -8,6 +8,7 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../Controllers/casher_controller.dart';
 
@@ -222,6 +223,18 @@ class CorporateCustomersForCashier extends StatelessWidget {
             ),
           ),
           sizedBoxHT15,
+          fromWhere == "HC"
+              ? Consumer<HeadCashierMainProvider>(
+            builder: (context, hcProvider, child) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSummaryColumn('${hcProvider.corporateCustomerCount}', 'Count'),
+                  _buildSummaryColumn('${hcProvider.corporateCustomerAmount} AED', 'Payments'),
+                ],
+              );
+            },
+          ):
           Consumer<CashierProvider>(
               builder: (context21,cashierPro,child) {
                 return Row(
