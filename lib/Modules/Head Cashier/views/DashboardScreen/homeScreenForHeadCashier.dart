@@ -64,7 +64,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
   // make it final
 
   HomeScreenForHeadCashier({ super.key,required this.adminName,required this.adminRegion,required this.adminRegionId});
-
+  DateTime? _lastFetchedDate;
+  int? _lastFetchedIndex;
   @override
   Widget build(BuildContext context) {
     final List<Widget> sections = [
@@ -78,7 +79,16 @@ class HomeScreenForHeadCashier extends StatelessWidget {
     final provider = Provider.of<HeadCashierProvider>(context);
     final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     final sidebarProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
-
+    if (sidebarProvider.selectedIndex == 0 &&
+        (_lastFetchedDate != dateProvider.selectedDate || _lastFetchedIndex != sidebarProvider.selectedIndex)) {
+      DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+      DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+      print("Fetching counts for date: $firstDate");
+      sidebarProvider.fetchHeadCashierRoutesByRegion();
+      sidebarProvider.fetchSettlementCountForDate(firstDate, endDate);
+      _lastFetchedDate = dateProvider.selectedDate;
+      _lastFetchedIndex = sidebarProvider.selectedIndex;
+    }
     return Consumer<HeadCashierMainProvider>(
         builder: (context1,value22,child) {
           // print( sidebarProvider.selectedIndex.toString()+"fvvvvvvvv");
@@ -230,84 +240,73 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                           :      sidebarProvider.selectedIndex!=3?InkWell(
                         onTap: () async {
 
-if(sidebarProvider.selectedIndex==4)
-                            {DateTimeRange? dateRange =
-                                  await showDateRangePicker(
-                                context: context,
-                                firstDate: DateTime(2020),
-                                lastDate: DateTime.now(),
-                                initialDateRange:
-                                    provider.filterStartDate != null &&
-                                            provider.filterEndDate != null
-                                        ? DateTimeRange(
-                                            start: provider.filterStartDate!,
-                                            end: provider.filterEndDate!,
-                                          )
-                                        : null,
-                              );
 
-                              if (dateRange != null) {
-                                provider.setDateFilter(
-                                    dateRange.start, dateRange.end);
-                              }}
-                              else
+    if (sidebarProvider.selectedIndex == 4) {
+    DateTimeRange? dateRange = await showDateRangePicker(
+    context: context,
+    firstDate: DateTime(2020),
+    lastDate: DateTime.now(),
+    initialDateRange: provider.filterStartDate != null && provider.filterEndDate != null
+    ? DateTimeRange(start: provider.filterStartDate!, end: provider.filterEndDate!)
+        : null,
+    );
 
+    if (dateRange != null) {
+    provider.setDateFilter(dateRange.start, dateRange.end);
+    }
+    } else {
+    DateTime? pickedDate = await showDatePicker(
+    context: context,
+    initialDate: dateProvider.selectedDate,
+    firstDate: DateTime(2000),
+    lastDate: DateTime.now(),
+    );
 
-                          {DateTime? pickedDate = await showDatePicker(
-                            context: context,
-                            initialDate: dateProvider.selectedDate,
-                            firstDate: DateTime(2000),
-                            lastDate: DateTime.now(),
-                          );
-                          DateTime firstDate = DateTime(pickedDate!.year,pickedDate!.month, pickedDate!.day);
-                          DateTime endDate = DateTime(pickedDate!.year, pickedDate!.month, pickedDate!.day, 23, 59, 59, 999);
+    if (pickedDate != null) {
+    DateTime firstDate = DateTime(pickedDate.year, pickedDate.month, pickedDate.day);
+    DateTime endDate = DateTime(pickedDate.year, pickedDate.month, pickedDate.day, 23, 59, 59, 999);
 
-                          if (pickedDate != null) {
-                            
-                            dateProvider.updateDate(pickedDate); // Update the selected date in the provider
+    dateProvider.updateDate(pickedDate); // Update the selected date in the provider
 
-                            switch (sidebarProvider.selectedIndex) {
-                              case 5:
-                              if (sidebarProvider.showCorporateRequestsScreen == true) {
-                                print("Calling searchCorporateCustomerRequests");
-                                value22.fetchCorporateCustomersDateWiseRequests(pickedDate, pickedDate); // Call the function to fetch corporate customer requests
-                              } else {
-                                print("Calling searchCorporateCustomer");
-                                value22.fetchCorporateCustomer(pickedDate, pickedDate); // Call the function to fetch corporate customers
-                              }
-                              if (sidebarProvider.showPaymentHistoryScreen == true) {
-                                value22.getPaymentDetailsByDate(pickedDate, pickedDate, customerId: value22.selectedCustomerId);
-                              }
-                              break;
-                              
-                              case 2:
-                              print("Calling searchddffRouteHC");
-                              sidebarProvider.fetchRouteDateWiseRequests(pickedDate, pickedDate); // Call the function to fetch route details
-                              break;
-
-                              case 0:
-                              print("dashboardscreen");
-                              value22.fetchSeOrRouteSalesReportForHeadCashier(adminRegionId, firstDate, endDate);
-
-                              if (sidebarProvider.showSalesByCash == true) {
-                                print("showSalesByCash");
-                                value22.fetchCustomersByPaymentTypeForHeadCashier('CASH', adminRegionId, firstDate, endDate);
-                              } else if (sidebarProvider.showSalesByCard == true) {
-                                print("showSalesByCard");
-                                value22.fetchCustomersByPaymentTypeForHeadCashier('CARD', adminRegionId, firstDate, endDate);
-                              } else if (sidebarProvider.showCorporateCustomersDetailScreen == true) {
-                                print("showCorporateCustomersDetailScreen");
-                                value22.fetchCustomersByPaymentTypeForHeadCashier('CREDIT', adminRegionId, firstDate, endDate);
-                              } else if (sidebarProvider.showPenaltyDetailScreen == true) {
-                                print("showPenaltyDetailScreen");
-                                value22.fetchCustomersByPaymentTypeForHeadCashier('LOST', adminRegionId, firstDate, endDate);
-                              }
-                              break;
-
-                              default:
-                              print("No matching case for selectedIndex: ${sidebarProvider.selectedIndex}");
-                              break;
-                            }
+    switch (sidebarProvider.selectedIndex) {
+    case 5:
+    if (sidebarProvider.showCorporateRequestsScreen == true) {
+    print("Calling searchCorporateCustomerRequests");
+    value22.fetchCorporateCustomersDateWiseRequests(pickedDate, pickedDate);
+    } else {
+    print("Calling searchCorporateCustomer");
+    value22.fetchCorporateCustomer(pickedDate, pickedDate);
+    }
+    if (sidebarProvider.showPaymentHistoryScreen == true) {
+    value22.getPaymentDetailsByDate(pickedDate, pickedDate, customerId: value22.selectedCustomerId);
+    }
+    break;
+    case 2:
+    print("Calling searchddffRouteHC");
+    sidebarProvider.fetchRouteDateWiseRequests(pickedDate, pickedDate);
+    break;
+    case 0:
+    print("dashboardscreen");
+    value22.fetchSeOrRouteSalesReportForHeadCashier(adminRegionId, firstDate, endDate);
+    sidebarProvider.fetchSettlementCountForDate(firstDate, endDate); // Update completedSettlementCount
+    if (sidebarProvider.showSalesByCash == true) {
+    print("showSalesByCash");
+    value22.fetchCustomersByPaymentTypeForHeadCashier('CASH', adminRegionId, firstDate, endDate);
+    } else if (sidebarProvider.showSalesByCard == true) {
+    print("showSalesByCard");
+    value22.fetchCustomersByPaymentTypeForHeadCashier('CARD', adminRegionId, firstDate, endDate);
+    } else if (sidebarProvider.showCorporateCustomersDetailScreen == true) {
+    print("showCorporateCustomersDetailScreen");
+    value22.fetchCustomersByPaymentTypeForHeadCashier('CREDIT', adminRegionId, firstDate, endDate);
+    } else if (sidebarProvider.showPenaltyDetailScreen == true) {
+    print("showPenaltyDetailScreen");
+    value22.fetchCustomersByPaymentTypeForHeadCashier('LOST', adminRegionId, firstDate, endDate);
+    }
+    break;
+    default:
+    print("No matching case for selectedIndex: ${sidebarProvider.selectedIndex}");
+    break;
+    }
                           }}
                         },
 
