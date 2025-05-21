@@ -68,6 +68,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   bool? showStockTransfer;
   bool? showStoreOperator;
   bool? showInventoryTransfer;
+  bool? showDeliveryOrder;
   bool? showHeadCashierTotalReceivedScreen;
   bool isExecutive = false;
   bool isExecutiveClosing = false;
@@ -159,6 +160,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     showInventoryTransfer = true;
     notifyListeners();
   }
+
 
   void showStoreOperatorScreen() {
     showStoreOperator = true;
