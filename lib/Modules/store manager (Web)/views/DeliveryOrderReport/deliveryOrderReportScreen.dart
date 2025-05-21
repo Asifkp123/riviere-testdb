@@ -218,50 +218,97 @@ class DeliveryOrderReportScreen extends StatelessWidget {
 
 
   Widget _buildPagination() {
-    return Container(
-      decoration: const BoxDecoration(
-        color: whiteFFFF,
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x1F000000),
-            offset: Offset(0, -1),
-            blurRadius: 16.6,
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          IconButton(
-            icon: const Icon(Icons.chevron_left),
-            onPressed: () {},
-            color: Colors.grey,
-          ),
-          for (int i = 1; i <= 5; i++)
+    return Consumer<StoreManagerWebProvider>(
+      builder: (context, provider, child) {
+        final totalPages = provider.totalPages;
+        final currentPage = provider.currentPage;
+
+        // If there are no pages, return an empty container
+        if (totalPages == 0) {
+          return const SizedBox.shrink();
+        }
+
+        // Determine the range of pages to display
+        const maxPagesToShow = 5;
+        int startPage = (currentPage - (maxPagesToShow ~/ 2)).clamp(1, totalPages);
+        int endPage = (startPage + maxPagesToShow - 1).clamp(1, totalPages);
+        startPage = (endPage - maxPagesToShow + 1).clamp(1, totalPages);
+
+        List<Widget> pageButtons = [];
+
+        // Add page buttons dynamically
+        for (int i = startPage; i <= endPage; i++) {
+          pageButtons.add(
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: TextButton(
-                onPressed: () {},
+                onPressed: () {
+                  provider.setPage(i);
+                },
                 child: Text(
                   '$i',
                   style: TextStyle(
-                    color: i == 1 ? const Color(0xFF3F9DE0) : Colors.grey,
+                    color: i == currentPage ? const Color(0xFF3F9DE0) : Colors.grey,
                   ),
                 ),
               ),
             ),
-          const Text('...', style: TextStyle(color: Colors.grey)),
-          TextButton(
-            onPressed: () {},
-            child: const Text('35', style: TextStyle(color: Colors.grey)),
+          );
+        }
+
+        // Add ellipsis and last page if needed
+        if (endPage < totalPages) {
+          pageButtons.add(const Text('...', style: TextStyle(color: Colors.grey)));
+          pageButtons.add(
+            TextButton(
+              onPressed: () {
+                provider.setPage(totalPages);
+              },
+              child: Text(
+                '$totalPages',
+                style: const TextStyle(color: Colors.grey),
+              ),
+            ),
+          );
+        }
+
+        return Container(
+          decoration: const BoxDecoration(
+            color: whiteFFFF,
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x1F000000),
+                offset: Offset(0, -1),
+                blurRadius: 16.6,
+              ),
+            ],
           ),
-          IconButton(
-            icon: const Icon(Icons.chevron_right),
-            onPressed: () {},
-            color: Colors.grey,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.chevron_left),
+                onPressed: currentPage > 1
+                    ? () {
+                  provider.setPage(currentPage - 1);
+                }
+                    : null,
+                color: Colors.grey,
+              ),
+              ...pageButtons,
+              IconButton(
+                icon: const Icon(Icons.chevron_right),
+                onPressed: currentPage < totalPages
+                    ? () {
+                  provider.setPage(currentPage + 1);
+                }
+                    : null,
+                color: Colors.grey,
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -299,21 +346,21 @@ class DeliveryOrderReportScreen extends StatelessWidget {
                                   SizedBox(
                                     width: 200,
                                     child:
-                                    _buildDateFieldCurrentReport('From Date', true, context),
+                                    _buildDateFieldCurrentReport('Select Date', context),
                                   ),
                                   sizedBoxWT10,
 
                                     SizedBox(
-                                        width: 164,
+                                        width: 300,
                                         child:RouteSelectionWidget(width: 800,)
                                     ),
 
 
 
-                                  sizedBoxWT10,
-                                    Expanded(
-                                      child: _buildExecutiveDropdown("Select Executive", context),
-                                    ),
+                                  // sizedBoxWT10,
+                                  //   Expanded(
+                                  //     child: _buildExecutiveDropdown("Select Executive", context),
+                                  //   ),
 
                                 ],
                               ),
@@ -340,12 +387,10 @@ class DeliveryOrderReportScreen extends StatelessWidget {
               ),
             ),
             // Pagination
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: _buildPagination(),
-              ),
+            sizedBoxHT35,
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: _buildPagination(),
             ),
           ],
         ),
@@ -354,25 +399,34 @@ class DeliveryOrderReportScreen extends StatelessWidget {
   }
 
 
-  Widget _buildDateFieldCurrentReport(String label, bool isFromDate, BuildContext context) {
+  Widget _buildDateFieldCurrentReport(String label, BuildContext context) {
     return GestureDetector(
       onTap: () async {
         final dateProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-        final productProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+        DateTime initialDate = dateProvider.selectedDate ?? DateTime.now();
 
-        DateTime initialDate;
+        DateTime? pickedDate = await showDatePicker(
+          context: context,
+          initialDate: initialDate,
+          firstDate: DateTime(2000),
+          lastDate: DateTime.now(),
+        );
 
-
+        if (pickedDate != null) {
+          print("Selected date: $pickedDate");
+          dateProvider.setSelectedDate(pickedDate);
+          await dateProvider.getDeliveryOrder(pickedDate); // Fetch data
+        }
       },
       child: Consumer<StoreManagerWebProvider>(
         builder: (context, dateProvider, child) {
-          String displayText = label;
-          final dateFormatter = DateFormat('MM/dd/yyyy');
-          final productProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-
-
+          final dateFormatter = DateFormat('dd/MM/yyyy');
+          String displayText = dateProvider.selectedDate != null
+              ? dateFormatter.format(dateProvider.selectedDate!)
+              : label;
 
           return Container(
+            height: 50,
             decoration: BoxDecoration(
               border: Border.all(color: Colors.grey.shade300),
               borderRadius: BorderRadius.circular(8),
@@ -384,7 +438,7 @@ class DeliveryOrderReportScreen extends StatelessWidget {
                   child: Text(
                     displayText,
                     style: TextStyle(
-                      color: Colors.grey.shade600,
+                      color: dateProvider.selectedDate != null ? Colors.black : Colors.grey.shade600,
                       fontSize: 14,
                     ),
                   ),
@@ -392,8 +446,7 @@ class DeliveryOrderReportScreen extends StatelessWidget {
                 const Positioned(
                   left: 12,
                   top: 12,
-                  child: Icon(Icons.calendar_month_outlined,
-                      size: 20, color: Colors.black),
+                  child: Icon(Icons.calendar_month_outlined, size: 20, color: Colors.black),
                 ),
               ],
             ),
@@ -406,54 +459,54 @@ class DeliveryOrderReportScreen extends StatelessWidget {
 
 
 
-  // SaleseExecutive.....
-  Widget _buildExecutiveDropdown(String hint, BuildContext context) {
-    return Consumer<StoreManagerWebProvider>(
-      builder: (context, provider, child) {
-        return Container(
-          height: 50,
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.shade300),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: provider.selectedExecutiveForCurrentReport,
-              hint: Padding(
-                padding: const EdgeInsets.only(left: 12),
-                child: Text(
-                  hint,
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-              items: provider.salesExecutiveNames.map((executive) {
-                return DropdownMenuItem<String>(
-                  value: executive,
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 12),
-                    child: Text(executive),
-                  ),
-                );
-              }).toList(),
-              onChanged: (value) {
-
-                provider.setSelectedForCurrentExecutiveReport(value!);
-                provider.applyExecutiveReportFilters();
-              },
-              isExpanded: true,
-              icon: const Padding(
-                padding: EdgeInsets.only(right: 12),
-                child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
+  // // SaleseExecutive.....
+  // Widget _buildExecutiveDropdown(String hint, BuildContext context) {
+  //   return Consumer<StoreManagerWebProvider>(
+  //     builder: (context, provider, child) {
+  //       return Container(
+  //         height: 50,
+  //         decoration: BoxDecoration(
+  //           border: Border.all(color: Colors.grey.shade300),
+  //           borderRadius: BorderRadius.circular(8),
+  //         ),
+  //         child: DropdownButtonHideUnderline(
+  //           child: DropdownButton<String>(
+  //             value: provider.selectedExecutiveForCurrentReport,
+  //             hint: Padding(
+  //               padding: const EdgeInsets.only(left: 12),
+  //               child: Text(
+  //                 hint,
+  //                 style: TextStyle(
+  //                   color: Colors.grey.shade600,
+  //                   fontSize: 14,
+  //                 ),
+  //               ),
+  //             ),
+  //             items: provider.salesExecutiveNames.map((executive) {
+  //               return DropdownMenuItem<String>(
+  //                 value: executive,
+  //                 child: Padding(
+  //                   padding: const EdgeInsets.only(left: 12),
+  //                   child: Text(executive),
+  //                 ),
+  //               );
+  //             }).toList(),
+  //             onChanged: (value) {
+  //
+  //               provider.setSelectedForCurrentExecutiveReport(value!);
+  //               provider.applyExecutiveReportFilters();
+  //             },
+  //             isExpanded: true,
+  //             icon: const Padding(
+  //               padding: EdgeInsets.only(right: 12),
+  //               child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+  //             ),
+  //           ),
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
 
 
 
@@ -551,13 +604,12 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
   void initState() {
     super.initState();
 
-    // Load routes only once when the widget initializes
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_routesLoaded) {
         final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
         print("Provider: $provider");
         print("Current Staff Details: ${provider.currentStaffDetails}");
-        String userRegion = provider.currentStaffDetails?.staffRegionId?? "";
+        String userRegion = provider.currentStaffDetails?.staffRegionId ?? "";
         print("User Region (staffRegionId): $userRegion");
         if (userRegion.isNotEmpty) {
           print("Loading routes for region: $userRegion");
@@ -599,7 +651,6 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                 TextEditingController fieldTextEditingController,
                 FocusNode fieldFocusNode,
                 VoidCallback onFieldSubmitted) {
-              // Get the parent Consumer's value
               final parentValue = Provider.of<StoreManagerWebProvider>(context, listen: false);
               parentValue.routeController = fieldTextEditingController;
 
@@ -613,8 +664,7 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                   }
                 },
                 decoration: InputDecoration(
-                  contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 20, vertical: 0),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
                   border: const OutlineInputBorder(
                     borderRadius: BorderRadius.all(Radius.circular(8)),
                     borderSide: BorderSide.none,
@@ -630,17 +680,14 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                   suffixIcon: provider.selectedForStock.isEmpty
                       ? GestureDetector(
                     onTap: () => fieldFocusNode.requestFocus(),
-                    child: const Icon(
-                        Icons.keyboard_arrow_down,
-                        color: grey5454),
+                    child: const Icon(Icons.keyboard_arrow_down, color: grey5454),
                   )
                       : GestureDetector(
                     onTap: () {
                       provider.selectType('');
                       fieldTextEditingController.clear();
                     },
-                    child: const Icon(Icons.clear,
-                        size: 19, color: grey5454),
+                    child: const Icon(Icons.clear, size: 19, color: grey5454),
                   ),
                 ),
                 style: TextStyle(fontWeight: wt400, fontSize: 14),
@@ -648,9 +695,8 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
             },
             onSelected: (String selection) {
               provider.selectType(selection);
-              provider.applyRouteReportFilters();
+              provider.applyRouteReportFiltersdeliveryOrder(); // Fixed typo
               FocusScope.of(context).unfocus();
-
             },
             optionsViewBuilder: (BuildContext context,
                 AutocompleteOnSelected<String> onSelected,
@@ -681,10 +727,10 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(option,
-                                    style: TextStyle(
-                                        fontWeight: wt500,
-                                        color: grey5454)),
+                                Text(
+                                  option,
+                                  style: TextStyle(fontWeight: wt500, color: grey5454),
+                                ),
                                 const SizedBox(height: 10),
                               ],
                             ),
