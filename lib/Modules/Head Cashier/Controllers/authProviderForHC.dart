@@ -8,9 +8,11 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/homeScreenForHeadCashier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:universal_html/js.dart';
 
 import '../../Admin(web)/models/adminModels.dart';
 import 'HeadCashierMainProvider.dart';
+import 'headCashierDashboardScreenController.dart';
 
 class AuthProviderForHC with ChangeNotifier {
 
@@ -532,6 +534,7 @@ class AuthProviderForHC with ChangeNotifier {
   }
 
   void login(BuildContext context) async {
+
     if (mobileController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -583,6 +586,9 @@ class AuthProviderForHC with ChangeNotifier {
       String? staffRegion = prefs.getString('staffRegion');
       String? staffRegionId = prefs.getString('staffRegionId');
       String? staffName = prefs.getString('staffName');
+      DateTime today = DateTime.now();
+      DateTime startDate = DateTime(today.year, today.month, today.day); // Start of today
+      DateTime endDate = DateTime(today.year, today.month, today.day, 23, 59, 59, 999);
 
       callNextReplacement(HomeScreenForHeadCashier(adminName: staffName.toString(), adminRegion: staffRegion.toString(), adminRegionId: staffRegionId.toString(),), context);
     } else {

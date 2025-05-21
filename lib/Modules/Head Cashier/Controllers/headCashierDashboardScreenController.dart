@@ -311,7 +311,8 @@ String customerId="";
   int completedCount = 0;
   int pendingCount = 0;
 
-  // Future<void> fetchHeadCashierRoutesByRegion() async {
+
+ // Future<void> fetchHeadCashierRoutesByRegion() async {
   //   final prefs = await SharedPreferences.getInstance();
   //   String? region = prefs.getString('staffRegion');
   //   print(region.toString() +"region ,region");
@@ -470,6 +471,72 @@ String customerId="";
       notifyListeners();
     } catch (e) {
       print("Error fetching route details for region $region.toString(): $e");
+    }
+  }
+  int _completedSettlementCount = 0;
+  int _pendingSettlementCount = 0;
+  int get completedSettlementCount => _completedSettlementCount;
+  int get pendingSettlementCount => _pendingSettlementCount;
+  int settlementCount=0;
+  Future<void> fetchSettlementCountForDate(
+      DateTime startDate,
+      DateTime endDate, ) async {
+    try {
+      final result = await fetchSettlementCountsByRegionAndDate(
+        startDate: startDate,
+        endDate: endDate,
+
+      );
+
+      _completedSettlementCount = result['settlementCount']!;
+      _pendingSettlementCount = result['pendingSettlementCount']!;
+
+      print("Updated completedSettlementCount: $_completedSettlementCount");
+      print("Updated pendingSettlementCount: $_pendingSettlementCount");
+
+      notifyListeners();
+    } catch (e) {
+      print("Error in fetchSettlementCountForDate: $e");
+      _completedSettlementCount = 0;
+      _pendingSettlementCount = 0;
+      notifyListeners();
+    }
+  }
+
+  Future<Map<String, int>> fetchSettlementCountsByRegionAndDate({
+    required DateTime startDate,
+    required DateTime endDate,
+
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    String? region = prefs.getString('staffRegion');
+
+    if (region == null || region.isEmpty) {
+      print("No region selected, no settlements to count");
+      return {'settlementCount': 0, 'pendingSettlementCount': 0};
+    }
+
+    try {
+      final querySnapshot = await db
+          .collection("CASHIER_SETTLEMENT")
+          .where("REGION", isEqualTo: region)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+          .get();
+
+      int settlementCount = querySnapshot.docs.length;
+      int pendingSettlementCount = totalRouteCount - settlementCount;
+
+      print("Settlement count for region $region from $startDate to $endDate: $settlementCount");
+      print("Pending settlement count: $pendingSettlementCount");
+
+      return {
+        'settlementCount': settlementCount,
+        'pendingSettlementCount': pendingSettlementCount,
+      };
+    } catch (e) {
+      print("Error fetching settlement counts for region $region: $e");
+      return {'settlementCount': 0, 'pendingSettlementCount': 0};
     }
   }
 
