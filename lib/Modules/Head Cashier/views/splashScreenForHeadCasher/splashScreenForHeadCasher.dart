@@ -6,6 +6,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Controllers/HeadCashierMainProvider.dart';
+import '../../Controllers/headCashierDashboardScreenController.dart';
 import '../DashboardScreen/homeScreenForHeadCashier.dart';
 import '../LoginScreen/loginScreenForHC.dart';
 
@@ -50,11 +51,13 @@ class _SplashScreenForHeadCashierState
         savedRegionId.isNotEmpty &&
         staffJobRole == "Head Cashier") {
       final headCashierProvider = Provider.of<HeadCashierMainProvider>(context, listen: false);
+      final headCashierDashboardProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
       await headCashierProvider.loadCurrentUserHeadCashierData();
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
       headCashierProvider.fetchSeOrRouteSalesReportForHeadCashier(savedRegionId,firstDate,endDate);
+
       pushAndRemoveUntil(HomeScreenForHeadCashier(adminName: staffName.toString(), adminRegion: savedRegion.toString(), adminRegionId: savedRegionId, ), context);
     } else {
 

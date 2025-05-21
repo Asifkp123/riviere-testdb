@@ -20,7 +20,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   List<bool> isSubmitButtonClickedList = List.filled(5, false);
 
-
+  DateTime? selectedDateForHome;
+  void updateSelectedDate(DateTime date) {
+    selectedDateForHome = date;
+    notifyListeners();
+  }
   String dsrClearanceTabHome = "Pending";
   void updateDsrClearanceHome(String item) {
     dsrClearanceTabHome = item;

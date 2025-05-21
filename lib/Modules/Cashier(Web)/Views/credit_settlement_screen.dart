@@ -12,6 +12,7 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../widgets/PaginationForSettlementWidget.dart';
 
 // class CreditSettlementScreen extends StatelessWidget {
 //   CreditSettlementScreen({super.key, this.regionid});
@@ -1320,7 +1321,7 @@ class CreditSettlementScreen extends StatelessWidget {
                       return SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Container(
                               decoration: BoxDecoration(
@@ -1486,9 +1487,10 @@ class CreditSettlementScreen extends StatelessWidget {
                                           7: FixedColumnWidth(width / 9),
                                           8: FixedColumnWidth(width / 8),
                                         },
-                                        children: provider.filteredSettlements
+                                        children: provider.paginatedSettlements
                                             .asMap()
                                             .map((index, settlement) {
+                                          final actualIndex = ((provider.currentPage - 1) * provider.itemsPerPage) + index + 1;
                                           bool isEven = index.isEven;
                                           return MapEntry(
                                             index,
@@ -1504,7 +1506,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                                     alignment: Alignment.center,
                                                     height: height / 15,
                                                     child: Text(
-                                                      "${index + 1}",
+                                                      "$actualIndex",
                                                       style: GoogleFonts.poppins(
                                                         color: Colors.black,
                                                         fontWeight:
@@ -1652,16 +1654,30 @@ class CreditSettlementScreen extends StatelessWidget {
                                               ],
                                             ),
                                           );
-                                        }).values.toList(),
+                                        }
+                                        ).values
+                                            .toList(),
                                       );
+
                                     },
-                                  )),
+                                  )
+                              ),
+                            ),
+                            Consumer<CashierProvider>(
+                              builder: (context,provider,child) {
+                                return PaginationWidget(
+                                  currentPage: provider.currentPage,
+                                  totalPages: provider.totalPages,
+                                  onPageChanged: (page) => provider.setPage(page),
+                                );
+                              }
                             ),
                           ],
                         ),
                       );
                     }),
                   ),
+
                 ],
               ),
             ),
@@ -2270,8 +2286,16 @@ class CreditSettlementScreen extends StatelessWidget {
                                       fontSize: 20,
                                       fontWeight: wt600,
                                     ),
+                                    // onChanged: (value) {
+                                    //   provider.calculatePendingAmount();
+                                    // },
                                     onChanged: (value) {
-                                      provider.calculatePendingAmount();
+                                      if (value.trim().isEmpty) {
+                                        provider.pendingAmount = 0.0;
+                                        provider.notifyListeners();
+                                      } else {
+                                        provider.calculatePendingAmount();
+                                      }
                                     },
                                     decoration: InputDecoration(
                                       border: InputBorder.none,
@@ -2964,4 +2988,107 @@ class CreditSettlementScreen extends StatelessWidget {
   }
 }
 
+class PaginationWidget extends StatelessWidget {
+  final int currentPage;
+  final int totalPages;
+  final Function(int) onPageChanged;
 
+  const PaginationWidget({
+    Key? key,
+    required this.currentPage,
+    required this.totalPages,
+    required this.onPageChanged,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    if (totalPages <= 1) {
+      return SizedBox();
+    }
+
+
+    List<int> pageNumbers = [];
+    pageNumbers.add(1);
+
+    for (int i = currentPage - 1; i <= currentPage + 1; i++) {
+      if (i > 1 && i < totalPages) {
+        pageNumbers.add(i);
+      }
+    }
+
+
+    if (totalPages > 1) {
+      pageNumbers.add(totalPages);
+    }
+    pageNumbers = pageNumbers.toSet().toList()..sort();
+
+    List<Widget> paginationItems = [];
+
+    paginationItems.add(
+      IconButton(
+        icon: Icon(Icons.chevron_left),
+        onPressed: currentPage > 1
+            ? () => onPageChanged(currentPage - 1)
+            : null,
+        color: currentPage > 1 ? blue3F9D : grey9B9B,
+      ),
+    );
+
+
+    int? lastPage;
+    for (int pageNum in pageNumbers) {
+      if (lastPage != null && pageNum > lastPage + 1) {
+        paginationItems.add(
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: Text('...', style: TextStyle(color: grey5454)),
+          ),
+        );
+      }
+
+
+      paginationItems.add(
+        InkWell(
+          onTap: () => onPageChanged(pageNum),
+          child: Container(
+            width: 32,
+            height: 32,
+            alignment: Alignment.center,
+            // decoration: BoxDecoration(
+            //   color: pageNum == currentPage ? blue3F9D : Colors.transparent,
+            //   borderRadius: BorderRadius.circular(4),
+            // ),
+            child: Text(
+              pageNum.toString(),
+              style: TextStyle(
+                color: pageNum == currentPage ? Colors.red : grey5454,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      lastPage = pageNum;
+    }
+
+    // Next button
+    paginationItems.add(
+      IconButton(
+        icon: Icon(Icons.chevron_right,color: Colors.black.withOpacity(0.23),),
+        onPressed: currentPage < totalPages
+            ? () => onPageChanged(currentPage + 1)
+            : null,
+        // color: currentPage < totalPages ? blue3F9D : grey9B9B,
+      ),
+    );
+
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: paginationItems,
+      ),
+    );
+  }
+}

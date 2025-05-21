@@ -8,6 +8,7 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../Controllers/casher_controller.dart';
 
@@ -130,9 +131,31 @@ class BottleLossForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
+          fromWhere=="HC"?
+          Consumer<HeadCashierMainProvider>(
+              builder: (context32,cashierPro,child) {
+                return _buildSalesmanCard(
+                  cashierPro.isSearchingExecutive
+                      ? 'Sales Executive'
+                      : cashierPro.isSearchingSalesman
+                      ? 'Salesman'
+                      : cashierPro.isSearchingDriver
+                      ? 'Driver'
+                      : cashierPro.searchText,   // default
+                  cashierPro.selectedStaffName ?? '',
+                  Colors.black,
+                );
+
+              }
+          ):
           Consumer<CashierProvider>(
               builder: (context32,cashierPro,child) {
-                return _buildSalesmanCard(cashierPro.searchStaffType, cashierPro.searchStaffName, Colors.black);
+                return _buildSalesmanCard(
+                  cashierPro.searchStaffType,   // default
+                  cashierPro.searchStaffName ?? '',
+                  Colors.black,
+                );
+
               }
           ),
         ],
@@ -224,6 +247,18 @@ class BottleLossForCashier extends StatelessWidget {
             ),
           ),
           sizedBoxHT15,
+          fromWhere == "HC"
+              ? Consumer<HeadCashierMainProvider>(
+            builder: (context, hcProvider, child) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSummaryColumn('${hcProvider.penaltyCount}', 'Count'),
+                  _buildSummaryColumn('${hcProvider.penalty} AED', 'Payments'),
+                ],
+              );
+            },
+          ):
           Consumer<CashierProvider>(
               builder: (context21,cashierPro,child) {
                 return Row(
