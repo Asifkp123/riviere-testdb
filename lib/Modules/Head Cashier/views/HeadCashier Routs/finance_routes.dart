@@ -95,7 +95,7 @@ class HeadCashierRoutes extends StatelessWidget {
                                 SizedBox(
                                   width: width / 6,
                                   child: Text(
-                                    "Salesman",
+                                    "Staff",
                                     style: GoogleFonts.poppins(
                                       color: black1111,
                                       fontWeight: FontWeight.w500,
