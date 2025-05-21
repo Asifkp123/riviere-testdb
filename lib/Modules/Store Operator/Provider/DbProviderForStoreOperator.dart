@@ -274,6 +274,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
           productId: productMap['PRODUCT_ID'] ?? '',
           productName: productMap['PRODUCT_NAME'] ?? '',
           productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+          subCategoryId:  productMap['SUB_CATEGORY_ID'] ?? '',
+          subCategoryName:  productMap['SUB_CATEGORY_NAME'] ?? '',
+
           quantity: 0,
         );
 
@@ -281,6 +284,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           productId: productMap['PRODUCT_ID'] ?? '',
           productName: productMap['PRODUCT_NAME'] ?? '',
           productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+          subCategoryId:  productMap['SUB_CATEGORY_ID'] ?? '',
+          subCategoryName:  productMap['SUB_CATEGORY_NAME'] ?? '',
           quantity: 0,
         );
 
@@ -296,15 +301,46 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   List<ProductClass> accessoriesList = [];
   List<ProductClass> petBottlesList = [];
-  List<ProductClass> fiveGallonList = [];
 
+  List<ProductClass> filledFiveGallonList = [];
+  List<ProductClass> emptyFiveGallonList = [];
+
+  Future<void> fetchFiveGallonBottles() async {
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('PRODUCTS')
+          .get();
+
+      final allProducts = snapshot.docs.map((doc) {
+        return ProductClass.fromFirestore(doc.data());
+      }).toList();
+
+      filledFiveGallonList = allProducts
+          .where((product) =>
+      product.productName.toLowerCase().contains("filled") &&
+          product.productCategoryName.toLowerCase().contains("five gallon"))
+          .toList();
+
+      emptyFiveGallonList = allProducts
+          .where((product) =>
+      product.productName.toLowerCase().contains("empty") &&
+          product.productCategoryName.toLowerCase().contains("five gallon"))
+          .toList();
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching bottles: $e");
+    }
+  }
   Future<void> getAllProducts() async {
     try {
       accessoriesList.clear();
       petBottlesList.clear();
-      fiveGallonList.clear();
       loadingList.clear();
       unloadedList.clear();
+      filledFiveGallonList.clear();
+      emptyFiveGallonList.clear();
+
       var productData = await db.collection("PRODUCTS").get();
       print("Total Products: ${productData.docs.length}");
 
@@ -374,17 +410,20 @@ class DbProviderForStoreOperator with ChangeNotifier {
                     : DateTime.now(),
                 regionalPrices,
               );
-              fiveGallonList.add(fiveGallonProduct);
 
               break;
           }
         }
       }
+      fetchFiveGallonBottles();
       notifyListeners();
     } catch (error) {
       print("Error fetching products: $error");
     }
   }
+
+
+
 
   Map<String, RegionPrice> _extractRegionalPrices(Map<String, dynamic> data) {
     Map<String, dynamic> regionsMap = data["REGIONAL_PRICES"] ?? {};

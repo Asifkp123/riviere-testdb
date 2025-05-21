@@ -347,6 +347,7 @@ import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart
 
 class TotalSalesAmountForCashier extends StatelessWidget {
   String fromWhere;
+
   TotalSalesAmountForCashier({super.key,required this.fromWhere});
   @override
   Widget build(BuildContext context) {
