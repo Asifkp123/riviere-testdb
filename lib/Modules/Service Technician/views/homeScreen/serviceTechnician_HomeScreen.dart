@@ -13,6 +13,7 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
+import '../../../Salesman/controllers/ServiceRequestControllers.dart';
 import 'NotificationScreen.dart';
 
 
@@ -31,12 +32,17 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print(userRouteNumber);
     final categoryProvider = Provider.of<MainProvider>(context, listen: false);
+    final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (selectedServiceCategory != null && selectedServiceCategory!.isNotEmpty) {
         categoryProvider.setServiceTechCategory(selectedServiceCategory!);
       }
+      serviceRequestPro.fetchPickUpServiceRequests(userRouteNumber);
+      serviceRequestPro.fetchServicePendingRequests(userRouteNumber);
+      serviceRequestPro.fetchInProgressServiceRequests(userRouteNumber);
     });
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -302,13 +308,13 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                     ),
                     InkWell(
                       onTap: () {
-                        callNext(ScanQrScreen(userId: userId,
-                          userName: userName,
-                          userPhone: userPhone,
-                          userRouteNumber: userRouteNumber,
-                          userRegionId: userRegionId,
-                          userRegion: userRegion,
-                          userDesignation: userDesignation,userPhoto: userPhoto), context);
+                        // callNext(ScanQrScreen(userId: userId,
+                        //   userName: userName,
+                        //   userPhone: userPhone,
+                        //   userRouteNumber: userRouteNumber,
+                        //   userRegionId: userRegionId,
+                        //   userRegion: userRegion,
+                        //   userDesignation: userDesignation,userPhoto: userPhoto,request: userId,), context);
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 11),

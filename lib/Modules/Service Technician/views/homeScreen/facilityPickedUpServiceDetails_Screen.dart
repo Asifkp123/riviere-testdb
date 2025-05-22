@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -13,7 +14,9 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
+import '../../../Salesman/models/serviceRequestSalesman.dart';
 import '../../controllers/serviceTech_Provider.dart';
 
 class ServiceDetailsScreen2 extends StatelessWidget {
@@ -25,7 +28,8 @@ class ServiceDetailsScreen2 extends StatelessWidget {
   String userRegion;
   String userDesignation;
    String userPhoto;
-   ServiceDetailsScreen2({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
+  final ServiceRequestSalesMan request;
+   ServiceDetailsScreen2({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,required this.request});
   Future<void> _selectDate(BuildContext context) async {
     final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
@@ -54,8 +58,12 @@ class ServiceDetailsScreen2 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
+    String formatDate(Timestamp timestamp) {
+      final date = timestamp.toDate();
+      return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
+    }
     final SerTechPro = Provider.of<ServiceTechProvider>(context);
+    final serviceReqPro = Provider.of<Servicerequestcontrollers>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -76,226 +84,259 @@ class ServiceDetailsScreen2 extends StatelessWidget {
             children: [
               Column(
                 children: [
-              Container(
-              decoration: BoxDecoration(
-              color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.3),
-                    spreadRadius: 2,
-                    blurRadius: 5,
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 8),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: 'RD20012304',
-                          fontSize: font16,
-                          color: blue2C3F,
-                          fontweight: wt600,),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
-                          decoration: BoxDecoration(
-                            color:yellowFFCC00.withOpacity(0.06),
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Text_Widget(text: "Picked Up", fontSize: 12,fontweight: FontWeight.w400,
-                                  color: yellowFFCC00),
-                              sizedBoxWT3,
-                              Image.asset("assets/images/pickupVan.png",scale: 3.5,)
-                            ],
-                          ),
-                        )
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.3),
+                          spreadRadius: 2,
+                          blurRadius: 5,
+                        ),
                       ],
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Row(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          height: 100,
-                          width: 100,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(19),
-                            image: const DecorationImage(
-                              image: AssetImage('assets/images/water.png'),
-                              fit: BoxFit.cover,
-                            ),
+                        // Top row with ID and status
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: request.serviceRequestId,
+                                fontSize: font16,
+                                color: blue2C3F,
+                                fontweight: wt600,
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: yellowFFCC00.withOpacity(0.06),
+                                      borderRadius: BorderRadius.circular(18),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Text_Widget(
+                                          text: 'Picked Up',
+                                          fontSize: 12,
+                                          fontweight: FontWeight.w400,
+                                          color: yellowFFCC00,
+                                        ),
+                                        sizedBoxWT3,
+                                        Image.asset(
+                                          "assets/images/pickupVan.png",
+                                          scale: 3.5,
+                                          color: yellowFFCC00,
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    formatDate(request.pickedupDate),
+                                    style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
+                                  ),
+                                ],
+                              )
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Column(
+
+                        // Details Row
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text_Widget(text: "Overheating", color: blue8ED0,fontweight: FontWeight.w600,
-                                fontSize: 16,),
-                              const Text_Widget(text: "Mini Water Dispenser", color: Colors.black,fontweight: FontWeight.w500, fontSize: 10,),
-                              const SizedBox(height: 4),
-                              Text_Widget(text: "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.", fontSize: 12,fontweight: wt400,),
-                              const SizedBox(height: 4),
-                              const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    '12-08-2024   12:40 PM',
-                                    style: TextStyle(color: Colors.grey, fontSize: 12),
+                              Container(
+                                height: 100,
+                                width: 100,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(19),
+                                  image: DecorationImage(
+                                    image: request.servicePhoto.isNotEmpty
+                                        ? NetworkImage(request.servicePhoto)
+                                        : const AssetImage('assets/images/water.png')
+                                    as ImageProvider,
+                                    fit: BoxFit.cover,
                                   ),
-                                ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                      text: request.complaintTitle,
+                                      color: blue8ED0,
+                                      fontweight: FontWeight.w600,
+                                      fontSize: 16,
+                                    ),
+                                    Text_Widget(
+                                      text: request.customerType,
+                                      color: Colors.black,
+                                      fontweight: FontWeight.w500,
+                                      fontSize: 10,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text_Widget(
+                                      text: request.complaintDetails,
+                                      fontSize: 12,
+                                      fontweight: wt400,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      formatDate(request.createdDate),
+                                      style: const TextStyle(color: Colors.grey, fontSize: 12),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 8),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(42),
-                        color: const Color.fromARGB(125, 244, 244, 245),
-                      ),
-                      padding:
-                      const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
-                      child: Column(
-                        children: [
-                          Row(
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text_Widget(
-                                      text: 'Muhammed Faris kk',
-                                      color: black0000,
-                                      fontweight: wt400,
-                                      fontSize: font10),
-                                  sizedBoxHT3,
-
-                                  Text_Widget(
-                                    text: '055 7483347 ',
-                                    fontweight: wt400,
-                                    fontSize: font10,
-                                    color: grey5A5A,
-                                  ),
-                                ],
-                              ),
-                              Expanded(
-                                child: Consumer<ServiceTechProvider>(
-                                    builder: (context,serPro,child) {
-                                      return Row(
-                                        mainAxisAlignment: MainAxisAlignment.end,
-                                        children: [
-                                          InkWell(
-                                            onTap: () {
-                                              serPro.launchWhatsApp();
-                                              print('whatapp Button clicked');
-                                            },
-                                            child: Image.asset(
-                                              'assets/whatsAppButton.png',
-                                              scale: 2.50,
-                                            ),
-                                          ),
-                                          sizedBoxWT10,
-                                          InkWell(
-                                            onTap: () {
-                                              serPro.launchPhoneDialer();
-                                              print('call Button clicked');
-                                            },
-                                            child: Image.asset(
-                                              'assets/callButton.png',
-                                              scale: 2.30,
-                                            ),
-                                          ),
-                                        ],
-                                      );
-                                    }
-                                ),
-                              ),
-                            ],
-                          ),
-                          Row(mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              SizedBox(
-                                width:width/5,
-                                child: Text_Widget(
-                                  text: 'J14602',
-                                  fontweight: wt400,
-                                  fontSize: font10,
-                                  color: grey5A5A,
-                                ),
-                              ),
-                              SizedBox(
-                                width:width/2,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 8),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(42),
+                              color: const Color.fromARGB(125, 244, 244, 245),
+                            ),
+                            padding:
+                            const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+                            child: Column(
+                              children: [
+                                Row(
                                   children: [
-                                    Row(
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
-                                        const SizedBox(width: 2,),
                                         Text_Widget(
-                                          text: 'Ajman',
+                                            text: request.customerName,
+                                            color: black0000,
+                                            fontweight: wt400,
+                                            fontSize: font10),
+                                        sizedBoxHT3,
+
+                                        Text_Widget(
+                                          text: request.customerPhone,
                                           fontweight: wt400,
                                           fontSize: font10,
-                                          color: grey5454,
+                                          color: grey5A5A,
                                         ),
-
                                       ],
                                     ),
-
-                                    Row(
-                                      children: [
-                                        Image.asset("assets/images/routeimg.png",scale: 4.5,color: grey5454,),
-                                        const SizedBox(width: 2,),
-                                        Text_Widget(
-                                          text: '109',
-                                          fontweight: wt400,
-                                          fontSize: font10,
-                                          color: grey5454,
-                                        ),
-
-                                      ],
+                                    Consumer<ServiceTechProvider>(
+                                        builder: (context1,value1,child) {
+                                          return Expanded(
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.end,
+                                              children: [
+                                                InkWell(
+                                                  onTap: () {
+                                                    print('whatapp Button clicked');
+                                                    whatsappLaunch(number: request.customerPhone, message: '');
+                                                  },
+                                                  child: Image.asset(
+                                                    'assets/whatsAppButton.png',
+                                                    scale: 2.50,
+                                                  ),
+                                                ),
+                                                sizedBoxWT10,
+                                                InkWell(
+                                                  onTap: () {
+                                                    value1.launchPhoneDialer();
+                                                    print('call Button clicked');
+                                                  },
+                                                  child: Image.asset(
+                                                    'assets/callButton.png',
+                                                    scale: 2.30,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        }
                                     ),
-                                    Row(
-                                      children: [
-                                        Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                        const SizedBox(width: 2,),
-                                        Text_Widget(
-                                          text: 'Rahman Ali',
-                                          fontweight: wt400,
-                                          fontSize: font10,
-                                          color: grey5454,
-                                        ),
+                                  ],
+                                ),
+                                Row(mainAxisAlignment: MainAxisAlignment.start,
+                                  children: [
+                                    SizedBox(
+                                      width:width/5,
+                                      child: Text_Widget(
+                                        text: request.buildingno,
+                                        fontweight: wt400,
+                                        fontSize: font10,
+                                        color: grey5A5A,
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width:width/2,
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
+                                              const SizedBox(width: 2,),
+                                              Text_Widget(
+                                                text: request.floorno,
+                                                fontweight: wt400,
+                                                fontSize: font10,
+                                                color: grey5454,
+                                              ),
 
-                                      ],
+                                            ],
+                                          ),
+
+                                          Row(
+                                            children: [
+                                              Image.asset("assets/images/routeimg.png",scale: 4.5,color: grey5454,),
+                                              const SizedBox(width: 2,),
+                                              Text_Widget(
+                                                text: request.routeno,
+                                                fontweight: wt400,
+                                                fontSize: font10,
+                                                color: grey5454,
+                                              ),
+
+                                            ],
+                                          ),
+                                          Row(
+                                            children: [
+                                              Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                                              const SizedBox(width: 2,),
+                                              Text_Widget(
+                                                text: 'Rahman Ali',
+                                                fontweight: wt400,
+                                                fontSize: font10,
+                                                color: grey5454,
+                                              ),
+
+                                            ],
+                                          ),
+
+                                        ],
+                                      ),
                                     ),
 
                                   ],
                                 ),
-                              ),
-
-                            ],
+                              ],
+                            ),
                           ),
-                        ],
-                      ),
-                    ),
-                  ),
+                        ),
 
-                  sizedBoxHT10,
-                ],
-              ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 16,),
 
@@ -472,47 +513,91 @@ class ServiceDetailsScreen2 extends StatelessWidget {
         height: 41,
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            InkWell(
-              onTap: (){
-                callNextReplacement(ServiceTechnicianHomeScreen(userId: userId,
-                  userName: userName,
-                  userPhone: userPhone,
-                  userRouteNumber: userRouteNumber,
-                  userRegionId: userRegionId,
-                  userRegion: userRegion,
-                  userDesignation: userDesignation,userPhoto: userPhoto), context);
-              },
-              child: Container(
-                width: width/2.25,
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(50),
-                    color: whiteF4F4,
-                    border: Border.all(color: blue2C3F,width: 1)
-                ),
-                child:  Center(
-                  child: Text_Widget(
-                    text: 'Skip',
-                    fontSize: font14,
-                    color: blue2C3F,
-                    fontweight: wt600,),
-                ),
-
-              ),
-            ),
             Consumer<MainProvider>(
-              builder: (context,mainPro,_) {
+                builder: (context,mainPro,_) {
                 return InkWell(
                   onTap: (){
-                    callNextReplacement(ServiceTechnicianHomeScreen(selectedServiceCategory: "Pending",userId: userId,
+                    callNextReplacement(ServiceTechnicianHomeScreen(userId: userId,
                       userName: userName,
                       userPhone: userPhone,
                       userRouteNumber: userRouteNumber,
                       userRegionId: userRegionId,
                       userRegion: userRegion,
                       userDesignation: userDesignation,userPhoto: userPhoto), context);
+                    serviceReqPro.pendingServicedRequest(request.serviceRequestId);
                     mainPro.setServiceTechCategory("Pending");
                   },
+
+                  child: Container(
+                    width: width/2.25,
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(50),
+                        color: whiteF4F4,
+                        border: Border.all(color: blue2C3F,width: 1)
+                    ),
+                    child:  Center(
+                      child: Text_Widget(
+                        text: 'Skip',
+                        fontSize: font14,
+                        color: blue2C3F,
+                        fontweight: wt600,),
+                    ),
+
+                  ),
+                );
+              }
+            ),
+            Consumer<MainProvider>(
+              builder: (context,mainPro,_) {
+                return InkWell(
+                  onTap: () async {
+                    final dateStr = SerTechPro.selectedDateController.text.trim();
+                    final timeStr = SerTechPro.selectedTimeController.text.trim();
+
+                    if (dateStr.isEmpty || timeStr.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Please select date and time')),
+                      );
+                      return;
+                    }
+
+                    DateTime eta;
+                    try {
+                       eta = DateFormat('dd/MM/yyyy hh:mm a').parse(
+                        "${SerTechPro.selectedDateController.text} ${SerTechPro.selectedTimeController.text}",
+                      );
+                      // Use eta...
+                    } on FormatException {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Invalid date/time format')),
+                      );
+                      return;
+                    }
+
+                    serviceReqPro.inProgressRequest(request.serviceRequestId,eta);
+
+
+
+
+                    // Navigate away …
+                    callNextReplacement(
+                      ServiceTechnicianHomeScreen(
+                        selectedServiceCategory: "In Progress",
+                        userId:        userId,
+                        userName:      userName,
+                        userPhone:     userPhone,
+                        userRouteNumber: userRouteNumber,
+                        userRegionId:  userRegionId,
+                        userRegion:    userRegion,
+                        userDesignation: userDesignation,
+                        userPhoto:     userPhoto,
+                      ),
+                      context,
+                    );
+                    mainPro.setServiceTechCategory("In Progress");
+                  },
+
                   child: Container(
                     width: width/2.25,
                     padding: const EdgeInsets.symmetric(vertical: 10),

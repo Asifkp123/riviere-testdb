@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Salesman/models/serviceRequestSalesman.dart';
 import '../views/homeScreen/facilityPickedUpServiceDetails_Screen.dart';
 import '../views/homeScreen/salesPending_ServiceDetailsInvoice_Screen.dart';
 
@@ -532,7 +533,8 @@ String userRouteNumber,
 String userRegionId,
 String userRegion,
 String userDesignation,
-String userPhoto,
+String userPhoto, ServiceRequestSalesMan request,
+
     ){
   showDialog(
       context: context,
@@ -557,7 +559,7 @@ String userPhoto,
                  color: grey5454,
                ),
                   Text_Widget(
-                   text: "RD987456321359",
+                   text: request.serviceRequestId,
                    fontSize: 16,
                  fontweight: FontWeight.w500,
                  color: black1111,
@@ -577,7 +579,7 @@ String userPhoto,
                              userRouteNumber: userRouteNumber,
                              userRegionId: userRegionId,
                              userRegion: userRegion,
-                             userDesignation: userDesignation,userPhoto: userPhoto), context);
+                             userDesignation: userDesignation,userPhoto: userPhoto,), context);
                           },
                           child: Container(
                             width: width/2.55,
@@ -608,7 +610,7 @@ String userPhoto,
                               userRouteNumber: userRouteNumber,
                               userRegionId: userRegionId,
                               userRegion: userRegion,
-                              userDesignation: userDesignation,userPhoto: userPhoto), context);
+                              userDesignation: userDesignation,userPhoto: userPhoto,request:request), context);
                           },
                           child: Container(
                             width: width/2.55,

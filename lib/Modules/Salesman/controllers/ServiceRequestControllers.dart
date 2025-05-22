@@ -271,19 +271,32 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
   List<ServiceRequestSalesMan> _pendingserviceRequests = [];
   List<ServiceRequestSalesMan> _approvedserviceRequests = [];
+  List<ServiceRequestSalesMan> _pickedupserviceRequests = [];
+  List<ServiceRequestSalesMan> _servicePendingRequests = [];
+  List<ServiceRequestSalesMan> _inprogressserviceRequests= [];
 
 
   String? _error;
   int _pendingServiceRequestsCount = 0;
+  int _pickedupserviceRequestsCount = 0;
+  int _servicePendingRequestsCount = 0;
+  int _inprogressserviceRequestsCount = 0;
 
   int get pendingServiceRequestsCount => _pendingServiceRequestsCount;
-
+  int get pickedupserviceRequestsCount => _pickedupserviceRequestsCount;
+  int get servicePendingRequestsCount => _servicePendingRequestsCount;
+  int get inprogressserviceRequestsCount => _inprogressserviceRequestsCount;
   List<ServiceRequestSalesMan> get pendingserviceRequests =>
       _pendingserviceRequests;
 
   List<ServiceRequestSalesMan> get approvedserviceRequests =>
       _approvedserviceRequests;
-
+  List<ServiceRequestSalesMan> get pickedupserviceRequests =>
+      _pickedupserviceRequests;
+  List<ServiceRequestSalesMan> get servicePendingRequests =>
+      _servicePendingRequests;
+  List<ServiceRequestSalesMan> get inprogressserviceRequests =>
+      _inprogressserviceRequests;
   String? get error => _error;
 
   Future<void> fetchPendingServiceRequests(String salesmanroute) async {
@@ -330,7 +343,125 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
     notifyListeners();
   }
+  Future<void> pendingServicedRequest(String requestId) async {
+    await db.collection('SERVICE_REQUEST').doc(requestId).update({
+      'REQUEST_STATUS': 'SERVICE_PENDING',
 
+
+    });
+
+
+    _pendingserviceRequests.removeWhere((r) => r.serviceRequestId == requestId);
+    _pendingServiceRequestsCount = _pendingserviceRequests.length;
+
+    notifyListeners();
+  }
+  Future<void> inProgressRequest(String requestId, DateTime eta,) async {
+    await db.collection('SERVICE_REQUEST').doc(requestId).update({
+      'REQUEST_STATUS': 'IN_PROGRESS',
+
+      'ESTIMATED_SERVICE_TIME': Timestamp.fromDate(eta),
+    });
+
+
+    _servicePendingRequests.removeWhere((r) => r.serviceRequestId == requestId);
+    _servicePendingRequestsCount = _servicePendingRequests.length;
+
+    notifyListeners();
+  }
+  Future<void> fetchPickUpServiceRequests(String salesmanroute) async {
+    print(salesmanroute + "dddddddddd");
+    try {
+      _isLoading = true;
+      _error = null;
+      notifyListeners();
+
+      final db = FirebaseFirestore.instance;
+      final querySnapshot = await db
+          .collection('SERVICE_REQUEST')
+          .where('REQUEST_STATUS', isEqualTo: 'PICKED_UP')
+          .where('ROUTE', isEqualTo: salesmanroute)
+          .get();
+
+      _pickedupserviceRequests = querySnapshot.docs
+          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
+          .toList();
+      _pickedupserviceRequestsCount = _pickedupserviceRequests.length;
+      _isLoading = false;
+      notifyListeners();
+      print("Fetched ${_pickedupserviceRequests
+          .length} picked service requests for addedById: ");
+    } catch (e) {
+      print('Error fetching service requests: $e');
+      _pickedupserviceRequestsCount = 0; // Reset count on error
+      _pickedupserviceRequests = [];
+      _error = e.toString();
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+  Future<void> fetchServicePendingRequests(String salesmanroute) async {
+    print(salesmanroute + "dddddddddd");
+    try {
+      _isLoading = true;
+      _error = null;
+      notifyListeners();
+
+      final db = FirebaseFirestore.instance;
+      final querySnapshot = await db
+          .collection('SERVICE_REQUEST')
+          .where('REQUEST_STATUS', isEqualTo: 'SERVICE_PENDING')
+          .where('ROUTE', isEqualTo: salesmanroute)
+          .get();
+
+      _servicePendingRequests = querySnapshot.docs
+          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
+          .toList();
+      _servicePendingRequestsCount = _servicePendingRequests.length;
+      _isLoading = false;
+      notifyListeners();
+      print("Fetched ${_servicePendingRequests
+          .length} picked service requests for addedById: ");
+    } catch (e) {
+      print('Error fetching service requests: $e');
+      _servicePendingRequestsCount = 0; // Reset count on error
+      _servicePendingRequests = [];
+      _error = e.toString();
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+  Future<void> fetchInProgressServiceRequests(String salesmanroute) async {
+    print(salesmanroute + "dddddddddd");
+    try {
+      _isLoading = true;
+      _error = null;
+      notifyListeners();
+
+      final db = FirebaseFirestore.instance;
+      final querySnapshot = await db
+          .collection('SERVICE_REQUEST')
+          .where('REQUEST_STATUS', isEqualTo: 'IN_PROGRESS')
+          .where('ROUTE', isEqualTo: salesmanroute)
+          .get();
+
+      _inprogressserviceRequests = querySnapshot.docs
+          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
+          .toList();
+      _inprogressserviceRequestsCount = _inprogressserviceRequests.length;
+      _isLoading = false;
+      notifyListeners();
+      print("Fetched ${_inprogressserviceRequests
+          .length} picked service requests for addedById: ");
+    } catch (e) {
+      print('Error fetching service requests: $e');
+      _inprogressserviceRequestsCount = 0; // Reset count on error
+      _inprogressserviceRequests = [];
+      _error = e.toString();
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
   Future<void> fetchApprovedServiceRequests(String salesmanroute) async {
     try {
       _isLoading = true;

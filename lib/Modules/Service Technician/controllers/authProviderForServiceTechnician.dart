@@ -519,7 +519,6 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
   //   notifyListeners();
   // }
   Future<void> login(BuildContext context) async {
-    final serviceTechnicianProvider = Provider.of<ServiceTechnicianProvider>(context, listen: false);
     print("rhbbhhfhfh");
     if (_isLoading) return;
 
