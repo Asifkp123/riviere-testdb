@@ -13,7 +13,8 @@ import '../Controllers/casher_controller.dart';
 
 class TotalReceivedAmountForCashier extends StatelessWidget {
   String fromWhere;
-   TotalReceivedAmountForCashier({super.key,required this.fromWhere});
+  final bool isHeadCashier;
+   TotalReceivedAmountForCashier({super.key,required this.fromWhere,this.isHeadCashier = false,});
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -128,12 +129,15 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
-          // Consumer<CashierProvider>(
-          //     builder: (context32,cashierPro,child) {
-          //       print("object "+ cashierPro.searchStaffName,);
-          //       return _buildSalesmanCard(cashierPro.searchStaffType, cashierPro.searchStaffName, Colors.black);
-          //     }
-          // ),
+
+          Consumer<CashierProvider>(
+              builder: (context32,cashierPro,child) {
+                print("object "+ cashierPro.searchStaffName,);
+                return isHeadCashier
+                    ? const SizedBox.shrink() // Show empty SizedBox when headCashier is true
+                    :  _buildSalesmanCard(cashierPro.searchStaffType, cashierPro.searchStaffName, Colors.black);
+              }
+          ),
         ],
       ),
     );

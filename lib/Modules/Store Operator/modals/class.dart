@@ -12,6 +12,8 @@ class LoadedClass {
   String productName;
   TextEditingController controller;
   String productCategory;
+  String subCategoryName;
+  String subCategoryId;
   int quantity;
   String transferType;
   String transferId;
@@ -22,11 +24,16 @@ class LoadedClass {
     this.regionalPrices,
     this.productName = '',
     this.productCategory = '',
+    this.subCategoryName = '',
+    this.subCategoryId= '',
     this.quantity = 0,
     this.transferType = '',
     this.transferId = '',
   }) : controller = TextEditingController();
 }
+
+
+
 
 
 class UnloadedClass {
@@ -35,6 +42,8 @@ class UnloadedClass {
   Map<String, RegionPrice>? regionalPrices;
   TextEditingController controller;
   String productCategory;
+  String subCategoryName;
+  String subCategoryId;
   int quantity;
   String transferType;
   String transferId;
@@ -44,6 +53,8 @@ class UnloadedClass {
     this.productName = '',
     this.regionalPrices,
     this.productCategory = '',
+    this.subCategoryName = '',
+    this.subCategoryId= '',
     this.quantity = 0,
     this.transferType = '',
     this.transferId = '',

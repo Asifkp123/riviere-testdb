@@ -76,6 +76,77 @@ class AdminProvider with ChangeNotifier {
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
   firebase_storage.Reference ref = FirebaseStorage.instance.ref("IMAGEURL");
+
+// sub category function...
+  String? _selectedSubCategory;
+
+  String? get selectedSubCategory => _selectedSubCategory;
+
+  void setSelectedSubCategory(String value) {
+    _selectedSubCategory = value;
+    notifyListeners();
+  }
+
+  List<SubCategoryClass> subCategoriesList = [];
+  Future<void> addSubCategoryToFirestore(BuildContext context) async {
+    try {
+      final String docId = DateTime.now().millisecondsSinceEpoch.toString();
+      final String subCategoryId = docId;
+
+      await FirebaseFirestore.instance.collection('SUB_CATEGORY').doc(docId).set({
+        'SUB_CATEGORY_ID': subCategoryId,
+        'SUB_CATEGORY_NAME': _selectedSubCategory,
+        'MAIN_CATEGORY_ID': '',
+        'MAIN_CATEGORY_NAME':'' ,
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Sub-category added successfully')),
+      );
+
+      _selectedSubCategory = null;
+      notifyListeners();
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to add sub-category: $e')),
+      );
+    }
+  }
+
+
+  Future<void> getSubCategoriesByMainCategory(String mainCategoryId) async {
+    try {
+      subCategoriesList.clear();
+
+      QuerySnapshot subcategorySnapshot = await db
+          .collection("SUB_CATEGORY")  // Make sure collection name is correct
+          .where("MAIN_CATEGORY_ID", isEqualTo: mainCategoryId)
+          .get();
+
+      print("Subcategories found: ${subcategorySnapshot.docs.length}");
+
+      for (var doc in subcategorySnapshot.docs) {
+        subCategoriesList.add(
+          SubCategoryClass(
+            subCategoryId: doc.get("SUB_CATEGORY_ID"),
+            subCategoryName: doc.get("SUB_CATEGORY_NAME"),
+            mainCategoryId: doc.get("MAIN_CATEGORY_ID"),
+            mainCategoryName: doc.get("MAIN_CATEGORY_NAME"),
+          ),
+        );
+      }
+
+      // Reset selected subcategory when main category changes
+      _selectedSubCategory = null;
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching subcategories: $e");
+    }
+  }
+
+
+
   int _selectedIndex = 0;
   String _selectedCity = 'All';
 
@@ -2326,6 +2397,170 @@ class AdminProvider with ChangeNotifier {
   // Add Products...........
   bool isAddProductLoading = false;
 
+  // void addProduct(BuildContext context) async {
+  //   isAddProductLoading = true;
+  //   notifyListeners();
+  //
+  //   // Upload image first
+  //   productImageUrl = await uploadProductImageToFirebase();
+  //
+  //   await getProductCategories();
+  //   String productId = DateTime
+  //       .now()
+  //       .millisecondsSinceEpoch
+  //       .toString();
+  //
+  //   String selectedCategoryId = '';
+  //   for (ProductCategoriesClass category in productCategoriesList) {
+  //     if (category.productCategoryName == _selectedCategoryForProducts) {
+  //       selectedCategoryId = category.productCategoryId;
+  //       break;
+  //     }
+  //   }
+  //
+  //   // Map for region-based prices
+  //   Map<String, dynamic> productPrices = {};
+  //
+  //   // for (var region in _regionsList) {
+  //   //   String regionKey = region.regionName;
+  //   //
+  //   //   switch (regionKey) {
+  //   //     case "Dubai":
+  //   //       productPrices[regionKey] = {
+  //   //         "OFF_PRICE":
+  //   //         double.tryParse(productOffPriceDubaiController.text) ?? 0.0,
+  //   //         "PRICE": double.tryParse(productPriceDubaiController.text) ?? 0.0,
+  //   //         "OFFER_PRICE":
+  //   //         double.tryParse(productOfferPriceDubaiController.text) ?? 0.0,
+  //   //       };
+  //   //       break;
+  //   //     case "Abu Dhabi":
+  //   //       productPrices[regionKey] = {
+  //   //         "OFF_PRICE":
+  //   //         double.tryParse(productOffPriceAbuDhabiController.text) ?? 0.0,
+  //   //         "PRICE":
+  //   //         double.tryParse(productPriceAbuDhabiController.text) ?? 0.0,
+  //   //         "OFFER_PRICE":
+  //   //         double.tryParse(productOfferPriceAbuDhabiController.text) ??
+  //   //             0.0,
+  //   //       };
+  //   //       break;
+  //   //     case "Al Ain":
+  //   //       productPrices[regionKey] = {
+  //   //         "OFF_PRICE":
+  //   //         double.tryParse(productOffPriceAlAinController.text) ?? 0.0,
+  //   //         "PRICE": double.tryParse(productPriceAlAinController.text) ?? 0.0,
+  //   //         "OFFER_PRICE":
+  //   //         double.tryParse(productOfferPriceAlAinController.text) ?? 0.0,
+  //   //       };
+  //   //       break;
+  //   //     case "Sharjah":
+  //   //       productPrices[regionKey] = {
+  //   //         "OFF_PRICE":
+  //   //         double.tryParse(productOffPriceSharjahController.text) ?? 0.0,
+  //   //         "PRICE": double.tryParse(productPriceSharjaController.text) ?? 0.0,
+  //   //         "OFFER_PRICE":
+  //   //         double.tryParse(productOfferPriceSharjahController.text) ?? 0.0,
+  //   //       };
+  //   //       break;
+  //   //     case "Ajman":
+  //   //       productPrices[regionKey] = {
+  //   //         "OFF_PRICE":
+  //   //         double.tryParse(productOffPriceAjmanController.text) ?? 0.0,
+  //   //         "PRICE": double.tryParse(productPriceAjmanController.text) ?? 0.0,
+  //   //         "OFFER_PRICE":
+  //   //         double.tryParse(productOfferPriceAjmanController.text) ?? 0.0,
+  //   //       };
+  //   //       break;
+  //   //     default:
+  //   //
+  //   //       productPrices[regionKey] = {
+  //   //         "OFF_PRICE": 0.0,
+  //   //         "PRICE": 0.0,
+  //   //         "OFFER_PRICE": 0.0,
+  //   //       };
+  //   //   }
+  //   // }
+  //   for (var region in _regionsList) {
+  //     final regionId = region.regionId; // Use this as key
+  //     final regionName = region.regionName;
+  //
+  //     double offPrice = double.tryParse(getDiscountController(regionId).text) ??
+  //         0.0;
+  //     double price = double.tryParse(getPriceController(regionId).text) ?? 0.0;
+  //     double offerPrice = double.tryParse(
+  //         getOfferPriceController(regionId).text) ?? 0.0;
+  //
+  //     productPrices[regionName] = {
+  //       "OFF_PRICE": offPrice,
+  //       "PRICE": price,
+  //       "OFFER_PRICE": offerPrice,
+  //     };
+  //   }
+  //   // Prepare the product data
+  //   Map<String, dynamic> addProduct = {
+  //     "PRODUCT_ID": productId,
+  //     "PRODUCT_NAME": productNameController.text,
+  //     "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+  //     "PRODUCT_CATEGORY_ID": selectedCategoryId,
+  //     "PRODUCT_IMAGE": productImageUrl,
+  //     "PRODUCT_DESCRIPTION": productDescriptionController.text,
+  //     "ADDED_BY": "",
+  //     "ADDED_BY_NAME": "",
+  //     "ADDED_TIME": DateTime.now(),
+  //     "PRODUCT_PRICE": productPrices,
+  //   };
+  //
+  //
+  //   Future.microtask(() async {
+  //     db
+  //         .collection("PRODUCTS")
+  //         .doc(productId)
+  //         .set(addProduct, SetOptions(merge: true));
+  //
+  //     List<String> stockDocIds = [];
+  //     try {
+  //       QuerySnapshot stockSnapshot = await db.collection("STOCKS").get();
+  //
+  //       for (var doc in stockSnapshot.docs) {
+  //         stockDocIds.add(doc.id);
+  //       }
+  //
+  //       print("Fetched ${stockDocIds.length} stock document IDs");
+  //     } catch (e) {
+  //       print("Error fetching stock document IDs: $e");
+  //     }
+  //
+  //
+  //     Map<String, dynamic> regionProductData = {
+  //       "NAME": productNameController.text,
+  //       "PRODUCT_ID": productId,
+  //       "STOCK": 0,
+  //       "LAST_UPDATE": "",
+  //     };
+  //
+  //     for (String stockDocId in stockDocIds) {
+  //       await db
+  //           .collection("STOCKS")
+  //           .doc(stockDocId)
+  //           .collection("PRODUCTS")
+  //           .doc(productId)
+  //           .set(regionProductData);
+  //     }
+  //   });
+  //
+  //
+  //   // Refresh UI
+  //   getAllProducts();
+  //   getProductCategories();
+  //   getProductsPriceByCategory();
+  //
+  //   // Reset selected image
+  //   selectedProductImage = null;
+  //
+  //   isAddProductLoading = false;
+  //   notifyListeners();
+  // }
   void addProduct(BuildContext context) async {
     isAddProductLoading = true;
     notifyListeners();
@@ -2334,10 +2569,7 @@ class AdminProvider with ChangeNotifier {
     productImageUrl = await uploadProductImageToFirebase();
 
     await getProductCategories();
-    String productId = DateTime
-        .now()
-        .millisecondsSinceEpoch
-        .toString();
+    String productId = DateTime.now().millisecondsSinceEpoch.toString();
 
     String selectedCategoryId = '';
     for (ProductCategoriesClass category in productCategoriesList) {
@@ -2347,78 +2579,37 @@ class AdminProvider with ChangeNotifier {
       }
     }
 
+    String selectedSubCategoryId = '';
+    String selectedSubCategoryName = '';
+
+    if (selectedSubCategory != null) {
+
+      try {
+        QuerySnapshot subcategorySnapshot = await db
+            .collection("SUB_CATEGORY")
+            .where("SUB_CATEGORY_NAME", isEqualTo: selectedSubCategory)
+            .where("MAIN_CATEGORY_ID", isEqualTo: selectedCategoryId)
+            .get();
+
+        if (subcategorySnapshot.docs.isNotEmpty) {
+          selectedSubCategoryId = subcategorySnapshot.docs.first.get("SUB_CATEGORY_ID");
+          selectedSubCategoryName = subcategorySnapshot.docs.first.get("SUB_CATEGORY_NAME");
+        }
+      } catch (e) {
+        print("Error fetching subcategory: $e");
+      }
+    }
+
     // Map for region-based prices
     Map<String, dynamic> productPrices = {};
 
-    // for (var region in _regionsList) {
-    //   String regionKey = region.regionName;
-    //
-    //   switch (regionKey) {
-    //     case "Dubai":
-    //       productPrices[regionKey] = {
-    //         "OFF_PRICE":
-    //         double.tryParse(productOffPriceDubaiController.text) ?? 0.0,
-    //         "PRICE": double.tryParse(productPriceDubaiController.text) ?? 0.0,
-    //         "OFFER_PRICE":
-    //         double.tryParse(productOfferPriceDubaiController.text) ?? 0.0,
-    //       };
-    //       break;
-    //     case "Abu Dhabi":
-    //       productPrices[regionKey] = {
-    //         "OFF_PRICE":
-    //         double.tryParse(productOffPriceAbuDhabiController.text) ?? 0.0,
-    //         "PRICE":
-    //         double.tryParse(productPriceAbuDhabiController.text) ?? 0.0,
-    //         "OFFER_PRICE":
-    //         double.tryParse(productOfferPriceAbuDhabiController.text) ??
-    //             0.0,
-    //       };
-    //       break;
-    //     case "Al Ain":
-    //       productPrices[regionKey] = {
-    //         "OFF_PRICE":
-    //         double.tryParse(productOffPriceAlAinController.text) ?? 0.0,
-    //         "PRICE": double.tryParse(productPriceAlAinController.text) ?? 0.0,
-    //         "OFFER_PRICE":
-    //         double.tryParse(productOfferPriceAlAinController.text) ?? 0.0,
-    //       };
-    //       break;
-    //     case "Sharjah":
-    //       productPrices[regionKey] = {
-    //         "OFF_PRICE":
-    //         double.tryParse(productOffPriceSharjahController.text) ?? 0.0,
-    //         "PRICE": double.tryParse(productPriceSharjaController.text) ?? 0.0,
-    //         "OFFER_PRICE":
-    //         double.tryParse(productOfferPriceSharjahController.text) ?? 0.0,
-    //       };
-    //       break;
-    //     case "Ajman":
-    //       productPrices[regionKey] = {
-    //         "OFF_PRICE":
-    //         double.tryParse(productOffPriceAjmanController.text) ?? 0.0,
-    //         "PRICE": double.tryParse(productPriceAjmanController.text) ?? 0.0,
-    //         "OFFER_PRICE":
-    //         double.tryParse(productOfferPriceAjmanController.text) ?? 0.0,
-    //       };
-    //       break;
-    //     default:
-    //
-    //       productPrices[regionKey] = {
-    //         "OFF_PRICE": 0.0,
-    //         "PRICE": 0.0,
-    //         "OFFER_PRICE": 0.0,
-    //       };
-    //   }
-    // }
     for (var region in _regionsList) {
-      final regionId = region.regionId; // Use this as key
+      final regionId = region.regionId;
       final regionName = region.regionName;
 
-      double offPrice = double.tryParse(getDiscountController(regionId).text) ??
-          0.0;
+      double offPrice = double.tryParse(getDiscountController(regionId).text) ?? 0.0;
       double price = double.tryParse(getPriceController(regionId).text) ?? 0.0;
-      double offerPrice = double.tryParse(
-          getOfferPriceController(regionId).text) ?? 0.0;
+      double offerPrice = double.tryParse(getOfferPriceController(regionId).text) ?? 0.0;
 
       productPrices[regionName] = {
         "OFF_PRICE": offPrice,
@@ -2426,12 +2617,15 @@ class AdminProvider with ChangeNotifier {
         "OFFER_PRICE": offerPrice,
       };
     }
-    // Prepare the product data
+
+    // Prepare the product data with subcategory information
     Map<String, dynamic> addProduct = {
       "PRODUCT_ID": productId,
       "PRODUCT_NAME": productNameController.text,
       "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
       "PRODUCT_CATEGORY_ID": selectedCategoryId,
+      "SUB_CATEGORY_ID": selectedSubCategoryId,
+      "SUB_CATEGORY_NAME": selectedSubCategoryName,
       "PRODUCT_IMAGE": productImageUrl,
       "PRODUCT_DESCRIPTION": productDescriptionController.text,
       "ADDED_BY": "",
@@ -2439,7 +2633,6 @@ class AdminProvider with ChangeNotifier {
       "ADDED_TIME": DateTime.now(),
       "PRODUCT_PRICE": productPrices,
     };
-
 
     Future.microtask(() async {
       db
@@ -2460,7 +2653,6 @@ class AdminProvider with ChangeNotifier {
         print("Error fetching stock document IDs: $e");
       }
 
-
       Map<String, dynamic> regionProductData = {
         "NAME": productNameController.text,
         "PRODUCT_ID": productId,
@@ -2478,7 +2670,6 @@ class AdminProvider with ChangeNotifier {
       }
     });
 
-
     // Refresh UI
     getAllProducts();
     getProductCategories();
@@ -2490,7 +2681,6 @@ class AdminProvider with ChangeNotifier {
     isAddProductLoading = false;
     notifyListeners();
   }
-
   // product image pick Function..........
 
   Uint8List? selectedProductImage;
