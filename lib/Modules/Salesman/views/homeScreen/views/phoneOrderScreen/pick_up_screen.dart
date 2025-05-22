@@ -159,7 +159,7 @@ class PickUpScreen extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                      // pickupSuccessAlertDialog(context);
+                      // pickupSuccessAlertDialog(context,addedById,addedByName,addedByPhone);
                       callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:requestId), context);
                     },
                     child: Container(

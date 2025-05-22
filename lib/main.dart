@@ -106,6 +106,7 @@ import 'Modules/Salesman/controllers/salesManProvider.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'Modules/Salesman/views/homeScreen/views/InvoiceScreen.dart';
 import 'Modules/Salesman/views/splashScreen/splashScreenForSalesMan.dart';
+import 'Modules/Service Technician/Providers/serviceTechnicianProvider.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
 import 'Modules/Store Operator/Provider/DbProviderForStoreOperator.dart';
@@ -420,6 +421,8 @@ void main() async {
           create: (context) => MapProvider(),),
         ChangeNotifierProvider(
           create: (context) => Servicerequestcontrollers(),),
+        ChangeNotifierProvider(   create: (context) => ServiceTechnicianProvider()),
+
   ], child: const MyApp()));
 }
 
@@ -455,14 +458,14 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForSalesManager(),
             // home:  SplashScreen(),
             // home: LoginScreenForCustomerCare(),
-            home: SplashScreenForStoreOperator(),
+            // home: SplashScreenForStoreOperator(),
             //  home: SplashScreenForStoreManager(),
             // home: HomeScreenForAdmin(),
             // home: LoginScreenForCashier/(),
             // home: LoopScreen(),
             // home: SplashScreenForCashier(),
             // home: SplashScreenForDriver(),
-            // home: SplashScreenForSE(),
+            home: SplashScreenForServiceTechnician(),
             // home: SplashScreenForHeadCashier(),
             // home: LoginScreenForHC(),
             //  home: LoginScreenForHC(),
