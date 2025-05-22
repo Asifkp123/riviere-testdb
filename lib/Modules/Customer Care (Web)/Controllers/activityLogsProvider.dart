@@ -874,8 +874,7 @@ String selectedCustomerRegion="";
           phoneOrderPaymentStatus,
         map["CUSTOMER_PHONE"],
         map["SHIFTING_LOCATION"]?.toString()??"No Location selected",
-
-
+        map["CANCELLATION_REASON"]??"",
       ));
 
       print("Processed document: ${map["CUSTOMER_ID"] ?? "Unknown"}");
@@ -889,7 +888,13 @@ String selectedCustomerRegion="";
   }
 
 
-
+clearCancelCt(){
+  cancellationReasonCt.clear();
+  customerMessageCt.clear();
+  notifyListeners();
+}
+  TextEditingController cancellationReasonCt = TextEditingController();
+  TextEditingController customerMessageCt = TextEditingController();
 
   Future<void> cancelPhoneOrderByCustomerCare(String docID,int index,BuildContext context) async {
     HashMap<String, Object> phoneOrderMap = HashMap();
@@ -904,6 +909,9 @@ String selectedCustomerRegion="";
     phoneOrderMap["CANCELLED_BY_NAME"]=agentName;
     phoneOrderMap["CANCELLED_BY_DESIGNATION"]=agentDesignation!;
     phoneOrderMap["PHONE_ORDER_STATUS"]="CANCELLED";
+    phoneOrderMap["CALL_TYPE"]="CANCELLED_ORDER";
+    phoneOrderMap["CANCELLATION_REASON"]=cancellationReasonCt.text;
+    phoneOrderMap["CUSTOMER_MESSAGE"]=customerMessageCt.text;
     phoneOrderMap["CANCELLED_DATE"]=FieldValue.serverTimestamp();
     phoneOrderMap["CANCELLED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
 

@@ -25,6 +25,7 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Inventory%20Transfer/inventory_warehouse_storemanager_web.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../Providers/MainProvider.dart';
 import '../../../Providers/ServiceAgrementProvider.dart';
 import '../Controllers/authProviderForCustomerCare.dart';
 import '../Controllers/home_screen_provider.dart';
@@ -187,10 +188,15 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                             InkWell(
                                               onTap: () async {
                                                 if(carePro.searchController.text.isNotEmpty){
+                                                  carePro.tempCustomerMessageController.clear();
+                                                  carePro.messageController.clear();
+                                                  carePro.notifyListeners();
                                                   var customers = await carePro.fetchCustomerDetailsNewStructure(carePro.searchController.text,context);
                                                   if (customers != null) {
                                                     String? region = customers.first['REGION']; // Use first customer's region
                                                     String? cusID = customers.first['CUSTOMER_ID'];
+                                                    print("customer id ... ${activityLogPro.selectedCustomerID}");
+                                                    carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
                                                   carePro.getAllProducts(region);
                                                     activityLogPro.applyInitalActivityLogs("");
                                                     activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
@@ -288,50 +294,56 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                         ),
                                       ),
                                       sizedBoxWT10,
-                                      InkWell(
-                                        onTap: () {
-                                          ///asif
-                                          pendingTaskPro.fetchInitalPendingTasks("CALL_BACK");
+                                      Consumer2<MainProvider,PendingTasksProvider>(
+                                          builder: (context1,mainPro,pendingTaskPro,child) {
+                                          return InkWell(
+                                            onTap: () {
+                                              ///asif
+                                              mainPro.setSelectedCategory('Call Back');
+                                              pendingTaskPro. getPendingTasksHeaderCount();
+                                              pendingTaskPro.fetchInitalPendingTasks("CALL_BACK");
 
-                                          callNext(
-                                              const PendingTasksHomeForCustomerCare(),
-                                              context);
-                                        },
-                                        child: Container(
-                                          width: width / 7.1,
-                                          height: height / 16,
-                                          decoration: BoxDecoration(
-                                              color: whiteFFFF,
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color:
-                                                      Colors.grey.withOpacity(0.5),
-                                                  spreadRadius: -4,
-                                                  blurRadius: 13,
-                                                  offset: const Offset(0, 5),
-                                                ),
-                                              ]),
-                                          // color: whiteFFFF,
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Image.asset(
-                                                "assets/icons/pendingTaskBlue.png",
-                                                scale: 5.5,
+                                              callNext(
+                                                  const PendingTasksHomeForCustomerCare(),
+                                                  context);
+                                            },
+                                            child: Container(
+                                              width: width / 7.1,
+                                              height: height / 16,
+                                              decoration: BoxDecoration(
+                                                  color: whiteFFFF,
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color:
+                                                          Colors.grey.withOpacity(0.5),
+                                                      spreadRadius: -4,
+                                                      blurRadius: 13,
+                                                      offset: const Offset(0, 5),
+                                                    ),
+                                                  ]),
+                                              // color: whiteFFFF,
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  Image.asset(
+                                                    "assets/icons/pendingTaskBlue.png",
+                                                    scale: 5.5,
+                                                  ),
+                                                  sizedBoxWT5,
+                                                  Text_Widget(
+                                                    text: "Pending Task",
+                                                    fontSize: font11,
+                                                    fontweight: wt600,
+                                                    color: black0000,
+                                                  )
+                                                ],
                                               ),
-                                              sizedBoxWT5,
-                                              Text_Widget(
-                                                text: "Pending Task",
-                                                fontSize: font11,
-                                                fontweight: wt600,
-                                                color: black0000,
-                                              )
-                                            ],
-                                          ),
-                                        ),
+                                            ),
+                                          );
+                                        }
                                       ),
                                       sizedBoxWT10,
                                       InkWell(
@@ -851,6 +863,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                 String? region = customers.first['REGION']; // Use first customer's region
                 String? cusID = customers.first['CUSTOMER_ID'];
                 carePro.getAllProducts(region);
+
                 activityLogPro.applyInitalActivityLogs("");
                 activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
                 activityLogPro.getUserName();

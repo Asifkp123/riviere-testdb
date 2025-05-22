@@ -22,120 +22,126 @@ class CancelOrder_showDialogue extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text_Widget(
-            text: "Cancel Order",
-            fontSize: font12,
-            fontweight: wt600,
-            color: black1111,
-          ),
-          sizedBoxHT10,
-          Padding(
-            padding: const EdgeInsets.only(right: 130),
-            child: Text_Widget(
-              text: "Cancellation Reason",
-              fontSize: font10,
-              fontweight: wt400,
-              color: grey5454,
-            ),
-          ),
-          Container(
-            height: height / 18,
-            width: width / 5,
-            decoration: BoxDecoration(
-              color: whiteFFFF,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Padding(
-              padding: EdgeInsets.only(left: 12),
-              child: TextField(
-                decoration: InputDecoration(
-                  hintText: "Reason",
-                  hintStyle: TextStyle(fontSize: font10, color: grey5454),
-                  border: InputBorder.none,
-                ),
-                style: TextStyle(fontSize: font10, color: grey5454),
-              ),
-            ),
-          ),
-          sizedBoxHT10,
-          Container(
-            height: height / 15,
-            width: width / 5,
-            decoration: BoxDecoration(
-              color: whiteFFFF,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric( horizontal: 5),
-              child: TextField(
-                decoration: InputDecoration(
-                  hintText: "Customer Message",
-                  hintStyle: TextStyle(fontSize: font10, color: grey5454),
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.only(left: 8),
-                ),
-                style: TextStyle(fontSize: font10, color: grey5454),
-              ),
-            ),
-          ),
-          sizedBoxHT20,
-          Row(
+      content:   Consumer<ActivityLogsProvider>(
+          builder: (context1,value10,child) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              InkWell(
-                onTap: () {
-                  back(context);
-                },
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 5),
-                  width: width / 10,
-                  height: height / 25,
-                  decoration: BoxDecoration(
-                      border: Border.all(color: black1111),
-                      borderRadius: BorderRadius.circular(15)),
-                  child: Center(
-                    child: Text_Widget(
-                      text: "Close",
-                      fontSize: font12,
-                      fontweight: wt500,
-                      color: black1111,
+              Text_Widget(
+                text: "Cancel Order",
+                fontSize: font12,
+                fontweight: wt600,
+                color: black1111,
+              ),
+              sizedBoxHT10,
+              Padding(
+                padding: const EdgeInsets.only(right: 130),
+                child: Text_Widget(
+                  text: "Cancellation Reason",
+                  fontSize: font10,
+                  fontweight: wt400,
+                  color: grey5454,
+                ),
+              ),
+              Container(
+                height: height / 18,
+                width: width / 5,
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.only(left: 12),
+                  child: TextField(
+                    controller:value10.cancellationReasonCt ,
+                    decoration: InputDecoration(
+                      hintText: "Reason",
+                      hintStyle: TextStyle(fontSize: font10, color: grey5454),
+                      border: InputBorder.none,
                     ),
+                    style: TextStyle(fontSize: font10, color: grey5454),
                   ),
                 ),
               ),
-              sizedBoxWT10,
-              Consumer<ActivityLogsProvider>(
-                builder: (context1,value10,child) {
-                  return InkWell(
+              sizedBoxHT10,
+              Container(
+                height: height / 15,
+                width: width / 5,
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric( horizontal: 5),
+                  child: TextField(
+                    controller:value10.customerMessageCt ,
+                    decoration: InputDecoration(
+                      hintText: "Customer Message",
+                      hintStyle: TextStyle(fontSize: font10, color: grey5454),
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.only(left: 8),
+                    ),
+                    style: TextStyle(fontSize: font10, color: grey5454),
+                  ),
+                ),
+              ),
+              sizedBoxHT20,
+              Row(
+                children: [
+                  InkWell(
                     onTap: () {
-                      value10.cancelPhoneOrderByCustomerCare(id,index,context);
-
+                      back(context);
                     },
                     child: Container(
                       padding: EdgeInsets.symmetric(horizontal: 5),
                       width: width / 10,
                       height: height / 25,
                       decoration: BoxDecoration(
-                          border: Border.all(color: red30000),
-                          borderRadius: BorderRadius.circular(15),
-                          color: red30000),
+                          border: Border.all(color: black1111),
+                          borderRadius: BorderRadius.circular(15)),
                       child: Center(
                         child: Text_Widget(
-                          text: "Cancel Order",
+                          text: "Close",
                           fontSize: font12,
                           fontweight: wt500,
-                          color: whiteFFFF,
+                          color: black1111,
                         ),
                       ),
                     ),
-                  );
-                }
-              ),
+                  ),
+                  sizedBoxWT10,
+                  Consumer<ActivityLogsProvider>(
+                    builder: (context1,value10,child) {
+                      return InkWell(
+                        onTap: () {
+                          value10.cancelPhoneOrderByCustomerCare(id,index,context);
+
+                        },
+                        child: Container(
+                          padding: EdgeInsets.symmetric(horizontal: 5),
+                          width: width / 10,
+                          height: height / 25,
+                          decoration: BoxDecoration(
+                              border: Border.all(color: red30000),
+                              borderRadius: BorderRadius.circular(15),
+                              color: red30000),
+                          child: Center(
+                            child: Text_Widget(
+                              text: "Cancel Order",
+                              fontSize: font12,
+                              fontweight: wt500,
+                              color: whiteFFFF,
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                  ),
+                ],
+              )
             ],
-          )
-        ],
+          );
+        }
       ),
     );
   }

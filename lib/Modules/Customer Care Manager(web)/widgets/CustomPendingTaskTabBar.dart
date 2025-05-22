@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Providers/MainProvider.dart';
+import '../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import '../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 
 class CustomPendingTaskTabs extends StatelessWidget {
   bool pendingTasksFrom;
@@ -20,8 +22,8 @@ class CustomPendingTaskTabs extends StatelessWidget {
     double tabWidth = (screenWidth - 32 - 20) / 3;
     tabWidth = tabWidth.clamp(150.0, 288.0);
 
-    return Consumer<MainProvider>(
-      builder: (context, provider, child) {
+    return Consumer2<MainProvider,PendingTasksProvider>(
+      builder: (context,provider, pendingPro,child) {
         String selectedCategory = provider.selectedPTCategory;
 
         return Row(
@@ -35,7 +37,7 @@ class CustomPendingTaskTabs extends StatelessWidget {
               selectedCategory,
               tabWidth,
               onCategorySelected,
-              provider,'11'
+              provider,'${pendingPro.totalCallBackCount}'
             ),
             const SizedBox(width: 10),
             _buildTab(
@@ -44,7 +46,7 @@ class CustomPendingTaskTabs extends StatelessWidget {
               selectedCategory,
               tabWidth,
               onCategorySelected,
-              provider,'51'
+              provider,'${pendingPro.totalAssignToCallCenterCount}'
             ),
             const SizedBox(width: 10),
             _buildTab(
@@ -53,7 +55,7 @@ class CustomPendingTaskTabs extends StatelessWidget {
               selectedCategory,
               tabWidth,
               onCategorySelected,
-              provider,'19'
+              provider,'${pendingPro.totalCancelledOrdersCount}'
             ),
           ],
         );
