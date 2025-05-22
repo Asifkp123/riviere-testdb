@@ -1136,7 +1136,6 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                           );
                         },
                       ),
-
                       ///Accessories unloaded list......
                       sizedBoxHT10,
                       Consumer<DbProviderForStoreOperator>(
