@@ -588,3 +588,18 @@ class DsrClearanceRequestsModelForAdmin {
 
       );
 }
+
+
+class SubCategoryClass {
+  final String subCategoryId;
+  final String subCategoryName;
+  final String mainCategoryId;
+  final String mainCategoryName;
+
+  SubCategoryClass({
+    required this.subCategoryId,
+    required this.subCategoryName,
+    required this.mainCategoryId,
+    required this.mainCategoryName,
+  });
+}

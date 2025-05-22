@@ -455,7 +455,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForSalesManager(),
             home:  SplashScreen(),
             // home: LoginScreenForCustomerCare(),
-            // home: SplashScreenForStoreOperator(),
+            home: SplashScreenForStoreOperator(),
             //  home: SplashScreenForStoreManager(),
             // home: HomeScreenForAdmin(),
             // home: LoginScreenForCashier/(),

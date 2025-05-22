@@ -122,8 +122,8 @@ class DetailsPageStockTransfer extends StatelessWidget {
                         backgroundColor: greenFFBA,
                         bottleImagePath: 'assets/bottleFilled_Img.png',
                         quantityBoxColor: greenFFD9,
-                        bottleText: value.fiveGallonList.isNotEmpty
-                            ? value.fiveGallonList.first.productName
+                        bottleText: value.filledFiveGallonList.isNotEmpty
+                            ? value.filledFiveGallonList.first.productName
                             : 'loading.....',
                         packageImagePath: 'assets/icons/package-received.png',
                         // productId:value.fiveGallonList.first.productId  ,
@@ -135,7 +135,9 @@ class DetailsPageStockTransfer extends StatelessWidget {
                         backgroundColor: greenFFBA,
                         bottleImagePath: 'assets/bottleEmpty_Img.png',
                         quantityBoxColor: greenFFD9,
-                        bottleText: 'Empty Five Gallon Bottle',
+                        bottleText: value.emptyFiveGallonList.isNotEmpty
+                            ? value.emptyFiveGallonList.first.productName
+                            : 'Loading...',
                         packageImagePath: 'assets/icons/package-received.png',
                         // productId: '',
                       ),
@@ -274,8 +276,8 @@ class DetailsPageStockTransfer extends StatelessWidget {
                         backgroundColor: redD0CA,
                         bottleImagePath: 'assets/bottleFilled_Img.png',
                         quantityBoxColor: redDFDB,
-                        bottleText: value.fiveGallonList.isNotEmpty
-                            ? value.fiveGallonList.first.productName
+                        bottleText: value.filledFiveGallonList.isNotEmpty
+                            ? value.filledFiveGallonList.first.productName
                             : 'loading.....',
                         packageImagePath: 'assets/icons/package-received.png',
                         // productId:value.fiveGallonList.first.productId  ,
@@ -286,7 +288,9 @@ class DetailsPageStockTransfer extends StatelessWidget {
                         backgroundColor: redD0CA,
                         bottleImagePath: 'assets/bottleEmpty_Img.png',
                         quantityBoxColor: redDFDB,
-                        bottleText: 'Empty Five Gallon Bottle',
+                        bottleText: value.emptyFiveGallonList.isNotEmpty
+                            ? value.emptyFiveGallonList.first.productName
+                            : 'Loading...',
                         packageImagePath: 'assets/icons/package-received.png',
                         // productId: '',
                       ),
@@ -671,8 +675,8 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                               backgroundColor: greenFFBA,
                               bottleImagePath: 'assets/bottleFilled_Img.png',
                               quantityBoxColor: greenFFD9,
-                              bottleText: value.fiveGallonList.isNotEmpty
-                                  ? value.fiveGallonList.first.productName
+                              bottleText: value.filledFiveGallonList.isNotEmpty
+                                  ? value.filledFiveGallonList.first.productName
                                   : 'loading.....',
                               packageImagePath: 'assets/icons/package-received.png',
                               // productId:value.fiveGallonList.first.productId  ,
@@ -824,8 +828,8 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                               backgroundColor: redD0CA,
                               bottleImagePath: 'assets/bottleFilled_Img.png',
                               quantityBoxColor: redDFDB,
-                              bottleText: value.fiveGallonList.isNotEmpty
-                                  ? value.fiveGallonList.first.productName
+                              bottleText: value.filledFiveGallonList.isNotEmpty
+                                  ? value.filledFiveGallonList.first.productName
                                   : 'loading.....',
                               packageImagePath: 'assets/icons/package-received.png',
                               // productId:value.fiveGallonList.first.productId  ,
@@ -836,7 +840,9 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                               backgroundColor: redD0CA,
                               bottleImagePath: 'assets/bottleEmpty_Img.png',
                               quantityBoxColor: redDFDB,
-                              bottleText: 'Empty Five Gallon Bottle',
+                              bottleText: value.emptyFiveGallonList.isNotEmpty
+                                  ? value.emptyFiveGallonList.first.productName
+                                  : 'Loading...',
                               packageImagePath: 'assets/icons/package-received.png',
                               // productId: '',
                             ),
