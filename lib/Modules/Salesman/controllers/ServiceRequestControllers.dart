@@ -20,11 +20,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> imageFromGallery(String from, String id, BuildContext context) async {
+  Future<void> imageFromGallery(String from, String id,
+      BuildContext context) async {
     try {
-      final pickedFile = await picker.pickImage(source: ImageSource.gallery, imageQuality: 15);
+      final pickedFile = await picker.pickImage(
+          source: ImageSource.gallery, imageQuality: 15);
       if (pickedFile != null) {
-        setServiceRequestPhotoFile(File(pickedFile.path)); // Set local file and notify UI
+        setServiceRequestPhotoFile(
+            File(pickedFile.path)); // Set local file and notify UI
       }
     } catch (e) {
       print('Error picking image from gallery: $e');
@@ -36,11 +39,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-  Future<void> imageFromCamera(String from, String id, BuildContext context) async {
+  Future<void> imageFromCamera(String from, String id,
+      BuildContext context) async {
     try {
-      final pickedFile = await picker.pickImage(source: ImageSource.camera, imageQuality: 15);
+      final pickedFile = await picker.pickImage(
+          source: ImageSource.camera, imageQuality: 15);
       if (pickedFile != null) {
-        setServiceRequestPhotoFile(File(pickedFile.path)); // Set local file and notify UI
+        setServiceRequestPhotoFile(
+            File(pickedFile.path)); // Set local file and notify UI
       }
     } catch (e) {
       print('Error picking image from camera: $e');
@@ -58,7 +64,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       return;
     }
     if (response.file != null) {
-      setServiceRequestPhotoFile(File(response.file!.path)); // Set retrieved file
+      setServiceRequestPhotoFile(
+          File(response.file!.path)); // Set retrieved file
     }
   }
 
@@ -73,6 +80,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
   bool _isSubmittingRequest = false;
 
   bool get isPhotoUploading => _isPhotoUploading;
+
   bool get isSubmittingRequest => _isSubmittingRequest;
 
   void setPhotoUploading(bool value) {
@@ -84,8 +92,11 @@ class Servicerequestcontrollers extends ChangeNotifier {
     _isSubmittingRequest = value;
     notifyListeners();
   }
+
   File? get serviceRequestPhotoFile => _serviceRequestPhotoFile;
+
   bool get isLoading => _isLoading;
+
   bool get isUploading => _isUploading;
 
   void setServiceRequestPhotoFile(File? file) {
@@ -109,7 +120,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final storageRef = firebase_storage.FirebaseStorage.instance
           .ref()
           .child('service_requests')
-          .child('${DateTime.now().millisecondsSinceEpoch}.jpg');
+          .child('${DateTime
+          .now()
+          .millisecondsSinceEpoch}.jpg');
       await storageRef.putFile(file);
       final photoUrl = await storageRef.getDownloadURL();
       photoUrlController.text = photoUrl;
@@ -121,14 +134,12 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-  Future<void> addServiceRequestSalesman(
-      BuildContext context,
+  Future<void> addServiceRequestSalesman(BuildContext context,
       String customerId,
       String customerName,
       String customerPhone,
       String customerType,
-      String customerRoute,
-      ) async {
+      String customerRoute,) async {
     print("Service request started");
     final db = FirebaseFirestore.instance;
 
@@ -140,11 +151,13 @@ class Servicerequestcontrollers extends ChangeNotifier {
     if (complaintTitle.isEmpty || complaintDetails.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         backgroundColor: Colors.red,
-        content: Text("Please provide both title and details for your complaint"),
+        content: Text(
+            "Please provide both title and details for your complaint"),
         duration: Duration(seconds: 3),
       ));
       return;
-    } String key = DateTime
+    }
+    String key = DateTime
         .now()
         .microsecondsSinceEpoch
         .toString();
@@ -171,7 +184,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       return;
     }
 
-    Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+    Map<String, dynamic> customerData = customerDoc.data() as Map<
+        String,
+        dynamic>;
 
     setServiceRequestLoad(true);
 
@@ -200,7 +215,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "CUSTOMER_ID": customerId,
         "REQUEST_STATUS": "PENDING", // Standardized casing
         "CREATED_DATE": Timestamp.now(),
-        "CREATED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+        "CREATED_DATE_MILLIS": DateTime
+            .now()
+            .millisecondsSinceEpoch,
         "COMPLAINT_TITLE": complaintTitle,
         "COMPLAINT_DETAILS": complaintDetails,
         "SERVICE_PHOTO": photoUrl,
@@ -211,7 +228,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "ROOM_NUMBER": customerData['ROOM_NUMBER'] ?? '',
         "FLOOR": customerData['FLOOR'] ?? '',
         "BUILDING_NAME": customerData['BUILDING_NAME'] ?? '',
-        "ADDED_ADMIN_TYPE":'SALESMAN'
+        "ADDED_ADMIN_TYPE": 'SALESMAN'
       };
 
       await db
@@ -256,46 +273,21 @@ class Servicerequestcontrollers extends ChangeNotifier {
   List<ServiceRequestSalesMan> _approvedserviceRequests = [];
 
 
-
-
   String? _error;
   int _pendingServiceRequestsCount = 0;
+
   int get pendingServiceRequestsCount => _pendingServiceRequestsCount;
-  List<ServiceRequestSalesMan> get pendingserviceRequests => _pendingserviceRequests;
-  List<ServiceRequestSalesMan> get approvedserviceRequests => _approvedserviceRequests;
+
+  List<ServiceRequestSalesMan> get pendingserviceRequests =>
+      _pendingserviceRequests;
+
+  List<ServiceRequestSalesMan> get approvedserviceRequests =>
+      _approvedserviceRequests;
+
   String? get error => _error;
 
   Future<void> fetchPendingServiceRequests(String salesmanroute) async {
-    print(salesmanroute+"dddddddddd");
-  try {
-  _isLoading = true;
-  _error = null;
-  notifyListeners();
-
-  final db = FirebaseFirestore.instance;
-  final querySnapshot = await db
-      .collection('SERVICE_REQUEST')
-      .where('REQUEST_STATUS', isEqualTo: 'PENDING')
-      .where('ROUTE',isEqualTo: salesmanroute)
-      .get();
-
-  _pendingserviceRequests = querySnapshot.docs
-      .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
-      .toList();
-  _pendingServiceRequestsCount = _pendingserviceRequests.length;
-  _isLoading = false;
-  notifyListeners();
-  print("Fetched ${_pendingserviceRequests.length} pending service requests for addedById: ");
-  } catch (e) {
-  print('Error fetching service requests: $e');
-  _pendingServiceRequestsCount = 0; // Reset count on error
-  _pendingserviceRequests = [];
-  _error = e.toString();
-  _isLoading = false;
-  notifyListeners();
-  }
-  }
-  Future<void> fetchApprovedServiceRequests(String salesmanroute ) async {
+    print(salesmanroute + "dddddddddd");
     try {
       _isLoading = true;
       _error = null;
@@ -304,7 +296,52 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('REQUEST_STATUS', isEqualTo: 'SERVICED').where('ROUTE',isEqualTo: salesmanroute)
+          .where('REQUEST_STATUS', isEqualTo: 'PENDING')
+          .where('ROUTE', isEqualTo: salesmanroute)
+          .get();
+
+      _pendingserviceRequests = querySnapshot.docs
+          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
+          .toList();
+      _pendingServiceRequestsCount = _pendingserviceRequests.length;
+      _isLoading = false;
+      notifyListeners();
+      print("Fetched ${_pendingserviceRequests
+          .length} pending service requests for addedById: ");
+    } catch (e) {
+      print('Error fetching service requests: $e');
+      _pendingServiceRequestsCount = 0; // Reset count on error
+      _pendingserviceRequests = [];
+      _error = e.toString();
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> pickUpServiceRequest(String requestId) async {
+    await db.collection('SERVICE_REQUEST').doc(requestId).update({
+      'REQUEST_STATUS': 'PICKED_UP',
+      'PICKED_UP_TIMESTAMP': FieldValue.serverTimestamp(), // optional
+    });
+
+
+    _pendingserviceRequests.removeWhere((r) => r.serviceRequestId == requestId);
+    _pendingServiceRequestsCount = _pendingserviceRequests.length;
+
+    notifyListeners();
+  }
+
+  Future<void> fetchApprovedServiceRequests(String salesmanroute) async {
+    try {
+      _isLoading = true;
+      _error = null;
+      notifyListeners();
+
+      final db = FirebaseFirestore.instance;
+      final querySnapshot = await db
+          .collection('SERVICE_REQUEST')
+          .where('REQUEST_STATUS', isEqualTo: 'SERVICED').where(
+          'ROUTE', isEqualTo: salesmanroute)
 
           .get();
 
@@ -314,7 +351,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       _isLoading = false;
       notifyListeners();
-      print("Fetched ${_approvedserviceRequests.length} pending service requests for addedById: ");
+      print("Fetched ${_approvedserviceRequests
+          .length} pending service requests for addedById: ");
     } catch (e) {
       print('Error fetching service requests: $e');
       _error = e.toString();
@@ -323,12 +361,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-  Future<void> updateServiceRequestStatus(
-     BuildContext context,
-     String serviceRequestId,
-     String status,
-     String remarks,
-  ) async {
+  Future<void> updateServiceRequestStatus(BuildContext context,
+      String serviceRequestId,
+      String status,
+      String remarks,) async {
     try {
       showDialog(
         context: context,
@@ -363,6 +399,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       );
     }
   }
+
   @override
   void dispose() {
     complaintTitleController.dispose();
