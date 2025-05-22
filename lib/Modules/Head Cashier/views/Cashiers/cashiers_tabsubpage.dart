@@ -159,9 +159,9 @@ class CashiersTabsubpage extends StatelessWidget {
                               ],
                             ),
                           ),
-                          Align(
-                            alignment: Alignment.topRight,
-                            child: Flexible(
+                          Flexible(
+                            child: Align(
+                              alignment: Alignment.topRight,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 mainAxisSize: MainAxisSize.min,

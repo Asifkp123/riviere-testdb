@@ -129,9 +129,31 @@ class SalesByCardForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
+          fromWhere=="HC"?
+          Consumer<HeadCashierMainProvider>(
+              builder: (context32,cashierPro,child) {
+                return _buildSalesmanCard(
+                  cashierPro.isSearchingExecutive
+                      ? 'Sales Executive'
+                      : cashierPro.isSearchingSalesman
+                      ? 'Salesman'
+                      : cashierPro.isSearchingDriver
+                      ? 'Driver'
+                      : cashierPro.searchText,   // default
+                  cashierPro.selectedStaffName ?? '',
+                  Colors.black,
+                );
+
+              }
+          ):
           Consumer<CashierProvider>(
               builder: (context32,cashierPro,child) {
-                return _buildSalesmanCard(cashierPro.searchStaffType, cashierPro.searchStaffName, Colors.black);
+                return _buildSalesmanCard(
+                  cashierPro.searchStaffType,   // default
+                  cashierPro.searchStaffName ?? '',
+                  Colors.black,
+                );
+
               }
           ),
         ],
