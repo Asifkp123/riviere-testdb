@@ -366,7 +366,7 @@ print("phoneNumbers");
                             color: grey9B9B,
                           ),
                           Text_Widget(
-                            text: value.getServiceDay("DELIVARY_DATE", "-"),
+                            text: value.getCustomerValue("DELIVERY_DAY", "-"),
                             fontSize: font10,
                             fontweight: wt400,
                             color: black1111,
@@ -941,7 +941,7 @@ print("phoneNumbers");
                             color: grey9B9B,
                           ),
                           Text_Widget(
-                            text: value.getServiceDay("DELIVERY_DAY", "-"),
+                            text: value.getCustomerValue("DELIVERY_DAY", "-"),
                             fontSize: font10,
                             fontweight: wt400,
                             color: black1111,

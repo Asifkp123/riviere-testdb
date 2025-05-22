@@ -377,6 +377,31 @@ class PendingTasksProvider with ChangeNotifier {
     // Apply the filter and fetch data
     applyInitialPendingFilter(type);
   }
+
+
+  int totalCallBackCount=0;
+  int totalAssignToCallCenterCount=0;
+  int totalCancelledOrdersCount=0;
+  getPendingTasksHeaderCount(String userId) async {
+    totalCallBackCount=0;
+    totalAssignToCallCenterCount=0;
+    totalCancelledOrdersCount=0;
+
+    final querySnapshot=await db.collection("CUSTOMER_CARE_PENDING_TASKS")
+        .where("CALL_TYPE", isEqualTo:'CALL_BACK').count().get();
+    totalCallBackCount=querySnapshot.count!;
+
+    final querySnapshot1=await db.collection("CUSTOMER_CARE_PENDING_TASKS")
+        .where("CALL_TYPE", whereIn:['MARK VACATION','TICKET','OTHERCALL','SHIFT_LOCATION','PHONEORDER','EXISTING CUSTOMER']).count().get();
+    totalAssignToCallCenterCount=querySnapshot1.count!;
+
+    final querySnapshot2=await db.collection("CUSTOMER_CARE_PENDING_TASKS")
+        .where("CALL_TYPE", isEqualTo:'CANCELLED_ORDER').count().get();
+    totalCancelledOrdersCount=querySnapshot2.count!;
+
+  }
+
+
   // Future<void> applyInitialPendingFilter(String callType) async {
   //   print("callType: $callType");
   //   print("fromDate: $fromDate");

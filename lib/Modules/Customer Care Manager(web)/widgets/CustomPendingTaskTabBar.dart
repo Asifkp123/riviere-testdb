@@ -35,7 +35,7 @@ class CustomPendingTaskTabs extends StatelessWidget {
               selectedCategory,
               tabWidth,
               onCategorySelected,
-              provider,
+              provider,'11'
             ),
             const SizedBox(width: 10),
             _buildTab(
@@ -44,7 +44,7 @@ class CustomPendingTaskTabs extends StatelessWidget {
               selectedCategory,
               tabWidth,
               onCategorySelected,
-              provider,
+              provider,'51'
             ),
             const SizedBox(width: 10),
             _buildTab(
@@ -53,7 +53,7 @@ class CustomPendingTaskTabs extends StatelessWidget {
               selectedCategory,
               tabWidth,
               onCategorySelected,
-              provider,
+              provider,'19'
             ),
           ],
         );
@@ -66,7 +66,9 @@ class CustomPendingTaskTabs extends StatelessWidget {
       String selectedCategory,
       double width,
       Function(String) onCategorySelected,
-      MainProvider provider,) {
+      MainProvider provider,
+      String dataCount,
+      ) {
     return GestureDetector(
       onTap: () {
         onCategorySelected(category);
@@ -122,7 +124,13 @@ class CustomPendingTaskTabs extends StatelessWidget {
                     borderRadius: BorderRadius.circular(18),
                     color: selectedCategory == category ? whiteFFFF : whiteEBEB,
                   ),
-                  child: Center(child: const Text("10")),
+                  child: Center(child:Text(dataCount,
+                    style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: wt600,
+                    fontFamily: "Poppins",
+                    color: Colors.black,
+                  ),)),
                 ),
             ],
           ),

@@ -802,7 +802,6 @@ class ExistingCustomer_Details extends StatelessWidget {
                        ProductStatus_widget(custId: customer,),
                       sizedBoxHT25,
                       // information
-
                       const ThreeDropDown_Containers()
                     ],
                   ),

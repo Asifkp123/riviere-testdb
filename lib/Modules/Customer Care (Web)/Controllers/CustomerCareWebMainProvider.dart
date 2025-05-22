@@ -2995,6 +2995,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             print("Customer found with ID: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
             // Create CustomerModel from the fetched data
             CustomerModel2 customer = CustomerModel2(
+
               customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
               customerName: data['CUSTOMER_NAME'] ?? '-',
               bachelorStatus: data['BACHELOR'] ?? '-',
@@ -3086,6 +3087,8 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
           return null; // Return null on error
         }
       }
+
+
 
   int _selectedIndexForNewStructure = 0;
 
@@ -3340,9 +3343,11 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
     if (customerDetailsForExistingCustomer == null) {
       return "no customer found";
     }
-
+print("key   $key");
     if (customerDetailsForExistingCustomer!.containsKey(key) && customerDetailsForExistingCustomer![key] != null) {
+
       String value = customerDetailsForExistingCustomer![key].toString();
+      print("key   $key");
       return value
           .trim()
           .isNotEmpty ? value : defaultValue;
@@ -4065,6 +4070,10 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
   }
   void fetchInitalActivities(String callType) async {
     print("Activity fetch started for call type: $callType");
+    activityPages.clear();
+    activityList.clear();
+    filterActivityList.clear();
+    activityCurrentPageIndex = 1;
     isLoadingFetchActivity = true;
     notifyListeners();
 
