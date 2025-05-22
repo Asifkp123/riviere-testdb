@@ -5,6 +5,7 @@ class ServiceRequestSalesMan {
   final String customerId;
   final String requestStatus;
   final Timestamp createdDate;
+  final Timestamp pickedupDate;
   final int createdDateMillis;
   final String complaintTitle;
   final String complaintDetails;
@@ -22,6 +23,7 @@ class ServiceRequestSalesMan {
     required this.customerId,
     required this.requestStatus,
     required this.createdDate,
+    required this.pickedupDate,
     required this.createdDateMillis,
     required this.complaintTitle,
     required this.complaintDetails,
@@ -42,6 +44,7 @@ class ServiceRequestSalesMan {
       customerId: data['CUSTOMER_ID'] ?? '',
       requestStatus: data['REQUEST_STATUS'] ?? '',
       createdDate: data['CREATED_DATE'] ?? Timestamp.now(),
+      pickedupDate: data['PICKED_UP_TIMESTAMP'] ?? Timestamp.now(),
       createdDateMillis: data['CREATED_DATE_MILLIS'] ?? 0,
       complaintTitle: data['COMPLAINT_TITLE'] ?? '',
       complaintDetails: data['COMPLAINT_DETAILS'] ?? '',
@@ -63,6 +66,7 @@ class ServiceRequestSalesMan {
       'CUSTOMER_ID': customerId,
       'REQUEST_STATUS': requestStatus,
       'CREATED_DATE': createdDate,
+      'PICKED_UP_TIMESTAMP': pickedupDate,
       'CREATED_DATE_MILLIS': createdDateMillis,
       'COMPLAINT_TITLE': complaintTitle,
       'COMPLAINT_DETAILS': complaintDetails,
