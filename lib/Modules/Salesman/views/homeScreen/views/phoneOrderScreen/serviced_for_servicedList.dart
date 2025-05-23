@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
@@ -8,17 +10,19 @@ import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../models/serviceRequestSalesman.dart';
 
 class ServicedForServicedList extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   ServicedForServicedList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  final ServiceRequestSalesMan request;
+   ServicedForServicedList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.request});
 
   @override
   Widget build(BuildContext context) {
     Future.delayed(const Duration(seconds: 2), () {
-      alertServiceScanQr(context,addedById,addedByName,addedByPhone);
+      alertServiceScanQr(context,addedById,addedByName,addedByPhone,request.serviceRequestId);
     });
 
     return Scaffold(
@@ -96,7 +100,7 @@ class ServicedForServicedList extends StatelessWidget {
     );
   }
 
-  void alertServiceScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone) {
+  void alertServiceScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone,String requestId) {
     showDialog(
       context: context,
       builder: (context) {
@@ -121,7 +125,7 @@ class ServicedForServicedList extends StatelessWidget {
                 color: grey5454,
               ),
               Text_Widget(
-                text: "RD987456321359",
+                text: requestId,
                 fontSize: 16,
                 fontweight: FontWeight.w500,
                 color: black1111,
@@ -153,27 +157,32 @@ class ServicedForServicedList extends StatelessWidget {
                     ),
                   ),
                   sizedBoxWT8,
-                  InkWell(
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      servicedSuccessAlertDialog(context,addedById,addedByName,addedByPhone);
-                    },
-                    child: Container(
-                      width: width / 2.55,
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(50),
-                        color: blue2C3F,
-                      ),
-                      child: Center(
-                        child: Text_Widget(
-                          text: 'Continue',
-                          fontSize: font14,
-                          color: whiteFFFF,
-                          fontweight: wt600,
+                  Consumer<Servicerequestcontrollers>(builder: (context, serReq, _) {
+                      return InkWell(
+                        onTap: () {
+                          serReq.returnRequest(requestId);
+                          serReq.fetchPendingServiceRequests(requestId);
+                          Navigator.of(context).pop();
+                          servicedSuccessAlertDialog(context,addedById,addedByName,addedByPhone);
+                        },
+                        child: Container(
+                          width: width / 2.55,
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(50),
+                            color: blue2C3F,
+                          ),
+                          child: Center(
+                            child: Text_Widget(
+                              text: 'Continue',
+                              fontSize: font14,
+                              color: whiteFFFF,
+                              fontweight: wt600,
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    }
                   ),
                 ],
               ),
@@ -191,7 +200,9 @@ class ServicedForServicedList extends StatelessWidget {
         Future.delayed(const Duration(seconds: 3), () {
 
           Navigator.of(context).pop();
-          callNextReplacement( PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userRouteNumber: '', fromWhere: '', userDesignation: '',), context);
+          Navigator.of(context).pop();
+
+          // callNextReplacement( PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userRouteNumber: '', fromWhere: '', userDesignation: '',), context);
         });
 
         return AlertDialog(

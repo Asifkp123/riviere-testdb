@@ -5439,14 +5439,14 @@ class IssueCardInServiced extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text_Widget(
-                              text: 'Muhammed Faris kk',
+                              text: request.customerName,
                               color: black0000,
                               fontweight: wt400,
                               fontSize: font10),
                           sizedBoxHT3,
 
                           Text_Widget(
-                            text: '055 7483347 ',
+                            text: request.customerPhone,
                             fontweight: wt400,
                             fontSize: font10,
                             color: grey5A5A,
@@ -5887,7 +5887,30 @@ class SalesIssueCardInServiced extends StatelessWidget {
 }
 
 class ServiceTechTabBodyScreenInReturned extends StatelessWidget {
-  const ServiceTechTabBodyScreenInReturned({super.key});
+  final String userName;
+  final String userId;
+  final String userPhone;
+  final String userRouteNumber;
+  final String userRegionId;
+  final String userRegion;
+  final String userDesignation;
+  final String userPhoto;
+  final List<Map<String, dynamic>> issues = [
+    {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
+    {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
+  ];
+  ServiceTechTabBodyScreenInReturned({
+    Key? key,
+    required this.userName,
+    required this.userId,
+    required this.userPhone,
+    required this.userRouteNumber,
+    required this.userRegionId,
+    required this.userRegion,
+    required this.userDesignation,
+    required this.userPhoto,
+  }) : super(key: key);
+
 
   @override
   Widget build(BuildContext context) {
@@ -5913,7 +5936,14 @@ class ServiceTechTabBodyScreenInReturned extends StatelessWidget {
                   ),
 
                   const SizedBox(height: 10,),
-                  _getContentForReturnedSelectedCategoryForServiceTech(selectedCategory,context),
+                  _getContentForReturnedSelectedCategoryForServiceTech(selectedCategory,context, userName,
+                       userId,
+                       userPhone,
+                       userRouteNumber,
+                       userRegionId,
+                       userRegion,
+                       userDesignation,
+                       userPhoto),
 
                 ],
               );
@@ -5924,12 +5954,20 @@ class ServiceTechTabBodyScreenInReturned extends StatelessWidget {
   }
 }
 
-Widget _getContentForReturnedSelectedCategoryForServiceTech(String category,BuildContext context) {
+Widget _getContentForReturnedSelectedCategoryForServiceTech(String category,BuildContext context,String userName,
+String userId,
+String userPhone,
+String userRouteNumber,
+String userRegionId,
+String userRegion,
+String userDesignation,
+String userPhoto,) {
   switch (category) {
     case "Facility":
       return IssueListScreenInReturned();
     case "Sale":
-      return SalesIssueListScreenInReturned();
+      return SalesIssueListScreenInReturned(userName: userName,userId: userId,userPhoto: userPhoto,userRegion: userRegion,userPhone: userPhone,
+        userDesignation: userDesignation,userRegionId: userRegionId,userRouteNumber: userRouteNumber,);
     default:
       return const Center(child: Text("No Data Available"));
   }
@@ -6223,35 +6261,69 @@ class IssueCardInReturned extends StatelessWidget {
 }
 
 class SalesIssueListScreenInReturned extends StatelessWidget {
+  String userName;
+  String userId;
+  String userPhone;
+  String userRouteNumber;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+  String userPhoto;
+
   final List<Map<String, dynamic>> issues = [
     {'status': 'Returned', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/truck-return.png"},
     {'status': 'Returned', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/truck-return.png"},
   ];
+  SalesIssueListScreenInReturned({
+    Key? key,
+    required this.userName,
+    required this.userId,
+    required this.userPhone,
+    required this.userRouteNumber,
+    required this.userRegionId,
+    required this.userRegion,
+    required this.userDesignation,
+    required this.userPhoto,
+
+  }) : super(key: key);
+
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      scrollDirection: Axis.vertical,
-      physics: const ScrollPhysics(),
-      shrinkWrap: true,
-      itemCount: issues.length,
-      itemBuilder: (context, index) {
-        final issue = issues[index];
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: InkWell(
-            onTap:(){
-              callNext(SalesReturnServiceDetailsScreen(), context);
-            },
-            child: SalesIssueCardInReturned(
-              status: issue['status'], // Correct key
-              title: issue['title'],   // Correct key
-              subtitle: issue['subtitle'], // Correct key
-              image: issue['image'],   // Correct key
-            ),
-          ),
+    return Consumer<Servicerequestcontrollers>(
+        builder: (context, controller, child) {
+          if (controller.isLoading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (controller.error != null) {
+            return Center(child: Text("Error: ${controller.error}"));
+          }
+
+          if (controller.returnedRequests.isEmpty) {
+            return const Center(child: Text("No In progress Service Requests"));
+          }
+
+          return ListView.builder(
+            physics: const NeverScrollableScrollPhysics(),
+            shrinkWrap: true,
+            itemCount: controller.returnedRequests.length,
+            itemBuilder: (context, index) {
+              final request = controller.returnedRequests[index];
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+              child: InkWell(
+                onTap:(){
+                  callNext(SalesReturnServiceDetailsScreen(), context);
+                },
+                child: SalesIssueCardInReturned(
+                 request:request   // Correct key
+                ),
+              ),
+            );
+          },
         );
-      },
+      }
     );
 
 
@@ -6259,20 +6331,19 @@ class SalesIssueListScreenInReturned extends StatelessWidget {
 }
 
 class SalesIssueCardInReturned extends StatelessWidget {
-  final String status;
-  final String title;
-  final String subtitle;
-  final String image;
+  final ServiceRequestSalesMan request;
 
-  const SalesIssueCardInReturned({
-    required this.status,
-    required this.title,
-    required this.subtitle,
-    required this.image,
+   SalesIssueCardInReturned({
+    required this.request,
+
   });
 
   @override
   Widget build(BuildContext context) {
+    String formatDate(Timestamp timestamp) {
+      final date = timestamp.toDate();
+      return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
+    }
     var height= MediaQuery.of(context).size.height;
     var width= MediaQuery.of(context).size.width;
     return Container(
@@ -6296,7 +6367,7 @@ class SalesIssueCardInReturned extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
-                  text: 'RD20012304',
+                  text: request.serviceRequestId,
                   fontSize: font16,
                   color: blue2C3F,
                   fontweight: wt600,),
@@ -6310,10 +6381,10 @@ class SalesIssueCardInReturned extends StatelessWidget {
                       ),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text_Widget(text: status, fontSize: 12,fontweight: FontWeight.w400,
+                          Text_Widget(text: 'Returned', fontSize: 12,fontweight: FontWeight.w400,
                               color: greenA140),
                           sizedBoxWT3,
-                          Image.asset(image,scale: 3.5,)
+                          Image.asset('assets/images/truck-return.png',scale: 3.5,)
                         ],
                       ),
                     ),
@@ -6337,8 +6408,11 @@ class SalesIssueCardInReturned extends StatelessWidget {
                   width: 100,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
-                    image: const DecorationImage(
-                      image: AssetImage('assets/images/water.png'),
+                    image: DecorationImage(
+                      image: request.servicePhoto.isNotEmpty
+                          ? NetworkImage(request.servicePhoto)
+                          : const AssetImage('assets/images/water.png')
+                      as ImageProvider,
                       fit: BoxFit.cover,
                     ),
                   ),
@@ -6348,19 +6422,28 @@ class SalesIssueCardInReturned extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text_Widget(text: title, color: blue8ED0,fontweight: FontWeight.w600,
-                        fontSize: 16,),
-                      Text_Widget(text: subtitle, color: Colors.black,fontweight: FontWeight.w500, fontSize: 10,),
+                      Text_Widget(
+                        text: request.complaintTitle,
+                        color: blue8ED0,
+                        fontweight: FontWeight.w600,
+                        fontSize: 16,
+                      ),
+                      Text_Widget(
+                        text: request.customerType,
+                        color: Colors.black,
+                        fontweight: FontWeight.w500,
+                        fontSize: 10,
+                      ),
                       const SizedBox(height: 4),
-                      Text_Widget(text: "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.", fontSize: 12,fontweight: wt400,),
+                      Text_Widget(
+                        text: request.complaintDetails,
+                        fontSize: 12,
+                        fontweight: wt400,
+                      ),
                       const SizedBox(height: 4),
-                      const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '12-08-2024   12:40 PM',
-                            style: TextStyle(color: Colors.grey, fontSize: 12),
-                          ),
-                        ],
+                      Text(
+                        formatDate(request.createdDate),
+                        style: const TextStyle(color: Colors.grey, fontSize: 12),
                       ),
                     ],
                   ),
@@ -6385,14 +6468,14 @@ class SalesIssueCardInReturned extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text_Widget(
-                              text: 'Muhammed Faris kk',
+                              text: request.customerName,
                               color: black0000,
                               fontweight: wt400,
                               fontSize: font10),
                           sizedBoxHT3,
 
                           Text_Widget(
-                            text: '055 7483347 ',
+                            text: request.customerPhone,
                             fontweight: wt400,
                             fontSize: font10,
                             color: grey5A5A,

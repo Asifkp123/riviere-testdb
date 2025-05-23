@@ -276,6 +276,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
   List<ServiceRequestSalesMan> _inprogressserviceRequests= [];
   List<ServiceRequestSalesMan> _postponedserviceRequests= [];
   List<ServiceRequestSalesMan> _serviceRequests= [];
+  List<ServiceRequestSalesMan> _returnedRequests= [];
 
 
   String? _error;
@@ -285,6 +286,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
   int _inprogressserviceRequestsCount = 0;
   int _postponedserviceRequestsCount = 0;
   int _serviceRequestsCount = 0;
+  int _returnedRequestsCount = 0;
 
   int get pendingServiceRequestsCount => _pendingServiceRequestsCount;
   int get pickedupserviceRequestsCount => _pickedupserviceRequestsCount;
@@ -292,6 +294,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
   int get inprogressserviceRequestsCount => _inprogressserviceRequestsCount;
   int get postponedserviceRequestsCount => _postponedserviceRequestsCount;
   int get serviceRequestsCount => _serviceRequestsCount;
+  int get returnedRequestsCount => _returnedRequestsCount;
   List<ServiceRequestSalesMan> get pendingserviceRequests =>
       _pendingserviceRequests;
 
@@ -307,6 +310,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _postponedserviceRequests;
   List<ServiceRequestSalesMan> get serviceRequests =>
       _serviceRequests;
+  List<ServiceRequestSalesMan> get returnedRequests =>
+      _returnedRequests;
   String? get error => _error;
 
   Future<void> fetchPendingServiceRequests(String salesmanroute) async {
@@ -319,9 +324,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('REQUEST_STATUS', isEqualTo: 'PENDING')
+          .where('REQUEST_STATUS', whereIn: ['PENDING', 'SERVICED','RETURNED FROM STORE'])
           .where('ROUTE', isEqualTo: salesmanroute)
           .get();
+
 
       _pendingserviceRequests = querySnapshot.docs
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
@@ -402,6 +408,18 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
     _serviceRequests.removeWhere((r) => r.serviceRequestId == requestId);
     _serviceRequestsCount = _serviceRequests.length;
+
+    notifyListeners();
+  }
+  Future<void> returnRequest(String requestId,) async {
+    await db.collection('SERVICE_REQUEST').doc(requestId).update({
+      'REQUEST_STATUS': 'RETURNED FROM STORE',
+
+    });
+
+
+    _returnedRequests.removeWhere((r) => r.serviceRequestId == requestId);
+    _returnedRequestsCount = _returnedRequests.length;
 
     notifyListeners();
   }
@@ -555,6 +573,38 @@ class Servicerequestcontrollers extends ChangeNotifier {
       print('Error fetching service requests: $e');
       _serviceRequestsCount = 0; // Reset count on error
       _serviceRequests = [];
+      _error = e.toString();
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+  Future<void> fetchReturnRequests(String salesmanroute) async {
+    print(salesmanroute + "dddddddddd");
+    try {
+      _isLoading = true;
+      _error = null;
+      notifyListeners();
+
+      final db = FirebaseFirestore.instance;
+      final querySnapshot = await db
+          .collection('SERVICE_REQUEST')
+          .where('REQUEST_STATUS', isEqualTo: 'RETURNED FROM STORE')
+          .where('ROUTE', isEqualTo: salesmanroute)
+          .get();
+
+
+      _returnedRequests = querySnapshot.docs
+          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
+          .toList();
+      _returnedRequestsCount = _returnedRequests.length;
+      _isLoading = false;
+      notifyListeners();
+      print("Fetched ${_returnedRequests
+          .length} picked service requests for addedById: ");
+    } catch (e) {
+      print('Error fetching service requests: $e');
+      _returnedRequestsCount = 0; // Reset count on error
+      _returnedRequests = [];
       _error = e.toString();
       _isLoading = false;
       notifyListeners();
