@@ -418,7 +418,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                       onCategorySelected: (category) {
                         categoryProvider.setServiceTechCategory(category);
                       },
-                      ServiceTechAll: 138,
+                      ServiceTechAll: serReq.totalRequestsCount,
                       SerivceTechPickedUp: serReq.pickedupserviceRequestsCount,
                       ServiceTechPending: serReq.pendingServiceRequestsCount,
                       ServiceTechInProgress: serReq.inprogressserviceRequestsCount,

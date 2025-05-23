@@ -287,7 +287,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
   int _postponedserviceRequestsCount = 0;
   int _serviceRequestsCount = 0;
   int _returnedRequestsCount = 0;
-
+  int get totalRequestsCount =>
+      _pendingServiceRequestsCount +
+          _pickedupserviceRequestsCount +
+          _servicePendingRequestsCount +
+          _inprogressserviceRequestsCount +
+          _postponedserviceRequestsCount +
+          _serviceRequestsCount +
+          _returnedRequestsCount;
   int get pendingServiceRequestsCount => _pendingServiceRequestsCount;
   int get pickedupserviceRequestsCount => _pickedupserviceRequestsCount;
   int get servicePendingRequestsCount => _servicePendingRequestsCount;
