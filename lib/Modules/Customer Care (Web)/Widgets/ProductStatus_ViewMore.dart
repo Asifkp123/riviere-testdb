@@ -273,7 +273,7 @@ class _ProductStatus_ViewMoreState extends State<ProductStatus_ViewMore> {
     padding: const EdgeInsets.symmetric(horizontal: 20),
     child: productColumns.length <= 6
     ? Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
     children: productColumns,
     )
         : SingleChildScrollView(
