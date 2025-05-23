@@ -411,20 +411,20 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                       const SizedBox(height: 16,),
                     ],
                   ),
-                   Consumer<MainProvider>(
-                    builder: (context, provider, child) {
+                   Consumer2<MainProvider,Servicerequestcontrollers>(
+                    builder: (context, provider,serReq, child) {
                     final selectedCategory = provider.selectedServiceTechCategory;
                     return ServiceTechnicianTabBarScreen(
                       onCategorySelected: (category) {
                         categoryProvider.setServiceTechCategory(category);
                       },
                       ServiceTechAll: 138,
-                      SerivceTechPickedUp: 20,
-                      ServiceTechPending: 38,
-                      ServiceTechInProgress: 100,
-                      ServiceTechPostPoned: 10,
-                      ServiceTechServiced: 138,
-                      ServiceTechReturn: 45,
+                      SerivceTechPickedUp: serReq.pickedupserviceRequestsCount,
+                      ServiceTechPending: serReq.pendingServiceRequestsCount,
+                      ServiceTechInProgress: serReq.inprogressserviceRequestsCount,
+                      ServiceTechPostPoned: serReq.postponedserviceRequestsCount,
+                      ServiceTechServiced: serReq.serviceRequestsCount,
+                      ServiceTechReturn: serReq.returnedRequestsCount,
                       ServiceTechCompleted: 25,
                       selectedCategory: selectedCategory,
 

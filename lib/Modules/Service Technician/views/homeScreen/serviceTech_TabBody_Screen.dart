@@ -6314,7 +6314,13 @@ class SalesIssueListScreenInReturned extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
                 onTap:(){
-                  callNext(SalesReturnServiceDetailsScreen(), context);
+                  callNext(SalesReturnServiceDetailsScreen(  userId: userId,
+                      userName: userName,
+                      userPhone: userPhone,
+                      userRouteNumber: userRouteNumber,
+                      userRegionId: userRegionId,
+                      userRegion: userRegion,
+                      userDesignation: userDesignation,userPhoto: userPhoto,request:request), context);
                 },
                 child: SalesIssueCardInReturned(
                  request:request   // Correct key
