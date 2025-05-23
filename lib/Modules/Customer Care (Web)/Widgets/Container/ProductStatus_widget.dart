@@ -8,7 +8,10 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCare
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogsProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Customerdetails_Viewmore.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/ProductStatus_ViewMore.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../../Salesman/controllers/customerDetailScreenController.dart';
 
 class ProductStatus_widget extends StatelessWidget {
   String custId;
@@ -31,6 +34,7 @@ class ProductStatus_widget extends StatelessWidget {
               ),
               child: Column(
                 children: [
+
                   const ProductStatus_ViewMore(),
                   // sizedBoxHT10,
                   Container(
@@ -44,6 +48,7 @@ class ProductStatus_widget extends StatelessWidget {
                       // value.fetchCustomerDetails(value.searchController.text);
                       value.fetchCustomerDetails(value10.selectedCustomerID,);
                       var customerData=value.customerDataList;
+
                     },
                       child: Customerdetails_Viewmore(CustID: value10.selectedCustomerID, )
                   ),

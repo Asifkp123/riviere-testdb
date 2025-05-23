@@ -616,10 +616,12 @@ class CustomerDetailsProvider with ChangeNotifier {
       'fiveGallonBottle': {
         'deposit': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
         'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
-        'total': 0.0
+        'total': 0.0,
+        'totalFiveGallon': 0.0,
       },
       'products': {},
-      'productsTotal': 0.0
+      'productsTotal': 0.0,
+      'productsCount': 0.0
     };
 
     if (billQuerySnapshot.docs.isNotEmpty) {
@@ -706,6 +708,8 @@ class CustomerDetailsProvider with ChangeNotifier {
         'return': depositReturnCount,
         'net': depositNet,
         'total': depositNet * depositPricePerUnit,
+        'totalFiveGallon': depositNet +facilityNet,
+
       };
 
       results['fiveGallonBottle']['facility'] = {
@@ -713,6 +717,7 @@ class CustomerDetailsProvider with ChangeNotifier {
         'return': facilityReturnCount,
         'net': facilityNet,
         'total': 0.0,
+        'totalFiveGallon': depositNet +facilityNet,
       };
 
       results['fiveGallonBottle']['total'] =
@@ -722,20 +727,17 @@ class CustomerDetailsProvider with ChangeNotifier {
       double totalProductsAmount = 0.0;
 
       results['products'].forEach((_, productData) {
-        productData['facility']['net'] =
-            (productData['facility']['issued'] ?? 0.0) -
-                (productData['facility']['return'] ?? 0.0);
-        productData['sale']['net'] =
-            (productData['sale']['issued'] ?? 0.0) -
-                (productData['sale']['return'] ?? 0.0);
+        productData['facility']['net'] = (productData['facility']['issued'] ?? 0.0) - (productData['facility']['return'] ?? 0.0);
+        productData['sale']['net'] = (productData['sale']['issued'] ?? 0.0) - (productData['sale']['return'] ?? 0.0);
 
-        productData['total'] =
-            productData['sale']['net'] * (productData['price'] ?? 0.0);
+        productData['total'] = productData['sale']['net'] * (productData['price'] ?? 0.0);
+        productData['totalCount'] = productData['sale']['net'] + productData['facility']['net'];
 
         totalProductsAmount += productData['total'];
       });
 
       results['productsTotal'] = totalProductsAmount;
+      results['productsCount'] = totalProductsAmount;
     }
 
     return results;

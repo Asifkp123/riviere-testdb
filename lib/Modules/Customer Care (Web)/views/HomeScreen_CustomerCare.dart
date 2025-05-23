@@ -27,6 +27,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../../Providers/ServiceAgrementProvider.dart';
+import '../../Salesman/controllers/customerDetailScreenController.dart';
 import '../Controllers/authProviderForCustomerCare.dart';
 import '../Controllers/home_screen_provider.dart';
 import '../modalClass/customerSearch.dart';
@@ -185,61 +186,66 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                 ),
                                               ),
                                             ),
-                                            InkWell(
-                                              onTap: () async {
-                                                if(carePro.searchController.text.isNotEmpty){
-                                                  carePro.tempCustomerMessageController.clear();
-                                                  carePro.messageController.clear();
-                                                  carePro.notifyListeners();
-                                                  var customers = await carePro.fetchCustomerDetailsNewStructure(carePro.searchController.text,context);
-                                                  if (customers != null) {
-                                                    String? region = customers.first['REGION']; // Use first customer's region
-                                                    String? cusID = customers.first['CUSTOMER_ID'];
-                                                    print("customer id ... ${activityLogPro.selectedCustomerID}");
-                                                    carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
-                                                  carePro.getAllProducts(region);
-                                                    activityLogPro.applyInitalActivityLogs("");
-                                                    activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
-                                                    activityLogPro.getUserName();
-                                                  callNext(
-                                                    ExistingCustomer_Details(
-                                                      customer: activityLogPro.selectedCustomerID,
-                                                      region: activityLogPro.selectedCustomerRegion,
-                                                      customers:customers ,
+                                            Consumer<CustomerDetailsProvider>(
+                                                builder: (context2,customerPro,child) {
+                                                return InkWell(
+                                                  onTap: () async {
+                                                    if(carePro.searchController.text.isNotEmpty){
+                                                      carePro.tempCustomerMessageController.clear();
+                                                      carePro.messageController.clear();
+                                                      carePro.notifyListeners();
+                                                      var customers = await carePro.fetchCustomerDetailsNewStructure(carePro.searchController.text,context);
+                                                      if (customers != null) {
+                                                        String? region = customers.first['REGION']; // Use first customer's region
+                                                        String? cusID = customers.first['CUSTOMER_ID'];
+                                                        print("customer id ... ${activityLogPro.selectedCustomerID}");
+                                                        carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+                                                      carePro.getAllProducts(region);
+                                                        activityLogPro.applyInitalActivityLogs("");
+                                                        activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
+                                                        activityLogPro.getUserName();
+                                                        await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
+                                                      callNext(
+                                                        ExistingCustomer_Details(
+                                                          customer: activityLogPro.selectedCustomerID,
+                                                          region: activityLogPro.selectedCustomerRegion,
+                                                          customers:customers ,
 
-                                                    ),
-                                                    context,
-                                                  );
-                                                }
-                                                }
+                                                        ),
+                                                        context,
+                                                      );
+                                                    }
+                                                    }
 
-                                              },
-                                              child: Container(
-                                                width: width / 12,
-                                                height: height / 20,
-                                                decoration: BoxDecoration(
-                                                    color: blue3F9D,
-                                                    borderRadius:
-                                                        BorderRadius.circular(15)),
-                                                child: Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  children: [
-                                                    Text_Widget(
-                                                      text: "Search",
-                                                      fontSize: font10,
-                                                      fontweight: wt500,
-                                                      color: whiteFFFF,
+                                                  },
+                                                  child: Container(
+                                                    width: width / 12,
+                                                    height: height / 20,
+                                                    decoration: BoxDecoration(
+                                                        color: blue3F9D,
+                                                        borderRadius:
+                                                            BorderRadius.circular(15)),
+                                                    child: Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment.center,
+                                                      children: [
+                                                        Text_Widget(
+                                                          text: "Search",
+                                                          fontSize: font10,
+                                                          fontweight: wt500,
+                                                          color: whiteFFFF,
+                                                        ),
+                                                        sizedBoxWT3,
+                                                        const Icon(
+                                                          Icons.search,
+                                                          color: whiteFFFF,
+                                                          size: 15,
+                                                        )
+                                                      ],
                                                     ),
-                                                    sizedBoxWT3,
-                                                    const Icon(
-                                                      Icons.search,
-                                                      color: whiteFFFF,
-                                                      size: 15,
-                                                    )
-                                                  ],
-                                                ),
-                                              ),
+                                                  ),
+                                                );
+                                              }
                                             )
                                           ],
                                         ),
