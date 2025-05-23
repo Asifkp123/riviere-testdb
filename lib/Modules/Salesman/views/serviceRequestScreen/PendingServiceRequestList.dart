@@ -96,17 +96,30 @@ class IssueListScreen extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                 child: InkWell(
                   onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => ServiceScreenForPhoneOrders(
-                          addedByPhone: addedByPhone,
-                          addedById: addedById,
-                          addedByName: addedByName,
-                        request: request,
-                        ),
-                      ),
-                    );
+                    if (request.requestStatus == 'PENDING') {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                ServiceScreenForPhoneOrders(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request ,)),
+                      );
+                    }
+                    else if (request.requestStatus  == 'SERVICED') {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>  ServicedForServicedList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request)),
+                      );
+                    }
+                    else if (request.requestStatus == 'RETURNED FROM STORE') {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                ServiceAgreementForStandBySecond(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
+                      );
+                    }
+
                   },
                   child: IssueCard(
                     request: request,
@@ -186,10 +199,10 @@ class IssueCard extends StatelessWidget {
                       ),
                     ),
                     Container(
-                      constraints: const BoxConstraints(maxWidth: 120),
+                      constraints: const BoxConstraints(maxWidth: 180),
                       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
                       decoration: BoxDecoration(
-                        color: redDE6E6, // Always PENDING, so use redDE6E6
+                        color: request.requestStatus == "PENDING" ? redDE6E6 : greenFCE6,
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Row(
@@ -198,16 +211,22 @@ class IssueCard extends StatelessWidget {
                         children: [
                           Flexible(
                             child: Text_Widget(
-                              text: 'Pending',
-                              fontSize: width / 36.25,
+                              text: request.requestStatus,
+                              fontSize: request.requestStatus == "RETURNED FROM STORE" ? width / 40 : width / 36.25,
                               fontweight: FontWeight.w400,
-                              color: orange8000,
+                              color: request.requestStatus == 'PENDING'
+                                  ? orange8000
+                                  : greenA140,
                               textOverflow: TextOverflow.ellipsis,
                             ),
                           ),
                           sizedBoxWT3,
                           Image.asset(
-                            'assets/images/avg_pace.png',
+                            request.requestStatus == 'PENDING'
+                                ? 'assets/images/avg_pace.png'
+                                : request.requestStatus == 'SERVICED'
+                                ? "assets/images/power-service.png"
+                                : "assets/images/truck-return.png",
                             scale: 4,
                             width: 16,
                             height: 16,
@@ -215,6 +234,7 @@ class IssueCard extends StatelessWidget {
                         ],
                       ),
                     ),
+
                   ],
                 ),
               ),
@@ -268,8 +288,22 @@ class IssueCard extends StatelessWidget {
                                 formatDate(request.createdDate),
                                 style: TextStyle(color: Colors.grey, fontSize: 12),
                               ),
+                              Text_Widget(
+                                text: request.requestStatus == 'RETURNED FROM STORE' ? "4 AED" : "",
+                                fontSize: 15,
+                                fontweight: wt600,
+                                color: blue3F9D,
+                              )
                             ],
                           ),
+                          if (request.requestStatus == 'RETURNED FROM STORE')
+                            Text_Widget(
+                              text: "Service Charge - 4 AED",
+                              fontSize: 15,
+                              fontweight: wt600,
+                              color: blue3F9D,
+                            ),
+
                         ],
                       ),
                     ),

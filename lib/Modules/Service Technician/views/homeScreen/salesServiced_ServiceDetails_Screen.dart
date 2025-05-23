@@ -1,21 +1,38 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Salesman/models/serviceRequestSalesman.dart';
 import '../../controllers/serviceTech_Provider.dart';
 
 class SalesServicedServiceDetailsScreen extends StatelessWidget {
-  const SalesServicedServiceDetailsScreen({super.key});
+  String userName;
+  String userId;
+  String userPhone;
+  String userRouteNumber;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+  String userPhoto;
+  final ServiceRequestSalesMan request;
+   SalesServicedServiceDetailsScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,required this.request});
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    String formatDate(Timestamp timestamp) {
+      final date = timestamp.toDate();
+      return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
+    }
     return Scaffold(
         backgroundColor: whiteF4F4,
         appBar: Appbar_Widget(
@@ -59,14 +76,14 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                                     Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        const Text_Widget(
-                                          text: "Muhammed Al Waris P ",
+                                         Text_Widget(
+                                          text: request.customerName,
                                           fontSize: 14,
                                           fontweight: FontWeight.w500,
                                           color: black1111,
                                         ),
-                                        const Text_Widget(
-                                          text: "+0548392361",
+                                         Text_Widget(
+                                          text: request.customerPhone,
                                           fontSize: 14,
                                           fontweight: FontWeight.w400,
                                           color: black1111,
@@ -180,8 +197,8 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                             const SizedBox(
                               height: 3,
                             ),
-                            const Text_Widget(
-                              text: "Shadhiya STC Building",
+                             Text_Widget(
+                              text:request.buildingname,
                               fontSize: 14,
                               fontweight: FontWeight.w400,
                               color: black1111,
@@ -189,7 +206,7 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                             const SizedBox(
                               height: 16,
                             ),
-                            const Row(
+                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Column(
@@ -205,7 +222,7 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                                       height: 3,
                                     ),
                                     Text_Widget(
-                                      text: "Dubai",
+                                      text: userRegion,
                                       fontSize: 14,
                                       fontweight: FontWeight.w400,
                                       color: black1111,
@@ -225,7 +242,7 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                                       height: 3,
                                     ),
                                     Text_Widget(
-                                      text: "105",
+                                      text: userRouteNumber,
                                       fontSize: 14,
                                       fontweight: FontWeight.w400,
                                       color: black1111,
@@ -245,7 +262,7 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                                       height: 3,
                                     ),
                                     Text_Widget(
-                                      text: "12",
+                                      text: request.floorno,
                                       fontSize: 14,
                                       fontweight: FontWeight.w400,
                                       color: black1111,
@@ -265,7 +282,7 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                                       height: 3,
                                     ),
                                     Text_Widget(
-                                      text: "313",
+                                      text: request.buildingno,
                                       fontSize: 14,
                                       fontweight: FontWeight.w400,
                                       color: black1111,
@@ -304,7 +321,7 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                                   ],
                                 ),
                                 if (provider.isExpanded(0))
-                                  const Column(
+                                   Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
@@ -317,7 +334,7 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                                         height: 3,
                                       ),
                                       Text_Widget(
-                                        text: "12546",
+                                        text: request.customerId,
                                         fontSize: 14,
                                         fontweight: FontWeight.w400,
                                         color: black1111,
@@ -647,7 +664,7 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text_Widget(
-                              text: 'RD20012304',
+                              text: request.serviceRequestId,
                               fontSize: font16,
                               color: blue2C3F,
                               fontweight: wt600,),
@@ -679,8 +696,11 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                               width: 100,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(19),
-                                image: const DecorationImage(
-                                  image: AssetImage('assets/images/water.png'),
+                                image: DecorationImage(
+                                  image: request.servicePhoto.isNotEmpty
+                                      ? NetworkImage(request.servicePhoto)
+                                      : const AssetImage('assets/images/water.png')
+                                  as ImageProvider,
                                   fit: BoxFit.cover,
                                 ),
                               ),
@@ -690,19 +710,28 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text_Widget(text: "Overheating", color: blue8ED0,fontweight: FontWeight.w600,
-                                    fontSize: 16,),
-                                  const Text_Widget(text: "Mini Water Dispenser", color: Colors.black,fontweight: FontWeight.w500, fontSize: 10,),
+                                  Text_Widget(
+                                    text: request.complaintTitle,
+                                    color: blue8ED0,
+                                    fontweight: FontWeight.w600,
+                                    fontSize: 16,
+                                  ),
+                                  Text_Widget(
+                                    text: request.customerType,
+                                    color: Colors.black,
+                                    fontweight: FontWeight.w500,
+                                    fontSize: 10,
+                                  ),
                                   const SizedBox(height: 4),
-                                  Text_Widget(text: "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.", fontSize: 12,fontweight: wt400,),
+                                  Text_Widget(
+                                    text: request.complaintDetails,
+                                    fontSize: 12,
+                                    fontweight: wt400,
+                                  ),
                                   const SizedBox(height: 4),
-                                  const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        '12-08-2024   12:40 PM',
-                                        style: TextStyle(color: Colors.grey, fontSize: 12),
-                                      ),
-                                    ],
+                                  Text(
+                                    formatDate(request.createdDate),
+                                    style: const TextStyle(color: Colors.grey, fontSize: 12),
                                   ),
                                 ],
                               ),
@@ -727,45 +756,51 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
-                                          text: 'Muhammed Faris kk',
+                                          text: request.customerName,
                                           color: black0000,
                                           fontweight: wt400,
                                           fontSize: font10),
                                       sizedBoxHT3,
-          
+
                                       Text_Widget(
-                                        text: '055 7483347 ',
+                                        text: request.customerPhone,
                                         fontweight: wt400,
                                         fontSize: font10,
                                         color: grey5A5A,
                                       ),
                                     ],
                                   ),
-                                  Expanded(
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.end,
-                                      children: [
-                                        InkWell(
-                                          onTap: () {
-                                            print('whatapp Button clicked');
-                                          },
-                                          child: Image.asset(
-                                            'assets/whatsAppButton.png',
-                                            scale: 3,
+                                  Consumer<ServiceTechProvider>(
+                                      builder: (context1,value1,child) {
+                                        return Expanded(
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.end,
+                                            children: [
+                                              InkWell(
+                                                onTap: () {
+                                                  print('whatapp Button clicked');
+                                                  whatsappLaunch(number: request.customerPhone, message: '');
+                                                },
+                                                child: Image.asset(
+                                                  'assets/whatsAppButton.png',
+                                                  scale: 2.50,
+                                                ),
+                                              ),
+                                              sizedBoxWT10,
+                                              InkWell(
+                                                onTap: () {
+                                                  value1.launchPhoneDialer();
+                                                  print('call Button clicked');
+                                                },
+                                                child: Image.asset(
+                                                  'assets/callButton.png',
+                                                  scale: 2.30,
+                                                ),
+                                              ),
+                                            ],
                                           ),
-                                        ),
-                                        sizedBoxWT10,
-                                        InkWell(
-                                          onTap: () {
-                                            print('call Button clicked');
-                                          },
-                                          child: Image.asset(
-                                            'assets/callButton.png',
-                                            scale: 3,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                        );
+                                      }
                                   ),
                                 ],
                               ),
@@ -774,7 +809,7 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                                   SizedBox(
                                     width:width/5,
                                     child: Text_Widget(
-                                      text: 'J14602',
+                                      text: request.buildingno,
                                       fontweight: wt400,
                                       fontSize: font10,
                                       color: grey5A5A,
@@ -790,26 +825,26 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                                             Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
                                             const SizedBox(width: 2,),
                                             Text_Widget(
-                                              text: 'Ajman',
+                                              text: request.floorno,
                                               fontweight: wt400,
                                               fontSize: font10,
                                               color: grey5454,
                                             ),
-          
+
                                           ],
                                         ),
-          
+
                                         Row(
                                           children: [
                                             Image.asset("assets/images/routeimg.png",scale: 4.5,color: grey5454,),
                                             const SizedBox(width: 2,),
                                             Text_Widget(
-                                              text: '109',
+                                              text: request.routeno,
                                               fontweight: wt400,
                                               fontSize: font10,
                                               color: grey5454,
                                             ),
-          
+
                                           ],
                                         ),
                                         Row(
@@ -822,14 +857,14 @@ class SalesServicedServiceDetailsScreen extends StatelessWidget {
                                               fontSize: font10,
                                               color: grey5454,
                                             ),
-          
+
                                           ],
                                         ),
-          
+
                                       ],
                                     ),
                                   ),
-          
+
                                 ],
                               ),
                             ],
