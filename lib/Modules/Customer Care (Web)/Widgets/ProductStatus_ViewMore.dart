@@ -270,15 +270,19 @@ class _ProductStatus_ViewMoreState extends State<ProductStatus_ViewMore> {
 
     // If there are too many products for a single row, use a wrap or scrollable row
     return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 20),
-    child: productColumns.length <= 6
+    padding: const EdgeInsets.symmetric(horizontal: 15),
+    child:
+    productColumns.length <= 6
     ? Row(
-    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+    mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
     children: productColumns,
-    )
-        : SingleChildScrollView(
+    ) :
+    SingleChildScrollView(
     scrollDirection: Axis.horizontal,
     child: Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+    crossAxisAlignment: CrossAxisAlignment.center,
     children: productColumns
         .map((column) => Padding(
     padding: const EdgeInsets.only(right: 15),
@@ -633,45 +637,50 @@ Widget _buildProductColumn({
   required double scale,
   bool isNetworkImage = false,
 }) {
-  return Column(
-    children: [
-      Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            child:Image.asset(
-              imagePath,
-              scale: scale,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  width: 30,
-                  height: 30,
-                  color: Colors.grey[300],
-                  child: Icon(Icons.image_not_supported, size: 20),
-                );
-              },
+  return Padding(
+    padding: const EdgeInsets.only(right: 10),
+    child: Column(
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 40,
+              height: 40,
+              child:Image.asset(
+                imagePath,
+                scale: scale,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    width: 30,
+                    height: 30,
+                    color: Colors.grey[300],
+                    child: Icon(Icons.image_not_supported, size: 20),
+                  );
+                },
+              ),
             ),
-          ),
-          SizedBox(width: 5),
-          Text_Widget(
-            text: count,
-            fontSize: font18,
-            color: black1111,
-            fontweight: wt600,
-          ),
-        ],
-      ),
-      SizedBox(height: 4),
-      Container(
-        width: 80, // Fixed width to prevent overflow
-        child: Text_Widget(
-          text: name,
-          fontSize: font9,
-          color: black1111,
-          fontweight: wt400,
+            SizedBox(width: 5),
+            Text_Widget(
+              text: count,
+              fontSize: font18,
+              color: black1111,
+              fontweight: wt600,
+            ),
+          ],
         ),
-      ),
-    ],
+        SizedBox(height: 4),
+        SizedBox(
+          width: 80, // Fixed width to prevent overflow
+          child: Text_Widget(
+            text: name,
+            fontSize: font9,
+            color: black1111,
+            fontweight: wt400,
+          ),
+        ),
+      ],
+    ),
   );
 }
