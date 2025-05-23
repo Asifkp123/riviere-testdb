@@ -43,6 +43,8 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
       serviceRequestPro.fetchPickUpServiceRequests(userRouteNumber);
       serviceRequestPro.fetchServicePendingRequests(userRouteNumber);
       serviceRequestPro.fetchInProgressServiceRequests(userRouteNumber);
+      serviceRequestPro.fetchPostponedServiceRequests(userRouteNumber);
+      serviceRequestPro.fetchServicedRequests(userRouteNumber);
     });
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -501,7 +503,13 @@ String userPhoto) {
         userRegion: userRegion,
         userDesignation: userDesignation,userPhoto: userPhoto);
     case "Serviced":
-      return const ServiceTechTabBodyScreenInServiced();
+      return  ServiceTechTabBodyScreenInServiced(userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          userRouteNumber: userRouteNumber,
+          userRegionId: userRegionId,
+          userRegion: userRegion,
+          userDesignation: userDesignation,userPhoto: userPhoto);
     case "Return":
       return const ServiceTechTabBodyScreenInReturned();
      case "Completed":

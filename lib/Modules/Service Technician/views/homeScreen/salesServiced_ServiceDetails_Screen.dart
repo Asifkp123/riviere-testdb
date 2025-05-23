@@ -7,10 +7,20 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Salesman/models/serviceRequestSalesman.dart';
 import '../../controllers/serviceTech_Provider.dart';
 
 class SalesServicedServiceDetailsScreen extends StatelessWidget {
-  const SalesServicedServiceDetailsScreen({super.key});
+  String userName;
+  String userId;
+  String userPhone;
+  String userRouteNumber;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+  String userPhoto;
+  final ServiceRequestSalesMan request;
+   SalesServicedServiceDetailsScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,required this.request});
 
   @override
   Widget build(BuildContext context) {

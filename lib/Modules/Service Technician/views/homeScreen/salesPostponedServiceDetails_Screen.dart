@@ -24,6 +24,7 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
   String userRegion;
   String userDesignation;
   String userPhoto;
+
    SalesPostponedServiceDetailsScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
 
   @override
@@ -1071,14 +1072,14 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                             child: SecondaryButton_Widget(
                               text:"Postponed",
                               onPressed: () {
-                                alertDialogForPostponed(context, userId,
-                                   userName,
-                                   userPhone,
-                                   userRouteNumber,
-                                   userRegionId,
-                                   userRegion,
-                                   userDesignation,
-                                userPhoto);
+                                // alertDialogForPostponed(context, userId,
+                                //    userName,
+                                //    userPhone,
+                                //    userRouteNumber,
+                                //    userRegionId,
+                                //    userRegion,
+                                //    userDesignation,
+                                // userPhoto);
                                 },),
                           ),
 
