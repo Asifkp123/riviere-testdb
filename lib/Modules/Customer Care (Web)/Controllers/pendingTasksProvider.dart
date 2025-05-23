@@ -377,6 +377,54 @@ class PendingTasksProvider with ChangeNotifier {
     // Apply the filter and fetch data
     applyInitialPendingFilter(type);
   }
+
+
+  int totalCallBackCount=0;
+  int totalAssignToCallCenterCount=0;
+  int totalCancelledOrdersCount=0;
+  Future<void> getPendingTasksHeaderCount() async {
+    try {
+      totalCallBackCount = 0;
+      totalAssignToCallCenterCount = 0;
+      totalCancelledOrdersCount = 0;
+      final assignTypes = [
+        'MARK VACATION',
+        'TICKET',
+        'OTHERCALL',
+        'SHIFT_LOCATION',
+        'PHONEORDER',
+        'EXISTING CUSTOMER',
+        'SERVICE_REQUEST'
+      ];
+
+      final results = await Future.wait([
+        db.collection("CUSTOMER_CARE_PENDING_TASKS")
+            .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
+            .count()
+            .get(),
+        db.collection("CUSTOMER_CARE_PENDING_TASKS")
+            .where("CALL_TYPE", whereIn: assignTypes)
+            .count()
+            .get(),
+        db.collection("CUSTOMER_CARE_PENDING_TASKS")
+            .where("CALL_TYPE", isEqualTo: 'CANCELLED_ORDER')
+            .count()
+            .get(),
+      ]);
+
+      totalCallBackCount = results[0].count ?? 0;
+      totalAssignToCallCenterCount = results[1].count ?? 0;
+      totalCancelledOrdersCount = results[2].count ?? 0;
+
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching pending task counts: $e');
+
+    }
+  }
+
+
+
   // Future<void> applyInitialPendingFilter(String callType) async {
   //   print("callType: $callType");
   //   print("fromDate: $fromDate");
@@ -1160,8 +1208,10 @@ class PendingTasksProvider with ChangeNotifier {
       if (map["SUB_DETAILS_ISSUE"] != null) {
         subDetaiIssue = map["SUB_DETAILS_ISSUE"] ?? "-";
       }
-      String phoneOrderStatus = map["PHONE_ORDER_STATUS"]?.toString() ?? "-";
-      String phoneOrderPaymentStatus = map["PHONE_ORDER_PAYMENT_STATUS"]?.toString() ?? "-";
+
+      String phoneOrderStatus = (map["PHONE_ORDER_STATUS"]?.toString()) ?? "-";
+
+      String phoneOrderPaymentStatus = (map["PHONE_ORDER_PAYMENT_STATUS"]?.toString()) ?? "-";
 
 
       String mainIssue = "";
@@ -1259,9 +1309,9 @@ class PendingTasksProvider with ChangeNotifier {
           createdAtDateTime,
           phoneOrderStatus,
           phoneOrderPaymentStatus,
-        map["CUSTOMER_PHONE"],
+        map["CUSTOMER_PHONE"]??"",
         map["SHIFTING_LOCATION"]?.toString()??"No Location selected",
-
+        map["CANCELLATION_REASON"]??"",
 
       ));
 

@@ -4,3 +4,16 @@ class TicketResult {
 
   TicketResult({required this.success, required this.message});
 }
+
+class ConsumptionModel {
+  final String dsrCount;
+  final String paymentType;
+  final DateTime date;
+  final String totalAmount;
+
+  ConsumptionModel({required this.dsrCount,
+    required this.paymentType,
+    required this.date,
+    required this.totalAmount,
+  });
+}

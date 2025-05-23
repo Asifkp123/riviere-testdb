@@ -207,6 +207,7 @@ class SalesManProvider extends ChangeNotifier{
     HashMap<String, Object> phoneOrderMap = HashMap();
     String key = DateTime.now().microsecondsSinceEpoch.toString();
     final cancelMapForCustomerCare = {
+      'BILL_ID': "${customerData.route}_$key",
       'CUSTOMER_ID': customerData.customerId,
       'BUILDING_NAME': customerData.buildingName,
       'CUSTOMER_CATEGORY': customerData.classification,
@@ -217,8 +218,12 @@ class SalesManProvider extends ChangeNotifier{
       'REGION': customerData.region,
       'ROOM_NUMBER': customerData.roomNumber,
       'ROUTE':customerData.route,
+      'CANCELLATION_TYPE':cancellationTye,
+      'REASON':selectedCancelReason,
       'ADDED_BY_NAME':userData["userName"]??"",
       'ADDED_BY_ID':userData["userId"]??"",
+      'ADDED_BY_PHONE':userData["phoneNumber"]??"",
+      'ADDED_BY_DESIGNATION':userData["job_role"]??"",
       'SEARCHABLE_FIELD': [
         customerData.customerName.toLowerCase(),
         customerData.customerPhone,
@@ -286,13 +291,17 @@ class SalesManProvider extends ChangeNotifier{
       cancelMap["ORDER_TYPE"]='PHONE_ORDER';
       saleManPhoneOrdersList.removeWhere((e)=>e.phoneOrderId==phoneOrderId);
       db.collection("PHONE_ORDERS").doc(phoneOrderId).set(phoneOrderMap,SetOptions(merge: true));
-      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set(phoneOrderMap,SetOptions(merge: true));
+      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set(cancelMapForCustomerCare,SetOptions(merge: true));
     }else{
       cancelMap["ORDER_TYPE"]='DSR';
       db.collection("BILLS").doc("${customerData.route}_$key").set(cancelMap);
-      bool inactive = isCustomerInactive(customerData.lastServiceDate!);
-      if(inactive){
-       await db.collection("CUSTOMERS").doc(customerData.customerId).set({"CUSTOMER_STATUS":"INACTIVE","INACTIVE_DATE":DateTime.now()},SetOptions(merge: true));
+
+      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set(cancelMapForCustomerCare,SetOptions(merge: true));
+      if(customerData.lastServiceDate!=null){
+        bool inactive = isCustomerInactive(customerData.lastServiceDate!);
+        if(inactive){
+          await db.collection("CUSTOMERS").doc(customerData.customerId).set({"CUSTOMER_STATUS":"INACTIVE","INACTIVE_DATE":DateTime.now()},SetOptions(merge: true));
+        }
       }
     }
 

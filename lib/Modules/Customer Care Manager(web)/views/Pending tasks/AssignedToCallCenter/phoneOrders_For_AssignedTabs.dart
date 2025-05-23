@@ -1470,11 +1470,10 @@ class PhoneordersForAssignedtabs extends StatelessWidget {
                                                           Alignment.centerLeft,
                                                       height: height / 15,
                                                       child: Text(
-                                                        DateFormat('dd-MM-yyyy')
-                                                            .format(
-                                                          DateTime.parse(activity
-                                                              .phoneOrderDeliveryDate),
-                                                        ),
+                                                  activity.date,
+                                                        // DateFormat('dd-MM-yyyy').format(
+                                                        //   DateTime.parse(activity.date),
+                                                        // ),
                                                         style:
                                                             GoogleFonts.poppins(
                                                           color: Colors.black,
