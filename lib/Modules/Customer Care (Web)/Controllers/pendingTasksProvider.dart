@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -449,13 +450,13 @@ class PendingTasksProvider with ChangeNotifier {
 
       totalCallBackCount = results[7].count!;
       totalCancelledOrdersCount = results[8].count!;
-      totalAssignToCallCenterCount = results
-          .take(assignTypes.length)
-          .map((r) => r.count ?? 0)
-          .reduce((a, b) => a + b);
+      totalAssignToCallCenterCount = results.take(assignTypes.length).map((r) => r.count ?? 0).reduce((a, b) => a + b);
       notifyListeners();
     } catch (e) {
-      print('Error fetching pending task counts: $e');
+
+      if (kDebugMode) {
+        print('Error fetching pending task counts: $e');
+      }
     }
   }
 

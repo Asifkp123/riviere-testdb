@@ -476,7 +476,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemBuilder: (context58, index) {
-                      return Container(
+                      return  provider.totalProgressItems[index]!=0?
+                        Container(
                         width: width,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 10),
@@ -516,7 +517,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               animationDuration: 1000,
                               curve: Curves.easeInOut,
                               animateFromLastPercent: false,
-                              segments: [
+                              segments:[
                                 SegmentLinearIndicatorCustom(percent:provider.deliveredProgressItems[index]/100.toDouble(), color: green34C7, originalCount: provider.deliveredProgressItems[index].toDouble()),
                                 SegmentLinearIndicatorCustom(percent:provider.cancelledProgressItems[index]/100.toDouble(), color: Colors.red.shade400, originalCount: provider.cancelledProgressItems[index].toDouble()),
                                 SegmentLinearIndicatorCustom(percent:provider.pendingProgressItems[index]/100.toDouble(), color: blue32AD, originalCount: provider.pendingProgressItems[index].toDouble()),
@@ -542,7 +543,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             )
                           ],
                         ),
-                      );
+                      ):const SizedBox.shrink();
                     },
                   ): Image.asset('assets/loading.gif', scale: 4.5,);
                 },
