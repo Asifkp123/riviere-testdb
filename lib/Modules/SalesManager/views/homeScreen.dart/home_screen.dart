@@ -476,7 +476,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemBuilder: (context58, index) {
-                      return  provider.totalProgressItems[index]!=0?
+                      return  provider.totalProgressItems[index]>0.0?
                         Container(
                         width: width,
                         padding: const EdgeInsets.symmetric(
