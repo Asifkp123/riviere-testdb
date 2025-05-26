@@ -41,10 +41,17 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
         categoryProvider.setServiceTechCategory(selectedServiceCategory!);
       }
       serviceRequestPro.fetchAllServiceRequests(userRouteNumber);
+      serviceRequestPro.fetchAllFacilityServiceRequests(userRouteNumber);
       serviceRequestPro.fetchPickUpServiceRequests(userRouteNumber);
+      serviceRequestPro.fetchPickUpFacilityServiceRequests(userRouteNumber);
       serviceRequestPro.fetchServicePendingRequests(userRouteNumber);
+      serviceRequestPro.fetchServiceFacilityServiceRequests(userRouteNumber);
       serviceRequestPro.fetchInProgressServiceRequests(userRouteNumber);
       serviceRequestPro.fetchPostponedServiceRequests(userRouteNumber);
+      serviceRequestPro.fetchPostponedFacilityServiceRequests(userRouteNumber);
+      serviceRequestPro.fetchServicedFacilityServiceRequests(userRouteNumber);
+      serviceRequestPro.fetchReturnedFacilityServiceRequests(userRouteNumber);
+      serviceRequestPro.fetchApprovedFacilityServiceRequests(userRouteNumber);
       serviceRequestPro.fetchServicedRequests(userRouteNumber);
       serviceRequestPro.fetchReturnRequests(userRouteNumber);
       serviceRequestPro.fetchApprovedServiceRequests(userRouteNumber);
