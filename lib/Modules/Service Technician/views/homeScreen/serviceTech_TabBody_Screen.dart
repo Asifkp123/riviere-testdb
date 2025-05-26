@@ -723,17 +723,17 @@ class SalesIssueListScreen extends StatelessWidget {
  final String userPhoto;
 
 
-  final List<Map<String, dynamic>> issues = [
-    {'status': 'Picked Up', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/pickupVan.png"},
-    {'status': 'Pending', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/avg_pace.png"},
-    {'status': 'In Progress', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/loading.png"},
-    {'status': 'Postponed', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/postponedTime.png"},
-    {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
-    {'status': 'Returned', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/truck-return.png"},
-    {'status': 'Completed', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/tick.png"},
+  Map<String, String> statusImageMap = {
+    'PICKED_UP': 'assets/images/pickupVan.png',
+    'SERVICE_PENDING': 'assets/images/avg_pace.png',
+    'IN_PROGRESS': 'assets/images/loading.png',
+    'POSTPONED': 'assets/images/postponedTime.png',
+    'SERVICED': 'assets/images/power-service.png',
+    'RETURNED FROM STORE': 'assets/images/truck-return.png',
+    'COMPLETED': 'assets/images/tick.png',
+  };
 
-  ];
-   SalesIssueListScreen({
+  SalesIssueListScreen({
     Key? key,
     required this.userName,
     required this.userId,
@@ -747,98 +747,125 @@ class SalesIssueListScreen extends StatelessWidget {
   }) : super(key: key);
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-        scrollDirection: Axis.vertical,
-        physics: const ScrollPhysics(),
-        shrinkWrap: true,
-        itemCount: issues.length,
-        itemBuilder: (context, index) {
-          final issue = issues[index];
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4,vertical: 8),
-            child: InkWell(
-              // onTap: (){
-              //   callNext(
-              //       // index==0?
-              //   // ScanQrScreen(userId: userId,
-              //   //   userName: userName,
-              //   //   userPhone: userPhone,
-              //   //   userRouteNumber: userRouteNumber,
-              //   //   userRegionId: userRegionId,
-              //   //   userRegion: userRegion,
-              //   //   userDesignation: userDesignation,
-              //   //     userPhoto: userPhoto,request:issues,
-              //   // ):
-              //   index==1?SalesPendingServiceDetailsScreen(userId: userId,
-              //     userName: userName,
-              //     userPhone: userPhone,
-              //     userRouteNumber: userRouteNumber,
-              //     userRegionId: userRegionId,
-              //     userRegion: userRegion,
-              //     userDesignation: userDesignation,
-              //       userPhoto: userPhoto):
-              //   index==2?SalesInProgressServiceDetailsScreen(userId: userId,
-              //     userName: userName,
-              //     userPhone: userPhone,
-              //     userRouteNumber: userRouteNumber,
-              //     userRegionId: userRegionId,
-              //     userRegion: userRegion,
-              //     userDesignation: userDesignation,
-              //       userPhoto: userPhoto
-              //   ):
-              //   index==3?SalesPostponedServiceDetailsScreen(userId: userId,
-              //     userName: userName,
-              //     userPhone: userPhone,
-              //     userRouteNumber: userRouteNumber,
-              //     userRegionId: userRegionId,
-              //     userRegion: userRegion,
-              //     userDesignation: userDesignation,
-              //       userPhoto: userPhoto
-              //   ):
-              //
-              //   index==4?
-              //   SalesServicedServiceDetailsScreen(
-              //     userId: userId,
-              //       userName: userName,
-              //       userPhone: userPhone,
-              //       userRouteNumber: userRouteNumber,
-              //       userRegionId: userRegionId,
-              //       userRegion: userRegion,
-              //       userDesignation: userDesignation,
-              //       userPhoto: userPhoto,request: issue,)
-              //       :
-              //   index==5?SalesReturnServiceDetailsScreen():
-              //   SalesCompletedServiceDetailsScreen(), context);
-              // },
-              child: SalesIssueCard(
-                status: issue['status'],
-                title: issue['title'],
-                subtitle: issue['subtitle'],
-                image: issue['image'],
-              ),
-            ),
+    return  Consumer<Servicerequestcontrollers>(
+        builder: (context, controller, child) {
+          if (controller.isLoading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (controller.error != null) {
+            return Center(child: Text("Error: ${controller.error}"));
+          }
+
+          if (controller.allserviceRequests.isEmpty) {
+            return const Center(child: Text("No Service Requests"));
+          }
+
+          return ListView.builder(
+            physics: const NeverScrollableScrollPhysics(),
+            shrinkWrap: true,
+            itemCount: controller.allserviceRequests.length,
+            itemBuilder: (context, index) {
+              final request = controller.allserviceRequests[index];
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4,vertical: 8),
+                child: InkWell(
+                  onTap: (){
+                    callNext(
+                        index==0?
+                    ScanQrScreen(userId: userId,
+                      userName: userName,
+                      userPhone: userPhone,
+                      userRouteNumber: userRouteNumber,
+                      userRegionId: userRegionId,
+                      userRegion: userRegion,
+                      userDesignation: userDesignation,
+                        userPhoto: userPhoto,request:request,
+                    ):
+                    index==1?SalesPendingServiceDetailsScreen(userId: userId,
+                      userName: userName,
+                      userPhone: userPhone,
+                      userRouteNumber: userRouteNumber,
+                      userRegionId: userRegionId,
+                      userRegion: userRegion,
+                      userDesignation: userDesignation,
+                        userPhoto: userPhoto):
+                    index==2?SalesInProgressServiceDetailsScreen(userId: userId,
+                      userName: userName,
+                      userPhone: userPhone,
+                      userRouteNumber: userRouteNumber,
+                      userRegionId: userRegionId,
+                      userRegion: userRegion,
+                      userDesignation: userDesignation,
+                        userPhoto: userPhoto
+                    ):
+                    index==3?SalesPostponedServiceDetailsScreen(userId: userId,
+                      userName: userName,
+                      userPhone: userPhone,
+                      userRouteNumber: userRouteNumber,
+                      userRegionId: userRegionId,
+                      userRegion: userRegion,
+                      userDesignation: userDesignation,
+                        userPhoto: userPhoto
+                    ):
+
+                    index==4?
+                    SalesServicedServiceDetailsScreen(
+                      userId: userId,
+                        userName: userName,
+                        userPhone: userPhone,
+                        userRouteNumber: userRouteNumber,
+                        userRegionId: userRegionId,
+                        userRegion: userRegion,
+                        userDesignation: userDesignation,
+                        userPhoto: userPhoto,request: request,)
+                        :
+                    index==5?SalesReturnServiceDetailsScreen( userId: userId,
+                      userName: userName,
+                      userPhone: userPhone,
+                      userRouteNumber: userRouteNumber,
+                      userRegionId: userRegionId,
+                      userRegion: userRegion,
+                      userDesignation: userDesignation,
+                      userPhoto: userPhoto,request: request,):
+                    SalesCompletedServiceDetailsScreen( userId: userId,
+                      userName: userName,
+                      userPhone: userPhone,
+                      userRouteNumber: userRouteNumber,
+                      userRegionId: userRegionId,
+                      userRegion: userRegion,
+                      userDesignation: userDesignation,
+                      userPhoto: userPhoto,request: request,), context);
+                  },
+                  child: SalesIssueCard(
+                   request:request,
+                    statusImageMap: statusImageMap,
+                  ),
+                ),
+              );
+            },
           );
-        },
-      );
+      }
+    );
 
   }
 }
 
 class SalesIssueCard extends StatelessWidget {
-  final String status;
-  final String title;
-  final String subtitle;
-  final String image;
+  final ServiceRequestSalesMan request;
+  final Map<String, String> statusImageMap;
+  SalesIssueCard({
+    required this.request,
+    required this.statusImageMap,
 
-  const SalesIssueCard({
-    required this.status,
-    required this.title,
-    required this.subtitle,
-    required this.image,
   });
 
   @override
   Widget build(BuildContext context) {
+    String formatDate(Timestamp timestamp) {
+      final date = timestamp.toDate();
+      return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
+    }
     var height= MediaQuery.of(context).size.height;
     var width= MediaQuery.of(context).size.width;
     return Container(
@@ -862,7 +889,7 @@ class SalesIssueCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
-                  text: 'RD20012304',
+                  text: request.serviceRequestId,
                   fontSize: font16,
                   color: blue2C3F,
                   fontweight: wt600,),
@@ -872,28 +899,31 @@ class SalesIssueCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                       decoration: BoxDecoration(
                         color:
-                        status =="Pending"?orange9501.withOpacity(0.06):
-                        status =="Picked Up"?yellowFFCC00.withOpacity(0.06):
-                        status =="In Progress"?orange9501.withOpacity(0.06):
-                        status =="Postponed"?orange9501.withOpacity(0.06)
+                        request.requestStatus =="SERVICE_PENDING"?orange9501.withOpacity(0.06):
+                        request.requestStatus =="PICKED_UP"?yellowFFCC00.withOpacity(0.06):
+                        request.requestStatus =="IN_PROGRESS"?orange9501.withOpacity(0.06):
+                        request.requestStatus =="POSTPONED"?orange9501.withOpacity(0.06)
                             :greenFCE6,
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text_Widget(text: status, fontSize: 12,fontweight: FontWeight.w400,
-                              color: status == 'Pending'
+                          Text_Widget(text:  request.requestStatus, fontSize: 12,fontweight: FontWeight.w400,
+                              color:  request.requestStatus == 'SERVICE_PENDING'
                                   ? orange9501:
-                              status == 'Picked Up'
+                              request.requestStatus == 'PICKED_UP'
                                   ? yellowFFCC00:
-                              status == 'In Progress'
+                              request.requestStatus == 'IN_PROGRESS'
                                   ? orange9501:
-                              status == 'Postponed'
+                              request.requestStatus == 'POSTPONED'
                                   ? orange9501:
                               greenA140),
                           sizedBoxWT3,
-                          Image.asset(image,scale: 3.5,color:status == 'Picked Up'
-                              ? yellowFFCC00:null)
+                          Image.asset(
+                            statusImageMap[request.requestStatus] ?? 'assets/images/default.png',
+                            scale: 3.5,
+                            color: request.requestStatus == 'PICKED_UP' ? yellowFFCC00 : null,
+                          )
                         ],
                       ),
                     ),
@@ -917,8 +947,11 @@ class SalesIssueCard extends StatelessWidget {
                   width: 100,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
-                    image: const DecorationImage(
-                      image: AssetImage('assets/images/water.png'),
+                    image: DecorationImage(
+                      image: request.servicePhoto.isNotEmpty
+                          ? NetworkImage(request.servicePhoto)
+                          : const AssetImage('assets/images/water.png')
+                      as ImageProvider,
                       fit: BoxFit.cover,
                     ),
                   ),
@@ -928,19 +961,28 @@ class SalesIssueCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text_Widget(text: title, color: blue8ED0,fontweight: FontWeight.w600,
-                        fontSize: 16,),
-                      Text_Widget(text: subtitle, color: Colors.black,fontweight: FontWeight.w500, fontSize: 10,),
+                      Text_Widget(
+                        text: request.complaintTitle,
+                        color: blue8ED0,
+                        fontweight: FontWeight.w600,
+                        fontSize: 16,
+                      ),
+                      Text_Widget(
+                        text: request.customerType,
+                        color: Colors.black,
+                        fontweight: FontWeight.w500,
+                        fontSize: 10,
+                      ),
                       const SizedBox(height: 4),
-                      Text_Widget(text: "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.", fontSize: 12,fontweight: wt400,),
+                      Text_Widget(
+                        text: request.complaintDetails,
+                        fontSize: 12,
+                        fontweight: wt400,
+                      ),
                       const SizedBox(height: 4),
-                      const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '12-08-2024   12:40 PM',
-                            style: TextStyle(color: Colors.grey, fontSize: 12),
-                          ),
-                        ],
+                      Text(
+                        formatDate(request.createdDate),
+                        style: const TextStyle(color: Colors.grey, fontSize: 12),
                       ),
                     ],
                   ),
@@ -948,11 +990,11 @@ class SalesIssueCard extends StatelessWidget {
               ],
             ),
           ),
-          status == 'Pending'?Align(
+          request.requestStatus == 'SERVICE_PENDING'?Align(
             alignment: Alignment.centerRight,
             child: InkWell(
               onTap:(){
-                dateTimeUpdateAlertDialog(context,"Pending");
+                dateTimeUpdateAlertDialog(context,"SERVICE_PENDING");
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
@@ -982,11 +1024,11 @@ class SalesIssueCard extends StatelessWidget {
               ),
             ),
           ):const SizedBox(),
-          status == "In Progress"?Align(
+          request.requestStatus == "IN_PROGRESS"?Align(
             alignment: Alignment.centerRight,
             child: InkWell(
               onTap:(){
-                dateTimeUpdateAlertDialog(context,"In Progress");
+                dateTimeUpdateAlertDialog(context,"IN_PROGRESS");
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
@@ -1024,7 +1066,7 @@ class SalesIssueCard extends StatelessWidget {
               ),
             ),
           ):const SizedBox(),
-          status == "Postponed"?Column(
+          request.requestStatus == "POSTPONED"?Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
@@ -1049,7 +1091,7 @@ class SalesIssueCard extends StatelessWidget {
               const SizedBox(height: 10,),
               InkWell(
                 onTap:(){
-                  dateTimeUpdateAlertDialog(context,'Postponed');
+                  dateTimeUpdateAlertDialog(context,'POSTPONED');
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
@@ -1107,14 +1149,14 @@ class SalesIssueCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text_Widget(
-                          text: 'Muhammed Faris kk',
+                          text: request.customerName,
                           color: black0000,
                           fontweight: wt400,
                           fontSize: font10),
                       sizedBoxHT3,
 
                           Text_Widget(
-                            text: '055 7483347 ',
+                            text: request.customerPhone,
                             fontweight: wt400,
                             fontSize: font10,
                             color: grey5A5A,

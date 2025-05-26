@@ -67,7 +67,7 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from) {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Text_Widget(
-                    text:from=="Pending"? "Add Estimate Date & Time":"Edit Estimate Date & Time", fontSize: 14,
+                    text:from=="SERVICE_PENDING"? "Add Estimate Date & Time":"Edit Estimate Date & Time", fontSize: 14,
                     fontweight: FontWeight.w600,color: black1111,),
                   SizedBox(height: 20,),
                   Padding(
@@ -263,9 +263,9 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from) {
 
                   // Call navigation
                   callNextReplacement(
-                    from == "Postponed"
+                    from == "POSTPONED"
                         ? ServiceTechnicianHomeScreen(
-                      selectedServiceCategory: "Postponed",
+                      selectedServiceCategory: "POSTPONED",
                       userPhone: staffPhone,
                       userId: staffId,
                       userName: staffName,
@@ -277,7 +277,7 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from) {
 
                     )
                         : ServiceTechnicianHomeScreen(
-                      selectedServiceCategory: "In Progress", userPhone: staffPhone,
+                      selectedServiceCategory: "IN_PROGRESS", userPhone: staffPhone,
                       userId: staffId,
                       userName: staffName,
                       userRouteNumber: staffRouteNumber, // ensure this variable is defined
@@ -339,7 +339,7 @@ void servicedSuccessAlertDialog(BuildContext context,  String userId,
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (context) =>  ServiceTechnicianHomeScreen(selectedServiceCategory: "Serviced",userId: userId,
+            builder: (context) =>  ServiceTechnicianHomeScreen(selectedServiceCategory: "SERVICED",userId: userId,
               userName: userName,
               userPhone: userPhone,
               userRouteNumber: userRouteNumber,

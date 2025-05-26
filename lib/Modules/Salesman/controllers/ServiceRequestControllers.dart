@@ -278,6 +278,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
   List<ServiceRequestSalesMan> _serviceRequests= [];
   List<ServiceRequestSalesMan> _returnedRequests= [];
   List<ServiceRequestSalesMan> _completedRequests= [];
+  List<ServiceRequestSalesMan> _allserviceRequests= [];
 
 
   String? _error;
@@ -289,6 +290,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
   int _serviceRequestsCount = 0;
   int _returnedRequestsCount = 0;
   int _completedRequestsCount = 0;
+
   int get totalRequestsCount =>
       _pendingServiceRequestsCount +
           _pickedupserviceRequestsCount +
@@ -322,6 +324,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _serviceRequests;
   List<ServiceRequestSalesMan> get returnedRequests =>
       _returnedRequests;
+  List<ServiceRequestSalesMan> get allserviceRequests =>
+      _allserviceRequests;
 
   String? get error => _error;
 
@@ -651,7 +655,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _approvedserviceRequests = querySnapshot.docs
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();
-
+      _completedRequestsCount = _approvedserviceRequests.length;
       _isLoading = false;
       notifyListeners();
       print("Fetched ${_approvedserviceRequests
@@ -663,7 +667,34 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     }
   }
+  Future<void> fetchAllServiceRequests(String salesmanroute) async {
+    try {
+      _isLoading = true;
+      _error = null;
+      notifyListeners();
 
+      final db = FirebaseFirestore.instance;
+      final querySnapshot = await db
+          .collection('SERVICE_REQUEST').where(
+          'ROUTE', isEqualTo: salesmanroute)
+
+          .get();
+
+      _allserviceRequests = querySnapshot.docs
+          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
+          .toList();
+
+      _isLoading = false;
+      notifyListeners();
+      print("Fetched ${_allserviceRequests
+          .length} pending service requests for addedById: ");
+    } catch (e) {
+      print('Error fetching service requests: $e');
+      _error = e.toString();
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
   Future<void> updateServiceRequestStatus(BuildContext context,
       String serviceRequestId,
       String status,

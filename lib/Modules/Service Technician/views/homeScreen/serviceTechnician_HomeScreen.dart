@@ -40,6 +40,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
       if (selectedServiceCategory != null && selectedServiceCategory!.isNotEmpty) {
         categoryProvider.setServiceTechCategory(selectedServiceCategory!);
       }
+      serviceRequestPro.fetchAllServiceRequests(userRouteNumber);
       serviceRequestPro.fetchPickUpServiceRequests(userRouteNumber);
       serviceRequestPro.fetchServicePendingRequests(userRouteNumber);
       serviceRequestPro.fetchInProgressServiceRequests(userRouteNumber);
