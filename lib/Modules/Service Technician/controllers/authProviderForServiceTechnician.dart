@@ -646,6 +646,7 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
 
   Future<void> userAuthorizedForServiceTechnician(
       String? phoneNumber, BuildContext context) async {
+    final serviceTechnicianProvider = Provider.of<ServiceTechnicianProvider>(context, listen: false);
     serviceTechinicianId = "";
     serviceTechinicianName = "";
     serviceTechinicianPhone = "";
@@ -657,7 +658,7 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
     serviceTechinicianPhoto = "";
 
     debugPrint("Authorizing servicet with phone: $phoneNumber");
-    final serviceTechnicianProvider = Provider.of<ServiceTechnicianProvider>(context, listen: false);
+
 
     final QuerySnapshot serviceTechnicianSnapshot = await db
         .collection("STAFF_DETAILS")

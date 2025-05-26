@@ -862,6 +862,10 @@ List<int>cancelledProgressItems=[];
   int totalPendingBuilding = 0;
 
   fetchTodayOverView(String regionId,DateTime startDate, DateTime endDate) async {
+   totalProgressItems=[];
+   deliveredProgressItems=[];
+   pendingProgressItems=[];
+   cancelledProgressItems=[];
      totalCancelledBottles=0;
      totalBuildings = 0;
       totalCancelledBuildings = 0;
@@ -954,6 +958,7 @@ List<int>cancelledProgressItems=[];
     pendingProgressItems=[
       totalCustomersCount-(completedCustomersCount+cancelledCustomersCount),
       (totalBottlesCount-(totalCompletedBottlesCount+totalCancelledBottlesCount)).toInt(),
+      // (totalBottlesCount-(totalCompletedBottlesCount+totalCancelledBottlesCount)),
       totalPhoneOrders-(completedPhoneOrders+cancelledPhoneOrders),0
 
     ];

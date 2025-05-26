@@ -99,11 +99,11 @@ class SalesByCashScreen extends StatelessWidget {
                }
              ),
             sizedBoxHT10,
-            Consumer<SaleReportScreenProvider>(
+            Consumer<SalesExecutiveProvider>(
                 builder: (context45, provider, child) {
-                  return   provider.isLoadingCashPayments?
+                  return   provider.isLoadSalesReport?
                   Image.asset('assets/loading.gif', scale: 4.5,):
-                  provider.filterSalesByCashList.isEmpty?SizedBox(
+                  provider.filterSalesReportListForSe.isEmpty?SizedBox(
                     height: height/2,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -120,15 +120,15 @@ class SalesByCashScreen extends StatelessWidget {
                     ),
                   ):
                   ListView.builder(
-                      itemCount: provider.filterSalesByCashList.length,
+                      itemCount: provider.filterSalesReportListForSe.length,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemBuilder: (context88, index) {
-                        var item=provider.filterSalesByCashList[index];
+                        var item=provider.filterSalesReportListForSe[index];
 
                         return InkWell(
                           onTap: () {
-                            provider.paymentByCashListExpand(index);
+                            provider.salesReportListExpand(index);
                             },
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 300),

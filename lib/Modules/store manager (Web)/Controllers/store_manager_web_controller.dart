@@ -3337,6 +3337,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         print("Sample MARK_DAMAGE doc: ${snapshot3.docs.first.data()}");
       }
 
+
       int damagedCount = snapshot3.docs.length;
       Map<String, Map<String, int>> routeCounts = {};
       Set<String> uniqueRoutes = {};

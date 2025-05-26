@@ -200,63 +200,78 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         fontWeight: wt400,
                                       ),
                                     ),
+                                    onChanged: (text){
+
+                                      value.notifyListeners();
+                                    },
                                   ),
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.end,
                                     children: [
-                                      InkWell(
-                                        onTap: () {
-                                          // value.addCustomerMessage();
-                                          markStorageDialog(context,customer);
+                                      Consumer<CustomerCareWebMainProvider>(
+                                          builder: (context1,provider,child) {
+                                          return InkWell(
+                                            onTap: () {
+                                              provider.searchControllerForCallback.clear();
+                                              // value.addCustomerMessage();
+                                              markStorageDialog(context,customer);
 
-                                        },
-                                        child: Container(
-                                          // margin: const EdgeInsets.only(left: 420, top: 1),
-                                          // width: width / 17,
+                                            },
+                                            child: Container(
+                                              // margin: const EdgeInsets.only(left: 420, top: 1),
+                                              // width: width / 17,
 
-                                          width:100,
+                                              width:100,
 
-                                          height: height / 27,
-                                          decoration: BoxDecoration(
-                                            border: Border.all(color: grey),
-                                            borderRadius: BorderRadius.circular(20),
-                                            // color: blue3F9D,
-                                            color: Colors.white,
-                                          ),
-                                          child: Center(
-                                              child: Text_Widget(
-                                                text: "Call Back",
-                                                fontSize: font10,
-                                                fontweight: wt500,
-                                                // color: whiteFFFF,
-                                                color: black0000,
-                                              )),
-                                        ),
+                                              height: height / 27,
+                                              decoration: BoxDecoration(
+                                                border: Border.all(color: grey),
+                                                borderRadius: BorderRadius.circular(20),
+                                                // color: blue3F9D,
+                                                color: Colors.white,
+                                              ),
+                                              child: Center(
+                                                  child: Text_Widget(
+                                                    text: "Call Back",
+                                                    fontSize: font10,
+                                                    fontweight: wt500,
+                                                    // color: whiteFFFF,
+                                                    color: black0000,
+                                                  )),
+                                            ),
+                                          );
+                                        }
                                       ),
                                       SizedBox(width: 5,),
-                                      InkWell(
-                                        onTap: () {
-                                          value.addCustomerMessage();
-                                        },
-                                        child: Container(
-                                          // width: width / 17,
-                                          width:100,
-                                          height: height / 27,
-                                          decoration: BoxDecoration(
 
-                                            borderRadius: BorderRadius.circular(20),
-                                            color: blue3F9D,
-                                            // color: Colors.greenAccent,
+                                      Consumer<CustomerCareWebMainProvider>(
+                                        builder: (context24,ccMainPro,child) {
+                                          return   value.tempCustomerMessageController.text.isNotEmpty?
+                                            InkWell(
+                                            onTap: () {
+                                              ccMainPro.addCustomerMessage();
+                                            },
+                                            child: Container(
+                                              // width: width / 17,
+                                              width:100,
+                                              height: height / 27,
+                                              decoration: BoxDecoration(
 
-                                          ),
-                                          child: Center(
-                                              child: Text_Widget(
-                                                text: "Save",
-                                                fontSize: font10,
-                                                fontweight: wt500,
-                                                color: whiteFFFF,
-                                              )),
-                                        ),
+                                                borderRadius: BorderRadius.circular(20),
+                                                color: blue3F9D,
+                                                // color: Colors.greenAccent,
+
+                                              ),
+                                              child: Center(
+                                                  child: Text_Widget(
+                                                    text: "Save",
+                                                    fontSize: font10,
+                                                    fontweight: wt500,
+                                                    color: whiteFFFF,
+                                                  )),
+                                            ),
+                                          ):const SizedBox.shrink();
+                                        }
                                       ),
                                     ],
                                   ),
@@ -802,7 +817,6 @@ class ExistingCustomer_Details extends StatelessWidget {
                        ProductStatus_widget(custId: customer,),
                       sizedBoxHT25,
                       // information
-
                       const ThreeDropDown_Containers()
                     ],
                   ),

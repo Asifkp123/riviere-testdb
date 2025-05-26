@@ -300,7 +300,7 @@ String getProductImage(String productName) {
   switch (productName) {
     case 'Mini Water Dispenser':
       return 'assets/icons/miniwaterdispenser.png';
-    case 'Hot & cool dispenser':
+    case 'Hot & Cool Dispenser':
       return 'assets/hot_and_cool_dispenser.png';
     case 'Manual pump':
       return "assets/manual pump.png"; // Underscore added for consistency

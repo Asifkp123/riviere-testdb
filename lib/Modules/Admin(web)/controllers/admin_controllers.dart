@@ -5633,6 +5633,7 @@ class AdminProvider with ChangeNotifier {
       'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
       'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
       'REGION': customerData['REGION'] ?? '',
+      'REGION_ID': customerData['REGION_ID'] ?? '',
       'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
       'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
       'ADDED_BY_NAME': forwardedByName,
@@ -5823,6 +5824,7 @@ class AdminProvider with ChangeNotifier {
         'CUSTOMER_PHONE': staffData['STAFF_PHONE_NUMBER'] ?? '',
 
         'REGION': staffData['STAFF_REGION'] ?? '',
+        'REGION_ID': staffData['STAFF_REGION_ID'] ?? '',
         'ROUTE': (staffData['STAFF_ROUTE'] as List<dynamic>?)?.join(', ') ?? '',
         'ADDED_BY_NAME': forwardedByName,
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],

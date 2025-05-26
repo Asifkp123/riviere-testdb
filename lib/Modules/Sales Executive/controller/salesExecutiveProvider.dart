@@ -3361,6 +3361,7 @@ loadSalesReport(bool value){
 
   double salesByTypeAmount=0;
   int salesByCardTypeCount=0;
+
   fetchSalesByCashOrCard(String userId, String fromWhere, var startDate, var endDate) async {
     salesByTypeAmount = 0;
     salesByCardTypeCount = 0;
@@ -3399,6 +3400,7 @@ loadSalesReport(bool value){
       salesReportListForSe.clear();
       filterSalesReportListForSe.clear();
       for (var element in snapshot.docs) {
+        print("dddddddddddddd  "+element.id);
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
         DateTime saleDate = DateTime.now();
         if (map['ADDED_BY_DATE'] != null) {

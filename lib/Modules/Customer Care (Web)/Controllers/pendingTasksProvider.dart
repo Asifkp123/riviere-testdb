@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -377,6 +378,91 @@ class PendingTasksProvider with ChangeNotifier {
     // Apply the filter and fetch data
     applyInitialPendingFilter(type);
   }
+
+
+  int totalCallBackCount=0;
+  int totalAssignToCallCenterCount=0;
+  int totalCancelledOrdersCount=0;
+  int ticketRaisedCount=0;
+  int phoneOrdersCount=0;
+  int locationShiftedCount=0;
+  int onVacationCount=0;
+  int existingCustomerCount=0;
+  int serviceRequestCount=0;
+  int otherCallCount=0;
+
+  Future<void> getPendingTasksHeaderCount() async {
+    try {
+      // Reset counts
+
+      ticketRaisedCount = 0;
+      phoneOrdersCount = 0;
+      locationShiftedCount = 0;
+      onVacationCount = 0;
+      existingCustomerCount = 0;
+      serviceRequestCount = 0;
+      otherCallCount = 0;
+      totalCallBackCount = 0;
+      totalAssignToCallCenterCount = 0;
+      totalCancelledOrdersCount = 0;
+
+      final assignTypes = [
+        'MARK VACATION',       // → onVacationCount
+        'TICKET',              // → ticketRaisedCount
+        'OTHERCALL',           // → otherCallCount
+        'SHIFT_LOCATION',      // → locationShiftedCount
+        'PHONEORDER',          // → phoneOrdersCount
+        'EXISTING CUSTOMER',   // → existingCustomerCount
+        'SERVICE_REQUEST',     // → serviceRequestCount
+      ];
+
+      final assignTypeFutures = assignTypes.map((type) {
+        return FirebaseFirestore.instance
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .where("CALL_TYPE", isEqualTo: type)
+            .count()
+            .get();
+      }).toList();
+
+      assignTypeFutures.addAll([
+        FirebaseFirestore.instance
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
+            .count()
+            .get(),
+        FirebaseFirestore.instance
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .where("CALL_TYPE", isEqualTo: 'CANCELLED_ORDER')
+            .count()
+            .get(),
+      ]);
+
+      final results = await Future.wait(assignTypeFutures);
+
+      // Assign based on the order of assignTypes
+      onVacationCount = results[0].count!;
+      ticketRaisedCount = results[1].count!;
+      otherCallCount = results[2].count!;
+      locationShiftedCount = results[3].count!;
+      phoneOrdersCount = results[4].count!;
+      existingCustomerCount = results[5].count!;
+      serviceRequestCount = results[6].count!;
+
+      totalCallBackCount = results[7].count!;
+      totalCancelledOrdersCount = results[8].count!;
+      totalAssignToCallCenterCount = results.take(assignTypes.length).map((r) => r.count ?? 0).reduce((a, b) => a + b);
+      notifyListeners();
+    } catch (e) {
+
+      if (kDebugMode) {
+        print('Error fetching pending task counts: $e');
+      }
+    }
+  }
+
+
+
+
   // Future<void> applyInitialPendingFilter(String callType) async {
   //   print("callType: $callType");
   //   print("fromDate: $fromDate");
@@ -1160,8 +1246,10 @@ class PendingTasksProvider with ChangeNotifier {
       if (map["SUB_DETAILS_ISSUE"] != null) {
         subDetaiIssue = map["SUB_DETAILS_ISSUE"] ?? "-";
       }
-      String phoneOrderStatus = map["PHONE_ORDER_STATUS"]?.toString() ?? "-";
-      String phoneOrderPaymentStatus = map["PHONE_ORDER_PAYMENT_STATUS"]?.toString() ?? "-";
+
+      String phoneOrderStatus = (map["PHONE_ORDER_STATUS"]?.toString()) ?? "-";
+
+      String phoneOrderPaymentStatus = (map["PHONE_ORDER_PAYMENT_STATUS"]?.toString()) ?? "-";
 
 
       String mainIssue = "";
@@ -1259,9 +1347,9 @@ class PendingTasksProvider with ChangeNotifier {
           createdAtDateTime,
           phoneOrderStatus,
           phoneOrderPaymentStatus,
-        map["CUSTOMER_PHONE"],
+        map["CUSTOMER_PHONE"]??"",
         map["SHIFTING_LOCATION"]?.toString()??"No Location selected",
-
+        map["CANCELLATION_REASON"]??"",
 
       ));
 

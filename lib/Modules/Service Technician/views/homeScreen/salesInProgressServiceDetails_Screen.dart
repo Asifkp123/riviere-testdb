@@ -1073,13 +1073,13 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                             child: SecondaryButton_Widget(
                               text:"Postponed",
                               onPressed: () {
-                                alertDialogForPostponed(context, userId,
-                                   userName,
-                                   userPhone,
-                                   userRouteNumber,
-                                   userRegionId,
-                                   userRegion,
-                                   userDesignation,userPhoto);
+                                // alertDialogForPostponed(context, userId,
+                                //    userName,
+                                //    userPhone,
+                                //    userRouteNumber,
+                                //    userRegionId,
+                                //    userRegion,
+                                //    userDesignation,userPhoto,);
                                 },),
                           ),
 

@@ -13,6 +13,7 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
+import '../../../Salesman/controllers/ServiceRequestControllers.dart';
 import 'NotificationScreen.dart';
 
 
@@ -31,12 +32,20 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print(userRouteNumber);
     final categoryProvider = Provider.of<MainProvider>(context, listen: false);
+    final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (selectedServiceCategory != null && selectedServiceCategory!.isNotEmpty) {
         categoryProvider.setServiceTechCategory(selectedServiceCategory!);
       }
+      serviceRequestPro.fetchPickUpServiceRequests(userRouteNumber);
+      serviceRequestPro.fetchServicePendingRequests(userRouteNumber);
+      serviceRequestPro.fetchInProgressServiceRequests(userRouteNumber);
+      serviceRequestPro.fetchPostponedServiceRequests(userRouteNumber);
+      serviceRequestPro.fetchServicedRequests(userRouteNumber);
+      serviceRequestPro.fetchReturnRequests(userRouteNumber);
     });
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -302,13 +311,13 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                     ),
                     InkWell(
                       onTap: () {
-                        callNext(ScanQrScreen(userId: userId,
-                          userName: userName,
-                          userPhone: userPhone,
-                          userRouteNumber: userRouteNumber,
-                          userRegionId: userRegionId,
-                          userRegion: userRegion,
-                          userDesignation: userDesignation,userPhoto: userPhoto), context);
+                        // callNext(ScanQrScreen(userId: userId,
+                        //   userName: userName,
+                        //   userPhone: userPhone,
+                        //   userRouteNumber: userRouteNumber,
+                        //   userRegionId: userRegionId,
+                        //   userRegion: userRegion,
+                        //   userDesignation: userDesignation,userPhoto: userPhoto,request: userId,), context);
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 11),
@@ -402,20 +411,20 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                       const SizedBox(height: 16,),
                     ],
                   ),
-                   Consumer<MainProvider>(
-                    builder: (context, provider, child) {
+                   Consumer2<MainProvider,Servicerequestcontrollers>(
+                    builder: (context, provider,serReq, child) {
                     final selectedCategory = provider.selectedServiceTechCategory;
                     return ServiceTechnicianTabBarScreen(
                       onCategorySelected: (category) {
                         categoryProvider.setServiceTechCategory(category);
                       },
-                      ServiceTechAll: 138,
-                      SerivceTechPickedUp: 20,
-                      ServiceTechPending: 38,
-                      ServiceTechInProgress: 100,
-                      ServiceTechPostPoned: 10,
-                      ServiceTechServiced: 138,
-                      ServiceTechReturn: 45,
+                      ServiceTechAll: serReq.totalRequestsCount,
+                      SerivceTechPickedUp: serReq.pickedupserviceRequestsCount,
+                      ServiceTechPending: serReq.pendingServiceRequestsCount,
+                      ServiceTechInProgress: serReq.inprogressserviceRequestsCount,
+                      ServiceTechPostPoned: serReq.postponedserviceRequestsCount,
+                      ServiceTechServiced: serReq.serviceRequestsCount,
+                      ServiceTechReturn: serReq.returnedRequestsCount,
                       ServiceTechCompleted: 25,
                       selectedCategory: selectedCategory,
 
@@ -495,9 +504,21 @@ String userPhoto) {
         userRegion: userRegion,
         userDesignation: userDesignation,userPhoto: userPhoto);
     case "Serviced":
-      return const ServiceTechTabBodyScreenInServiced();
+      return  ServiceTechTabBodyScreenInServiced(userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          userRouteNumber: userRouteNumber,
+          userRegionId: userRegionId,
+          userRegion: userRegion,
+          userDesignation: userDesignation,userPhoto: userPhoto);
     case "Return":
-      return const ServiceTechTabBodyScreenInReturned();
+      return  ServiceTechTabBodyScreenInReturned(userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          userRouteNumber: userRouteNumber,
+          userRegionId: userRegionId,
+          userRegion: userRegion,
+          userDesignation: userDesignation,userPhoto: userPhoto);
      case "Completed":
       return const ServiceTechTabBodyScreenInCompleted();
     default:
