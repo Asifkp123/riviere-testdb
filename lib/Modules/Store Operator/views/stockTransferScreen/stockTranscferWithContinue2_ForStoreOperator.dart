@@ -324,7 +324,6 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                         },
                       ),
 
-
                       ///Accessories loaded list......
                        sizedBoxHT10,
                       Consumer<DbProviderForStoreOperator>(
@@ -900,9 +899,9 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                 sizedBoxHT10,
                 BottleInputWidget(
                   controller: value.loadedEmptyFiveGallonBottleController,
-                  backgroundColor: greenFFBA,
+                  backgroundColor: redD0CA,
                   bottleImagePath: 'assets/bottleEmpty_Img.png',
-                  quantityBoxColor: greenFFD9,
+                  quantityBoxColor: redDFDB,
                   bottleText: value.emptyFiveGallonList.isNotEmpty
                       ? value.emptyFiveGallonList.first.productName
                       : 'Loading...',
@@ -1587,7 +1586,10 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
 
                     ],
                   ),
-                sizedBoxHT40
+                sizedBoxHT40,
+                // PrimaryButton_Widget(text: 'text', onPressed: () {
+                //   value.copyProductsToSubcategory();
+                // },),
               ],
             ]),
           ),

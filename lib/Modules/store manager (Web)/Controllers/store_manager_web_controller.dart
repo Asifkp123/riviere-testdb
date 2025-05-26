@@ -32,7 +32,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
 
-  // get Staf details........
+
 
   Future<bool> loadCurrentStaffDetails() async {
     try {
@@ -757,6 +757,37 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<ProductClass> petBottlesList = [];
   List<ProductClass> fiveGallonList = [];
 
+  List<ProductClass> filledFiveGallonList = [];
+  List<ProductClass> emptyFiveGallonList = [];
+
+  Future<void> fetchFiveGallonBottles() async {
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('SUBCATEGORY_PRODUCTS')
+          .get();
+
+      final allProducts = snapshot.docs.map((doc) {
+        return ProductClass.fromFirestore(doc.data());
+      }).toList();
+
+      filledFiveGallonList = allProducts
+          .where((product) =>
+      product.productName.toLowerCase().contains("filled") &&
+          product.productCategoryName.toLowerCase().contains("five gallon"))
+          .toList();
+
+      emptyFiveGallonList = allProducts
+          .where((product) =>
+      product.productName.toLowerCase().contains("empty") &&
+          product.productCategoryName.toLowerCase().contains("five gallon"))
+          .toList();
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching bottles: $e");
+    }
+  }
+
   List<LoadedClassStoreManager> loadingList = [];
   List<UnloadedClassStoreManager> unloadedList = [];
 
@@ -773,7 +804,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       petBottlesList.clear();
       fiveGallonList.clear();
 
-      var productData = await db.collection("PRODUCTS").get();
+      var productData = await db.collection("SUBCATEGORY_PRODUCTS").get();
 
       // Check if there are any documents
       if (productData.docs.isNotEmpty) {
@@ -781,12 +812,16 @@ class StoreManagerWebProvider with ChangeNotifier {
           // Convert document to map....
           Map<String, dynamic> productMap = doc.data();
 
-          // add loadedList inside all product......
+          print("SUB_CATEGORY_NAME: '${productMap['SUB_CATEGORY_NAME']}'");
+          print("Length: ${productMap['SUB_CATEGORY_NAME']?.toString().length}");
 
           LoadedClassStoreManager loadedProduct = LoadedClassStoreManager(
             productId: productMap['PRODUCT_ID'] ?? '',
             productName: productMap['PRODUCT_NAME'] ?? '',
             productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+            subCategoryId:  productMap['SUB_CATEGORY_ID'] ?? '',
+            subCategoryName: (productMap['SUB_CATEGORY_NAME'] ?? '').toString().trim(),
+
             quantity: 0,
           );
 
@@ -794,8 +829,13 @@ class StoreManagerWebProvider with ChangeNotifier {
             productId: productMap['PRODUCT_ID'] ?? '',
             productName: productMap['PRODUCT_NAME'] ?? '',
             productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+            subCategoryId:  productMap['SUB_CATEGORY_ID'] ?? '',
+            subCategoryName:  productMap['SUB_CATEGORY_NAME'] ?? '',
+
             quantity: 0,
           );
+          loadingList.add(loadedProduct);
+          unloadedList.add(unloadedProduct);
           Map<String, RegionPrice> regionalPrices = _extractRegionalPrices(
               productMap);
           // Check product category
@@ -816,8 +856,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   regionalPrices
               );
               accessoriesList.add(accessoryProduct);
-              loadingList.add(loadedProduct);
-              unloadedList.add(unloadedProduct);
+
 
               warehouseAccessoriesList.add(accessoryProduct);
               warehouseUnloadedList.add(unloadedProduct);
@@ -840,8 +879,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   regionalPrices
               );
               petBottlesList.add(petBottleProduct);
-              loadingList.add(loadedProduct);
-              unloadedList.add(unloadedProduct);
+
 
               warehousePetBottlesList.add(petBottleProduct);
               warehouseUnloadedList.add(unloadedProduct);
@@ -864,8 +902,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   regionalPrices
               );
               fiveGallonList.add(fiveGallonProduct);
-              loadingList.add(loadedProduct);
-              unloadedList.add(unloadedProduct);
+
 
               warehouseFiveGallonList.add(fiveGallonProduct);
               warehouseUnloadedList.add(unloadedProduct);
@@ -875,6 +912,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
       getFiveGallonProductName();
+      fetchFiveGallonBottles();
       notifyListeners();
     } catch (error) {
       print("Error fetching products: $error");
@@ -4582,6 +4620,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
 // FOR ITEM PASSING another page .....
+
   StockTransferClass? selectedRoutee;
   StockTransferClass? selectedExecutiveName;
     bool isLoadingRoute = false;
@@ -4638,19 +4677,13 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> fetchLoadedAndUnloadedData(String transferId) async {
     try {
-      // IMPORTANT FIX: First check if we already have merged data in selectedRoutee
-      // If we do and it matches the transferId, use that data instead of fetching again
-
       StockTransferClass? existingRoute = storeManagerAprovePendingListRoute
           .firstWhere(
             (route) => route.transferId == transferId,
-        // Fix 1: Return an empty object instead of null
         orElse: () => StockTransferClass(otherProducts: {}),
       );
 
-      // Check if we found a valid route (not the empty one returned by orElse)
       if (existingRoute.transferId != null) {
-        // Use the already merged data from the list
         selectedRoutee = existingRoute;
         originalLoadedData = existingRoute;
         selectedExecutiveName = existingRoute;
@@ -4670,24 +4703,24 @@ class StoreManagerWebProvider with ChangeNotifier {
         return;
       }
 
-      // If we don't have merged data already, then query individual documents
+
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
           .where("TRANSFER_ID", isEqualTo: transferId)
           .get();
 
-      // Track all loaded data to merge quantities correctly
+
       Map<String, int> productQuantityMap = {};
       StockTransferClass? loadedData;
       StockTransferClass? unloadedData;
       List<Map<String, dynamic>> mergedProducts = [];
 
-      // First collect all products and merge quantities
+
       for (var doc in snapshot.docs) {
         var data = doc.data() as Map<String, dynamic>;
         String transferType = data["TRANSFER_TYPE"] ?? '';
 
-        // Process OTHER_PRODUCTS to collect all quantities
+
         if (data["OTHER_PRODUCTS"] is List) {
           List<dynamic> products = data["OTHER_PRODUCTS"];
           for (var product in products) {
@@ -4695,17 +4728,15 @@ class StoreManagerWebProvider with ChangeNotifier {
               String productId = product["productId"] ?? '';
               int quantity = product["quantity"] ?? 0;
 
-              // If unload, we'll handle negative quantities
               if (transferType.toLowerCase() == "unload") {
                 quantity = -quantity;
               }
 
-              // Merge quantities
               if (productQuantityMap.containsKey(productId)) {
                 productQuantityMap[productId] = productQuantityMap[productId]! + quantity;
               } else {
                 productQuantityMap[productId] = quantity;
-                // Save product info for later use
+
                 mergedProducts.add({
                   "productId": productId,
                   "productName": product["productName"] ?? '',
@@ -4718,7 +4749,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
         }
 
-        // Handle Timestamp conversions (existing code)
         String addedDateStr = '';
         if (data["ADDED_DATE"] != null) {
           if (data["ADDED_DATE"] is Timestamp) {
@@ -4741,9 +4771,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
         }
 
-        // Save the document based on transfer type
         if (transferType.toLowerCase() == "loaded") {
-          // Fix 2: Create a new Map for otherProducts that can be passed to constructor
           Map<String, dynamic> formattedData =
           Map<String, dynamic>.from(data);
 

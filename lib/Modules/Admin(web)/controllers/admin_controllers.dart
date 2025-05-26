@@ -2561,6 +2561,127 @@ class AdminProvider with ChangeNotifier {
   //   isAddProductLoading = false;
   //   notifyListeners();
   // }
+  // void addProduct(BuildContext context) async {
+  //   isAddProductLoading = true;
+  //   notifyListeners();
+  //
+  //   // Upload image first
+  //   productImageUrl = await uploadProductImageToFirebase();
+  //
+  //   await getProductCategories();
+  //   String productId = DateTime.now().millisecondsSinceEpoch.toString();
+  //
+  //   String selectedCategoryId = '';
+  //   for (ProductCategoriesClass category in productCategoriesList) {
+  //     if (category.productCategoryName == _selectedCategoryForProducts) {
+  //       selectedCategoryId = category.productCategoryId;
+  //       break;
+  //     }
+  //   }
+  //
+  //   String selectedSubCategoryId = '';
+  //   String selectedSubCategoryName = '';
+  //
+  //   if (selectedSubCategory != null) {
+  //
+  //     try {
+  //       QuerySnapshot subcategorySnapshot = await db
+  //           .collection("SUB_CATEGORY")
+  //           .where("SUB_CATEGORY_NAME", isEqualTo: selectedSubCategory)
+  //           .where("MAIN_CATEGORY_ID", isEqualTo: selectedCategoryId)
+  //           .get();
+  //
+  //       if (subcategorySnapshot.docs.isNotEmpty) {
+  //         selectedSubCategoryId = subcategorySnapshot.docs.first.get("SUB_CATEGORY_ID");
+  //         selectedSubCategoryName = subcategorySnapshot.docs.first.get("SUB_CATEGORY_NAME");
+  //       }
+  //     } catch (e) {
+  //       print("Error fetching subcategory: $e");
+  //     }
+  //   }
+  //
+  //   // Map for region-based prices
+  //   Map<String, dynamic> productPrices = {};
+  //
+  //   for (var region in _regionsList) {
+  //     final regionId = region.regionId;
+  //     final regionName = region.regionName;
+  //
+  //     double offPrice = double.tryParse(getDiscountController(regionId).text) ?? 0.0;
+  //     double price = double.tryParse(getPriceController(regionId).text) ?? 0.0;
+  //     double offerPrice = double.tryParse(getOfferPriceController(regionId).text) ?? 0.0;
+  //
+  //     productPrices[regionName] = {
+  //       "OFF_PRICE": offPrice,
+  //       "PRICE": price,
+  //       "OFFER_PRICE": offerPrice,
+  //     };
+  //   }
+  //
+  //   // Prepare the product data with subcategory information
+  //   Map<String, dynamic> addProduct = {
+  //     "PRODUCT_ID": productId,
+  //     "PRODUCT_NAME": productNameController.text,
+  //     "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+  //     "PRODUCT_CATEGORY_ID": selectedCategoryId,
+  //     "SUB_CATEGORY_ID": selectedSubCategoryId,
+  //     "SUB_CATEGORY_NAME": selectedSubCategoryName,
+  //     "PRODUCT_IMAGE": productImageUrl,
+  //     "PRODUCT_DESCRIPTION": productDescriptionController.text,
+  //     "ADDED_BY": "",
+  //     "ADDED_BY_NAME": "",
+  //     "ADDED_TIME": DateTime.now(),
+  //     "PRODUCT_PRICE": productPrices,
+  //   };
+  //
+  //   Future.microtask(() async {
+  //     db
+  //         .collection("PRODUCTS")
+  //         .doc(productId)
+  //         .set(addProduct, SetOptions(merge: true));
+  //
+  //     List<String> stockDocIds = [];
+  //     try {
+  //       QuerySnapshot stockSnapshot = await db.collection("STOCKS").get();
+  //
+  //       for (var doc in stockSnapshot.docs) {
+  //         stockDocIds.add(doc.id);
+  //       }
+  //
+  //       print("Fetched ${stockDocIds.length} stock document IDs");
+  //     } catch (e) {
+  //       print("Error fetching stock document IDs: $e");
+  //     }
+  //
+  //     Map<String, dynamic> regionProductData = {
+  //       "NAME": productNameController.text,
+  //       "PRODUCT_ID": productId,
+  //       "STOCK": 0,
+  //       "LAST_UPDATE": "",
+  //     };
+  //
+  //     for (String stockDocId in stockDocIds) {
+  //       await db
+  //           .collection("STOCKS")
+  //           .doc(stockDocId)
+  //           .collection("PRODUCTS")
+  //           .doc(productId)
+  //           .set(regionProductData);
+  //     }
+  //   });
+  //
+  //   // Refresh UI
+  //   getAllProducts();
+  //   getProductCategories();
+  //   getProductsPriceByCategory();
+  //
+  //   // Reset selected image
+  //   selectedProductImage = null;
+  //
+  //   isAddProductLoading = false;
+  //   notifyListeners();
+  // }
+
   void addProduct(BuildContext context) async {
     isAddProductLoading = true;
     notifyListeners();
@@ -2635,40 +2756,52 @@ class AdminProvider with ChangeNotifier {
     };
 
     Future.microtask(() async {
-      db
-          .collection("PRODUCTS")
-          .doc(productId)
-          .set(addProduct, SetOptions(merge: true));
 
-      List<String> stockDocIds = [];
-      try {
-        QuerySnapshot stockSnapshot = await db.collection("STOCKS").get();
+      if (selectedSubCategory == null || selectedSubCategory!.isEmpty) {
+        db.collection("PRODUCTS")
+            .doc(productId)
+            .set(addProduct, SetOptions(merge: true));
 
-        for (var doc in stockSnapshot.docs) {
-          stockDocIds.add(doc.id);
+        List<String> stockDocIds = [];
+        try {
+          QuerySnapshot stockSnapshot = await db.collection("STOCKS").get();
+
+          for (var doc in stockSnapshot.docs) {
+            stockDocIds.add(doc.id);
+          }
+
+          print("Fetched ${stockDocIds.length} stock document IDs");
+        } catch (e) {
+          print("Error fetching stock document IDs: $e");
         }
 
-        print("Fetched ${stockDocIds.length} stock document IDs");
-      } catch (e) {
-        print("Error fetching stock document IDs: $e");
-      }
+        Map<String, dynamic> regionProductData = {
+          "NAME": productNameController.text,
+          "PRODUCT_ID": productId,
+          "STOCK": 0,
+          "LAST_UPDATE": "",
+        };
 
-      Map<String, dynamic> regionProductData = {
-        "NAME": productNameController.text,
-        "PRODUCT_ID": productId,
-        "STOCK": 0,
-        "LAST_UPDATE": "",
-      };
+        for (String stockDocId in stockDocIds) {
+          await db
+              .collection("STOCKS")
+              .doc(stockDocId)
+              .collection("PRODUCTS")
+              .doc(productId)
+              .set(regionProductData);
+        }
 
-      for (String stockDocId in stockDocIds) {
-        await db
-            .collection("STOCKS")
-            .doc(stockDocId)
-            .collection("PRODUCTS")
+        print("Product stored in PRODUCTS collection with STOCKS");
+
+      } else {
+        db.collection("SUBCATEGORY_PRODUCTS")
             .doc(productId)
-            .set(regionProductData);
+            .set(addProduct, SetOptions(merge: true));
+
+        print("Product stored in SUBCATEGORY_PRODUCTS collection");
       }
     });
+
 
     // Refresh UI
     getAllProducts();
