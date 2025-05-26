@@ -2693,6 +2693,10 @@ class _ServiceTechTabBodyScreenPendingState extends State<ServiceTechTabBodyScre
       Provider.of<Servicerequestcontrollers>(context, listen: false)
           .fetchServicePendingRequests(widget.userRouteNumber!);
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<Servicerequestcontrollers>(context, listen: false)
+          .fetchServiceFacilityServiceRequests(widget.userRouteNumber!);
+    });
   }
   @override
   Widget build(BuildContext context) {
@@ -3485,7 +3489,7 @@ class SalesIssueCardPending extends StatelessWidget {
   }
 }
 
-class ServiceTechTabBodyScreenInProgress extends StatelessWidget {
+class ServiceTechTabBodyScreenInProgress extends StatefulWidget {
   String userName;
   String userId;
   String userPhone;
@@ -3496,6 +3500,24 @@ class ServiceTechTabBodyScreenInProgress extends StatelessWidget {
   String userPhoto;
    ServiceTechTabBodyScreenInProgress({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
 
+  @override
+  State<ServiceTechTabBodyScreenInProgress> createState() => _ServiceTechTabBodyScreenInProgressState();
+}
+
+class _ServiceTechTabBodyScreenInProgressState extends State<ServiceTechTabBodyScreenInProgress> {
+  @override
+  void initState() {
+    super.initState();
+    // Schedule fetch after the build phase
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<Servicerequestcontrollers>(context, listen: false)
+          .fetchInProgressServiceRequests(widget.userRouteNumber!);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<Servicerequestcontrollers>(context, listen: false)
+          .fetchInProgressFacilityServiceRequests(widget.userRouteNumber!);
+    });
+  }
   @override
   Widget build(BuildContext context) {
     var height =MediaQuery.of(context).size.height;
@@ -3520,12 +3542,12 @@ class ServiceTechTabBodyScreenInProgress extends StatelessWidget {
                   ),
 
                   const SizedBox(height: 10,),
-                  _getContentForInProgressSelectedCategoryForServiceTech(selectedCategory,context, userId,
-                     userName,
-                     userPhone,
-                     userRouteNumber,
-                     userRegionId,
-                     userRegion,  userDesignation,userPhoto),
+                  _getContentForInProgressSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
+                     widget.userName,
+                     widget.userPhone,
+                     widget.userRouteNumber,
+                     widget.userRegionId,
+                     widget.userRegion,  widget.userDesignation,widget.userPhoto),
 
                 ],
               );
@@ -4312,7 +4334,7 @@ class SalesIssueCardInProgress extends StatelessWidget {
 }
 
 
-class ServiceTechTabBodyScreenInPostponed extends StatelessWidget {
+class ServiceTechTabBodyScreenInPostponed extends StatefulWidget {
   String userName;
   String userId;
   String userPhone;
@@ -4323,6 +4345,24 @@ class ServiceTechTabBodyScreenInPostponed extends StatelessWidget {
   String userPhoto;
    ServiceTechTabBodyScreenInPostponed({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
 
+  @override
+  State<ServiceTechTabBodyScreenInPostponed> createState() => _ServiceTechTabBodyScreenInPostponedState();
+}
+
+class _ServiceTechTabBodyScreenInPostponedState extends State<ServiceTechTabBodyScreenInPostponed> {
+  @override
+  void initState() {
+    super.initState();
+    // Schedule fetch after the build phase
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<Servicerequestcontrollers>(context, listen: false)
+          .fetchPostponedServiceRequests(widget.userRouteNumber!);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<Servicerequestcontrollers>(context, listen: false)
+          .fetchPostponedFacilityServiceRequests(widget.userRouteNumber!);
+    });
+  }
   @override
   Widget build(BuildContext context) {
     var height =MediaQuery.of(context).size.height;
@@ -4347,12 +4387,12 @@ class ServiceTechTabBodyScreenInPostponed extends StatelessWidget {
                   ),
 
                   const SizedBox(height: 10,),
-                  _getContentForInPostponedSelectedCategoryForServiceTech(selectedCategory,context, userId,  userName,
-                     userPhone,
-                     userRouteNumber,
-                     userRegionId,
-                     userRegion,
-                     userDesignation,userPhoto),
+                  _getContentForInPostponedSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,  widget.userName,
+                     widget.userPhone,
+                     widget.userRouteNumber,
+                     widget.userRegionId,
+                     widget.userRegion,
+                     widget.userDesignation,widget.userPhoto),
 
                 ],
               );
@@ -5191,7 +5231,7 @@ class SalesIssueCardInPostponed extends StatelessWidget {
 }
 
 
-class ServiceTechTabBodyScreenInServiced extends StatelessWidget {
+class ServiceTechTabBodyScreenInServiced extends StatefulWidget {
   String userName;
   String userId;
   String userPhone;
@@ -5205,6 +5245,24 @@ class ServiceTechTabBodyScreenInServiced extends StatelessWidget {
    required this.userRegionId,required this.userDesignation,required this.userRegion,required this.userPhoto
    });
 
+  @override
+  State<ServiceTechTabBodyScreenInServiced> createState() => _ServiceTechTabBodyScreenInServicedState();
+}
+
+class _ServiceTechTabBodyScreenInServicedState extends State<ServiceTechTabBodyScreenInServiced> {
+  @override
+  void initState() {
+    super.initState();
+    // Schedule fetch after the build phase
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<Servicerequestcontrollers>(context, listen: false)
+          .fetchServicedRequests(widget.userRouteNumber!);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<Servicerequestcontrollers>(context, listen: false)
+          .fetchServicedFacilityServiceRequests(widget.userRouteNumber!);
+    });
+  }
   @override
   Widget build(BuildContext context) {
     var height =MediaQuery.of(context).size.height;
@@ -5229,13 +5287,13 @@ class ServiceTechTabBodyScreenInServiced extends StatelessWidget {
                   ),
 
                   const SizedBox(height: 10,),
-                  _getContentForServicedSelectedCategoryForServiceTech(selectedCategory,context,userName,userId,
-                       userPhone,
-                       userRouteNumber,
-                       userRegionId,
-                       userRegion,
-                       userDesignation,
-                       userPhoto),
+                  _getContentForServicedSelectedCategoryForServiceTech(selectedCategory,context,widget.userName,widget.userId,
+                       widget.userPhone,
+                       widget.userRouteNumber,
+                       widget.userRegionId,
+                       widget.userRegion,
+                       widget.userDesignation,
+                       widget.userPhoto),
 
                 ],
               );
@@ -5925,7 +5983,7 @@ class SalesIssueCardInServiced extends StatelessWidget {
   }
 }
 
-class ServiceTechTabBodyScreenInReturned extends StatelessWidget {
+class ServiceTechTabBodyScreenInReturned extends StatefulWidget {
   final String userName;
   final String userId;
   final String userPhone;
@@ -5934,10 +5992,7 @@ class ServiceTechTabBodyScreenInReturned extends StatelessWidget {
   final String userRegion;
   final String userDesignation;
   final String userPhoto;
-  final List<Map<String, dynamic>> issues = [
-    {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
-    {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
-  ];
+
   ServiceTechTabBodyScreenInReturned({
     Key? key,
     required this.userName,
@@ -5950,6 +6005,28 @@ class ServiceTechTabBodyScreenInReturned extends StatelessWidget {
     required this.userPhoto,
   }) : super(key: key);
 
+  @override
+  State<ServiceTechTabBodyScreenInReturned> createState() => _ServiceTechTabBodyScreenInReturnedState();
+}
+
+class _ServiceTechTabBodyScreenInReturnedState extends State<ServiceTechTabBodyScreenInReturned> {
+  @override
+  void initState() {
+    super.initState();
+    // Schedule fetch after the build phase
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<Servicerequestcontrollers>(context, listen: false)
+          .fetchReturnRequests(widget.userRouteNumber!);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<Servicerequestcontrollers>(context, listen: false)
+          .fetchReturnedFacilityServiceRequests(widget.userRouteNumber!);
+    });
+  }
+  final List<Map<String, dynamic>> issues = [
+    {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
+    {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -5975,14 +6052,14 @@ class ServiceTechTabBodyScreenInReturned extends StatelessWidget {
                   ),
 
                   const SizedBox(height: 10,),
-                  _getContentForReturnedSelectedCategoryForServiceTech(selectedCategory,context, userName,
-                       userId,
-                       userPhone,
-                       userRouteNumber,
-                       userRegionId,
-                       userRegion,
-                       userDesignation,
-                       userPhoto),
+                  _getContentForReturnedSelectedCategoryForServiceTech(selectedCategory,context, widget.userName,
+                       widget.userId,
+                       widget.userPhone,
+                       widget.userRouteNumber,
+                       widget.userRegionId,
+                       widget.userRegion,
+                       widget.userDesignation,
+                       widget.userPhoto),
 
                 ],
               );
@@ -6679,7 +6756,7 @@ class SalesIssueCardInReturned extends StatelessWidget {
   }
 }
 
-class ServiceTechTabBodyScreenInCompleted extends StatelessWidget {
+class ServiceTechTabBodyScreenInCompleted extends StatefulWidget {
   final String userName;
   final String userId;
   final String userPhone;
@@ -6688,10 +6765,7 @@ class ServiceTechTabBodyScreenInCompleted extends StatelessWidget {
   final String userRegion;
   final String userDesignation;
   final String userPhoto;
-  final List<Map<String, dynamic>> issues = [
-    {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
-    {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
-  ];
+
    ServiceTechTabBodyScreenInCompleted({
      Key? key,
      required this.userName,
@@ -6703,6 +6777,29 @@ class ServiceTechTabBodyScreenInCompleted extends StatelessWidget {
      required this.userDesignation,
      required this.userPhoto,
    }) : super(key: key);
+
+  @override
+  State<ServiceTechTabBodyScreenInCompleted> createState() => _ServiceTechTabBodyScreenInCompletedState();
+}
+
+class _ServiceTechTabBodyScreenInCompletedState extends State<ServiceTechTabBodyScreenInCompleted> {
+  @override
+  void initState() {
+    super.initState();
+    // Schedule fetch after the build phase
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<Servicerequestcontrollers>(context, listen: false)
+          .fetchApprovedServiceRequests(widget.userRouteNumber!);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<Servicerequestcontrollers>(context, listen: false)
+          .fetchApprovedFacilityServiceRequests(widget.userRouteNumber!);
+    });
+  }
+  final List<Map<String, dynamic>> issues = [
+    {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
+    {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -6728,14 +6825,14 @@ class ServiceTechTabBodyScreenInCompleted extends StatelessWidget {
                   ),
 
                   const SizedBox(height: 10,),
-                  _getContentForCompletedSelectedCategoryForServiceTech(selectedCategory,context, userName,
-              userId,
-              userPhone,
-              userRouteNumber,
-              userRegionId,
-              userRegion,
-              userDesignation,
-              userPhoto),
+                  _getContentForCompletedSelectedCategoryForServiceTech(selectedCategory,context, widget.userName,
+              widget.userId,
+              widget.userPhone,
+              widget.userRouteNumber,
+              widget.userRegionId,
+              widget.userRegion,
+              widget.userDesignation,
+              widget.userPhoto),
 
                 ],
               );

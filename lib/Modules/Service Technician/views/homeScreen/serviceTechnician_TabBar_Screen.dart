@@ -586,8 +586,10 @@ class ServiceTechTabBar2 extends StatelessWidget {
   final Color unselectedColor;
   final double borderRadius;
   final double tabPadding;
+
   final TextStyle? selectedTextStyle;
   final TextStyle? unselectedTextStyle;
+
 
   const ServiceTechTabBar2({
     super.key,
@@ -601,6 +603,8 @@ class ServiceTechTabBar2 extends StatelessWidget {
     this.tabPadding = 12.0,
     this.selectedTextStyle,
     this.unselectedTextStyle,
+
+
   });
 
   @override

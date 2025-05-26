@@ -423,18 +423,33 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                    Consumer2<MainProvider,Servicerequestcontrollers>(
                     builder: (context, provider,serReq, child) {
                     final selectedCategory = provider.selectedServiceTechCategory;
+                    print(selectedCategory+"categoryyyyy");
                     return ServiceTechnicianTabBarScreen(
                       onCategorySelected: (category) {
                         categoryProvider.setServiceTechCategory(category);
+
                       },
-                      ServiceTechAll: serReq.totalRequestsCount,
-                      SerivceTechPickedUp: serReq.pickedupserviceRequestsCount,
-                      ServiceTechPending: serReq.pendingServiceRequestsCount,
-                      ServiceTechInProgress: serReq.inprogressserviceRequestsCount,
-                      ServiceTechPostPoned: serReq.postponedserviceRequestsCount,
-                      ServiceTechServiced: serReq.serviceRequestsCount,
-                      ServiceTechReturn: serReq.returnedRequestsCount,
-                      ServiceTechCompleted: serReq.completedRequestsCount,
+                      ServiceTechAll: selectedCategory == "Sale"? serReq.totalRequestsCount:
+                      serReq.totalFacilityCount,
+                      SerivceTechPickedUp:  selectedCategory == "Sale"?serReq.pickedupserviceRequestsCount:
+                      serReq.pickedupserviceRequestsFacilityCount,
+                      ServiceTechPending: selectedCategory == "Sale"?
+                      serReq.pendingServiceRequestsCount:serReq.pendingServiceRequestsFacilityCount,
+                      ServiceTechInProgress:
+                      selectedCategory == "Sale"?serReq.inprogressserviceRequestsCount:
+                      serReq.inprogressserviceRequestsFacilityCount,
+                      ServiceTechPostPoned:  selectedCategory == "Sale"?
+                      serReq.postponedserviceRequestsCount:
+                      serReq.postponedserviceRequestsFacilityCount,
+                      ServiceTechServiced:
+                      selectedCategory == "Sale"?serReq.serviceRequestsCount:
+                      serReq.serviceRequestsFacilityCount,
+                      ServiceTechReturn:  selectedCategory == "Sale"?
+                      serReq.returnedRequestsCount:
+                      serReq.returnedRequestsFacilityCount,
+                      ServiceTechCompleted: selectedCategory == "Sale"
+                          ? serReq.completedRequestsCount:serReq.completedRequestsFacilityCount
+                      ,
                       selectedCategory: selectedCategory,
 
                     );
