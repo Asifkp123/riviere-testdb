@@ -277,6 +277,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
   List<ServiceRequestSalesMan> _postponedserviceRequests= [];
   List<ServiceRequestSalesMan> _serviceRequests= [];
   List<ServiceRequestSalesMan> _returnedRequests= [];
+  List<ServiceRequestSalesMan> _completedRequests= [];
 
 
   String? _error;
@@ -287,6 +288,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
   int _postponedserviceRequestsCount = 0;
   int _serviceRequestsCount = 0;
   int _returnedRequestsCount = 0;
+  int _completedRequestsCount = 0;
   int get totalRequestsCount =>
       _pendingServiceRequestsCount +
           _pickedupserviceRequestsCount +
@@ -294,7 +296,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           _inprogressserviceRequestsCount +
           _postponedserviceRequestsCount +
           _serviceRequestsCount +
-          _returnedRequestsCount;
+          _returnedRequestsCount+_completedRequestsCount;
   int get pendingServiceRequestsCount => _pendingServiceRequestsCount;
   int get pickedupserviceRequestsCount => _pickedupserviceRequestsCount;
   int get servicePendingRequestsCount => _servicePendingRequestsCount;
@@ -302,6 +304,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
   int get postponedserviceRequestsCount => _postponedserviceRequestsCount;
   int get serviceRequestsCount => _serviceRequestsCount;
   int get returnedRequestsCount => _returnedRequestsCount;
+  int get completedRequestsCount => _completedRequestsCount;
   List<ServiceRequestSalesMan> get pendingserviceRequests =>
       _pendingserviceRequests;
 
@@ -319,6 +322,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _serviceRequests;
   List<ServiceRequestSalesMan> get returnedRequests =>
       _returnedRequests;
+
   String? get error => _error;
 
   Future<void> fetchPendingServiceRequests(String salesmanroute) async {
@@ -427,6 +431,18 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
     _returnedRequests.removeWhere((r) => r.serviceRequestId == requestId);
     _returnedRequestsCount = _returnedRequests.length;
+
+    notifyListeners();
+  }
+  Future<void> completedRequest(String requestId,) async {
+    await db.collection('SERVICE_REQUEST').doc(requestId).update({
+      'REQUEST_STATUS': 'COMPLETED',
+
+    });
+
+
+    _completedRequests.removeWhere((r) => r.serviceRequestId == requestId);
+    _completedRequestsCount = _completedRequests.length;
 
     notifyListeners();
   }
@@ -617,6 +633,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   Future<void> fetchApprovedServiceRequests(String salesmanroute) async {
     try {
       _isLoading = true;
@@ -626,7 +643,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('REQUEST_STATUS', isEqualTo: 'SERVICED').where(
+          .where('REQUEST_STATUS', isEqualTo: 'COMPLETED').where(
           'ROUTE', isEqualTo: salesmanroute)
 
           .get();

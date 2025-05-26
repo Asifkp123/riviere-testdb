@@ -4392,7 +4392,7 @@ required this.userPhoto,
           }
 
           if (controller.postponedserviceRequests.isEmpty) {
-            return const Center(child: Text("No In progress Service Requests"));
+            return const Center(child: Text("No Postponed Service Requests"));
           }
 
           return ListView.builder(
@@ -4791,7 +4791,7 @@ required this.userPhoto,
           }
 
           if (controller.postponedserviceRequests.isEmpty) {
-            return const Center(child: Text("No In progress Service Requests"));
+            return const Center(child: Text("No Postponed Service Requests"));
           }
 
           return ListView.builder(
@@ -5265,7 +5265,7 @@ class IssueListScreenInServiced extends StatelessWidget {
           }
 
           if (controller.serviceRequests.isEmpty) {
-            return const Center(child: Text("No In progress Service Requests"));
+            return const Center(child: Text("No  Service Requests"));
           }
 
           return ListView.builder(
@@ -5599,7 +5599,7 @@ class SalesIssueListScreenInServiced extends StatelessWidget {
           }
 
           if (controller.serviceRequests.isEmpty) {
-            return const Center(child: Text("No In progress Service Requests"));
+            return const Center(child: Text("No  Service Requests"));
           }
 
           return ListView.builder(
@@ -6301,7 +6301,7 @@ class SalesIssueListScreenInReturned extends StatelessWidget {
           }
 
           if (controller.returnedRequests.isEmpty) {
-            return const Center(child: Text("No In progress Service Requests"));
+            return const Center(child: Text("No Returned Service Requests"));
           }
 
           return ListView.builder(
@@ -6598,7 +6598,29 @@ class SalesIssueCardInReturned extends StatelessWidget {
 }
 
 class ServiceTechTabBodyScreenInCompleted extends StatelessWidget {
-  const ServiceTechTabBodyScreenInCompleted({super.key});
+  final String userName;
+  final String userId;
+  final String userPhone;
+  final String userRouteNumber;
+  final String userRegionId;
+  final String userRegion;
+  final String userDesignation;
+  final String userPhoto;
+  final List<Map<String, dynamic>> issues = [
+    {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
+    {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
+  ];
+   ServiceTechTabBodyScreenInCompleted({
+     Key? key,
+     required this.userName,
+     required this.userId,
+     required this.userPhone,
+     required this.userRouteNumber,
+     required this.userRegionId,
+     required this.userRegion,
+     required this.userDesignation,
+     required this.userPhoto,
+   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -6624,7 +6646,14 @@ class ServiceTechTabBodyScreenInCompleted extends StatelessWidget {
                   ),
 
                   const SizedBox(height: 10,),
-                  _getContentForCompletedSelectedCategoryForServiceTech(selectedCategory,context),
+                  _getContentForCompletedSelectedCategoryForServiceTech(selectedCategory,context, userName,
+              userId,
+              userPhone,
+              userRouteNumber,
+              userRegionId,
+              userRegion,
+              userDesignation,
+              userPhoto),
 
                 ],
               );
@@ -6635,12 +6664,20 @@ class ServiceTechTabBodyScreenInCompleted extends StatelessWidget {
   }
 }
 
-Widget _getContentForCompletedSelectedCategoryForServiceTech(String category,BuildContext context) {
+Widget _getContentForCompletedSelectedCategoryForServiceTech(String category,BuildContext context,String userName,
+    String userId,
+    String userPhone,
+    String userRouteNumber,
+    String userRegionId,
+    String userRegion,
+    String userDesignation,
+    String userPhoto,) {
   switch (category) {
     case "Facility":
       return IssueListScreenInCompleted();
     case "Sale":
-      return SalesIssueListScreenInCompleted();
+      return SalesIssueListScreenInCompleted(userId: userId,userName: userName,userPhoto: userPhoto,userRouteNumber: userRouteNumber,userRegionId: userRegionId,userDesignation: userDesignation,
+          userPhone: userPhone,userRegion: userRegion,);
     default:
       return const Center(child: Text("No Data Available"));
   }
@@ -6962,35 +6999,72 @@ class IssueCardInCompleted extends StatelessWidget {
 }
 
 class SalesIssueListScreenInCompleted extends StatelessWidget {
+  String userName;
+  String userId;
+  String userPhone;
+  String userRouteNumber;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+  String userPhoto;
   final List<Map<String, dynamic>> issues = [
     {'status': 'Completed', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/tick.png"},
     {'status': 'Completed', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/tick.png"},
   ];
+  SalesIssueListScreenInCompleted({
+    Key? key,
+    required this.userName,
+    required this.userId,
+    required this.userPhone,
+    required this.userRouteNumber,
+    required this.userRegionId,
+    required this.userRegion,
+    required this.userDesignation,
+    required this.userPhoto,
 
+  }) : super(key: key);
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      scrollDirection: Axis.vertical,
-      physics: const ScrollPhysics(),
-      shrinkWrap: true,
-      itemCount: issues.length,
-      itemBuilder: (context, index) {
-        final issue = issues[index];
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: InkWell(
-            onTap:(){
-              callNext(SalesCompletedServiceDetailsScreen(), context);
-            },
-            child: SalesIssueCardInCompleted(
-              status: issue['status'], // Correct key
-              title: issue['title'],   // Correct key
-              subtitle: issue['subtitle'], // Correct key
-              image: issue['image'],   // Correct key
-            ),
-          ),
+    return  Consumer<Servicerequestcontrollers>(
+        builder: (context, controller, child) {
+          if (controller.isLoading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (controller.error != null) {
+            return Center(child: Text("Error: ${controller.error}"));
+          }
+
+          if (controller.approvedserviceRequests.isEmpty) {
+            return const Center(child: Text("No Completed Service Requests"));
+          }
+
+          return ListView.builder(
+            physics: const NeverScrollableScrollPhysics(),
+            shrinkWrap: true,
+            itemCount: controller.approvedserviceRequests.length,
+            itemBuilder: (context, index) {
+              final request = controller.approvedserviceRequests[index];
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+              child: InkWell(
+                onTap:(){
+                  callNext(SalesCompletedServiceDetailsScreen(userId: userId,
+                      userName: userName,
+                      userPhone: userPhone,
+                      userRouteNumber: userRouteNumber,
+                      userRegionId: userRegionId,
+                      userRegion: userRegion,
+                      userDesignation: userDesignation,userPhoto: userPhoto,request:request), context);
+                },
+                child: SalesIssueCardInCompleted(
+                 request:request  // Correct key
+                ),
+              ),
+            );
+          },
         );
-      },
+      }
     );
 
 
@@ -6998,20 +7072,18 @@ class SalesIssueListScreenInCompleted extends StatelessWidget {
 }
 
 class SalesIssueCardInCompleted extends StatelessWidget {
-  final String status;
-  final String title;
-  final String subtitle;
-  final String image;
+  final ServiceRequestSalesMan request;
 
-  const SalesIssueCardInCompleted({
-    required this.status,
-    required this.title,
-    required this.subtitle,
-    required this.image,
+   SalesIssueCardInCompleted({
+   required this.request
   });
 
   @override
   Widget build(BuildContext context) {
+    String formatDate(Timestamp timestamp) {
+      final date = timestamp.toDate();
+      return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
+    }
     var height= MediaQuery.of(context).size.height;
     var width= MediaQuery.of(context).size.width;
     return Container(
@@ -7035,7 +7107,7 @@ class SalesIssueCardInCompleted extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
-                  text: 'RD20012304',
+                  text: request.serviceRequestId,
                   fontSize: font16,
                   color: blue2C3F,
                   fontweight: wt600,
@@ -7052,15 +7124,15 @@ class SalesIssueCardInCompleted extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text_Widget(
-                            text: status,
+                            text: 'Completed',
                             fontSize: 12,
                             fontweight: FontWeight.w400,
                             color: greenA140,
                           ),
                           sizedBoxWT3,
                           Image.asset(
-                            image,
-                            scale: 3.5,
+                           'assets/images/tick.png',
+                            scale: 4.5,
                           ),
                         ],
                       ),
@@ -7085,8 +7157,11 @@ class SalesIssueCardInCompleted extends StatelessWidget {
                   width: 100,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
-                    image: const DecorationImage(
-                      image: AssetImage('assets/images/water.png'),
+                    image: DecorationImage(
+                      image: request.servicePhoto.isNotEmpty
+                          ? NetworkImage(request.servicePhoto)
+                          : const AssetImage('assets/images/water.png')
+                      as ImageProvider,
                       fit: BoxFit.cover,
                     ),
                   ),
@@ -7097,33 +7172,27 @@ class SalesIssueCardInCompleted extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text_Widget(
-                        text: title,
+                        text: request.complaintTitle,
                         color: blue8ED0,
                         fontweight: FontWeight.w600,
                         fontSize: 16,
                       ),
                       Text_Widget(
-                        text: subtitle,
+                        text: request.customerType,
                         color: Colors.black,
                         fontweight: FontWeight.w500,
                         fontSize: 10,
                       ),
                       const SizedBox(height: 4),
                       Text_Widget(
-                        text:
-                        "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.",
+                        text: request.complaintDetails,
                         fontSize: 12,
                         fontweight: wt400,
                       ),
                       const SizedBox(height: 4),
-                      const Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '12-08-2024   12:40 PM',
-                            style: TextStyle(color: Colors.grey, fontSize: 12),
-                          ),
-                        ],
+                      Text(
+                        formatDate(request.createdDate),
+                        style: const TextStyle(color: Colors.grey, fontSize: 12),
                       ),
                     ],
                   ),
@@ -7132,13 +7201,14 @@ class SalesIssueCardInCompleted extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 8),
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(42),
                 color: const Color.fromARGB(125, 244, 244, 245),
               ),
-              padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+              padding:
+              const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
               child: Column(
                 children: [
                   Row(
@@ -7147,13 +7217,14 @@ class SalesIssueCardInCompleted extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text_Widget(
-                              text: 'Muhammed Faris kk',
+                              text: request.customerName,
                               color: black0000,
                               fontweight: wt400,
                               fontSize: font10),
                           sizedBoxHT3,
+
                           Text_Widget(
-                            text: '055 7483347 ',
+                            text: request.customerPhone,
                             fontweight: wt400,
                             fontSize: font10,
                             color: grey5A5A,
@@ -7194,11 +7265,10 @@ class SalesIssueCardInCompleted extends StatelessWidget {
                       ),
                     ],
                   ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
+                  Row(mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       SizedBox(
-                        width: width / 5,
+                        width:width/5,
                         child: Text_Widget(
                           text: 'J14602',
                           fontweight: wt400,
@@ -7207,61 +7277,55 @@ class SalesIssueCardInCompleted extends StatelessWidget {
                         ),
                       ),
                       SizedBox(
-                        width: width / 2,
+                        width:width/2,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Row(
                               children: [
-                                Image.asset(
-                                  "assets/images/location.png",
-                                  scale: 4.5,
-                                  color: grey5454,
-                                ),
-                                const SizedBox(width: 2),
+                                Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
+                                const SizedBox(width: 2,),
                                 Text_Widget(
                                   text: 'Ajman',
                                   fontweight: wt400,
                                   fontSize: font10,
                                   color: grey5454,
                                 ),
+
                               ],
                             ),
+
                             Row(
                               children: [
-                                Image.asset(
-                                  "assets/images/routeimg.png",
-                                  scale: 4.5,
-                                  color: grey5454,
-                                ),
-                                const SizedBox(width: 2),
+                                Image.asset("assets/images/routeimg.png",scale: 4.5,color: grey5454,),
+                                const SizedBox(width: 2,),
                                 Text_Widget(
                                   text: '109',
                                   fontweight: wt400,
                                   fontSize: font10,
                                   color: grey5454,
                                 ),
+
                               ],
                             ),
                             Row(
                               children: [
-                                Image.asset(
-                                  "assets/images/userIcon.png",
-                                  scale: 4.5,
-                                  color: grey5454,
-                                ),
-                                const SizedBox(width: 2),
+                                Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                                const SizedBox(width: 2,),
                                 Text_Widget(
                                   text: 'Rahman Ali',
                                   fontweight: wt400,
                                   fontSize: font10,
                                   color: grey5454,
                                 ),
+
                               ],
                             ),
+
                           ],
                         ),
                       ),
+
                     ],
                   ),
                 ],

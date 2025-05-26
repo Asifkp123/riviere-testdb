@@ -46,6 +46,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
       serviceRequestPro.fetchPostponedServiceRequests(userRouteNumber);
       serviceRequestPro.fetchServicedRequests(userRouteNumber);
       serviceRequestPro.fetchReturnRequests(userRouteNumber);
+      serviceRequestPro.fetchApprovedServiceRequests(userRouteNumber);
     });
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -425,7 +426,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                       ServiceTechPostPoned: serReq.postponedserviceRequestsCount,
                       ServiceTechServiced: serReq.serviceRequestsCount,
                       ServiceTechReturn: serReq.returnedRequestsCount,
-                      ServiceTechCompleted: 25,
+                      ServiceTechCompleted: serReq.completedRequestsCount,
                       selectedCategory: selectedCategory,
 
                     );
@@ -520,7 +521,13 @@ String userPhoto) {
           userRegion: userRegion,
           userDesignation: userDesignation,userPhoto: userPhoto);
      case "Completed":
-      return const ServiceTechTabBodyScreenInCompleted();
+      return  ServiceTechTabBodyScreenInCompleted(userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          userRouteNumber: userRouteNumber,
+          userRegionId: userRegionId,
+          userRegion: userRegion,
+          userDesignation: userDesignation,userPhoto: userPhoto);
     default:
       return  ServiceTechTabBodyScreen(userId: userId,
         userName: userName,
