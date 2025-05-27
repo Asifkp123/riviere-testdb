@@ -40,12 +40,21 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
       if (selectedServiceCategory != null && selectedServiceCategory!.isNotEmpty) {
         categoryProvider.setServiceTechCategory(selectedServiceCategory!);
       }
+      serviceRequestPro.fetchAllServiceRequests(userRouteNumber);
+      serviceRequestPro.fetchAllFacilityServiceRequests(userRouteNumber);
       serviceRequestPro.fetchPickUpServiceRequests(userRouteNumber);
+      serviceRequestPro.fetchPickUpFacilityServiceRequests(userRouteNumber);
       serviceRequestPro.fetchServicePendingRequests(userRouteNumber);
+      serviceRequestPro.fetchServiceFacilityServiceRequests(userRouteNumber);
       serviceRequestPro.fetchInProgressServiceRequests(userRouteNumber);
       serviceRequestPro.fetchPostponedServiceRequests(userRouteNumber);
+      serviceRequestPro.fetchPostponedFacilityServiceRequests(userRouteNumber);
+      serviceRequestPro.fetchServicedFacilityServiceRequests(userRouteNumber);
+      serviceRequestPro.fetchReturnedFacilityServiceRequests(userRouteNumber);
+      serviceRequestPro.fetchApprovedFacilityServiceRequests(userRouteNumber);
       serviceRequestPro.fetchServicedRequests(userRouteNumber);
       serviceRequestPro.fetchReturnRequests(userRouteNumber);
+      serviceRequestPro.fetchApprovedServiceRequests(userRouteNumber);
     });
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -414,18 +423,33 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                    Consumer2<MainProvider,Servicerequestcontrollers>(
                     builder: (context, provider,serReq, child) {
                     final selectedCategory = provider.selectedServiceTechCategory;
+                    print(selectedCategory+"categoryyyyy");
                     return ServiceTechnicianTabBarScreen(
                       onCategorySelected: (category) {
                         categoryProvider.setServiceTechCategory(category);
+
                       },
-                      ServiceTechAll: serReq.totalRequestsCount,
-                      SerivceTechPickedUp: serReq.pickedupserviceRequestsCount,
-                      ServiceTechPending: serReq.pendingServiceRequestsCount,
-                      ServiceTechInProgress: serReq.inprogressserviceRequestsCount,
-                      ServiceTechPostPoned: serReq.postponedserviceRequestsCount,
-                      ServiceTechServiced: serReq.serviceRequestsCount,
-                      ServiceTechReturn: serReq.returnedRequestsCount,
-                      ServiceTechCompleted: 25,
+                      ServiceTechAll: selectedCategory == "Sale"? serReq.totalRequestsCount:
+                      serReq.totalFacilityCount,
+                      SerivceTechPickedUp:  selectedCategory == "Sale"?serReq.pickedupserviceRequestsCount:
+                      serReq.pickedupserviceRequestsFacilityCount,
+                      ServiceTechPending: selectedCategory == "Sale"?
+                      serReq.pendingServiceRequestsCount:serReq.pendingServiceRequestsFacilityCount,
+                      ServiceTechInProgress:
+                      selectedCategory == "Sale"?serReq.inprogressserviceRequestsCount:
+                      serReq.inprogressserviceRequestsFacilityCount,
+                      ServiceTechPostPoned:  selectedCategory == "Sale"?
+                      serReq.postponedserviceRequestsCount:
+                      serReq.postponedserviceRequestsFacilityCount,
+                      ServiceTechServiced:
+                      selectedCategory == "Sale"?serReq.serviceRequestsCount:
+                      serReq.serviceRequestsFacilityCount,
+                      ServiceTechReturn:  selectedCategory == "Sale"?
+                      serReq.returnedRequestsCount:
+                      serReq.returnedRequestsFacilityCount,
+                      ServiceTechCompleted: selectedCategory == "Sale"
+                          ? serReq.completedRequestsCount:serReq.completedRequestsFacilityCount
+                      ,
                       selectedCategory: selectedCategory,
 
                     );
@@ -520,7 +544,13 @@ String userPhoto) {
           userRegion: userRegion,
           userDesignation: userDesignation,userPhoto: userPhoto);
      case "Completed":
-      return const ServiceTechTabBodyScreenInCompleted();
+      return  ServiceTechTabBodyScreenInCompleted(userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          userRouteNumber: userRouteNumber,
+          userRegionId: userRegionId,
+          userRegion: userRegion,
+          userDesignation: userDesignation,userPhoto: userPhoto);
     default:
       return  ServiceTechTabBodyScreen(userId: userId,
         userName: userName,

@@ -206,6 +206,19 @@ Widget CreditSettlementReport(BuildContext context) {
                                     Container(
                                       alignment: Alignment.centerLeft,
                                       padding: EdgeInsets.only(left: 18),
+                                      width: width / 12,
+                                      child: Text(
+                                        "Sl No",
+                                        style: GoogleFonts.poppins(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                    Container(
+                                      alignment: Alignment.centerLeft,
+                                      padding: EdgeInsets.only(left: 18),
                                       width: width / 9,
                                       child: Text(
                                         "Date",
@@ -330,14 +343,15 @@ Widget CreditSettlementReport(BuildContext context) {
                                             items.isNotEmpty
                                                 ? Table(
                                               columnWidths: {
-                                                0: FixedColumnWidth(width / 9),
-                                                1: FixedColumnWidth(width / 10),
-                                                2: FixedColumnWidth(width / 7),
-                                                3: FixedColumnWidth(width / 9),
-                                                4: FixedColumnWidth(width / 7),
+                                                0: FixedColumnWidth(width / 12),
+                                                1: FixedColumnWidth(width / 9),
+                                                2: FixedColumnWidth(width / 10),
+                                                3: FixedColumnWidth(width / 7),
+                                                4: FixedColumnWidth(width / 9),
                                                 5: FixedColumnWidth(width / 7),
-                                                6: FixedColumnWidth(width / 9),
-                                                7: FixedColumnWidth(width / 8),
+                                                6: FixedColumnWidth(width / 7),
+                                                7: FixedColumnWidth(width / 9),
+                                                8: FixedColumnWidth(width / 8),
                                               },
                                               children: List.generate(paginatedItems.length, (index) {
                                                 final settlement = paginatedItems[index];
@@ -347,6 +361,24 @@ Widget CreditSettlementReport(BuildContext context) {
                                                     color: isEven ? Colors.white : whiteF4F4,
                                                   ),
                                                   children: [
+                                                    TableCell(
+                                                      child: Container(
+                                                        alignment: Alignment.centerLeft,
+                                                        height: height / 15,
+                                                        child: Padding(
+                                                          padding: const EdgeInsets.only(left: 5),
+                                                          child: Text(
+                                                            "${ index + 1}",
+
+                                                            style: GoogleFonts.poppins(
+                                                              color: black1111,
+                                                              fontWeight: FontWeight.w500,
+                                                              fontSize: 12,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
                                                     TableCell(
                                                       child: Container(
                                                         alignment: Alignment.centerLeft,

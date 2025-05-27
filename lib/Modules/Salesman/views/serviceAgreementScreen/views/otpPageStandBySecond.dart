@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pinput/pinput.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../controllers/ServiceRequestControllers.dart';
 import 'invoiceServiseAgreement.dart';
 import 'invoiveStandBySecond.dart';
 
@@ -12,7 +14,8 @@ class OtpPageStandBySecond extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  OtpPageStandBySecond({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String requestId;
+  OtpPageStandBySecond({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.requestId});
 
   final TextEditingController otpController = TextEditingController();
 
@@ -130,24 +133,29 @@ class OtpPageStandBySecond extends StatelessWidget {
       ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.symmetric(vertical: 33,horizontal: 20),
-        child: SizedBox(
-          height: 52,
-          child: ElevatedButton(
-            onPressed: () {
-              _showCustomBottomSheetAndNavigate(context,addedById,addedByName,addedByPhone);
-            },
-            style: ElevatedButton.styleFrom(
-              elevation: 0,
-              backgroundColor: Color(0xff2C3F9D),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(34),
+        child: Consumer<Servicerequestcontrollers>(
+            builder: (context, controller, child) {
+            return SizedBox(
+              height: 52,
+              child: ElevatedButton(
+                onPressed: () {
+                   controller.completedRequest(requestId);
+                  _showCustomBottomSheetAndNavigate(context,addedById,addedByName,addedByPhone);
+                },
+                style: ElevatedButton.styleFrom(
+                  elevation: 0,
+                  backgroundColor: Color(0xff2C3F9D),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(34),
+                  ),
+                ),
+                child: const Text(
+                  "Verify",
+                  style: TextStyle(fontSize: 16, color: Colors.white),
+                ),
               ),
-            ),
-            child: const Text(
-              "Verify",
-              style: TextStyle(fontSize: 16, color: Colors.white),
-            ),
-          ),
+            );
+          }
         ),
       ),
     );
