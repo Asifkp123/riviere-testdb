@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Service%20Technician/controllers/serviceTech_Provider.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/profileScreenforSalesTechnician.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/scanQr_Screen.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTech_TabBody_Screen.dart';
@@ -420,34 +421,37 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                       const SizedBox(height: 16,),
                     ],
                   ),
-                   Consumer2<MainProvider,Servicerequestcontrollers>(
-                    builder: (context, provider,serReq, child) {
+                   Consumer3<MainProvider,Servicerequestcontrollers,ServiceTechProvider>(
+                    builder: (context, provider,serReq, tech,child) {
                     final selectedCategory = provider.selectedServiceTechCategory;
+
+                    final selected = tech.selectedCategoryForServiceTech;
                     print(selectedCategory+"categoryyyyy");
+                    print(selected+"categoryyyyysa");
                     return ServiceTechnicianTabBarScreen(
                       onCategorySelected: (category) {
                         categoryProvider.setServiceTechCategory(category);
 
                       },
-                      ServiceTechAll: selectedCategory == "Sale"? serReq.totalRequestsCount:
+                      ServiceTechAll: selected == "Sale"? serReq.totalRequestsCount:
                       serReq.totalFacilityCount,
-                      SerivceTechPickedUp:  selectedCategory == "Sale"?serReq.pickedupserviceRequestsCount:
+                      SerivceTechPickedUp:  selected == "Sale"?serReq.pickedupserviceRequestsCount:
                       serReq.pickedupserviceRequestsFacilityCount,
-                      ServiceTechPending: selectedCategory == "Sale"?
+                      ServiceTechPending: selected == "Sale"?
                       serReq.pendingServiceRequestsCount:serReq.pendingServiceRequestsFacilityCount,
                       ServiceTechInProgress:
-                      selectedCategory == "Sale"?serReq.inprogressserviceRequestsCount:
+                      selected == "Sale"?serReq.inprogressserviceRequestsCount:
                       serReq.inprogressserviceRequestsFacilityCount,
-                      ServiceTechPostPoned:  selectedCategory == "Sale"?
+                      ServiceTechPostPoned:  selected == "Sale"?
                       serReq.postponedserviceRequestsCount:
                       serReq.postponedserviceRequestsFacilityCount,
                       ServiceTechServiced:
-                      selectedCategory == "Sale"?serReq.serviceRequestsCount:
+                      selected == "Sale"?serReq.serviceRequestsCount:
                       serReq.serviceRequestsFacilityCount,
-                      ServiceTechReturn:  selectedCategory == "Sale"?
+                      ServiceTechReturn:  selected == "Sale"?
                       serReq.returnedRequestsCount:
                       serReq.returnedRequestsFacilityCount,
-                      ServiceTechCompleted: selectedCategory == "Sale"
+                      ServiceTechCompleted: selected == "Sale"
                           ? serReq.completedRequestsCount:serReq.completedRequestsFacilityCount
                       ,
                       selectedCategory: selectedCategory,

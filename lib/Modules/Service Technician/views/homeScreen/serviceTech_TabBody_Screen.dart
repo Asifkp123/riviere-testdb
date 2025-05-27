@@ -59,18 +59,21 @@ class ServiceTechTabBodyScreen extends StatelessWidget {
           child: Consumer<ServiceTechProvider>(
             builder: (context, value, _) {
               String selectedCategory = value.selectedCategoryForServiceTech;
+              final selected = value.selectedCategoryForServiceTech;
               return SizedBox(
                 height: MediaQuery.of(context).size.height, // Constrain to screen height
                 child: Column(
                   children: [
                     sizedBoxHT12,
                     ServiceTechTabBar2(
-                      selectedCategory: selectedCategory,
+                      selectedCategory: selected,
                       onCategorySelected: (category) {
                         value.setCategoryForServiceTechCategory(category);
                       },
                       firstCategory: 'Facility',
                       secondCategory: 'Sale',
+
+
                     ),
                     sizedBoxHT8,
                     Expanded( // Use Expanded to give remaining space to content
