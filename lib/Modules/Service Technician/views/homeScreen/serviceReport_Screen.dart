@@ -18,8 +18,9 @@ import '../../../SalesManager/controllers/Route_Controllers.dart';
 class ServiceReportScreen extends StatefulWidget {
   String userRoute;
   String status;
+  String userRegion;
 
-  ServiceReportScreen({super.key, required this.userRoute,required this.status});
+  ServiceReportScreen( {super.key, required this.userRoute,required this.status,required this.userRegion});
 
   @override
   State<ServiceReportScreen> createState() => _ServiceReportScreenState();
@@ -813,7 +814,7 @@ class _ServiceReportScreenState extends State<ServiceReportScreen> {
                     onTap: () {
                       // Fetch reports with selected filters and date range
                       routeProvider.fetchServiceReports(widget
-                          .userRoute,widget.status); // Replace with actual salesmanRoute
+                          .userRoute,widget.status,widget.userRegion); // Replace with actual salesmanRoute
                       routeProvider.searchServiceReports();
                     },
                     child: Container(

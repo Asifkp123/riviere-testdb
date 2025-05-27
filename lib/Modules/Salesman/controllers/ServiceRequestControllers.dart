@@ -728,9 +728,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> returnRequest(String requestId,) async {
+  Future<void> returnRequest(String requestId,DateTime eta,) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'RETURNED FROM STORE',
+      'ESTIMATED_RETURN_TIME':Timestamp.fromDate(eta),
 
     });
 
@@ -2052,7 +2053,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchServiceReports(String salesmanRoute, String from) async {
+  Future<void> fetchServiceReports(String salesmanRoute, String from,String region) async {
     _isLoading = true;
     notifyListeners();
 
@@ -2112,14 +2113,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
         complaintBrief: r.complaintDetails,
         customer: r.customerName,
         customerId: r.customerId,
-        region: '',
+        region: region,
         route: r.routeno,
-        salesman: r.routeno ?? '',
+        salesman: r.addedByName ?? '',
         initiationDate: DateFormat('dd/MM/yyyy').format(r.createdDate.toDate()),
         servicedDate: r.serviceDate == null
             ? ''
             : DateFormat('dd/MM/yyyy').format(r.serviceDate!.toDate()),
-        returnedDate: DateFormat('dd/MM/yyyy').format(r.createdDate.toDate()),
+        returnedDate: DateFormat('dd/MM/yyyy').format(r.returnDate.toDate()),
       ));
     }
 

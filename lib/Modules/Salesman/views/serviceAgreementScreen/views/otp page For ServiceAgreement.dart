@@ -196,7 +196,7 @@ void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,Str
   );
 
   Future.delayed(const Duration(seconds: 3), () {
-    Navigator.pop(context);
+
     salesManRequestProvider.pickUpServiceRequest(requestId);
     callNextReplacement(Servicerequestlistscreen(addedbyPhone: addedByPhone,addedById: addedById,addedbyName: addedByName, addedRoute: '', ), context);
   });

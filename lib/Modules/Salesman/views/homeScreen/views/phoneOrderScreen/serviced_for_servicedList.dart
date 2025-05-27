@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
+import 'package:riviere/Modules/Service%20Technician/controllers/serviceTech_Provider.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
@@ -157,10 +159,33 @@ class ServicedForServicedList extends StatelessWidget {
                     ),
                   ),
                   sizedBoxWT8,
-                  Consumer<Servicerequestcontrollers>(builder: (context, serReq, _) {
+                  Consumer2<ServiceTechProvider,Servicerequestcontrollers>(builder: (context,serTec, serReq, _) {
                       return InkWell(
                         onTap: () {
-                          serReq.returnRequest(requestId);
+                          final dateStr = serTec.selectedDateController.text.trim();
+                          final timeStr = serTec.selectedTimeController.text.trim();
+
+
+                          if (dateStr.isEmpty || timeStr.isEmpty  ) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                  content: Text('Please select date, time, and reason')),
+                            );
+                            return;
+                          }
+
+                          DateTime eta;
+                          try {
+                            eta = DateFormat('dd/MM/yyyy hh:mm a').parse(
+                              "$dateStr $timeStr",
+                            );
+                          } on FormatException {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Invalid date/time format')),
+                            );
+                            return;
+                          }
+                          serReq.returnRequest(requestId,eta);
                           serReq.fetchPendingServiceRequests(requestId);
                           Navigator.of(context).pop();
                           servicedSuccessAlertDialog(context,addedById,addedByName,addedByPhone);
