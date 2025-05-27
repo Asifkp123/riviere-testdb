@@ -102,34 +102,41 @@ class ServiceTechTabBodyScreen extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             SizedBox(),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
-                elevation: 5,
-                backgroundColor: blue008E,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              onPressed: () {
-                print("Service Report Button clicked");
-                callNext(ServiceReportScreen(), context);
-              },
-              child: Container(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Image.asset("assets/images/report.png", scale: 4),
-                    const SizedBox(width: 5),
-                    Text(
-                      "Service Report",
-                      style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+            Consumer<Servicerequestcontrollers>(builder: (context, mainPro, _) {
+              return ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+                    elevation: 5,
+                    backgroundColor: blue008E,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                  ],
-                ),
-              ),
+                  ),
+                  onPressed: () {
+                    print(userRegion+"Regionnnnn");
+                    mainPro.getRouteNumbers(userRegion); // Fetch
+
+                    mainPro.fetchServiceReports( userRouteNumber,'ALL');
+                    print("Service Report Button clicked");
+                    callNext(ServiceReportScreen(userRoute: userRouteNumber,status: 'ALL',), context);
+                  },
+                  child: Container(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Image.asset("assets/images/report.png", scale: 4),
+                        const SizedBox(width: 5),
+                        Text(
+                          "Service Report",
+                          style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
             ),
           ],
         ),
@@ -1377,6 +1384,51 @@ class _ServiceTechTabBodyScreenPickedUpState extends State<ServiceTechTabBodyScr
             }
         ),
       ),
+      resizeToAvoidBottomInset: false,
+      floatingActionButton: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          SizedBox(),
+          Consumer<Servicerequestcontrollers>(builder: (context, mainPro, _) {
+              return ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+                  elevation: 5,
+                  backgroundColor: blue008E,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  print(widget.userRegion+"Regionnnnn");
+                  mainPro.getRouteNumbers(widget.userRegion); // Fetch
+
+                  mainPro.fetchServiceReports( widget.userRouteNumber,'PICKED_UP');
+                  print("Service Report Button clicked");
+                  callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'PICKED_UP',), context);
+
+                },
+                child: Container(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Image.asset("assets/images/report.png", scale: 4),
+                      const SizedBox(width: 5),
+                      Text(
+                        "Service Report",
+                        style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+          ),
+        ],
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 }
@@ -2738,6 +2790,51 @@ class _ServiceTechTabBodyScreenPendingState extends State<ServiceTechTabBodyScre
             }
         ),
       ),
+      resizeToAvoidBottomInset: false,
+      floatingActionButton: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          SizedBox(),
+          Consumer<Servicerequestcontrollers>(builder: (context, mainPro, _) {
+              return ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+                  elevation: 5,
+                  backgroundColor: blue008E,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  print(widget.userRegion+"Regionnnnn");
+                  mainPro.getRouteNumbers(widget.userRegion); // Fetch
+
+                  mainPro.fetchServiceReports( widget.userRouteNumber,'SERVICE_PENDING');
+                  print("Service Report Button clicked");
+                  callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'SERVICE_PENDING',), context);
+
+                },
+                child: Container(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Image.asset("assets/images/report.png", scale: 4),
+                      const SizedBox(width: 5),
+                      Text(
+                        "Service Report",
+                        style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+          ),
+        ],
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 }
@@ -3557,6 +3654,51 @@ class _ServiceTechTabBodyScreenInProgressState extends State<ServiceTechTabBodyS
             }
         ),
       ),
+      resizeToAvoidBottomInset: false,
+      floatingActionButton: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          SizedBox(),
+          Consumer<Servicerequestcontrollers>(builder: (context, mainPro, _) {
+              return ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+                  elevation: 5,
+                  backgroundColor: blue008E,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  print(widget.userRegion+"Regionnnnn");
+                  mainPro.getRouteNumbers(widget.userRegion); // Fetch
+
+                  mainPro.fetchServiceReports( widget.userRouteNumber,'IN_PROGRESS');
+                  print("Service Report Button clicked");
+                  callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'IN_PROGRESS',), context);
+
+                },
+                child: Container(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Image.asset("assets/images/report.png", scale: 4),
+                      const SizedBox(width: 5),
+                      Text(
+                        "Service Report",
+                        style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+          ),
+        ],
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 }
@@ -4402,6 +4544,51 @@ class _ServiceTechTabBodyScreenInPostponedState extends State<ServiceTechTabBody
             }
         ),
       ),
+      resizeToAvoidBottomInset: false,
+      floatingActionButton: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          SizedBox(),
+          Consumer<Servicerequestcontrollers>(builder: (context, mainPro, _) {
+              return ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+                  elevation: 5,
+                  backgroundColor: blue008E,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  print(widget.userRegion+"Regionnnnn");
+                  mainPro.getRouteNumbers(widget.userRegion); // Fetch
+
+                  mainPro.fetchServiceReports( widget.userRouteNumber,'POSTPONED');
+                  print("Service Report Button clicked");
+                  callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'POSTPONED',), context);
+
+                },
+                child: Container(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Image.asset("assets/images/report.png", scale: 4),
+                      const SizedBox(width: 5),
+                      Text(
+                        "Service Report",
+                        style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+          ),
+        ],
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 }
@@ -5303,6 +5490,51 @@ class _ServiceTechTabBodyScreenInServicedState extends State<ServiceTechTabBodyS
             }
         ),
       ),
+      resizeToAvoidBottomInset: false,
+      floatingActionButton: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          SizedBox(),
+          Consumer<Servicerequestcontrollers>(builder: (context, mainPro, _) {
+              return ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+                  elevation: 5,
+                  backgroundColor: blue008E,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  print(widget.userRegion+"Regionnnnn");
+                  mainPro.getRouteNumbers(widget.userRegion); // Fetch
+
+                  mainPro.fetchServiceReports( widget.userRouteNumber,'SERVICED');
+                  print("Service Report Button clicked");
+                  callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'SERVICED',), context);
+
+                },
+                child: Container(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Image.asset("assets/images/report.png", scale: 4),
+                      const SizedBox(width: 5),
+                      Text(
+                        "Service Report",
+                        style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+          ),
+        ],
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 }
@@ -6069,6 +6301,51 @@ class _ServiceTechTabBodyScreenInReturnedState extends State<ServiceTechTabBodyS
             }
         ),
       ),
+      resizeToAvoidBottomInset: false,
+      floatingActionButton: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          SizedBox(),
+          Consumer<Servicerequestcontrollers>(builder: (context, mainPro, _) {
+              return ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+                  elevation: 5,
+                  backgroundColor: blue008E,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  print(widget.userRegion+"Regionnnnn");
+                  mainPro.getRouteNumbers(widget.userRegion); // Fetch
+
+                  mainPro.fetchServiceReports( widget.userRouteNumber,'RETURNED FROM STORE');
+                  print("Service Report Button clicked");
+                  callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'RETURNED FROM STORE',), context);
+
+                },
+                child: Container(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Image.asset("assets/images/report.png", scale: 4),
+                      const SizedBox(width: 5),
+                      Text(
+                        "Service Report",
+                        style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+          ),
+        ],
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 }
@@ -6842,6 +7119,51 @@ class _ServiceTechTabBodyScreenInCompletedState extends State<ServiceTechTabBody
             }
         ),
       ),
+      resizeToAvoidBottomInset: false,
+      floatingActionButton: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          SizedBox(),
+          Consumer<Servicerequestcontrollers>(builder: (context, mainPro, _) {
+              return ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+                  elevation: 5,
+                  backgroundColor: blue008E,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  print(widget.userRegion+"Regionnnnn");
+                  mainPro.getRouteNumbers(widget.userRegion); // Fetch
+
+                  mainPro.fetchServiceReports( widget.userRouteNumber,'COMPLETED');
+                  print("Service Report Button clicked");
+                  callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'COMPLETED',), context);
+
+                },
+                child: Container(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Image.asset("assets/images/report.png", scale: 4),
+                      const SizedBox(width: 5),
+                      Text(
+                        "Service Report",
+                        style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+          ),
+        ],
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 }

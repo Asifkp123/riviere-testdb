@@ -4,6 +4,7 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riviere/Modules/Salesman/models/serviceRequestSalesman.dart';
 
@@ -79,6 +80,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
   bool _isPhotoUploading = false;
   bool _isSubmittingRequest = false;
   final TextEditingController remarkController = TextEditingController();
+
   bool get isPhotoUploading => _isPhotoUploading;
 
   bool get isSubmittingRequest => _isSubmittingRequest;
@@ -139,7 +141,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       String customerName,
       String customerPhone,
       String customerType,
-      String customerRoute,) async {
+      String customerRoute, String salesmanName) async {
     print("Service request started");
     final db = FirebaseFirestore.instance;
 
@@ -228,7 +230,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "ROOM_NUMBER": customerData['ROOM_NUMBER'] ?? '',
         "FLOOR": customerData['FLOOR'] ?? '',
         "BUILDING_NAME": customerData['BUILDING_NAME'] ?? '',
-        "ADDED_ADMIN_TYPE": 'SALESMAN'
+        "ADDED_ADMIN_TYPE": 'SALESMAN',
+        "ADDED_ADMIN_NAME": salesmanName,
+
       };
 
       await db
@@ -275,18 +279,18 @@ class Servicerequestcontrollers extends ChangeNotifier {
   List<ServiceRequestSalesMan> _pickedupfacilityserviceRequests = [];
   List<ServiceRequestSalesMan> _servicePendingRequests = [];
   List<ServiceRequestSalesMan> _servicefacilityPendingRequests = [];
-  List<ServiceRequestSalesMan> _inprogressserviceRequests= [];
-  List<ServiceRequestSalesMan> _inprogressfacilityserviceRequests= [];
-  List<ServiceRequestSalesMan> _postponedserviceRequests= [];
-  List<ServiceRequestSalesMan> _postponedfacilityserviceRequests= [];
-  List<ServiceRequestSalesMan> _serviceRequests= [];
-  List<ServiceRequestSalesMan> _servicefacilityRequests= [];
-  List<ServiceRequestSalesMan> _returnedRequests= [];
-  List<ServiceRequestSalesMan> _returnedfacilityRequests= [];
-  List<ServiceRequestSalesMan> _completedRequests= [];
-  List<ServiceRequestSalesMan> _completedfacilityRequests= [];
-  List<ServiceRequestSalesMan> _allserviceRequests= [];
-  List<ServiceRequestSalesMan> _allFacilityserviceRequests= [];
+  List<ServiceRequestSalesMan> _inprogressserviceRequests = [];
+  List<ServiceRequestSalesMan> _inprogressfacilityserviceRequests = [];
+  List<ServiceRequestSalesMan> _postponedserviceRequests = [];
+  List<ServiceRequestSalesMan> _postponedfacilityserviceRequests = [];
+  List<ServiceRequestSalesMan> _serviceRequests = [];
+  List<ServiceRequestSalesMan> _servicefacilityRequests = [];
+  List<ServiceRequestSalesMan> _returnedRequests = [];
+  List<ServiceRequestSalesMan> _returnedfacilityRequests = [];
+  List<ServiceRequestSalesMan> _completedRequests = [];
+  List<ServiceRequestSalesMan> _completedfacilityRequests = [];
+  List<ServiceRequestSalesMan> _allserviceRequests = [];
+  List<ServiceRequestSalesMan> _allFacilityserviceRequests = [];
 
 
   String? _error;
@@ -314,7 +318,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           _inprogressserviceRequestsCount +
           _postponedserviceRequestsCount +
           _serviceRequestsCount +
-          _returnedRequestsCount+_completedRequestsCount;
+          _returnedRequestsCount + _completedRequestsCount;
 
 
   int get totalFacilityCount =>
@@ -323,66 +327,108 @@ class Servicerequestcontrollers extends ChangeNotifier {
           _servicePendingRequestsFacilityCount +
           _inprogressserviceRequestsFacilityCount +
           _postponedserviceRequestsFacilityCount +
-          _postponedserviceRequestsFacilityCount +_serviceRequestsFacilityCount+
-          _returnedRequestsFacilityCount+_completedRequestsFacilityCount;
+          _postponedserviceRequestsFacilityCount +
+          _serviceRequestsFacilityCount +
+          _returnedRequestsFacilityCount + _completedRequestsFacilityCount;
 
 
   int get pendingServiceRequestsCount => _pendingServiceRequestsCount;
-  int get pendingServiceRequestsFacilityCount => _pendingServiceRequestsFacilityCount;
+
+  int get pendingServiceRequestsFacilityCount =>
+      _pendingServiceRequestsFacilityCount;
+
   int get pickedupserviceRequestsCount => _pickedupserviceRequestsCount;
-  int get pickedupserviceRequestsFacilityCount => _pickedupserviceRequestsFacilityCount;
+
+  int get pickedupserviceRequestsFacilityCount =>
+      _pickedupserviceRequestsFacilityCount;
+
   int get servicePendingRequestsCount => _servicePendingRequestsCount;
-  int get servicePendingRequestsFacilityCount => _servicePendingRequestsFacilityCount;
+
+  int get servicePendingRequestsFacilityCount =>
+      _servicePendingRequestsFacilityCount;
+
   int get inprogressserviceRequestsCount => _inprogressserviceRequestsCount;
-  int get inprogressserviceRequestsFacilityCount => _inprogressserviceRequestsFacilityCount;
+
+  int get inprogressserviceRequestsFacilityCount =>
+      _inprogressserviceRequestsFacilityCount;
+
   int get postponedserviceRequestsCount => _postponedserviceRequestsCount;
-  int get postponedserviceRequestsFacilityCount => _postponedserviceRequestsFacilityCount;
+
+  int get postponedserviceRequestsFacilityCount =>
+      _postponedserviceRequestsFacilityCount;
+
   int get serviceRequestsCount => _serviceRequestsCount;
+
   int get serviceRequestsFacilityCount => _serviceRequestsFacilityCount;
+
   int get returnedRequestsCount => _returnedRequestsCount;
+
   int get returnedRequestsFacilityCount => _returnedRequestsFacilityCount;
+
   int get completedRequestsCount => _completedRequestsCount;
+
   int get completedRequestsFacilityCount => _completedRequestsFacilityCount;
+
   List<ServiceRequestSalesMan> get pendingserviceRequests =>
       _pendingserviceRequests;
 
   List<ServiceRequestSalesMan> get approvedserviceRequests =>
       _approvedserviceRequests;
+
   List<ServiceRequestSalesMan> get pickedupserviceRequests =>
       _pickedupserviceRequests;
+
   List<ServiceRequestSalesMan> get servicePendingRequests =>
       _servicePendingRequests;
+
   List<ServiceRequestSalesMan> get inprogressserviceRequests =>
       _inprogressserviceRequests;
+
   List<ServiceRequestSalesMan> get postponedserviceRequests =>
       _postponedserviceRequests;
+
   List<ServiceRequestSalesMan> get serviceRequests =>
       _serviceRequests;
+
   List<ServiceRequestSalesMan> get returnedRequests =>
       _returnedRequests;
+
   List<ServiceRequestSalesMan> get allserviceRequests =>
       _allserviceRequests;
+
   List<ServiceRequestSalesMan> get allFacilityserviceRequests =>
       _allFacilityserviceRequests;
+
   List<ServiceRequestSalesMan> get servicefacilityPendingRequests =>
       _servicefacilityPendingRequests;
+
   List<ServiceRequestSalesMan> get pickedupfacilityserviceRequests =>
       _pickedupfacilityserviceRequests;
+
   List<ServiceRequestSalesMan> get inprogressfacilityserviceRequests =>
       _inprogressfacilityserviceRequests;
+
   List<ServiceRequestSalesMan> get postponedfacilityserviceRequests =>
       _postponedfacilityserviceRequests;
+
   List<ServiceRequestSalesMan> get servicefacilityRequests =>
       _servicefacilityRequests;
+
   List<ServiceRequestSalesMan> get returnedfacilityRequests =>
       _returnedfacilityRequests;
+
   List<ServiceRequestSalesMan> get completedfacilityRequests =>
       _completedfacilityRequests;
+
   String? get error => _error;
   List<Map<String, dynamic>> _salesProducts = []; // To store Sales products
-  List<Map<String, dynamic>> _facilityProducts = []; // To store Facility products
+  List<Map<String, dynamic>> _facilityProducts = [
+  ]; // To store Facility products
   List<Map<String, dynamic>> get salesProducts => _salesProducts;
+
   List<Map<String, dynamic>> get facilityProducts => _facilityProducts;
+
+
   Future<void> fetchAllServiceRequests(String salesmanroute) async {
     try {
       _isLoading = true;
@@ -424,7 +470,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
-          if (customerData.containsKey('PRODUCTS') && customerData['PRODUCTS'] is Map) {
+          if (customerData.containsKey('PRODUCTS') &&
+              customerData['PRODUCTS'] is Map) {
             Map<String, dynamic> products = customerData['PRODUCTS'];
             products.forEach((productName, productDetails) {
               if (productDetails['PLAN'] == 'Sale') {
@@ -449,8 +496,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_allserviceRequests.length}  service requests for route: $salesmanroute");
-      print("Fetched ${_salesProducts.length} sale products with Five Gallon Bottle for customers.");
+      print("Fetched ${_allserviceRequests
+          .length}  service requests for route: $salesmanroute");
+      print("Fetched ${_salesProducts
+          .length} sale products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -458,6 +507,41 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  List<String> allRoutes = ["All"];
+  List<String> routeNumbers = ["All"];
+  List<String> routeNumber = ["Select Route"];
+
+  Future<void> getRouteNumbers(String region) async {
+    print(region + "ddddddddddd");
+    if (region
+        .trim()
+        .isEmpty) {
+      debugPrint("⚠️ Skipping route fetch: empty region");
+      return;
+    }
+
+    final snapshot = await db
+        .collection('ROUTES')
+        .where('REGION_NAME', isEqualTo: region.trim())
+        .get();
+
+    final routes = <String>{};
+    for (final doc in snapshot.docs) {
+      final no = doc.data()['ROUTE_NO'];
+      if (no != null) routes.add(no.toString());
+    }
+
+    routeNumbers
+      ..clear()
+      ..addAll(['All', ...routes.toList()
+        ..sort()
+      ]);
+
+    debugPrint('✅ routeNumbers = $routeNumbers');
+    notifyListeners();
+  }
+
 
   Future<void> fetchAllFacilityServiceRequests(String salesmanroute) async {
     try {
@@ -477,7 +561,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 1: Extract customer IDs from _allFacilityserviceRequests (not _allserviceRequests)
       if (_allFacilityserviceRequests.isEmpty) {
-        print("Warning: _allFacilityserviceRequests is empty. No customer IDs to process.");
+        print(
+            "Warning: _allFacilityserviceRequests is empty. No customer IDs to process.");
         _allFacilityserviceRequests = [];
         _facilityProducts = [];
         _isLoading = false;
@@ -500,7 +585,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
-          if (customerData.containsKey('PRODUCTS') && customerData['PRODUCTS'] is Map) {
+          if (customerData.containsKey('PRODUCTS') &&
+              customerData['PRODUCTS'] is Map) {
             Map<String, dynamic> products = customerData['PRODUCTS'];
             products.forEach((productName, productDetails) {
               if (productDetails['PLAN'] == 'Facility') {
@@ -525,8 +611,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_allFacilityserviceRequests.length} facility service requests for route: $salesmanroute");
-      print("Fetched ${facilityProducts.length} facility products with Five Gallon Bottle for customers.");
+      print("Fetched ${_allFacilityserviceRequests
+          .length} facility service requests for route: $salesmanroute");
+      print("Fetched ${facilityProducts
+          .length} facility products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -545,7 +633,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('REQUEST_STATUS', whereIn: ['PENDING', 'SERVICED','RETURNED FROM STORE'])
+          .where('REQUEST_STATUS',
+          whereIn: ['PENDING', 'SERVICED', 'RETURNED FROM STORE'])
           .where('ROUTE', isEqualTo: salesmanroute)
           .get();
 
@@ -580,6 +669,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
     notifyListeners();
   }
+
   Future<void> pendingServicedRequest(String requestId) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'SERVICE_PENDING',
@@ -593,6 +683,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
     notifyListeners();
   }
+
   Future<void> inProgressRequest(String requestId, DateTime eta,) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'IN_PROGRESS',
@@ -606,23 +697,27 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
     notifyListeners();
   }
-  Future<void> postponedRequest(String requestId, DateTime eta,String reason) async {
+
+  Future<void> postponedRequest(String requestId, DateTime eta,
+      String reason) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'POSTPONED',
-      'POSTPONED_REASON':reason,
+      'POSTPONED_REASON': reason,
       'ESTIMATED_SERVICE_TIME': Timestamp.fromDate(eta),
     });
 
 
-    _postponedserviceRequests.removeWhere((r) => r.serviceRequestId == requestId);
+    _postponedserviceRequests.removeWhere((r) =>
+    r.serviceRequestId == requestId);
     _postponedserviceRequestsCount = _postponedserviceRequests.length;
 
     notifyListeners();
   }
-  Future<void> servicedRequest(String requestId,String reason) async {
+
+  Future<void> servicedRequest(String requestId, String reason) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'SERVICED',
-      'REMARK':reason,
+      'REMARK': reason,
 
     });
 
@@ -632,6 +727,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
     notifyListeners();
   }
+
   Future<void> returnRequest(String requestId,) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'RETURNED FROM STORE',
@@ -644,6 +740,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
     notifyListeners();
   }
+
   Future<void> completedRequest(String requestId,) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'COMPLETED',
@@ -656,6 +753,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
     notifyListeners();
   }
+
   Future<void> fetchPickUpServiceRequests(String salesmanroute) async {
     try {
       _isLoading = true;
@@ -664,7 +762,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
-          .collection('SERVICE_REQUEST')  .where('REQUEST_STATUS', isEqualTo: 'PICKED_UP')
+          .collection('SERVICE_REQUEST').where(
+          'REQUEST_STATUS', isEqualTo: 'PICKED_UP')
           .where('ROUTE', isEqualTo: salesmanroute)
           .get();
 
@@ -689,7 +788,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
           // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') && customerData['PRODUCTS'] is Map) {
+          if (customerData.containsKey('PRODUCTS') &&
+              customerData['PRODUCTS'] is Map) {
             Map<String, dynamic> products = customerData['PRODUCTS'];
             // Iterate over each product entry in the PRODUCTS map
             products.forEach((productName, productDetails) {
@@ -711,8 +811,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _pickedupserviceRequestsCount = _pickedupserviceRequests.length;
       notifyListeners();
 
-      print("Fetched ${_pickedupserviceRequests.length} pending service requests for route: $salesmanroute");
-      print("Fetched ${salesProducts.length} sales products with Five Gallon Bottle for customers.");
+      print("Fetched ${_pickedupserviceRequests
+          .length} pending service requests for route: $salesmanroute");
+      print("Fetched ${salesProducts
+          .length} sales products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -730,7 +832,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: salesmanroute) .where('REQUEST_STATUS', isEqualTo: 'PICKED_UP')
+          .where('ROUTE', isEqualTo: salesmanroute).where(
+          'REQUEST_STATUS', isEqualTo: 'PICKED_UP')
           .get();
 
       _pickedupfacilityserviceRequests = querySnapshot.docs
@@ -739,7 +842,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 1: Extract customer IDs from _allserviceRequests
       if (_pickedupfacilityserviceRequests.isEmpty) {
-        print("Warning: _allserviceRequests is empty. No customer IDs to process.");
+        print(
+            "Warning: _allserviceRequests is empty. No customer IDs to process.");
         _pickedupfacilityserviceRequests = [];
         _facilityProducts = [];
         _isLoading = false;
@@ -753,7 +857,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 2: Fetch products for each customer ID and filter for 'Facility' plan
       List<Map<String, dynamic>> facilityProducts = [];
-      List<String> facilityCustomerIds = []; // Track customers with Facility products
+      List<String> facilityCustomerIds = [
+      ]; // Track customers with Facility products
       for (String customerId in customerIds) {
         final customerSnapshot = await db
             .collection('CUSTOMERS')
@@ -763,7 +868,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
           // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') && customerData['PRODUCTS'] is Map) {
+          if (customerData.containsKey('PRODUCTS') &&
+              customerData['PRODUCTS'] is Map) {
             Map<String, dynamic> products = customerData['PRODUCTS'];
             // Iterate over each product entry in the PRODUCTS map
             products.forEach((productName, productDetails) {
@@ -773,7 +879,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
                   'PRODUCT_NAME': productName,
                   'PRODUCT_DETAILS': productDetails,
                 });
-                facilityCustomerIds.add(customerId); // Track customers with Facility products
+                facilityCustomerIds.add(
+                    customerId); // Track customers with Facility products
               }
             });
           }
@@ -789,11 +896,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _facilityProducts = facilityProducts;
 
       _isLoading = false;
-      _pickedupserviceRequestsFacilityCount = _pickedupfacilityserviceRequests.length;
+      _pickedupserviceRequestsFacilityCount =
+          _pickedupfacilityserviceRequests.length;
       notifyListeners();
 
-      print("Fetched ${_pickedupfacilityserviceRequests.length} facility service requests for route: $salesmanroute");
-      print("Fetched ${facilityProducts.length} facility products with Five Gallon Bottle for customers.");
+      print("Fetched ${_pickedupfacilityserviceRequests
+          .length} facility service requests for route: $salesmanroute");
+      print("Fetched ${facilityProducts
+          .length} facility products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -810,7 +920,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
-          .collection('SERVICE_REQUEST').where('REQUEST_STATUS', isEqualTo: 'SERVICE_PENDING')
+          .collection('SERVICE_REQUEST').where(
+          'REQUEST_STATUS', isEqualTo: 'SERVICE_PENDING')
           .where('ROUTE', isEqualTo: salesmanroute)
           .get();
 
@@ -835,7 +946,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
           // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') && customerData['PRODUCTS'] is Map) {
+          if (customerData.containsKey('PRODUCTS') &&
+              customerData['PRODUCTS'] is Map) {
             Map<String, dynamic> products = customerData['PRODUCTS'];
             // Iterate over each product entry in the PRODUCTS map
             products.forEach((productName, productDetails) {
@@ -857,8 +969,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _serviceRequestsCount = _servicePendingRequests.length;
       notifyListeners();
 
-      print("Fetched ${_servicePendingRequests.length} pending service requests for route: $salesmanroute");
-      print("Fetched ${facilityProducts.length} facility products with Five Gallon Bottle for customers.");
+      print("Fetched ${_servicePendingRequests
+          .length} pending service requests for route: $salesmanroute");
+      print("Fetched ${facilityProducts
+          .length} facility products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -866,6 +980,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   Future<void> fetchServiceFacilityServiceRequests(String salesmanroute) async {
     try {
       _isLoading = true;
@@ -875,7 +990,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: salesmanroute).where('REQUEST_STATUS', isEqualTo: 'SERVICE_PENDING')
+          .where('ROUTE', isEqualTo: salesmanroute).where(
+          'REQUEST_STATUS', isEqualTo: 'SERVICE_PENDING')
           .get();
 
       _servicefacilityPendingRequests = querySnapshot.docs
@@ -884,7 +1000,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 1: Extract customer IDs from _allserviceRequests
       if (_servicefacilityPendingRequests.isEmpty) {
-        print("Warning: _allserviceRequests is empty. No customer IDs to process.");
+        print(
+            "Warning: _allserviceRequests is empty. No customer IDs to process.");
         _servicefacilityPendingRequests = [];
         _facilityProducts = [];
         _isLoading = false;
@@ -898,7 +1015,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 2: Fetch products for each customer ID and filter for 'Facility' plan
       List<Map<String, dynamic>> facilityProducts = [];
-      List<String> facilityCustomerIds = []; // Track customers with Facility products
+      List<String> facilityCustomerIds = [
+      ]; // Track customers with Facility products
       for (String customerId in customerIds) {
         final customerSnapshot = await db
             .collection('CUSTOMERS')
@@ -908,7 +1026,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
           // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') && customerData['PRODUCTS'] is Map) {
+          if (customerData.containsKey('PRODUCTS') &&
+              customerData['PRODUCTS'] is Map) {
             Map<String, dynamic> products = customerData['PRODUCTS'];
             // Iterate over each product entry in the PRODUCTS map
             products.forEach((productName, productDetails) {
@@ -918,7 +1037,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
                   'PRODUCT_NAME': productName,
                   'PRODUCT_DETAILS': productDetails,
                 });
-                facilityCustomerIds.add(customerId); // Track customers with Facility products
+                facilityCustomerIds.add(
+                    customerId); // Track customers with Facility products
               }
             });
           }
@@ -932,19 +1052,24 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 4: Store the filtered facility products
       _facilityProducts = facilityProducts;
-      _servicePendingRequestsFacilityCount = _servicefacilityPendingRequests.length;
+      _servicePendingRequestsFacilityCount =
+          _servicefacilityPendingRequests.length;
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_servicefacilityPendingRequests.length} facility service requests for route: $salesmanroute");
-      print("Fetched ${facilityProducts.length} facility products with Five Gallon Bottle for customers.");
+      print("Fetched ${_servicefacilityPendingRequests
+          .length} facility service requests for route: $salesmanroute");
+      print("Fetched ${facilityProducts
+          .length} facility products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
       _isLoading = false;
 
       notifyListeners();
-    }  }
+    }
+  }
+
   Future<void> fetchInProgressServiceRequests(String salesmanroute) async {
     print(salesmanroute + "dddddddddd");
     try {
@@ -955,7 +1080,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: salesmanroute) .where('REQUEST_STATUS', isEqualTo: 'IN_PROGRESS')
+          .where('ROUTE', isEqualTo: salesmanroute).where(
+          'REQUEST_STATUS', isEqualTo: 'IN_PROGRESS')
           .get();
 
       _inprogressserviceRequests = querySnapshot.docs
@@ -964,7 +1090,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
 
       if (_inprogressserviceRequests.isEmpty) {
-        print("Warning: _allserviceRequests is empty. No customer IDs to process.");
+        print(
+            "Warning: _allserviceRequests is empty. No customer IDs to process.");
         _inprogressserviceRequests = [];
         _salesProducts = [];
         _isLoading = false;
@@ -978,7 +1105,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 2: Fetch products for each customer ID and filter for 'Facility' plan
       List<Map<String, dynamic>> saleProducts = [];
-      List<String> saleCustomerIds = []; // Track customers with Facility products
+      List<String> saleCustomerIds = [
+      ]; // Track customers with Facility products
       for (String customerId in customerIds) {
         final customerSnapshot = await db
             .collection('CUSTOMERS')
@@ -988,7 +1116,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
           // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') && customerData['PRODUCTS'] is Map) {
+          if (customerData.containsKey('PRODUCTS') &&
+              customerData['PRODUCTS'] is Map) {
             Map<String, dynamic> products = customerData['PRODUCTS'];
             // Iterate over each product entry in the PRODUCTS map
             products.forEach((productName, productDetails) {
@@ -998,7 +1127,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
                   'PRODUCT_NAME': productName,
                   'PRODUCT_DETAILS': productDetails,
                 });
-                saleCustomerIds.add(customerId); // Track customers with Facility products
+                saleCustomerIds.add(
+                    customerId); // Track customers with Facility products
               }
             });
           }
@@ -1016,8 +1146,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_inprogressserviceRequests.length} sale service requests for route: $salesmanroute");
-      print("Fetched ${_salesProducts.length} sale products with Five Gallon Bottle for customers.");
+      print("Fetched ${_inprogressserviceRequests
+          .length} sale service requests for route: $salesmanroute");
+      print("Fetched ${_salesProducts
+          .length} sale products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -1025,7 +1157,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     }
   }
-  Future<void> fetchInProgressFacilityServiceRequests(String salesmanroute) async {
+
+  Future<void> fetchInProgressFacilityServiceRequests(
+      String salesmanroute) async {
     try {
       _isLoading = true;
       _error = null;
@@ -1034,7 +1168,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: salesmanroute) .where('REQUEST_STATUS', isEqualTo: 'IN_PROGRESS')
+          .where('ROUTE', isEqualTo: salesmanroute).where(
+          'REQUEST_STATUS', isEqualTo: 'IN_PROGRESS')
           .get();
 
       _inprogressfacilityserviceRequests = querySnapshot.docs
@@ -1043,7 +1178,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 1: Extract customer IDs from _allserviceRequests
       if (_inprogressfacilityserviceRequests.isEmpty) {
-        print("Warning: _allserviceRequests is empty. No customer IDs to process.");
+        print(
+            "Warning: _allserviceRequests is empty. No customer IDs to process.");
         _inprogressfacilityserviceRequests = [];
         _facilityProducts = [];
         _isLoading = false;
@@ -1057,7 +1193,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 2: Fetch products for each customer ID and filter for 'Facility' plan
       List<Map<String, dynamic>> facilityProducts = [];
-      List<String> facilityCustomerIds = []; // Track customers with Facility products
+      List<String> facilityCustomerIds = [
+      ]; // Track customers with Facility products
       for (String customerId in customerIds) {
         final customerSnapshot = await db
             .collection('CUSTOMERS')
@@ -1067,7 +1204,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
           // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') && customerData['PRODUCTS'] is Map) {
+          if (customerData.containsKey('PRODUCTS') &&
+              customerData['PRODUCTS'] is Map) {
             Map<String, dynamic> products = customerData['PRODUCTS'];
             // Iterate over each product entry in the PRODUCTS map
             products.forEach((productName, productDetails) {
@@ -1077,7 +1215,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
                   'PRODUCT_NAME': productName,
                   'PRODUCT_DETAILS': productDetails,
                 });
-                facilityCustomerIds.add(customerId); // Track customers with Facility products
+                facilityCustomerIds.add(
+                    customerId); // Track customers with Facility products
               }
             });
           }
@@ -1091,12 +1230,15 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 4: Store the filtered facility products
       _facilityProducts = facilityProducts;
-      _inprogressserviceRequestsFacilityCount = _inprogressfacilityserviceRequests.length;
+      _inprogressserviceRequestsFacilityCount =
+          _inprogressfacilityserviceRequests.length;
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_inprogressfacilityserviceRequests.length} facility service requests for route: $salesmanroute");
-      print("Fetched ${facilityProducts.length} facility products with Five Gallon Bottle for customers.");
+      print("Fetched ${_inprogressfacilityserviceRequests
+          .length} facility service requests for route: $salesmanroute");
+      print("Fetched ${facilityProducts
+          .length} facility products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -1104,6 +1246,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   Future<void> fetchPostponedServiceRequests(String salesmanroute) async {
     print(salesmanroute + "dddddddddd");
     try {
@@ -1114,7 +1257,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: salesmanroute) .where('REQUEST_STATUS', isEqualTo: 'POSTPONED')
+          .where('ROUTE', isEqualTo: salesmanroute).where(
+          'REQUEST_STATUS', isEqualTo: 'POSTPONED')
           .get();
 
       _postponedserviceRequests = querySnapshot.docs
@@ -1123,7 +1267,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 1: Extract customer IDs from _allserviceRequests
       if (_postponedserviceRequests.isEmpty) {
-        print("Warning: _allserviceRequests is empty. No customer IDs to process.");
+        print(
+            "Warning: _allserviceRequests is empty. No customer IDs to process.");
         _postponedserviceRequests = [];
         _salesProducts = [];
         _isLoading = false;
@@ -1137,7 +1282,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 2: Fetch products for each customer ID and filter for 'Facility' plan
       List<Map<String, dynamic>> saleProducts = [];
-      List<String> saleCustomerIds = []; // Track customers with Facility products
+      List<String> saleCustomerIds = [
+      ]; // Track customers with Facility products
       for (String customerId in customerIds) {
         final customerSnapshot = await db
             .collection('CUSTOMERS')
@@ -1147,7 +1293,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
           // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') && customerData['PRODUCTS'] is Map) {
+          if (customerData.containsKey('PRODUCTS') &&
+              customerData['PRODUCTS'] is Map) {
             Map<String, dynamic> products = customerData['PRODUCTS'];
             // Iterate over each product entry in the PRODUCTS map
             products.forEach((productName, productDetails) {
@@ -1157,7 +1304,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
                   'PRODUCT_NAME': productName,
                   'PRODUCT_DETAILS': productDetails,
                 });
-                saleCustomerIds.add(customerId); // Track customers with Facility products
+                saleCustomerIds.add(
+                    customerId); // Track customers with Facility products
               }
             });
           }
@@ -1171,12 +1319,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 4: Store the filtered facility products
       _salesProducts = saleProducts;
-         _postponedserviceRequestsCount=_postponedserviceRequests.length;
+      _postponedserviceRequestsCount = _postponedserviceRequests.length;
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_postponedserviceRequests.length} sale service requests for route: $salesmanroute");
-      print("Fetched ${saleProducts.length} sale products with Five Gallon Bottle for customers.");
+      print("Fetched ${_postponedserviceRequests
+          .length} sale service requests for route: $salesmanroute");
+      print("Fetched ${saleProducts
+          .length} sale products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -1184,7 +1334,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     }
   }
-  Future<void> fetchPostponedFacilityServiceRequests(String salesmanroute) async {
+
+  Future<void> fetchPostponedFacilityServiceRequests(
+      String salesmanroute) async {
     try {
       _isLoading = true;
       _error = null;
@@ -1193,7 +1345,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: salesmanroute) .where('REQUEST_STATUS', isEqualTo: 'POSTPONED')
+          .where('ROUTE', isEqualTo: salesmanroute).where(
+          'REQUEST_STATUS', isEqualTo: 'POSTPONED')
           .get();
 
       _postponedfacilityserviceRequests = querySnapshot.docs
@@ -1202,7 +1355,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 1: Extract customer IDs from _allserviceRequests
       if (_postponedfacilityserviceRequests.isEmpty) {
-        print("Warning: _allserviceRequests is empty. No customer IDs to process.");
+        print(
+            "Warning: _allserviceRequests is empty. No customer IDs to process.");
         _postponedfacilityserviceRequests = [];
         _facilityProducts = [];
         _isLoading = false;
@@ -1216,7 +1370,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 2: Fetch products for each customer ID and filter for 'Facility' plan
       List<Map<String, dynamic>> facilityProducts = [];
-      List<String> facilityCustomerIds = []; // Track customers with Facility products
+      List<String> facilityCustomerIds = [
+      ]; // Track customers with Facility products
       for (String customerId in customerIds) {
         final customerSnapshot = await db
             .collection('CUSTOMERS')
@@ -1226,7 +1381,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
           // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') && customerData['PRODUCTS'] is Map) {
+          if (customerData.containsKey('PRODUCTS') &&
+              customerData['PRODUCTS'] is Map) {
             Map<String, dynamic> products = customerData['PRODUCTS'];
             // Iterate over each product entry in the PRODUCTS map
             products.forEach((productName, productDetails) {
@@ -1236,7 +1392,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
                   'PRODUCT_NAME': productName,
                   'PRODUCT_DETAILS': productDetails,
                 });
-                facilityCustomerIds.add(customerId); // Track customers with Facility products
+                facilityCustomerIds.add(
+                    customerId); // Track customers with Facility products
               }
             });
           }
@@ -1250,12 +1407,15 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 4: Store the filtered facility products
       _facilityProducts = facilityProducts;
-      _postponedserviceRequestsFacilityCount=_postponedfacilityserviceRequests.length;
+      _postponedserviceRequestsFacilityCount =
+          _postponedfacilityserviceRequests.length;
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_postponedfacilityserviceRequests.length} facility service requests for route: $salesmanroute");
-      print("Fetched ${facilityProducts.length} facility products with Five Gallon Bottle for customers.");
+      print("Fetched ${_postponedfacilityserviceRequests
+          .length} facility service requests for route: $salesmanroute");
+      print("Fetched ${facilityProducts
+          .length} facility products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -1263,6 +1423,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   Future<void> fetchServicedRequests(String salesmanroute) async {
     print(salesmanroute + "dddddddddd");
     try {
@@ -1273,7 +1434,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: salesmanroute) .where('REQUEST_STATUS', isEqualTo: 'SERVICED')
+          .where('ROUTE', isEqualTo: salesmanroute).where(
+          'REQUEST_STATUS', isEqualTo: 'SERVICED')
           .get();
 
       _serviceRequests = querySnapshot.docs
@@ -1282,7 +1444,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 1: _serviceRequests customer IDs from _allserviceRequests
       if (_serviceRequests.isEmpty) {
-        print("Warning: _serviceRequests is empty. No customer IDs to process.");
+        print(
+            "Warning: _serviceRequests is empty. No customer IDs to process.");
         _serviceRequests = [];
         _salesProducts = [];
         _isLoading = false;
@@ -1296,7 +1459,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 2: Fetch products for each customer ID and filter for 'Facility' plan
       List<Map<String, dynamic>> saleProducts = [];
-      List<String> saleCustomerIds = []; // Track customers with Facility products
+      List<String> saleCustomerIds = [
+      ]; // Track customers with Facility products
       for (String customerId in customerIds) {
         final customerSnapshot = await db
             .collection('CUSTOMERS')
@@ -1306,7 +1470,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
           // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') && customerData['PRODUCTS'] is Map) {
+          if (customerData.containsKey('PRODUCTS') &&
+              customerData['PRODUCTS'] is Map) {
             Map<String, dynamic> products = customerData['PRODUCTS'];
             // Iterate over each product entry in the PRODUCTS map
             products.forEach((productName, productDetails) {
@@ -1316,7 +1481,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
                   'PRODUCT_NAME': productName,
                   'PRODUCT_DETAILS': productDetails,
                 });
-                saleCustomerIds.add(customerId); // Track customers with Facility products
+                saleCustomerIds.add(
+                    customerId); // Track customers with Facility products
               }
             });
           }
@@ -1330,12 +1496,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 4: Store the filtered facility products
       _salesProducts = saleProducts;
-      _serviceRequestsCount=_serviceRequests.length;
+      _serviceRequestsCount = _serviceRequests.length;
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_serviceRequests.length} sale service requests for route: $salesmanroute");
-      print("Fetched ${saleProducts.length} sale products with Five Gallon Bottle for customers.");
+      print("Fetched ${_serviceRequests
+          .length} sale service requests for route: $salesmanroute");
+      print("Fetched ${saleProducts
+          .length} sale products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -1343,7 +1511,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     }
   }
-  Future<void> fetchServicedFacilityServiceRequests(String salesmanroute) async {
+
+  Future<void> fetchServicedFacilityServiceRequests(
+      String salesmanroute) async {
     try {
       _isLoading = true;
       _error = null;
@@ -1352,7 +1522,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: salesmanroute) .where('REQUEST_STATUS', isEqualTo: 'SERVICED')
+          .where('ROUTE', isEqualTo: salesmanroute).where(
+          'REQUEST_STATUS', isEqualTo: 'SERVICED')
           .get();
 
       _servicefacilityRequests = querySnapshot.docs
@@ -1361,7 +1532,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 1: Extract customer IDs from _allserviceRequests
       if (_servicefacilityRequests.isEmpty) {
-        print("Warning: _allserviceRequests is empty. No customer IDs to process.");
+        print(
+            "Warning: _allserviceRequests is empty. No customer IDs to process.");
         _servicefacilityRequests = [];
         _facilityProducts = [];
         _isLoading = false;
@@ -1375,7 +1547,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 2: Fetch products for each customer ID and filter for 'Facility' plan
       List<Map<String, dynamic>> facilityProducts = [];
-      List<String> facilityCustomerIds = []; // Track customers with Facility products
+      List<String> facilityCustomerIds = [
+      ]; // Track customers with Facility products
       for (String customerId in customerIds) {
         final customerSnapshot = await db
             .collection('CUSTOMERS')
@@ -1385,7 +1558,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
           // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') && customerData['PRODUCTS'] is Map) {
+          if (customerData.containsKey('PRODUCTS') &&
+              customerData['PRODUCTS'] is Map) {
             Map<String, dynamic> products = customerData['PRODUCTS'];
             // Iterate over each product entry in the PRODUCTS map
             products.forEach((productName, productDetails) {
@@ -1395,7 +1569,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
                   'PRODUCT_NAME': productName,
                   'PRODUCT_DETAILS': productDetails,
                 });
-                facilityCustomerIds.add(customerId); // Track customers with Facility products
+                facilityCustomerIds.add(
+                    customerId); // Track customers with Facility products
               }
             });
           }
@@ -1409,12 +1584,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 4: Store the filtered facility products
       _facilityProducts = facilityProducts;
-      _serviceRequestsFacilityCount=_servicefacilityRequests.length;
+      _serviceRequestsFacilityCount = _servicefacilityRequests.length;
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_servicefacilityRequests.length} facility service requests for route: $salesmanroute");
-      print("Fetched ${facilityProducts.length} facility products with Five Gallon Bottle for customers.");
+      print("Fetched ${_servicefacilityRequests
+          .length} facility service requests for route: $salesmanroute");
+      print("Fetched ${facilityProducts
+          .length} facility products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -1422,6 +1599,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   Future<void> fetchReturnRequests(String salesmanroute) async {
     print(salesmanroute + "dddddddddd");
     try {
@@ -1432,10 +1610,11 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: salesmanroute) .where('REQUEST_STATUS', isEqualTo: 'RETURNED FROM STORE')
+          .where('ROUTE', isEqualTo: salesmanroute).where(
+          'REQUEST_STATUS', isEqualTo: 'RETURNED FROM STORE')
           .get();
 
-      _returnedRequests= querySnapshot.docs
+      _returnedRequests = querySnapshot.docs
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();
 
@@ -1455,7 +1634,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 2: Fetch products for each customer ID and filter for 'Facility' plan
       List<Map<String, dynamic>> saleProducts = [];
-      List<String> saleCustomerIds = []; // Track customers with Facility products
+      List<String> saleCustomerIds = [
+      ]; // Track customers with Facility products
       for (String customerId in customerIds) {
         final customerSnapshot = await db
             .collection('CUSTOMERS')
@@ -1465,7 +1645,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
           // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') && customerData['PRODUCTS'] is Map) {
+          if (customerData.containsKey('PRODUCTS') &&
+              customerData['PRODUCTS'] is Map) {
             Map<String, dynamic> products = customerData['PRODUCTS'];
             // Iterate over each product entry in the PRODUCTS map
             products.forEach((productName, productDetails) {
@@ -1475,7 +1656,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
                   'PRODUCT_NAME': productName,
                   'PRODUCT_DETAILS': productDetails,
                 });
-                saleCustomerIds.add(customerId); // Track customers with Facility products
+                saleCustomerIds.add(
+                    customerId); // Track customers with Facility products
               }
             });
           }
@@ -1489,12 +1671,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 4: Store the filtered facility products
       _salesProducts = saleProducts;
-      _returnedRequestsCount=_returnedRequests.length;
+      _returnedRequestsCount = _returnedRequests.length;
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_returnedRequests.length} sale service requests for route: $salesmanroute");
-      print("Fetched ${saleProducts.length} sale products with Five Gallon Bottle for customers.");
+      print("Fetched ${_returnedRequests
+          .length} sale service requests for route: $salesmanroute");
+      print("Fetched ${saleProducts
+          .length} sale products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -1502,7 +1686,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     }
   }
-  Future<void> fetchReturnedFacilityServiceRequests(String salesmanroute) async {
+
+  Future<void> fetchReturnedFacilityServiceRequests(
+      String salesmanroute) async {
     try {
       _isLoading = true;
       _error = null;
@@ -1511,16 +1697,18 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: salesmanroute) .where('REQUEST_STATUS', isEqualTo: 'RETURNED FROM STORE')
+          .where('ROUTE', isEqualTo: salesmanroute).where(
+          'REQUEST_STATUS', isEqualTo: 'RETURNED FROM STORE')
           .get();
 
-      _returnedfacilityRequests= querySnapshot.docs
+      _returnedfacilityRequests = querySnapshot.docs
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();
 
       // Step 1: Extract customer IDs from _allserviceRequests
       if (_returnedfacilityRequests.isEmpty) {
-        print("Warning: _allserviceRequests is empty. No customer IDs to process.");
+        print(
+            "Warning: _allserviceRequests is empty. No customer IDs to process.");
         _returnedfacilityRequests = [];
         _facilityProducts = [];
         _isLoading = false;
@@ -1534,7 +1722,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 2: Fetch products for each customer ID and filter for 'Facility' plan
       List<Map<String, dynamic>> facilityProducts = [];
-      List<String> facilityCustomerIds = []; // Track customers with Facility products
+      List<String> facilityCustomerIds = [
+      ]; // Track customers with Facility products
       for (String customerId in customerIds) {
         final customerSnapshot = await db
             .collection('CUSTOMERS')
@@ -1544,7 +1733,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
           // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') && customerData['PRODUCTS'] is Map) {
+          if (customerData.containsKey('PRODUCTS') &&
+              customerData['PRODUCTS'] is Map) {
             Map<String, dynamic> products = customerData['PRODUCTS'];
             // Iterate over each product entry in the PRODUCTS map
             products.forEach((productName, productDetails) {
@@ -1554,7 +1744,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
                   'PRODUCT_NAME': productName,
                   'PRODUCT_DETAILS': productDetails,
                 });
-                facilityCustomerIds.add(customerId); // Track customers with Facility products
+                facilityCustomerIds.add(
+                    customerId); // Track customers with Facility products
               }
             });
           }
@@ -1568,12 +1759,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 4: Store the filtered facility products
       _facilityProducts = facilityProducts;
-      _returnedRequestsFacilityCount=_returnedfacilityRequests.length;
+      _returnedRequestsFacilityCount = _returnedfacilityRequests.length;
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_returnedfacilityRequests.length} facility service requests for route: $salesmanroute");
-      print("Fetched ${facilityProducts.length} facility products with Five Gallon Bottle for customers.");
+      print("Fetched ${_returnedfacilityRequests
+          .length} facility service requests for route: $salesmanroute");
+      print("Fetched ${facilityProducts
+          .length} facility products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -1581,6 +1774,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   Future<void> fetchApprovedServiceRequests(String salesmanroute) async {
     try {
       _isLoading = true;
@@ -1590,7 +1784,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: salesmanroute) .where('REQUEST_STATUS', isEqualTo: 'COMPLETED')
+          .where('ROUTE', isEqualTo: salesmanroute).where(
+          'REQUEST_STATUS', isEqualTo: 'COMPLETED')
           .get();
 
       _approvedserviceRequests = querySnapshot.docs
@@ -1613,7 +1808,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 2: Fetch products for each customer ID and filter for 'Facility' plan
       List<Map<String, dynamic>> saleProducts = [];
-      List<String> saleCustomerIds = []; // Track customers with Facility products
+      List<String> saleCustomerIds = [
+      ]; // Track customers with Facility products
       for (String customerId in customerIds) {
         final customerSnapshot = await db
             .collection('CUSTOMERS')
@@ -1623,7 +1819,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
           // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') && customerData['PRODUCTS'] is Map) {
+          if (customerData.containsKey('PRODUCTS') &&
+              customerData['PRODUCTS'] is Map) {
             Map<String, dynamic> products = customerData['PRODUCTS'];
             // Iterate over each product entry in the PRODUCTS map
             products.forEach((productName, productDetails) {
@@ -1633,7 +1830,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
                   'PRODUCT_NAME': productName,
                   'PRODUCT_DETAILS': productDetails,
                 });
-                saleCustomerIds.add(customerId); // Track customers with Facility products
+                saleCustomerIds.add(
+                    customerId); // Track customers with Facility products
               }
             });
           }
@@ -1647,12 +1845,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 4: Store the filtered facility products
       _salesProducts = saleProducts;
-      _completedRequestsCount=_approvedserviceRequests.length;
+      _completedRequestsCount = _approvedserviceRequests.length;
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_approvedserviceRequests.length} sale service requests for route: $salesmanroute");
-      print("Fetched ${_salesProducts.length} sale products with Five Gallon Bottle for customers.");
+      print("Fetched ${_approvedserviceRequests
+          .length} sale service requests for route: $salesmanroute");
+      print("Fetched ${_salesProducts
+          .length} sale products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -1660,7 +1860,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     }
   }
-  Future<void> fetchApprovedFacilityServiceRequests(String salesmanroute) async {
+
+  Future<void> fetchApprovedFacilityServiceRequests(
+      String salesmanroute) async {
     try {
       _isLoading = true;
       _error = null;
@@ -1669,7 +1871,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: salesmanroute) .where('REQUEST_STATUS', isEqualTo: 'COMPLETED')
+          .where('ROUTE', isEqualTo: salesmanroute).where(
+          'REQUEST_STATUS', isEqualTo: 'COMPLETED')
           .get();
 
       _completedfacilityRequests = querySnapshot.docs
@@ -1678,7 +1881,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 1: Extract customer IDs from _allserviceRequests
       if (_completedfacilityRequests.isEmpty) {
-        print("Warning: _allserviceRequests is empty. No customer IDs to process.");
+        print(
+            "Warning: _allserviceRequests is empty. No customer IDs to process.");
         _completedfacilityRequests = [];
         _facilityProducts = [];
         _isLoading = false;
@@ -1692,7 +1896,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 2: Fetch products for each customer ID and filter for 'Facility' plan
       List<Map<String, dynamic>> facilityProducts = [];
-      List<String> facilityCustomerIds = []; // Track customers with Facility products
+      List<String> facilityCustomerIds = [
+      ]; // Track customers with Facility products
       for (String customerId in customerIds) {
         final customerSnapshot = await db
             .collection('CUSTOMERS')
@@ -1702,7 +1907,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
           // Check if PRODUCTS field exists and is a map
-          if (customerData.containsKey('PRODUCTS') && customerData['PRODUCTS'] is Map) {
+          if (customerData.containsKey('PRODUCTS') &&
+              customerData['PRODUCTS'] is Map) {
             Map<String, dynamic> products = customerData['PRODUCTS'];
             // Iterate over each product entry in the PRODUCTS map
             products.forEach((productName, productDetails) {
@@ -1712,7 +1918,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
                   'PRODUCT_NAME': productName,
                   'PRODUCT_DETAILS': productDetails,
                 });
-                facilityCustomerIds.add(customerId); // Track customers with Facility products
+                facilityCustomerIds.add(
+                    customerId); // Track customers with Facility products
               }
             });
           }
@@ -1726,12 +1933,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 4: Store the filtered facility products
       _facilityProducts = facilityProducts;
-      _completedRequestsFacilityCount=_completedfacilityRequests.length;
+      _completedRequestsFacilityCount = _completedfacilityRequests.length;
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_completedfacilityRequests.length} facility service requests for route: $salesmanroute");
-      print("Fetched ${facilityProducts.length} facility products with Five Gallon Bottle for customers.");
+      print("Fetched ${_completedfacilityRequests
+          .length} facility service requests for route: $salesmanroute");
+      print("Fetched ${facilityProducts
+          .length} facility products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -1739,7 +1948,6 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     }
   }
-
 
 
   Future<void> updateServiceRequestStatus(BuildContext context,
@@ -1788,5 +1996,271 @@ class Servicerequestcontrollers extends ChangeNotifier {
     photoUrlController.dispose();
     super.dispose();
   }
-}
 
+
+  ///service reports
+  List<ServiceReport> _serviceReports = [];
+  List<ServiceReport> _filterserviceReports = [];
+
+
+  List<ServiceReport> get serviceReports => _serviceReports;
+
+  List<ServiceReport> get filterserviceReports => _filterserviceReports;
+
+  final List<String> _customerNames = [];
+  final List<String> _customerIds = [];
+
+  List<String> get customerNames => _customerNames;
+
+  List<String> get customerIds => _customerIds;
+  final TextEditingController customerNameController = TextEditingController();
+  final TextEditingController customerIdController = TextEditingController();
+  DateTime? selectedFromDateSalesManager;
+  DateTime? selectedToDateSalesManager;
+  String? selectedCustomerName;
+  String? selectedCustomerId;
+  String? selectedRoute;
+
+  Future<void> selectFromDate(BuildContext context) async {
+    final pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateSalesManager ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2030),
+    );
+    if (pickedDate != null) {
+      selectedFromDateSalesManager = pickedDate;
+      print(
+          'Selected From Date: ${DateFormat('dd/MM/yyyy').format(pickedDate)}');
+      searchServiceReports(); // Apply filters after selecting date
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectToDate(BuildContext context) async {
+    final pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateSalesManager ?? DateTime.now(),
+      firstDate: selectedFromDateSalesManager ?? DateTime(2000),
+      lastDate: DateTime(2030),
+    );
+    if (pickedDate != null) {
+      selectedToDateSalesManager = pickedDate;
+      print('Selected To Date: ${DateFormat('dd/MM/yyyy').format(pickedDate)}');
+      searchServiceReports(); // Apply filters after selecting date
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchServiceReports(String salesmanRoute, String from) async {
+    _isLoading = true;
+    notifyListeners();
+
+
+    var query = FirebaseFirestore.instance
+        .collection('SERVICE_REQUEST')
+        .where('ROUTE', isEqualTo: salesmanRoute);
+
+
+    switch (from.toUpperCase()) {
+      case 'PICKED_UP':
+        query = query.where('REQUEST_STATUS', isEqualTo: 'PICKED_UP');
+        break;
+      case 'SERVICE_PENDING':
+        query = query.where('REQUEST_STATUS', isEqualTo: 'SERVICE_PENDING');
+        break;
+      case 'IN_PROGRESS':
+        query = query.where('REQUEST_STATUS', isEqualTo: 'IN_PROGRESS');
+        break;
+      case 'POSTPONED':
+        query = query.where('REQUEST_STATUS', isEqualTo: 'POSTPONED');
+        break;
+      case 'SERVICED':
+        query = query.where('REQUEST_STATUS', isEqualTo: 'SERVICED');
+        break;
+      case 'RETURNED FROM STORE':
+        query = query.where('REQUEST_STATUS', isEqualTo: 'RETURNED FROM STORE');
+        break;
+      case 'COMPLETED':
+        query = query.where('REQUEST_STATUS', isEqualTo: 'COMPLETED');
+        break;
+      case 'ALL':
+      default:
+
+        break;
+    }
+
+    final snap = await query.get();
+
+    final allRequests = snap.docs
+        .map((d) => ServiceRequestSalesMan.fromFirestore(d.data()))
+        .toList();
+
+    final nameSet = <String>{};
+    final idSet = <String>{};
+    final reports = <ServiceReport>[];
+
+    for (var i = 0; i < allRequests.length; i++) {
+      final r = allRequests[i];
+      nameSet.add(r.customerName);
+      idSet.add(r.customerId);
+
+      reports.add(ServiceReport(
+        sl: '${i + 1}',
+        serialNumber: r.serviceRequestId,
+        complaint: r.complaintTitle,
+        complaintBrief: r.complaintDetails,
+        customer: r.customerName,
+        customerId: r.customerId,
+        region: '',
+        route: r.routeno,
+        salesman: r.routeno ?? '',
+        initiationDate: DateFormat('dd/MM/yyyy').format(r.createdDate.toDate()),
+        servicedDate: r.serviceDate == null
+            ? ''
+            : DateFormat('dd/MM/yyyy').format(r.serviceDate!.toDate()),
+        returnedDate: DateFormat('dd/MM/yyyy').format(r.createdDate.toDate()),
+      ));
+    }
+
+    _customerNames
+      ..clear()
+      ..addAll(nameSet.toList()..sort());
+
+    _customerIds
+      ..clear()
+      ..addAll(idSet.toList()..sort());
+
+    _serviceReports
+      ..clear()
+      ..addAll(reports);
+
+    if (selectedCustomerName == null &&
+        selectedCustomerId == null &&
+        selectedRoute == null &&
+        selectedFromDateSalesManager == null &&
+        selectedToDateSalesManager == null) {
+      _filterserviceReports
+        ..clear()
+        ..addAll(reports);
+    }
+
+    debugPrint('fetchServiceReports called: route=$salesmanRoute, from=$from');
+    debugPrint('Total reports: ${_serviceReports.length}');
+    debugPrint('Filtered reports: ${_filterserviceReports.length}');
+
+    _isLoading = false;
+    notifyListeners();
+  }
+
+
+
+  void searchServiceReports() {
+    print(
+        'Search inputs: customerName=$selectedCustomerName, customerId=$selectedCustomerId, '
+            'route=$selectedRoute, fromDate=$selectedFromDateSalesManager, toDate=$selectedToDateSalesManager');
+
+    final filteredReports = _serviceReports.where((report) {
+      bool matchesCustomerName = selectedCustomerName == null ||
+          selectedCustomerName!.isEmpty ||
+          report.customer.toLowerCase().contains(
+              selectedCustomerName!.toLowerCase());
+
+      bool matchesCustomerId = selectedCustomerId == null ||
+          selectedCustomerId!.isEmpty ||
+          report.customerId.toLowerCase() == selectedCustomerId!.toLowerCase();
+
+      bool matchesRoute = selectedRoute == null ||
+          selectedRoute!.isEmpty ||
+          report.route.toLowerCase() == selectedRoute!.toLowerCase();
+
+      bool matchesDateRange = true;
+      if (selectedFromDateSalesManager != null ||
+          selectedToDateSalesManager != null) {
+        DateTime? servicedDate;
+        try {
+          if (report.servicedDate.isNotEmpty) {
+            servicedDate = DateFormat('dd/MM/yyyy').parse(report.servicedDate);
+          }
+        } catch (e) {
+          print('Error parsing servicedDate for report ${report
+              .serialNumber}: $e');
+          matchesDateRange = false;
+        }
+
+        if (servicedDate != null) {
+          final fromDate = selectedFromDateSalesManager != null
+              ? DateTime(selectedFromDateSalesManager!.year,
+              selectedFromDateSalesManager!.month,
+              selectedFromDateSalesManager!.day)
+              : null;
+          final toDate = selectedToDateSalesManager != null
+              ? DateTime(selectedToDateSalesManager!.year,
+              selectedToDateSalesManager!.month,
+              selectedToDateSalesManager!.day, 23, 59, 59)
+              : null;
+          final reportDate = DateTime(
+              servicedDate.year, servicedDate.month, servicedDate.day);
+
+          matchesDateRange =
+              (fromDate == null || reportDate.isAfter(fromDate) ||
+                  reportDate.isAtSameMomentAs(fromDate)) &&
+                  (toDate == null || reportDate.isBefore(toDate) ||
+                      reportDate.isAtSameMomentAs(toDate));
+        } else {
+          matchesDateRange = false;
+        }
+      }
+
+      bool matches = matchesCustomerName && matchesCustomerId && matchesRoute &&
+          matchesDateRange;
+      print('Report: customer=${report.customer}, id=${report
+          .customerId}, route=${report.route}, '
+          'servicedDate=${report.servicedDate}, matches=$matches');
+      return matches;
+    }).toList();
+
+    _filterserviceReports
+      ..clear()
+      ..addAll(filteredReports);
+
+    print('Filtered reports count: ${_filterserviceReports.length}');
+    print('Filtered reports: ${_filterserviceReports.map((r) => "${r
+        .customer} (${r.servicedDate})").toList()}');
+    notifyListeners();
+  }
+
+
+// Methods to set selected values from Autocomplete
+  void setSelectedCustomerName(String? name) {
+    selectedCustomerName = name;
+    customerNameController.text = name ?? '';
+    notifyListeners();
+  }
+
+  void setSelectedCustomerId(String? id) {
+    selectedCustomerId = id;
+    customerIdController.text = id ?? '';
+    notifyListeners();
+  }
+
+  void setSelectedRoute(String? route) {
+    selectedRoute = route;
+    notifyListeners();
+  }
+
+// Optional: Reset filters
+  void resetFilters() {
+    selectedCustomerName = null;
+    selectedCustomerId = null;
+    selectedRoute = null;
+
+    selectedFromDateSalesManager = null;
+    selectedToDateSalesManager = null; // Fix: Set to null, not 'To Date'
+    searchServiceReports(); // Apply reset filters
+    print(
+        'Filters reset: customerName=$selectedCustomerName, customerId=$selectedCustomerId, '
+            'route=$selectedRoute, fromDate=$selectedFromDateSalesManager, toDate=$selectedToDateSalesManager');
+    notifyListeners();
+  }
+}
