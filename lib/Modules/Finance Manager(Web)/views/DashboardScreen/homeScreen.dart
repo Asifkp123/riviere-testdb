@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/corporate_customer_detail_screen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/corporate_customers_screen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/payment_history.dart';
@@ -31,18 +32,30 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/widge
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/widgets/salesByCashDetailScreenHC.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/widgets/salesByOfflineCuponDetailScreenHC.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/widgets/salesByOnlineDetailScreenHC.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
+import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Controllers/loginScreenController.dart';
 import '../credit_settlement.dart';
 import '../finance_routes.dart';
 import '../finance_settlement_report.dart';
 import '../head_cashiers/widgets/couponBookDetailScreenHC.dart';
 import '../head_cashiers/widgets/salesByCreditScreenHC.dart';
+import '../loginScreen/loginScreenForFM.dart';
 
 class DashboardScreenForFinanceManager extends StatelessWidget {
+  final String? staffName;
+  final String? jobRole;
+  DashboardScreenForFinanceManager({
+    this.staffName,
+    this.jobRole
+  });
+
   final List<Widget> sections = [
     Dashboardsection(),
     HeadCashiersHome(),
@@ -56,176 +69,210 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
   Widget build(BuildContext context) {
     final sidebarProvider = Provider.of<DashboardScreenProvider>(context);
 
-    return Scaffold(
-      backgroundColor: whiteFFFF,
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 50.0, vertical: 15),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            Row(
+    return Consumer<FinanaceManagerMainProvider>(
+      builder: (context1,value,child) {
+        return Scaffold(
+          backgroundColor: whiteFFFF,
+          body: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 50.0, vertical: 15),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                CircleAvatar(
-                  radius: 20,
-                  backgroundColor: Colors.white,
-                  backgroundImage: AssetImage('assets/person.png'),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Row(
                   children: [
-                    Text_Widget(
-                      text: 'Muhammed Ameen',
-                      fontSize: font14,
-                      color: blue3F9D,
-                      fontweight: wt600,
+                    InkWell(
+                      onTap: () {
+                        print("asdasdasd");
+                        showProfileDialog2(
+                          context,
+                          staffName??'no Name',
+                          "",
+                        );
+                      },
+                      child: CircleAvatar(
+                        radius: 20,
+                        backgroundColor: Colors.white,
+                        backgroundImage: AssetImage('assets/person.png'),
+                      ),
                     ),
-                    Text_Widget(
-                      text: 'Finance Manager',
-                      fontSize: font14,
-                      color: grey5454,
-                      fontweight: wt600,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text_Widget(
+                          text: staffName??'no Name',
+                          fontSize: font14,
+                          color: blue3F9D,
+                          fontweight: wt600,
+                        ),
+                        Text_Widget(
+                          text: 'Finance Manager',
+                          fontSize: font14,
+                          color: grey5454,
+                          fontweight: wt600,
+                        ),
+                      ],
                     ),
+                    Spacer(),
+                    Container(
+                      width: 200,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.all(
+                          Radius.circular(30.0),
+                        ),
+                        color: whiteFFFF,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.5),
+                            spreadRadius: 1,
+                            blurRadius: 2,
+                            offset: Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                      child: TextField(
+                        controller: sidebarProvider.selectedIndex == 1
+                            ? value.searchController
+                            : null,
+                        enabled: sidebarProvider.selectedIndex == 1,
+                        decoration: InputDecoration(
+                          hintText: sidebarProvider.selectedIndex == 1
+                              ? 'Search Head Cashiers...'
+                              : 'Search...',
+                          prefixIcon: Icon(
+                            Icons.search,
+                            color: sidebarProvider.selectedIndex == 1
+                                ? Colors.grey[600]
+                                : Colors.grey[400],
+                          ),
+                          suffixIcon: (sidebarProvider.selectedIndex == 1 &&
+                              value.searchQuery.isNotEmpty)
+                              ? IconButton(
+                            icon: Icon(Icons.clear, size: 18),
+                            onPressed: () {
+                              value.clearSearch();
+                            },
+                          )
+                              : null,
+                          border: OutlineInputBorder(
+                            borderSide: BorderSide(color: grey5454),
+                            borderRadius: BorderRadius.all(
+                              Radius.circular(30.0),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(color: grey5454),
+                            borderRadius: BorderRadius.all(
+                              Radius.circular(30.0),
+                            ),
+                          ),
+                          disabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(color: Colors.grey[300]!),
+                            borderRadius: BorderRadius.all(
+                              Radius.circular(30.0),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                          ),
+                        ),
+                      ),
+                    )
                   ],
                 ),
-                Spacer(),
-                Container(
-                  width: 200,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.all(
-                      Radius.circular(30.0),
-                    ),
-                    color: whiteFFFF,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.5),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset: Offset(0, 1), // changes position of shadow
-                      ),
-                    ],
-                  ),
-                  child: TextField(
-                    decoration: InputDecoration(
-                      hintText: 'Search...',
-                      prefixIcon: Icon(Icons.search),
-                      border: OutlineInputBorder(
-                        borderSide: BorderSide(color: grey5454),
-                        borderRadius: BorderRadius.all(
-                          Radius.circular(30.0),
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: grey5454),
-                        borderRadius: BorderRadius.all(
-                          Radius.circular(30.0),
-                        ),
-                      ),
-                      disabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: grey5454),
-                        borderRadius: BorderRadius.all(
-                          Radius.circular(30.0),
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                      ),
-                    ),
-                  ),
-                )
-              ],
-            ),
-            sizedBoxHT10,
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Sidebar(),
-                  sizedBoxWT10,
-                  // Main Content
-                  Expanded(
-                    child: sidebarProvider.showSalesByCard == true &&
-                            sidebarProvider.selectedIndex == 0
-                        ? SalesByCardDetailScreen()
-                        : sidebarProvider.showSalesByCash == true &&
+                sizedBoxHT10,
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Sidebar(),
+                      sizedBoxWT10,
+                      // Main Content
+                      Expanded(
+                        child: sidebarProvider.showSalesByCard == true &&
                                 sidebarProvider.selectedIndex == 0
-                            ? SalesByCashDetailScreen()
-                            : sidebarProvider.showSalesByCreditDetailScreen == true &&
+                            ? SalesByCardDetailScreen()
+                            : sidebarProvider.showSalesByCash == true &&
                                     sidebarProvider.selectedIndex == 0
-                                ? SalesByCreditDetailScreen()
-                                : sidebarProvider.showSalesByOnlineCouponDetailScreen ==
-                                            true &&
+                                ? SalesByCashDetailScreen()
+                                : sidebarProvider.showSalesByCreditDetailScreen == true &&
                                         sidebarProvider.selectedIndex == 0
-                                    ? SalesByOnlineDetailScreen()
-                                    : sidebarProvider.showCompanyAdjustmentDetailScreen ==
+                                    ? SalesByCreditDetailScreen()
+                                    : sidebarProvider.showSalesByOnlineCouponDetailScreen ==
                                                 true &&
                                             sidebarProvider.selectedIndex == 0
-                                        ? CompanyAdjustmentDetailScreen()
-                                        : sidebarProvider.showPenaltyDetailScreen ==
+                                        ? SalesByOnlineDetailScreen()
+                                        : sidebarProvider.showCompanyAdjustmentDetailScreen ==
                                                     true &&
-                                                sidebarProvider.selectedIndex ==
-                                                    0
-                                            ? PenaltyDetailScreen()
-                                            : sidebarProvider.showSalesByOfflineCouponDetailScreen ==
+                                                sidebarProvider.selectedIndex == 0
+                                            ? CompanyAdjustmentDetailScreen()
+                                            : sidebarProvider.showPenaltyDetailScreen ==
                                                         true &&
                                                     sidebarProvider.selectedIndex ==
                                                         0
-                                                ? SalesByOfflineDetailScreen()
-                                                : sidebarProvider.showCorporateCustomersDetailScreen ==
+                                                ? PenaltyDetailScreen()
+                                                : sidebarProvider.showSalesByOfflineCouponDetailScreen ==
                                                             true &&
                                                         sidebarProvider.selectedIndex ==
                                                             0
-                                                    ? CorporateCustomerDetailScreen()
-                                                    : sidebarProvider.showMaintenanceChargeDetailScreen ==
+                                                    ? SalesByOfflineDetailScreen()
+                                                    : sidebarProvider.showCorporateCustomersDetailScreen ==
                                                                 true &&
                                                             sidebarProvider.selectedIndex ==
                                                                 0
-                                                        ? MaintenanceChargeDetailScreen()
-                                                        : sidebarProvider.showCouponBookSaleDetailScreen ==
+                                                        ? CorporateCustomerDetailScreen()
+                                                        : sidebarProvider.showMaintenanceChargeDetailScreen ==
                                                                     true &&
-                                                                sidebarProvider.selectedIndex == 0
-                                                            ? CouponBookSaleDetailScreen()
-                                                            : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 0
-                                                                ? TotalSalesAmountDetailScreenForFM()
-                                                                : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
-                                                                    ? TotalRecievedAmountDetailScreenForFM()
-                                                                    : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
-                                                                        ? PaymentHistory()
-                                                                        : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
-                                                                            ? CorporateCustomer2DetailScreen()
-                                                                            : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                ? TotalSalesAmountForHeadCashiers()
-                                                                                : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                    ? TotalRecievedAmountAll()
-                                                                                    : sidebarProvider.showSalesByCardHC == true && sidebarProvider.selectedIndex == 1
-                                                                                        ? SalesByCardDetailScreenHC()
-                                                                                        : sidebarProvider.showSalesByCashHC == true && sidebarProvider.selectedIndex == 1
-                                                                                            ? SalesByCashDetailScreenHC()
-                                                                                            : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                ? SalesByCreditDetailScreenHC()
-                                                                                                : sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                    ? SalesByOnlineDetailScreenHC()
-                                                                                                    : sidebarProvider.showCompanyAdjustmentDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                        ? CompanyAdjustmentDetailScreenHC()
-                                                                                                        : sidebarProvider.showPenaltyDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                            ? PenaltyDetailScreenHC()
-                                                                                                            : sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                ? SalesByOfflineDetailScreenHC()
-                                                                                                                : sidebarProvider.showCorporateCustomersDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                    ? CorporateCustomerDetailScreenHC()
-                                                                                                                    : sidebarProvider.showMaintenanceChargeDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                        ? MaintenanceChargeDetailScreenHC()
-                                                                                                                        : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                            ? CouponBookSaleDetailScreenHC()
-                                                                                                                            : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                ? HeadCashiersInfo()
-                                                                                                                                : sections[sidebarProvider.selectedIndex],
+                                                                sidebarProvider.selectedIndex ==
+                                                                    0
+                                                            ? MaintenanceChargeDetailScreen()
+                                                            : sidebarProvider.showCouponBookSaleDetailScreen ==
+                                                                        true &&
+                                                                    sidebarProvider.selectedIndex == 0
+                                                                ? CouponBookSaleDetailScreen()
+                                                                : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 0
+                                                                    ? TotalSalesAmountDetailScreenForFM()
+                                                                    : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
+                                                                        ? TotalRecievedAmountDetailScreenForFM()
+                                                                        : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
+                                                                            ? PaymentHistory()
+                                                                            : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
+                                                                                ? CorporateCustomer2DetailScreen()
+                                                                                : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
+                                                                                    ? TotalSalesAmountForHeadCashiers()
+                                                                                    : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
+                                                                                        ? TotalRecievedAmountAll()
+                                                                                        : sidebarProvider.showSalesByCardHC == true && sidebarProvider.selectedIndex == 1
+                                                                                            ? SalesByCardDetailScreenHC()
+                                                                                            : sidebarProvider.showSalesByCashHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                ? SalesByCashDetailScreenHC()
+                                                                                                : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                    ? SalesByCreditDetailScreenHC()
+                                                                                                    : sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                        ? SalesByOnlineDetailScreenHC()
+                                                                                                        : sidebarProvider.showCompanyAdjustmentDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                            ? CompanyAdjustmentDetailScreenHC()
+                                                                                                            : sidebarProvider.showPenaltyDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                ? PenaltyDetailScreenHC()
+                                                                                                                : sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                    ? SalesByOfflineDetailScreenHC()
+                                                                                                                    : sidebarProvider.showCorporateCustomersDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                        ? CorporateCustomerDetailScreenHC()
+                                                                                                                        : sidebarProvider.showMaintenanceChargeDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                            ? MaintenanceChargeDetailScreenHC()
+                                                                                                                            : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                                ? CouponBookSaleDetailScreenHC()
+                                                                                                                                : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 1
+                                                                                                                                    ? HeadCashiersInfo()
+                                                                                                                                    : sections[sidebarProvider.selectedIndex],
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      }
     );
   }
 }
@@ -444,4 +491,72 @@ class NavigationItem extends StatelessWidget {
       ),
     );
   }
+}
+void showProfileDialog2(BuildContext context, String name, String phone) {
+  showDialog(
+    context: context,
+    builder: (context) => Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      backgroundColor: Colors.white,
+      child: Stack(
+        children: [
+          Container(
+            width: 300,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const SizedBox(height: 10),
+                Text_Widget(
+                  text: name,
+                  fontSize: 20,
+                  fontweight: wt600,
+                  color: black3333,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 10),
+                Text_Widget(
+                  text: phone,
+                  fontSize: 16,
+                  color: grey6666,
+                  fontweight: FontWeight.w500,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 30),
+                SecondaryButton_Widget(
+                  text: "Logout",
+                  onPressed: () async {
+                    LoginScreenProviderFM log = Provider.of<LoginScreenProviderFM>(context, listen: false);
+                    LoginScreenProviderFM authCashier = Provider.of<LoginScreenProviderFM>(context, listen: false);
+                    // authCashier.stopLoading();
+                    authCashier.mobileController.clear();
+                    authCashier.otpController.clear();
+                    // authCashier.notifyOtpSendValue(false);
+                    SharedPreferences prefs = await SharedPreferences.getInstance();
+                    await prefs.clear();
+
+                    // Navigate back to login screen
+                    pushAndRemoveUntil(const LoginScreenForFM(), context);
+                  },
+
+                  borderColor: whiteFFFF,
+                  textColor: red3B30,
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            top: 10,
+            right: 10,
+            child: IconButton(
+              icon: const Icon(Icons.close, color: Colors.black87),
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

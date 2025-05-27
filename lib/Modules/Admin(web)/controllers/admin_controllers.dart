@@ -2808,12 +2808,12 @@ class AdminProvider with ChangeNotifier {
     getProductCategories();
     getProductsPriceByCategory();
 
-    // Reset selected image
     selectedProductImage = null;
 
     isAddProductLoading = false;
     notifyListeners();
   }
+
   // product image pick Function..........
 
   Uint8List? selectedProductImage;

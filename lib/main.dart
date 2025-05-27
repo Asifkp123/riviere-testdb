@@ -83,8 +83,11 @@ import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
 import 'Modules/Driver/views/splashScreen/splashScreenForDriver.dart';
 import 'Modules/Driver/views/loginScreen/loginScreenForDriver.dart';
 
+import 'Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
+import 'Modules/Finance Manager(Web)/views/DashboardScreen/homeScreen.dart';
+import 'Modules/Finance Manager(Web)/views/splashScreenForFinanceManager.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
@@ -223,7 +226,7 @@ void main() async {
       create: (context) => CashierProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => LoginScreenProvider(),
+      create: (context) => LoginScreenProviderFM(),
     ),
     ChangeNotifierProvider(
       create: (context) => HeadCashierDashboardScreenProvider(),
@@ -420,7 +423,10 @@ void main() async {
         ChangeNotifierProvider(
           create: (context) => MapProvider(),),
         ChangeNotifierProvider(
-          create: (context) => Servicerequestcontrollers(),),
+          create: (context) => Servicerequestcontrollers(),
+        ), ChangeNotifierProvider(
+          create: (context) => FinanaceManagerMainProvider(),
+        ),
         ChangeNotifierProvider(   create: (context) => ServiceTechnicianProvider()),
 
   ], child: const MyApp()));
@@ -455,7 +461,7 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForDriver(addedById: '',),
             // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
-            home: SplashScreenForSalesManager(),
+            // home: SplashScreenForSalesManager(),
             // home:  SplashScreen(),
             // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForStoreOperator(),
@@ -470,7 +476,8 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForHeadCashier(),
             // home: LoginScreenForHC(),
             //  home: LoginScreenForHC(),
-            // home:LoginScreenForStoreManager()
+            // home:LoginScreenForStoreManager(),
+            home:SplashScreenForFinanceManager(),
           );
         });
   }

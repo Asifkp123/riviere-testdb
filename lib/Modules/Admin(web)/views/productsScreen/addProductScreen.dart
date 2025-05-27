@@ -320,7 +320,6 @@ class AddProductScreen extends StatelessWidget {
                                   ),
 
                                  sizedBoxHT15,
-
                                   Container(
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(14),
@@ -392,7 +391,6 @@ class AddProductScreen extends StatelessWidget {
 
                               // addValue.backToPreviousPage();
                               addValue.addProduct(context1);
-
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text('Product added successfully!'),

@@ -180,7 +180,6 @@ class HeadCashierMainProvider with ChangeNotifier {
   double totalCashAmount = 0.0;
 
 
-
   Future<void> fetchSettlementForCashier(String cashierId,) async {
     try {
 
@@ -234,6 +233,7 @@ class HeadCashierMainProvider with ChangeNotifier {
       print("Error fetching settlement data for cashier $cashierId: $e");
     }
   }
+
 
 
   /// cashiers details page search ...........

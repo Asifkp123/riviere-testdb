@@ -663,7 +663,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
   int currentPage = 1;
-  int itemsPerPage = 2; // Based on screenshot showing 2 rows per page
+  int itemsPerPage = 2;
 
   // Getter for paginated data
   List<DeliveryOrder> get paginatedDeliveryOrderList {
@@ -675,12 +675,11 @@ class StoreManagerWebProvider with ChangeNotifier {
     );
   }
 
-  // Calculate total pages
+
   int get totalPages {
     return (deliveryOrderList.length / itemsPerPage).ceil();
   }
 
-  // Method to set the current page
   void setPage(int page) {
     if (page >= 1 && page <= totalPages) {
       currentPage = page;
@@ -806,10 +805,9 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       var productData = await db.collection("SUBCATEGORY_PRODUCTS").get();
 
-      // Check if there are any documents
+
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
-          // Convert document to map....
           Map<String, dynamic> productMap = doc.data();
 
           print("SUB_CATEGORY_NAME: '${productMap['SUB_CATEGORY_NAME']}'");
@@ -838,7 +836,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           unloadedList.add(unloadedProduct);
           Map<String, RegionPrice> regionalPrices = _extractRegionalPrices(
               productMap);
-          // Check product category
           switch (productMap['PRODUCT_CATEGORY_NAME']) {
             case 'Accessories':
               ProductClass accessoryProduct = ProductClass(
@@ -1644,59 +1641,9 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
-// Helper function to process loaded products
-  Future<void> _processLoadedProducts(
-      List<LoadedClassStoreManager> loadedProductsWithQuantity,
-      List<Map<String, dynamic>> loadedProducts,
-      String commonId,
-      String loadedTransferId) async {
-
-    for (var product in loadedProductsWithQuantity) {
-      int quantityToTransfer = int.parse(product.controller.text);
-
-      loadedProducts.add({
-        'productName': product.productName,
-        'productCategory': product.productCategory,
-        'productId': product.productId,
-        'quantity': quantityToTransfer,
-        'transferType': 'LOADED',
-        'transferId': (unloadedList.any((p) => p.controller.text.isNotEmpty && int.parse(p.controller.text) > 0))
-            ? commonId : loadedTransferId,
-      });
-
-      // Fetch required documents
-      QuerySnapshot productionUnitQuery = await db.collection("STOCKS")
-          .where("UNIT_NAME", isEqualTo: "Production Unit DXB").get();
-
-      QuerySnapshot warehouseQuery = await db.collection("STOCKS")
-          .where("TYPE", isEqualTo: "WAREHOUSE")
-          .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
-          .get();
-
-      if (productionUnitQuery.docs.isNotEmpty) {
-        String productionUnitDocId = productionUnitQuery.docs.first.id;
-
-        // IMPORTANT: First update inventory documents
-        // This establishes the source of truth
-        await _updateInventoryDocuments(product.productId, -quantityToTransfer, product.productName);
-
-        // Update Production Unit stock
-        await _updateProductionUnitStock(productionUnitDocId, product.productId, -quantityToTransfer);
-
-        // Update Warehouse stock if exists - Now will sync with inventory
-        if (warehouseQuery.docs.isNotEmpty) {
-          await _updateWarehouseStock(warehouseQuery.docs.first.id, product.productId, -quantityToTransfer);
-        }
-
-        // Update recipient stock (Route or Sales Executive)
-        await _updateRecipientStock(product.productId, quantityToTransfer, product.productName, product.productCategory);
-      }
-    }
-  }
   Future<void> verifyStockConsistency() async {
     try {
-      print("==== VERIFYING STOCK CONSISTENCY ====");
+      print("==== VERIFYING STOCK ====");
 
       // Get inventory data
       QuerySnapshot inventoryQuery = await db.collection("STOCK_TRANSFER")
@@ -1854,52 +1801,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("==== FORCED SYNCHRONIZATION COMPLETE ====");
     } catch (e) {
       print("Error during forced synchronization: $e");
-    }
-  }
-
-// Helper function to process unloaded products
-  Future<void> _processUnloadedProducts(
-      List<UnloadedClassStoreManager> unloadedProductsWithQuantity,
-      List<Map<String, dynamic>> unloadedProducts,
-      String commonId,
-      String unloadedTransferId) async {
-
-    for (var product in unloadedProductsWithQuantity) {
-      int quantityToTransfer = int.parse(product.controller.text);
-
-      unloadedProducts.add({
-        'productName': product.productName,
-        'productCategory': product.productCategory,
-        'productId': product.productId,
-        'quantity': quantityToTransfer,
-        'transferType': 'UNLOADED',
-        'transferId': (loadingList.any((p) => p.controller.text.isNotEmpty && int.parse(p.controller.text) > 0))
-            ? commonId : unloadedTransferId,
-      });
-
-      // Decrease stock from source (Route or Sales Executive)
-      await _updateRecipientStock(product.productId, -quantityToTransfer, product.productName, product.productCategory);
-
-      // Update Production Unit stock
-      QuerySnapshot productionUnitQuery = await db.collection("STOCKS")
-          .where("UNIT_NAME", isEqualTo: "Production Unit DXB").get();
-
-      if (productionUnitQuery.docs.isNotEmpty) {
-        // Update Production Unit
-        await _updateProductionUnitStock(productionUnitQuery.docs.first.id, product.productId, quantityToTransfer);
-
-        // Update inventory
-        await _updateInventoryDocuments(product.productId, quantityToTransfer, product.productName);
-      }
-
-      // Update warehouse stock
-      QuerySnapshot warehouseQuery = await db.collection("STOCKS")
-          .where("TYPE", isEqualTo: "WAREHOUSE")
-          .where("UNIT_NAME", isEqualTo: "Production Unit DXB").get();
-
-      if (warehouseQuery.docs.isNotEmpty) {
-        await _updateWarehouseStock(warehouseQuery.docs.first.id, product.productId, quantityToTransfer);
-      }
     }
   }
 
