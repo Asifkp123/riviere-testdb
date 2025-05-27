@@ -2038,18 +2038,16 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-  Future<void> selectToDate(BuildContext context) async {
-    final pickedDate = await showDatePicker(
+  void selectToDate(BuildContext context) async {
+    DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: selectedToDateSalesManager ?? DateTime.now(),
-      firstDate: selectedFromDateSalesManager ?? DateTime(2000),
-      lastDate: DateTime(2030),
+      initialDate: selectedFromDateSalesManager ?? DateTime.now(),
+      firstDate: DateTime(2025, 5, 8), // This is causing the issue
+      lastDate: DateTime(2100),
     );
-    if (pickedDate != null) {
-      selectedToDateSalesManager = pickedDate;
-      print('Selected To Date: ${DateFormat('dd/MM/yyyy').format(pickedDate)}');
-      searchServiceReports(); // Apply filters after selecting date
-      notifyListeners();
+    if (picked != null) {
+      selectedToDateSalesManager = picked;
+      notifyListeners(); // Or update state for Riverpod
     }
   }
 

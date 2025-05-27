@@ -354,74 +354,78 @@ class _ServiceReportScreenState extends State<ServiceReportScreen> {
               padding: const EdgeInsets.all(16.0),
               child: Column(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      InkWell(
-                        onTap: () => routeProvider.selectFromDate(context),
-                        child: Container(
-                          width: width / 2.25,
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 16),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
+                  Consumer<Servicerequestcontrollers>(
+                      builder: (context2,routeProvider,child) {
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          InkWell(
+                            onTap: () => routeProvider.selectFromDate(context),
+                            child: Container(
+                              width: width / 2.25,
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 12, horizontal: 16),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  const Icon(Icons.calendar_month_outlined,
+                                      color: Colors.blue),
+                                  const SizedBox(width: 5),
+                                  routeProvider.selectedFromDateSalesManager != null
+                                      ? Text(DateFormat('dd/MM/yyyy').format(
+                                          routeProvider
+                                              .selectedFromDateSalesManager!))
+                                      : Text(
+                                          "From Date",
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.grey,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                ],
+                              ),
+                            ),
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              const Icon(Icons.calendar_month_outlined,
-                                  color: Colors.blue),
-                              const SizedBox(width: 5),
-                              routeProvider.selectedFromDateSalesManager != null
-                                  ? Text(DateFormat('dd/MM/yyyy').format(
-                                      routeProvider
-                                          .selectedFromDateSalesManager!))
-                                  : Text(
-                                      "From Date",
-                                      style: GoogleFonts.poppins(
-                                        color: Colors.grey,
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                            ],
+                          InkWell(
+                            onTap: () => routeProvider.selectToDate(context),
+                            child: Container(
+                              width: width / 2.25,
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 12, horizontal: 16),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  const Icon(Icons.calendar_month_outlined,
+                                      color: Colors.blue),
+                                  const SizedBox(width: 5),
+                                  routeProvider.selectedToDateSalesManager != null
+                                      ? Text(DateFormat('dd/MM/yyyy').format(
+                                          routeProvider
+                                              .selectedToDateSalesManager!))
+                                      : Text(
+                                          "To Date",
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.grey,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                ],
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                      InkWell(
-                        onTap: () => routeProvider.selectToDate(context),
-                        child: Container(
-                          width: width / 2.25,
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 16),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              const Icon(Icons.calendar_month_outlined,
-                                  color: Colors.blue),
-                              const SizedBox(width: 5),
-                              routeProvider.selectedToDateSalesManager != null
-                                  ? Text(DateFormat('dd/MM/yyyy').format(
-                                      routeProvider
-                                          .selectedToDateSalesManager!))
-                                  : Text(
-                                      "To Date",
-                                      style: GoogleFonts.poppins(
-                                        color: Colors.grey,
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+                        ],
+                      );
+                    }
                   ),
                   const SizedBox(height: 16),
                   // Customer Name and Customer ID Autocomplete
