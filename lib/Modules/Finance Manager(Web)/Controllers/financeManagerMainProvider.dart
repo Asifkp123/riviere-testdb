@@ -1,23 +1,18 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:excel/excel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Head Cashier/model/modelClass.dart';
 import '../model/modelClass.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:path_provider/path_provider.dart';
-import 'dart:typed_data';
 import 'package:universal_html/html.dart' as html;
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as excel;
-import 'package:intl/intl.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-// import 'dart:html' as html; // Only for web platform
+import 'dart:html' as html;
 class FinanaceManagerMainProvider with ChangeNotifier {
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -46,11 +41,16 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       String? savedRegionId = prefs.getString('staffRegionId');
       print("regionid..........."+savedRegionId!);
       DateTime day = DateTime.now();
-      // await  getHeadCashierSettlementData();
-     await getHeadCashiers("All");
-     await  getAllRegionSettlementData(savedRegionId!);
-     await  fetchSettlementForCashier(savedRegionId!);
 
+      await getHeadCashiers("All");
+      await getAllRegionSettlementData(savedRegionId!);
+      await fetchSettlementsForRoute();
+
+      for (var staff in filteredHeadCashiersList) {
+        if (staff.staffRegionId != null && staff.staffRegionId!.isNotEmpty) {
+          await fetchSettlementForCashier(staff.staffRegionId!);
+        }
+      }
 
       isLoading = false;
       notifyListeners();
@@ -61,7 +61,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
   /// fetch regions .....
 
   List<RegionModelForFc> regionsListForFM = [];
@@ -322,6 +321,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
 
     /// Fetch Dashboard counts ............
+
     bool _loadingDetails = false;
     bool get loadingDetails => _loadingDetails;
     String _errorMessage = '';
@@ -352,6 +352,22 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     String? cashier = "";
     String? cashierPhone = "";
     String? date = "";
+
+  String? selectedRegionId;
+  String? selectedRegionName;
+
+
+  void setSelectedRegion(String regionId, String regionName) {
+    selectedRegionId = regionId;
+    selectedRegionName = regionName;
+    notifyListeners();
+  }
+
+  void updateDate(DateTime newDate) {
+    _selectedDate = newDate;
+    notifyListeners();
+  }
+
 
     Future<void> getAllRegionSettlementData(String regionId,{DateTime? pickedDate}) async {
       try {
@@ -388,12 +404,17 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
         // print("Staff ID: $staffId, Cashier ID: $cashierId, Search Type: $searchType");
-        final snapshot = await db
+        Query query = db
             .collection('CASHIER_SETTLEMENT')
-            .where('REGION_ID', isEqualTo: regionId)
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
-            .get();
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
+
+        if (regionId != "All" && regionId.isNotEmpty) {
+          query = query.where('REGION_ID', isEqualTo: regionId);
+        }
+
+
+        final snapshot = await query.get();
 
         for (var doc in snapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -685,6 +706,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     displayDate = "Today";
     notifyListeners();
   }
+
   Future<void> selectCusFromDateForCash(BuildContext context,regionId) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -709,768 +731,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   /// pdf and word.........
 
-  // Future<void> downloadFinanceManagerExcel(BuildContext context, {dynamic selectedHeadCashier}) async {
-  //   if (filteredHeadCashiersList.isEmpty) {
-  //     showDialog(
-  //       context: context,
-  //       builder: (BuildContext context) {
-  //         return AlertDialog(
-  //           title: Text("Attention"),
-  //           content: Text("No Finance Manager data available"),
-  //           actions: [
-  //             TextButton(
-  //               onPressed: () {
-  //                 Navigator.of(context).pop();
-  //               },
-  //               child: Text("OK"),
-  //             )
-  //           ],
-  //         );
-  //       },
-  //     );
-  //     return;
-  //   }
-  //
-  //   try {
-  //     // Create a new workbook
-  //     final excel.Workbook workbook = excel.Workbook();
-  //     final excel.Worksheet worksheet = workbook.worksheets[0];
-  //     worksheet.name = 'Finance Manager Report';
-  //
-  //     int currentRow = 1;
-  //
-  //     // Title
-  //     worksheet.getRangeByIndex(currentRow, 1, currentRow, 6).merge();
-  //     worksheet.getRangeByIndex(currentRow, 1).setText('Finance Manager Settlement Report');
-  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 16;
-  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
-  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.hAlign = excel.HAlignType.center;
-  //     currentRow += 2;
-  //
-  //     // Generated Date
-  //     worksheet.getRangeByIndex(currentRow, 1).setText('Generated Date: ${DateFormat('dd-MM-yyyy').format(DateTime.now())}');
-  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
-  //     currentRow += 2;
-  //
-  //     // Finance Manager Summary Section
-  //     worksheet.getRangeByIndex(currentRow, 1).setText('FINANCE MANAGER SUMMARY');
-  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
-  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
-  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#D3D3D3';
-  //     currentRow += 1;
-  //
-  //     // Summary Table Headers
-  //     worksheet.getRangeByIndex(currentRow, 1).setText('Description');
-  //     worksheet.getRangeByIndex(currentRow, 2).setText('Value');
-  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
-  //     worksheet.getRangeByIndex(currentRow, 2).cellStyle.bold = true;
-  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#E6E6E6';
-  //     worksheet.getRangeByIndex(currentRow, 2).cellStyle.backColor = '#E6E6E6';
-  //     currentRow += 1;
-  //
-  //     // Calculate totals from actual data
-  //     double totalSalesAmount = totalSaleAmountForHeadCash ?? 0.0;
-  //     double totalCashReceived = cashReceivedForHeadCash ?? 0.0;
-  //     // double totalPendingAmount = pendingAmountForHeadCash ?? 0.0;
-  //     // int totalCashiers = filteredHeadCashiersList.length;
-  //
-  //     // Summary Data (Removed Total Head Cashiers and Total Pending Amount)
-  //     worksheet.getRangeByIndex(currentRow, 1).setText('Total Sales Amount');
-  //     worksheet.getRangeByIndex(currentRow, 2).setText('${NumberFormat("#,##0.00").format(totalSalesAmount)} AED');
-  //     currentRow += 1;
-  //
-  //     worksheet.getRangeByIndex(currentRow, 1).setText('Total Cash Received');
-  //     worksheet.getRangeByIndex(currentRow, 2).setText('${NumberFormat("#,##0.00").format(totalCashReceived)} AED');
-  //     currentRow += 2;
-  //
-  //     // Detailed Sales Breakdown Section
-  //     worksheet.getRangeByIndex(currentRow, 1).setText('DETAILED SALES BREAKDOWN');
-  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
-  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
-  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#D3D3D3';
-  //     currentRow += 1;
-  //
-  //     // Sales Breakdown Table Headers
-  //     worksheet.getRangeByIndex(currentRow, 1).setText('Payment Type');
-  //     worksheet.getRangeByIndex(currentRow, 2).setText('Count');
-  //     worksheet.getRangeByIndex(currentRow, 3).setText('Amount (AED)');
-  //
-  //     // Style headers
-  //     for (int col = 1; col <= 3; col++) {
-  //       worksheet.getRangeByIndex(currentRow, col).cellStyle.bold = true;
-  //       worksheet.getRangeByIndex(currentRow, col).cellStyle.backColor = '#E6E6E6';
-  //     }
-  //     currentRow += 1;
-  //
-  //     // Sales Breakdown Data - Only keeping required items
-  //     final salesBreakdownData = [
-  //       ['Sales By Cash', '${salesByCashCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(salesByCashForHeadCash ?? 0.0)],
-  //       // ['Sales By Card', '${salesByCardCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(salesByCardForHeadCash ?? 0.0)],
-  //       ['Sales By Credit', '${salesByCreditCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(salesByCreditForHeadCash ?? 0.0)],
-  //       // ['Sales By Offline Coupon', '${salesByOfflineCouponCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(salesByOfflineCouponForHeadCash ?? 0.0)],
-  //       // ['Sales By Online Coupon', '${salesByOnlineCouponCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(salesByOnlineCouponForHeadCash ?? 0.0)],
-  //       ['Corporate Customers', '${corporateCustomerCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(corporateCustomerAmountForHeadCash ?? 0.0)],
-  //       ['Penalty', '${penaltyCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(penaltyForHeadCash ?? 0.0)],
-  //       // ['Company Adjustment', '${companyAdjustmentCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(companyAdjustmentForHeadCash ?? 0.0)],
-  //       // ['Maintenance Charge', '${maintenanceChargeCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(maintenanceChargeAmountForHeadCash ?? 0.0)],
-  //       // ['Coupon Book Sale', '${couponBookSaleCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(couponBookSaleAmountForHeadCash ?? 0.0)],
-  //     ];
-  //
-  //     // Add sales breakdown data to worksheet
-  //     for (List<String> rowData in salesBreakdownData) {
-  //       for (int col = 0; col < rowData.length; col++) {
-  //         worksheet.getRangeByIndex(currentRow, col + 1).setText(rowData[col]);
-  //         // Right align the count and amount columns
-  //         if (col == 1 || col == 2) {
-  //           worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.hAlign = excel.HAlignType.right;
-  //         }
-  //       }
-  //       currentRow += 1;
-  //     }
-  //
-  //     currentRow += 1;
-  //
-  //     // Head Cashier Information Section
-  //     worksheet.getRangeByIndex(currentRow, 1).setText('HEAD CASHIER INFORMATION');
-  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
-  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
-  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#D3D3D3';
-  //     currentRow += 1;
-  //
-  //     // Head Cashier Details
-  //     if (selectedHeadCashier != null) {
-  //       if (selectedHeadCashier is String) {
-  //         // If selectedHeadCashier is a String (staff name)
-  //         worksheet.getRangeByIndex(currentRow, 1).setText('Head Cashier Name: $selectedHeadCashier');
-  //         currentRow += 1;
-  //
-  //         // Try to find the staff object from the list
-  //         try {
-  //           final staff = filteredHeadCashiersList.firstWhere(
-  //                 (s) => s.staffName == selectedHeadCashier,
-  //             orElse: () => filteredHeadCashiersList.first,
-  //           );
-  //
-  //           worksheet.getRangeByIndex(currentRow, 1).setText('Region: ${staff.staffRegion ?? ""}');
-  //           currentRow += 1;
-  //
-  //           if (staff.staffPhoneNumber?.isNotEmpty ?? false) {
-  //             worksheet.getRangeByIndex(currentRow, 1).setText('Phone: ${staff.staffPhoneNumber ?? ""}');
-  //             currentRow += 1;
-  //           }
-  //         } catch (e) {
-  //           // Handle error silently
-  //         }
-  //       } else {
-  //         // If selectedHeadCashier is an object
-  //         worksheet.getRangeByIndex(currentRow, 1).setText('Head Cashier Name: ${selectedHeadCashier.staffName ?? ""}');
-  //         currentRow += 1;
-  //
-  //         worksheet.getRangeByIndex(currentRow, 1).setText('Region: ${selectedHeadCashier.staffRegion ?? ""}');
-  //         currentRow += 1;
-  //
-  //         if (selectedHeadCashier.staffPhoneNumber?.isNotEmpty ?? false) {
-  //           worksheet.getRangeByIndex(currentRow, 1).setText('Phone: ${selectedHeadCashier.staffPhoneNumber ?? ""}');
-  //           currentRow += 1;
-  //         }
-  //       }
-  //     } else if (filteredHeadCashiersList.isNotEmpty) {
-  //       // Fallback to first head cashier if no specific selection
-  //       worksheet.getRangeByIndex(currentRow, 1).setText('Head Cashier Name: ${filteredHeadCashiersList.first.staffName ?? ""}');
-  //       currentRow += 1;
-  //
-  //       worksheet.getRangeByIndex(currentRow, 1).setText('Region: ${filteredHeadCashiersList.first.staffRegion ?? ""}');
-  //       currentRow += 1;
-  //
-  //       if (filteredHeadCashiersList.first.staffPhoneNumber?.isNotEmpty ?? false) {
-  //         worksheet.getRangeByIndex(currentRow, 1).setText('Phone: ${filteredHeadCashiersList.first.staffPhoneNumber ?? ""}');
-  //         currentRow += 1;
-  //       }
-  //     }
-  //
-  //     if (dateForHeadCash?.isNotEmpty ?? false) {
-  //       worksheet.getRangeByIndex(currentRow, 1).setText('Settlement Date: ${dateForHeadCash ?? ""}');
-  //       currentRow += 1;
-  //     }
-  //
-  //     // Auto-fit columns
-  //     worksheet.autoFitColumn(1);
-  //     worksheet.autoFitColumn(2);
-  //     worksheet.autoFitColumn(3);
-  //
-  //     // Save the workbook
-  //     final List<int> bytes = workbook.saveAsStream();
-  //     workbook.dispose();
-  //
-  //     if (kIsWeb) {
-  //       // For web platform
-  //       final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-  //       final url = html.Url.createObjectUrlFromBlob(blob);
-  //
-  //       try {
-  //         final anchor = html.document.createElement('a') as html.AnchorElement
-  //           ..href = url
-  //           ..style.display = 'none'
-  //           ..download = "finance_manager_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx";
-  //
-  //         html.document.body?.append(anchor);
-  //         anchor.click();
-  //         anchor.remove();
-  //       } catch (e) {
-  //         print('Download approach 1 failed: $e');
-  //         html.window.open(url, "_blank");
-  //
-  //         ScaffoldMessenger.of(context).showSnackBar(
-  //           SnackBar(
-  //             content: Text("Excel file opened in new tab. Please save it manually."),
-  //             duration: Duration(seconds: 5),
-  //           ),
-  //         );
-  //       }
-  //
-  //       Future.delayed(Duration(seconds: 5), () {
-  //         html.Url.revokeObjectUrl(url);
-  //       });
-  //     } else {
-  //       // Handle non-web platforms if needed
-  //       // You can implement file_saver package for mobile platforms
-  //     }
-  //
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       SnackBar(
-  //         content: Text("Excel file downloaded successfully!"),
-  //         duration: Duration(seconds: 3),
-  //       ),
-  //     );
-  //
-  //   } catch (e) {
-  //     print('Error generating Excel: $e');
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       SnackBar(
-  //         content: Text("Error generating Excel: $e"),
-  //         duration: Duration(seconds: 5),
-  //       ),
-  //     );
-  //   }
-  // }
-
-  // Future<void> downloadFinanceManagerPDF(BuildContext context, {dynamic selectedHeadCashier}) async {
-  //   if (filteredHeadCashiersList.isEmpty) {
-  //     showDialog(
-  //       context: context,
-  //       builder: (BuildContext context) {
-  //         return AlertDialog(
-  //           title: Text("Attention"),
-  //           content: Text("No Finance Manager data available"),
-  //           actions: [
-  //             TextButton(
-  //               onPressed: () {
-  //                 Navigator.of(context).pop();
-  //               },
-  //               child: Text("OK"),
-  //             )
-  //           ],
-  //         );
-  //       },
-  //     );
-  //     return;
-  //   }
-  //
-  //   final pdf = pw.Document();
-  //
-  //   // Calculate totals from actual data
-  //   double totalSalesAmount = totalSaleAmountForHeadCash ?? 0.0;
-  //   double totalCashReceived = cashReceivedForHeadCash ?? 0.0;
-  //   // double totalPendingAmount = pendingAmountForHeadCash ?? 0.0;
-  //   // int totalCashiers = filteredHeadCashiersList.length;
-  //
-  //   pdf.addPage(
-  //     pw.MultiPage(
-  //       pageFormat: PdfPageFormat.a4,
-  //       margin: pw.EdgeInsets.all(32),
-  //       build: (pw.Context context) {
-  //         return [
-  //           // Title
-  //           pw.Header(
-  //             level: 0,
-  //             child: pw.Text(
-  //               'Finance Manager Settlement Report',
-  //               style: pw.TextStyle(
-  //                 fontSize: 20,
-  //                 fontWeight: pw.FontWeight.bold,
-  //               ),
-  //             ),
-  //           ),
-  //
-  //           // Date Info
-  //           pw.Text('Generated Date: ${DateFormat('dd-MM-yyyy').format(DateTime.now())}'),
-  //           pw.SizedBox(height: 10),
-  //
-  //           // Summary Section
-  //           pw.Text(
-  //             'FINANCE MANAGER SUMMARY',
-  //             style: pw.TextStyle(
-  //               fontSize: 16,
-  //               fontWeight: pw.FontWeight.bold,
-  //             ),
-  //           ),
-  //           pw.SizedBox(height: 10),
-  //
-  //           // Summary Table
-  //           pw.Table(
-  //             border: pw.TableBorder.all(),
-  //             columnWidths: {
-  //               0: pw.FlexColumnWidth(3),
-  //               1: pw.FlexColumnWidth(2),
-  //             },
-  //             children: [
-  //               // Total Head Cashiers - COMMENTED OUT
-  //               // pw.TableRow(
-  //               //   children: [
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text('Total Head Cashiers'),
-  //               //     ),
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text(
-  //               //         '$totalCashiers',
-  //               //         textAlign: pw.TextAlign.right,
-  //               //       ),
-  //               //     ),
-  //               //   ],
-  //               // ),
-  //               // Total Sales Amount
-  //               pw.TableRow(
-  //                 children: [
-  //                   pw.Padding(
-  //                     padding: pw.EdgeInsets.all(8),
-  //                     child: pw.Text('Total Sales Amount'),
-  //                   ),
-  //                   pw.Padding(
-  //                     padding: pw.EdgeInsets.all(8),
-  //                     child: pw.Text(
-  //                       '${NumberFormat("#,##0.00").format(totalSalesAmount)} AED',
-  //                       textAlign: pw.TextAlign.right,
-  //                     ),
-  //                   ),
-  //                 ],
-  //               ),
-  //               // Total Cash Received
-  //               pw.TableRow(
-  //                 children: [
-  //                   pw.Padding(
-  //                     padding: pw.EdgeInsets.all(8),
-  //                     child: pw.Text('Total Cash Received'),
-  //                   ),
-  //                   pw.Padding(
-  //                     padding: pw.EdgeInsets.all(8),
-  //                     child: pw.Text(
-  //                       '${NumberFormat("#,##0.00").format(totalCashReceived)} AED',
-  //                       textAlign: pw.TextAlign.right,
-  //                     ),
-  //                   ),
-  //                 ],
-  //               ),
-  //               // Total Pending Amount - COMMENTED OUT
-  //               // pw.TableRow(
-  //               //   children: [
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text('Total Pending Amount'),
-  //               //     ),
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text(
-  //               //         '${NumberFormat("#,##0.00").format(totalPendingAmount)} AED',
-  //               //         textAlign: pw.TextAlign.right,
-  //               //       ),
-  //               //     ),
-  //               //   ],
-  //               // ),
-  //             ],
-  //           ),
-  //
-  //           // Detailed Sales Breakdown Section
-  //           pw.SizedBox(height: 20),
-  //           pw.Text(
-  //             'DETAILED SALES BREAKDOWN',
-  //             style: pw.TextStyle(
-  //               fontSize: 16,
-  //               fontWeight: pw.FontWeight.bold,
-  //             ),
-  //           ),
-  //           pw.SizedBox(height: 10),
-  //
-  //           // Sales Breakdown Table
-  //           pw.Table(
-  //             border: pw.TableBorder.all(),
-  //             columnWidths: {
-  //               0: pw.FlexColumnWidth(3),
-  //               1: pw.FlexColumnWidth(1.5),
-  //               2: pw.FlexColumnWidth(2),
-  //             },
-  //             children: [
-  //               // Header
-  //               pw.TableRow(
-  //                 decoration: pw.BoxDecoration(color: PdfColors.grey300),
-  //                 children: [
-  //                   pw.Padding(
-  //                     padding: pw.EdgeInsets.all(8),
-  //                     child: pw.Text(
-  //                       'Payment Type',
-  //                       style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
-  //                     ),
-  //                   ),
-  //                   pw.Padding(
-  //                     padding: pw.EdgeInsets.all(8),
-  //                     child: pw.Text(
-  //                       'Count',
-  //                       style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
-  //                       textAlign: pw.TextAlign.center,
-  //                     ),
-  //                   ),
-  //                   pw.Padding(
-  //                     padding: pw.EdgeInsets.all(8),
-  //                     child: pw.Text(
-  //                       'Amount (AED)',
-  //                       style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
-  //                       textAlign: pw.TextAlign.right,
-  //                     ),
-  //                   ),
-  //                 ],
-  //               ),
-  //               // Sales by Cash
-  //               pw.TableRow(
-  //                 children: [
-  //                   pw.Padding(
-  //                     padding: pw.EdgeInsets.all(8),
-  //                     child: pw.Text('Sales By Cash'),
-  //                   ),
-  //                   pw.Padding(
-  //                     padding: pw.EdgeInsets.all(8),
-  //                     child: pw.Text(
-  //                       '${salesByCashCountForHeadCash ?? 0}',
-  //                       textAlign: pw.TextAlign.center,
-  //                     ),
-  //                   ),
-  //                   pw.Padding(
-  //                     padding: pw.EdgeInsets.all(8),
-  //                     child: pw.Text(
-  //                       NumberFormat("#,##0.00").format(salesByCashForHeadCash ?? 0.0),
-  //                       textAlign: pw.TextAlign.right,
-  //                     ),
-  //                   ),
-  //                 ],
-  //               ),
-  //               // Sales by Card - COMMENTED OUT
-  //               // pw.TableRow(
-  //               //   children: [
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text('Sales By Card'),
-  //               //     ),
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text(
-  //               //         '${salesByCardCountForHeadCash ?? 0}',
-  //               //         textAlign: pw.TextAlign.center,
-  //               //       ),
-  //               //     ),
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text(
-  //               //         NumberFormat("#,##0.00").format(salesByCardForHeadCash ?? 0.0),
-  //               //         textAlign: pw.TextAlign.right,
-  //               //       ),
-  //               //     ),
-  //               //   ],
-  //               // ),
-  //               // Sales by Credit
-  //               pw.TableRow(
-  //                 children: [
-  //                   pw.Padding(
-  //                     padding: pw.EdgeInsets.all(8),
-  //                     child: pw.Text('Sales By Credit'),
-  //                   ),
-  //                   pw.Padding(
-  //                     padding: pw.EdgeInsets.all(8),
-  //                     child: pw.Text(
-  //                       '${salesByCreditCountForHeadCash ?? 0}',
-  //                       textAlign: pw.TextAlign.center,
-  //                     ),
-  //                   ),
-  //                   pw.Padding(
-  //                     padding: pw.EdgeInsets.all(8),
-  //                     child: pw.Text(
-  //                       NumberFormat("#,##0.00").format(salesByCreditForHeadCash ?? 0.0),
-  //                       textAlign: pw.TextAlign.right,
-  //                     ),
-  //                   ),
-  //                 ],
-  //               ),
-  //               // Sales by Offline Coupon - COMMENTED OUT
-  //               // pw.TableRow(
-  //               //   children: [
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text('Sales By Offline Coupon'),
-  //               //     ),
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text(
-  //               //         '${salesByOfflineCouponCountForHeadCash ?? 0}',
-  //               //         textAlign: pw.TextAlign.center,
-  //               //       ),
-  //               //     ),
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text(
-  //               //         NumberFormat("#,##0.00").format(salesByOfflineCouponForHeadCash ?? 0.0),
-  //               //         textAlign: pw.TextAlign.right,
-  //               //       ),
-  //               //     ),
-  //               //   ],
-  //               // ),
-  //               // Sales by Online Coupon - COMMENTED OUT
-  //               // pw.TableRow(
-  //               //   children: [
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text('Sales By Online Coupon'),
-  //               //     ),
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text(
-  //               //         '${salesByOnlineCouponCountForHeadCash ?? 0}',
-  //               //         textAlign: pw.TextAlign.center,
-  //               //       ),
-  //               //     ),
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text(
-  //               //         NumberFormat("#,##0.00").format(salesByOnlineCouponForHeadCash ?? 0.0),
-  //               //         textAlign: pw.TextAlign.right,
-  //               //       ),
-  //               //     ),
-  //               //   ],
-  //               // ),
-  //               // Corporate Customers
-  //               pw.TableRow(
-  //                 children: [
-  //                   pw.Padding(
-  //                     padding: pw.EdgeInsets.all(8),
-  //                     child: pw.Text('Corporate Customers'),
-  //                   ),
-  //                   pw.Padding(
-  //                     padding: pw.EdgeInsets.all(8),
-  //                     child: pw.Text(
-  //                       '${corporateCustomerCountForHeadCash ?? 0}',
-  //                       textAlign: pw.TextAlign.center,
-  //                     ),
-  //                   ),
-  //                   pw.Padding(
-  //                     padding: pw.EdgeInsets.all(8),
-  //                     child: pw.Text(
-  //                       NumberFormat("#,##0.00").format(corporateCustomerAmountForHeadCash ?? 0.0),
-  //                       textAlign: pw.TextAlign.right,
-  //                     ),
-  //                   ),
-  //                 ],
-  //               ),
-  //               // Penalty
-  //               pw.TableRow(
-  //                 children: [
-  //                   pw.Padding(
-  //                     padding: pw.EdgeInsets.all(8),
-  //                     child: pw.Text('Bottle Loose'),
-  //                   ),
-  //                   pw.Padding(
-  //                     padding: pw.EdgeInsets.all(8),
-  //                     child: pw.Text(
-  //                       '${penaltyCountForHeadCash ?? 0}',
-  //                       textAlign: pw.TextAlign.center,
-  //                     ),
-  //                   ),
-  //                   pw.Padding(
-  //                     padding: pw.EdgeInsets.all(8),
-  //                     child: pw.Text(
-  //                       NumberFormat("#,##0.00").format(penaltyForHeadCash ?? 0.0),
-  //                       textAlign: pw.TextAlign.right,
-  //                     ),
-  //                   ),
-  //                 ],
-  //               ),
-  //               // Company Adjustment - COMMENTED OUT
-  //               // pw.TableRow(
-  //               //   children: [
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text('Company Adjustment'),
-  //               //     ),
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text(
-  //               //         '${companyAdjustmentCountForHeadCash ?? 0}',
-  //               //         textAlign: pw.TextAlign.center,
-  //               //       ),
-  //               //     ),
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text(
-  //               //         NumberFormat("#,##0.00").format(companyAdjustmentForHeadCash ?? 0.0),
-  //               //         textAlign: pw.TextAlign.right,
-  //               //       ),
-  //               //     ),
-  //               //   ],
-  //               // ),
-  //               // Maintenance Charge - COMMENTED OUT
-  //               // pw.TableRow(
-  //               //   children: [
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text('Maintenance Charge'),
-  //               //     ),
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text(
-  //               //         '${maintenanceChargeCountForHeadCash ?? 0}',
-  //               //         textAlign: pw.TextAlign.center,
-  //               //       ),
-  //               //     ),
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text(
-  //               //         NumberFormat("#,##0.00").format(maintenanceChargeAmountForHeadCash ?? 0.0),
-  //               //         textAlign: pw.TextAlign.right,
-  //               //       ),
-  //               //     ),
-  //               //   ],
-  //               // ),
-  //               // Coupon Book Sale - COMMENTED OUT
-  //               // pw.TableRow(
-  //               //   children: [
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text('Coupon Book Sale'),
-  //               //     ),
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text(
-  //               //         '${couponBookSaleCountForHeadCash ?? 0}',
-  //               //         textAlign: pw.TextAlign.center,
-  //               //       ),
-  //               //     ),
-  //               //     pw.Padding(
-  //               //       padding: pw.EdgeInsets.all(8),
-  //               //       child: pw.Text(
-  //               //         NumberFormat("#,##0.00").format(couponBookSaleAmountForHeadCash ?? 0.0),
-  //               //         textAlign: pw.TextAlign.right,
-  //               //       ),
-  //               //     ),
-  //               //   ],
-  //               // ),
-  //             ],
-  //           ),
-  //
-  //           // Additional Info Section - Head Cashier Details
-  //           pw.SizedBox(height: 20),
-  //           pw.Text(
-  //             'HEAD CASHIER INFORMATION',
-  //             style: pw.TextStyle(
-  //               fontSize: 16,
-  //               fontWeight: pw.FontWeight.bold,
-  //             ),
-  //           ),
-  //           pw.SizedBox(height: 10),
-  //
-  //           // FIXED: Check if selectedHeadCashier is a String or Object
-  //           if (selectedHeadCashier != null) ...[
-  //             // If selectedHeadCashier is a String (staff name)
-  //             if (selectedHeadCashier is String) ...[
-  //               pw.Text('Head Cashier Name: $selectedHeadCashier'),
-  //               // Try to find the staff object from the list
-  //               ...(() {
-  //                 try {
-  //                   final staff = filteredHeadCashiersList.firstWhere(
-  //                         (s) => s.staffName == selectedHeadCashier,
-  //                     orElse: () => filteredHeadCashiersList.first,
-  //                   );
-  //                   return [
-  //                     pw.Text('Region: ${staff.staffRegion ?? ""}'),
-  //                     if (staff.staffPhoneNumber?.isNotEmpty ?? false)
-  //                       pw.Text('Phone: ${staff.staffPhoneNumber ?? ""}'),
-  //                   ];
-  //                 } catch (e) {
-  //                   return <pw.Widget>[];
-  //                 }
-  //               })(),
-  //             ] else ...[
-  //               // If selectedHeadCashier is an object
-  //               pw.Text('Head Cashier Name: ${selectedHeadCashier.staffName ?? ""}'),
-  //               pw.Text('Region: ${selectedHeadCashier.staffRegion ?? ""}'),
-  //               if (selectedHeadCashier.staffPhoneNumber?.isNotEmpty ?? false)
-  //                 pw.Text('Phone: ${selectedHeadCashier.staffPhoneNumber ?? ""}'),
-  //             ],
-  //             if (dateForHeadCash?.isNotEmpty ?? false)
-  //               pw.Text('Settlement Date: ${dateForHeadCash ?? ""}'),
-  //           ] else if (filteredHeadCashiersList.isNotEmpty) ...[
-  //             // Fallback to first head cashier if no specific selection
-  //             pw.Text('Head Cashier Name: ${filteredHeadCashiersList.first.staffName ?? ""}'),
-  //             pw.Text('Region: ${filteredHeadCashiersList.first.staffRegion ?? ""}'),
-  //             if (filteredHeadCashiersList.first.staffPhoneNumber?.isNotEmpty ?? false)
-  //               pw.Text('Phone: ${filteredHeadCashiersList.first.staffPhoneNumber ?? ""}'),
-  //             if (dateForHeadCash?.isNotEmpty ?? false)
-  //               pw.Text('Settlement Date: ${dateForHeadCash ?? ""}'),
-  //           ],
-  //         ];
-  //       },
-  //     ),
-  //   );
-  //
-  //   try {
-  //     final bytes = await pdf.save();
-  //     if (kIsWeb) {
-  //       final blob = html.Blob([bytes], 'application/pdf');
-  //       final url = html.Url.createObjectUrlFromBlob(blob);
-  //
-  //       try {
-  //         final anchor = html.document.createElement('a') as html.AnchorElement
-  //           ..href = url
-  //           ..style.display = 'none'
-  //           ..download = "finance_manager_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf";
-  //
-  //         html.document.body?.append(anchor);
-  //         anchor.click();
-  //         anchor.remove();
-  //       } catch (e) {
-  //         print('Download approach 1 failed: $e');
-  //         html.window.open(url, "_blank");
-  //
-  //         ScaffoldMessenger.of(context).showSnackBar(
-  //           SnackBar(
-  //             content: Text("PDF opened in new tab. Please save it manually."),
-  //             duration: Duration(seconds: 5),
-  //           ),
-  //         );
-  //       }
-  //
-  //       Future.delayed(Duration(seconds: 5), () {
-  //         html.Url.revokeObjectUrl(url);
-  //       });
-  //     } else {
-  //       // Handle non-web platforms if needed
-  //     }
-  //   } catch (e) {
-  //     print('Error generating PDF: $e');
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       SnackBar(
-  //         content: Text("Error generating PDF: $e"),
-  //         duration: Duration(seconds: 5),
-  //       ),
-  //     );
-  //   }
-  // }
   Future<void> downloadFinanceManagerExcel(BuildContext context, {dynamic selectedHeadCashier, String? selectedStaffFromDropdown}) async {
     if (filteredHeadCashiersList.isEmpty) {
       showDialog(
@@ -2081,6 +1341,1231 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       );
     }
   }
+
+
+  /// fetch settlement for Routes...........
+  List<SettlementClassForRoute> settlements = [];
+  List<SettlementClassForRoute> filteredSettlements = [];
+  TextEditingController settlementSearchController = TextEditingController();
+  String settlementSearchQuery = '';
+
+  Future<void> fetchSettlementsForRoute() async {
+    try {
+      final QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('CASHIER_SETTLEMENT')
+          .get();
+
+      List<SettlementClassForRoute> fetchedSettlements = snapshot.docs.map((doc) {
+        return SettlementClassForRoute.fromJson(doc.data() as Map<String, dynamic>);
+      }).toList();
+
+      settlements = fetchedSettlements;
+      filteredSettlements = List.from(settlements);
+      notifyListeners();
+
+      print('Settlements fetched successfully: ${settlements.length} items');
+
+    } catch (e) {
+      print('Error fetching cashier settlements: $e');
+      settlements = [];
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Search Routes ........
+
+  void initializeSettlements() {
+    filteredSettlements = List.from(settlements);
+    notifyListeners();
+  }
+  void searchSettlements(String query) {
+    settlementSearchQuery = query;
+
+    if (query.isEmpty) {
+      filteredSettlements = List.from(settlements);
+    } else {
+
+      filteredSettlements = settlements.where((settlement) {
+
+        bool routeMatch = settlement.routeNumber.any((route) =>
+            route.toLowerCase().contains(query.toLowerCase()));
+
+        bool staffMatch = settlement.staffName
+            .toLowerCase()
+            .contains(query.toLowerCase());
+
+        bool cashierMatch = settlement.cashier
+            .toLowerCase()
+            .contains(query.toLowerCase());
+
+        return routeMatch || staffMatch || cashierMatch;
+      }).toList();
+    }
+
+    notifyListeners();
+  }
+
+  void clearSettlementSearch() {
+    settlementSearchController.clear();
+    settlementSearchQuery = '';
+    filteredSettlements = List.from(settlements);
+    notifyListeners();
+  }
+
+  /// Date Filtter ........
+
+  DateTime? selectedFromDate;
+  DateTime? selectedToDate;
+  TextEditingController fromDateController = TextEditingController();
+  TextEditingController toDateController = TextEditingController();
+
+  void filterByDateRange() {
+    if (selectedFromDate == null && selectedToDate == null) {
+      filteredSettlements = List.from(settlements);
+    } else {
+      filteredSettlements = settlements.where((settlement) {
+
+        DateTime settlementDate = settlement.addedDate ?? DateTime.now();
+
+        bool isAfterFromDate = selectedFromDate == null ||
+            settlementDate.isAfter(selectedFromDate!) ||
+            settlementDate.isAtSameMomentAs(selectedFromDate!);
+
+        bool isBeforeToDate = selectedToDate == null ||
+            settlementDate.isBefore(selectedToDate!.add(Duration(days: 1))) ||
+            settlementDate.isAtSameMomentAs(selectedToDate!);
+
+        return isAfterFromDate && isBeforeToDate;
+      }).toList();
+    }
+
+
+    if (settlementSearchQuery.isNotEmpty) {
+      searchSettlements(settlementSearchQuery);
+    } else {
+      notifyListeners();
+    }
+  }
+
+
+  Future<void> selectFromDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+    );
+
+    if (picked != null) {
+      selectedFromDate = picked;
+      fromDateController.text = "${picked.day}/${picked.month}/${picked.year}";
+      filterByDateRange();
+    }
+  }
+
+  Future<void> selectToDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDate ?? DateTime.now(),
+      firstDate: selectedFromDate ?? DateTime(2020),
+      lastDate: DateTime.now(),
+    );
+
+    if (picked != null) {
+      selectedToDate = picked;
+      toDateController.text = "${picked.day}/${picked.month}/${picked.year}";
+      filterByDateRange();
+    }
+  }
+
+  void clearDateFilter() {
+    selectedFromDate = null;
+    selectedToDate = null;
+    fromDateController.clear();
+    toDateController.clear();
+    filterByDateRange();
+  }
+  var outputDateFormat = DateFormat('dd-MM-yyyy');
+
+
+
+  /// fetch settlement for Routes...........
+
+   TextEditingController creditSearchController = TextEditingController();
+  List<SettlementReportClass> settlementReportList = [];
+  List<SettlementReportClass> filteredCreditSettlements = [];
+  String creditSearchQuery = '';
+  bool isSortAscending = true;
+  bool hasInitialDataFetch = false;
+  Future<void> fetchSettlementReport({String? regionId}) async {
+    try {
+      hasInitialDataFetch = true;
+      Query query = FirebaseFirestore.instance
+          .collection('CREDIT_SETTLEMENT')
+          .where("TYPE", isEqualTo: "CREDIT");
+
+      if (regionId != null && regionId != "All") {
+        query = query.where("REGION_ID", isEqualTo: regionId);
+      }
+
+      final QuerySnapshot snapshot = await query.get();
+
+      List<SettlementReportClass> fetchedSettlements = snapshot.docs.map((doc) {
+        return SettlementReportClass.fromJson(doc.data() as Map<String, dynamic>);
+      }).toList();
+
+      settlementReportList = fetchedSettlements;
+      filteredCreditSettlements = fetchedSettlements;
+      clearCreditSettlementSearch();
+      notifyListeners();
+
+      print('Settlements fetched successfully: ${settlementReportList.length} items');
+    } catch (e) {
+      print('Error fetching cashier settlements: $e');
+      settlementReportList = [];
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+
+  /// Date Filtter for Settlemnt .....
+
+  DateTime? selectedSettlementDate;
+  TextEditingController settlementDateController = TextEditingController();
+
+  void filterSettlementByDate() {
+    print("=== DEBUG INFO ===");
+    print("Selected Date: $selectedSettlementDate");
+    print("Total settlements: ${settlementReportList.length}"); // ✅ Correct source
+
+    if (selectedSettlementDate == null) {
+      filteredCreditSettlements = List.from(settlementReportList); // ✅ Fixed
+    } else {
+      filteredCreditSettlements = settlementReportList.where((settlement) { // ✅ Fixed
+        DateTime settlementDate = settlement.addedDate ?? DateTime.now();
+
+        print("Settlement Date: $settlementDate");
+        print("Comparing: ${settlementDate.year}/${settlementDate.month}/${settlementDate.day} with ${selectedSettlementDate!.year}/${selectedSettlementDate!.month}/${selectedSettlementDate!.day}");
+
+        bool matches = settlementDate.year == selectedSettlementDate!.year &&
+            settlementDate.month == selectedSettlementDate!.month &&
+            settlementDate.day == selectedSettlementDate!.day;
+
+        print("Match result: $matches");
+        return matches;
+      }).toList();
+
+      print("Filtered settlements count: ${filteredCreditSettlements.length}"); // ✅ Fixed
+    }
+
+    if (creditSearchQuery.isNotEmpty) { // ✅ Check credit search instead
+      searchCreditSettlements(creditSearchQuery); // ✅ Use correct search method
+    } else {
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectSettlementDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedSettlementDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+    );
+
+    if (picked != null) {
+      selectedSettlementDate = picked;
+      settlementDateController.text = "${picked.day}/${picked.month}/${picked.year}";
+
+      // Ensure data is loaded
+      if (settlementReportList.isEmpty) { // ✅ Check correct list
+        print("ERROR: Settlement report list is empty!");
+        await fetchSettlementReport();
+      }
+
+      filterSettlementByDate();
+      print("Date selected and filter applied: ${filteredCreditSettlements.length} records");
+    }
+  }
+
+  void clearSettlementDateFilter() {
+    selectedSettlementDate = null;
+    settlementDateController.clear();
+    filteredCreditSettlements = List.from(settlementReportList);
+    notifyListeners();
+  }
+
+  // Search controller (existing)
+  TextEditingController searchSettlementController = TextEditingController();
+
+  void clearSettlementSearchForSettlement() {
+    creditSearchQuery = '';
+    creditSearchController.clear();
+    filterSettlementByDate();
+  }
+
+  /// pdf and Exel for Rute.....
+
+  Future<void> downloadRouteReportPDF(BuildContext context, FinanaceManagerMainProvider provider) async {
+    if (provider.filteredSettlements == null || provider.filteredSettlements!.isEmpty) {
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: Text("Attention"),
+            content: Text("Route Report data is not available"),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: Text("Ok"),
+              )
+            ],
+          );
+        },
+      );
+      return;
+    }
+
+    try {
+      final pdf = pw.Document();
+
+      // Calculate totals
+      double totalReceivedAmount = provider.filteredSettlements!
+          .fold(0.0, (sum, item) => sum + (item.cashReceived?.toDouble() ?? 0.0));
+      double totalCreditAmount = provider.filteredSettlements!
+          .fold(0.0, (sum, item) => sum + (item.pendingAmount?.toDouble() ?? 0.0));
+      double grandTotal = totalReceivedAmount + totalCreditAmount;
+
+      pdf.addPage(
+        pw.MultiPage(
+          pageFormat: PdfPageFormat.a4.landscape,
+          margin: pw.EdgeInsets.all(20),
+          build: (pw.Context context) {
+            return [
+              // Header Title
+              pw.Center(
+                child: pw.Text(
+                  'Finance Route Report',
+                  style: pw.TextStyle(
+                    fontSize: 20,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
+                ),
+              ),
+              pw.SizedBox(height: 10),
+
+              pw.Text(
+                'Generated Date: ${DateFormat('dd-MM-yyyy HH:mm').format(DateTime.now())}',
+                style: pw.TextStyle(fontSize: 12),
+              ),
+              pw.SizedBox(height: 20),
+
+              // Summary Section
+              pw.Text(
+                'SUMMARY',
+                style: pw.TextStyle(
+                  fontSize: 16,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+              pw.SizedBox(height: 10),
+
+              // Summary Table
+              pw.Table(
+                border: pw.TableBorder.all(),
+                columnWidths: {
+                  0: pw.FlexColumnWidth(2),
+                  1: pw.FlexColumnWidth(1.5),
+                },
+                children: [
+                  pw.TableRow(
+                    decoration: pw.BoxDecoration(color: PdfColors.grey300),
+                    children: [
+                      pw.Padding(
+                        padding: pw.EdgeInsets.all(8),
+                        child: pw.Text('Description', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                      ),
+                      pw.Padding(
+                        padding: pw.EdgeInsets.all(8),
+                        child: pw.Text('Amount (AED)', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                      ),
+                    ],
+                  ),
+                  pw.TableRow(
+                    children: [
+                      pw.Padding(padding: pw.EdgeInsets.all(8), child: pw.Text('Total Received Amount')),
+                      pw.Padding(padding: pw.EdgeInsets.all(8), child: pw.Text(NumberFormat("#,##0.00").format(totalReceivedAmount))),
+                    ],
+                  ),
+                  pw.TableRow(
+                    children: [
+                      pw.Padding(padding: pw.EdgeInsets.all(8), child: pw.Text('Total Credit Amount')),
+                      pw.Padding(padding: pw.EdgeInsets.all(8), child: pw.Text(NumberFormat("#,##0.00").format(totalCreditAmount))),
+                    ],
+                  ),
+                  pw.TableRow(
+                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    children: [
+                      pw.Padding(padding: pw.EdgeInsets.all(8), child: pw.Text('Grand Total', style: pw.TextStyle(fontWeight: pw.FontWeight.bold))),
+                      pw.Padding(padding: pw.EdgeInsets.all(8), child: pw.Text(NumberFormat("#,##0.00").format(grandTotal), style: pw.TextStyle(fontWeight: pw.FontWeight.bold))),
+                    ],
+                  ),
+                ],
+              ),
+
+              pw.SizedBox(height: 20),
+
+              // Detailed Records Table
+              pw.Text(
+                'DETAILED RECORDS',
+                style: pw.TextStyle(
+                  fontSize: 16,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+              pw.SizedBox(height: 10),
+
+              // Main Data Table
+              pw.Table(
+                border: pw.TableBorder.all(),
+                columnWidths: {
+                  0: pw.FlexColumnWidth(0.8), // Sl No
+                  1: pw.FlexColumnWidth(1.5), // Routes
+                  2: pw.FlexColumnWidth(1.8), // Staff
+                  3: pw.FlexColumnWidth(1.5), // Received Amount
+                  4: pw.FlexColumnWidth(1.5), // Credit Amount
+                  5: pw.FlexColumnWidth(1.5), // Received by
+                },
+                children: [
+                  // Header Row
+                  pw.TableRow(
+                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    children: [
+                      pw.Padding(padding: pw.EdgeInsets.all(6), child: pw.Text('Sl No', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11))),
+                      pw.Padding(padding: pw.EdgeInsets.all(6), child: pw.Text('Routes', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11))),
+                      pw.Padding(padding: pw.EdgeInsets.all(6), child: pw.Text('Staff', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11))),
+                      pw.Padding(padding: pw.EdgeInsets.all(6), child: pw.Text('Received Amount', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11))),
+                      pw.Padding(padding: pw.EdgeInsets.all(6), child: pw.Text('Credit Amount', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11))),
+                      pw.Padding(padding: pw.EdgeInsets.all(6), child: pw.Text('Received by', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11))),
+                    ],
+                  ),
+                  // Data Rows
+                  ...List.generate(provider.filteredSettlements!.length, (index) {
+                    final settlement = provider.filteredSettlements![index];
+                    return pw.TableRow(
+                      decoration: pw.BoxDecoration(
+                        color: index.isEven ? PdfColors.white : PdfColors.grey50,
+                      ),
+                      children: [
+                        pw.Padding(padding: pw.EdgeInsets.all(6), child: pw.Text((index + 1).toString(), style: pw.TextStyle(fontSize: 10))),
+                        pw.Padding(padding: pw.EdgeInsets.all(6), child: pw.Text(
+                          settlement.routeNumber.isNotEmpty ? "Route ${settlement.routeNumber.join(', ')}" : "No Route",
+                          style: pw.TextStyle(fontSize: 10),
+                        )),
+                        pw.Padding(padding: pw.EdgeInsets.all(6), child: pw.Text(settlement.staffName ?? '', style: pw.TextStyle(fontSize: 10))),
+                        pw.Padding(padding: pw.EdgeInsets.all(6), child: pw.Text('${settlement.cashReceived?.toStringAsFixed(1) ?? '0.0'} AED', style: pw.TextStyle(fontSize: 10))),
+                        pw.Padding(padding: pw.EdgeInsets.all(6), child: pw.Text('${settlement.pendingAmount?.toStringAsFixed(1) ?? '0.0'} AED', style: pw.TextStyle(fontSize: 10))),
+                        pw.Padding(padding: pw.EdgeInsets.all(6), child: pw.Text(settlement.cashier ?? '', style: pw.TextStyle(fontSize: 10))),
+                      ],
+                    );
+                  }),
+                  // Footer/Total Row
+                  pw.TableRow(
+                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    children: [
+                      pw.Padding(padding: pw.EdgeInsets.all(6), child: pw.Text('TOTAL', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11))),
+                      pw.Padding(padding: pw.EdgeInsets.all(6), child: pw.Text('', style: pw.TextStyle(fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(6), child: pw.Text('', style: pw.TextStyle(fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(6), child: pw.Text('${NumberFormat("#,##0.00").format(totalReceivedAmount)} AED', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11))),
+                      pw.Padding(padding: pw.EdgeInsets.all(6), child: pw.Text('${NumberFormat("#,##0.00").format(totalCreditAmount)} AED', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11))),
+                      pw.Padding(padding: pw.EdgeInsets.all(6), child: pw.Text('', style: pw.TextStyle(fontSize: 10))),
+                    ],
+                  ),
+                ],
+              ),
+            ];
+          },
+        ),
+      );
+
+      final bytes = await pdf.save();
+      if (kIsWeb) {
+        final blob = html.Blob([bytes], 'application/pdf');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        try {
+          final anchor = html.document.createElement('a') as html.AnchorElement
+            ..href = url
+            ..style.display = 'none'
+            ..download = "route_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf";
+
+          html.document.body?.append(anchor);
+          anchor.click();
+          anchor.remove();
+        } catch (e) {
+          print('Download approach 1 failed: $e');
+          html.window.open(url, "_blank");
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("PDF opened in a new tab. Please save manually."),
+              duration: Duration(seconds: 5),
+            ),
+          );
+        }
+
+        Future.delayed(Duration(seconds: 5), () {
+          html.Url.revokeObjectUrl(url);
+        });
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Route Report PDF successfully downloaded!"),
+          duration: Duration(seconds: 3),
+        ),
+      );
+
+    } catch (e) {
+      print('Error generating PDF: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error generating PDF: $e"),
+          duration: Duration(seconds: 5),
+        ),
+      );
+    }
+  }
+
+  Future<void> downloadRouteReportExcel(BuildContext context, FinanaceManagerMainProvider provider) async {
+    if (provider.filteredSettlements == null || provider.filteredSettlements!.isEmpty) {
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: Text("Attention"),
+            content: Text("Route Report data is not available"),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: Text("OK"),
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
+
+    try {
+      // Create Excel workbook
+      final excel.Workbook workbook = excel.Workbook();
+      final excel.Worksheet worksheet = workbook.worksheets[0];
+      worksheet.name = 'Route Report';
+
+      int currentRow = 1;
+
+      // Title
+      worksheet.getRangeByIndex(currentRow, 1, currentRow, 6).merge();
+      worksheet.getRangeByIndex(currentRow, 1).setText('Finance Route Report');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 16;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.hAlign = excel.HAlignType.center;
+      currentRow += 2;
+
+      // Generated Date
+      worksheet.getRangeByIndex(currentRow, 1).setText('Generated Date: ${DateFormat('dd-MM-yyyy HH:mm').format(DateTime.now())}');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      currentRow += 2;
+
+      // Calculate totals
+      double totalReceivedAmount = provider.filteredSettlements!
+          .fold(0.0, (sum, item) => sum + (item.cashReceived?.toDouble() ?? 0.0));
+      double totalCreditAmount = provider.filteredSettlements!
+          .fold(0.0, (sum, item) => sum + (item.pendingAmount?.toDouble() ?? 0.0));
+      double grandTotal = totalReceivedAmount + totalCreditAmount;
+
+      // Summary Section
+      worksheet.getRangeByIndex(currentRow, 1).setText('SUMMARY');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#D3D3D3';
+      currentRow += 1;
+
+      // Summary Headers
+      worksheet.getRangeByIndex(currentRow, 1).setText('Description');
+      worksheet.getRangeByIndex(currentRow, 2).setText('Amount (AED)');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 2).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#E6E6E6';
+      worksheet.getRangeByIndex(currentRow, 2).cellStyle.backColor = '#E6E6E6';
+      currentRow += 1;
+
+      // Summary Data
+      final summaryData = [
+        ['Total Received Amount', NumberFormat("#,##0.00").format(totalReceivedAmount)],
+        ['Total Credit Amount', NumberFormat("#,##0.00").format(totalCreditAmount)],
+        ['Grand Total', NumberFormat("#,##0.00").format(grandTotal)],
+      ];
+
+      for (int i = 0; i < summaryData.length; i++) {
+        List<String> rowData = summaryData[i];
+        for (int col = 0; col < rowData.length; col++) {
+          worksheet.getRangeByIndex(currentRow, col + 1).setText(rowData[col]);
+          if (col == 1) {
+            worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.hAlign = excel.HAlignType.right;
+          }
+          // Highlight Grand Total row
+          if (i == 2) {
+            worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.bold = true;
+            worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.backColor = '#CCE5FF';
+          }
+        }
+        currentRow += 1;
+      }
+
+      currentRow += 2;
+
+      // Detailed Records Section
+      worksheet.getRangeByIndex(currentRow, 1).setText('DETAILED RECORDS');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#D3D3D3';
+      currentRow += 1;
+
+      // Table Headers
+      final headers = [
+        'Sl No', 'Routes', 'Staff', 'Received Amount', 'Credit Amount', 'Received by'
+      ];
+
+      for (int col = 0; col < headers.length; col++) {
+        worksheet.getRangeByIndex(currentRow, col + 1).setText(headers[col]);
+        worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.bold = true;
+        worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.backColor = '#E6E6E6';
+      }
+      currentRow += 1;
+
+      // Table Data
+      for (int index = 0; index < provider.filteredSettlements!.length; index++) {
+        final settlement = provider.filteredSettlements![index];
+
+        final rowData = [
+          (index + 1).toString(),
+          settlement.routeNumber.isNotEmpty ? "Route ${settlement.routeNumber.join(', ')}" : "No Route",
+          settlement.staffName ?? '',
+          '${settlement.cashReceived?.toStringAsFixed(1) ?? '0.0'} AED',
+          '${settlement.pendingAmount?.toStringAsFixed(1) ?? '0.0'} AED',
+          settlement.cashier ?? '',
+        ];
+
+        for (int col = 0; col < rowData.length; col++) {
+          worksheet.getRangeByIndex(currentRow, col + 1).setText(rowData[col]);
+          // Right align amount columns
+          if (col == 3 || col == 4) {
+            worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.hAlign = excel.HAlignType.right;
+          }
+        }
+        currentRow += 1;
+      }
+
+      // Total Row
+      final totalRowData = [
+        'TOTAL',
+        '',
+        '',
+        '${NumberFormat("#,##0.00").format(totalReceivedAmount)} AED',
+        '${NumberFormat("#,##0.00").format(totalCreditAmount)} AED',
+        ''
+      ];
+
+      for (int col = 0; col < totalRowData.length; col++) {
+        worksheet.getRangeByIndex(currentRow, col + 1).setText(totalRowData[col]);
+        worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.bold = true;
+        worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.backColor = '#D3D3D3';
+        // Right align amount columns
+        if (col == 3 || col == 4) {
+          worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.hAlign = excel.HAlignType.right;
+        }
+      }
+
+      // Auto-fit columns
+      for (int i = 1; i <= headers.length; i++) {
+        worksheet.autoFitColumn(i);
+      }
+
+      // Save Excel file
+      final List<int> bytes = workbook.saveAsStream();
+      workbook.dispose();
+
+      if (kIsWeb) {
+        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        try {
+          final anchor = html.document.createElement('a') as html.AnchorElement
+            ..href = url
+            ..style.display = 'none'
+            ..download = "route_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx";
+
+          html.document.body?.append(anchor);
+          anchor.click();
+          anchor.remove();
+        } catch (e) {
+          print('Download approach 1 failed: $e');
+          html.window.open(url, "_blank");
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("Excel file opened in a new tab. Please save manually."),
+              duration: Duration(seconds: 5),
+            ),
+          );
+        }
+
+        Future.delayed(Duration(seconds: 5), () {
+          html.Url.revokeObjectUrl(url);
+        });
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Route Report Excel successfully downloaded!"),
+          duration: Duration(seconds: 3),
+        ),
+      );
+
+    } catch (e) {
+      print('Error generating Excel: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error generating Excel: $e"),
+          duration: Duration(seconds: 5),
+        ),
+      );
+    }
+  }
+
+  /// Search settlement Report......
+
+  void searchCreditSettlements(String query) {
+    creditSearchQuery = query.toLowerCase();
+    if (creditSearchQuery.isEmpty) {
+      filteredCreditSettlements = List.from(settlementReportList);
+    } else {
+      filteredCreditSettlements = settlementReportList.where((settlement) {
+        final routeNumber = settlement.routeNumber?.join(", ").toLowerCase() ?? '';
+        final cashier = settlement.cashier?.toLowerCase() ?? '';
+        return routeNumber.contains(creditSearchQuery) ||
+            cashier.contains(creditSearchQuery);
+      }).toList();
+    }
+    sortCreditSettlements();
+    notifyListeners();
+  }
+
+  void clearCreditSettlementSearch() {
+    creditSearchQuery = '';
+    creditSearchController.clear();
+    filteredCreditSettlements = List.from(settlementReportList);
+    sortCreditSettlements();
+    notifyListeners();
+  }
+
+  void sortCreditSettlements() {
+    filteredCreditSettlements.sort((a, b) {
+      final timeA = a.addedTime ?? '';
+      final timeB = b.addedTime ?? '';
+      return isSortAscending
+          ? timeA.compareTo(timeB)
+          : timeB.compareTo(timeA);
+    });
+    notifyListeners();
+  }
+
+
+  void toggleSortOrder() {
+    isSortAscending = !isSortAscending;
+    sortCreditSettlements();
+    notifyListeners();
+  }
+
+
+
+  /// exel and pdf For Settlement Report.......
+
+  Future<void> downloadSettlementReportPDF(BuildContext context, FinanaceManagerMainProvider provider) async {
+    if (provider.filteredCreditSettlements.isEmpty) {
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: Text("Attention"),
+            content: Text("Settlement Report data is not available"),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: Text("Ok"),
+              )
+            ],
+          );
+        },
+      );
+      return;
+    }
+
+    try {
+      final pdf = pw.Document();
+
+
+      double totalSalesByCard = provider.filteredCreditSettlements
+          .fold(0.0, (sum, item) => sum + (item.salesByCard?.toDouble() ?? 0.0));
+      double totalSalesByCredit = provider.filteredCreditSettlements
+          .fold(0.0, (sum, item) => sum + (item.salesByCredit?.toDouble() ?? 0.0));
+      double totalSalesByCash = provider.filteredCreditSettlements
+          .fold(0.0, (sum, item) => sum + (item.salesByCash?.toDouble() ?? 0.0));
+      double totalCredit = provider.filteredCreditSettlements
+          .fold(0.0, (sum, item) => sum + (item.creditAmount?.toDouble() ?? 0.0));
+
+      pdf.addPage(
+        pw.MultiPage(
+          pageFormat: PdfPageFormat.a4.landscape,
+          margin: pw.EdgeInsets.all(20),
+          build: (pw.Context context) {
+            return [
+              // Header Title
+              pw.Center(
+                child: pw.Text(
+                  'Finance Settlement Report',
+                  style: pw.TextStyle(
+                    fontSize: 20,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
+                ),
+              ),
+              pw.SizedBox(height: 10),
+
+
+              pw.Text(
+                'Generated Date: ${DateFormat('dd-MM-yyyy HH:mm').format(DateTime.now())}',
+                style: pw.TextStyle(fontSize: 12),
+              ),
+              pw.SizedBox(height: 20),
+
+              // Summary Section
+              pw.Text(
+                'SUMMARY',
+                style: pw.TextStyle(
+                  fontSize: 16,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+              pw.SizedBox(height: 10),
+
+              // Summary Table
+              pw.Table(
+                border: pw.TableBorder.all(),
+                columnWidths: {
+                  0: pw.FlexColumnWidth(2),
+                  1: pw.FlexColumnWidth(1.5),
+                },
+                children: [
+                  pw.TableRow(
+                    decoration: pw.BoxDecoration(color: PdfColors.grey300),
+                    children: [
+                      pw.Padding(
+                        padding: pw.EdgeInsets.all(8),
+                        child: pw.Text('Description', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                      ),
+                      pw.Padding(
+                        padding: pw.EdgeInsets.all(8),
+                        child: pw.Text('Amount (AED)', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                      ),
+                    ],
+                  ),
+                  pw.TableRow(
+                    children: [
+                      pw.Padding(padding: pw.EdgeInsets.all(8), child: pw.Text('Total Sales by Card')),
+                      pw.Padding(padding: pw.EdgeInsets.all(8), child: pw.Text(NumberFormat("#,##0.00").format(totalSalesByCard))),
+                    ],
+                  ),
+                  pw.TableRow(
+                    children: [
+                      pw.Padding(padding: pw.EdgeInsets.all(8), child: pw.Text('Total Corporate Customer')),
+                      pw.Padding(padding: pw.EdgeInsets.all(8), child: pw.Text(NumberFormat("#,##0.00").format(totalSalesByCredit))),
+                    ],
+                  ),
+                  pw.TableRow(
+                    children: [
+                      pw.Padding(padding: pw.EdgeInsets.all(8), child: pw.Text('Total Sales by Cash')),
+                      pw.Padding(padding: pw.EdgeInsets.all(8), child: pw.Text(NumberFormat("#,##0.00").format(totalSalesByCash))),
+                    ],
+                  ),
+                  pw.TableRow(
+                    children: [
+                      pw.Padding(padding: pw.EdgeInsets.all(8), child: pw.Text('Total Credit')),
+                      pw.Padding(padding: pw.EdgeInsets.all(8), child: pw.Text(NumberFormat("#,##0.00").format(totalCredit))),
+                    ],
+                  ),
+                ],
+              ),
+
+              pw.SizedBox(height: 20),
+
+              // Detailed Records Table
+              pw.Text(
+                'DETAILED RECORDS',
+                style: pw.TextStyle(
+                  fontSize: 16,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+              pw.SizedBox(height: 10),
+
+              // Main Data Table
+              pw.Table(
+                border: pw.TableBorder.all(),
+                columnWidths: {
+                  0: pw.FlexColumnWidth(0.8), // Sl No
+                  1: pw.FlexColumnWidth(1.2), // Date
+                  2: pw.FlexColumnWidth(1), // Time
+                  3: pw.FlexColumnWidth(1), // Route
+                  4: pw.FlexColumnWidth(1.2), // Cashier
+                  5: pw.FlexColumnWidth(1.5), // Staff
+                  6: pw.FlexColumnWidth(1.3), // Sales by Card
+                  7: pw.FlexColumnWidth(1.5), // Corporate Customer
+                  8: pw.FlexColumnWidth(1.3), // Sales by Cash
+                  9: pw.FlexColumnWidth(1), // Credit
+                  10: pw.FlexColumnWidth(1.2), // Credit Party
+                },
+                children: [
+                  // Header Row
+                  pw.TableRow(
+                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    children: [
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('Sl No', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('Date', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('Time', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('Route', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('Cashier', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('Staff', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('Sales by Card', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('Corporate Customer', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('Sales by Cash', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('Credit', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('Credit Party', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                    ],
+                  ),
+                  // Data Rows
+                  ...List.generate(provider.filteredCreditSettlements.length, (index) {
+                    final settlement = provider.filteredCreditSettlements[index];
+                    return pw.TableRow(
+                      decoration: pw.BoxDecoration(
+                        color: index.isEven ? PdfColors.white : PdfColors.grey50,
+                      ),
+                      children: [
+                        pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text((index + 1).toString(), style: pw.TextStyle(fontSize: 9))),
+                        pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text(
+                          settlement.addedDate != null ? provider.outputDateFormat.format(settlement.addedDate!) : '',
+                          style: pw.TextStyle(fontSize: 9),
+                        )),
+                        pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text(settlement.addedTime ?? '', style: pw.TextStyle(fontSize: 9))),
+                        pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text(settlement.routeNumber?.join(", ") ?? '', style: pw.TextStyle(fontSize: 9))),
+                        pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text(settlement.cashier ?? '', style: pw.TextStyle(fontSize: 9))),
+                        pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text(settlement.staffName ?? '', style: pw.TextStyle(fontSize: 9))),
+                        pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('${settlement.salesByCard ?? 0} AED (${settlement.salesByCardCount ?? 0})', style: pw.TextStyle(fontSize: 9))),
+                        pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('${settlement.salesByCredit ?? 0} AED (${settlement.salesByCreditCount ?? 0})', style: pw.TextStyle(fontSize: 9))),
+                        pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('${settlement.salesByCash ?? 0} AED (${settlement.salesByCashCount ?? 0})', style: pw.TextStyle(fontSize: 9))),
+                        pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('${settlement.pendingAmount ?? 0} AED', style: pw.TextStyle(fontSize: 9))),
+                        pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text(settlement.cashier ?? '', style: pw.TextStyle(fontSize: 9))),
+                      ],
+                    );
+                  }),
+                  // Footer/Total Row
+                  pw.TableRow(
+                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    children: [
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('TOTAL', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('${NumberFormat("#,##0.00").format(totalSalesByCard)} AED', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('${NumberFormat("#,##0.00").format(totalSalesByCredit)} AED', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('${NumberFormat("#,##0.00").format(totalSalesByCash)} AED', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('${NumberFormat("#,##0.00").format(totalCredit)} AED', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                    ],
+                  ),
+                ],
+              ),
+            ];
+          },
+        ),
+      );
+
+      final bytes = await pdf.save();
+      if (kIsWeb) {
+        final blob = html.Blob([bytes], 'application/pdf');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        try {
+          final anchor = html.document.createElement('a') as html.AnchorElement
+            ..href = url
+            ..style.display = 'none'
+            ..download = "settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf";
+
+          html.document.body?.append(anchor);
+          anchor.click();
+          anchor.remove();
+        } catch (e) {
+          print('Download approach 1 failed: $e');
+          html.window.open(url, "_blank");
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("PDF opened in a new tab. Please save manually."),
+              duration: Duration(seconds: 5),
+            ),
+          );
+        }
+
+        Future.delayed(Duration(seconds: 5), () {
+          html.Url.revokeObjectUrl(url);
+        });
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Settlement Report PDF successfully downloaded!"),
+          duration: Duration(seconds: 3),
+        ),
+      );
+
+    } catch (e) {
+      print('Error generating PDF: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error generating PDF: $e"),
+          duration: Duration(seconds: 5),
+        ),
+      );
+    }
+  }
+  Future<void> downloadSettlementReportExcel(BuildContext context, FinanaceManagerMainProvider provider) async {
+    if (provider.filteredCreditSettlements.isEmpty) {
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: Text("Attention"),
+            content: Text("Settlement Report data is not available"),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: Text("OK"),
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
+
+    try {
+      // Create Excel workbook
+      final excel.Workbook workbook = excel.Workbook();
+      final excel.Worksheet worksheet = workbook.worksheets[0];
+      worksheet.name = 'Settlement Report';
+
+      int currentRow = 1;
+
+      // Title
+      worksheet.getRangeByIndex(currentRow, 1, currentRow, 11).merge();
+      worksheet.getRangeByIndex(currentRow, 1).setText('Finance Settlement Report');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 16;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.hAlign = excel.HAlignType.center;
+      currentRow += 2;
+
+      // Generated Date
+      worksheet.getRangeByIndex(currentRow, 1).setText('Generated Date: ${DateFormat('dd-MM-yyyy HH:mm').format(DateTime.now())}');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      currentRow += 2;
+
+      // Calculate totals
+      double totalSalesByCard = provider.filteredCreditSettlements
+          .fold(0.0, (sum, item) => sum + (item.salesByCard?.toDouble() ?? 0.0));
+      double totalSalesByCredit = provider.filteredCreditSettlements
+          .fold(0.0, (sum, item) => sum + (item.salesByCredit?.toDouble() ?? 0.0));
+      double totalSalesByCash = provider.filteredCreditSettlements
+          .fold(0.0, (sum, item) => sum + (item.salesByCash?.toDouble() ?? 0.0));
+      double totalCredit = provider.filteredCreditSettlements
+          .fold(0.0, (sum, item) => sum + (item.creditAmount?.toDouble() ?? 0.0));
+
+      // Summary Section
+      worksheet.getRangeByIndex(currentRow, 1).setText('SUMMARY');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#D3D3D3';
+      currentRow += 1;
+
+      // Summary Headers
+      worksheet.getRangeByIndex(currentRow, 1).setText('Description');
+      worksheet.getRangeByIndex(currentRow, 2).setText('Amount (AED)');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 2).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#E6E6E6';
+      worksheet.getRangeByIndex(currentRow, 2).cellStyle.backColor = '#E6E6E6';
+      currentRow += 1;
+
+      // Summary Data
+      final summaryData = [
+        ['Total Sales by Card', NumberFormat("#,##0.00").format(totalSalesByCard)],
+        ['Total Corporate Customer', NumberFormat("#,##0.00").format(totalSalesByCredit)],
+        ['Total Sales by Cash', NumberFormat("#,##0.00").format(totalSalesByCash)],
+        ['Total Credit', NumberFormat("#,##0.00").format(totalCredit)],
+      ];
+
+      for (List<String> rowData in summaryData) {
+        for (int col = 0; col < rowData.length; col++) {
+          worksheet.getRangeByIndex(currentRow, col + 1).setText(rowData[col]);
+          if (col == 1) {
+            worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.hAlign = excel.HAlignType.right;
+          }
+        }
+        currentRow += 1;
+      }
+
+      currentRow += 2;
+
+      // Detailed Records Section
+      worksheet.getRangeByIndex(currentRow, 1).setText('DETAILED RECORDS');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#D3D3D3';
+      currentRow += 1;
+
+      // Table Headers
+      final headers = [
+        'Sl No', 'Date', 'Time', 'Route', 'Cashier', 'Staff',
+        'Sales by Card', 'Corporate Customer', 'Sales by Cash', 'Credit', 'Credit Party'
+      ];
+
+      for (int col = 0; col < headers.length; col++) {
+        worksheet.getRangeByIndex(currentRow, col + 1).setText(headers[col]);
+        worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.bold = true;
+        worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.backColor = '#E6E6E6';
+      }
+      currentRow += 1;
+
+      // Table Data
+      for (int index = 0; index < provider.filteredCreditSettlements.length; index++) {
+        final settlement = provider.filteredCreditSettlements[index];
+
+        final rowData = [
+          (index + 1).toString(),
+          settlement.addedDate != null ? provider.outputDateFormat.format(settlement.addedDate!) : '',
+          settlement.addedTime ?? '',
+          settlement.routeNumber?.join(", ") ?? '',
+          settlement.cashier ?? '',
+          settlement.staffName ?? '',
+          '${settlement.salesByCard ?? 0} (${settlement.salesByCardCount ?? 0})',
+          '${settlement.salesByCredit ?? 0} (${settlement.salesByCreditCount ?? 0})',
+          '${settlement.salesByCash ?? 0} (${settlement.salesByCashCount ?? 0})',
+          '${settlement.pendingAmount ?? 0}',
+          settlement.cashier ?? '',
+        ];
+
+        for (int col = 0; col < rowData.length; col++) {
+          worksheet.getRangeByIndex(currentRow, col + 1).setText(rowData[col]);
+        }
+        currentRow += 1;
+      }
+
+      // Total Row
+      final totalRowData = [
+        'TOTAL', '', '', '', '', '',
+        NumberFormat("#,##0.00").format(totalSalesByCard),
+        NumberFormat("#,##0.00").format(totalSalesByCredit),
+        NumberFormat("#,##0.00").format(totalSalesByCash),
+        NumberFormat("#,##0.00").format(totalCredit),
+        ''
+      ];
+
+      for (int col = 0; col < totalRowData.length; col++) {
+        worksheet.getRangeByIndex(currentRow, col + 1).setText(totalRowData[col]);
+        worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.bold = true;
+        worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.backColor = '#D3D3D3';
+      }
+
+      // Auto-fit columns
+      for (int i = 1; i <= headers.length; i++) {
+        worksheet.autoFitColumn(i);
+      }
+
+      // Save Excel file
+      final List<int> bytes = workbook.saveAsStream();
+      workbook.dispose();
+
+      if (kIsWeb) {
+        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        try {
+          final anchor = html.document.createElement('a') as html.AnchorElement
+            ..href = url
+            ..style.display = 'none'
+            ..download = "settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx";
+
+          html.document.body?.append(anchor);
+          anchor.click();
+          anchor.remove();
+        } catch (e) {
+          print('Download approach 1 failed: $e');
+          html.window.open(url, "_blank");
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("Excel file opened in a new tab. Please save manually."),
+              duration: Duration(seconds: 5),
+            ),
+          );
+        }
+
+        Future.delayed(Duration(seconds: 5), () {
+          html.Url.revokeObjectUrl(url);
+        });
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Settlement Report Excel successfully downloaded!"),
+          duration: Duration(seconds: 3),
+        ),
+      );
+
+    } catch (e) {
+      print('Error generating Excel: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error generating Excel: $e"),
+          duration: Duration(seconds: 5),
+        ),
+      );
+    }
+  }
+
 
 
 
