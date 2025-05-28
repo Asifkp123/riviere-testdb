@@ -2,17 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
+import '../../../Admin(web)/models/adminModels.dart';
 import '../../Controllers/dashboardScreenController.dart';
 
-class HeadCashiersInfo extends StatelessWidget {
-  HeadCashiersInfo({super.key});
+class HeadCashiersDetailsScreen extends StatelessWidget {
+  StaffDetailsClass staff;
+  HeadCashiersDetailsScreen({super.key,required this.staff});
   List<String> names = ["Total Routes", "Completed", "Pending Routes"];
   List<String> count = ["60", "62", "2"];
+
   List<String> gridcount = [
     "Total Sales Amount",
     "Total Recieved Amount",
@@ -20,60 +24,51 @@ class HeadCashiersInfo extends StatelessWidget {
     "Total Recieved Amount",
     "Total Recieved Amount",
     "Total Recieved Amount",
-    "Total Recieved Amount",
-    "Total Recieved Amount",
-    "Total Recieved Amount",
-    "Total Recieved Amount",
-    "Total Recieved Amount",
-    "Total Recieved Amount",
+
+
+    // "Total Recieved Amount",
+    // "Total Recieved Amount",
+    // "Total Recieved Amount",
+    // "Total Recieved Amount",
+    // "Total Recieved Amount",
+    // "Total Recieved Amount",
   ];
-  List<String> gridname = [
-    "13,360 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-  ];
+
   List<String> headimage = [
     "",
     "",
     "assets/images/cash Icon.png",
     "assets/images/credit-card-svgrepo-com (1) 1.png",
-    "assets/images/mobile_off_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    "assets/images/smartphone_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    "assets/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
     "assets/images/credit red.png",
-    "assets/images/credit green.png",
     "assets/images/company-enterprise-icon 1.png",
-    "assets/finantialManager/maintenancecharge.png",
-    "assets/images/lsicon_coupon-outline.png",
+
+    // "assets/images/mobile_off_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    // "assets/images/smartphone_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    // "assets/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    // "assets/images/credit green.png",
+    // "assets/finantialManager/maintenancecharge.png",
+    // "assets/images/lsicon_coupon-outline.png",
   ];
+
   List<String> headname = [
     "",
     "",
     "Sales By Cash",
     "Sales By Credit",
-    "Sales By Offline Coupon",
-    "Sales By Online Coupon",
-    "Sales By Card",
-    "Penalty",
-    "Company Adjustment",
+    "Bottle Loose",
     "Corporate Customers",
-    "Maintenance Charge",
-    "Coupon Book Sale",
+    // "Sales By Offline Coupon",
+    // "Sales By Online Coupon",
+    // "Sales By Card",
+    // "Company Adjustment",
+    // "Maintenance Charge",
+    // "Coupon Book Sale",
   ];
 
   @override
   Widget build(BuildContext context) {
-    final provider =
-        Provider.of<DashboardScreenProvider>(context, listen: false);
+    final provider = Provider.of<DashboardScreenProvider>(context, listen: false);
+    final value = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Padding(
@@ -107,6 +102,9 @@ class HeadCashiersInfo extends StatelessWidget {
                   InkWell(
                       onTap: () {
                         provider.backToPreviousHeadCashierTabSubScreen();
+                        value.searchController.clear();
+                        value.clearSelectedDate();
+                        value.clearDropdownSelection();
                       },
                       child: const Icon(
                         Icons.arrow_back_ios_new,
@@ -117,25 +115,54 @@ class HeadCashiersInfo extends StatelessWidget {
                     width: width / 21,
                   ),
                   Container(
-                    decoration:
-                        BoxDecoration(borderRadius: BorderRadius.circular(10)),
-                    child: Image.asset(
-                      "assets/images/ariffkhanimage.png",
-                      scale: 16,
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
+                    child: staff?.staffImage != null && staff!.staffImage.isNotEmpty
+                        ? Image.network(
+                      "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${staff?.staffImage}",
+                      width: 50,
+                      height: 50,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Image.asset(
+                          "assets/person.png",
+                          width: 50,
+                          height: 50,
+                          fit: BoxFit.cover,
+                        );
+                      },
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return Center(
+                          child: CircularProgressIndicator(
+                            value: loadingProgress.expectedTotalBytes != null
+                                ? loadingProgress.cumulativeBytesLoaded /
+                                loadingProgress.expectedTotalBytes!
+                                : null,
+                          ),
+                        );
+                      },
+                    )
+                        : Image.asset(
+                      "assets/person.png",
+                      width: 50,
+                      height: 50,
+                      fit: BoxFit.cover,
                     ),
                   ),
                   sizedBoxWT8,
                   Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text_Widget(
-                        text: "Arif Khan",
+                        text: staff?.staffName ?? 'No Name',
                         fontSize: 14,
                         fontweight: FontWeight.w500,
                         color: Colors.black,
                       ),
                       sizedBoxHT5,
                       Text_Widget(
-                        text: "EMP ID : 1244",
+                        text: "EMP ID :${staff?.staffEmployeeId ?? 'No EMP ID'}",
                         fontSize: 10,
                         fontweight: FontWeight.w400,
                         color: grey5454,
@@ -165,134 +192,172 @@ class HeadCashiersInfo extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: TextField(
-                      decoration: InputDecoration(
-                        prefixIcon: Icon(
-                          Icons.search,
-                          color: grey9B9B,
-                          size: width / 70,
-                        ),
-                        hintText: "Search Route",
-                        hintStyle:
-                            TextStyle(color: grey9B9B, fontSize: width / 125),
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: width / 98,
-                  ),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      elevation: 0,
-                      padding: EdgeInsets.zero,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                    ),
-                    onPressed: () {},
-                    child: Container(
-                      width: width / 10.5,
-                      height: height / 17,
+                    child: value.isLoadingStaffNames
+                        ? Container(
                       decoration: BoxDecoration(
-                        color: blue3F9D,
-                        borderRadius: BorderRadius.circular(28),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 6,
-                            spreadRadius: -0.25,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
+                        borderRadius: BorderRadius.circular(30),
+                        color: Colors.white,
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text_Widget(
-                            text: "Search",
-                            fontSize: width / 118,
-                            fontweight: wt500,
-                            color: Colors.white,
+                      child: Center(
+                        child: SizedBox(
+                          width: width / 100,
+                          height: width / 100,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(grey9B9B),
                           ),
-                          sizedBoxWT5,
-                          Icon(
-                            Icons.search,
-                            color: whiteFFFF,
-                            size: width / 50,
+                        ),
+                      ),
+                    )
+                        : GestureDetector(
+                      onTap: () {
+
+                        if (value.staffNamesForDropdown.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('No staff available'),
+                              backgroundColor: Colors.red,
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                        }
+                      },
+                      child: DropdownButtonFormField<String>(
+                        value: value.selectedStaffName.isEmpty ? null : value.selectedStaffName,
+                        decoration: InputDecoration(
+                          prefixIcon: Icon(
+                            Icons.person,
+                            color: grey9B9B,
+                            size: width / 70,
                           ),
-                        ],
+                          hintText: "Select Staff",
+                          hintStyle: TextStyle(color: grey9B9B, fontSize: width / 125),
+                          filled: true,
+                          fillColor: Colors.white,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(30),
+                            borderSide: BorderSide.none,
+                          ),
+                          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        ),
+                        icon: Icon(Icons.arrow_drop_down, color: grey9B9B),
+                        isExpanded: true,
+                        dropdownColor: Colors.white,
+                        items: value.staffNamesForDropdown.isEmpty
+                            ? [
+                          DropdownMenuItem<String>(
+                            value: null,
+                            enabled: false,
+                            child: Text(
+                              "No staff available",
+                              style: TextStyle(
+                                color: grey9B9B,
+                                fontSize: width / 125,
+                              ),
+                            ),
+                          ),
+                        ]
+                            : value.staffNamesForDropdown.map((String staffName) {
+                          return DropdownMenuItem<String>(
+                            value: staffName,
+                            child: Container(
+                              width: double.infinity,
+                              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              child: Text(
+                                staffName,
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontSize: width / 125,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: value.staffNamesForDropdown.isEmpty
+                            ? null
+                            : (String? newValue) async {
+                          if (newValue != null) {
+                            value.selectedStaffName = newValue;
+                            value.notifyListeners();
+
+                            String regionId = staff.staffRegionId ?? '';
+                            await value.getSettlementDataForHeadCash(
+                                regionId,
+                                staffName: newValue
+                            );
+                          }
+                        },
                       ),
                     ),
                   ),
                   SizedBox(
                     width: width / 98,
                   ),
-                  Consumer<MainProvider>(builder: (context, value, child) {
-                    return ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        elevation: 0,
-                        padding: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
+                  Consumer<FinanaceManagerMainProvider>(
+                    builder: (context, value, child) {
+                      return ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          elevation: 0,
+                          padding: EdgeInsets.zero,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
                         ),
-                      ),
-                      onPressed: () {
-                        value.selectCusFromDate(context);
-                      },
-                      child: Container(
-                        width: width / 9.3,
-                        height: height / 17,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: Color(0xFF9B9B9B)),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
-                              blurRadius: 6,
-                              spreadRadius: -0.25,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
+                        onPressed: () {
+                          value.selectCusFromDateForCash(context,staff.staffRegionId);
+                        },
+                        child: Container(
+                          width: width / 9.3,
+                          height: height / 17,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(30),
+                            border: Border.all(color: Color(0xFF9B9B9B)),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
+                              ),
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.2),
+                                blurRadius: 6,
+                                spreadRadius: -0.25,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text_Widget(
+                                text: "${value.displayDate} |",
+                                fontSize: width / 118,
+                                fontweight: FontWeight.w500,
+                              ),
+                              SizedBox(width: 8),
+                              Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
+                            ],
+                          ),
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text_Widget(
-                              text: "Today  |",
-                              fontSize: width / 118,
-                              fontweight: FontWeight.w500,
-                            ),
-                            SizedBox(width: 8),
-                            Icon(Icons.calendar_month_outlined,
-                                color: Colors.black, size: width / 70),
-                          ],
-                        ),
-                      ),
-                    );
-                  }),
+                      );
+                    },
+                  ),
                   SizedBox(
                     width: width / 98,
                   ),
                   Center(
                     child: InkWell(
-                      onTap: () {},
+                      onTap: () {
+                        String? selectedStaffName = value.selectedStaffName.isEmpty ? null : value.selectedStaffName;
+
+                        value.downloadFinanceManagerPDF(
+                            context,
+                            selectedHeadCashier: staff,
+                            selectedStaffFromDropdown: selectedStaffName
+                        );
+                      },
                       child: Container(
                         width: 44,
                         height: 44,
@@ -321,7 +386,15 @@ class HeadCashiersInfo extends StatelessWidget {
                   ),
                   Center(
                     child: InkWell(
-                      onTap: () {},
+                      onTap: () {
+                        String? selectedStaffName = value.selectedStaffName.isEmpty ? null : value.selectedStaffName;
+
+                        value.downloadFinanceManagerExcel(
+                            context,
+                            selectedHeadCashier: staff,
+                            selectedStaffFromDropdown: selectedStaffName
+                        );
+                      },
                       child: Container(
                         width: 44,
                         height: 44,
@@ -347,301 +420,453 @@ class HeadCashiersInfo extends StatelessWidget {
                   ),
                 ],
               ),
-              sizedBoxHT20,
-              GridView.builder(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  // childAspectRatio: 5,
-                  mainAxisExtent: 90,
-                  crossAxisSpacing: 14,
-                  crossAxisCount: 3,
-                  mainAxisSpacing: 14,
-                ),
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: names.length,
-                shrinkWrap: true,
-                itemBuilder: (BuildContext context, int index) {
-                  return Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(18),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.2),
-                            spreadRadius: 2,
-                            blurRadius: 13.5,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Text_Widget(
-                              text: names[index],
-                              fontSize: 14,
-                              fontweight: wt500,
-                              color: index == 2 ? Colors.red : Colors.black),
-                          sizedBoxHT8,
-                          Text_Widget(
-                              text: count[index],
-                              fontSize: 21,
-                              fontweight: wt600,
-                              color: index == 2 ? Colors.red : Colors.black),
-                        ],
-                      ));
-                },
-              ),
               sizedBoxHT25,
-              GridView.builder(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    // childAspectRatio: 3.5,
-                    crossAxisSpacing: 14,
-                    crossAxisCount: 3,
-                    mainAxisSpacing: 14,
-                    mainAxisExtent: 140),
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: headname.length,
-                shrinkWrap: true,
-                itemBuilder: (BuildContext context, int index) {
-                  return InkWell(
-                    onTap: () {
+
+              Consumer<FinanaceManagerMainProvider>(
+                builder: (context, providerC, child) {
+                  return GridView.builder(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisSpacing: 14,
+                        crossAxisCount: 3,
+                        mainAxisSpacing: 14,
+                        mainAxisExtent: 140
+                    ),
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: headname.length,
+                    shrinkWrap: true,
+                    itemBuilder: (BuildContext context, int index) {
+                      // Dynamic values based on index
+                      String displayAmount = "";
+                      String displayCount = "";
+
                       if (index == 0) {
-                        provider.showHeadCashierTotalSales();
+
+                        displayAmount = "${providerC.totalSaleAmountForHeadCash?.toStringAsFixed(1) ?? '0'} AED";
+                        displayCount = "Total Sales Amount";
                       } else if (index == 1) {
-                        provider.showHeadCashierTotalReceived();
+                        displayAmount = "${providerC.cashReceivedForHeadCash?.toStringAsFixed(1) ?? '0'} AED";
+                        displayCount = "Total Received Amount";
                       } else if (index == 2) {
-                        provider.showSalesByCashScreenHC();
+                        displayAmount = "${providerC.salesByCashForHeadCash?.toStringAsFixed(1) ?? '0'} AED";
+                        displayCount = "${providerC.salesByCashCountForHeadCash ?? 1}";
                       } else if (index == 3) {
-                        provider.showSalesByCreditScreenHC();
+                        displayAmount = "${providerC.salesByCreditForHeadCash?.toStringAsFixed(1) ?? '0'} AED";
+                        displayCount = "${providerC.salesByCreditCountForHeadCash ?? 1}";
                       } else if (index == 4) {
-                        provider.showOfflineCouponScreenHC();
+                        // Penalty
+                        displayAmount = "${providerC.penaltyForHeadCash?.toStringAsFixed(1) ?? '0'} AED";
+                        displayCount = "${providerC.penaltyCountForHeadCash ?? 1}";
                       } else if (index == 5) {
-                        provider.showOnlineCouponScreenHC();
-                      } else if (index == 6) {
-                        provider.showSalesByCardScreenHC();
-                      } else if (index == 7) {
-                        provider.showPenaltyScreenHC();
-                      } else if (index == 8) {
-                        provider.showCompanyAdjustmentScreenHC();
-                      } else if (index == 9) {
-                        provider.showCorporateCustomersScreenHC();
-                      } else if (index == 10) {
-                        provider.showMaintenanceChargeScreenHC();
-                      } else if (index == 11) {
-                        provider.showCouponBookSaleScreenHC();
+                        // Corporate Customers
+                        displayAmount = "${providerC.corporateCustomerAmountForHeadCash?.toStringAsFixed(1) ?? '0'} AED";
+                        displayCount = "${providerC.corporateCustomerCountForHeadCash ?? 1}";
                       }
-                      // gridcount[index]==0?callNext(const TotalSalesAmountForHeadCashiers(), context):null;
-                      // print('dnfdkjdf'+gridcount[index]);
-                    },
-                    child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 10),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(18),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withOpacity(0.2),
-                              spreadRadius: 2,
-                              blurRadius: 13.5,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                          image: const DecorationImage(
-                              image: AssetImage(
-                                "assets/images/bachgroundmain.png",
+
+                      return InkWell(
+                        onTap: () {
+                          if (index == 0) {
+                            provider.showHeadCashierTotalSales();
+                          } else if (index == 1) {
+                            provider.showHeadCashierTotalReceived();
+                          } else if (index == 2) {
+                            provider.showSalesByCashScreenHC();
+                          } else if (index == 3) {
+                            provider.showSalesByCreditScreenHC();
+                          }
+
+                          // else if (index == 4) {
+                          //   provider.showOfflineCouponScreenHC();
+                          // }
+                          // COMMENTED OUT - Sales By Online Coupon
+                          // else if (index == 5) {
+                          //   provider.showOnlineCouponScreenHC();
+                          // }
+                          // COMMENTED OUT - Sales By Card
+                          // else if (index == 6) {
+                          //   provider.showSalesByCardScreenHC();
+                          // }
+                          else if (index == 4) {
+                            provider.showPenaltyScreenHC();
+                          }
+                          // COMMENTED OUT - Company Adjustment
+                          // else if (index == 8) {
+                          //   provider.showCompanyAdjustmentScreenHC();
+                          // }
+                          else if (index == 5) {
+                            provider.showCorporateCustomersScreenHC();
+                          }
+                          // COMMENTED OUT - Maintenance Charge
+                          // else if (index == 10) {
+                          //   provider.showMaintenanceChargeScreenHC();
+                          // }
+                          // COMMENTED OUT - Coupon Book Sale
+                          // else if (index == 11) {
+                          //   provider.showCouponBookSaleScreenHC();
+                          // }
+                          // gridcount[index]==0?callNext(const TotalSalesAmountForHeadCashiers(), context):null;
+                          // print('dnfdkjdf'+gridcount[index]);
+                        },
+                        child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(18),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.2),
+                                  spreadRadius: 2,
+                                  blurRadius: 13.5,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                              image: const DecorationImage(
+                                  image: AssetImage("assets/images/bachgroundmain.png"),
+                                  fit: BoxFit.fill
                               ),
-                              fit: BoxFit.fill),
-                        ),
-                        child: index == 0 || index == 1
-                            ? Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Text_Widget(
-                                      text: gridname[index],
-                                      fontSize: 32,
-                                      fontweight: wt800,
-                                      color: index == 0
-                                          ? blue3F9D
-                                          : index == 1
-                                              ? greenC346
-                                              : Colors.black),
-                                  sizedBoxHT8,
-                                  Text_Widget(
-                                      text: gridcount[index],
-                                      fontSize: 12,
-                                      fontweight: wt500,
-                                      color: index == 2
-                                          ? Colors.red
-                                          : Colors.black),
-                                ],
-                              )
-                            : Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 5),
-                                    decoration: BoxDecoration(
-                                      color: whiteEBEB,
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Image.asset(
-                                          headimage[index],
-                                          scale: 3.8,
-                                        ),
-                                        SizedBox(width: 5), // Adjust spacing
-                                        Text_Widget(
-                                          text: headname[index],
-                                          fontSize: 14,
-                                          fontweight: wt600,
-                                        ),
-                                      ],
-                                    ),
+                            ),
+                            child: index == 0 || index == 1
+                                ? Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text_Widget(
+                                    text: displayAmount,
+                                    fontSize: 32,
+                                    fontweight: wt800,
+                                    color: index == 0 ? blue3F9D : index == 1 ? greenC346 : Colors.black
+                                ),
+                                sizedBoxHT8,
+                                Text_Widget(
+                                    text: displayCount,
+                                    fontSize: 12,
+                                    fontweight: wt500,
+                                    color: index == 2 ? Colors.red : Colors.black
+                                ),
+                              ],
+                            )
+                                : Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    color: whiteEBEB,
+                                    borderRadius: BorderRadius.circular(20),
                                   ),
-                                  sizedBoxHT28,
-                                  Row(
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text_Widget(
-                                              text: "20",
-                                              fontSize: 24,
-                                              fontweight: wt600,
-                                              color: index == 0
-                                                  ? orange770A
-                                                  : index == 1
-                                                      ? blueAFC2
-                                                      : index == 2
-                                                          ? orange770A
-                                                          : index == 3
-                                                              ? blueAFC2
-                                                              : index == 4
-                                                                  ? blue51C2
-                                                                  : index == 5
-                                                                      ? green500
-                                                                      : index ==
-                                                                              6
-                                                                          ? green71000
-                                                                          : index == 7
-                                                                              ? red70000
-                                                                              : index == 8
-                                                                                  ? greenC5000
-                                                                                  : index == 9
-                                                                                      ? blue8ED0
-                                                                                      : index == 10
-                                                                                          ? greenA500
-                                                                                          : index == 11
-                                                                                              ? violet13A2
-                                                                                              : blue51C2),
-                                          Text_Widget(
-                                            text: "Count",
-                                            fontSize: 12,
-                                            fontweight: wt500,
-                                            color: grey5454,
-                                          ),
-                                        ],
+                                      Image.asset(
+                                        headimage[index],
+                                        scale: 3.8,
                                       ),
-                                      SizedBox(
-                                        width: width / 16,
-                                      ),
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              Text_Widget(
-                                                  text: "170",
-                                                  fontSize: 24,
-                                                  fontweight: wt600,
-                                                  color: index == 0
-                                                      ? orange770A
-                                                      : index == 1
-                                                          ? blueAFC2
-                                                          : index == 2
-                                                              ? orange770A
-                                                              : index == 3
-                                                                  ? blueAFC2
-                                                                  : index == 4
-                                                                      ? blue51C2
-                                                                      : index ==
-                                                                              5
-                                                                          ? green500
-                                                                          : index == 6
-                                                                              ? green71000
-                                                                              : index == 7
-                                                                                  ? red70000
-                                                                                  : index == 8
-                                                                                      ? greenC5000
-                                                                                      : index == 9
-                                                                                          ? blue8ED0
-                                                                                          : index == 10
-                                                                                              ? greenA500
-                                                                                              : index == 11
-                                                                                                  ? violet13A2
-                                                                                                  : blue51C2),
-                                              Text_Widget(
-                                                  text: "AED",
-                                                  fontSize: 16,
-                                                  fontweight: wt600,
-                                                  color: grey5454),
-                                            ],
-                                          ),
-                                          Text_Widget(
-                                            text: "Payments",
-                                            fontSize: 12,
-                                            fontweight: wt500,
-                                            color: grey5454,
-                                          ),
-                                        ],
+                                      SizedBox(width: 5),
+                                      Text_Widget(
+                                        text: headname[index],
+                                        fontSize: 14,
+                                        fontweight: wt600,
                                       ),
                                     ],
                                   ),
-                                ],
-                              )),
+                                ),
+                                sizedBoxHT28,
+                                Row(
+                                  children: [
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text_Widget(
+                                            text: displayCount, // Dynamic count value
+                                            fontSize: 24,
+                                            fontweight: wt600,
+                                            color: index == 0
+                                                ? orange770A
+                                                : index == 1
+                                                ? blueAFC2
+                                                : index == 2
+                                                ? orange770A
+                                                : index == 3
+                                                ? blueAFC2
+                                                : index == 4
+                                                ? red70000
+                                                : index == 5
+                                                ? blue8ED0
+                                                : blue51C2
+                                        ),
+                                        Text_Widget(
+                                          text: "Count",
+                                          fontSize: 12,
+                                          fontweight: wt500,
+                                          color: grey5454,
+                                        ),
+                                      ],
+                                    ),
+                                    SizedBox(width: width / 16),
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Text_Widget(
+                                                text: displayAmount.replaceAll(' AED', ''), // Remove AED for this display
+                                                fontSize: 24,
+                                                fontweight: wt600,
+                                                color: index == 0
+                                                    ? orange770A
+                                                    : index == 1
+                                                    ? blueAFC2
+                                                    : index == 2
+                                                    ? orange770A
+                                                    : index == 3
+                                                    ? blueAFC2
+                                                    : index == 4
+                                                    ? red70000
+                                                    : index == 5
+                                                    ? blue8ED0
+                                                    : blue51C2
+                                            ),
+                                            Text_Widget(
+                                                text: "AED",
+                                                fontSize: 16,
+                                                fontweight: wt600,
+                                                color: grey5454
+                                            ),
+                                          ],
+                                        ),
+                                        Text_Widget(
+                                          text: "Payments",
+                                          fontSize: 12,
+                                          fontweight: wt500,
+                                          color: grey5454,
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            )
+                        ),
+                      );
+                    },
                   );
                 },
               ),
-              sizedBoxHT12,
-              Row(
-                children: [
-                  Expanded(
-                    child: Divider(
-                      color: grey5454,
-                    ),
-                  ),
-                  Text_Widget(
-                    text: '  Allocated Coupon Book  ',
-                    fontSize: 13,
-                    fontweight: wt600,
-                  ),
-                  Expanded(
-                    child: const Divider(
-                      height: 1,
-                      color: grey5454,
-                    ),
-                  )
-                ],
-              ),
-              sizedBoxHT12,
-              CouponCardSection(),
-              sizedBoxHT25,
-              PrimaryButton_Widget(
-                text: "Finance Closing",
-                onPressed: () {},
-                fontweight: wt500,
-                fontSize: 19,
-                width: width / 4,
-              ),
+              // GridView.builder(
+              //   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              //       // childAspectRatio: 3.5,
+              //       crossAxisSpacing: 14,
+              //       crossAxisCount: 3,
+              //       mainAxisSpacing: 14,
+              //       mainAxisExtent: 140),
+              //   physics: const NeverScrollableScrollPhysics(),
+              //   itemCount: headname.length,
+              //   shrinkWrap: true,
+              //   itemBuilder: (BuildContext context, int index) {
+              //     return InkWell(
+              //       onTap: () {
+              //         if (index == 0) {
+              //           provider.showHeadCashierTotalSales();
+              //         } else if (index == 1) {
+              //           provider.showHeadCashierTotalReceived();
+              //         } else if (index == 2) {
+              //           provider.showSalesByCashScreenHC();
+              //         } else if (index == 3) {
+              //           provider.showSalesByCreditScreenHC();
+              //         } else if (index == 4) {
+              //           provider.showOfflineCouponScreenHC();
+              //         } else if (index == 5) {
+              //           provider.showOnlineCouponScreenHC();
+              //         } else if (index == 6) {
+              //           provider.showSalesByCardScreenHC();
+              //         } else if (index == 7) {
+              //           provider.showPenaltyScreenHC();
+              //         } else if (index == 8) {
+              //           provider.showCompanyAdjustmentScreenHC();
+              //         } else if (index == 9) {
+              //           provider.showCorporateCustomersScreenHC();
+              //         } else if (index == 10) {
+              //           provider.showMaintenanceChargeScreenHC();
+              //         } else if (index == 11) {
+              //           provider.showCouponBookSaleScreenHC();
+              //         }
+              //         // gridcount[index]==0?callNext(const TotalSalesAmountForHeadCashiers(), context):null;
+              //         // print('dnfdkjdf'+gridcount[index]);
+              //       },
+              //       child: Container(
+              //           padding: const EdgeInsets.symmetric(
+              //               horizontal: 8, vertical: 10),
+              //           decoration: BoxDecoration(
+              //             borderRadius: BorderRadius.circular(18),
+              //             boxShadow: [
+              //               BoxShadow(
+              //                 color: Colors.grey.withOpacity(0.2),
+              //                 spreadRadius: 2,
+              //                 blurRadius: 13.5,
+              //                 offset: const Offset(0, 3),
+              //               ),
+              //             ],
+              //             image: const DecorationImage(
+              //                 image: AssetImage(
+              //                   "assets/images/bachgroundmain.png",
+              //                 ),
+              //                 fit: BoxFit.fill),
+              //           ),
+              //           child: index == 0 || index == 1
+              //               ? Column(
+              //                   mainAxisAlignment: MainAxisAlignment.center,
+              //                   crossAxisAlignment: CrossAxisAlignment.center,
+              //                   children: [
+              //                     Text_Widget(
+              //                         text: gridname[index],
+              //                         fontSize: 32,
+              //                         fontweight: wt800,
+              //                         color: index == 0
+              //                             ? blue3F9D
+              //                             : index == 1
+              //                                 ? greenC346
+              //                                 : Colors.black),
+              //                     sizedBoxHT8,
+              //                     Text_Widget(
+              //                         text: gridcount[index],
+              //                         fontSize: 12,
+              //                         fontweight: wt500,
+              //                         color: index == 2
+              //                             ? Colors.red
+              //                             : Colors.black),
+              //                   ],
+              //                 )
+              //               : Column(
+              //                   crossAxisAlignment: CrossAxisAlignment.start,
+              //                   children: [
+              //                     Container(
+              //                       padding: EdgeInsets.symmetric(
+              //                           horizontal: 10, vertical: 5),
+              //                       decoration: BoxDecoration(
+              //                         color: whiteEBEB,
+              //                         borderRadius: BorderRadius.circular(20),
+              //                       ),
+              //                       child: Row(
+              //                         mainAxisSize: MainAxisSize.min,
+              //                         children: [
+              //                           Image.asset(
+              //                             headimage[index],
+              //                             scale: 3.8,
+              //                           ),
+              //                           SizedBox(width: 5), // Adjust spacing
+              //                           Text_Widget(
+              //                             text: headname[index],
+              //                             fontSize: 14,
+              //                             fontweight: wt600,
+              //                           ),
+              //                         ],
+              //                       ),
+              //                     ),
+              //                     sizedBoxHT28,
+              //                     Row(
+              //                       children: [
+              //                         Column(
+              //                           crossAxisAlignment:
+              //                               CrossAxisAlignment.start,
+              //                           children: [
+              //                             Text_Widget(
+              //                                 text: "20",
+              //                                 fontSize: 24,
+              //                                 fontweight: wt600,
+              //                                 color: index == 0
+              //                                     ? orange770A
+              //                                     : index == 1
+              //                                         ? blueAFC2
+              //                                         : index == 2
+              //                                             ? orange770A
+              //                                             : index == 3
+              //                                                 ? blueAFC2
+              //                                                 : index == 4
+              //                                                     ? blue51C2
+              //                                                     : index == 5
+              //                                                         ? green500
+              //                                                         : index ==
+              //                                                                 6
+              //                                                             ? green71000
+              //                                                             : index == 7
+              //                                                                 ? red70000
+              //                                                                 : index == 8
+              //                                                                     ? greenC5000
+              //                                                                     : index == 9
+              //                                                                         ? blue8ED0
+              //                                                                         : index == 10
+              //                                                                             ? greenA500
+              //                                                                             : index == 11
+              //                                                                                 ? violet13A2
+              //                                                                                 : blue51C2),
+              //                             Text_Widget(
+              //                               text: "Count",
+              //                               fontSize: 12,
+              //                               fontweight: wt500,
+              //                               color: grey5454,
+              //                             ),
+              //                           ],
+              //                         ),
+              //                         SizedBox(
+              //                           width: width / 16,
+              //                         ),
+              //                         Column(
+              //                           crossAxisAlignment:
+              //                               CrossAxisAlignment.start,
+              //                           children: [
+              //                             Row(
+              //                               children: [
+              //                                 Text_Widget(
+              //                                     text: "170",
+              //                                     fontSize: 24,
+              //                                     fontweight: wt600,
+              //                                     color: index == 0
+              //                                         ? orange770A
+              //                                         : index == 1
+              //                                             ? blueAFC2
+              //                                             : index == 2
+              //                                                 ? orange770A
+              //                                                 : index == 3
+              //                                                     ? blueAFC2
+              //                                                     : index == 4
+              //                                                         ? blue51C2
+              //                                                         : index ==
+              //                                                                 5
+              //                                                             ? green500
+              //                                                             : index == 6
+              //                                                                 ? green71000
+              //                                                                 : index == 7
+              //                                                                     ? red70000
+              //                                                                     : index == 8
+              //                                                                         ? greenC5000
+              //                                                                         : index == 9
+              //                                                                             ? blue8ED0
+              //                                                                             : index == 10
+              //                                                                                 ? greenA500
+              //                                                                                 : index == 11
+              //                                                                                     ? violet13A2
+              //                                                                                     : blue51C2),
+              //                                 Text_Widget(
+              //                                     text: "AED",
+              //                                     fontSize: 16,
+              //                                     fontweight: wt600,
+              //                                     color: grey5454),
+              //                               ],
+              //                             ),
+              //                             Text_Widget(
+              //                               text: "Payments",
+              //                               fontSize: 12,
+              //                               fontweight: wt500,
+              //                               color: grey5454,
+              //                             ),
+              //                           ],
+              //                         ),
+              //                       ],
+              //                     ),
+              //                   ],
+              //                 )),
+              //     );
+              //   },
+              // ),
+
               sizedBoxHT12,
             ],
           ),

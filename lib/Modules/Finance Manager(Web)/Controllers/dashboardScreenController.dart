@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../Admin(web)/models/adminModels.dart';
+
 class DashboardScreenProvider with ChangeNotifier {
   int _selectedIndex = 0;
 
@@ -111,7 +113,9 @@ class DashboardScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void showHeadCashierInfo() {
+  StaffDetailsClass? selectedStaff;
+  void showHeadCashierInfo(StaffDetailsClass staff,) {
+    selectedStaff = staff;
     showHeadCashierInfoScreen = true;
     notifyListeners();
   }
@@ -120,6 +124,7 @@ class DashboardScreenProvider with ChangeNotifier {
     showPaymentHistoryScreen = true;
     notifyListeners();
   }
+
 
   void showCorporateCustomer2Screen() {
     showCorporateCustomer2DetailScreen = true;

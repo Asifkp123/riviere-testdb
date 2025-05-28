@@ -3,11 +3,14 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/homeScreen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/saleAmountCard.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/statsGrids.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/tabFilterButton.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../../../Branch Manager (web)/views/Accounts/DashboardScreen/widgets/amountCard.dart';
 
 class Dashboardsection extends StatelessWidget {
   const Dashboardsection({super.key});
@@ -88,9 +91,42 @@ class Dashboardsection extends StatelessWidget {
             ),
             SizedBox(height: 16),
 
-            // Sale Amount Cards
-            SaleAmountCards(),
+            Consumer<DashboardScreenProvider>(
+              builder: (context2,value23,child) {
+                return Consumer<FinanaceManagerMainProvider>(
+                  builder: (context, provider, child) {
+                    if (provider.isRegionsLoading) {
+                      return CircularProgressIndicator();
+                    }
 
+                    return value23.selectedCity == 'All'?
+                    GridView.builder(
+                      shrinkWrap: true,
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 5,
+                          mainAxisExtent: 85,
+                          crossAxisSpacing: 16,
+                          mainAxisSpacing: 12),
+                      itemCount: provider.regionsListForFM.length,
+                      itemBuilder: (context, index) {
+                        final region = provider.regionsListForFM[index];
+
+                        return FutureBuilder<double>(
+                          future: provider.getRegionTotalAmount(region.regionName),
+                          builder: (context, snapshot) {
+                            double amount = snapshot.data ?? 0.0;
+                            return AmountCard(
+                              title: region.regionName,
+                              amount: 'AED ${amount.toStringAsFixed(2)}',
+                            );
+                          },
+                        );
+                      },
+                    ):SizedBox();
+                  },
+                );
+              }
+            ),
             SizedBox(height: 16),
 
             // Grid of Stat Cards
@@ -120,6 +156,44 @@ class Dashboardsection extends StatelessWidget {
             CouponCardSection()
           ],
         ),
+      ),
+    );
+  }
+}
+
+class AmountCard extends StatelessWidget {
+  final String title;
+  final String amount;
+
+  AmountCard({required this.title, required this.amount});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.blue.withOpacity(0.1),
+            spreadRadius: 3,
+            blurRadius: 3,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(title,
+              style:
+                  TextStyle(fontSize: 18, color: grey5454, fontWeight: wt400)),
+          Text(amount,
+              style: TextStyle(
+                  fontSize: 20, fontWeight: FontWeight.w600, color: black0000)),
+        ],
       ),
     );
   }

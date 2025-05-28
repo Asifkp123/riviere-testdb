@@ -262,7 +262,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                                                                                                             : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 1
                                                                                                                                 ? CouponBookSaleDetailScreenHC()
                                                                                                                                 : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                    ? HeadCashiersInfo()
+                                                                                                                                    ? HeadCashiersDetailsScreen(staff: sidebarProvider.selectedStaff!,)
                                                                                                                                     : sections[sidebarProvider.selectedIndex],
                       ),
                     ],

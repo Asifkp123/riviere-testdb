@@ -1,12 +1,23 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:excel/excel.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:pdf/pdf.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Head Cashier/model/modelClass.dart';
 import '../model/modelClass.dart';
-
+import 'package:pdf/widgets.dart' as pw;
+import 'package:path_provider/path_provider.dart';
+import 'dart:typed_data';
+import 'package:universal_html/html.dart' as html;
+import 'package:syncfusion_flutter_xlsio/xlsio.dart' as excel;
+import 'package:intl/intl.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'dart:html' as html; // Only for web platform
 class FinanaceManagerMainProvider with ChangeNotifier {
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -37,7 +48,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       DateTime day = DateTime.now();
       // await  getHeadCashierSettlementData();
      await getHeadCashiers("All");
-     await  getHeadCashierSettlementData(savedRegionId!);
+     await  getAllRegionSettlementData(savedRegionId!);
      await  fetchSettlementForCashier(savedRegionId!);
 
 
@@ -60,7 +71,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       isRegionsLoading = true;
       notifyListeners();
 
-      QuerySnapshot snapshot = await FirebaseFirestore.instance.collection('REGIONS').get();
+      QuerySnapshot snapshot = await db.collection('REGIONS').get();
       regionsListForFM = snapshot.docs.map((doc) => RegionModelForFc.fromMap(doc.data() as Map<String, dynamic>)).toList();
       isRegionsLoading = false;
       notifyListeners();
@@ -72,7 +83,34 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   }
 
 
- /// fetch headCash .....
+  /// get total settled amounts region....
+
+  Future<double> getRegionTotalAmount(String regionName) async {
+    try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add( Duration(hours: 23, seconds: 59, minutes: 59));
+      QuerySnapshot snapshot = await db
+          .collection('CASHIER_SETTLEMENT')
+          .where('REGION', isEqualTo: regionName)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      double totalAmount = 0.0;
+      for (var doc in snapshot.docs) {
+        totalAmount += (doc.data() as Map<String, dynamic>)['TOTAL_SALES_AMOUNT'] ?? 0.0;
+      }
+      return totalAmount;
+    } catch (e) {
+      print('Error: $e');
+      return 0.0;
+    }
+}
+
+
+
+/// fetch headCash .....
 
   List<CashierData> cashierDataList = [];
   bool isCashierDataLoading = false;
@@ -82,12 +120,12 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   /// Total closed amount.....
   Future<void> fetchSettlementForCashier(String cashierId,) async {
     try {
-
+      totalCashAmount = 0.0;
       DateTime now = DateTime.now();
       DateTime firstDate = DateTime(now.year, now.month, now.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-      final QuerySnapshot settlementDocs = await FirebaseFirestore.instance
+      final QuerySnapshot settlementDocs = await db
           .collection('CASHIER_SETTLEMENT')
           .where('REGION_ID', isEqualTo: cashierId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -126,16 +164,17 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         totalCashReceived: totalCashForCashier,
         transactions: transactions,
       );
+      totalCashAmount = totalCashForCashier;
 
       cashierDataList.add(cashier);
+      notifyListeners();
 
     } catch (e) {
       print("Error fetching settlement data for cashier $cashierId: $e");
     }
   }
 
-
-
+  /// get staffs.........
 
   Future<void> getHeadCashiers(String regionId) async {
     try {
@@ -145,7 +184,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       headCashiersList.clear();
       filteredHeadCashiersList.clear();
 
-      Query query = FirebaseFirestore.instance
+      Query query = db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: "Head Cashier");
       if (regionId != "All") {
@@ -234,18 +273,26 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   bool isHeadCashiersLoading = false;
 
   /// Search head cash Function ....
-
   void filterHeadCashiers() {
-    if (searchQuery.isEmpty) {
-      filteredHeadCashiersList = List.from(headCashiersList);
-    } else {
-      filteredHeadCashiersList = headCashiersList.where((staff) {
+    List<StaffDetailsClass> tempList = List.from(headCashiersList);
+
+    if (searchQuery.isNotEmpty) {
+      tempList = tempList.where((staff) {
         return staff.staffName.toLowerCase().contains(searchQuery.toLowerCase()) ||
             staff.staffId.toLowerCase().contains(searchQuery.toLowerCase()) ||
             staff.staffEmployeeId.toLowerCase().contains(searchQuery.toLowerCase()) ||
             staff.staffPhoneNumber.toLowerCase().contains(searchQuery.toLowerCase());
       }).toList();
     }
+    if (isVacationFilterActive) {
+      tempList = tempList.where((staff) {
+        return staff.vacationCustomer == "On Vacation" ||
+            staff.vacationCustomer == "On Vacation" ||
+            staff.vacationCustomer.isNotEmpty;
+      }).toList();
+    }
+
+    filteredHeadCashiersList = tempList;
     notifyListeners();
   }
   void clearSearch() {
@@ -254,7 +301,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     filterHeadCashiers();
   }
 
+  /// on vacation filtter .......
 
+  bool isVacationFilterActive = false;
+  void toggleVacationFilter() {
+    isVacationFilterActive = !isVacationFilterActive;
+    filterHeadCashiers();
+  }
   void onIndexChanged(int newIndex) {
     if (newIndex != 1 && searchQuery.isNotEmpty) {
       clearSearch();
@@ -268,152 +321,1768 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   }
 
 
-  /// Fetch Dashboard counts ............
-  bool _loadingDetails = false;
-  bool get loadingDetails => _loadingDetails;
-  String _errorMessage = '';
-  String get errorMessageForD => _errorMessage;
-  double? salesByCash = 0.0;
-  int? salesByCashCount = 0;
-  double? salesByCard = 0.0;
-  int? salesByCardCount = 0;
-  double? salesByCredit = 0.0;
-  int? salesByCreditCount = 0;
-  double? salesByOfflineCoupon = 0.0;
-  int? salesByOfflineCouponCount = 0;
-  double? salesByOnlineCoupon = 0.0;
-  double? totalSaleAmount = 0.0;
-  int? salesByOnlineCouponCount = 0;
-  double? penalty = 0.0;
-  int? penaltyCount = 0;
-  double? companyAdjustment = 0.0;
-  int? companyAdjustmentCount = 0;
-  double? corporateCustomerAmount = 0.0;
-  int? corporateCustomerCount = 0;
-  double? maintenanceChargeAmount = 0.0;
-  int? maintenanceChargeCount = 0;
-  double? couponBookSaleAmount = 0.0;
-  int? couponBookSaleCount = 0;
-  double? cashReceived = 0.0;
-  double? pendingAmount = 0.0;
-  String? cashier = "";
-  String? cashierPhone = "";
-  String? date = "";
+    /// Fetch Dashboard counts ............
+    bool _loadingDetails = false;
+    bool get loadingDetails => _loadingDetails;
+    String _errorMessage = '';
+    String get errorMessageForD => _errorMessage;
+    double? salesByCash = 0.0;
+    int? salesByCashCount = 0;
+    double? salesByCard = 0.0;
+    int? salesByCardCount = 0;
+    double? salesByCredit = 0.0;
+    int? salesByCreditCount = 0;
+    double? salesByOfflineCoupon = 0.0;
+    int? salesByOfflineCouponCount = 0;
+    double? salesByOnlineCoupon = 0.0;
+    double? totalSaleAmount = 0.0;
+    int? salesByOnlineCouponCount = 0;
+    double? penalty = 0.0;
+    int? penaltyCount = 0;
+    double? companyAdjustment = 0.0;
+    int? companyAdjustmentCount = 0;
+    double? corporateCustomerAmount = 0.0;
+    int? corporateCustomerCount = 0;
+    double? maintenanceChargeAmount = 0.0;
+    int? maintenanceChargeCount = 0;
+    double? couponBookSaleAmount = 0.0;
+    int? couponBookSaleCount = 0;
+    double? cashReceived = 0.0;
+    double? pendingAmount = 0.0;
+    String? cashier = "";
+    String? cashierPhone = "";
+    String? date = "";
 
-  Future<void> getHeadCashierSettlementData(String regionId,{DateTime? pickedDate}) async {
+    Future<void> getAllRegionSettlementData(String regionId,{DateTime? pickedDate}) async {
+      try {
+        _loadingDetails = true;
+        salesByCash = 0.0;
+        salesByCashCount = 0;
+        salesByCard = 0.0;
+        salesByCardCount = 0;
+        salesByCredit = 0.0;
+        salesByCreditCount = 0;
+        salesByOfflineCoupon = 0.0;
+        salesByOfflineCouponCount = 0;
+        salesByOnlineCoupon = 0.0;
+        salesByOnlineCouponCount = 0;
+        totalSaleAmount = 0.0;
+        penalty = 0.0;
+        penaltyCount = 0;
+        companyAdjustment = 0.0;
+        companyAdjustmentCount = 0;
+        corporateCustomerAmount = 0.0;
+        corporateCustomerCount = 0;
+        maintenanceChargeAmount = 0.0;
+        maintenanceChargeCount = 0;
+        couponBookSaleAmount = 0.0;
+        couponBookSaleCount = 0;
+        cashReceived = 0.0;
+        pendingAmount = 0.0;
+        cashier = "";
+        cashierPhone = "";
+        date = "";
+        notifyListeners();
+        DateTime day = pickedDate ?? DateTime.now();
+        DateTime firstDate = DateTime(day.year, day.month, day.day);
+        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+        // print("Staff ID: $staffId, Cashier ID: $cashierId, Search Type: $searchType");
+        final snapshot = await db
+            .collection('CASHIER_SETTLEMENT')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
+            .get();
+
+        for (var doc in snapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          salesByCash = (salesByCash ?? 0.0) + ((data['SALES_BY_CASH'] as num?)?.toDouble() ?? 0.0);
+          salesByCashCount = (salesByCashCount ?? 0) + ((data['SALES_BY_CASH_COUNT'] as num?)?.toInt() ?? 0);
+          salesByCard = (salesByCard ?? 0.0) + ((data['SALES_BY_CARD'] as num?)?.toDouble() ?? 0.0);
+          salesByCardCount = (salesByCardCount ?? 0) + ((data['SALES_BY_CARD_COUNT'] as num?)?.toInt() ?? 0);
+          salesByCredit = (salesByCredit ?? 0.0) + ((data['SALES_BY_CREDIT'] as num?)?.toDouble() ?? 0.0);
+          salesByCreditCount = (salesByCreditCount ?? 0) + ((data['SALES_BY_CREDIT_COUNT'] as num?)?.toInt() ?? 0);
+          salesByOfflineCoupon = (salesByOfflineCoupon ?? 0.0) + ((data['SALES_BY_OFFLINE_COUPON'] as num?)?.toDouble() ?? 0.0);
+          salesByOfflineCouponCount = (salesByOfflineCouponCount ?? 0) + ((data['SALES_BY_OFFLINE_COUPON_COUNT'] as num?)?.toInt() ?? 0);
+          salesByOnlineCoupon = (salesByOnlineCoupon ?? 0.0) + ((data['SALES_BY_ONLINE_COUPON'] as num?)?.toDouble() ?? 0.0);
+          salesByOnlineCouponCount = (salesByOnlineCouponCount ?? 0) + ((data['SALES_BY_ONLINE_COUPON_COUNT'] as num?)?.toInt() ?? 0);
+          totalSaleAmount = (totalSaleAmount ?? 0.0) + ((data['TOTAL_SALES_AMOUNT'] as num?)?.toDouble() ?? 0.0);
+          penalty = (penalty ?? 0.0) + ((data['PENALTY'] as num?)?.toDouble() ?? 0.0);
+          penaltyCount = (penaltyCount ?? 0) + ((data['PENALTY_COUNT'] as num?)?.toInt() ?? 0);
+          companyAdjustment = (companyAdjustment ?? 0.0) + ((data['COMPANY_ADJUSTMENT'] as num?)?.toDouble() ?? 0.0);
+          companyAdjustmentCount = (companyAdjustmentCount ?? 0) + ((data['COMPANY_ADJUSTMENT_COUNT'] as num?)?.toInt() ?? 0);
+          corporateCustomerAmount = (corporateCustomerAmount ?? 0.0) + ((data['CORPORATE_CUSTOMER_AMOUNT'] as num?)?.toDouble() ?? 0.0);
+          corporateCustomerCount = (corporateCustomerCount ?? 0) + ((data['CORPORATE_CUSTOMER_COUNT'] as num?)?.toInt() ?? 0);
+          maintenanceChargeAmount = (maintenanceChargeAmount ?? 0.0) + ((data['MAINTENANCE_CHARGE_AMOUNT'] as num?)?.toDouble() ?? 0.0);
+          maintenanceChargeCount = (maintenanceChargeCount ?? 0) + ((data['MAINTENANCE_CHARGE_COUNT'] as num?)?.toInt() ?? 0);
+          couponBookSaleAmount = (couponBookSaleAmount ?? 0.0) + ((data['COUPON_BOOK_SALE_AMOUNT'] as num?)?.toDouble() ?? 0.0);
+          couponBookSaleCount = (couponBookSaleCount ?? 0) + ((data['COUPON_BOOK_SALE_COUNT'] as num?)?.toInt() ?? 0);
+          cashReceived = (cashReceived ?? 0.0) + ((data['CASH_RECEIVED'] as num?)?.toDouble() ?? 0.0);
+          pendingAmount = (pendingAmount ?? 0.0) + ((data['PENDING_AMOUNT'] as num?)?.toDouble() ?? 0.0);
+
+          if (cashier?.isEmpty ?? true) {
+            cashier = data['CASHIER']?.toString() ?? "";
+            cashierPhone = data['CASHIER_PHONE']?.toString() ?? "";
+            date = data['DATE']?.toString() ?? "";
+          }
+        }
+
+        // Print all variables after fetching data
+        // print("=============== CASHIER SETTLEMENT DATA ===============");
+        // print("salesByCash: $salesByCash");
+        // print("salesByCashCount: $salesByCashCount");
+        // print("salesByCard: $salesByCard");
+        // print("salesByCardCount: $salesByCardCount");
+        // print("salesByCredit: $salesByCredit");
+        // print("salesByCreditCount: $salesByCreditCount");
+        // print("salesByOfflineCoupon: $salesByOfflineCoupon");
+        // print("salesByOfflineCouponCount: $salesByOfflineCouponCount");
+        // print("salesByOnlineCoupon: $salesByOnlineCoupon");
+        // print("salesByOnlineCouponCount: $salesByOnlineCouponCount");
+        // print("penalty: $penalty");
+        // print("penaltyCount: $penaltyCount");
+        // print("companyAdjustment: $companyAdjustment");
+        // print("companyAdjustmentCount: $companyAdjustmentCount");
+        // print("corporateCustomerAmount: $corporateCustomerAmount");
+        // print("corporateCustomerCount: $corporateCustomerCount");
+        // print("maintenanceChargeAmount: $maintenanceChargeAmount");
+        // print("maintenanceChargeCount: $maintenanceChargeCount");
+        // print("couponBookSaleAmount: $couponBookSaleAmount");
+        // print("couponBookSaleCount: $couponBookSaleCount");
+        // print("cashReceived: $cashReceived");
+        // print("pendingAmount: $pendingAmount");
+        // print("totalSalseAmount: $totalSaleAmount");
+        // print("cashier: $cashier");
+        // print("cashierPhone: $cashierPhone");
+        // print("date: $date");
+        // print("===================================================");
+        _loadingDetails = false;
+        notifyListeners();
+      } catch (e) {
+        _loadingDetails = false;
+        _errorMessage = e.toString();
+
+        // Print error
+        print("Error fetching cashier settlement data: $e");
+        notifyListeners();
+      }
+    }
+
+
+  /// for head chash..............
+
+  bool _loadingDetailsForHeadCash = false;
+  bool get loadingDetailsForHeadCash => _loadingDetailsForHeadCash;
+  String _errorMessageForHeadCash = '';
+  String get errorMessageForDForHeadCash => _errorMessageForHeadCash;
+  double? salesByCashForHeadCash = 0.0;
+  int? salesByCashCountForHeadCash = 0;
+  double? salesByCardForHeadCash = 0.0;
+  int? salesByCardCountForHeadCash = 0;
+  double? salesByCreditForHeadCash = 0.0;
+  int? salesByCreditCountForHeadCash = 0;
+  double? salesByOfflineCouponForHeadCash = 0.0;
+  int? salesByOfflineCouponCountForHeadCash = 0;
+  double? salesByOnlineCouponForHeadCash = 0.0;
+  double? totalSaleAmountForHeadCash = 0.0;
+  int? salesByOnlineCouponCountForHeadCash = 0;
+  double? penaltyForHeadCash = 0.0;
+  int? penaltyCountForHeadCash = 0;
+  double? companyAdjustmentForHeadCash = 0.0;
+  int? companyAdjustmentCountForHeadCash = 0;
+  double? corporateCustomerAmountForHeadCash = 0.0;
+  int? corporateCustomerCountForHeadCash = 0;
+  double? maintenanceChargeAmountForHeadCash = 0.0;
+  int? maintenanceChargeCountForHeadCash = 0;
+  double? couponBookSaleAmountForHeadCash = 0.0;
+  int? couponBookSaleCountForHeadCash = 0;
+  double? cashReceivedForHeadCash = 0.0;
+  double? pendingAmountForHeadCash = 0.0;
+  String? cashierForHeadCash = "";
+  String? cashierPhoneForHeadCash = "";
+  String? dateForHeadCash = "";
+
+  Future<void> getSettlementDataForHeadCash(String regionId, {DateTime? pickedDate, String? staffName}) async {
     try {
-      _loadingDetails = true;
-      salesByCash = 0.0;
-      salesByCashCount = 0;
-      salesByCard = 0.0;
-      salesByCardCount = 0;
-      salesByCredit = 0.0;
-      salesByCreditCount = 0;
-      salesByOfflineCoupon = 0.0;
-      salesByOfflineCouponCount = 0;
-      salesByOnlineCoupon = 0.0;
-      salesByOnlineCouponCount = 0;
-      totalSaleAmount = 0.0;
-      penalty = 0.0;
-      penaltyCount = 0;
-      companyAdjustment = 0.0;
-      companyAdjustmentCount = 0;
-      corporateCustomerAmount = 0.0;
-      corporateCustomerCount = 0;
-      maintenanceChargeAmount = 0.0;
-      maintenanceChargeCount = 0;
-      couponBookSaleAmount = 0.0;
-      couponBookSaleCount = 0;
-      cashReceived = 0.0;
-      pendingAmount = 0.0;
-      cashier = "";
-      cashierPhone = "";
-      date = "";
+      _loadingDetailsForHeadCash = true;
+      salesByCashForHeadCash = 0.0;
+      salesByCashCountForHeadCash = 0;
+      salesByCardForHeadCash = 0.0;
+      salesByCardCountForHeadCash = 0;
+      salesByCreditForHeadCash = 0.0;
+      salesByCreditCountForHeadCash = 0;
+      salesByOfflineCouponForHeadCash = 0.0;
+      salesByOfflineCouponCountForHeadCash = 0;
+      salesByOnlineCouponForHeadCash = 0.0;
+      salesByOnlineCouponCountForHeadCash = 0;
+      totalSaleAmountForHeadCash = 0.0;
+      penaltyForHeadCash = 0.0;
+      penaltyCountForHeadCash = 0;
+      companyAdjustmentForHeadCash = 0.0;
+      companyAdjustmentCountForHeadCash = 0;
+      corporateCustomerAmountForHeadCash = 0.0;
+      corporateCustomerCountForHeadCash = 0;
+      maintenanceChargeAmountForHeadCash = 0.0;
+      maintenanceChargeCountForHeadCash = 0;
+      couponBookSaleAmountForHeadCash = 0.0;
+      couponBookSaleCountForHeadCash = 0;
+      cashReceivedForHeadCash = 0.0;
+      pendingAmountForHeadCash = 0.0;
+      cashierForHeadCash = "";
+      cashierPhoneForHeadCash = "";
+      dateForHeadCash = "";
       notifyListeners();
+
       DateTime day = pickedDate ?? DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-      // print("Staff ID: $staffId, Cashier ID: $cashierId, Search Type: $searchType");
-      final snapshot = await FirebaseFirestore.instance
+      Query query = db
           .collection('CASHIER_SETTLEMENT')
           .where('REGION_ID', isEqualTo: regionId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
-          .get();
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
 
-      if (snapshot.docs.isNotEmpty) {
-        Map<String, dynamic> data = snapshot.docs.first.data() as Map<String, dynamic>;
+      if (staffName != null && staffName.isNotEmpty) {
+        query = query.where('STAFF_NAME', isEqualTo: staffName);
+      }
 
+      final snapshot = await query.get();
 
-        salesByCash = (data['SALES_BY_CASH'] as num?)?.toDouble();
-        salesByCashCount = (data['SALES_BY_CASH_COUNT'] as num?)?.toInt();
-        salesByCard = (data['SALES_BY_CARD'] as num?)?.toDouble();
-        salesByCardCount = (data['SALES_BY_CARD_COUNT'] as num?)?.toInt();
-        salesByCredit = (data['SALES_BY_CREDIT'] as num?)?.toDouble();
-        salesByCreditCount = (data['SALES_BY_CREDIT_COUNT'] as num?)?.toInt();
-        salesByOfflineCoupon = (data['SALES_BY_OFFLINE_COUPON'] as num?)?.toDouble();
-        salesByOfflineCouponCount = (data['SALES_BY_OFFLINE_COUPON_COUNT'] as num?)?.toInt();
-        salesByOnlineCoupon = (data['SALES_BY_ONLINE_COUPON'] as num?)?.toDouble();
-        totalSaleAmount = (data['TOTAL_SALES_AMOUNT'] as num?)?.toDouble();
-        salesByOnlineCouponCount = (data['SALES_BY_ONLINE_COUPON_COUNT'] as num?)?.toInt();
-        penalty = (data['PENALTY'] as num?)?.toDouble();
-        penaltyCount = (data['PENALTY_COUNT'] as num?)?.toInt();
-        companyAdjustment = (data['COMPANY_ADJUSTMENT'] as num?)?.toDouble();
-        companyAdjustmentCount = (data['COMPANY_ADJUSTMENT_COUNT'] as num?)?.toInt();
-        corporateCustomerAmount = (data['CORPORATE_CUSTOMER_AMOUNT'] as num?)?.toDouble();
-        corporateCustomerCount = (data['CORPORATE_CUSTOMER_COUNT'] as num?)?.toInt();
-        maintenanceChargeAmount = (data['MAINTENANCE_CHARGE_AMOUNT'] as num?)?.toDouble();
-        maintenanceChargeCount = (data['MAINTENANCE_CHARGE_COUNT'] as num?)?.toInt();
-        couponBookSaleAmount = (data['COUPON_BOOK_SALE_AMOUNT'] as num?)?.toDouble();
-        couponBookSaleCount = (data['COUPON_BOOK_SALE_COUNT'] as num?)?.toInt();
-        cashReceived = (data['CASH_RECEIVED'] as num?)?.toDouble();
-        pendingAmount = (data['PENDING_AMOUNT'] as num?)?.toDouble();
-        cashier = data['CASHIER']?.toString();
-        cashierPhone = data['CASHIER_PHONE']?.toString();
-        date = data['DATE']?.toString();
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        salesByCashForHeadCash = (salesByCashForHeadCash ?? 0.0) + ((data['SALES_BY_CASH'] as num?)?.toDouble() ?? 0.0);
+        salesByCashCountForHeadCash = (salesByCashCountForHeadCash ?? 0) + ((data['SALES_BY_CASH_COUNT'] as num?)?.toInt() ?? 0);
+        salesByCardForHeadCash = (salesByCardForHeadCash ?? 0.0) + ((data['SALES_BY_CARD'] as num?)?.toDouble() ?? 0.0);
+        salesByCardCountForHeadCash = (salesByCardCountForHeadCash ?? 0) + ((data['SALES_BY_CARD_COUNT'] as num?)?.toInt() ?? 0);
+        salesByCreditForHeadCash = (salesByCreditForHeadCash ?? 0.0) + ((data['SALES_BY_CREDIT'] as num?)?.toDouble() ?? 0.0);
+        salesByCreditCountForHeadCash = (salesByCreditCountForHeadCash ?? 0) + ((data['SALES_BY_CREDIT_COUNT'] as num?)?.toInt() ?? 0);
+        salesByOfflineCouponForHeadCash = (salesByOfflineCouponForHeadCash ?? 0.0) + ((data['SALES_BY_OFFLINE_COUPON'] as num?)?.toDouble() ?? 0.0);
+        salesByOfflineCouponCountForHeadCash = (salesByOfflineCouponCountForHeadCash ?? 0) + ((data['SALES_BY_OFFLINE_COUPON_COUNT'] as num?)?.toInt() ?? 0);
+        salesByOnlineCouponForHeadCash = (salesByOnlineCouponForHeadCash ?? 0.0) + ((data['SALES_BY_ONLINE_COUPON'] as num?)?.toDouble() ?? 0.0);
+        salesByOnlineCouponCountForHeadCash = (salesByOnlineCouponCountForHeadCash ?? 0) + ((data['SALES_BY_ONLINE_COUPON_COUNT'] as num?)?.toInt() ?? 0);
+        totalSaleAmountForHeadCash = (totalSaleAmountForHeadCash ?? 0.0) + ((data['TOTAL_SALES_AMOUNT'] as num?)?.toDouble() ?? 0.0);
+        penaltyForHeadCash = (penaltyForHeadCash ?? 0.0) + ((data['PENALTY'] as num?)?.toDouble() ?? 0.0);
+        penaltyCountForHeadCash = (penaltyCountForHeadCash ?? 0) + ((data['PENALTY_COUNT'] as num?)?.toInt() ?? 0);
+        companyAdjustmentForHeadCash = (companyAdjustmentForHeadCash ?? 0.0) + ((data['COMPANY_ADJUSTMENT'] as num?)?.toDouble() ?? 0.0);
+        companyAdjustmentCountForHeadCash = (companyAdjustmentCountForHeadCash ?? 0) + ((data['COMPANY_ADJUSTMENT_COUNT'] as num?)?.toInt() ?? 0);
+        corporateCustomerAmountForHeadCash = (corporateCustomerAmountForHeadCash ?? 0.0) + ((data['CORPORATE_CUSTOMER_AMOUNT'] as num?)?.toDouble() ?? 0.0);
+        corporateCustomerCountForHeadCash = (corporateCustomerCountForHeadCash ?? 0) + ((data['CORPORATE_CUSTOMER_COUNT'] as num?)?.toInt() ?? 0);
+        maintenanceChargeAmountForHeadCash = (maintenanceChargeAmountForHeadCash ?? 0.0) + ((data['MAINTENANCE_CHARGE_AMOUNT'] as num?)?.toDouble() ?? 0.0);
+        maintenanceChargeCountForHeadCash = (maintenanceChargeCountForHeadCash ?? 0) + ((data['MAINTENANCE_CHARGE_COUNT'] as num?)?.toInt() ?? 0);
+        couponBookSaleAmountForHeadCash = (couponBookSaleAmountForHeadCash ?? 0.0) + ((data['COUPON_BOOK_SALE_AMOUNT'] as num?)?.toDouble() ?? 0.0);
+        couponBookSaleCountForHeadCash = (couponBookSaleCountForHeadCash ?? 0) + ((data['COUPON_BOOK_SALE_COUNT'] as num?)?.toInt() ?? 0);
+        cashReceivedForHeadCash = (cashReceivedForHeadCash ?? 0.0) + ((data['CASH_RECEIVED'] as num?)?.toDouble() ?? 0.0);
+        pendingAmountForHeadCash = (pendingAmountForHeadCash ?? 0.0) + ((data['PENDING_AMOUNT'] as num?)?.toDouble() ?? 0.0);
+
+        if (cashierForHeadCash?.isEmpty ?? true) {
+          cashierForHeadCash = data['CASHIER']?.toString() ?? "";
+          cashierPhoneForHeadCash = data['CASHIER_PHONE']?.toString() ?? "";
+          dateForHeadCash = data['DATE']?.toString() ?? "";
+        }
       }
 
       // Print all variables after fetching data
-      print("=============== CASHIER SETTLEMENT DATA ===============");
-      print("salesByCash: $salesByCash");
-      print("salesByCashCount: $salesByCashCount");
-      print("salesByCard: $salesByCard");
-      print("salesByCardCount: $salesByCardCount");
-      print("salesByCredit: $salesByCredit");
-      print("salesByCreditCount: $salesByCreditCount");
-      print("salesByOfflineCoupon: $salesByOfflineCoupon");
-      print("salesByOfflineCouponCount: $salesByOfflineCouponCount");
-      print("salesByOnlineCoupon: $salesByOnlineCoupon");
-      print("salesByOnlineCouponCount: $salesByOnlineCouponCount");
-      print("penalty: $penalty");
-      print("penaltyCount: $penaltyCount");
-      print("companyAdjustment: $companyAdjustment");
-      print("companyAdjustmentCount: $companyAdjustmentCount");
-      print("corporateCustomerAmount: $corporateCustomerAmount");
-      print("corporateCustomerCount: $corporateCustomerCount");
-      print("maintenanceChargeAmount: $maintenanceChargeAmount");
-      print("maintenanceChargeCount: $maintenanceChargeCount");
-      print("couponBookSaleAmount: $couponBookSaleAmount");
-      print("couponBookSaleCount: $couponBookSaleCount");
-      print("cashReceived: $cashReceived");
-      print("pendingAmount: $pendingAmount");
-      print("totalSalseAmount: $totalSaleAmount");
-      print("cashier: $cashier");
-      print("cashierPhone: $cashierPhone");
-      print("date: $date");
-      print("===================================================");
-      _loadingDetails = false;
-      notifyListeners();
-    } catch (e) {
-      _loadingDetails = false;
-      _errorMessage = e.toString();
+      // print("=============== CASHIER SETTLEMENT DATA FOR HEAD CASHIER ===============");
+      // print("salesByCashForHeadCash: $salesByCashForHeadCash");
+      // print("salesByCashCountForHeadCash: $salesByCashCountForHeadCash");
+      // print("salesByCardForHeadCash: $salesByCardForHeadCash");
+      // print("salesByCardCountForHeadCash: $salesByCardCountForHeadCash");
+      // print("salesByCreditForHeadCash: $salesByCreditForHeadCash");
+      // print("salesByCreditCountForHeadCash: $salesByCreditCountForHeadCash");
+      // print("salesByOfflineCouponForHeadCash: $salesByOfflineCouponForHeadCash");
+      // print("salesByOfflineCouponCountForHeadCash: $salesByOfflineCouponCountForHeadCash");
+      // print("salesByOnlineCouponForHeadCash: $salesByOnlineCouponForHeadCash");
+      // print("salesByOnlineCouponCountForHeadCash: $salesByOnlineCouponCountForHeadCash");
+      // print("penaltyForHeadCash: $penaltyForHeadCash");
+      // print("penaltyCountForHeadCash: $penaltyCountForHeadCash");
+      // print("companyAdjustmentForHeadCash: $companyAdjustmentForHeadCash");
+      // print("companyAdjustmentCountForHeadCash: $companyAdjustmentCountForHeadCash");
+      // print("corporateCustomerAmountForHeadCash: $corporateCustomerAmountForHeadCash");
+      // print("corporateCustomerCountForHeadCash: $corporateCustomerCountForHeadCash");
+      // print("maintenanceChargeAmountForHeadCash: $maintenanceChargeAmountForHeadCash");
+      // print("maintenanceChargeCountForHeadCash: $maintenanceChargeCountForHeadCash");
+      // print("couponBookSaleAmountForHeadCash: $couponBookSaleAmountForHeadCash");
+      // print("couponBookSaleCountForHeadCash: $couponBookSaleCountForHeadCash");
+      // print("cashReceivedForHeadCash: $cashReceivedForHeadCash");
+      // print("pendingAmountForHeadCash: $pendingAmountForHeadCash");
+      // print("totalSaleAmountForHeadCash: $totalSaleAmountForHeadCash");
+      // print("cashierForHeadCash: $cashierForHeadCash");
+      // print("cashierPhoneForHeadCash: $cashierPhoneForHeadCash");
+      // print("dateForHeadCash: $dateForHeadCash");
+      // print("===================================================");
 
-      // Print error
-      print("Error fetching cashier settlement data: $e");
+      _loadingDetailsForHeadCash = false;
+      notifyListeners();
+
+    } catch (e) {
+      _loadingDetailsForHeadCash = false;
+      _errorMessageForHeadCash = e.toString();
+      print("Error fetching cashier settlement data for Head Cashier: $e");
       notifyListeners();
     }
   }
 
 
+
+  /// the details page staff Dropdown .......
+
+  List<String> staffNamesForDropdown = [];
+  String selectedStaffName = '';
+  bool isLoadingStaffNames = false;
+  Future<void> getStaffNamesFromSettlement(String regionId) async {
+    try {
+      isLoadingStaffNames = true;
+      staffNamesForDropdown.clear();
+      notifyListeners();
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add( Duration(hours: 23, seconds: 59, minutes: 59));
+      final snapshot = await db
+          .collection('CASHIER_SETTLEMENT')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      Set<String> uniqueStaffNames = {};
+      for (var doc in snapshot.docs) {
+        String staffName = doc.data()['STAFF_NAME']?.toString() ?? '';
+        if (staffName.isNotEmpty) {
+          uniqueStaffNames.add(staffName);
+        }
+      }
+
+      staffNamesForDropdown = uniqueStaffNames.toList();
+      isLoadingStaffNames = false;
+      notifyListeners();
+    } catch (e) {
+      isLoadingStaffNames = false;
+      print('Error fetching staff names: $e');
+      notifyListeners();
+    }
+  }
+  void clearDropdownSelection() {
+    selectedStaffName = '';
+    staffNamesForDropdown.clear();
+    isLoadingStaffNames = false;
+  }
+
+
+  /// Date Filtter ........
+
+  String? selectedCashierId;
+  String? fromDateString;
+  DateTime selectedDateForCashier=DateTime.now();
+  DateTime? _selectedDate;
+  DateTime? get selectedDate => _selectedDate;
+  String displayDate = "Today";
+  void clearSelectedDate() {
+    _selectedDate = null;
+    displayDate = "Today";
+    notifyListeners();
+  }
+  Future<void> selectCusFromDateForCash(BuildContext context,regionId) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+    );
+
+    if (picked != null) {
+      _selectedDate = picked;
+      selectedDateForCashier=picked;
+      displayDate = "${picked.day}/${picked.month}/${picked.year}";
+      fromDateString = displayDate;
+
+      notifyListeners();
+        await getSettlementDataForHeadCash(
+            regionId!,
+            pickedDate: picked
+        );
+  }
+  }
+
+  /// pdf and word.........
+
+  // Future<void> downloadFinanceManagerExcel(BuildContext context, {dynamic selectedHeadCashier}) async {
+  //   if (filteredHeadCashiersList.isEmpty) {
+  //     showDialog(
+  //       context: context,
+  //       builder: (BuildContext context) {
+  //         return AlertDialog(
+  //           title: Text("Attention"),
+  //           content: Text("No Finance Manager data available"),
+  //           actions: [
+  //             TextButton(
+  //               onPressed: () {
+  //                 Navigator.of(context).pop();
+  //               },
+  //               child: Text("OK"),
+  //             )
+  //           ],
+  //         );
+  //       },
+  //     );
+  //     return;
+  //   }
+  //
+  //   try {
+  //     // Create a new workbook
+  //     final excel.Workbook workbook = excel.Workbook();
+  //     final excel.Worksheet worksheet = workbook.worksheets[0];
+  //     worksheet.name = 'Finance Manager Report';
+  //
+  //     int currentRow = 1;
+  //
+  //     // Title
+  //     worksheet.getRangeByIndex(currentRow, 1, currentRow, 6).merge();
+  //     worksheet.getRangeByIndex(currentRow, 1).setText('Finance Manager Settlement Report');
+  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 16;
+  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.hAlign = excel.HAlignType.center;
+  //     currentRow += 2;
+  //
+  //     // Generated Date
+  //     worksheet.getRangeByIndex(currentRow, 1).setText('Generated Date: ${DateFormat('dd-MM-yyyy').format(DateTime.now())}');
+  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+  //     currentRow += 2;
+  //
+  //     // Finance Manager Summary Section
+  //     worksheet.getRangeByIndex(currentRow, 1).setText('FINANCE MANAGER SUMMARY');
+  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
+  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#D3D3D3';
+  //     currentRow += 1;
+  //
+  //     // Summary Table Headers
+  //     worksheet.getRangeByIndex(currentRow, 1).setText('Description');
+  //     worksheet.getRangeByIndex(currentRow, 2).setText('Value');
+  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+  //     worksheet.getRangeByIndex(currentRow, 2).cellStyle.bold = true;
+  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#E6E6E6';
+  //     worksheet.getRangeByIndex(currentRow, 2).cellStyle.backColor = '#E6E6E6';
+  //     currentRow += 1;
+  //
+  //     // Calculate totals from actual data
+  //     double totalSalesAmount = totalSaleAmountForHeadCash ?? 0.0;
+  //     double totalCashReceived = cashReceivedForHeadCash ?? 0.0;
+  //     // double totalPendingAmount = pendingAmountForHeadCash ?? 0.0;
+  //     // int totalCashiers = filteredHeadCashiersList.length;
+  //
+  //     // Summary Data (Removed Total Head Cashiers and Total Pending Amount)
+  //     worksheet.getRangeByIndex(currentRow, 1).setText('Total Sales Amount');
+  //     worksheet.getRangeByIndex(currentRow, 2).setText('${NumberFormat("#,##0.00").format(totalSalesAmount)} AED');
+  //     currentRow += 1;
+  //
+  //     worksheet.getRangeByIndex(currentRow, 1).setText('Total Cash Received');
+  //     worksheet.getRangeByIndex(currentRow, 2).setText('${NumberFormat("#,##0.00").format(totalCashReceived)} AED');
+  //     currentRow += 2;
+  //
+  //     // Detailed Sales Breakdown Section
+  //     worksheet.getRangeByIndex(currentRow, 1).setText('DETAILED SALES BREAKDOWN');
+  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
+  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#D3D3D3';
+  //     currentRow += 1;
+  //
+  //     // Sales Breakdown Table Headers
+  //     worksheet.getRangeByIndex(currentRow, 1).setText('Payment Type');
+  //     worksheet.getRangeByIndex(currentRow, 2).setText('Count');
+  //     worksheet.getRangeByIndex(currentRow, 3).setText('Amount (AED)');
+  //
+  //     // Style headers
+  //     for (int col = 1; col <= 3; col++) {
+  //       worksheet.getRangeByIndex(currentRow, col).cellStyle.bold = true;
+  //       worksheet.getRangeByIndex(currentRow, col).cellStyle.backColor = '#E6E6E6';
+  //     }
+  //     currentRow += 1;
+  //
+  //     // Sales Breakdown Data - Only keeping required items
+  //     final salesBreakdownData = [
+  //       ['Sales By Cash', '${salesByCashCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(salesByCashForHeadCash ?? 0.0)],
+  //       // ['Sales By Card', '${salesByCardCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(salesByCardForHeadCash ?? 0.0)],
+  //       ['Sales By Credit', '${salesByCreditCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(salesByCreditForHeadCash ?? 0.0)],
+  //       // ['Sales By Offline Coupon', '${salesByOfflineCouponCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(salesByOfflineCouponForHeadCash ?? 0.0)],
+  //       // ['Sales By Online Coupon', '${salesByOnlineCouponCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(salesByOnlineCouponForHeadCash ?? 0.0)],
+  //       ['Corporate Customers', '${corporateCustomerCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(corporateCustomerAmountForHeadCash ?? 0.0)],
+  //       ['Penalty', '${penaltyCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(penaltyForHeadCash ?? 0.0)],
+  //       // ['Company Adjustment', '${companyAdjustmentCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(companyAdjustmentForHeadCash ?? 0.0)],
+  //       // ['Maintenance Charge', '${maintenanceChargeCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(maintenanceChargeAmountForHeadCash ?? 0.0)],
+  //       // ['Coupon Book Sale', '${couponBookSaleCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(couponBookSaleAmountForHeadCash ?? 0.0)],
+  //     ];
+  //
+  //     // Add sales breakdown data to worksheet
+  //     for (List<String> rowData in salesBreakdownData) {
+  //       for (int col = 0; col < rowData.length; col++) {
+  //         worksheet.getRangeByIndex(currentRow, col + 1).setText(rowData[col]);
+  //         // Right align the count and amount columns
+  //         if (col == 1 || col == 2) {
+  //           worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.hAlign = excel.HAlignType.right;
+  //         }
+  //       }
+  //       currentRow += 1;
+  //     }
+  //
+  //     currentRow += 1;
+  //
+  //     // Head Cashier Information Section
+  //     worksheet.getRangeByIndex(currentRow, 1).setText('HEAD CASHIER INFORMATION');
+  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
+  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+  //     worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#D3D3D3';
+  //     currentRow += 1;
+  //
+  //     // Head Cashier Details
+  //     if (selectedHeadCashier != null) {
+  //       if (selectedHeadCashier is String) {
+  //         // If selectedHeadCashier is a String (staff name)
+  //         worksheet.getRangeByIndex(currentRow, 1).setText('Head Cashier Name: $selectedHeadCashier');
+  //         currentRow += 1;
+  //
+  //         // Try to find the staff object from the list
+  //         try {
+  //           final staff = filteredHeadCashiersList.firstWhere(
+  //                 (s) => s.staffName == selectedHeadCashier,
+  //             orElse: () => filteredHeadCashiersList.first,
+  //           );
+  //
+  //           worksheet.getRangeByIndex(currentRow, 1).setText('Region: ${staff.staffRegion ?? ""}');
+  //           currentRow += 1;
+  //
+  //           if (staff.staffPhoneNumber?.isNotEmpty ?? false) {
+  //             worksheet.getRangeByIndex(currentRow, 1).setText('Phone: ${staff.staffPhoneNumber ?? ""}');
+  //             currentRow += 1;
+  //           }
+  //         } catch (e) {
+  //           // Handle error silently
+  //         }
+  //       } else {
+  //         // If selectedHeadCashier is an object
+  //         worksheet.getRangeByIndex(currentRow, 1).setText('Head Cashier Name: ${selectedHeadCashier.staffName ?? ""}');
+  //         currentRow += 1;
+  //
+  //         worksheet.getRangeByIndex(currentRow, 1).setText('Region: ${selectedHeadCashier.staffRegion ?? ""}');
+  //         currentRow += 1;
+  //
+  //         if (selectedHeadCashier.staffPhoneNumber?.isNotEmpty ?? false) {
+  //           worksheet.getRangeByIndex(currentRow, 1).setText('Phone: ${selectedHeadCashier.staffPhoneNumber ?? ""}');
+  //           currentRow += 1;
+  //         }
+  //       }
+  //     } else if (filteredHeadCashiersList.isNotEmpty) {
+  //       // Fallback to first head cashier if no specific selection
+  //       worksheet.getRangeByIndex(currentRow, 1).setText('Head Cashier Name: ${filteredHeadCashiersList.first.staffName ?? ""}');
+  //       currentRow += 1;
+  //
+  //       worksheet.getRangeByIndex(currentRow, 1).setText('Region: ${filteredHeadCashiersList.first.staffRegion ?? ""}');
+  //       currentRow += 1;
+  //
+  //       if (filteredHeadCashiersList.first.staffPhoneNumber?.isNotEmpty ?? false) {
+  //         worksheet.getRangeByIndex(currentRow, 1).setText('Phone: ${filteredHeadCashiersList.first.staffPhoneNumber ?? ""}');
+  //         currentRow += 1;
+  //       }
+  //     }
+  //
+  //     if (dateForHeadCash?.isNotEmpty ?? false) {
+  //       worksheet.getRangeByIndex(currentRow, 1).setText('Settlement Date: ${dateForHeadCash ?? ""}');
+  //       currentRow += 1;
+  //     }
+  //
+  //     // Auto-fit columns
+  //     worksheet.autoFitColumn(1);
+  //     worksheet.autoFitColumn(2);
+  //     worksheet.autoFitColumn(3);
+  //
+  //     // Save the workbook
+  //     final List<int> bytes = workbook.saveAsStream();
+  //     workbook.dispose();
+  //
+  //     if (kIsWeb) {
+  //       // For web platform
+  //       final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  //       final url = html.Url.createObjectUrlFromBlob(blob);
+  //
+  //       try {
+  //         final anchor = html.document.createElement('a') as html.AnchorElement
+  //           ..href = url
+  //           ..style.display = 'none'
+  //           ..download = "finance_manager_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx";
+  //
+  //         html.document.body?.append(anchor);
+  //         anchor.click();
+  //         anchor.remove();
+  //       } catch (e) {
+  //         print('Download approach 1 failed: $e');
+  //         html.window.open(url, "_blank");
+  //
+  //         ScaffoldMessenger.of(context).showSnackBar(
+  //           SnackBar(
+  //             content: Text("Excel file opened in new tab. Please save it manually."),
+  //             duration: Duration(seconds: 5),
+  //           ),
+  //         );
+  //       }
+  //
+  //       Future.delayed(Duration(seconds: 5), () {
+  //         html.Url.revokeObjectUrl(url);
+  //       });
+  //     } else {
+  //       // Handle non-web platforms if needed
+  //       // You can implement file_saver package for mobile platforms
+  //     }
+  //
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(
+  //         content: Text("Excel file downloaded successfully!"),
+  //         duration: Duration(seconds: 3),
+  //       ),
+  //     );
+  //
+  //   } catch (e) {
+  //     print('Error generating Excel: $e');
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(
+  //         content: Text("Error generating Excel: $e"),
+  //         duration: Duration(seconds: 5),
+  //       ),
+  //     );
+  //   }
+  // }
+
+  // Future<void> downloadFinanceManagerPDF(BuildContext context, {dynamic selectedHeadCashier}) async {
+  //   if (filteredHeadCashiersList.isEmpty) {
+  //     showDialog(
+  //       context: context,
+  //       builder: (BuildContext context) {
+  //         return AlertDialog(
+  //           title: Text("Attention"),
+  //           content: Text("No Finance Manager data available"),
+  //           actions: [
+  //             TextButton(
+  //               onPressed: () {
+  //                 Navigator.of(context).pop();
+  //               },
+  //               child: Text("OK"),
+  //             )
+  //           ],
+  //         );
+  //       },
+  //     );
+  //     return;
+  //   }
+  //
+  //   final pdf = pw.Document();
+  //
+  //   // Calculate totals from actual data
+  //   double totalSalesAmount = totalSaleAmountForHeadCash ?? 0.0;
+  //   double totalCashReceived = cashReceivedForHeadCash ?? 0.0;
+  //   // double totalPendingAmount = pendingAmountForHeadCash ?? 0.0;
+  //   // int totalCashiers = filteredHeadCashiersList.length;
+  //
+  //   pdf.addPage(
+  //     pw.MultiPage(
+  //       pageFormat: PdfPageFormat.a4,
+  //       margin: pw.EdgeInsets.all(32),
+  //       build: (pw.Context context) {
+  //         return [
+  //           // Title
+  //           pw.Header(
+  //             level: 0,
+  //             child: pw.Text(
+  //               'Finance Manager Settlement Report',
+  //               style: pw.TextStyle(
+  //                 fontSize: 20,
+  //                 fontWeight: pw.FontWeight.bold,
+  //               ),
+  //             ),
+  //           ),
+  //
+  //           // Date Info
+  //           pw.Text('Generated Date: ${DateFormat('dd-MM-yyyy').format(DateTime.now())}'),
+  //           pw.SizedBox(height: 10),
+  //
+  //           // Summary Section
+  //           pw.Text(
+  //             'FINANCE MANAGER SUMMARY',
+  //             style: pw.TextStyle(
+  //               fontSize: 16,
+  //               fontWeight: pw.FontWeight.bold,
+  //             ),
+  //           ),
+  //           pw.SizedBox(height: 10),
+  //
+  //           // Summary Table
+  //           pw.Table(
+  //             border: pw.TableBorder.all(),
+  //             columnWidths: {
+  //               0: pw.FlexColumnWidth(3),
+  //               1: pw.FlexColumnWidth(2),
+  //             },
+  //             children: [
+  //               // Total Head Cashiers - COMMENTED OUT
+  //               // pw.TableRow(
+  //               //   children: [
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text('Total Head Cashiers'),
+  //               //     ),
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text(
+  //               //         '$totalCashiers',
+  //               //         textAlign: pw.TextAlign.right,
+  //               //       ),
+  //               //     ),
+  //               //   ],
+  //               // ),
+  //               // Total Sales Amount
+  //               pw.TableRow(
+  //                 children: [
+  //                   pw.Padding(
+  //                     padding: pw.EdgeInsets.all(8),
+  //                     child: pw.Text('Total Sales Amount'),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: pw.EdgeInsets.all(8),
+  //                     child: pw.Text(
+  //                       '${NumberFormat("#,##0.00").format(totalSalesAmount)} AED',
+  //                       textAlign: pw.TextAlign.right,
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //               // Total Cash Received
+  //               pw.TableRow(
+  //                 children: [
+  //                   pw.Padding(
+  //                     padding: pw.EdgeInsets.all(8),
+  //                     child: pw.Text('Total Cash Received'),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: pw.EdgeInsets.all(8),
+  //                     child: pw.Text(
+  //                       '${NumberFormat("#,##0.00").format(totalCashReceived)} AED',
+  //                       textAlign: pw.TextAlign.right,
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //               // Total Pending Amount - COMMENTED OUT
+  //               // pw.TableRow(
+  //               //   children: [
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text('Total Pending Amount'),
+  //               //     ),
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text(
+  //               //         '${NumberFormat("#,##0.00").format(totalPendingAmount)} AED',
+  //               //         textAlign: pw.TextAlign.right,
+  //               //       ),
+  //               //     ),
+  //               //   ],
+  //               // ),
+  //             ],
+  //           ),
+  //
+  //           // Detailed Sales Breakdown Section
+  //           pw.SizedBox(height: 20),
+  //           pw.Text(
+  //             'DETAILED SALES BREAKDOWN',
+  //             style: pw.TextStyle(
+  //               fontSize: 16,
+  //               fontWeight: pw.FontWeight.bold,
+  //             ),
+  //           ),
+  //           pw.SizedBox(height: 10),
+  //
+  //           // Sales Breakdown Table
+  //           pw.Table(
+  //             border: pw.TableBorder.all(),
+  //             columnWidths: {
+  //               0: pw.FlexColumnWidth(3),
+  //               1: pw.FlexColumnWidth(1.5),
+  //               2: pw.FlexColumnWidth(2),
+  //             },
+  //             children: [
+  //               // Header
+  //               pw.TableRow(
+  //                 decoration: pw.BoxDecoration(color: PdfColors.grey300),
+  //                 children: [
+  //                   pw.Padding(
+  //                     padding: pw.EdgeInsets.all(8),
+  //                     child: pw.Text(
+  //                       'Payment Type',
+  //                       style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+  //                     ),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: pw.EdgeInsets.all(8),
+  //                     child: pw.Text(
+  //                       'Count',
+  //                       style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+  //                       textAlign: pw.TextAlign.center,
+  //                     ),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: pw.EdgeInsets.all(8),
+  //                     child: pw.Text(
+  //                       'Amount (AED)',
+  //                       style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+  //                       textAlign: pw.TextAlign.right,
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //               // Sales by Cash
+  //               pw.TableRow(
+  //                 children: [
+  //                   pw.Padding(
+  //                     padding: pw.EdgeInsets.all(8),
+  //                     child: pw.Text('Sales By Cash'),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: pw.EdgeInsets.all(8),
+  //                     child: pw.Text(
+  //                       '${salesByCashCountForHeadCash ?? 0}',
+  //                       textAlign: pw.TextAlign.center,
+  //                     ),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: pw.EdgeInsets.all(8),
+  //                     child: pw.Text(
+  //                       NumberFormat("#,##0.00").format(salesByCashForHeadCash ?? 0.0),
+  //                       textAlign: pw.TextAlign.right,
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //               // Sales by Card - COMMENTED OUT
+  //               // pw.TableRow(
+  //               //   children: [
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text('Sales By Card'),
+  //               //     ),
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text(
+  //               //         '${salesByCardCountForHeadCash ?? 0}',
+  //               //         textAlign: pw.TextAlign.center,
+  //               //       ),
+  //               //     ),
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text(
+  //               //         NumberFormat("#,##0.00").format(salesByCardForHeadCash ?? 0.0),
+  //               //         textAlign: pw.TextAlign.right,
+  //               //       ),
+  //               //     ),
+  //               //   ],
+  //               // ),
+  //               // Sales by Credit
+  //               pw.TableRow(
+  //                 children: [
+  //                   pw.Padding(
+  //                     padding: pw.EdgeInsets.all(8),
+  //                     child: pw.Text('Sales By Credit'),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: pw.EdgeInsets.all(8),
+  //                     child: pw.Text(
+  //                       '${salesByCreditCountForHeadCash ?? 0}',
+  //                       textAlign: pw.TextAlign.center,
+  //                     ),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: pw.EdgeInsets.all(8),
+  //                     child: pw.Text(
+  //                       NumberFormat("#,##0.00").format(salesByCreditForHeadCash ?? 0.0),
+  //                       textAlign: pw.TextAlign.right,
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //               // Sales by Offline Coupon - COMMENTED OUT
+  //               // pw.TableRow(
+  //               //   children: [
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text('Sales By Offline Coupon'),
+  //               //     ),
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text(
+  //               //         '${salesByOfflineCouponCountForHeadCash ?? 0}',
+  //               //         textAlign: pw.TextAlign.center,
+  //               //       ),
+  //               //     ),
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text(
+  //               //         NumberFormat("#,##0.00").format(salesByOfflineCouponForHeadCash ?? 0.0),
+  //               //         textAlign: pw.TextAlign.right,
+  //               //       ),
+  //               //     ),
+  //               //   ],
+  //               // ),
+  //               // Sales by Online Coupon - COMMENTED OUT
+  //               // pw.TableRow(
+  //               //   children: [
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text('Sales By Online Coupon'),
+  //               //     ),
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text(
+  //               //         '${salesByOnlineCouponCountForHeadCash ?? 0}',
+  //               //         textAlign: pw.TextAlign.center,
+  //               //       ),
+  //               //     ),
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text(
+  //               //         NumberFormat("#,##0.00").format(salesByOnlineCouponForHeadCash ?? 0.0),
+  //               //         textAlign: pw.TextAlign.right,
+  //               //       ),
+  //               //     ),
+  //               //   ],
+  //               // ),
+  //               // Corporate Customers
+  //               pw.TableRow(
+  //                 children: [
+  //                   pw.Padding(
+  //                     padding: pw.EdgeInsets.all(8),
+  //                     child: pw.Text('Corporate Customers'),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: pw.EdgeInsets.all(8),
+  //                     child: pw.Text(
+  //                       '${corporateCustomerCountForHeadCash ?? 0}',
+  //                       textAlign: pw.TextAlign.center,
+  //                     ),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: pw.EdgeInsets.all(8),
+  //                     child: pw.Text(
+  //                       NumberFormat("#,##0.00").format(corporateCustomerAmountForHeadCash ?? 0.0),
+  //                       textAlign: pw.TextAlign.right,
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //               // Penalty
+  //               pw.TableRow(
+  //                 children: [
+  //                   pw.Padding(
+  //                     padding: pw.EdgeInsets.all(8),
+  //                     child: pw.Text('Bottle Loose'),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: pw.EdgeInsets.all(8),
+  //                     child: pw.Text(
+  //                       '${penaltyCountForHeadCash ?? 0}',
+  //                       textAlign: pw.TextAlign.center,
+  //                     ),
+  //                   ),
+  //                   pw.Padding(
+  //                     padding: pw.EdgeInsets.all(8),
+  //                     child: pw.Text(
+  //                       NumberFormat("#,##0.00").format(penaltyForHeadCash ?? 0.0),
+  //                       textAlign: pw.TextAlign.right,
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //               // Company Adjustment - COMMENTED OUT
+  //               // pw.TableRow(
+  //               //   children: [
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text('Company Adjustment'),
+  //               //     ),
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text(
+  //               //         '${companyAdjustmentCountForHeadCash ?? 0}',
+  //               //         textAlign: pw.TextAlign.center,
+  //               //       ),
+  //               //     ),
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text(
+  //               //         NumberFormat("#,##0.00").format(companyAdjustmentForHeadCash ?? 0.0),
+  //               //         textAlign: pw.TextAlign.right,
+  //               //       ),
+  //               //     ),
+  //               //   ],
+  //               // ),
+  //               // Maintenance Charge - COMMENTED OUT
+  //               // pw.TableRow(
+  //               //   children: [
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text('Maintenance Charge'),
+  //               //     ),
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text(
+  //               //         '${maintenanceChargeCountForHeadCash ?? 0}',
+  //               //         textAlign: pw.TextAlign.center,
+  //               //       ),
+  //               //     ),
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text(
+  //               //         NumberFormat("#,##0.00").format(maintenanceChargeAmountForHeadCash ?? 0.0),
+  //               //         textAlign: pw.TextAlign.right,
+  //               //       ),
+  //               //     ),
+  //               //   ],
+  //               // ),
+  //               // Coupon Book Sale - COMMENTED OUT
+  //               // pw.TableRow(
+  //               //   children: [
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text('Coupon Book Sale'),
+  //               //     ),
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text(
+  //               //         '${couponBookSaleCountForHeadCash ?? 0}',
+  //               //         textAlign: pw.TextAlign.center,
+  //               //       ),
+  //               //     ),
+  //               //     pw.Padding(
+  //               //       padding: pw.EdgeInsets.all(8),
+  //               //       child: pw.Text(
+  //               //         NumberFormat("#,##0.00").format(couponBookSaleAmountForHeadCash ?? 0.0),
+  //               //         textAlign: pw.TextAlign.right,
+  //               //       ),
+  //               //     ),
+  //               //   ],
+  //               // ),
+  //             ],
+  //           ),
+  //
+  //           // Additional Info Section - Head Cashier Details
+  //           pw.SizedBox(height: 20),
+  //           pw.Text(
+  //             'HEAD CASHIER INFORMATION',
+  //             style: pw.TextStyle(
+  //               fontSize: 16,
+  //               fontWeight: pw.FontWeight.bold,
+  //             ),
+  //           ),
+  //           pw.SizedBox(height: 10),
+  //
+  //           // FIXED: Check if selectedHeadCashier is a String or Object
+  //           if (selectedHeadCashier != null) ...[
+  //             // If selectedHeadCashier is a String (staff name)
+  //             if (selectedHeadCashier is String) ...[
+  //               pw.Text('Head Cashier Name: $selectedHeadCashier'),
+  //               // Try to find the staff object from the list
+  //               ...(() {
+  //                 try {
+  //                   final staff = filteredHeadCashiersList.firstWhere(
+  //                         (s) => s.staffName == selectedHeadCashier,
+  //                     orElse: () => filteredHeadCashiersList.first,
+  //                   );
+  //                   return [
+  //                     pw.Text('Region: ${staff.staffRegion ?? ""}'),
+  //                     if (staff.staffPhoneNumber?.isNotEmpty ?? false)
+  //                       pw.Text('Phone: ${staff.staffPhoneNumber ?? ""}'),
+  //                   ];
+  //                 } catch (e) {
+  //                   return <pw.Widget>[];
+  //                 }
+  //               })(),
+  //             ] else ...[
+  //               // If selectedHeadCashier is an object
+  //               pw.Text('Head Cashier Name: ${selectedHeadCashier.staffName ?? ""}'),
+  //               pw.Text('Region: ${selectedHeadCashier.staffRegion ?? ""}'),
+  //               if (selectedHeadCashier.staffPhoneNumber?.isNotEmpty ?? false)
+  //                 pw.Text('Phone: ${selectedHeadCashier.staffPhoneNumber ?? ""}'),
+  //             ],
+  //             if (dateForHeadCash?.isNotEmpty ?? false)
+  //               pw.Text('Settlement Date: ${dateForHeadCash ?? ""}'),
+  //           ] else if (filteredHeadCashiersList.isNotEmpty) ...[
+  //             // Fallback to first head cashier if no specific selection
+  //             pw.Text('Head Cashier Name: ${filteredHeadCashiersList.first.staffName ?? ""}'),
+  //             pw.Text('Region: ${filteredHeadCashiersList.first.staffRegion ?? ""}'),
+  //             if (filteredHeadCashiersList.first.staffPhoneNumber?.isNotEmpty ?? false)
+  //               pw.Text('Phone: ${filteredHeadCashiersList.first.staffPhoneNumber ?? ""}'),
+  //             if (dateForHeadCash?.isNotEmpty ?? false)
+  //               pw.Text('Settlement Date: ${dateForHeadCash ?? ""}'),
+  //           ],
+  //         ];
+  //       },
+  //     ),
+  //   );
+  //
+  //   try {
+  //     final bytes = await pdf.save();
+  //     if (kIsWeb) {
+  //       final blob = html.Blob([bytes], 'application/pdf');
+  //       final url = html.Url.createObjectUrlFromBlob(blob);
+  //
+  //       try {
+  //         final anchor = html.document.createElement('a') as html.AnchorElement
+  //           ..href = url
+  //           ..style.display = 'none'
+  //           ..download = "finance_manager_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf";
+  //
+  //         html.document.body?.append(anchor);
+  //         anchor.click();
+  //         anchor.remove();
+  //       } catch (e) {
+  //         print('Download approach 1 failed: $e');
+  //         html.window.open(url, "_blank");
+  //
+  //         ScaffoldMessenger.of(context).showSnackBar(
+  //           SnackBar(
+  //             content: Text("PDF opened in new tab. Please save it manually."),
+  //             duration: Duration(seconds: 5),
+  //           ),
+  //         );
+  //       }
+  //
+  //       Future.delayed(Duration(seconds: 5), () {
+  //         html.Url.revokeObjectUrl(url);
+  //       });
+  //     } else {
+  //       // Handle non-web platforms if needed
+  //     }
+  //   } catch (e) {
+  //     print('Error generating PDF: $e');
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(
+  //         content: Text("Error generating PDF: $e"),
+  //         duration: Duration(seconds: 5),
+  //       ),
+  //     );
+  //   }
+  // }
+  Future<void> downloadFinanceManagerExcel(BuildContext context, {dynamic selectedHeadCashier, String? selectedStaffFromDropdown}) async {
+    if (filteredHeadCashiersList.isEmpty) {
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: Text("Attention"),
+            content: Text("No Finance Manager data available"),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: Text("OK"),
+              )
+            ],
+          );
+        },
+      );
+      return;
+    }
+
+    try {
+      // Create a new workbook
+      final excel.Workbook workbook = excel.Workbook();
+      final excel.Worksheet worksheet = workbook.worksheets[0];
+      worksheet.name = 'Finance Manager Report';
+
+      int currentRow = 1;
+
+      // Title
+      worksheet.getRangeByIndex(currentRow, 1, currentRow, 6).merge();
+      worksheet.getRangeByIndex(currentRow, 1).setText('Finance Manager Settlement Report');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 16;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.hAlign = excel.HAlignType.center;
+      currentRow += 2;
+
+      // Generated Date
+      worksheet.getRangeByIndex(currentRow, 1).setText('Generated Date: ${DateFormat('dd-MM-yyyy').format(DateTime.now())}');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      currentRow += 2;
+
+      // Finance Manager Summary Section
+      worksheet.getRangeByIndex(currentRow, 1).setText('FINANCE MANAGER SUMMARY');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#D3D3D3';
+      currentRow += 1;
+
+      // Summary Table Headers
+      worksheet.getRangeByIndex(currentRow, 1).setText('Description');
+      worksheet.getRangeByIndex(currentRow, 2).setText('Value');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 2).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#E6E6E6';
+      worksheet.getRangeByIndex(currentRow, 2).cellStyle.backColor = '#E6E6E6';
+      currentRow += 1;
+
+      // Calculate totals from actual data
+      double totalSalesAmount = totalSaleAmountForHeadCash ?? 0.0;
+      double totalCashReceived = cashReceivedForHeadCash ?? 0.0;
+
+      // Summary Data
+      worksheet.getRangeByIndex(currentRow, 1).setText('Total Sales Amount');
+      worksheet.getRangeByIndex(currentRow, 2).setText('${NumberFormat("#,##0.00").format(totalSalesAmount)} AED');
+      currentRow += 1;
+
+      worksheet.getRangeByIndex(currentRow, 1).setText('Total Cash Received');
+      worksheet.getRangeByIndex(currentRow, 2).setText('${NumberFormat("#,##0.00").format(totalCashReceived)} AED');
+      currentRow += 2;
+
+      // Detailed Sales Breakdown Section
+      worksheet.getRangeByIndex(currentRow, 1).setText('DETAILED SALES BREAKDOWN');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#D3D3D3';
+      currentRow += 1;
+
+      // Sales Breakdown Table Headers
+      worksheet.getRangeByIndex(currentRow, 1).setText('Payment Type');
+      worksheet.getRangeByIndex(currentRow, 2).setText('Count');
+      worksheet.getRangeByIndex(currentRow, 3).setText('Amount (AED)');
+
+      // Style headers
+      for (int col = 1; col <= 3; col++) {
+        worksheet.getRangeByIndex(currentRow, col).cellStyle.bold = true;
+        worksheet.getRangeByIndex(currentRow, col).cellStyle.backColor = '#E6E6E6';
+      }
+      currentRow += 1;
+
+      // Sales Breakdown Data
+      final salesBreakdownData = [
+        ['Sales By Cash', '${salesByCashCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(salesByCashForHeadCash ?? 0.0)],
+        ['Sales By Credit', '${salesByCreditCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(salesByCreditForHeadCash ?? 0.0)],
+        ['Corporate Customers', '${corporateCustomerCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(corporateCustomerAmountForHeadCash ?? 0.0)],
+        ['Bottle Loose', '${penaltyCountForHeadCash ?? 0}', NumberFormat("#,##0.00").format(penaltyForHeadCash ?? 0.0)],
+      ];
+
+      // Add sales breakdown data to worksheet
+      for (List<String> rowData in salesBreakdownData) {
+        for (int col = 0; col < rowData.length; col++) {
+          worksheet.getRangeByIndex(currentRow, col + 1).setText(rowData[col]);
+          // Right align the count and amount columns
+          if (col == 1 || col == 2) {
+            worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.hAlign = excel.HAlignType.right;
+          }
+        }
+        currentRow += 1;
+      }
+
+      currentRow += 1;
+
+      // ADD NEW SECTION: Selected Staff Information
+      if (selectedStaffFromDropdown != null && selectedStaffFromDropdown.isNotEmpty) {
+        worksheet.getRangeByIndex(currentRow, 1).setText('SELECTED STAFF INFORMATION');
+        worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
+        worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+        worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#D3D3D3';
+        currentRow += 1;
+
+        worksheet.getRangeByIndex(currentRow, 1).setText('Selected Staff Name: $selectedStaffFromDropdown');
+        worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+        currentRow += 2;
+      }
+
+      // Head Cashier Information Section
+      worksheet.getRangeByIndex(currentRow, 1).setText('HEAD CASHIER INFORMATION');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#D3D3D3';
+      currentRow += 1;
+
+      // Head Cashier Details
+      if (selectedHeadCashier != null) {
+        if (selectedHeadCashier is String) {
+          // If selectedHeadCashier is a String (staff name)
+          worksheet.getRangeByIndex(currentRow, 1).setText('Head Cashier Name: $selectedHeadCashier');
+          currentRow += 1;
+
+          // Try to find the staff object from the list
+          try {
+            final staff = filteredHeadCashiersList.firstWhere(
+                  (s) => s.staffName == selectedHeadCashier,
+              orElse: () => filteredHeadCashiersList.first,
+            );
+
+            worksheet.getRangeByIndex(currentRow, 1).setText('Region: ${staff.staffRegion ?? ""}');
+            currentRow += 1;
+
+            if (staff.staffPhoneNumber?.isNotEmpty ?? false) {
+              worksheet.getRangeByIndex(currentRow, 1).setText('Phone: ${staff.staffPhoneNumber ?? ""}');
+              currentRow += 1;
+            }
+          } catch (e) {
+            // Handle error silently
+          }
+        } else {
+          // If selectedHeadCashier is an object
+          worksheet.getRangeByIndex(currentRow, 1).setText('Head Cashier Name: ${selectedHeadCashier.staffName ?? ""}');
+          currentRow += 1;
+
+          worksheet.getRangeByIndex(currentRow, 1).setText('Region: ${selectedHeadCashier.staffRegion ?? ""}');
+          currentRow += 1;
+
+          if (selectedHeadCashier.staffPhoneNumber?.isNotEmpty ?? false) {
+            worksheet.getRangeByIndex(currentRow, 1).setText('Phone: ${selectedHeadCashier.staffPhoneNumber ?? ""}');
+            currentRow += 1;
+          }
+        }
+      } else if (filteredHeadCashiersList.isNotEmpty) {
+        // Fallback to first head cashier if no specific selection
+        worksheet.getRangeByIndex(currentRow, 1).setText('Head Cashier Name: ${filteredHeadCashiersList.first.staffName ?? ""}');
+        currentRow += 1;
+
+        worksheet.getRangeByIndex(currentRow, 1).setText('Region: ${filteredHeadCashiersList.first.staffRegion ?? ""}');
+        currentRow += 1;
+
+        if (filteredHeadCashiersList.first.staffPhoneNumber?.isNotEmpty ?? false) {
+          worksheet.getRangeByIndex(currentRow, 1).setText('Phone: ${filteredHeadCashiersList.first.staffPhoneNumber ?? ""}');
+          currentRow += 1;
+        }
+      }
+
+      if (dateForHeadCash?.isNotEmpty ?? false) {
+        worksheet.getRangeByIndex(currentRow, 1).setText('Settlement Date: ${dateForHeadCash ?? ""}');
+        currentRow += 1;
+      }
+
+      // Auto-fit columns
+      worksheet.autoFitColumn(1);
+      worksheet.autoFitColumn(2);
+      worksheet.autoFitColumn(3);
+
+      // Save the workbook
+      final List<int> bytes = workbook.saveAsStream();
+      workbook.dispose();
+
+      if (kIsWeb) {
+        // For web platform
+        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        try {
+          final anchor = html.document.createElement('a') as html.AnchorElement
+            ..href = url
+            ..style.display = 'none'
+            ..download = "finance_manager_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx";
+
+          html.document.body?.append(anchor);
+          anchor.click();
+          anchor.remove();
+        } catch (e) {
+          print('Download approach 1 failed: $e');
+          html.window.open(url, "_blank");
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("Excel file opened in new tab. Please save it manually."),
+              duration: Duration(seconds: 5),
+            ),
+          );
+        }
+
+        Future.delayed(Duration(seconds: 5), () {
+          html.Url.revokeObjectUrl(url);
+        });
+      } else {
+        // Handle non-web platforms if needed
+        // You can implement file_saver package for mobile platforms
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Excel file downloaded successfully!"),
+          duration: Duration(seconds: 3),
+        ),
+      );
+
+    } catch (e) {
+      print('Error generating Excel: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error generating Excel: $e"),
+          duration: Duration(seconds: 5),
+        ),
+      );
+    }
+  }
+
+  Future<void> downloadFinanceManagerPDF(BuildContext context, {dynamic selectedHeadCashier, String? selectedStaffFromDropdown}) async {
+    if (filteredHeadCashiersList.isEmpty) {
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: Text("Attention"),
+            content: Text("No Finance Manager data available"),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: Text("OK"),
+              )
+            ],
+          );
+        },
+      );
+      return;
+    }
+
+    final pdf = pw.Document();
+
+    // Calculate totals from actual data
+    double totalSalesAmount = totalSaleAmountForHeadCash ?? 0.0;
+    double totalCashReceived = cashReceivedForHeadCash ?? 0.0;
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: pw.EdgeInsets.all(32),
+        build: (pw.Context context) {
+          return [
+            // Title
+            pw.Header(
+              level: 0,
+              child: pw.Text(
+                'Finance Manager Settlement Report',
+                style: pw.TextStyle(
+                  fontSize: 20,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+            ),
+
+            // Date Info
+            pw.Text('Generated Date: ${DateFormat('dd-MM-yyyy').format(DateTime.now())}'),
+            pw.SizedBox(height: 10),
+
+            // Summary Section
+            pw.Text(
+              'FINANCE MANAGER SUMMARY',
+              style: pw.TextStyle(
+                fontSize: 16,
+                fontWeight: pw.FontWeight.bold,
+              ),
+            ),
+            pw.SizedBox(height: 10),
+
+            // Summary Table
+            pw.Table(
+              border: pw.TableBorder.all(),
+              columnWidths: {
+                0: pw.FlexColumnWidth(3),
+                1: pw.FlexColumnWidth(2),
+              },
+              children: [
+                // Total Sales Amount
+                pw.TableRow(
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text('Total Sales Amount'),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${NumberFormat("#,##0.00").format(totalSalesAmount)} AED',
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+                // Total Cash Received
+                pw.TableRow(
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text('Total Cash Received'),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${NumberFormat("#,##0.00").format(totalCashReceived)} AED',
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+
+            // Detailed Sales Breakdown Section
+            pw.SizedBox(height: 20),
+            pw.Text(
+              'DETAILED SALES BREAKDOWN',
+              style: pw.TextStyle(
+                fontSize: 16,
+                fontWeight: pw.FontWeight.bold,
+              ),
+            ),
+            pw.SizedBox(height: 10),
+
+            // Sales Breakdown Table
+            pw.Table(
+              border: pw.TableBorder.all(),
+              columnWidths: {
+                0: pw.FlexColumnWidth(3),
+                1: pw.FlexColumnWidth(1.5),
+                2: pw.FlexColumnWidth(2),
+              },
+              children: [
+                // Header
+                pw.TableRow(
+                  decoration: pw.BoxDecoration(color: PdfColors.grey300),
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        'Payment Type',
+                        style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        'Count',
+                        style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                        textAlign: pw.TextAlign.center,
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        'Amount (AED)',
+                        style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+                // Sales by Cash
+                pw.TableRow(
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text('Sales By Cash'),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${salesByCashCountForHeadCash ?? 0}',
+                        textAlign: pw.TextAlign.center,
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        NumberFormat("#,##0.00").format(salesByCashForHeadCash ?? 0.0),
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+                // Sales by Credit
+                pw.TableRow(
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text('Sales By Credit'),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${salesByCreditCountForHeadCash ?? 0}',
+                        textAlign: pw.TextAlign.center,
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        NumberFormat("#,##0.00").format(salesByCreditForHeadCash ?? 0.0),
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+                // Corporate Customers
+                pw.TableRow(
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text('Corporate Customers'),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${corporateCustomerCountForHeadCash ?? 0}',
+                        textAlign: pw.TextAlign.center,
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        NumberFormat("#,##0.00").format(corporateCustomerAmountForHeadCash ?? 0.0),
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+                // Penalty
+                pw.TableRow(
+                  children: [
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text('Bottle Loose'),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        '${penaltyCountForHeadCash ?? 0}',
+                        textAlign: pw.TextAlign.center,
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: pw.EdgeInsets.all(8),
+                      child: pw.Text(
+                        NumberFormat("#,##0.00").format(penaltyForHeadCash ?? 0.0),
+                        textAlign: pw.TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+
+            // ADD NEW SECTION: Selected Staff Information
+            if (selectedStaffFromDropdown != null && selectedStaffFromDropdown.isNotEmpty) ...[
+              pw.SizedBox(height: 20),
+              pw.Text(
+                'SELECTED STAFF INFORMATION',
+                style: pw.TextStyle(
+                  fontSize: 16,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+              pw.SizedBox(height: 10),
+              pw.Text('Selected Staff Name: $selectedStaffFromDropdown'),
+              pw.SizedBox(height: 10),
+            ],
+
+            // Additional Info Section - Head Cashier Details
+            pw.SizedBox(height: 20),
+            pw.Text(
+              'HEAD CASHIER INFORMATION',
+              style: pw.TextStyle(
+                fontSize: 16,
+                fontWeight: pw.FontWeight.bold,
+              ),
+            ),
+            pw.SizedBox(height: 10),
+
+            // Head Cashier Details
+            if (selectedHeadCashier != null) ...[
+              // If selectedHeadCashier is a String (staff name)
+              if (selectedHeadCashier is String) ...[
+                pw.Text('Head Cashier Name: $selectedHeadCashier'),
+                // Try to find the staff object from the list
+                ...(() {
+                  try {
+                    final staff = filteredHeadCashiersList.firstWhere(
+                          (s) => s.staffName == selectedHeadCashier,
+                      orElse: () => filteredHeadCashiersList.first,
+                    );
+                    return [
+                      pw.Text('Region: ${staff.staffRegion ?? ""}'),
+                      if (staff.staffPhoneNumber?.isNotEmpty ?? false)
+                        pw.Text('Phone: ${staff.staffPhoneNumber ?? ""}'),
+                    ];
+                  } catch (e) {
+                    return <pw.Widget>[];
+                  }
+                })(),
+              ] else ...[
+                // If selectedHeadCashier is an object
+                pw.Text('Head Cashier Name: ${selectedHeadCashier.staffName ?? ""}'),
+                pw.Text('Region: ${selectedHeadCashier.staffRegion ?? ""}'),
+                if (selectedHeadCashier.staffPhoneNumber?.isNotEmpty ?? false)
+                  pw.Text('Phone: ${selectedHeadCashier.staffPhoneNumber ?? ""}'),
+              ],
+              if (dateForHeadCash?.isNotEmpty ?? false)
+                pw.Text('Settlement Date: ${dateForHeadCash ?? ""}'),
+            ] else if (filteredHeadCashiersList.isNotEmpty) ...[
+              // Fallback to first head cashier if no specific selection
+              pw.Text('Head Cashier Name: ${filteredHeadCashiersList.first.staffName ?? ""}'),
+              pw.Text('Region: ${filteredHeadCashiersList.first.staffRegion ?? ""}'),
+              if (filteredHeadCashiersList.first.staffPhoneNumber?.isNotEmpty ?? false)
+                pw.Text('Phone: ${filteredHeadCashiersList.first.staffPhoneNumber ?? ""}'),
+              if (dateForHeadCash?.isNotEmpty ?? false)
+                pw.Text('Settlement Date: ${dateForHeadCash ?? ""}'),
+            ],
+          ];
+        },
+      ),
+    );
+
+    try {
+      final bytes = await pdf.save();
+      if (kIsWeb) {
+        final blob = html.Blob([bytes], 'application/pdf');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        try {
+          final anchor = html.document.createElement('a') as html.AnchorElement
+            ..href = url
+            ..style.display = 'none'
+            ..download = "finance_manager_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf";
+
+          html.document.body?.append(anchor);
+          anchor.click();
+          anchor.remove();
+        } catch (e) {
+          print('Download approach 1 failed: $e');
+          html.window.open(url, "_blank");
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("PDF opened in new tab. Please save it manually."),
+              duration: Duration(seconds: 5),
+            ),
+          );
+        }
+
+        Future.delayed(Duration(seconds: 5), () {
+          html.Url.revokeObjectUrl(url);
+        });
+      } else {
+        // Handle non-web platforms if needed
+      }
+    } catch (e) {
+      print('Error generating PDF: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error generating PDF: $e"),
+          duration: Duration(seconds: 5),
+        ),
+      );
+    }
+  }
+
+
+
 }
+

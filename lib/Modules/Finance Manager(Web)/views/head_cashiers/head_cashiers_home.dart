@@ -57,7 +57,7 @@ class HeadCashiersHome extends StatelessWidget {
                          ],
                        ),
                       ):
-                  CustomTabBarForFM(
+                  buildCustomTabBarWithVacationFilter(
                     tabs: value1.regionsListForFM.isEmpty
                         ? ['All']
                         : ['All', ...value1.regionsListForFM.map((region) => region.regionName).toList()],
@@ -72,10 +72,17 @@ class HeadCashiersHome extends StatelessWidget {
                         regionId = selectedRegionModel.regionId;
                       }
                       value1.searchController.clear();
+                      value1.isVacationFilterActive = false;
                       value1.getHeadCashiers(regionId);
+                      value1.fetchSettlementForCashier(regionId);
+                    },
+                    isVacationActive: value1.isVacationFilterActive,
+                    onVacationToggle: () {
+                      value1.toggleVacationFilter();
                     },
                   ),
                   getContentForSelectedCategory(selectedCategory, context, value1.regionsListForFM),
+
                 ],
               );
             });
@@ -163,20 +170,17 @@ class HeadCashiersTabsubpage extends StatelessWidget {
                   break;
                 }
               }
-              // for (var cashier in value.cashierDataList) {
-              //   if (cashier.cashierId == staffId) {
-              //     totalAmount = cashier.totalCashReceived;
-              //     break;
-              //   }
-              // }
+
               String formattedAmount = "AED ${totalAmount.toStringAsFixed(2)}";
 
               return InkWell(
-                onTap: () {
-                  provider.showHeadCashierInfo();
+                onTap: ()async {
+                  value.getSettlementDataForHeadCash(regionId);
+                 await value.getStaffNamesFromSettlement(staff.staffRegionId);
+                  provider.showHeadCashierInfo(staff);
+
                 },
                 child: Container(
-                  // Removed height: 130
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
@@ -267,139 +271,13 @@ class HeadCashiersTabsubpage extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              // GestureDetector(
-                              //   onTap: () {
-                              //     showDialog(
-                              //       context: context,
-                              //       builder: (BuildContext context) {
-                              //         return Dialog(
-                              //           shape: RoundedRectangleBorder(
-                              //             borderRadius: BorderRadius.circular(20),
-                              //           ),
-                              //           child: Container(
-                              //             width: MediaQuery.of(context).size.width * 0.8,
-                              //             padding: const EdgeInsets.all(18),
-                              //             child: Column(
-                              //               mainAxisSize: MainAxisSize.min,
-                              //               crossAxisAlignment: CrossAxisAlignment.start,
-                              //               children: [
-                              //                 Row(
-                              //                   children: [
-                              //                     ClipRRect(
-                              //                       borderRadius: BorderRadius.circular(10),
-                              //                       child: Image.network(
-                              //                         "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${staff.staffImage}",
-                              //                         width: 80,
-                              //                         height: 80,
-                              //                         fit: BoxFit.cover,
-                              //                         errorBuilder: (context, error, stackTrace) {
-                              //                           return Container(
-                              //                             width: 80,
-                              //                             height: 80,
-                              //                             color: Colors.grey[300],
-                              //                             child: const Icon(
-                              //                               Icons.person,
-                              //                               size: 40,
-                              //                               color: Colors.grey,
-                              //                             ),
-                              //                           );
-                              //                         },
-                              //                       ),
-                              //                     ),
-                              //                     const SizedBox(width: 15),
-                              //                     Expanded(
-                              //                       child: Column(
-                              //                         crossAxisAlignment: CrossAxisAlignment.start,
-                              //                         children: [
-                              //                           Text(
-                              //                             staff.staffName,
-                              //                             style: TextStyle(
-                              //                               fontSize: 18,
-                              //                               fontWeight: FontWeight.bold,
-                              //                               color: Colors.black,
-                              //                             ),
-                              //                           ),
-                              //                           const SizedBox(height: 5),
-                              //                           Text(
-                              //                             "EMP ID : ${staff.staffEmployeeId}",
-                              //                             style: TextStyle(
-                              //                               fontSize: 14,
-                              //                               color: Colors.black54,
-                              //                             ),
-                              //                           ),
-                              //                           const SizedBox(height: 5),
-                              //                           Row(
-                              //                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              //                             children: [
-                              //                               const Text(
-                              //                                 "Today Closed Amount",
-                              //                                 style: TextStyle(
-                              //                                   fontSize: 14,
-                              //                                   color: Colors.black54,
-                              //                                 ),
-                              //                               ),
-                              //                               Text(
-                              //                                 formattedAmount,
-                              //                                 style: TextStyle(
-                              //                                   fontSize: 14,
-                              //                                   color: blue3F9D,
-                              //                                   fontWeight: FontWeight.w400,
-                              //                                 ),
-                              //                               ),
-                              //                             ],
-                              //                           ),
-                              //                         ],
-                              //                       ),
-                              //                     ),
-                              //                   ],
-                              //                 ),
-                              //                 const SizedBox(height: 20),
-                              //                 Row(
-                              //                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              //                   children: [
-                              //                     const SizedBox(width: 10),
-                              //                     Expanded(
-                              //                       child: OutlinedButton(
-                              //                         onPressed: () {
-                              //                           // provider.showHeadCashierEditPagee(staff);
-                              //                           Navigator.of(context).pop(); // Changed from back(context)
-                              //                         },
-                              //                         style: OutlinedButton.styleFrom(
-                              //                           side: BorderSide.none,
-                              //                           shape: RoundedRectangleBorder(
-                              //                             borderRadius: BorderRadius.circular(10),
-                              //                           ),
-                              //                           padding: const EdgeInsets.symmetric(vertical: 12),
-                              //                           shadowColor: Colors.black.withOpacity(0.2),
-                              //                           elevation: 4,
-                              //                           backgroundColor: Colors.white,
-                              //                         ),
-                              //                         child: const Text(
-                              //                           "Edit",
-                              //                           style: TextStyle(
-                              //                             fontSize: 14,
-                              //                             color: Colors.black,
-                              //                             fontWeight: FontWeight.w500,
-                              //                           ),
-                              //                         ),
-                              //                       ),
-                              //                     ),
-                              //                   ],
-                              //                 ),
-                              //               ],
-                              //             ),
-                              //           ),
-                              //         );
-                              //       },
-                              //     );
-                              //   },
-                              //   child: CircleAvatar(
-                              //     backgroundColor: blue8ED0,
-                              //     radius: 14,
-                              //     child: const Icon(Icons.more_vert, color: Colors.white, size: 16),
-                              //   ),
-                              // ),
-                              SizedBox(height: 4), // Reduced from sizedBoxHT8
+                              Text_Widget(
+                                text: staff.vacationCustomer,
+                                fontSize: 15,
+                                fontweight: FontWeight.w500,
+                                color: Colors.red,
+                              ),
+                              SizedBox(height: 20), // Reduced from sizedBoxHT8
                               Text_Widget(
                                 text: formattedAmount,
                                 fontSize: 16,
@@ -492,4 +370,49 @@ class CustomTabBarForFM extends StatelessWidget {
       },
     );
   }
+}
+
+Widget buildCustomTabBarWithVacationFilter({
+  required List<String> tabs,
+  required Function(String) onTabChanged,
+  required bool isVacationActive,
+  required VoidCallback onVacationToggle,
+}) {
+  return Row(
+    children: [
+      Expanded(
+        child: CustomTabBarForFM(
+          tabs: tabs,
+          onTabChanged: onTabChanged,
+        ),
+      ),
+
+
+      Padding(
+        padding: const EdgeInsets.only(left: 10),
+        child: InkWell(
+          onTap: onVacationToggle,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: isVacationActive ? Colors.red : Colors.white,
+              border: Border.all(
+                color: isVacationActive ? Colors.red : Colors.grey,
+                width: 1,
+              ),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              "On Vacation",
+              style: TextStyle(
+                color: isVacationActive ? Colors.white : Colors.black,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 }

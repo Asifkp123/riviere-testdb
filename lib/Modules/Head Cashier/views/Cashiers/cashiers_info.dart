@@ -1333,7 +1333,7 @@ class CashiersDetailsScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    // Filter lists to exclude "Bottle Loss" (index 4) when isSearchingExecutive is true
+
     List<String> filteredHeadname = value.isSearchingExecutive
         ? headname.asMap().entries.where((entry) => entry.key != 4).map((entry) => entry.value).toList()
         : headname;
@@ -1430,7 +1430,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                       ),
                       sizedBoxHT5,
                       Text_Widget(
-                        text: "EMP ID :${staff?.staffEmployeeId ?? 'No EMP ID'}",
+                          text: "EMP ID :${staff?.staffEmployeeId ?? 'No EMP ID'}",
                         fontSize: 10,
                         fontweight: FontWeight.w400,
                         color: grey5454,

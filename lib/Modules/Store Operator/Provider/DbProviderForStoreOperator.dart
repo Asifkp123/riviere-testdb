@@ -103,8 +103,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         if (querySnapshot.docs.isEmpty) {
           DateTime day = DateTime.now();
           DateTime firstDate = DateTime(day.year, day.month, day.day);
-          DateTime endDate = firstDate.add(
-              const Duration(hours: 23, seconds: 59, minutes: 59));
+          DateTime endDate = firstDate.add( Duration(hours: 23, seconds: 59, minutes: 59));
           querySnapshot = await FirebaseFirestore.instance
               .collection("STOCK_TRANSFER")
               .where("ROUTE_NUMBER", arrayContains: nameOrRoute)
