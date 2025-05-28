@@ -2694,6 +2694,7 @@ class MainProvider with ChangeNotifier {
   int get selectedServiceTechPageIndex => _selectedServiceTechPageIndex;
 
   void setServiceTechCategory(String category) {
+
     _selectedServiceTechCategory = category;
     notifyListeners();
   }

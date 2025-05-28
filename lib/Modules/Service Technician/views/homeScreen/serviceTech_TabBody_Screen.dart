@@ -259,16 +259,16 @@ class IssueListScreen extends StatelessWidget {
                   return Center(child: Text("Error: ${controller.error}"));
                 }
 
-                if (controller.allFacilityserviceRequests.isEmpty) {
+                if (controller.filteredAllFacilityServiceRequests.isEmpty) {
                   return const Center(child: Text("No Service Requests"));
                 }
 
                 return ListView.builder(
                   physics: const NeverScrollableScrollPhysics(),
                   shrinkWrap: true,
-                  itemCount: controller.allFacilityserviceRequests.length,
+                  itemCount: controller.filteredAllFacilityServiceRequests.length,
                   itemBuilder: (context, index) {
-                    final request = controller.allFacilityserviceRequests[index];
+                    final request = controller.filteredAllFacilityServiceRequests[index];
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                       child: InkWell(
@@ -838,16 +838,16 @@ class SalesIssueListScreen extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.allserviceRequests.isEmpty) {
+          if (controller.filteredAllServiceRequests.isEmpty) {
             return const Center(child: Text("No Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.allserviceRequests.length,
+            itemCount: controller.filteredAllServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.allserviceRequests[index];
+              final request = controller.filteredAllServiceRequests[index];
               print(index);
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4,vertical: 8),
@@ -1525,16 +1525,16 @@ class IssueListScreenPickedUp extends StatelessWidget {
           return Center(child: Text("Error: ${controller.error}"));
         }
 
-        if (controller.pickedupfacilityserviceRequests.isEmpty) {
+        if (controller.filteredPickedUpFacilityServiceRequests.isEmpty) {
           return const Center(child: Text("No Pickedup Service Requests"));
         }
 
         return ListView.builder(
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
-          itemCount: controller.pickedupfacilityserviceRequests.length,
+          itemCount: controller.filteredPickedUpFacilityServiceRequests.length,
           itemBuilder: (context, index) {
-            final request = controller.pickedupfacilityserviceRequests[index];
+            final request = controller.filteredPickedUpFacilityServiceRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -1857,7 +1857,7 @@ class IssueCardPickedUp extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.pickedupfacilityserviceRequests.isEmpty) {
+          if (controller.filteredPickedUpFacilityServiceRequests.isEmpty) {
             return const Center(child: Text("No Pickedup Service Requests"));
           }
         return Container(
@@ -1877,9 +1877,9 @@ class IssueCardPickedUp extends StatelessWidget {
             child: ListView.builder(
                 physics: const NeverScrollableScrollPhysics(),
                 shrinkWrap: true,
-                itemCount: controller.pickedupfacilityserviceRequests.length,
+                itemCount: controller.filteredPickedUpFacilityServiceRequests.length,
                 itemBuilder: (context, index) {
-                  final request = controller.pickedupfacilityserviceRequests[index];
+                  final request = controller.filteredPickedUpFacilityServiceRequests[index];
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -2194,16 +2194,16 @@ class SalesIssueListScreenPickedUp extends StatelessWidget {
           return Center(child: Text("Error: ${controller.error}"));
         }
 
-        if (controller.pickedupserviceRequests.isEmpty) {
+        if (controller.filteredPickedUpServiceRequests.isEmpty) {
           return const Center(child: Text("No Pickedup Service Requests"));
         }
 
         return ListView.builder(
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
-          itemCount: controller.pickedupserviceRequests.length,
+          itemCount: controller.filteredPickedUpServiceRequests.length,
           itemBuilder: (context, index) {
-            final request = controller.pickedupserviceRequests[index];
+            final request = controller.filteredPickedUpServiceRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -2925,16 +2925,16 @@ class IssueListScreenPending extends StatelessWidget {
           return Center(child: Text('Error: ${controller.error}'));
         }
 
-        if (controller.servicePendingRequests.isEmpty) {
+        if (controller.filteredServiceFacilityPendingRequests.isEmpty) {
           return const Center(child: Text('No Pending Service Requests'));
         }
 
         return ListView.builder(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          itemCount: controller.servicePendingRequests.length,
+          itemCount: controller.filteredServiceFacilityPendingRequests.length,
           shrinkWrap: true,
           itemBuilder: (context, index) {
-            final request = controller.servicePendingRequests[index];
+            final request = controller.filteredServiceFacilityPendingRequests[index];
             return InkWell(
               onTap: () => callNext(
                 FacilityPendingServiceDetailsScreen(
@@ -3286,15 +3286,15 @@ class SalesIssueListScreenPending extends StatelessWidget {
           return Center(child: Text('Error: ${controller.error}'));
         }
 
-        if (controller.servicePendingRequests.isEmpty) {
+        if (controller.filteredServicePendingRequests.isEmpty) {
           return const Center(child: Text('No Pending Service Requests'));
         }
 
         return ListView.builder(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          itemCount: controller.servicePendingRequests.length,
+          itemCount: controller.filteredServicePendingRequests.length,
           itemBuilder: (context, index) {
-            final request = controller.servicePendingRequests[index];
+            final request = controller.filteredServicePendingRequests[index];
 
             return InkWell(
               onTap: () => callNext(
@@ -3793,16 +3793,16 @@ class IssueListScreenInProgress extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.inprogressfacilityserviceRequests.isEmpty) {
+          if (controller.filteredInProgressFacilityServiceRequests.isEmpty) {
             return const Center(child: Text("No In progress Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.inprogressfacilityserviceRequests.length,
+            itemCount: controller.filteredInProgressFacilityServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.inprogressfacilityserviceRequests[index];
+              final request = controller.filteredInProgressFacilityServiceRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -4165,16 +4165,16 @@ class SalesIssueListScreenInProgress extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.inprogressserviceRequests.isEmpty) {
+          if (controller.filteredInProgressServiceRequests.isEmpty) {
             return const Center(child: Text("No In progress Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.inprogressserviceRequests.length,
+            itemCount: controller.filteredInProgressServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.inprogressserviceRequests[index];
+              final request = controller.filteredInProgressServiceRequests[index];
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                 child: InkWell(
@@ -4683,16 +4683,16 @@ required this.userPhoto,
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.postponedfacilityserviceRequests.isEmpty) {
+          if (controller.filteredPostponedFacilityServiceRequests.isEmpty) {
             return const Center(child: Text("No Postponed Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.postponedfacilityserviceRequests.length,
+            itemCount: controller.filteredPostponedFacilityServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.postponedfacilityserviceRequests[index];
+              final request = controller.filteredPostponedFacilityServiceRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -5082,16 +5082,16 @@ required this.userPhoto,
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.postponedserviceRequests.isEmpty) {
+          if (controller.filteredPostponedServiceRequests.isEmpty) {
             return const Center(child: Text("No Postponed Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.postponedserviceRequests.length,
+            itemCount: controller.filteredPostponedServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.postponedserviceRequests[index];
+              final request = controller.filteredPostponedServiceRequests[index];
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                 child: InkWell(
@@ -5620,16 +5620,16 @@ class IssueListScreenInServiced extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.servicefacilityRequests.isEmpty) {
+          if (controller.filteredServiceFacilityRequests.isEmpty) {
             return const Center(child: Text("No  Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.servicefacilityRequests.length,
+            itemCount: controller.filteredServiceFacilityRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.servicefacilityRequests[index];
+              final request = controller.filteredServiceFacilityRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -5954,16 +5954,16 @@ class SalesIssueListScreenInServiced extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.serviceRequests.isEmpty) {
+          if (controller.filteredServiceRequests.isEmpty) {
             return const Center(child: Text("No  Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.serviceRequests.length,
+            itemCount: controller.filteredServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.serviceRequests[index];
+              final request = controller.filteredServiceRequests[index];
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                 child: InkWell(
@@ -6433,16 +6433,16 @@ class IssueListScreenInReturned extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.returnedfacilityRequests.isEmpty) {
+          if (controller.filteredReturnedFacilityRequests.isEmpty) {
             return const Center(child: Text("No Returned Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.returnedfacilityRequests.length,
+            itemCount: controller.filteredReturnedFacilityRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.returnedfacilityRequests[index];
+              final request = controller.filteredReturnedFacilityRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -6763,16 +6763,16 @@ class SalesIssueListScreenInReturned extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.returnedRequests.isEmpty) {
+          if (controller.filteredReturnedRequests.isEmpty) {
             return const Center(child: Text("No Returned Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.returnedRequests.length,
+            itemCount: controller.filteredReturnedRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.returnedRequests[index];
+              final request = controller.filteredReturnedRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -7252,16 +7252,16 @@ class IssueListScreenInCompleted extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.completedfacilityRequests.isEmpty) {
+          if (controller.filteredCompletedFacilityRequests.isEmpty) {
             return const Center(child: Text("No completed Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.completedfacilityRequests.length,
+            itemCount: controller.filteredCompletedFacilityRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.completedfacilityRequests[index];
+              final request = controller.filteredCompletedFacilityRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -7586,16 +7586,16 @@ class SalesIssueListScreenInCompleted extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.approvedserviceRequests.isEmpty) {
+          if (controller.filteredApprovedServiceRequests.isEmpty) {
             return const Center(child: Text("No Completed Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.approvedserviceRequests.length,
+            itemCount: controller.filteredApprovedServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.approvedserviceRequests[index];
+              final request = controller.filteredApprovedServiceRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(

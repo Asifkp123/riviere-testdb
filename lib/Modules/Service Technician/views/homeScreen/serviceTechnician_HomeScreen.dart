@@ -29,6 +29,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
   String userPhoto;
 
   String? selectedServiceCategory;
+  final GlobalKey<SearchBarWidgetState> _searchBarKey = GlobalKey();
    ServiceTechnicianHomeScreen({super.key,this.selectedServiceCategory,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
 
   @override
@@ -297,6 +298,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     SearchBar_Widget(
+                      key: _searchBarKey,
                       label: "Search Serial Number , Product ",
                       length: width / 1.5,
                       iconColor: black1616,
@@ -426,7 +428,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                    Consumer3<MainProvider,Servicerequestcontrollers,ServiceTechProvider>(
                     builder: (context, provider,serReq, tech,child) {
                     final selectedCategory = provider.selectedServiceTechCategory;
-
+                    // provider.clearSearchQuery();
                     final selected = tech.selectedCategoryForServiceTech;
                     print(selectedCategory+"categoryyyyy");
                     print(selected+"categoryyyyysa");

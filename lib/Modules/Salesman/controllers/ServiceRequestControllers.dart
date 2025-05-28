@@ -419,7 +419,44 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
   List<ServiceRequestSalesMan> get completedfacilityRequests =>
       _completedfacilityRequests;
+  List<ServiceRequestSalesMan> _filteredAllServiceRequests = [];
+  List<ServiceRequestSalesMan> _filteredAllFacilityServiceRequests = [];
+  List<ServiceRequestSalesMan> _filteredPendingServiceRequests = [];
+  List<ServiceRequestSalesMan> _filteredPickedUpServiceRequests = [];
+  List<ServiceRequestSalesMan> _filteredPickedUpFacilityServiceRequests = [];
+  List<ServiceRequestSalesMan> _filteredServicePendingRequests = [];
+  List<ServiceRequestSalesMan> _filteredServiceFacilityPendingRequests = [];
+  List<ServiceRequestSalesMan> _filteredInProgressServiceRequests = [];
+  List<ServiceRequestSalesMan> _filteredInProgressFacilityServiceRequests = [];
+  List<ServiceRequestSalesMan> _filteredPostponedServiceRequests = [];
+  List<ServiceRequestSalesMan> _filteredPostponedFacilityServiceRequests = [];
+  List<ServiceRequestSalesMan> _filteredServiceRequests = [];
+  List<ServiceRequestSalesMan> _filteredServiceFacilityRequests = [];
+  List<ServiceRequestSalesMan> _filteredReturnedRequests = [];
+  List<ServiceRequestSalesMan> _filteredReturnedFacilityRequests = [];
+  List<ServiceRequestSalesMan> _filteredApprovedServiceRequests = [];
+  List<ServiceRequestSalesMan> _filteredCompletedFacilityRequests = [];
+  String get searchQuery => _searchQuery;
 
+  // Getter for filtered lists (example for one category, add for others as needed)
+  List<ServiceRequestSalesMan> get filteredAllServiceRequests => _filteredAllServiceRequests;
+  List<ServiceRequestSalesMan> get filteredAllFacilityServiceRequests => _filteredAllFacilityServiceRequests;
+  List<ServiceRequestSalesMan> get filteredPendingServiceRequests => _filteredPendingServiceRequests;
+  List<ServiceRequestSalesMan> get filteredPickedUpServiceRequests => _filteredPickedUpServiceRequests;
+  List<ServiceRequestSalesMan> get filteredPickedUpFacilityServiceRequests => _filteredPickedUpFacilityServiceRequests;
+  List<ServiceRequestSalesMan> get filteredServicePendingRequests => _filteredServicePendingRequests;
+  List<ServiceRequestSalesMan> get filteredServiceFacilityPendingRequests => _filteredServiceFacilityPendingRequests;
+  List<ServiceRequestSalesMan> get filteredInProgressServiceRequests => _filteredInProgressServiceRequests;
+  List<ServiceRequestSalesMan> get filteredInProgressFacilityServiceRequests => _filteredInProgressFacilityServiceRequests;
+  List<ServiceRequestSalesMan> get filteredPostponedServiceRequests => _filteredPostponedServiceRequests;
+  List<ServiceRequestSalesMan> get filteredPostponedFacilityServiceRequests => _filteredPostponedFacilityServiceRequests;
+  List<ServiceRequestSalesMan> get filteredServiceRequests => _filteredServiceRequests;
+  List<ServiceRequestSalesMan> get filteredServiceFacilityRequests => _filteredServiceFacilityRequests;
+  List<ServiceRequestSalesMan> get filteredReturnedRequests => _filteredReturnedRequests;
+  List<ServiceRequestSalesMan> get filteredReturnedFacilityRequests => _filteredReturnedFacilityRequests;
+  List<ServiceRequestSalesMan> get filteredApprovedServiceRequests => _filteredApprovedServiceRequests;
+  List<ServiceRequestSalesMan> get filteredCompletedFacilityRequests => _filteredCompletedFacilityRequests;
+  String _searchQuery = '';
   String? get error => _error;
   List<Map<String, dynamic>> _salesProducts = []; // To store Sales products
   List<Map<String, dynamic>> _facilityProducts = [
@@ -512,87 +549,6 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-
-
-  Future<void> fetchAllServiceRequests(String salesmanroute) async {
-    try {
-      _isLoading = true;
-      _error = null;
-      notifyListeners();
-
-      final db = FirebaseFirestore.instance;
-      final querySnapshot = await db
-          .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: salesmanroute)
-          .get();
-
-      _allserviceRequests = querySnapshot.docs
-          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
-          .toList();
-
-
-      if (_allserviceRequests.isEmpty) {
-        print("Warning: serviceRequests is empty. No customer IDs to process.");
-        _allserviceRequests = [];
-        _salesProducts = [];
-        _isLoading = false;
-        notifyListeners();
-        return;
-      }
-      List<String> customerIds = _allserviceRequests
-          .map((request) => request.customerId)
-          .toSet()
-          .toList();
-
-
-      List<Map<String, dynamic>> salesProducts = [];
-      List<String> salesCustomerIds = [];
-      for (String customerId in customerIds) {
-        final customerSnapshot = await db
-            .collection('CUSTOMERS')
-            .where('CUSTOMER_ID', isEqualTo: customerId)
-            .get();
-
-        for (var doc in customerSnapshot.docs) {
-          var customerData = doc.data();
-          if (customerData.containsKey('PRODUCTS') &&
-              customerData['PRODUCTS'] is Map) {
-            Map<String, dynamic> products = customerData['PRODUCTS'];
-            products.forEach((productName, productDetails) {
-              if (productDetails['PLAN'] == 'Sale') {
-                salesProducts.add({
-                  'CUSTOMER_ID': customerId,
-                  'PRODUCT_NAME': productName,
-                  'PRODUCT_DETAILS': productDetails,
-                });
-                salesCustomerIds.add(customerId);
-              }
-            });
-          }
-        }
-      }
-
-      _allserviceRequests = _allserviceRequests
-          .where((request) => salesCustomerIds.contains(request.customerId))
-          .toList();
-
-      _salesProducts = salesProducts;
-
-      _isLoading = false;
-      notifyListeners();
-
-      print("Fetched ${_allserviceRequests
-          .length}  service requests for route: $salesmanroute");
-      print("Fetched ${_salesProducts
-          .length} sale products with Five Gallon Bottle for customers.");
-    } catch (e) {
-      print('Error fetching service requests or products: $e');
-      _error = e.toString();
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
   List<String> allRoutes = ["All"];
   List<String> routeNumbers = ["All"];
   List<String> routeNumber = ["Select Route"];
@@ -628,119 +584,6 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
 
-  Future<void> fetchAllFacilityServiceRequests(String salesmanroute) async {
-    try {
-      _isLoading = true;
-      _error = null;
-      notifyListeners();
-
-      final db = FirebaseFirestore.instance;
-      final querySnapshot = await db
-          .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: salesmanroute)
-          .get();
-
-      _allFacilityserviceRequests = querySnapshot.docs
-          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
-          .toList();
-
-      // Step 1: Extract customer IDs from _allFacilityserviceRequests (not _allserviceRequests)
-      if (_allFacilityserviceRequests.isEmpty) {
-        print(
-            "Warning: _allFacilityserviceRequests is empty. No customer IDs to process.");
-        _allFacilityserviceRequests = [];
-        _facilityProducts = [];
-        _isLoading = false;
-        notifyListeners();
-        return;
-      }
-      List<String> customerIds = _allFacilityserviceRequests
-          .map((request) => request.customerId)
-          .toSet()
-          .toList();
-
-      // Rest of the code remains the same...
-      List<Map<String, dynamic>> facilityProducts = [];
-      List<String> facilityCustomerIds = [];
-      for (String customerId in customerIds) {
-        final customerSnapshot = await db
-            .collection('CUSTOMERS')
-            .where('CUSTOMER_ID', isEqualTo: customerId)
-            .get();
-
-        for (var doc in customerSnapshot.docs) {
-          var customerData = doc.data();
-          if (customerData.containsKey('PRODUCTS') &&
-              customerData['PRODUCTS'] is Map) {
-            Map<String, dynamic> products = customerData['PRODUCTS'];
-            products.forEach((productName, productDetails) {
-              if (productDetails['PLAN'] == 'Facility') {
-                facilityProducts.add({
-                  'CUSTOMER_ID': customerId,
-                  'PRODUCT_NAME': productName,
-                  'PRODUCT_DETAILS': productDetails,
-                });
-                facilityCustomerIds.add(customerId);
-              }
-            });
-          }
-        }
-      }
-
-      _allFacilityserviceRequests = _allFacilityserviceRequests
-          .where((request) => facilityCustomerIds.contains(request.customerId))
-          .toList();
-
-      _facilityProducts = facilityProducts;
-
-      _isLoading = false;
-      notifyListeners();
-
-      print("Fetched ${_allFacilityserviceRequests
-          .length} facility service requests for route: $salesmanroute");
-      print("Fetched ${facilityProducts
-          .length} facility products with Five Gallon Bottle for customers.");
-    } catch (e) {
-      print('Error fetching service requests or products: $e');
-      _error = e.toString();
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> fetchPendingServiceRequests(String salesmanroute) async {
-    print(salesmanroute + "dddddddddd");
-    try {
-      _isLoading = true;
-      _error = null;
-      notifyListeners();
-
-      final db = FirebaseFirestore.instance;
-      final querySnapshot = await db
-          .collection('SERVICE_REQUEST')
-          .where('REQUEST_STATUS',
-          whereIn: ['PENDING', 'SERVICED', 'RETURNED FROM STORE'])
-          .where('ROUTE', isEqualTo: salesmanroute)
-          .get();
-
-
-      _pendingserviceRequests = querySnapshot.docs
-          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
-          .toList();
-      _pendingServiceRequestsCount = _pendingserviceRequests.length;
-      _isLoading = false;
-      notifyListeners();
-      print("Fetched ${_pendingserviceRequests
-          .length} pending service requests for addedById: ");
-    } catch (e) {
-      print('Error fetching service requests: $e');
-      _pendingServiceRequestsCount = 0; // Reset count on error
-      _pendingserviceRequests = [];
-      _error = e.toString();
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
 
   Future<void> pickUpServiceRequest(String requestId) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
@@ -840,6 +683,350 @@ class Servicerequestcontrollers extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Setter for search query
+  void setSearchQuery(String query) {
+    _searchQuery = query.toLowerCase();
+    filterServiceRequests();
+    notifyListeners();
+  }
+  void filterServiceRequests() {
+    if (_searchQuery.isEmpty) {
+      _filteredAllServiceRequests = List.from(_allserviceRequests);
+      _filteredAllFacilityServiceRequests = List.from(_allFacilityserviceRequests);
+      _filteredPendingServiceRequests = List.from(_pendingserviceRequests);
+      _filteredPickedUpServiceRequests = List.from(_pickedupserviceRequests);
+      _filteredPickedUpFacilityServiceRequests = List.from(_pickedupfacilityserviceRequests);
+      _filteredServicePendingRequests = List.from(_servicePendingRequests);
+      _filteredServiceFacilityPendingRequests = List.from(_servicefacilityPendingRequests);
+      _filteredInProgressServiceRequests = List.from(_inprogressserviceRequests);
+      _filteredInProgressFacilityServiceRequests = List.from(_inprogressfacilityserviceRequests);
+      _filteredPostponedServiceRequests = List.from(_postponedserviceRequests);
+      _filteredPostponedFacilityServiceRequests = List.from(_postponedfacilityserviceRequests);
+      _filteredServiceRequests = List.from(_serviceRequests);
+      _filteredServiceFacilityRequests = List.from(_servicefacilityRequests);
+      _filteredReturnedRequests = List.from(_returnedRequests);
+      _filteredReturnedFacilityRequests = List.from(_returnedfacilityRequests);
+      _filteredApprovedServiceRequests = List.from(_approvedserviceRequests);
+      _filteredCompletedFacilityRequests = List.from(_completedfacilityRequests);
+
+      print('Search query is empty. Resetting to original lists.');
+      print('All Service Requests: ${_filteredAllServiceRequests.length} items');
+      print('All Facility Service Requests: ${_filteredAllFacilityServiceRequests.length} items');
+      // ... other print statements ...
+    } else {
+      _filteredAllServiceRequests = _allserviceRequests.where((request) {
+        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
+            request.customerName.toLowerCase().contains(_searchQuery) ||
+            request.complaintTitle.toLowerCase().contains(_searchQuery);
+      }).toList();
+
+      _filteredAllFacilityServiceRequests = _allFacilityserviceRequests.where((request) {
+        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
+            request.customerName.toLowerCase().contains(_searchQuery) ||
+            request.complaintTitle.toLowerCase().contains(_searchQuery);
+      }).toList();
+
+      _filteredPendingServiceRequests = _pendingserviceRequests.where((request) {
+        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
+            request.customerName.toLowerCase().contains(_searchQuery) ||
+            request.complaintTitle.toLowerCase().contains(_searchQuery);
+      }).toList();
+
+      _filteredPickedUpServiceRequests = _pickedupserviceRequests.where((request) {
+        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
+            request.customerName.toLowerCase().contains(_searchQuery) ||
+            request.complaintTitle.toLowerCase().contains(_searchQuery);
+      }).toList();
+
+      _filteredPickedUpFacilityServiceRequests = _pickedupfacilityserviceRequests.where((request) {
+        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
+            request.customerName.toLowerCase().contains(_searchQuery) ||
+            request.complaintTitle.toLowerCase().contains(_searchQuery);
+      }).toList();
+
+      _filteredServicePendingRequests = _servicePendingRequests.where((request) {
+        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
+            request.customerName.toLowerCase().contains(_searchQuery) ||
+            request.complaintTitle.toLowerCase().contains(_searchQuery);
+      }).toList();
+
+      _filteredServiceFacilityPendingRequests = _servicefacilityPendingRequests.where((request) {
+        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
+            request.customerName.toLowerCase().contains(_searchQuery) ||
+            request.complaintTitle.toLowerCase().contains(_searchQuery);
+      }).toList();
+
+      _filteredInProgressServiceRequests = _inprogressserviceRequests.where((request) {
+        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
+            request.customerName.toLowerCase().contains(_searchQuery) ||
+            request.complaintTitle.toLowerCase().contains(_searchQuery);
+      }).toList();
+
+      _filteredInProgressFacilityServiceRequests = _inprogressfacilityserviceRequests.where((request) {
+        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
+            request.customerName.toLowerCase().contains(_searchQuery) ||
+            request.complaintTitle.toLowerCase().contains(_searchQuery);
+      }).toList();
+
+      _filteredPostponedServiceRequests = _postponedserviceRequests.where((request) {
+        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
+            request.customerName.toLowerCase().contains(_searchQuery) ||
+            request.complaintTitle.toLowerCase().contains(_searchQuery);
+      }).toList();
+
+      _filteredPostponedFacilityServiceRequests = _postponedfacilityserviceRequests.where((request) {
+        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
+            request.customerName.toLowerCase().contains(_searchQuery) ||
+            request.complaintTitle.toLowerCase().contains(_searchQuery);
+      }).toList();
+
+      _filteredServiceRequests = _serviceRequests.where((request) {
+        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
+            request.customerName.toLowerCase().contains(_searchQuery) ||
+            request.complaintTitle.toLowerCase().contains(_searchQuery);
+      }).toList();
+
+      _filteredServiceFacilityRequests = _servicefacilityRequests.where((request) {
+        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
+            request.customerName.toLowerCase().contains(_searchQuery) ||
+            request.complaintTitle.toLowerCase().contains(_searchQuery);
+      }).toList();
+
+      _filteredReturnedRequests = _returnedRequests.where((request) {
+        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
+            request.customerName.toLowerCase().contains(_searchQuery) ||
+            request.complaintTitle.toLowerCase().contains(_searchQuery);
+      }).toList();
+
+      _filteredReturnedFacilityRequests = _returnedfacilityRequests.where((request) {
+        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
+            request.customerName.toLowerCase().contains(_searchQuery) ||
+            request.complaintTitle.toLowerCase().contains(_searchQuery);
+      }).toList();
+
+      _filteredApprovedServiceRequests = _approvedserviceRequests.where((request) {
+        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
+            request.customerName.toLowerCase().contains(_searchQuery) ||
+            request.complaintTitle.toLowerCase().contains(_searchQuery);
+      }).toList();
+
+      _filteredCompletedFacilityRequests = _completedfacilityRequests.where((request) {
+        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
+            request.customerName.toLowerCase().contains(_searchQuery) ||
+            request.complaintTitle.toLowerCase().contains(_searchQuery);
+      }).toList();
+
+      print('Search query: $_searchQuery');
+      print('Filtered All Service Requests: ${_filteredAllServiceRequests.length} items');
+      _filteredAllServiceRequests.forEach((request) {
+        print('  - Service Request ID: ${request.serviceRequestId}, Customer Name: ${request.customerName}, Complaint Title: ${request.complaintTitle}');
+      });
+      print('Filtered All Facility Service Requests: ${_filteredAllFacilityServiceRequests.length} items');
+      _filteredAllFacilityServiceRequests.forEach((request) {
+        print('  - Service Request ID: ${request.serviceRequestId}, Customer Name: ${request.customerName}, Complaint Title: ${request.complaintTitle}');
+      });
+      // ... other print statements ...
+    }
+  }
+  Future<void> fetchAllServiceRequests(String salesmanroute) async {
+    try {
+      _isLoading = true;
+      _error = null;
+      notifyListeners();
+
+      final db = FirebaseFirestore.instance;
+      final querySnapshot = await db
+          .collection('SERVICE_REQUEST')
+          .where('ROUTE', isEqualTo: salesmanroute)
+          .get();
+
+      _allserviceRequests = querySnapshot.docs
+          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
+          .toList();
+
+
+      if (_allserviceRequests.isEmpty) {
+        print("Warning: serviceRequests is empty. No customer IDs to process.");
+        _allserviceRequests = [];
+        _filteredAllServiceRequests = [];
+        _salesProducts = [];
+        _isLoading = false;
+        notifyListeners();
+        return;
+      }
+      List<String> customerIds = _allserviceRequests
+          .map((request) => request.customerId)
+          .toSet()
+          .toList();
+
+
+      List<Map<String, dynamic>> salesProducts = [];
+      List<String> salesCustomerIds = [];
+      for (String customerId in customerIds) {
+        final customerSnapshot = await db
+            .collection('CUSTOMERS')
+            .where('CUSTOMER_ID', isEqualTo: customerId)
+            .get();
+
+        for (var doc in customerSnapshot.docs) {
+          var customerData = doc.data();
+          if (customerData.containsKey('PRODUCTS') &&
+              customerData['PRODUCTS'] is Map) {
+            Map<String, dynamic> products = customerData['PRODUCTS'];
+            products.forEach((productName, productDetails) {
+              if (productDetails['PLAN'] == 'Sale') {
+                salesProducts.add({
+                  'CUSTOMER_ID': customerId,
+                  'PRODUCT_NAME': productName,
+                  'PRODUCT_DETAILS': productDetails,
+                });
+                salesCustomerIds.add(customerId);
+              }
+            });
+          }
+        }
+      }
+
+      _allserviceRequests = _allserviceRequests
+          .where((request) => salesCustomerIds.contains(request.customerId))
+          .toList();
+
+      _salesProducts = salesProducts;
+      filterServiceRequests();
+      _isLoading = false;
+      notifyListeners();
+
+      print("Fetched ${_allserviceRequests
+          .length}  service requests for route: $salesmanroute");
+      print("Fetched ${_salesProducts
+          .length} sale products with Five Gallon Bottle for customers.");
+    } catch (e) {
+      print('Error fetching service requests or products: $e');
+      _error = e.toString();
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+
+
+
+  Future<void> fetchAllFacilityServiceRequests(String salesmanroute) async {
+    try {
+      _isLoading = true;
+      _error = null;
+      notifyListeners();
+
+      final db = FirebaseFirestore.instance;
+      final querySnapshot = await db
+          .collection('SERVICE_REQUEST')
+          .where('ROUTE', isEqualTo: salesmanroute)
+          .get();
+
+      _allFacilityserviceRequests = querySnapshot.docs
+          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
+          .toList();
+
+      // Step 1: Extract customer IDs from _allFacilityserviceRequests (not _allserviceRequests)
+      if (_allFacilityserviceRequests.isEmpty) {
+        print(
+            "Warning: _allFacilityserviceRequests is empty. No customer IDs to process.");
+        _allFacilityserviceRequests = [];
+        _filteredAllFacilityServiceRequests = [];
+        _facilityProducts = [];
+        _isLoading = false;
+        notifyListeners();
+        return;
+      }
+      List<String> customerIds = _allFacilityserviceRequests
+          .map((request) => request.customerId)
+          .toSet()
+          .toList();
+
+      // Rest of the code remains the same...
+      List<Map<String, dynamic>> facilityProducts = [];
+      List<String> facilityCustomerIds = [];
+      for (String customerId in customerIds) {
+        final customerSnapshot = await db
+            .collection('CUSTOMERS')
+            .where('CUSTOMER_ID', isEqualTo: customerId)
+            .get();
+
+        for (var doc in customerSnapshot.docs) {
+          var customerData = doc.data();
+          if (customerData.containsKey('PRODUCTS') &&
+              customerData['PRODUCTS'] is Map) {
+            Map<String, dynamic> products = customerData['PRODUCTS'];
+            products.forEach((productName, productDetails) {
+              if (productDetails['PLAN'] == 'Facility') {
+                facilityProducts.add({
+                  'CUSTOMER_ID': customerId,
+                  'PRODUCT_NAME': productName,
+                  'PRODUCT_DETAILS': productDetails,
+                });
+                facilityCustomerIds.add(customerId);
+              }
+            });
+          }
+        }
+      }
+
+      _allFacilityserviceRequests = _allFacilityserviceRequests
+          .where((request) => facilityCustomerIds.contains(request.customerId))
+          .toList();
+
+      _facilityProducts = facilityProducts;
+      filterServiceRequests();
+      _isLoading = false;
+      notifyListeners();
+
+      print("Fetched ${_allFacilityserviceRequests
+          .length} facility service requests for route: $salesmanroute");
+      print("Fetched ${facilityProducts
+          .length} facility products with Five Gallon Bottle for customers.");
+    } catch (e) {
+      print('Error fetching service requests or products: $e');
+      _error = e.toString();
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchPendingServiceRequests(String salesmanroute) async {
+    print(salesmanroute + "dddddddddd");
+    try {
+      _isLoading = true;
+      _error = null;
+      notifyListeners();
+
+      final db = FirebaseFirestore.instance;
+      final querySnapshot = await db
+          .collection('SERVICE_REQUEST')
+          .where('REQUEST_STATUS',
+          whereIn: ['PENDING', 'SERVICED', 'RETURNED FROM STORE'])
+          .where('ROUTE', isEqualTo: salesmanroute)
+          .get();
+
+
+      _pendingserviceRequests = querySnapshot.docs
+          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
+          .toList();
+      _pendingServiceRequestsCount = _pendingserviceRequests.length;
+      filterServiceRequests();
+      _isLoading = false;
+
+      notifyListeners();
+      print("Fetched ${_pendingserviceRequests
+          .length} pending service requests for addedById: ");
+    } catch (e) {
+      print('Error fetching service requests: $e');
+      _pendingServiceRequestsCount = 0; // Reset count on error
+      _pendingserviceRequests = [];
+      _error = e.toString();
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
   Future<void> fetchPickUpServiceRequests(String salesmanroute) async {
     try {
       _isLoading = true;
@@ -893,6 +1080,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
 
       _salesProducts = salesProducts;
+      filterServiceRequests();
       _isLoading = false;
       _pickedupserviceRequestsCount = _pickedupserviceRequests.length;
       notifyListeners();
@@ -931,6 +1119,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         print(
             "Warning: _allserviceRequests is empty. No customer IDs to process.");
         _pickedupfacilityserviceRequests = [];
+        _filteredPickedUpFacilityServiceRequests = [];
         _facilityProducts = [];
         _isLoading = false;
         notifyListeners();
@@ -980,7 +1169,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 4: Store the filtered facility products
       _facilityProducts = facilityProducts;
-
+      filterServiceRequests();
       _isLoading = false;
       _pickedupserviceRequestsFacilityCount =
           _pickedupfacilityserviceRequests.length;
@@ -1051,6 +1240,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 3: Store the filtered facility products
       _facilityProducts = facilityProducts;
+      filterServiceRequests();
       _isLoading = false;
       _serviceRequestsCount = _servicePendingRequests.length;
       notifyListeners();
@@ -1089,6 +1279,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         print(
             "Warning: _allserviceRequests is empty. No customer IDs to process.");
         _servicefacilityPendingRequests = [];
+        _filteredServiceFacilityPendingRequests = [];
         _facilityProducts = [];
         _isLoading = false;
         notifyListeners();
@@ -1138,6 +1329,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 4: Store the filtered facility products
       _facilityProducts = facilityProducts;
+      filterServiceRequests();
       _servicePendingRequestsFacilityCount =
           _servicefacilityPendingRequests.length;
       _isLoading = false;
@@ -1179,6 +1371,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         print(
             "Warning: _allserviceRequests is empty. No customer IDs to process.");
         _inprogressserviceRequests = [];
+        _filteredInProgressServiceRequests = [];
         _salesProducts = [];
         _isLoading = false;
         notifyListeners();
@@ -1228,6 +1421,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 4: Store the filtered facility products
       _salesProducts = saleProducts;
+      filterServiceRequests();
       _inprogressserviceRequestsCount = _inprogressserviceRequests.length;
       _isLoading = false;
       notifyListeners();
@@ -1267,6 +1461,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         print(
             "Warning: _allserviceRequests is empty. No customer IDs to process.");
         _inprogressfacilityserviceRequests = [];
+        _filteredInProgressFacilityServiceRequests = [];
         _facilityProducts = [];
         _isLoading = false;
         notifyListeners();
@@ -1316,6 +1511,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 4: Store the filtered facility products
       _facilityProducts = facilityProducts;
+      filterServiceRequests();
       _inprogressserviceRequestsFacilityCount =
           _inprogressfacilityserviceRequests.length;
       _isLoading = false;
@@ -1356,6 +1552,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         print(
             "Warning: _allserviceRequests is empty. No customer IDs to process.");
         _postponedserviceRequests = [];
+        _filteredPostponedServiceRequests = [];
         _salesProducts = [];
         _isLoading = false;
         notifyListeners();
@@ -1405,6 +1602,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 4: Store the filtered facility products
       _salesProducts = saleProducts;
+      filterServiceRequests();
       _postponedserviceRequestsCount = _postponedserviceRequests.length;
       _isLoading = false;
       notifyListeners();
@@ -1444,6 +1642,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         print(
             "Warning: _allserviceRequests is empty. No customer IDs to process.");
         _postponedfacilityserviceRequests = [];
+        _filteredPostponedFacilityServiceRequests = [];
         _facilityProducts = [];
         _isLoading = false;
         notifyListeners();
@@ -1495,6 +1694,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _facilityProducts = facilityProducts;
       _postponedserviceRequestsFacilityCount =
           _postponedfacilityserviceRequests.length;
+      filterServiceRequests();
       _isLoading = false;
       notifyListeners();
 
@@ -1533,6 +1733,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         print(
             "Warning: _serviceRequests is empty. No customer IDs to process.");
         _serviceRequests = [];
+        _filteredServiceRequests = [];
         _salesProducts = [];
         _isLoading = false;
         notifyListeners();
@@ -1583,6 +1784,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       // Step 4: Store the filtered facility products
       _salesProducts = saleProducts;
       _serviceRequestsCount = _serviceRequests.length;
+      filterServiceRequests();
       _isLoading = false;
       notifyListeners();
 
@@ -1621,6 +1823,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         print(
             "Warning: _allserviceRequests is empty. No customer IDs to process.");
         _servicefacilityRequests = [];
+        _filteredServiceFacilityRequests = [];
         _facilityProducts = [];
         _isLoading = false;
         notifyListeners();
@@ -1670,6 +1873,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 4: Store the filtered facility products
       _facilityProducts = facilityProducts;
+      filterServiceRequests();
       _serviceRequestsFacilityCount = _servicefacilityRequests.length;
       _isLoading = false;
       notifyListeners();
@@ -1708,6 +1912,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       if (_returnedRequests.isEmpty) {
         print("Warning: _returnRequests is empty. No customer IDs to process.");
         _returnedRequests = [];
+        _filteredReturnedRequests = [];
         _salesProducts = [];
         _isLoading = false;
         notifyListeners();
@@ -1757,6 +1962,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 4: Store the filtered facility products
       _salesProducts = saleProducts;
+      filterServiceRequests();
       _returnedRequestsCount = _returnedRequests.length;
       _isLoading = false;
       notifyListeners();
@@ -1796,6 +2002,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         print(
             "Warning: _allserviceRequests is empty. No customer IDs to process.");
         _returnedfacilityRequests = [];
+        _filteredReturnedFacilityRequests = [];
         _facilityProducts = [];
         _isLoading = false;
         notifyListeners();
@@ -1845,6 +2052,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 4: Store the filtered facility products
       _facilityProducts = facilityProducts;
+      filterServiceRequests();
       _returnedRequestsFacilityCount = _returnedfacilityRequests.length;
       _isLoading = false;
       notifyListeners();
@@ -1882,6 +2090,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       if (_approvedserviceRequests.isEmpty) {
         print("Warning: _No customer IDs to process.");
         _approvedserviceRequests = [];
+        _filteredApprovedServiceRequests = [];
         _salesProducts = [];
         _isLoading = false;
         notifyListeners();
@@ -1931,6 +2140,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 4: Store the filtered facility products
       _salesProducts = saleProducts;
+      filterServiceRequests();
       _completedRequestsCount = _approvedserviceRequests.length;
       _isLoading = false;
       notifyListeners();
@@ -1970,6 +2180,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         print(
             "Warning: _allserviceRequests is empty. No customer IDs to process.");
         _completedfacilityRequests = [];
+        _filteredCompletedFacilityRequests = [];
         _facilityProducts = [];
         _isLoading = false;
         notifyListeners();
@@ -2019,6 +2230,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 4: Store the filtered facility products
       _facilityProducts = facilityProducts;
+      filterServiceRequests();
       _completedRequestsFacilityCount = _completedfacilityRequests.length;
       _isLoading = false;
       notifyListeners();
