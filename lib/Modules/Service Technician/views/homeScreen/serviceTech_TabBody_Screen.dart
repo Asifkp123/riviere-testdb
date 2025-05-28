@@ -37,7 +37,7 @@ import 'facilityServicedServiceDetails_Screen.dart';
 import 'fecilityCompletedServiceDetails_Screen.dart';
 import 'otherBrandProduct_Screen.dart';
 
-class ServiceTechTabBodyScreen extends StatelessWidget {
+class ServiceTechTabBodyScreen extends StatefulWidget {
   String userName;
   String userId;
   String userPhone;
@@ -48,6 +48,24 @@ class ServiceTechTabBodyScreen extends StatelessWidget {
   String userPhoto;
    ServiceTechTabBodyScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,});
 
+  @override
+  State<ServiceTechTabBodyScreen> createState() => _ServiceTechTabBodyScreenState();
+}
+
+class _ServiceTechTabBodyScreenState extends State<ServiceTechTabBodyScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Schedule fetch after the build phase
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<Servicerequestcontrollers>(context, listen: false)
+          .fetchAllServiceRequests(widget.userRouteNumber!);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<Servicerequestcontrollers>(context, listen: false)
+          .fetchAllFacilityServiceRequests(widget.userRouteNumber!);
+    });
+  }
   @override
   Widget build(BuildContext context) {
     var height =MediaQuery.of(context).size.height;
@@ -80,14 +98,14 @@ class ServiceTechTabBodyScreen extends StatelessWidget {
                       child: _getContentForAllSelectedCategoryForServiceTech(
                         selectedCategory,
                         context,
-                        userId,
-                        userName,
-                        userPhone,
-                        userRouteNumber,
-                        userRegionId,
-                        userRegion,
-                        userDesignation,
-                        userPhoto,
+                        widget.userId,
+                        widget.userName,
+                        widget.userPhone,
+                        widget.userRouteNumber,
+                        widget.userRegionId,
+                        widget.userRegion,
+                        widget.userDesignation,
+                        widget.userPhoto,
                       ),
                     ),
                     sizedBoxHT25,
@@ -113,13 +131,13 @@ class ServiceTechTabBodyScreen extends StatelessWidget {
                     ),
                   ),
                   onPressed: () {
-                    print(userRegion+"Regionnnnn");
-                    mainPro.getRouteNumbers(userRegion); // Fetch
+                    print(widget.userRegion+"Regionnnnn");
+                    mainPro.getRouteNumbers(widget.userRegion); // Fetch
 
-                    mainPro.fetchServiceReports( userRouteNumber,'ALL',userRegion);
+                    mainPro.fetchServiceReports( widget.userRouteNumber,'ALL',widget.userRegion);
                     // mainPro.fetchKeyServiceRequestCounts( userRouteNumber,userRegion);
                     print("Service Report Button clicked");
-                    callNext(ServiceReportScreen(userRoute: userRouteNumber,status: 'ALL',userRegion: userRegion,), context);
+                    callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'ALL',userRegion: widget.userRegion,), context);
                   },
                   child: Container(
                     child: Row(
@@ -183,7 +201,8 @@ class IssueListScreen extends StatelessWidget {
 
   // Map index to destination screen
   Widget _getDestinationScreen(int index,ServiceRequestSalesMan request) {
-    switch (index) {
+    print('Navigating to screen for status: $index'+request.requestStatus);
+    switch (request.requestStatus) {
       case 'PICKED_UP':
         return ScanQrScreen(
           userId: userId,
@@ -238,7 +257,7 @@ class IssueListScreen extends StatelessWidget {
             userDesignation: userDesignation,userPhoto: userPhoto,userId:userId,request: request,);
       case 'RETURNED FROM STORE':
         return const FacilityReturnServiceDetailsScreen();
-      case 6:
+      case 'COMPLETED':
       default:
         return const FacilityCompletedServiceDetailsScreen();
     }
@@ -261,7 +280,7 @@ class IssueListScreen extends StatelessWidget {
                 }
 
                 if (controller.filteredAllFacilityServiceRequests.isEmpty) {
-                  return const Center(child: Text("No Service Requests"));
+                  return Text("No Service Requests",textAlign: TextAlign.center,);
                 }
 
                 return ListView.builder(
@@ -619,7 +638,7 @@ class IssueCard extends StatelessWidget {
                                 children: [
                                   InkWell(
                                     onTap: () {
-                                      serValue.launchWhatsApp();
+                                      whatsappLaunch(number:request.customerPhone, message: '');
                                     },
                                     child: Image.asset(
                                       'assets/whatsAppButton.png',
@@ -629,7 +648,7 @@ class IssueCard extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      serValue.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -742,7 +761,7 @@ class SalesIssueListScreen extends StatelessWidget {
     'COMPLETED': 'assets/images/tick.png',
   };
   Widget _getDestinationScreen(int index,ServiceRequestSalesMan request) {
-    switch (index) {
+    switch (request.requestStatus) {
       case 'PICKED_UP':
         return ScanQrScreen(
           userId: userId,
@@ -843,7 +862,7 @@ class SalesIssueListScreen extends StatelessWidget {
           }
 
           if (controller.filteredAllServiceRequests.isEmpty) {
-            return const Center(child: Text("No Service Requests"));
+            return Text("No Service Requests");
           }
 
           return ListView.builder(
@@ -1197,7 +1216,7 @@ class SalesIssueCard extends StatelessWidget {
                               children: [
                                 InkWell(
                                   onTap: () {
-                                    serValue.launchWhatsApp();
+                                    whatsappLaunch(number:request.customerPhone, message: '');
                                   },
                                   child: Image.asset(
                                     'assets/whatsAppButton.png',
@@ -1207,7 +1226,7 @@ class SalesIssueCard extends StatelessWidget {
                                 sizedBoxWT10,
                                 InkWell(
                                   onTap: () {
-                                    serValue.launchPhoneDialer();
+                                    launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                     print('call Button clicked');
                                   },
                                   child: Image.asset(
@@ -1734,7 +1753,7 @@ class IssueListScreenPickedUp extends StatelessWidget {
                                               sizedBoxWT10,
                                               InkWell(
                                                 onTap: () {
-                                                  value1.launchPhoneDialer();
+                                                  launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                                   print('call Button clicked');
                                                 },
                                                 child: Image.asset(
@@ -2403,7 +2422,7 @@ class SalesIssueListScreenPickedUp extends StatelessWidget {
                                               sizedBoxWT10,
                                               InkWell(
                                                 onTap: () {
-                                                  value1.launchPhoneDialer();
+                                                  whatsappLaunch(number:request.customerPhone, message: '');
                                                   print('call Button clicked');
                                                 },
                                                 child: Image.asset(
@@ -3165,7 +3184,7 @@ class IssueCardPending extends StatelessWidget {
                                           sizedBoxWT10,
                                           InkWell(
                                             onTap: () {
-                                              value1.launchPhoneDialer();
+                                              launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                               print('call Button clicked');
                                             },
                                             child: Image.asset(
@@ -3524,7 +3543,7 @@ class SalesIssueCardPending extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      value1.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -4043,7 +4062,7 @@ class IssueCardInProgress extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      value1.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -4414,7 +4433,7 @@ class SalesIssueCardInProgress extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      value1.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -4959,7 +4978,7 @@ class IssueCardInPostponed extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      value1.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -5357,7 +5376,7 @@ class SalesIssueCardInPostponed extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      value1.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -5822,7 +5841,7 @@ class IssueCardInServiced extends StatelessWidget {
                                   InkWell(
                                     onTap: () {
                                       print('whatapp Button clicked');
-                                      value1.launchWhatsApp();
+                                      whatsappLaunch(number:request.customerPhone, message: '');
                                     },
                                     child: Image.asset(
                                       'assets/whatsAppButton.png',
@@ -5832,7 +5851,7 @@ class IssueCardInServiced extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      value1.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -6627,7 +6646,7 @@ class IssueCardInReturned extends StatelessWidget {
                                   InkWell(
                                     onTap: () {
                                       print('whatapp Button clicked');
-                                      value1.launchWhatsApp();
+                                      whatsappLaunch(number:request.customerPhone, message: '');
                                     },
                                     child: Image.asset(
                                       'assets/whatsAppButton.png',
@@ -6637,7 +6656,7 @@ class IssueCardInReturned extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      value1.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -6964,7 +6983,7 @@ class SalesIssueCardInReturned extends StatelessWidget {
                                   InkWell(
                                     onTap: () {
                                       print('whatapp Button clicked');
-                                      value1.launchWhatsApp();
+                                      whatsappLaunch(number:request.customerPhone, message: '');
                                     },
                                     child: Image.asset(
                                       'assets/whatsAppButton.png',
@@ -6974,7 +6993,7 @@ class SalesIssueCardInReturned extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      value1.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -7454,7 +7473,7 @@ class IssueCardInCompleted extends StatelessWidget {
                                 children: [
                                   InkWell(
                                     onTap: () {
-                                      serValue.launchWhatsApp();
+                                      whatsappLaunch(number:request.customerPhone, message: '');
                                     },
                                     child: Image.asset(
                                       'assets/whatsAppButton.png',
@@ -7464,7 +7483,7 @@ class IssueCardInCompleted extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      serValue.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -7795,7 +7814,7 @@ class SalesIssueCardInCompleted extends StatelessWidget {
                                   InkWell(
                                     onTap: () {
                                       print('whatapp Button clicked');
-                                      value1.launchWhatsApp();
+                                      whatsappLaunch(number:request.customerPhone, message: '');
                                     },
                                     child: Image.asset(
                                       'assets/whatsAppButton.png',
@@ -7805,7 +7824,7 @@ class SalesIssueCardInCompleted extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      value1.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
