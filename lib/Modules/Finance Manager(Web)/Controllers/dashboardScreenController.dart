@@ -244,4 +244,77 @@ class DashboardScreenProvider with ChangeNotifier {
 
     notifyListeners();
   }
+
+
+  /// Search Funciton ......
+  TextEditingController? getSearchController(sidebarProvider, value) {
+    switch (sidebarProvider.selectedIndex) {
+      case 1:
+        return value.searchController;
+      case 2:
+        return value.settlementSearchController;
+      case 3:
+        return value.creditSearchController;
+      default:
+        return null;
+    }
+  }
+
+  bool isSearchEnabled(int selectedIndex) {
+    return selectedIndex == 1 || selectedIndex == 2 || selectedIndex == 3;
+  }
+
+  String getHintText(int selectedIndex) {
+    switch (selectedIndex) {
+      case 1:
+        return 'Search Head Cashiers...';
+      case 2:
+        return 'Search Routes/Staff...';
+      case 3:
+        return 'Search Routes/Cashier...';
+      default:
+        return 'Search...';
+    }
+  }
+
+  void handleSearch(int selectedIndex, String query, value) {
+    switch (selectedIndex) {
+      case 1:
+        value.searchHeadCashiers(query);
+        break;
+      case 2:
+        value.searchSettlements(query);
+      case 3:
+        value.searchCreditSettlements(query);
+        break;
+    }
+  }
+
+  bool shouldShowClearButton(int selectedIndex, value) {
+    switch (selectedIndex) {
+      case 1:
+        return value.searchQuery.isNotEmpty;
+      case 2:
+        return value.settlementSearchQuery.isNotEmpty;
+      case 3:
+        return value.creditSearchQuery.isNotEmpty;
+      default:
+        return false;
+    }
+  }
+
+  void handleClearSearch(int selectedIndex, value) {
+    switch (selectedIndex) {
+      case 1:
+        value.clearSearch();
+        break;
+      case 2:
+        value.clearSettlementSearch();
+      case 3:
+        value.clearCreditSettlementSearch();
+
+        break;
+    }
+  }
 }
+

@@ -28,7 +28,7 @@ class StatsGrid extends StatelessWidget {
                   },
                   child: TotalAmountCard(
                       title: "Total Sales Amount",
-                      amount: provider.totalSaleAmount?.toStringAsFixed(0) ?? '0',
+                      amount: provider.totalSaleAmount?.toStringAsFixed(1) ?? '0',
                       amountColor: blue3F9D),
                 ),
                 InkWell(
@@ -37,7 +37,7 @@ class StatsGrid extends StatelessWidget {
                   },
                   child: TotalAmountCard(
                       title: "Total Received Amount",
-                      amount: provider.cashReceived?.toStringAsFixed(0) ?? '0',
+                      amount: provider.cashReceived?.toStringAsFixed(1) ?? '0',
                       amountColor: Colors.green),
                 ),
                 InkWell(
@@ -48,7 +48,7 @@ class StatsGrid extends StatelessWidget {
                     color: Color(0xFFFFF7F1),
                     title: 'Sales By Cash',
                     count: provider.salesByCashCount?.toString() ?? '0',
-                    amount: provider.salesByCash?.toStringAsFixed(0) ?? '0',
+                    amount: provider.salesByCash?.toStringAsFixed(1) ?? '0',
                     icon: "assets/finantialManager/salesbycash.png",
                     themeColor: orange770A,
                   ),
@@ -61,7 +61,7 @@ class StatsGrid extends StatelessWidget {
                     color: Color(0xFFFDFAFF),
                     title: 'Sales By Offline Coupon',
                     count: provider.salesByOfflineCouponCount?.toString() ?? '0',
-                    amount: provider.salesByOfflineCoupon?.toStringAsFixed(0) ?? '0',
+                    amount: provider.salesByOfflineCoupon?.toStringAsFixed(1) ?? '0',
                     icon: "assets/finantialManager/salesbyofflinecoupon.png",
                     themeColor: blue51C2,
                   ),
@@ -74,7 +74,7 @@ class StatsGrid extends StatelessWidget {
                     color: Color(0xFFFBF6F3),
                     title: 'Sales By Online Coupon',
                     count: provider.salesByOnlineCouponCount?.toString() ?? '0',
-                    amount: provider.salesByOnlineCoupon?.toStringAsFixed(0) ?? '0',
+                    amount: provider.salesByOnlineCoupon?.toStringAsFixed(1) ?? '0',
                     icon: "assets/finantialManager/salesbyonlinecoupon.png",
                     themeColor: yellowB500,
                   ),
@@ -87,7 +87,7 @@ class StatsGrid extends StatelessWidget {
                     color: Color(0xFFE6FAFF),
                     title: 'Sales By Card',
                     count: provider.salesByCardCount?.toString() ?? '0',
-                    amount: provider.salesByCard?.toStringAsFixed(0) ?? '0',
+                    amount: provider.salesByCard?.toStringAsFixed(1) ?? '0',
                     icon: "assets/finantialManager/salesbycard.png",
                     themeColor: green7100,
                   ),
@@ -99,9 +99,9 @@ class StatsGrid extends StatelessWidget {
                   child: StatCard(
                       icon: "assets/finantialManager/penalty.png",
                       themeColor: red70000,
-                      title: 'Penalty',
+                      title: 'Bottle Loose',
                       count: provider.penaltyCount?.toString() ?? '0',
-                      amount: provider.penalty?.toStringAsFixed(0) ?? '0',
+                      amount: provider.penalty?.toStringAsFixed(1) ?? '0',
                       color: Color(0xFFFFF0F0)),
                 ),
                 InkWell(
@@ -114,7 +114,7 @@ class StatsGrid extends StatelessWidget {
                       themeColor: greenC500,
                       title: 'Company Adjustment',
                       count: provider.companyAdjustmentCount?.toString() ?? '0',
-                      amount: provider.companyAdjustment?.toStringAsFixed(0) ?? '0'),
+                      amount: provider.companyAdjustment?.toStringAsFixed(1) ?? '0'),
                 ),
                 InkWell(
                   onTap: () {
@@ -126,7 +126,7 @@ class StatsGrid extends StatelessWidget {
                       themeColor: blueAFC2,
                       title: 'Sales By Credit',
                       count: provider.salesByCreditCount?.toString() ?? '0',
-                      amount: provider.salesByCredit?.toStringAsFixed(0) ?? '0'),
+                      amount: provider.salesByCredit?.toStringAsFixed(1) ?? '0'),
                 ),
                 InkWell(
                   onTap: () {
@@ -140,7 +140,7 @@ class StatsGrid extends StatelessWidget {
                       subTitle2: 'Bottle Quantity',
                       count: provider.corporateCustomerCount?.toString() ?? '0',
                       notShowAED: true,
-                      amount: provider.corporateCustomerAmount?.toStringAsFixed(0) ?? '0'),
+                      amount: provider.corporateCustomerAmount?.toStringAsFixed(1) ?? '0'),
                 ),
                 InkWell(
                   onTap: () {
@@ -152,7 +152,7 @@ class StatsGrid extends StatelessWidget {
                       themeColor: greenA500,
                       title: 'Maintenance Charge',
                       count: provider.maintenanceChargeCount?.toString() ?? '0',
-                      amount: provider.maintenanceChargeAmount?.toStringAsFixed(0) ?? '0'),
+                      amount: provider.maintenanceChargeAmount?.toStringAsFixed(1) ?? '0'),
                 ),
                 InkWell(
                   onTap: () {
@@ -164,7 +164,7 @@ class StatsGrid extends StatelessWidget {
                       themeColor: Color(0xFF9913A2),
                       title: 'Coupon Book Sale',
                       count: provider.couponBookSaleCount?.toString() ?? '0',
-                      amount: '${provider.couponBookSaleAmount?.toStringAsFixed(0) ?? '0'} AED'),
+                      amount: '${provider.couponBookSaleAmount?.toStringAsFixed(1) ?? '0'} AED'),
                 ),
               ],
             );
