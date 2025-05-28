@@ -155,7 +155,7 @@ void showDeactivateCustomersForSMDialog(BuildContext context) {
 }
 
 void showServiceRequestForSMDialog(
-    BuildContext context, String customerId, String customerName, String customerPhone, String customerType,String customerRoute) {
+    BuildContext context, String customerId, String customerName, String customerPhone, String customerType,String customerRoute,String salesmanName) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   final _formKey = GlobalKey<FormState>();
@@ -361,7 +361,7 @@ void showServiceRequestForSMDialog(
                                     customerId,
                                     customerName,
                                     customerPhone,
-                                    customerType,customerRoute
+                                    customerType,customerRoute,salesmanName
                                   );
                                   // Removed finish(context) as it's not standard; dialog is popped in provider
                                 }

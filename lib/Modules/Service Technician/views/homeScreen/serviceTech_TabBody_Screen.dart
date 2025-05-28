@@ -59,18 +59,21 @@ class ServiceTechTabBodyScreen extends StatelessWidget {
           child: Consumer<ServiceTechProvider>(
             builder: (context, value, _) {
               String selectedCategory = value.selectedCategoryForServiceTech;
+              final selected = value.selectedCategoryForServiceTech;
               return SizedBox(
                 height: MediaQuery.of(context).size.height, // Constrain to screen height
                 child: Column(
                   children: [
                     sizedBoxHT12,
                     ServiceTechTabBar2(
-                      selectedCategory: selectedCategory,
+                      selectedCategory: selected,
                       onCategorySelected: (category) {
                         value.setCategoryForServiceTechCategory(category);
                       },
                       firstCategory: 'Facility',
                       secondCategory: 'Sale',
+
+
                     ),
                     sizedBoxHT8,
                     Expanded( // Use Expanded to give remaining space to content
@@ -99,34 +102,41 @@ class ServiceTechTabBodyScreen extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             SizedBox(),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
-                elevation: 5,
-                backgroundColor: blue008E,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              onPressed: () {
-                print("Service Report Button clicked");
-                callNext(ServiceReportScreen(), context);
-              },
-              child: Container(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Image.asset("assets/images/report.png", scale: 4),
-                    const SizedBox(width: 5),
-                    Text(
-                      "Service Report",
-                      style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+            Consumer<Servicerequestcontrollers>(builder: (context, mainPro, _) {
+              return ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+                    elevation: 5,
+                    backgroundColor: blue008E,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                  ],
-                ),
-              ),
+                  ),
+                  onPressed: () {
+                    print(userRegion+"Regionnnnn");
+                    mainPro.getRouteNumbers(userRegion); // Fetch
+
+                    mainPro.fetchServiceReports( userRouteNumber,'ALL',userRegion);
+                    print("Service Report Button clicked");
+                    callNext(ServiceReportScreen(userRoute: userRouteNumber,status: 'ALL',userRegion: userRegion,), context);
+                  },
+                  child: Container(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Image.asset("assets/images/report.png", scale: 4),
+                        const SizedBox(width: 5),
+                        Text(
+                          "Service Report",
+                          style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
             ),
           ],
         ),
@@ -156,6 +166,7 @@ class IssueListScreen extends StatelessWidget {
     'RETURNED FROM STORE': 'assets/images/truck-return.png',
     'COMPLETED': 'assets/images/tick.png',
   };
+
    IssueListScreen({
     Key? key,
     required this.userName,
@@ -172,7 +183,7 @@ class IssueListScreen extends StatelessWidget {
   // Map index to destination screen
   Widget _getDestinationScreen(int index,ServiceRequestSalesMan request) {
     switch (index) {
-      case 0:
+      case 'PICKED_UP':
         return ScanQrScreen(
           userId: userId,
           userName: userName,
@@ -184,7 +195,7 @@ class IssueListScreen extends StatelessWidget {
             userPhoto: userPhoto,request: request,
 
         );
-      case 1:
+      case 'SERVICE_PENDING':
         return FacilityPendingServiceDetailsScreen(
           userId: userId,
           userName: userName,
@@ -195,7 +206,7 @@ class IssueListScreen extends StatelessWidget {
           userDesignation: userDesignation,
             userPhoto: userPhoto,request:request ,
         );
-      case 2:
+      case 'IN_PROGRESS':
         return FacilityInProgressServiceDetailsScreen(
           userId: userId,
           userName: userName,
@@ -206,7 +217,7 @@ class IssueListScreen extends StatelessWidget {
           userDesignation: userDesignation,
             userPhoto: userPhoto,request: request
         );
-      case 3:
+      case 'POSTPONED':
         return FacilityPostponedServiceDetailsScreen(
           userId: userId,
           userName: userName,
@@ -216,7 +227,7 @@ class IssueListScreen extends StatelessWidget {
           userRegion: userRegion,
           userDesignation: userDesignation,userPhoto: userPhoto,request: request
         );
-      case 4:
+      case 'SERVICED':
         return  FacilityServicedServiceDetailsScreen( //   userId: userId,
             userName: userName,
             userPhone: userPhone,
@@ -224,7 +235,7 @@ class IssueListScreen extends StatelessWidget {
             userRegionId: userRegionId,
             userRegion: userRegion,
             userDesignation: userDesignation,userPhoto: userPhoto,userId:userId,request: request,);
-      case 5:
+      case 'RETURNED FROM STORE':
         return const FacilityReturnServiceDetailsScreen();
       case 6:
       default:
@@ -725,7 +736,83 @@ class SalesIssueListScreen extends StatelessWidget {
     'RETURNED FROM STORE': 'assets/images/truck-return.png',
     'COMPLETED': 'assets/images/tick.png',
   };
+  Widget _getDestinationScreen(int index,ServiceRequestSalesMan request) {
+    switch (index) {
+      case 'PICKED_UP':
+        return ScanQrScreen(
+          userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          userRouteNumber: userRouteNumber,
+          userRegionId: userRegionId,
+          userRegion: userRegion,
+          userDesignation: userDesignation,
+          userPhoto: userPhoto,request: request,
 
+        );
+      case 'SERVICE_PENDING':
+        return SalesPendingServiceDetailsScreen(
+          userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          userRouteNumber: userRouteNumber,
+          userRegionId: userRegionId,
+          userRegion: userRegion,
+          userDesignation: userDesignation,
+          userPhoto: userPhoto,
+        );
+      case 'IN_PROGRESS':
+        return SalesInProgressServiceDetailsScreen(
+            userId: userId,
+            userName: userName,
+            userPhone: userPhone,
+            userRouteNumber: userRouteNumber,
+            userRegionId: userRegionId,
+            userRegion: userRegion,
+            userDesignation: userDesignation,
+            userPhoto: userPhoto,
+        );
+      case 'POSTPONED':
+        return SalesPostponedServiceDetailsScreen(
+            userId: userId,
+            userName: userName,
+            userPhone: userPhone,
+            userRouteNumber: userRouteNumber,
+            userRegionId: userRegionId,
+            userRegion: userRegion,
+            userDesignation: userDesignation,userPhoto: userPhoto,
+        );
+      case 'SERVICED':
+        return   SalesServicedServiceDetailsScreen(
+          userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          userRouteNumber: userRouteNumber,
+          userRegionId: userRegionId,
+          userRegion: userRegion,
+          userDesignation: userDesignation,
+          userPhoto: userPhoto,request: request,);
+      case 'RETURNED FROM STORE':
+        return SalesReturnServiceDetailsScreen( userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          userRouteNumber: userRouteNumber,
+          userRegionId: userRegionId,
+          userRegion: userRegion,
+          userDesignation: userDesignation,
+          userPhoto: userPhoto,request: request,);
+      case 6:
+      default:
+        return   SalesCompletedServiceDetailsScreen( userId: userId,
+    userName: userName,
+    userPhone: userPhone,
+    userRouteNumber: userRouteNumber,
+    userRegionId: userRegionId,
+    userRegion: userRegion,
+    userDesignation: userDesignation,
+    userPhoto: userPhoto,request: request,);
+    }
+  }
   SalesIssueListScreen({
     Key? key,
     required this.userName,
@@ -760,75 +847,16 @@ class SalesIssueListScreen extends StatelessWidget {
             itemCount: controller.allserviceRequests.length,
             itemBuilder: (context, index) {
               final request = controller.allserviceRequests[index];
+              print(index);
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4,vertical: 8),
                 child: InkWell(
-                  onTap: (){
-                    callNext(
-                        index==0?
-                    ScanQrScreen(userId: userId,
-                      userName: userName,
-                      userPhone: userPhone,
-                      userRouteNumber: userRouteNumber,
-                      userRegionId: userRegionId,
-                      userRegion: userRegion,
-                      userDesignation: userDesignation,
-                        userPhoto: userPhoto,request:request,
-                    ):
-                    index==1?SalesPendingServiceDetailsScreen(userId: userId,
-                      userName: userName,
-                      userPhone: userPhone,
-                      userRouteNumber: userRouteNumber,
-                      userRegionId: userRegionId,
-                      userRegion: userRegion,
-                      userDesignation: userDesignation,
-                        userPhoto: userPhoto):
-                    index==2?SalesInProgressServiceDetailsScreen(userId: userId,
-                      userName: userName,
-                      userPhone: userPhone,
-                      userRouteNumber: userRouteNumber,
-                      userRegionId: userRegionId,
-                      userRegion: userRegion,
-                      userDesignation: userDesignation,
-                        userPhoto: userPhoto
-                    ):
-                    index==3?SalesPostponedServiceDetailsScreen(userId: userId,
-                      userName: userName,
-                      userPhone: userPhone,
-                      userRouteNumber: userRouteNumber,
-                      userRegionId: userRegionId,
-                      userRegion: userRegion,
-                      userDesignation: userDesignation,
-                        userPhoto: userPhoto
-                    ):
 
-                    index==4?
-                    SalesServicedServiceDetailsScreen(
-                      userId: userId,
-                        userName: userName,
-                        userPhone: userPhone,
-                        userRouteNumber: userRouteNumber,
-                        userRegionId: userRegionId,
-                        userRegion: userRegion,
-                        userDesignation: userDesignation,
-                        userPhoto: userPhoto,request: request,)
-                        :
-                    index==5?SalesReturnServiceDetailsScreen( userId: userId,
-                      userName: userName,
-                      userPhone: userPhone,
-                      userRouteNumber: userRouteNumber,
-                      userRegionId: userRegionId,
-                      userRegion: userRegion,
-                      userDesignation: userDesignation,
-                      userPhoto: userPhoto,request: request,):
-                    SalesCompletedServiceDetailsScreen( userId: userId,
-                      userName: userName,
-                      userPhone: userPhone,
-                      userRouteNumber: userRouteNumber,
-                      userRegionId: userRegionId,
-                      userRegion: userRegion,
-                      userDesignation: userDesignation,
-                      userPhoto: userPhoto,request: request,), context);
+              onTap: () {
+              Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => _getDestinationScreen(index,request)),
+              );
                   },
                   child: SalesIssueCard(
                    request:request,
@@ -1374,6 +1402,51 @@ class _ServiceTechTabBodyScreenPickedUpState extends State<ServiceTechTabBodyScr
             }
         ),
       ),
+      resizeToAvoidBottomInset: false,
+      floatingActionButton: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          SizedBox(),
+          Consumer<Servicerequestcontrollers>(builder: (context, mainPro, _) {
+              return ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+                  elevation: 5,
+                  backgroundColor: blue008E,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  print(widget.userRegion+"Regionnnnn");
+                  mainPro.getRouteNumbers(widget.userRegion); // Fetch
+
+                  mainPro.fetchServiceReports( widget.userRouteNumber,'PICKED_UP',widget.userRegion);
+                  print("Service Report Button clicked");
+                  callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'PICKED_UP',userRegion:widget.userRegion), context);
+
+                },
+                child: Container(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Image.asset("assets/images/report.png", scale: 4),
+                      const SizedBox(width: 5),
+                      Text(
+                        "Service Report",
+                        style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+          ),
+        ],
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 }
@@ -2735,6 +2808,51 @@ class _ServiceTechTabBodyScreenPendingState extends State<ServiceTechTabBodyScre
             }
         ),
       ),
+      resizeToAvoidBottomInset: false,
+      floatingActionButton: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          SizedBox(),
+          Consumer<Servicerequestcontrollers>(builder: (context, mainPro, _) {
+              return ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+                  elevation: 5,
+                  backgroundColor: blue008E,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  print(widget.userRegion+"Regionnnnn");
+                  mainPro.getRouteNumbers(widget.userRegion); // Fetch
+
+                  mainPro.fetchServiceReports( widget.userRouteNumber,'SERVICE_PENDING',widget.userRegion);
+                  print("Service Report Button clicked");
+                  callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'SERVICE_PENDING',userRegion:widget.userRegion), context);
+
+                },
+                child: Container(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Image.asset("assets/images/report.png", scale: 4),
+                      const SizedBox(width: 5),
+                      Text(
+                        "Service Report",
+                        style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+          ),
+        ],
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 }
@@ -3554,6 +3672,51 @@ class _ServiceTechTabBodyScreenInProgressState extends State<ServiceTechTabBodyS
             }
         ),
       ),
+      resizeToAvoidBottomInset: false,
+      floatingActionButton: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          SizedBox(),
+          Consumer<Servicerequestcontrollers>(builder: (context, mainPro, _) {
+              return ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+                  elevation: 5,
+                  backgroundColor: blue008E,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  print(widget.userRegion+"Regionnnnn");
+                  mainPro.getRouteNumbers(widget.userRegion); // Fetch
+
+                  mainPro.fetchServiceReports( widget.userRouteNumber,'IN_PROGRESS',widget.userRegion);
+                  print("Service Report Button clicked");
+                  callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'IN_PROGRESS',userRegion:widget.userRegion), context);
+
+                },
+                child: Container(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Image.asset("assets/images/report.png", scale: 4),
+                      const SizedBox(width: 5),
+                      Text(
+                        "Service Report",
+                        style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+          ),
+        ],
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 }
@@ -4399,6 +4562,51 @@ class _ServiceTechTabBodyScreenInPostponedState extends State<ServiceTechTabBody
             }
         ),
       ),
+      resizeToAvoidBottomInset: false,
+      floatingActionButton: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          SizedBox(),
+          Consumer<Servicerequestcontrollers>(builder: (context, mainPro, _) {
+              return ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+                  elevation: 5,
+                  backgroundColor: blue008E,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  print(widget.userRegion+"Regionnnnn");
+                  mainPro.getRouteNumbers(widget.userRegion); // Fetch
+
+                  mainPro.fetchServiceReports( widget.userRouteNumber,'POSTPONED',widget.userRegion);
+                  print("Service Report Button clicked");
+                  callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'POSTPONED',userRegion:widget.userRegion), context);
+
+                },
+                child: Container(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Image.asset("assets/images/report.png", scale: 4),
+                      const SizedBox(width: 5),
+                      Text(
+                        "Service Report",
+                        style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+          ),
+        ],
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 }
@@ -5300,6 +5508,51 @@ class _ServiceTechTabBodyScreenInServicedState extends State<ServiceTechTabBodyS
             }
         ),
       ),
+      resizeToAvoidBottomInset: false,
+      floatingActionButton: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          SizedBox(),
+          Consumer<Servicerequestcontrollers>(builder: (context, mainPro, _) {
+              return ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+                  elevation: 5,
+                  backgroundColor: blue008E,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  print(widget.userRegion+"Regionnnnn");
+                  mainPro.getRouteNumbers(widget.userRegion); // Fetch
+
+                  mainPro.fetchServiceReports( widget.userRouteNumber,'SERVICED',widget.userRegion);
+                  print("Service Report Button clicked");
+                  callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'SERVICED',userRegion:widget.userRegion), context);
+
+                },
+                child: Container(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Image.asset("assets/images/report.png", scale: 4),
+                      const SizedBox(width: 5),
+                      Text(
+                        "Service Report",
+                        style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+          ),
+        ],
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 }
@@ -6066,6 +6319,51 @@ class _ServiceTechTabBodyScreenInReturnedState extends State<ServiceTechTabBodyS
             }
         ),
       ),
+      resizeToAvoidBottomInset: false,
+      floatingActionButton: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          SizedBox(),
+          Consumer<Servicerequestcontrollers>(builder: (context, mainPro, _) {
+              return ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+                  elevation: 5,
+                  backgroundColor: blue008E,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  print(widget.userRegion+"Regionnnnn");
+                  mainPro.getRouteNumbers(widget.userRegion); // Fetch
+
+                  mainPro.fetchServiceReports( widget.userRouteNumber,'RETURNED FROM STORE',widget.userRegion);
+                  print("Service Report Button clicked");
+                  callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'RETURNED FROM STORE',userRegion:widget.userRegion), context);
+
+                },
+                child: Container(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Image.asset("assets/images/report.png", scale: 4),
+                      const SizedBox(width: 5),
+                      Text(
+                        "Service Report",
+                        style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+          ),
+        ],
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 }
@@ -6839,6 +7137,51 @@ class _ServiceTechTabBodyScreenInCompletedState extends State<ServiceTechTabBody
             }
         ),
       ),
+      resizeToAvoidBottomInset: false,
+      floatingActionButton: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          SizedBox(),
+          Consumer<Servicerequestcontrollers>(builder: (context, mainPro, _) {
+              return ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+                  elevation: 5,
+                  backgroundColor: blue008E,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  print(widget.userRegion+"Regionnnnn");
+                  mainPro.getRouteNumbers(widget.userRegion); // Fetch
+
+                  mainPro.fetchServiceReports( widget.userRouteNumber,'COMPLETED',widget.userRegion);
+                  print("Service Report Button clicked");
+                  callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'COMPLETED',userRegion:widget.userRegion), context);
+
+                },
+                child: Container(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Image.asset("assets/images/report.png", scale: 4),
+                      const SizedBox(width: 5),
+                      Text(
+                        "Service Report",
+                        style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+          ),
+        ],
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 }

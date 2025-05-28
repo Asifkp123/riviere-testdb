@@ -73,7 +73,7 @@ class _SplashScreenForServiceTechnicianState
       // Add other fields as needed with appropriate defaults
       final userRouteNumber = prefs.getString('route') ?? ''; // Replace with actual data if available
       const userDesignation = ''; // Replace with actual data if available
-      const userRegion = ''; // Replace with actual data if available
+      final userRegion = prefs.getString('region') ?? '';// Replace with actual data if available
       const userRegionId = ''; // Replace with actual data if available
 
       // Navigate to ServiceTechnicianHomeScreen
