@@ -249,7 +249,8 @@ class IssueListScreen extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-          Consumer<Servicerequestcontrollers>(
+          Expanded( // Add Expanded to constrain ListView height
+            child: Consumer<Servicerequestcontrollers>(
               builder: (context, controller, child) {
                 if (controller.isLoading) {
                   return const Center(child: CircularProgressIndicator());
@@ -264,7 +265,7 @@ class IssueListScreen extends StatelessWidget {
                 }
 
                 return ListView.builder(
-                  physics: const NeverScrollableScrollPhysics(),
+                  // Remove physics: NeverScrollableScrollPhysics() to allow scrolling
                   shrinkWrap: true,
                   itemCount: controller.filteredAllFacilityServiceRequests.length,
                   itemBuilder: (context, index) {
@@ -275,18 +276,21 @@ class IssueListScreen extends StatelessWidget {
                         onTap: () {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(builder: (context) => _getDestinationScreen(index,request)),
+                            MaterialPageRoute(
+                              builder: (context) => _getDestinationScreen(index, request),
+                            ),
                           );
                         },
                         child: IssueCard(
-                      request:request,statusImageMap: statusImageMap,
+                          request: request,
+                          statusImageMap: statusImageMap,
                         ),
                       ),
                     );
                   },
-
-              );
-            }
+                );
+              },
+            ),
           ),
         ],
       ),
