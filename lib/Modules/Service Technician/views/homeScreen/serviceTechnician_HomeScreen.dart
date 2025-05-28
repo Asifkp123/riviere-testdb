@@ -306,7 +306,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                     ),
                     InkWell(
                       onTap: () {
-                        mainPro.toggleDateRowVisibilityHomeScreen();
+                        serreq.toggleDateRowVisibilityHomeScreen();
                       },
                       child: Container(
                         padding:
@@ -349,13 +349,13 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 16,),
-                if (mainPro.showDateRowHomeScreen)
+                if (serreq.showDateRowHomeScreen)
                   Column(
                     children: [
                       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           InkWell(
-                            onTap: () => mainPro.salesManagerHomeScreenSelectFromDate(context),
+                            onTap: () => serreq.salesManagerHomeScreenSelectFromDate(context),
                             child: Container(
                               width: width / 2.15,
                               padding: const EdgeInsets.symmetric(
@@ -374,9 +374,9 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                                   const SizedBox(
                                     width: 5,
                                   ),
-                                  mainPro.salesManagerHomeScreenSelectedFromDate != null
+                                  serreq.salesManagerHomeScreenSelectedFromDate != null
                                       ? Text(DateFormat('dd/MM/yyyy').format(
-                                          mainPro.salesManagerHomeScreenSelectedFromDate!))
+                                      serreq.salesManagerHomeScreenSelectedFromDate!))
                                       : Text("From Date",
                                           style: GoogleFonts.poppins(
                                             color: grey5454,
@@ -388,7 +388,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                             ),
                           ),
                           InkWell(
-                            onTap: () => mainPro.salesManagerHomeScreenSelectToDate(context),
+                            onTap: () => serreq.salesManagerHomeScreenSelectToDate(context),
                             child: Container(
                               width: width / 2.15,
                               padding: const EdgeInsets.symmetric(
@@ -407,9 +407,9 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                                   const SizedBox(
                                     width: 5,
                                   ),
-                                  mainPro.salesManagerHomeScreenSelectedToDate != null
+                                  serreq.salesManagerHomeScreenSelectedToDate != null
                                       ? Text(DateFormat('dd/MM/yyyy').format(
-                                          mainPro.salesManagerHomeScreenSelectedToDate!))
+                                      serreq.salesManagerHomeScreenSelectedToDate!))
                                       : Text("To Date",
                                           style: GoogleFonts.poppins(
                                             color: grey5454,

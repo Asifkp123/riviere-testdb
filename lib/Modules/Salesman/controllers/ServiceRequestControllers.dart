@@ -5,8 +5,11 @@ import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riviere/Modules/Salesman/models/serviceRequestSalesman.dart';
+
+import '../../../Providers/MainProvider.dart';
 
 class Servicerequestcontrollers extends ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -690,143 +693,107 @@ class Servicerequestcontrollers extends ChangeNotifier {
     notifyListeners();
   }
   void filterServiceRequests() {
-    if (_searchQuery.isEmpty) {
-      _filteredAllServiceRequests = List.from(_allserviceRequests);
-      _filteredAllFacilityServiceRequests = List.from(_allFacilityserviceRequests);
-      _filteredPendingServiceRequests = List.from(_pendingserviceRequests);
-      _filteredPickedUpServiceRequests = List.from(_pickedupserviceRequests);
-      _filteredPickedUpFacilityServiceRequests = List.from(_pickedupfacilityserviceRequests);
-      _filteredServicePendingRequests = List.from(_servicePendingRequests);
-      _filteredServiceFacilityPendingRequests = List.from(_servicefacilityPendingRequests);
-      _filteredInProgressServiceRequests = List.from(_inprogressserviceRequests);
-      _filteredInProgressFacilityServiceRequests = List.from(_inprogressfacilityserviceRequests);
-      _filteredPostponedServiceRequests = List.from(_postponedserviceRequests);
-      _filteredPostponedFacilityServiceRequests = List.from(_postponedfacilityserviceRequests);
-      _filteredServiceRequests = List.from(_serviceRequests);
-      _filteredServiceFacilityRequests = List.from(_servicefacilityRequests);
-      _filteredReturnedRequests = List.from(_returnedRequests);
-      _filteredReturnedFacilityRequests = List.from(_returnedfacilityRequests);
-      _filteredApprovedServiceRequests = List.from(_approvedserviceRequests);
-      _filteredCompletedFacilityRequests = List.from(_completedfacilityRequests);
 
-      print('Search query is empty. Resetting to original lists.');
-      print('All Service Requests: ${_filteredAllServiceRequests.length} items');
-      print('All Facility Service Requests: ${_filteredAllFacilityServiceRequests.length} items');
-      // ... other print statements ...
-    } else {
-      _filteredAllServiceRequests = _allserviceRequests.where((request) {
-        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
-            request.customerName.toLowerCase().contains(_searchQuery) ||
-            request.complaintTitle.toLowerCase().contains(_searchQuery);
-      }).toList();
+    bool matchesSearchAndDate(ServiceRequestSalesMan request, String searchQuery) {
 
-      _filteredAllFacilityServiceRequests = _allFacilityserviceRequests.where((request) {
-        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
-            request.customerName.toLowerCase().contains(_searchQuery) ||
-            request.complaintTitle.toLowerCase().contains(_searchQuery);
-      }).toList();
+      final matchesSearch = searchQuery.isEmpty ||
+          request.serviceRequestId.toLowerCase().contains(searchQuery.toLowerCase()) ||
+          request.customerName.toLowerCase().contains(searchQuery.toLowerCase()) ||
+          request.complaintTitle.toLowerCase().contains(searchQuery.toLowerCase());
 
-      _filteredPendingServiceRequests = _pendingserviceRequests.where((request) {
-        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
-            request.customerName.toLowerCase().contains(_searchQuery) ||
-            request.complaintTitle.toLowerCase().contains(_searchQuery);
-      }).toList();
 
-      _filteredPickedUpServiceRequests = _pickedupserviceRequests.where((request) {
-        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
-            request.customerName.toLowerCase().contains(_searchQuery) ||
-            request.complaintTitle.toLowerCase().contains(_searchQuery);
-      }).toList();
+      final matchesDate = salesManagerHomeScreenSelectedFromDate == null ||
+          salesManagerHomeScreenSelectedToDate == null ||
+          (request.createdDate.toDate().isAfter(salesManagerHomeScreenSelectedFromDate!.subtract(const Duration(days: 1))) &&
+              request.createdDate.toDate().isBefore(salesManagerHomeScreenSelectedToDate!.add(const Duration(days: 1))));
 
-      _filteredPickedUpFacilityServiceRequests = _pickedupfacilityserviceRequests.where((request) {
-        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
-            request.customerName.toLowerCase().contains(_searchQuery) ||
-            request.complaintTitle.toLowerCase().contains(_searchQuery);
-      }).toList();
 
-      _filteredServicePendingRequests = _servicePendingRequests.where((request) {
-        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
-            request.customerName.toLowerCase().contains(_searchQuery) ||
-            request.complaintTitle.toLowerCase().contains(_searchQuery);
-      }).toList();
-
-      _filteredServiceFacilityPendingRequests = _servicefacilityPendingRequests.where((request) {
-        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
-            request.customerName.toLowerCase().contains(_searchQuery) ||
-            request.complaintTitle.toLowerCase().contains(_searchQuery);
-      }).toList();
-
-      _filteredInProgressServiceRequests = _inprogressserviceRequests.where((request) {
-        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
-            request.customerName.toLowerCase().contains(_searchQuery) ||
-            request.complaintTitle.toLowerCase().contains(_searchQuery);
-      }).toList();
-
-      _filteredInProgressFacilityServiceRequests = _inprogressfacilityserviceRequests.where((request) {
-        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
-            request.customerName.toLowerCase().contains(_searchQuery) ||
-            request.complaintTitle.toLowerCase().contains(_searchQuery);
-      }).toList();
-
-      _filteredPostponedServiceRequests = _postponedserviceRequests.where((request) {
-        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
-            request.customerName.toLowerCase().contains(_searchQuery) ||
-            request.complaintTitle.toLowerCase().contains(_searchQuery);
-      }).toList();
-
-      _filteredPostponedFacilityServiceRequests = _postponedfacilityserviceRequests.where((request) {
-        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
-            request.customerName.toLowerCase().contains(_searchQuery) ||
-            request.complaintTitle.toLowerCase().contains(_searchQuery);
-      }).toList();
-
-      _filteredServiceRequests = _serviceRequests.where((request) {
-        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
-            request.customerName.toLowerCase().contains(_searchQuery) ||
-            request.complaintTitle.toLowerCase().contains(_searchQuery);
-      }).toList();
-
-      _filteredServiceFacilityRequests = _servicefacilityRequests.where((request) {
-        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
-            request.customerName.toLowerCase().contains(_searchQuery) ||
-            request.complaintTitle.toLowerCase().contains(_searchQuery);
-      }).toList();
-
-      _filteredReturnedRequests = _returnedRequests.where((request) {
-        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
-            request.customerName.toLowerCase().contains(_searchQuery) ||
-            request.complaintTitle.toLowerCase().contains(_searchQuery);
-      }).toList();
-
-      _filteredReturnedFacilityRequests = _returnedfacilityRequests.where((request) {
-        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
-            request.customerName.toLowerCase().contains(_searchQuery) ||
-            request.complaintTitle.toLowerCase().contains(_searchQuery);
-      }).toList();
-
-      _filteredApprovedServiceRequests = _approvedserviceRequests.where((request) {
-        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
-            request.customerName.toLowerCase().contains(_searchQuery) ||
-            request.complaintTitle.toLowerCase().contains(_searchQuery);
-      }).toList();
-
-      _filteredCompletedFacilityRequests = _completedfacilityRequests.where((request) {
-        return request.serviceRequestId.toLowerCase().contains(_searchQuery) ||
-            request.customerName.toLowerCase().contains(_searchQuery) ||
-            request.complaintTitle.toLowerCase().contains(_searchQuery);
-      }).toList();
-
-      print('Search query: $_searchQuery');
-      print('Filtered All Service Requests: ${_filteredAllServiceRequests.length} items');
-      _filteredAllServiceRequests.forEach((request) {
-        print('  - Service Request ID: ${request.serviceRequestId}, Customer Name: ${request.customerName}, Complaint Title: ${request.complaintTitle}');
-      });
-      print('Filtered All Facility Service Requests: ${_filteredAllFacilityServiceRequests.length} items');
-      _filteredAllFacilityServiceRequests.forEach((request) {
-        print('  - Service Request ID: ${request.serviceRequestId}, Customer Name: ${request.customerName}, Complaint Title: ${request.complaintTitle}');
-      });
-      // ... other print statements ...
+      return matchesSearch && matchesDate;
     }
+
+
+    _filteredAllServiceRequests = _allserviceRequests.where((request) {
+      return matchesSearchAndDate(request, _searchQuery);
+    }).toList();
+
+    _filteredAllFacilityServiceRequests = _allFacilityserviceRequests.where((request) {
+      return matchesSearchAndDate(request, _searchQuery);
+    }).toList();
+
+    _filteredPendingServiceRequests = _pendingserviceRequests.where((request) {
+      return matchesSearchAndDate(request, _searchQuery);
+    }).toList();
+
+    _filteredPickedUpServiceRequests = _pickedupserviceRequests.where((request) {
+      return matchesSearchAndDate(request, _searchQuery);
+    }).toList();
+
+    _filteredPickedUpFacilityServiceRequests = _pickedupfacilityserviceRequests.where((request) {
+      return matchesSearchAndDate(request, _searchQuery);
+    }).toList();
+
+    _filteredServicePendingRequests = _servicePendingRequests.where((request) {
+      return matchesSearchAndDate(request, _searchQuery);
+    }).toList();
+
+    _filteredServiceFacilityPendingRequests = _servicefacilityPendingRequests.where((request) {
+      return matchesSearchAndDate(request, _searchQuery);
+    }).toList();
+
+    _filteredInProgressServiceRequests = _inprogressserviceRequests.where((request) {
+      return matchesSearchAndDate(request, _searchQuery);
+    }).toList();
+
+    _filteredInProgressFacilityServiceRequests = _inprogressfacilityserviceRequests.where((request) {
+      return matchesSearchAndDate(request, _searchQuery);
+    }).toList();
+
+    _filteredPostponedServiceRequests = _postponedserviceRequests.where((request) {
+      return matchesSearchAndDate(request, _searchQuery);
+    }).toList();
+
+    _filteredPostponedFacilityServiceRequests = _postponedfacilityserviceRequests.where((request) {
+      return matchesSearchAndDate(request, _searchQuery);
+    }).toList();
+
+    _filteredServiceRequests = _serviceRequests.where((request) {
+      return matchesSearchAndDate(request, _searchQuery);
+    }).toList();
+
+    _filteredServiceFacilityRequests = _servicefacilityRequests.where((request) {
+      return matchesSearchAndDate(request, _searchQuery);
+    }).toList();
+
+    _filteredReturnedRequests = _returnedRequests.where((request) {
+      return matchesSearchAndDate(request, _searchQuery);
+    }).toList();
+
+    _filteredReturnedFacilityRequests = _returnedfacilityRequests.where((request) {
+      return matchesSearchAndDate(request, _searchQuery);
+    }).toList();
+
+    _filteredApprovedServiceRequests = _approvedserviceRequests.where((request) {
+      return matchesSearchAndDate(request, _searchQuery);
+    }).toList();
+
+    _filteredCompletedFacilityRequests = _completedfacilityRequests.where((request) {
+      return matchesSearchAndDate(request, _searchQuery);
+    }).toList();
+
+    // Debugging output
+    print('Search query: $_searchQuery');
+    print('Date range: ${salesManagerHomeScreenSelectedFromDate?.toString() ?? 'null'} to ${salesManagerHomeScreenSelectedToDate?.toString() ?? 'null'}');
+    print('Filtered All Service Requests: ${_filteredAllServiceRequests.length} items');
+    _filteredAllServiceRequests.forEach((request) {
+      print('  - Service Request ID: ${request.serviceRequestId}, Customer Name: ${request.customerName}, Complaint Title: ${request.complaintTitle}, Created Date: ${request.createdDate.toDate()}');
+    });
+    print('Filtered All Facility Service Requests: ${_filteredAllFacilityServiceRequests.length} items');
+    _filteredAllFacilityServiceRequests.forEach((request) {
+      print('  - Service Request ID: ${request.serviceRequestId}, Customer Name: ${request.customerName}, Complaint Title: ${request.complaintTitle}, Created Date: ${request.createdDate.toDate()}');
+    });
+    // Add similar print statements for other lists if needed
+
+    notifyListeners();
   }
   Future<void> fetchAllServiceRequests(String salesmanroute) async {
     try {
@@ -2348,6 +2315,72 @@ class Servicerequestcontrollers extends ChangeNotifier {
       selectedToDateSalesManager = picked;
       notifyListeners(); // Or update state for Riverpod
     }
+  }
+
+  TextEditingController salesManagerHomeScreenFromDateController =
+  TextEditingController();
+  TextEditingController salesManagerHomeScreenToDateController =
+  TextEditingController();
+
+  DateTime? salesManagerHomeScreenSelectedFromDate;
+  DateTime? salesManagerHomeScreenSelectedToDate;
+  bool showDateRowHomeScreen = false;
+
+  void toggleDateRowVisibilityHomeScreen() {
+    showDateRowHomeScreen = !showDateRowHomeScreen;
+    notifyListeners();
+  }
+  void salesManagerHomeScreenSelectFromDate(BuildContext context) async {
+    DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: salesManagerHomeScreenSelectedFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null && picked != salesManagerHomeScreenSelectedFromDate) {
+      salesManagerHomeScreenSelectedFromDate = picked;
+      filterServiceRequests(); // Trigger filtering
+      notifyListeners();
+    }
+  }
+
+  void salesManagerHomeScreenSelectToDate(BuildContext context) async {
+    DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: salesManagerHomeScreenSelectedToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null && picked != salesManagerHomeScreenSelectedToDate) {
+      if (salesManagerHomeScreenSelectedFromDate != null &&
+          picked.isBefore(salesManagerHomeScreenSelectedFromDate!)) {
+        print("Error: To Date cannot be before From Date");
+        return;
+      }
+      salesManagerHomeScreenSelectedToDate = picked;
+      filterServiceRequests(); // Trigger filtering
+      notifyListeners();
+    }
+  }
+
+  void salesManagerHomeScreenUpdateFromDate(DateTime? date) {
+    salesManagerHomeScreenSelectedFromDate = date;
+    notifyListeners();
+  }
+
+  void salesManagerHomeScreenUpdateToDate(DateTime? date) {
+    salesManagerHomeScreenSelectedToDate = date;
+    notifyListeners();
+  }
+
+  void salesManagerFromDate(DateTime? date) {
+    selectedFromDateSalesManager = date;
+    notifyListeners();
+  }
+
+  void salesManagerToDate(DateTime? date) {
+    selectedToDateSalesManager = date;
+    notifyListeners();
   }
 
   Future<void> fetchServiceReports(String salesmanRoute, String from,String region) async {
