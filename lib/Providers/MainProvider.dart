@@ -2725,4 +2725,88 @@ class MainProvider with ChangeNotifier {
 
     setLoading(false);
   }
+  List<ServiceRequestSalesMan> listServiceRequestSalesMan = [];
+  void onBarcodeScanned(
+      String barcode, BuildContext context, String shopID, String userRoute) async {
+    print("Scanning barcode...");
+    try {
+      // Reference to Firestore products collection
+      final collection = FirebaseFirestore.instance
+          .collection('SERVICE_REQUEST')
+          .where("SERVICE_REQUEST_ID", isEqualTo: shopID);
+
+      // Query product by barcode and route
+      final querySnapshot = await collection
+          .where('ITEM_CODE', isEqualTo: barcode)
+          .where('BARCODE_ID', isEqualTo: barcode)
+          .where('ROUTE', isEqualTo: userRoute) // Add route filter
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        final productData = querySnapshot.docs.first.data();
+        print("Product Details: $productData");
+        // Create ServiceRequestSalesMan instance from productData
+        ServiceRequestSalesMan newProduct = ServiceRequestSalesMan(
+          serviceRequestId: productData['SERVICE_REQUEST_ID'] ?? '',
+          customerId: productData['CUSTOMER_ID'] ?? '',
+          requestStatus: productData['REQUEST_STATUS'] ?? '',
+          createdDate: productData['CREATED_DATE'] ?? Timestamp.now(),
+          pickedupDate: productData['PICKED_UP_TIMESTAMP'] ?? Timestamp.now(),
+          serviceDate: productData['ESTIMATED_SERVICE_TIME'] ?? Timestamp.now(),
+          returnDate: productData['ESTIMATED_RETURN_TIME'] ?? Timestamp.now(),
+          createdDateMillis: productData['CREATED_DATE_MILLIS'] ?? 0,
+          complaintTitle: productData['COMPLAINT_TITLE'] ?? '',
+          complaintDetails: productData['COMPLAINT_DETAILS'] ?? '',
+          servicePhoto: productData['SERVICE_PHOTO'] ?? '',
+          customerName: productData['CUSTOMER_NAME'] ?? '',
+          customerPhone: productData['CUSTOMER_PHONE'] ?? '',
+          customerType: productData['CUSTOMER_TYPE'] ?? '',
+          buildingname: productData['BUILDING_NAME'] ?? '',
+          buildingno: productData['ROOM_NUMBER'] ?? '',
+          routeno: productData['ROUTE'] ?? '',
+          floorno: productData['FLOOR'] ?? '',
+          addedByName: productData['ADDED_ADMIN_NAME'] ?? '',
+        );
+
+        // Add the new product to the listServiceRequestSalesMan
+        listServiceRequestSalesMan.add(newProduct);
+        notifyListeners(); // Notify listeners to update the UI if necessary
+
+        // Navigate to the ServiceDetailsScreen2
+        Navigator.pop(context);
+
+      } else {
+        print("No product found for barcode: $barcode or route: $userRoute");
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("No product found for barcode: $barcode or route: $userRoute"),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+
+        // Wait for the snackbar to finish, then navigate back
+        Future.delayed(const Duration(seconds: 3), () {
+          Navigator.pop(context);
+        });
+      }
+    } catch (e) {
+      print("Error fetching product details: $e");
+
+      // Show snackbar and navigate back after it
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Error fetching product details. Please try again."),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 3),
+        ),
+      );
+
+      // Wait for the snackbar to finish, then navigate back
+      Future.delayed(const Duration(seconds: 3), () {
+        Navigator.pop(context);
+      });
+    }
+  }
 }
