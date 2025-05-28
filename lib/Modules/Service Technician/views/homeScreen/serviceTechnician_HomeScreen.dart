@@ -15,10 +15,13 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import '../../../Salesman/controllers/ServiceRequestControllers.dart';
+import '../../../Salesman/models/serviceRequestSalesman.dart';
 import 'NotificationScreen.dart';
+import 'barcodeScanning.dart';
 
 
-class ServiceTechnicianHomeScreen extends StatelessWidget {
+
+class ServiceTechnicianHomeScreen extends StatefulWidget {
   String userName;
   String userId;
   String userPhone;
@@ -29,33 +32,42 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
   String userPhoto;
 
   String? selectedServiceCategory;
+
    ServiceTechnicianHomeScreen({super.key,this.selectedServiceCategory,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
 
   @override
+  State<ServiceTechnicianHomeScreen> createState() => _ServiceTechnicianHomeScreenState();
+}
+
+class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScreen> {
+  final GlobalKey<SearchBarWidgetState> _searchBarKey = GlobalKey();
+  ServiceRequestSalesMan? serviceRequest;
+  @override
   Widget build(BuildContext context) {
-    print(userRouteNumber);
+    print(widget.userRouteNumber);
     final categoryProvider = Provider.of<MainProvider>(context, listen: false);
     final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (selectedServiceCategory != null && selectedServiceCategory!.isNotEmpty) {
-        categoryProvider.setServiceTechCategory(selectedServiceCategory!);
+      if (widget.selectedServiceCategory != null && widget.selectedServiceCategory!.isNotEmpty) {
+        categoryProvider.setServiceTechCategory(widget.selectedServiceCategory!);
       }
-      serviceRequestPro.fetchAllServiceRequests(userRouteNumber);
-      serviceRequestPro.fetchAllFacilityServiceRequests(userRouteNumber);
-      serviceRequestPro.fetchPickUpServiceRequests(userRouteNumber);
-      serviceRequestPro.fetchPickUpFacilityServiceRequests(userRouteNumber);
-      serviceRequestPro.fetchServicePendingRequests(userRouteNumber);
-      serviceRequestPro.fetchServiceFacilityServiceRequests(userRouteNumber);
-      serviceRequestPro.fetchInProgressServiceRequests(userRouteNumber);
-      serviceRequestPro.fetchPostponedServiceRequests(userRouteNumber);
-      serviceRequestPro.fetchPostponedFacilityServiceRequests(userRouteNumber);
-      serviceRequestPro.fetchServicedFacilityServiceRequests(userRouteNumber);
-      serviceRequestPro.fetchReturnedFacilityServiceRequests(userRouteNumber);
-      serviceRequestPro.fetchApprovedFacilityServiceRequests(userRouteNumber);
-      serviceRequestPro.fetchServicedRequests(userRouteNumber);
-      serviceRequestPro.fetchReturnRequests(userRouteNumber);
-      serviceRequestPro.fetchApprovedServiceRequests(userRouteNumber);
+      serviceRequestPro.fetchServiceRequestCount(widget.userRouteNumber,widget.userRegion);
+      // serviceRequestPro.fetchAllServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchAllFacilityServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchPickUpServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchPickUpFacilityServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchServicePendingRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchServiceFacilityServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchInProgressServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchPostponedServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchPostponedFacilityServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchServicedFacilityServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchReturnedFacilityServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchApprovedFacilityServiceRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchServicedRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchReturnRequests(widget.userRouteNumber);
+      // serviceRequestPro.fetchApprovedServiceRequests(widget.userRouteNumber);
     });
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -74,7 +86,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
             children: [
               InkWell(
                 onTap: (){
-                  callNext(ProfileScreenForServiceTechnician(userId: userId,userName: userName,userPhone: userPhone,), context);
+                  callNext(ProfileScreenForServiceTechnician(userId: widget.userId,userName: widget.userName,userPhone: widget.userPhone,), context);
                 },
                 child:  CircleAvatar(
                   radius: 16,
@@ -90,7 +102,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                   SizedBox(
                     width: width / 2.15,
                     child:  Text_Widget(
-                      text: userName,
+                      text: widget.userName,
                       fontSize: 14,
                       fontweight: FontWeight.w600,
                       color: blue2C3F,
@@ -100,7 +112,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                    Row(
                     children: [
                       Text_Widget(
-                          text:userPhone ,
+                          text:widget.userPhone ,
                           fontSize: 14,
                           fontweight: FontWeight.w600,
                           color: grey5454),
@@ -133,7 +145,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
         ),
         body: Padding(
           padding: const EdgeInsets.all(10.0),
-          child: Consumer<MainProvider>(builder: (context, mainPro, _) {
+          child: Consumer2<MainProvider,Servicerequestcontrollers>(builder: (context, mainPro,serreq, _) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -169,12 +181,12 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                                     image: AssetImage(
                                         "assets/images/whiteBgBox.png"),
                                     fit: BoxFit.fill)),
-                            child: const Column(
+                            child:  Column(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 GradientText(
-                                  text: "138",
+                                  text:serreq.combinedTotalCount.toString() ,
                                   style: TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
@@ -210,12 +222,12 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                                     image: AssetImage(
                                         "assets/images/whiteBgBox.png"),
                                     fit: BoxFit.fill)),
-                            child: const Column(
+                            child:  Column(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 GradientText(
-                                  text: "100",
+                                  text: serreq.combinedcompletedCount.toString(),
                                   style: TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
@@ -252,12 +264,12 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                                         "assets/images/whiteBgBox.png"),
                                     fit: BoxFit.fill
                                 )),
-                            child: const Column(
+                            child:  Column(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 GradientText(
-                                  text: "38",
+                                  text: serreq.pendingTotalCount.toString(),
                                   style: TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
@@ -296,13 +308,15 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     SearchBar_Widget(
+                      key: _searchBarKey,
                       label: "Search Serial Number , Product ",
                       length: width / 1.5,
                       iconColor: black1616,
+
                     ),
                     InkWell(
                       onTap: () {
-                        mainPro.toggleDateRowVisibilityHomeScreen();
+                        serreq.toggleDateRowVisibilityHomeScreen();
                       },
                       child: Container(
                         padding:
@@ -321,13 +335,22 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                     ),
                     InkWell(
                       onTap: () {
-                        // callNext(ScanQrScreen(userId: userId,
-                        //   userName: userName,
-                        //   userPhone: userPhone,
-                        //   userRouteNumber: userRouteNumber,
-                        //   userRegionId: userRegionId,
-                        //   userRegion: userRegion,
-                        //   userDesignation: userDesignation,userPhoto: userPhoto,request: userId,), context);
+
+
+                          callNext(
+                            Barcodescanning(
+                              userRegion: widget.userRegion,
+                              userDesignation: widget.userDesignation,
+                              userRegionId: widget.userRegionId,
+                              userRouteNumber: widget.userRouteNumber,
+                              userPhoto: widget.userPhoto,
+                              userName: widget.userName,
+                              userId: widget.userId,
+                              userPhone: widget.userPhone,
+                            ),
+                            context,
+                          );
+
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 11),
@@ -345,13 +368,13 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 16,),
-                if (mainPro.showDateRowHomeScreen)
+                if (serreq.showDateRowHomeScreen)
                   Column(
                     children: [
                       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           InkWell(
-                            onTap: () => mainPro.salesManagerHomeScreenSelectFromDate(context),
+                            onTap: () => serreq.salesManagerHomeScreenSelectFromDate(context),
                             child: Container(
                               width: width / 2.15,
                               padding: const EdgeInsets.symmetric(
@@ -370,9 +393,9 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                                   const SizedBox(
                                     width: 5,
                                   ),
-                                  mainPro.salesManagerHomeScreenSelectedFromDate != null
+                                  serreq.salesManagerHomeScreenSelectedFromDate != null
                                       ? Text(DateFormat('dd/MM/yyyy').format(
-                                          mainPro.salesManagerHomeScreenSelectedFromDate!))
+                                      serreq.salesManagerHomeScreenSelectedFromDate!))
                                       : Text("From Date",
                                           style: GoogleFonts.poppins(
                                             color: grey5454,
@@ -384,7 +407,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                             ),
                           ),
                           InkWell(
-                            onTap: () => mainPro.salesManagerHomeScreenSelectToDate(context),
+                            onTap: () => serreq.salesManagerHomeScreenSelectToDate(context),
                             child: Container(
                               width: width / 2.15,
                               padding: const EdgeInsets.symmetric(
@@ -403,9 +426,9 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                                   const SizedBox(
                                     width: 5,
                                   ),
-                                  mainPro.salesManagerHomeScreenSelectedToDate != null
+                                  serreq.salesManagerHomeScreenSelectedToDate != null
                                       ? Text(DateFormat('dd/MM/yyyy').format(
-                                          mainPro.salesManagerHomeScreenSelectedToDate!))
+                                      serreq.salesManagerHomeScreenSelectedToDate!))
                                       : Text("To Date",
                                           style: GoogleFonts.poppins(
                                             color: grey5454,
@@ -424,7 +447,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                    Consumer3<MainProvider,Servicerequestcontrollers,ServiceTechProvider>(
                     builder: (context, provider,serReq, tech,child) {
                     final selectedCategory = provider.selectedServiceTechCategory;
-
+                    // provider.clearSearchQuery();
                     final selected = tech.selectedCategoryForServiceTech;
                     print(selectedCategory+"categoryyyyy");
                     print(selected+"categoryyyyysa");
@@ -464,13 +487,13 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                   child: Consumer<MainProvider>(
                     builder: (context, provider, child) {
                       final selectedCategory = provider.selectedServiceTechCategory;
-                      return getContentForSelectedCategoryForServiceTechnician(selectedCategory, context, userId,
-                         userName,
-                         userPhone,
-                         userRouteNumber,
-                         userRegionId,
-                         userRegion,
-                         userDesignation,userPhoto);
+                      return getContentForSelectedCategoryForServiceTechnician(selectedCategory, context, widget.userId,
+                         widget.userName,
+                         widget.userPhone,
+                         widget.userRouteNumber,
+                         widget.userRegionId,
+                         widget.userRegion,
+                         widget.userDesignation,widget.userPhoto);
                     },
                   ),  ),
 

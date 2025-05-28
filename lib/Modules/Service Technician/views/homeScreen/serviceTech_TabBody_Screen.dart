@@ -37,7 +37,7 @@ import 'facilityServicedServiceDetails_Screen.dart';
 import 'fecilityCompletedServiceDetails_Screen.dart';
 import 'otherBrandProduct_Screen.dart';
 
-class ServiceTechTabBodyScreen extends StatelessWidget {
+class ServiceTechTabBodyScreen extends StatefulWidget {
   String userName;
   String userId;
   String userPhone;
@@ -48,6 +48,24 @@ class ServiceTechTabBodyScreen extends StatelessWidget {
   String userPhoto;
    ServiceTechTabBodyScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,});
 
+  @override
+  State<ServiceTechTabBodyScreen> createState() => _ServiceTechTabBodyScreenState();
+}
+
+class _ServiceTechTabBodyScreenState extends State<ServiceTechTabBodyScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Schedule fetch after the build phase
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<Servicerequestcontrollers>(context, listen: false)
+          .fetchAllServiceRequests(widget.userRouteNumber!);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<Servicerequestcontrollers>(context, listen: false)
+          .fetchAllFacilityServiceRequests(widget.userRouteNumber!);
+    });
+  }
   @override
   Widget build(BuildContext context) {
     var height =MediaQuery.of(context).size.height;
@@ -80,14 +98,14 @@ class ServiceTechTabBodyScreen extends StatelessWidget {
                       child: _getContentForAllSelectedCategoryForServiceTech(
                         selectedCategory,
                         context,
-                        userId,
-                        userName,
-                        userPhone,
-                        userRouteNumber,
-                        userRegionId,
-                        userRegion,
-                        userDesignation,
-                        userPhoto,
+                        widget.userId,
+                        widget.userName,
+                        widget.userPhone,
+                        widget.userRouteNumber,
+                        widget.userRegionId,
+                        widget.userRegion,
+                        widget.userDesignation,
+                        widget.userPhoto,
                       ),
                     ),
                     sizedBoxHT25,
@@ -113,12 +131,13 @@ class ServiceTechTabBodyScreen extends StatelessWidget {
                     ),
                   ),
                   onPressed: () {
-                    print(userRegion+"Regionnnnn");
-                    mainPro.getRouteNumbers(userRegion); // Fetch
+                    print(widget.userRegion+"Regionnnnn");
+                    mainPro.getRouteNumbers(widget.userRegion); // Fetch
 
-                    mainPro.fetchServiceReports( userRouteNumber,'ALL',userRegion);
+                    mainPro.fetchServiceReports( widget.userRouteNumber,'ALL',widget.userRegion);
+                    // mainPro.fetchKeyServiceRequestCounts( userRouteNumber,userRegion);
                     print("Service Report Button clicked");
-                    callNext(ServiceReportScreen(userRoute: userRouteNumber,status: 'ALL',userRegion: userRegion,), context);
+                    callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'ALL',userRegion: widget.userRegion,), context);
                   },
                   child: Container(
                     child: Row(
@@ -182,7 +201,8 @@ class IssueListScreen extends StatelessWidget {
 
   // Map index to destination screen
   Widget _getDestinationScreen(int index,ServiceRequestSalesMan request) {
-    switch (index) {
+    print('Navigating to screen for status: $index'+request.requestStatus);
+    switch (request.requestStatus) {
       case 'PICKED_UP':
         return ScanQrScreen(
           userId: userId,
@@ -237,7 +257,7 @@ class IssueListScreen extends StatelessWidget {
             userDesignation: userDesignation,userPhoto: userPhoto,userId:userId,request: request,);
       case 'RETURNED FROM STORE':
         return const FacilityReturnServiceDetailsScreen();
-      case 6:
+      case 'COMPLETED':
       default:
         return const FacilityCompletedServiceDetailsScreen();
     }
@@ -248,7 +268,8 @@ class IssueListScreen extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-          Consumer<Servicerequestcontrollers>(
+          Expanded( // Add Expanded to constrain ListView height
+            child: Consumer<Servicerequestcontrollers>(
               builder: (context, controller, child) {
                 if (controller.isLoading) {
                   return const Center(child: CircularProgressIndicator());
@@ -258,34 +279,37 @@ class IssueListScreen extends StatelessWidget {
                   return Center(child: Text("Error: ${controller.error}"));
                 }
 
-                if (controller.allFacilityserviceRequests.isEmpty) {
-                  return const Center(child: Text("No Service Requests"));
+                if (controller.filteredAllFacilityServiceRequests.isEmpty) {
+                  return Text("No Service Requests",textAlign: TextAlign.center,);
                 }
 
                 return ListView.builder(
-                  physics: const NeverScrollableScrollPhysics(),
+                  // Remove physics: NeverScrollableScrollPhysics() to allow scrolling
                   shrinkWrap: true,
-                  itemCount: controller.allFacilityserviceRequests.length,
+                  itemCount: controller.filteredAllFacilityServiceRequests.length,
                   itemBuilder: (context, index) {
-                    final request = controller.allFacilityserviceRequests[index];
+                    final request = controller.filteredAllFacilityServiceRequests[index];
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                       child: InkWell(
                         onTap: () {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(builder: (context) => _getDestinationScreen(index,request)),
+                            MaterialPageRoute(
+                              builder: (context) => _getDestinationScreen(index, request),
+                            ),
                           );
                         },
                         child: IssueCard(
-                      request:request,statusImageMap: statusImageMap,
+                          request: request,
+                          statusImageMap: statusImageMap,
                         ),
                       ),
                     );
                   },
-
-              );
-            }
+                );
+              },
+            ),
           ),
         ],
       ),
@@ -614,7 +638,7 @@ class IssueCard extends StatelessWidget {
                                 children: [
                                   InkWell(
                                     onTap: () {
-                                      serValue.launchWhatsApp();
+                                      whatsappLaunch(number:request.customerPhone, message: '');
                                     },
                                     child: Image.asset(
                                       'assets/whatsAppButton.png',
@@ -624,7 +648,7 @@ class IssueCard extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      serValue.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -737,7 +761,7 @@ class SalesIssueListScreen extends StatelessWidget {
     'COMPLETED': 'assets/images/tick.png',
   };
   Widget _getDestinationScreen(int index,ServiceRequestSalesMan request) {
-    switch (index) {
+    switch (request.requestStatus) {
       case 'PICKED_UP':
         return ScanQrScreen(
           userId: userId,
@@ -837,16 +861,16 @@ class SalesIssueListScreen extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.allserviceRequests.isEmpty) {
-            return const Center(child: Text("No Service Requests"));
+          if (controller.filteredAllServiceRequests.isEmpty) {
+            return Text("No Service Requests");
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.allserviceRequests.length,
+            itemCount: controller.filteredAllServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.allserviceRequests[index];
+              final request = controller.filteredAllServiceRequests[index];
               print(index);
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4,vertical: 8),
@@ -1192,7 +1216,7 @@ class SalesIssueCard extends StatelessWidget {
                               children: [
                                 InkWell(
                                   onTap: () {
-                                    serValue.launchWhatsApp();
+                                    whatsappLaunch(number:request.customerPhone, message: '');
                                   },
                                   child: Image.asset(
                                     'assets/whatsAppButton.png',
@@ -1202,7 +1226,7 @@ class SalesIssueCard extends StatelessWidget {
                                 sizedBoxWT10,
                                 InkWell(
                                   onTap: () {
-                                    serValue.launchPhoneDialer();
+                                    launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                     print('call Button clicked');
                                   },
                                   child: Image.asset(
@@ -1422,6 +1446,7 @@ class _ServiceTechTabBodyScreenPickedUpState extends State<ServiceTechTabBodyScr
                   mainPro.getRouteNumbers(widget.userRegion); // Fetch
 
                   mainPro.fetchServiceReports( widget.userRouteNumber,'PICKED_UP',widget.userRegion);
+                  // mainPro.fetchKeyServiceRequestCounts( widget.userRouteNumber,widget.userRegion);
                   print("Service Report Button clicked");
                   callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'PICKED_UP',userRegion:widget.userRegion), context);
 
@@ -1523,16 +1548,16 @@ class IssueListScreenPickedUp extends StatelessWidget {
           return Center(child: Text("Error: ${controller.error}"));
         }
 
-        if (controller.pickedupfacilityserviceRequests.isEmpty) {
+        if (controller.filteredPickedUpFacilityServiceRequests.isEmpty) {
           return const Center(child: Text("No Pickedup Service Requests"));
         }
 
         return ListView.builder(
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
-          itemCount: controller.pickedupfacilityserviceRequests.length,
+          itemCount: controller.filteredPickedUpFacilityServiceRequests.length,
           itemBuilder: (context, index) {
-            final request = controller.pickedupfacilityserviceRequests[index];
+            final request = controller.filteredPickedUpFacilityServiceRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -1728,7 +1753,7 @@ class IssueListScreenPickedUp extends StatelessWidget {
                                               sizedBoxWT10,
                                               InkWell(
                                                 onTap: () {
-                                                  value1.launchPhoneDialer();
+                                                  launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                                   print('call Button clicked');
                                                 },
                                                 child: Image.asset(
@@ -1855,7 +1880,7 @@ class IssueCardPickedUp extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.pickedupfacilityserviceRequests.isEmpty) {
+          if (controller.filteredPickedUpFacilityServiceRequests.isEmpty) {
             return const Center(child: Text("No Pickedup Service Requests"));
           }
         return Container(
@@ -1875,9 +1900,9 @@ class IssueCardPickedUp extends StatelessWidget {
             child: ListView.builder(
                 physics: const NeverScrollableScrollPhysics(),
                 shrinkWrap: true,
-                itemCount: controller.pickedupfacilityserviceRequests.length,
+                itemCount: controller.filteredPickedUpFacilityServiceRequests.length,
                 itemBuilder: (context, index) {
-                  final request = controller.pickedupfacilityserviceRequests[index];
+                  final request = controller.filteredPickedUpFacilityServiceRequests[index];
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -2192,16 +2217,16 @@ class SalesIssueListScreenPickedUp extends StatelessWidget {
           return Center(child: Text("Error: ${controller.error}"));
         }
 
-        if (controller.pickedupserviceRequests.isEmpty) {
+        if (controller.filteredPickedUpServiceRequests.isEmpty) {
           return const Center(child: Text("No Pickedup Service Requests"));
         }
 
         return ListView.builder(
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
-          itemCount: controller.pickedupserviceRequests.length,
+          itemCount: controller.filteredPickedUpServiceRequests.length,
           itemBuilder: (context, index) {
-            final request = controller.pickedupserviceRequests[index];
+            final request = controller.filteredPickedUpServiceRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -2397,7 +2422,7 @@ class SalesIssueListScreenPickedUp extends StatelessWidget {
                                               sizedBoxWT10,
                                               InkWell(
                                                 onTap: () {
-                                                  value1.launchPhoneDialer();
+                                                  whatsappLaunch(number:request.customerPhone, message: '');
                                                   print('call Button clicked');
                                                 },
                                                 child: Image.asset(
@@ -2829,6 +2854,7 @@ class _ServiceTechTabBodyScreenPendingState extends State<ServiceTechTabBodyScre
 
                   mainPro.fetchServiceReports( widget.userRouteNumber,'SERVICE_PENDING',widget.userRegion);
                   print("Service Report Button clicked");
+
                   callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'SERVICE_PENDING',userRegion:widget.userRegion), context);
 
                 },
@@ -2922,16 +2948,16 @@ class IssueListScreenPending extends StatelessWidget {
           return Center(child: Text('Error: ${controller.error}'));
         }
 
-        if (controller.servicePendingRequests.isEmpty) {
+        if (controller.filteredServiceFacilityPendingRequests.isEmpty) {
           return const Center(child: Text('No Pending Service Requests'));
         }
 
         return ListView.builder(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          itemCount: controller.servicePendingRequests.length,
+          itemCount: controller.filteredServiceFacilityPendingRequests.length,
           shrinkWrap: true,
           itemBuilder: (context, index) {
-            final request = controller.servicePendingRequests[index];
+            final request = controller.filteredServiceFacilityPendingRequests[index];
             return InkWell(
               onTap: () => callNext(
                 FacilityPendingServiceDetailsScreen(
@@ -3158,7 +3184,7 @@ class IssueCardPending extends StatelessWidget {
                                           sizedBoxWT10,
                                           InkWell(
                                             onTap: () {
-                                              value1.launchPhoneDialer();
+                                              launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                               print('call Button clicked');
                                             },
                                             child: Image.asset(
@@ -3283,15 +3309,15 @@ class SalesIssueListScreenPending extends StatelessWidget {
           return Center(child: Text('Error: ${controller.error}'));
         }
 
-        if (controller.servicePendingRequests.isEmpty) {
+        if (controller.filteredServicePendingRequests.isEmpty) {
           return const Center(child: Text('No Pending Service Requests'));
         }
 
         return ListView.builder(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          itemCount: controller.servicePendingRequests.length,
+          itemCount: controller.filteredServicePendingRequests.length,
           itemBuilder: (context, index) {
-            final request = controller.servicePendingRequests[index];
+            final request = controller.filteredServicePendingRequests[index];
 
             return InkWell(
               onTap: () => callNext(
@@ -3517,7 +3543,7 @@ class SalesIssueCardPending extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      value1.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -3693,6 +3719,7 @@ class _ServiceTechTabBodyScreenInProgressState extends State<ServiceTechTabBodyS
 
                   mainPro.fetchServiceReports( widget.userRouteNumber,'IN_PROGRESS',widget.userRegion);
                   print("Service Report Button clicked");
+
                   callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'IN_PROGRESS',userRegion:widget.userRegion), context);
 
                 },
@@ -3789,16 +3816,16 @@ class IssueListScreenInProgress extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.inprogressfacilityserviceRequests.isEmpty) {
+          if (controller.filteredInProgressFacilityServiceRequests.isEmpty) {
             return const Center(child: Text("No In progress Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.inprogressfacilityserviceRequests.length,
+            itemCount: controller.filteredInProgressFacilityServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.inprogressfacilityserviceRequests[index];
+              final request = controller.filteredInProgressFacilityServiceRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -4035,7 +4062,7 @@ class IssueCardInProgress extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      value1.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -4161,16 +4188,16 @@ class SalesIssueListScreenInProgress extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.inprogressserviceRequests.isEmpty) {
+          if (controller.filteredInProgressServiceRequests.isEmpty) {
             return const Center(child: Text("No In progress Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.inprogressserviceRequests.length,
+            itemCount: controller.filteredInProgressServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.inprogressserviceRequests[index];
+              final request = controller.filteredInProgressServiceRequests[index];
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                 child: InkWell(
@@ -4406,7 +4433,7 @@ class SalesIssueCardInProgress extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      value1.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -4583,6 +4610,7 @@ class _ServiceTechTabBodyScreenInPostponedState extends State<ServiceTechTabBody
 
                   mainPro.fetchServiceReports( widget.userRouteNumber,'POSTPONED',widget.userRegion);
                   print("Service Report Button clicked");
+
                   callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'POSTPONED',userRegion:widget.userRegion), context);
 
                 },
@@ -4678,16 +4706,16 @@ required this.userPhoto,
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.postponedfacilityserviceRequests.isEmpty) {
+          if (controller.filteredPostponedFacilityServiceRequests.isEmpty) {
             return const Center(child: Text("No Postponed Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.postponedfacilityserviceRequests.length,
+            itemCount: controller.filteredPostponedFacilityServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.postponedfacilityserviceRequests[index];
+              final request = controller.filteredPostponedFacilityServiceRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -4950,7 +4978,7 @@ class IssueCardInPostponed extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      value1.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -5077,16 +5105,16 @@ required this.userPhoto,
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.postponedserviceRequests.isEmpty) {
+          if (controller.filteredPostponedServiceRequests.isEmpty) {
             return const Center(child: Text("No Postponed Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.postponedserviceRequests.length,
+            itemCount: controller.filteredPostponedServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.postponedserviceRequests[index];
+              final request = controller.filteredPostponedServiceRequests[index];
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                 child: InkWell(
@@ -5348,7 +5376,7 @@ class SalesIssueCardInPostponed extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      value1.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -5529,6 +5557,7 @@ class _ServiceTechTabBodyScreenInServicedState extends State<ServiceTechTabBodyS
 
                   mainPro.fetchServiceReports( widget.userRouteNumber,'SERVICED',widget.userRegion);
                   print("Service Report Button clicked");
+
                   callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'SERVICED',userRegion:widget.userRegion), context);
 
                 },
@@ -5614,16 +5643,16 @@ class IssueListScreenInServiced extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.servicefacilityRequests.isEmpty) {
+          if (controller.filteredServiceFacilityRequests.isEmpty) {
             return const Center(child: Text("No  Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.servicefacilityRequests.length,
+            itemCount: controller.filteredServiceFacilityRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.servicefacilityRequests[index];
+              final request = controller.filteredServiceFacilityRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -5812,7 +5841,7 @@ class IssueCardInServiced extends StatelessWidget {
                                   InkWell(
                                     onTap: () {
                                       print('whatapp Button clicked');
-                                      value1.launchWhatsApp();
+                                      whatsappLaunch(number:request.customerPhone, message: '');
                                     },
                                     child: Image.asset(
                                       'assets/whatsAppButton.png',
@@ -5822,7 +5851,7 @@ class IssueCardInServiced extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      value1.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -5948,16 +5977,16 @@ class SalesIssueListScreenInServiced extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.serviceRequests.isEmpty) {
+          if (controller.filteredServiceRequests.isEmpty) {
             return const Center(child: Text("No  Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.serviceRequests.length,
+            itemCount: controller.filteredServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.serviceRequests[index];
+              final request = controller.filteredServiceRequests[index];
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                 child: InkWell(
@@ -6427,16 +6456,16 @@ class IssueListScreenInReturned extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.returnedfacilityRequests.isEmpty) {
+          if (controller.filteredReturnedFacilityRequests.isEmpty) {
             return const Center(child: Text("No Returned Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.returnedfacilityRequests.length,
+            itemCount: controller.filteredReturnedFacilityRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.returnedfacilityRequests[index];
+              final request = controller.filteredReturnedFacilityRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -6617,7 +6646,7 @@ class IssueCardInReturned extends StatelessWidget {
                                   InkWell(
                                     onTap: () {
                                       print('whatapp Button clicked');
-                                      value1.launchWhatsApp();
+                                      whatsappLaunch(number:request.customerPhone, message: '');
                                     },
                                     child: Image.asset(
                                       'assets/whatsAppButton.png',
@@ -6627,7 +6656,7 @@ class IssueCardInReturned extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      value1.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -6757,16 +6786,16 @@ class SalesIssueListScreenInReturned extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.returnedRequests.isEmpty) {
+          if (controller.filteredReturnedRequests.isEmpty) {
             return const Center(child: Text("No Returned Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.returnedRequests.length,
+            itemCount: controller.filteredReturnedRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.returnedRequests[index];
+              final request = controller.filteredReturnedRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -6954,7 +6983,7 @@ class SalesIssueCardInReturned extends StatelessWidget {
                                   InkWell(
                                     onTap: () {
                                       print('whatapp Button clicked');
-                                      value1.launchWhatsApp();
+                                      whatsappLaunch(number:request.customerPhone, message: '');
                                     },
                                     child: Image.asset(
                                       'assets/whatsAppButton.png',
@@ -6964,7 +6993,7 @@ class SalesIssueCardInReturned extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      value1.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -7246,16 +7275,16 @@ class IssueListScreenInCompleted extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.completedfacilityRequests.isEmpty) {
+          if (controller.filteredCompletedFacilityRequests.isEmpty) {
             return const Center(child: Text("No completed Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.completedfacilityRequests.length,
+            itemCount: controller.filteredCompletedFacilityRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.completedfacilityRequests[index];
+              final request = controller.filteredCompletedFacilityRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -7444,7 +7473,7 @@ class IssueCardInCompleted extends StatelessWidget {
                                 children: [
                                   InkWell(
                                     onTap: () {
-                                      serValue.launchWhatsApp();
+                                      whatsappLaunch(number:request.customerPhone, message: '');
                                     },
                                     child: Image.asset(
                                       'assets/whatsAppButton.png',
@@ -7454,7 +7483,7 @@ class IssueCardInCompleted extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      serValue.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -7580,16 +7609,16 @@ class SalesIssueListScreenInCompleted extends StatelessWidget {
             return Center(child: Text("Error: ${controller.error}"));
           }
 
-          if (controller.approvedserviceRequests.isEmpty) {
+          if (controller.filteredApprovedServiceRequests.isEmpty) {
             return const Center(child: Text("No Completed Service Requests"));
           }
 
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemCount: controller.approvedserviceRequests.length,
+            itemCount: controller.filteredApprovedServiceRequests.length,
             itemBuilder: (context, index) {
-              final request = controller.approvedserviceRequests[index];
+              final request = controller.filteredApprovedServiceRequests[index];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
@@ -7785,7 +7814,7 @@ class SalesIssueCardInCompleted extends StatelessWidget {
                                   InkWell(
                                     onTap: () {
                                       print('whatapp Button clicked');
-                                      value1.launchWhatsApp();
+                                      whatsappLaunch(number:request.customerPhone, message: '');
                                     },
                                     child: Image.asset(
                                       'assets/whatsAppButton.png',
@@ -7795,7 +7824,7 @@ class SalesIssueCardInCompleted extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      value1.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
