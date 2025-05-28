@@ -41,6 +41,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
       if (selectedServiceCategory != null && selectedServiceCategory!.isNotEmpty) {
         categoryProvider.setServiceTechCategory(selectedServiceCategory!);
       }
+      serviceRequestPro.fetchServiceRequestCount(userRouteNumber,userRegion);
       serviceRequestPro.fetchAllServiceRequests(userRouteNumber);
       serviceRequestPro.fetchAllFacilityServiceRequests(userRouteNumber);
       serviceRequestPro.fetchPickUpServiceRequests(userRouteNumber);
@@ -133,7 +134,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
         ),
         body: Padding(
           padding: const EdgeInsets.all(10.0),
-          child: Consumer<MainProvider>(builder: (context, mainPro, _) {
+          child: Consumer2<MainProvider,Servicerequestcontrollers>(builder: (context, mainPro,serreq, _) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -169,12 +170,12 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                                     image: AssetImage(
                                         "assets/images/whiteBgBox.png"),
                                     fit: BoxFit.fill)),
-                            child: const Column(
+                            child:  Column(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 GradientText(
-                                  text: "138",
+                                  text:serreq.combinedTotalCount.toString() ,
                                   style: TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
@@ -210,12 +211,12 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                                     image: AssetImage(
                                         "assets/images/whiteBgBox.png"),
                                     fit: BoxFit.fill)),
-                            child: const Column(
+                            child:  Column(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 GradientText(
-                                  text: "100",
+                                  text: serreq.combinedcompletedCount.toString(),
                                   style: TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
@@ -252,12 +253,12 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                                         "assets/images/whiteBgBox.png"),
                                     fit: BoxFit.fill
                                 )),
-                            child: const Column(
+                            child:  Column(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 GradientText(
-                                  text: "38",
+                                  text: serreq.pendingTotalCount.toString(),
                                   style: TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
@@ -299,6 +300,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                       label: "Search Serial Number , Product ",
                       length: width / 1.5,
                       iconColor: black1616,
+
                     ),
                     InkWell(
                       onTap: () {

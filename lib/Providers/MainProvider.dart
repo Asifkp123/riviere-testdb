@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../Modules/Sales Executive/models/customerDetailsModel.dart';
 import '../Modules/SalesManager/modalClass/serviceAgreementModelForSalesManager.dart';
 import '../Modules/SalesManager/modelsScreen/percentage_Model.dart';
+import '../Modules/Salesman/models/serviceRequestSalesman.dart';
 
 class MainProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -2672,11 +2673,22 @@ class MainProvider with ChangeNotifier {
     showDateRowHomeScreen = !showDateRowHomeScreen;
     notifyListeners();
   }
-
+  String? _error;
+  String? get error => _error;
   String _selectedServiceTechCategory = "All";
 
   String get selectedServiceTechCategory => _selectedServiceTechCategory;
+  String _searchQuery = "";
+  String get searchQuery => _searchQuery;
+  void setSearchQuery(String query) {
+    _searchQuery = query;
+    notifyListeners();
+  }
 
+  void clearSearchQuery() {
+    _searchQuery = "";
+    notifyListeners();
+  }
   int _selectedServiceTechPageIndex = 0;
 
   int get selectedServiceTechPageIndex => _selectedServiceTechPageIndex;

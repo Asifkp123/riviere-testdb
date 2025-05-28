@@ -117,6 +117,7 @@ class ServiceTechTabBodyScreen extends StatelessWidget {
                     mainPro.getRouteNumbers(userRegion); // Fetch
 
                     mainPro.fetchServiceReports( userRouteNumber,'ALL',userRegion);
+                    // mainPro.fetchKeyServiceRequestCounts( userRouteNumber,userRegion);
                     print("Service Report Button clicked");
                     callNext(ServiceReportScreen(userRoute: userRouteNumber,status: 'ALL',userRegion: userRegion,), context);
                   },
@@ -1422,6 +1423,7 @@ class _ServiceTechTabBodyScreenPickedUpState extends State<ServiceTechTabBodyScr
                   mainPro.getRouteNumbers(widget.userRegion); // Fetch
 
                   mainPro.fetchServiceReports( widget.userRouteNumber,'PICKED_UP',widget.userRegion);
+                  // mainPro.fetchKeyServiceRequestCounts( widget.userRouteNumber,widget.userRegion);
                   print("Service Report Button clicked");
                   callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'PICKED_UP',userRegion:widget.userRegion), context);
 
@@ -2829,6 +2831,7 @@ class _ServiceTechTabBodyScreenPendingState extends State<ServiceTechTabBodyScre
 
                   mainPro.fetchServiceReports( widget.userRouteNumber,'SERVICE_PENDING',widget.userRegion);
                   print("Service Report Button clicked");
+
                   callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'SERVICE_PENDING',userRegion:widget.userRegion), context);
 
                 },
@@ -3693,6 +3696,7 @@ class _ServiceTechTabBodyScreenInProgressState extends State<ServiceTechTabBodyS
 
                   mainPro.fetchServiceReports( widget.userRouteNumber,'IN_PROGRESS',widget.userRegion);
                   print("Service Report Button clicked");
+
                   callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'IN_PROGRESS',userRegion:widget.userRegion), context);
 
                 },
@@ -4583,6 +4587,7 @@ class _ServiceTechTabBodyScreenInPostponedState extends State<ServiceTechTabBody
 
                   mainPro.fetchServiceReports( widget.userRouteNumber,'POSTPONED',widget.userRegion);
                   print("Service Report Button clicked");
+
                   callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'POSTPONED',userRegion:widget.userRegion), context);
 
                 },
@@ -5529,6 +5534,7 @@ class _ServiceTechTabBodyScreenInServicedState extends State<ServiceTechTabBodyS
 
                   mainPro.fetchServiceReports( widget.userRouteNumber,'SERVICED',widget.userRegion);
                   print("Service Report Button clicked");
+
                   callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'SERVICED',userRegion:widget.userRegion), context);
 
                 },

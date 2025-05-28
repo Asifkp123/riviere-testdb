@@ -20,6 +20,7 @@ import 'package:riviere/Modules/Service%20Technician/views/loginScreen/otpVerifi
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/my_functions.dart';
+import '../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../Providers/serviceTechnicianProvider.dart';
 
 class AuthProviderForServiceTechnician with ChangeNotifier {
@@ -647,6 +648,7 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
   Future<void> userAuthorizedForServiceTechnician(
       String? phoneNumber, BuildContext context) async {
     final serviceTechnicianProvider = Provider.of<ServiceTechnicianProvider>(context, listen: false);
+    final servicerequestController = Provider.of<Servicerequestcontrollers>(context, listen: false);
     serviceTechinicianId = "";
     serviceTechinicianName = "";
     serviceTechinicianPhone = "";
@@ -737,6 +739,7 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
       bool loginSuccess = await serviceTechnicianProvider.checkServiceTechnicianLogin(context, serviceTechinicianPhone);
 
       if (loginSuccess) {
+        servicerequestController.fetchServiceRequestCount(serviceTechinicianRouteNumber,serviceTechinicianRegion);
         callNextReplacement(ServiceTechnicianHomeScreen(
           userPhone: serviceTechinicianPhone,
           userId: serviceTechinicianId,

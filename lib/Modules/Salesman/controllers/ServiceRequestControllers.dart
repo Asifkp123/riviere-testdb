@@ -294,6 +294,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
 
   String? _error;
+  ///counts
   int _pendingServiceRequestsCount = 0;
   int _pickedupserviceRequestsCount = 0;
   int _servicePendingRequestsCount = 0;
@@ -310,28 +311,6 @@ class Servicerequestcontrollers extends ChangeNotifier {
   int _serviceRequestsFacilityCount = 0;
   int _returnedRequestsFacilityCount = 0;
   int _completedRequestsFacilityCount = 0;
-
-  int get totalRequestsCount =>
-      _pendingServiceRequestsCount +
-          _pickedupserviceRequestsCount +
-          _servicePendingRequestsCount +
-          _inprogressserviceRequestsCount +
-          _postponedserviceRequestsCount +
-          _serviceRequestsCount +
-          _returnedRequestsCount + _completedRequestsCount;
-
-
-  int get totalFacilityCount =>
-      _pendingServiceRequestsFacilityCount +
-          _pickedupserviceRequestsFacilityCount +
-          _servicePendingRequestsFacilityCount +
-          _inprogressserviceRequestsFacilityCount +
-          _postponedserviceRequestsFacilityCount +
-          _postponedserviceRequestsFacilityCount +
-          _serviceRequestsFacilityCount +
-          _returnedRequestsFacilityCount + _completedRequestsFacilityCount;
-
-
   int get pendingServiceRequestsCount => _pendingServiceRequestsCount;
 
   int get pendingServiceRequestsFacilityCount =>
@@ -368,6 +347,27 @@ class Servicerequestcontrollers extends ChangeNotifier {
   int get completedRequestsCount => _completedRequestsCount;
 
   int get completedRequestsFacilityCount => _completedRequestsFacilityCount;
+  int get totalRequestsCount =>
+      _pendingServiceRequestsCount +
+          _pickedupserviceRequestsCount +
+          _servicePendingRequestsCount +
+          _inprogressserviceRequestsCount +
+          _postponedserviceRequestsCount +
+          _serviceRequestsCount +
+          _returnedRequestsCount + _completedRequestsCount;
+
+
+  int get totalFacilityCount =>
+      _pendingServiceRequestsFacilityCount +
+          _pickedupserviceRequestsFacilityCount +
+          _servicePendingRequestsFacilityCount +
+          _inprogressserviceRequestsFacilityCount +
+          _postponedserviceRequestsFacilityCount +
+          _serviceRequestsFacilityCount +
+          _returnedRequestsFacilityCount + _completedRequestsFacilityCount;
+
+
+
 
   List<ServiceRequestSalesMan> get pendingserviceRequests =>
       _pendingserviceRequests;
@@ -427,6 +427,91 @@ class Servicerequestcontrollers extends ChangeNotifier {
   List<Map<String, dynamic>> get salesProducts => _salesProducts;
 
   List<Map<String, dynamic>> get facilityProducts => _facilityProducts;
+  int combinedTotalCount = 0;
+  int pendingTotalCount = 0;
+  int combinedcompletedCount = 0;
+  Future<void> fetchServiceRequestCount(String salesmanRoute, String region, {String statusFilter = 'ALL'}) async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      // Initialize counts
+      combinedcompletedCount = 0;
+      pendingTotalCount = 0;
+      combinedTotalCount = 0;
+
+      // Base query for service requests by salesman route
+      var query = FirebaseFirestore.instance
+          .collection('SERVICE_REQUEST')
+          .where('ROUTE', isEqualTo: salesmanRoute);
+
+      // Apply status filter if not 'ALL'
+      if (statusFilter != 'ALL') {
+        query = query.where('REQUEST_STATUS', isEqualTo: statusFilter);
+      }
+
+      // Fetch data from Firestore
+      final snap = await query.get();
+
+      // Process requests
+      final allRequests = snap.docs
+          .map((d) => ServiceRequestSalesMan.fromFirestore(d.data()))
+          .toList();
+
+      // Counters for individual statuses
+      int servicedCount = 0;
+      int returnedCount = 0;
+      int completedCount = 0;
+      int servicePendingCount = 0;
+      int inProgressCount = 0;
+      int postponedCount = 0;
+
+      // Process each request
+      for (var r in allRequests) {
+        // Count statuses for completed and pending totals
+        switch (r.requestStatus?.toUpperCase()) {
+          case 'SERVICED':
+            servicedCount++;
+            break;
+          case 'RETURNED FROM STORE':
+            returnedCount++;
+            break;
+          case 'COMPLETED':
+            completedCount++;
+            break;
+          case 'SERVICE_PENDING':
+            servicePendingCount++;
+            break;
+          case 'IN_PROGRESS':
+            inProgressCount++;
+            break;
+          case 'POSTPONED':
+            postponedCount++;
+            break;
+          default:
+            break;
+        }
+      }
+
+      // Calculate total counts
+      combinedTotalCount = allRequests.length;
+      combinedcompletedCount = servicedCount + returnedCount + completedCount;
+      pendingTotalCount = servicePendingCount + inProgressCount + postponedCount;
+
+      // Log counts for debugging
+      debugPrint('Service request counts for route=$salesmanRoute, region=$region, status=$statusFilter:');
+      debugPrint('Total Requests: $combinedTotalCount');
+      debugPrint('Completed (Serviced: $servicedCount, Returned: $returnedCount, Completed: $completedCount): $combinedcompletedCount');
+      debugPrint('Pending (Service Pending: $servicePendingCount, In Progress: $inProgressCount, Postponed: $postponedCount): $pendingTotalCount');
+    } catch (e) {
+      debugPrint('Error fetching service request counts: $e');
+      // Handle error (e.g., set error state, notify UI)
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
 
 
   Future<void> fetchAllServiceRequests(String salesmanroute) async {
@@ -1992,8 +2077,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
   @override
   void dispose() {
-    complaintTitleController.dispose();
-    complaintDetailsController.dispose();
+    customerNameController.dispose();
+    customerIdController.dispose();
+    routeController.dispose();
     photoUrlController.dispose();
     super.dispose();
   }
@@ -2016,6 +2102,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
   List<String> get customerIds => _customerIds;
   final TextEditingController customerNameController = TextEditingController();
   final TextEditingController customerIdController = TextEditingController();
+  final TextEditingController routeController = TextEditingController();
   DateTime? selectedFromDateSalesManager;
   DateTime? selectedToDateSalesManager;
   String? selectedCustomerName;
@@ -2245,6 +2332,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
   void setSelectedRoute(String? route) {
     selectedRoute = route;
+    routeController.text = route ?? '';
     notifyListeners();
   }
 
@@ -2253,9 +2341,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
     selectedCustomerName = null;
     selectedCustomerId = null;
     selectedRoute = null;
-
     selectedFromDateSalesManager = null;
-    selectedToDateSalesManager = null; // Fix: Set to null, not 'To Date'
+    selectedToDateSalesManager = null;
+
+    // Clear the TextEditingController instances
+    customerNameController.clear();
+    customerIdController.clear();
+    routeController.clear();
+
     searchServiceReports(); // Apply reset filters
     print(
         'Filters reset: customerName=$selectedCustomerName, customerId=$selectedCustomerId, '
