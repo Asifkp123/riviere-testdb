@@ -2329,10 +2329,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
   void toggleDateRowVisibilityHomeScreen() {
     showDateRowHomeScreen = !showDateRowHomeScreen;
     if (!showDateRowHomeScreen) {
-      // Clear the selected dates when the date row is hidden
+
       salesManagerHomeScreenSelectedFromDate = null;
       salesManagerHomeScreenSelectedToDate = null;
-      filterServiceRequests(); // Re-filter lists without date constraints
+      filterServiceRequests();
     }
     notifyListeners();
   }
