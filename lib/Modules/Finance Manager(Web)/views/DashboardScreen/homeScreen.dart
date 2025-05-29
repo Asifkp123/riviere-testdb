@@ -178,7 +178,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                       ),
                     ),
                     SizedBox(width: 10),
-            if (sidebarProvider.selectedIndex == 2) ...[
+                   if (sidebarProvider.selectedIndex == 2) ...[
                     Row(
                       children: [
                         Container(
@@ -361,8 +361,67 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                         ],
                       ),
                     ],
+                    if (sidebarProvider.selectedIndex == 4) ...[
+                      Row(
+                        children: [
+                          // Credit Settlement Date Container
+                          Container(
+                            width: 150,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                              color: whiteFFFF,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.5),
+                                  spreadRadius: 1,
+                                  blurRadius: 2,
+                                  offset: Offset(0, 1),
+                                ),
+                              ],
+                            ),
+                            child: TextField(
+                              controller: value.creditSettlementDateController,
+                              readOnly: true,
+                              onTap: () {
+                                value.selectCreditSettlementDate(context);
+                                value.clearCreditSettlementSearch();
+                              },
+                              decoration: InputDecoration(
+                                hintText: 'Select Date',
+                                prefixIcon: Icon(
+                                  Icons.calendar_today,
+                                  color: Colors.grey[600],
+                                  size: 18,
+                                ),
+                                suffixIcon: value.selectedCreditSettlementDate != null
+                                    ? IconButton(
+                                  icon: Icon(Icons.clear, size: 16),
+                                  onPressed: () {
+                                    value.clearCreditSettlementDateFilter();
+                                  },
+                                )
+                                    : null,
+                                border: OutlineInputBorder(
+                                  borderSide: BorderSide(color: grey5454),
+                                  borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(color: grey5454),
+                                  borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    if (sidebarProvider.selectedIndex == 5)  ...[
+                      RoundedDropdown()
+                    ],
                     SizedBox(width: 10),
-
                     if (value.selectedFromDate != null || value.selectedToDate != null)
                       Container(
                         decoration: BoxDecoration(
@@ -763,4 +822,61 @@ void showProfileDialog2(BuildContext context, String name, String phone) {
       ),
     ),
   );
+}
+
+class RoundedDropdown extends StatefulWidget {
+  @override
+  _RoundedDropdownState createState() => _RoundedDropdownState();
+}
+
+class _RoundedDropdownState extends State<RoundedDropdown> {
+  final List<String> items = ['Paid', 'Unpaid', 'Pending']; // Dropdown options
+  String selectedValue = 'Paid'; // Default selected value
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: 150,
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        decoration: BoxDecoration(
+          color: whiteFFFF,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.5),
+              spreadRadius: 1,
+              blurRadius: 2,
+              offset: const Offset(0, 1), // changes position of shadow
+            ),
+          ],
+          border: Border.all(color: Colors.black, width: .7),
+          borderRadius: BorderRadius.circular(30), // Rounded corners
+        ),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<String>(
+            focusColor: whiteFFFF,
+            value: selectedValue,
+            icon: const Icon(
+              Icons.keyboard_arrow_down,
+              color: black0000,
+            ),
+            style: TextStyle(color: Colors.black, fontWeight: wt500),
+            onChanged: (String? newValue) {
+              // Update the selected value
+              setState(() {
+                selectedValue = newValue!;
+              });
+            },
+            items: items.map<DropdownMenuItem<String>>((String value) {
+              return DropdownMenuItem<String>(
+                value: value,
+                child: Text(value),
+              );
+            }).toList(),
+          ),
+        ),
+      ),
+    );
+  }
 }

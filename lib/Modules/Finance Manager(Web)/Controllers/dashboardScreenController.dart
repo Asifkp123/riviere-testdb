@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../Admin(web)/models/adminModels.dart';
+import 'financeManagerMainProvider.dart';
 
 class DashboardScreenProvider with ChangeNotifier {
   int _selectedIndex = 0;
 
   int get selectedIndex => _selectedIndex;
 
-  void setSelectedIndex(int index) {
+  void setSelectedIndex(int index,BuildContext context) {
+    final financeProvider = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
     _selectedIndex = index;
     notifyListeners();
   }
@@ -255,13 +258,17 @@ class DashboardScreenProvider with ChangeNotifier {
         return value.settlementSearchController;
       case 3:
         return value.creditSearchController;
+        case 4:
+        return value.creditSearchControllerReport;
+      case 5:
+        return value.corporateSearchController;
       default:
         return null;
     }
   }
 
   bool isSearchEnabled(int selectedIndex) {
-    return selectedIndex == 1 || selectedIndex == 2 || selectedIndex == 3;
+    return selectedIndex == 1 || selectedIndex == 2 || selectedIndex == 3 || selectedIndex == 4|| selectedIndex == 5;
   }
 
   String getHintText(int selectedIndex) {
@@ -272,6 +279,10 @@ class DashboardScreenProvider with ChangeNotifier {
         return 'Search Routes/Staff...';
       case 3:
         return 'Search Routes/Cashier...';
+      case 4:
+        return 'Search Credit Settlements...';
+      case 5:
+        return 'Search Corporate Customers...';
       default:
         return 'Search...';
     }
@@ -286,6 +297,10 @@ class DashboardScreenProvider with ChangeNotifier {
         value.searchSettlements(query);
       case 3:
         value.searchCreditSettlements(query);
+      case 4:
+        value.searchCreditSettlementsReport(query);
+      case 5:
+        value.searchCorporateCustomers(query);
         break;
     }
   }
@@ -298,6 +313,10 @@ class DashboardScreenProvider with ChangeNotifier {
         return value.settlementSearchQuery.isNotEmpty;
       case 3:
         return value.creditSearchQuery.isNotEmpty;
+      case 4:
+        return value.creditSearchQueryReport.isNotEmpty;
+      case 5:
+        return value.corporateSearchQuery.isNotEmpty;
       default:
         return false;
     }
@@ -312,7 +331,10 @@ class DashboardScreenProvider with ChangeNotifier {
         value.clearSettlementSearch();
       case 3:
         value.clearCreditSettlementSearch();
-
+      case 4:
+        value.clearCreditSettlementReportSearch();
+      case 5:
+        value.clearCorporateCustomerSearch();
         break;
     }
   }

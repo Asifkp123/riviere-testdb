@@ -207,11 +207,15 @@ class SettlementClassForRoute {
 
 class SettlementReportClass {
   final DateTime? addedDate;
+  final DateTime? settlementDate;
+  final DateTime? addedByDate;
   final String? addedTime;
+  final String? addedByTime;
   final String? cashier;
   final String? cashierId;
   final String? cashierPhone;
   final num? cashReceived;
+  final num? receivedAmount;
   final num? companyAdjustment;
   final num? corporateCustomerAmount;
   final num? corporateCustomerCount;
@@ -231,6 +235,7 @@ class SettlementReportClass {
   final String? region;
   final String? regionId;
   final List<String>? routeNumber;
+  final String? staffRoute;
   final num? salesByCard;
   final num? salesByCardCount;
   final num? salesByCash;
@@ -248,14 +253,20 @@ class SettlementReportClass {
   final String? staffPhone;
   final num? totalSalesAmount;
   final String? type;
+  final String? addedByName;
+  final num? totalCredit;
 
   SettlementReportClass({
     this.addedDate,
+    this.settlementDate,
+    this.addedByDate,
     this.addedTime,
+    this.addedByTime,
     this.cashier,
     this.cashierId,
     this.cashierPhone,
     this.cashReceived,
+    this.receivedAmount,
     this.companyAdjustment,
     this.corporateCustomerAmount,
     this.corporateCustomerCount,
@@ -275,6 +286,7 @@ class SettlementReportClass {
     this.region,
     this.regionId,
     this.routeNumber,
+    this.staffRoute,
     this.salesByCard,
     this.salesByCardCount,
     this.salesByCash,
@@ -292,15 +304,21 @@ class SettlementReportClass {
     this.staffPhone,
     this.totalSalesAmount,
     this.type,
+    this.addedByName,
+    this.totalCredit,
   });
   factory SettlementReportClass.fromJson(Map<String, dynamic> json) {
     return SettlementReportClass(
       addedDate: (json['ADDED_DATE'] as Timestamp?)?.toDate(),
+      settlementDate: (json['SETTLEMENT_DATE'] as Timestamp?)?.toDate(),
+      addedByDate: (json['ADDED_BY_DATE'] as Timestamp?)?.toDate(),
       addedTime: json['ADDED_TIME'] as String?,
+      addedByTime: json['ADDED_BY_TIME'] as String?,
       cashier: json['CASHIER'] as String?,
       cashierId: json['CASHIER_ID'] as String?,
       cashierPhone: json['CASHIER_PHONE'] as String?,
       cashReceived: json['CASH_RECEIVED'] as num?,
+      receivedAmount: json['RECEIVED_AMOUNT'] as num?,
       companyAdjustment: json['COMPANY_ADJUSTMENT'] as num?,
       corporateCustomerAmount: json['CORPORATE_CUSTOMER_AMOUNT'] as num?,
       corporateCustomerCount: json['CORPORATE_CUSTOMER_COUNT'] as num?,
@@ -320,6 +338,7 @@ class SettlementReportClass {
       region: json['REGION'] as String?,
       regionId: json['REGION_ID'] as String?,
       routeNumber: (json['ROUTE_NUMBER'] as List<dynamic>?)?.cast<String>(),
+      staffRoute: json['STAFF_ROUTE'] as String?,
       salesByCard: json['SALES_BY_CARD'] as num?,
       salesByCardCount: json['SALES_BY_CARD_COUNT'] as num?,
       salesByCash: json['SALES_BY_CASH'] as num?,
@@ -337,6 +356,8 @@ class SettlementReportClass {
       staffPhone: json['STAFF_PHONE'] as String?,
       totalSalesAmount: json['TOTAL_SALES_AMOUNT'] as num?,
       type: json['TYPE'] as String?,
+      addedByName: json['ADDED_BY_NAME'] as String?,
+      totalCredit: json['TOTAL_CREDIT'] as num?,
     );
   }
 
