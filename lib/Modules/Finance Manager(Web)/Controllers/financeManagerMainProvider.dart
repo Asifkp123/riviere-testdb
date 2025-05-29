@@ -1329,7 +1329,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           html.Url.revokeObjectUrl(url);
         });
       } else {
-        // Handle non-web platforms if needed
+
       }
     } catch (e) {
       print('Error generating PDF: $e');
@@ -1362,8 +1362,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       settlements = fetchedSettlements;
       filteredSettlements = List.from(settlements);
       notifyListeners();
-
-      print('Settlements fetched successfully: ${settlements.length} items');
 
     } catch (e) {
       print('Error fetching cashier settlements: $e');
@@ -1494,7 +1492,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
    TextEditingController creditSearchController = TextEditingController();
   List<SettlementReportClass> settlementReportList = [];
-  List<SettlementReportClass> filteredCreditSettlements = [];
+  List<SettlementReportClass> filteredSettlementReport = [];
   String creditSearchQuery = '';
   bool isSortAscending = true;
   bool hasInitialDataFetch = false;
@@ -1516,7 +1514,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       }).toList();
 
       settlementReportList = fetchedSettlements;
-      filteredCreditSettlements = fetchedSettlements;
+      filteredSettlementReport = fetchedSettlements;
       clearCreditSettlementSearch();
       notifyListeners();
 
@@ -1529,6 +1527,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
   }
 
+  List<SettlementReportClass> creditSettlementReportList = [];
+  List<SettlementReportClass> filteredCreditReport = [];
+
+
+
 
   /// Date Filtter for Settlemnt .....
 
@@ -1536,32 +1539,22 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   TextEditingController settlementDateController = TextEditingController();
 
   void filterSettlementByDate() {
-    print("=== DEBUG INFO ===");
-    print("Selected Date: $selectedSettlementDate");
-    print("Total settlements: ${settlementReportList.length}"); // ✅ Correct source
-
     if (selectedSettlementDate == null) {
-      filteredCreditSettlements = List.from(settlementReportList); // ✅ Fixed
+      filteredSettlementReport = List.from(settlementReportList);
     } else {
-      filteredCreditSettlements = settlementReportList.where((settlement) { // ✅ Fixed
+      filteredSettlementReport = settlementReportList.where((settlement) {
         DateTime settlementDate = settlement.addedDate ?? DateTime.now();
-
-        print("Settlement Date: $settlementDate");
-        print("Comparing: ${settlementDate.year}/${settlementDate.month}/${settlementDate.day} with ${selectedSettlementDate!.year}/${selectedSettlementDate!.month}/${selectedSettlementDate!.day}");
 
         bool matches = settlementDate.year == selectedSettlementDate!.year &&
             settlementDate.month == selectedSettlementDate!.month &&
             settlementDate.day == selectedSettlementDate!.day;
-
-        print("Match result: $matches");
         return matches;
       }).toList();
 
-      print("Filtered settlements count: ${filteredCreditSettlements.length}"); // ✅ Fixed
     }
 
-    if (creditSearchQuery.isNotEmpty) { // ✅ Check credit search instead
-      searchCreditSettlements(creditSearchQuery); // ✅ Use correct search method
+    if (creditSearchQuery.isNotEmpty) {
+      searchCreditSettlements(creditSearchQuery);
     } else {
       notifyListeners();
     }
@@ -1579,25 +1572,21 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       selectedSettlementDate = picked;
       settlementDateController.text = "${picked.day}/${picked.month}/${picked.year}";
 
-      // Ensure data is loaded
-      if (settlementReportList.isEmpty) { // ✅ Check correct list
-        print("ERROR: Settlement report list is empty!");
+      if (settlementReportList.isEmpty) {
         await fetchSettlementReport();
       }
 
       filterSettlementByDate();
-      print("Date selected and filter applied: ${filteredCreditSettlements.length} records");
     }
   }
 
   void clearSettlementDateFilter() {
     selectedSettlementDate = null;
     settlementDateController.clear();
-    filteredCreditSettlements = List.from(settlementReportList);
+    filteredSettlementReport = List.from(settlementReportList);
     notifyListeners();
   }
 
-  // Search controller (existing)
   TextEditingController searchSettlementController = TextEditingController();
 
   void clearSettlementSearchForSettlement() {
@@ -2056,9 +2045,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   void searchCreditSettlements(String query) {
     creditSearchQuery = query.toLowerCase();
     if (creditSearchQuery.isEmpty) {
-      filteredCreditSettlements = List.from(settlementReportList);
+      filteredSettlementReport = List.from(settlementReportList);
     } else {
-      filteredCreditSettlements = settlementReportList.where((settlement) {
+      filteredSettlementReport = settlementReportList.where((settlement) {
         final routeNumber = settlement.routeNumber?.join(", ").toLowerCase() ?? '';
         final cashier = settlement.cashier?.toLowerCase() ?? '';
         return routeNumber.contains(creditSearchQuery) ||
@@ -2072,13 +2061,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   void clearCreditSettlementSearch() {
     creditSearchQuery = '';
     creditSearchController.clear();
-    filteredCreditSettlements = List.from(settlementReportList);
+    filteredSettlementReport = List.from(settlementReportList);
     sortCreditSettlements();
     notifyListeners();
   }
 
   void sortCreditSettlements() {
-    filteredCreditSettlements.sort((a, b) {
+    filteredSettlementReport.sort((a, b) {
       final timeA = a.addedTime ?? '';
       final timeB = b.addedTime ?? '';
       return isSortAscending
@@ -2100,7 +2089,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   /// exel and pdf For Settlement Report.......
 
   Future<void> downloadSettlementReportPDF(BuildContext context, FinanaceManagerMainProvider provider) async {
-    if (provider.filteredCreditSettlements.isEmpty) {
+    if (provider.filteredSettlementReport.isEmpty) {
       showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -2125,13 +2114,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final pdf = pw.Document();
 
 
-      double totalSalesByCard = provider.filteredCreditSettlements
+      double totalSalesByCard = provider.filteredSettlementReport
           .fold(0.0, (sum, item) => sum + (item.salesByCard?.toDouble() ?? 0.0));
-      double totalSalesByCredit = provider.filteredCreditSettlements
+      double totalSalesByCredit = provider.filteredSettlementReport
           .fold(0.0, (sum, item) => sum + (item.salesByCredit?.toDouble() ?? 0.0));
-      double totalSalesByCash = provider.filteredCreditSettlements
+      double totalSalesByCash = provider.filteredSettlementReport
           .fold(0.0, (sum, item) => sum + (item.salesByCash?.toDouble() ?? 0.0));
-      double totalCredit = provider.filteredCreditSettlements
+      double totalCredit = provider.filteredSettlementReport
           .fold(0.0, (sum, item) => sum + (item.creditAmount?.toDouble() ?? 0.0));
 
       pdf.addPage(
@@ -2264,8 +2253,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
                     ],
                   ),
                   // Data Rows
-                  ...List.generate(provider.filteredCreditSettlements.length, (index) {
-                    final settlement = provider.filteredCreditSettlements[index];
+                  ...List.generate(provider.filteredSettlementReport.length, (index) {
+                    final settlement = provider.filteredSettlementReport[index];
                     return pw.TableRow(
                       decoration: pw.BoxDecoration(
                         color: index.isEven ? PdfColors.white : PdfColors.grey50,
@@ -2361,7 +2350,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
   }
   Future<void> downloadSettlementReportExcel(BuildContext context, FinanaceManagerMainProvider provider) async {
-    if (provider.filteredCreditSettlements.isEmpty) {
+    if (provider.filteredSettlementReport.isEmpty) {
       showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -2404,13 +2393,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       currentRow += 2;
 
       // Calculate totals
-      double totalSalesByCard = provider.filteredCreditSettlements
+      double totalSalesByCard = provider.filteredSettlementReport
           .fold(0.0, (sum, item) => sum + (item.salesByCard?.toDouble() ?? 0.0));
-      double totalSalesByCredit = provider.filteredCreditSettlements
+      double totalSalesByCredit = provider.filteredSettlementReport
           .fold(0.0, (sum, item) => sum + (item.salesByCredit?.toDouble() ?? 0.0));
-      double totalSalesByCash = provider.filteredCreditSettlements
+      double totalSalesByCash = provider.filteredSettlementReport
           .fold(0.0, (sum, item) => sum + (item.salesByCash?.toDouble() ?? 0.0));
-      double totalCredit = provider.filteredCreditSettlements
+      double totalCredit = provider.filteredSettlementReport
           .fold(0.0, (sum, item) => sum + (item.creditAmount?.toDouble() ?? 0.0));
 
       // Summary Section
@@ -2470,8 +2459,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       currentRow += 1;
 
       // Table Data
-      for (int index = 0; index < provider.filteredCreditSettlements.length; index++) {
-        final settlement = provider.filteredCreditSettlements[index];
+      for (int index = 0; index < provider.filteredSettlementReport.length; index++) {
+        final settlement = provider.filteredSettlementReport[index];
 
         final rowData = [
           (index + 1).toString(),

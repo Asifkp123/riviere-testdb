@@ -1,3 +1,298 @@
+// import 'package:flutter/material.dart';
+// import 'package:provider/provider.dart';
+// import 'package:riviere/Constants/fontWeights.dart';
+// import 'package:riviere/Constants/myColors.dart';
+// import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
+// import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/financeManagerMainProvider.dart';
+// import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/homeScreen.dart';
+// import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/saleAmountCard.dart';
+// import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/statsGrids.dart';
+// import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/tabFilterButton.dart';
+// import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+//
+// import '../../../../../Constants/fontSize.dart';
+// import '../../../../Branch Manager (web)/views/Accounts/DashboardScreen/widgets/amountCard.dart';
+// import '../../../Controllers/finance_manager_controllers.dart';
+//
+// class Dashboardsection extends StatelessWidget {
+//   const Dashboardsection({super.key});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     final dateProvider = Provider.of<DashboardScreenProvider>(context);
+//     return Container(
+//       height: double.infinity,
+//       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+//       decoration: BoxDecoration(
+//         color: whiteFFFF,
+//         boxShadow: [
+//           BoxShadow(
+//             color: Colors.grey.withOpacity(0.5),
+//             spreadRadius: 1,
+//             blurRadius: 2,
+//             offset: Offset(0, 3), // changes position of shadow
+//           ),
+//         ],
+//       ),
+//       child: SingleChildScrollView(
+//         child: Column(
+//           mainAxisSize: MainAxisSize.max,
+//           children: [
+//             Row(
+//               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//               children: [
+//                 FilterButtons(),
+//                 InkWell(
+//                   onTap: () async {
+//                     DateTime? pickedDate = await showDatePicker(
+//                       context: context,
+//                       initialDate: dateProvider.selectedDate,
+//                       firstDate: DateTime(2000),
+//                       lastDate: DateTime.now(),
+//                     );
+//                     if (pickedDate != null) {
+//                       dateProvider.updateDate(pickedDate);
+//                     }
+//                   },
+//                   child: Container(
+//                     padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+//                     decoration: BoxDecoration(
+//                       borderRadius: BorderRadius.circular(30),
+//                       border: Border.all(color: Colors.grey, width: 1),
+//                       color: Colors.white,
+//                     ),
+//                     child: Center(
+//                       child: Row(
+//                         mainAxisSize: MainAxisSize.min,
+//                         children: [
+//                           Text(
+//                             dateProvider.selectedDate == DateTime.now()
+//                                 ? "Today"
+//                                 : "${dateProvider.selectedDate.toLocal()}"
+//                                     .split(' ')[0],
+//                             style: TextStyle(fontSize: 16),
+//                           ),
+//                           SizedBox(width: 4),
+//                           Container(
+//                             height: 20,
+//                             width: 2,
+//                             color: grey,
+//                           ),
+//                           SizedBox(width: 4),
+//                           Icon(
+//                             Icons.calendar_month,
+//                             size: 18,
+//                             color: Colors.black,
+//                           ),
+//                         ],
+//                       ),
+//                     ),
+//                   ),
+//                 ),
+//               ],
+//             ),
+//             SizedBox(height: 16),
+//
+//             Consumer<DashboardScreenProvider>(
+//               builder: (context2,value23,child) {
+//                 return Consumer<FinanaceManagerMainProvider>(
+//                   builder: (context, provider, child) {
+//                     if (provider.isRegionsLoading) {
+//                       return CircularProgressIndicator();
+//                     }
+//
+//                     return value23.selectedCity == 'All'?
+//                     GridView.builder(
+//                       shrinkWrap: true,
+//                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+//                           crossAxisCount: 5,
+//                           mainAxisExtent: 85,
+//                           crossAxisSpacing: 16,
+//                           mainAxisSpacing: 12),
+//                       itemCount: provider.regionsListForFM.length,
+//                       itemBuilder: (context, index) {
+//                         final region = provider.regionsListForFM[index];
+//
+//                         return FutureBuilder<double>(
+//                           future: provider.getRegionTotalAmount(region.regionName),
+//                           builder: (context, snapshot) {
+//                             double amount = snapshot.data ?? 0.0;
+//                             return AmountCard(
+//                               title: region.regionName,
+//                               amount: 'AED ${amount.toStringAsFixed(2)}',
+//                             );
+//                           },
+//                         );
+//                       },
+//                     ):SizedBox();
+//                   },
+//                 );
+//               }
+//             ),
+//             SizedBox(height: 16),
+//
+//             // Grid of Stat Cards
+//             StatsGrid(),
+//             SizedBox(height: 16),
+//             // Row(
+//             //   children: [
+//             //     Expanded(
+//             //       child: Divider(
+//             //         color: grey5454,
+//             //       ),
+//             //     ),
+//             //     Text_Widget(
+//             //       text: '  Allocated Coupon Book  ',
+//             //       fontSize: 13,
+//             //       fontweight: wt600,
+//             //     ),
+//             //     Expanded(
+//             //       child: const Divider(
+//             //         height: 1,
+//             //         color: grey5454,
+//             //       ),
+//             //     )
+//             //   ],
+//             // ),
+//             // SizedBox(height: 16),
+//             // CouponCardSection()
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+// }
+//
+// Widget buildCustomTabBarWithVacationFilter({
+//   required List<String> tabs,
+//   required Function(String) onTabChanged,
+//   required bool isVacationActive,
+//   required VoidCallback onVacationToggle,
+// }) {
+//   return Row(
+//     children: [
+//       Expanded(
+//         child: CustomTabBarForFM(
+//           tabs: tabs,
+//           onTabChanged: onTabChanged,
+//         ),
+//       ),
+//
+//     ],
+//   );
+// }
+//
+//
+// class CustomTabBarForFM extends StatelessWidget {
+//   final List<String> tabs;
+//   final Function(String) onTabChanged;
+//   final String initialTab;
+//
+//   const CustomTabBarForFM({
+//     super.key,
+//     required this.tabs,
+//     required this.onTabChanged,
+//     this.initialTab = 'All',
+//   });
+//
+//   BoxDecoration _buildContainerDecoration({
+//     required BuildContext context,
+//     required bool isSelected
+//   }) {
+//     return BoxDecoration(
+//       color: isSelected ? blue3F9D : whiteFFFF,
+//       border: Border.all(color: isSelected ? blue3F9D : grey9B9B),
+//       borderRadius: BorderRadius.circular(30),
+//       boxShadow: [
+//         BoxShadow(
+//           color: Colors.black.withOpacity(0.1),
+//           offset: const Offset(0, 1),
+//           blurRadius: 3,
+//           spreadRadius: -0.25,
+//         ),
+//       ],
+//     );
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//
+//     return Consumer<FinanceManagerProvider>(
+//       builder: (context, tabProvider, child) {
+//         return SingleChildScrollView(
+//           scrollDirection: Axis.horizontal,
+//           child: Row(
+//             mainAxisAlignment: MainAxisAlignment.start,
+//             children: tabs.map((tab) {
+//               bool isSelected = tabProvider.selectedTab == tab;
+//               return GestureDetector(
+//                 onTap: () {
+//
+//                   tabProvider.selectTab(tab);
+//
+//                   onTabChanged(tab);
+//                 },
+//                 child: Container(
+//                   margin: const EdgeInsets.symmetric(horizontal: 4),
+//                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+//                   decoration: _buildContainerDecoration(
+//                       context: context,
+//                       isSelected: isSelected
+//                   ),
+//                   child: Text_Widget(
+//                     text: tab,
+//                     fontSize: font14,
+//                     fontweight: wt400,
+//                     color: isSelected ? whiteFFFF : black0000,
+//                   ),
+//                 ),
+//               );
+//             }).toList(),
+//           ),
+//         );
+//       },
+//     );
+//   }
+// }
+//
+// class AmountCard extends StatelessWidget {
+//   final String title;
+//   final String amount;
+//
+//   AmountCard({required this.title, required this.amount});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Container(
+//       padding: const EdgeInsets.all(12),
+//       decoration: BoxDecoration(
+//         color: Colors.white,
+//         borderRadius: BorderRadius.circular(8),
+//         boxShadow: [
+//           BoxShadow(
+//             color: Colors.blue.withOpacity(0.1),
+//             spreadRadius: 3,
+//             blurRadius: 3,
+//             offset: Offset(0, 3),
+//           ),
+//         ],
+//       ),
+//       child: Column(
+//         mainAxisAlignment: MainAxisAlignment.center,
+//         crossAxisAlignment: CrossAxisAlignment.center,
+//         children: [
+//           Text(title,
+//               style:
+//                   TextStyle(fontSize: 18, color: grey5454, fontWeight: wt400)),
+//           Text(amount,
+//               style: TextStyle(
+//                   fontSize: 20, fontWeight: FontWeight.w600, color: black0000)),
+//         ],
+//       ),
+//     );
+//   }
+// }
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -10,7 +305,10 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/wid
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/tabFilterButton.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../Constants/fontSize.dart';
 import '../../../../Branch Manager (web)/views/Accounts/DashboardScreen/widgets/amountCard.dart';
+import '../../../Controllers/finance_manager_controllers.dart';
+import '../../../model/modelClass.dart';
 
 class Dashboardsection extends StatelessWidget {
   const Dashboardsection({super.key});
@@ -18,6 +316,7 @@ class Dashboardsection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dateProvider = Provider.of<DashboardScreenProvider>(context);
+    final value = Provider.of<FinanaceManagerMainProvider>(context);
     return Container(
       height: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -28,7 +327,7 @@ class Dashboardsection extends StatelessWidget {
             color: Colors.grey.withOpacity(0.5),
             spreadRadius: 1,
             blurRadius: 2,
-            offset: Offset(0, 3), // changes position of shadow
+            offset: Offset(0, 3),
           ),
         ],
       ),
@@ -37,9 +336,8 @@ class Dashboardsection extends StatelessWidget {
           mainAxisSize: MainAxisSize.max,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                FilterButtons(),
                 InkWell(
                   onTap: () async {
                     DateTime? pickedDate = await showDatePicker(
@@ -50,6 +348,12 @@ class Dashboardsection extends StatelessWidget {
                     );
                     if (pickedDate != null) {
                       dateProvider.updateDate(pickedDate);
+
+                      final financeProvider = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+                      await financeProvider.getAllRegionSettlementData(
+                          value.selectedRegionId ?? "All",
+                          pickedDate: pickedDate
+                      );
                     }
                   },
                   child: Container(
@@ -67,7 +371,7 @@ class Dashboardsection extends StatelessWidget {
                             dateProvider.selectedDate == DateTime.now()
                                 ? "Today"
                                 : "${dateProvider.selectedDate.toLocal()}"
-                                    .split(' ')[0],
+                                .split(' ')[0],
                             style: TextStyle(fontSize: 16),
                           ),
                           SizedBox(width: 4),
@@ -91,72 +395,187 @@ class Dashboardsection extends StatelessWidget {
             ),
             SizedBox(height: 16),
 
-            Consumer<DashboardScreenProvider>(
-              builder: (context2,value23,child) {
-                return Consumer<FinanaceManagerMainProvider>(
-                  builder: (context, provider, child) {
-                    if (provider.isRegionsLoading) {
-                      return CircularProgressIndicator();
+            Consumer<FinanaceManagerMainProvider>(
+              builder: (context, value1, child) {
+                if (value1.isRegionsLoading) {
+                  return Center(
+                    child: CircularProgressIndicator(
+                      strokeWidth: 3.0,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+                    ),
+                  );
+                }
+
+                return buildCustomTabBarWithVacationFilter(
+                  tabs: value1.regionsListForFM.isEmpty
+                      ? ['All']
+                      : ['All', ...value1.regionsListForFM.map((region) => region.regionName).toList()],
+                  onTabChanged: (String selectedRegion) async {
+                    String regionId = "All";
+
+                    if (selectedRegion != "All") {
+                      final selectedRegionModel = value1.regionsListForFM.firstWhere(
+                            (region) => region.regionName == selectedRegion,
+                        orElse: () => RegionModelForFc("", "", false),
+                      );
+                      regionId = selectedRegionModel.regionId;
                     }
 
-                    return value23.selectedCity == 'All'?
-                    GridView.builder(
-                      shrinkWrap: true,
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 5,
-                          mainAxisExtent: 85,
-                          crossAxisSpacing: 16,
-                          mainAxisSpacing: 12),
-                      itemCount: provider.regionsListForFM.length,
-                      itemBuilder: (context, index) {
-                        final region = provider.regionsListForFM[index];
+                    final dashboardProvider = Provider.of<DashboardScreenProvider>(context, listen: false);
+                    value.setSelectedRegion(regionId, selectedRegion);
 
-                        return FutureBuilder<double>(
-                          future: provider.getRegionTotalAmount(region.regionName),
-                          builder: (context, snapshot) {
-                            double amount = snapshot.data ?? 0.0;
-                            return AmountCard(
-                              title: region.regionName,
-                              amount: 'AED ${amount.toStringAsFixed(2)}',
-                            );
-                          },
-                        );
-                      },
-                    ):SizedBox();
+                    await value1.getAllRegionSettlementData(
+                        regionId,
+                        pickedDate: dashboardProvider.selectedDate
+                    );
+
+                    print("Selected Region: $selectedRegion, ID: $regionId");
                   },
+                  isVacationActive: false,
+                  onVacationToggle: () {},
                 );
-              }
+              },
             ),
+
             SizedBox(height: 16),
 
-            // Grid of Stat Cards
+            Consumer<DashboardScreenProvider>(
+                builder: (context2, value23, child) {
+                  return Consumer<FinanaceManagerMainProvider>(
+                    builder: (context, provider, child) {
+                      if (provider.isRegionsLoading) {
+                        return CircularProgressIndicator();
+                      }
+
+                      return (value.selectedRegionName == null || value.selectedRegionName == 'All') ?
+                      GridView.builder(
+                        shrinkWrap: true,
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 5,
+                            mainAxisExtent: 85,
+                            crossAxisSpacing: 16,
+                            mainAxisSpacing: 12),
+                        itemCount: provider.regionsListForFM.length,
+                        itemBuilder: (context, index) {
+                          final region = provider.regionsListForFM[index];
+
+                          return FutureBuilder<double>(
+                            future: provider.getRegionTotalAmount(region.regionName),
+                            builder: (context, snapshot) {
+                              double amount = snapshot.data ?? 0.0;
+                              return AmountCard(
+                                title: region.regionName,
+                                amount: 'AED ${amount.toStringAsFixed(2)}',
+                              );
+                            },
+                          );
+                        },
+                      ) :
+
+                      Container(
+                        child: AmountCard(
+                          title: value.selectedRegionName!,
+                          amount: 'AED ${provider.totalSaleAmount?.toStringAsFixed(2) ?? "0.00"}',
+                        ),
+                      );
+                    },
+                  );
+                }
+            ),
+            SizedBox(height: 16),
             StatsGrid(),
             SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: Divider(
-                    color: grey5454,
-                  ),
-                ),
-                Text_Widget(
-                  text: '  Allocated Coupon Book  ',
-                  fontSize: 13,
-                  fontweight: wt600,
-                ),
-                Expanded(
-                  child: const Divider(
-                    height: 1,
-                    color: grey5454,
-                  ),
-                )
-              ],
-            ),
-            SizedBox(height: 16),
-            CouponCardSection()
           ],
         ),
       ),
+    );
+  }
+}
+
+Widget buildCustomTabBarWithVacationFilter({
+  required List<String> tabs,
+  required Function(String) onTabChanged,
+  required bool isVacationActive,
+  required VoidCallback onVacationToggle,
+}) {
+  return Row(
+    children: [
+      Expanded(
+        child: CustomTabBarForFM(
+          tabs: tabs,
+          onTabChanged: onTabChanged,
+        ),
+      ),
+
+    ],
+  );
+}
+
+class CustomTabBarForFM extends StatelessWidget {
+  final List<String> tabs;
+  final Function(String) onTabChanged;
+  final String initialTab;
+
+  const CustomTabBarForFM({
+    super.key,
+    required this.tabs,
+    required this.onTabChanged,
+    this.initialTab = 'All',
+  });
+
+  BoxDecoration _buildContainerDecoration({
+    required BuildContext context,
+    required bool isSelected
+  }) {
+    return BoxDecoration(
+      color: isSelected ? blue3F9D : whiteFFFF,
+      border: Border.all(color: isSelected ? blue3F9D : grey9B9B),
+      borderRadius: BorderRadius.circular(30),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.1),
+          offset: const Offset(0, 1),
+          blurRadius: 3,
+          spreadRadius: -0.25,
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<FinanceManagerProvider>(
+      builder: (context, tabProvider, child) {
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: tabs.map((tab) {
+              bool isSelected = tabProvider.selectedTab == tab;
+              return GestureDetector(
+                onTap: () {
+                  tabProvider.selectTab(tab);
+                  onTabChanged(tab);
+                },
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: _buildContainerDecoration(
+                      context: context,
+                      isSelected: isSelected
+                  ),
+                  child: Text_Widget(
+                    text: tab,
+                    fontSize: font14,
+                    fontweight: wt400,
+                    color: isSelected ? whiteFFFF : black0000,
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        );
+      },
     );
   }
 }
@@ -189,7 +608,7 @@ class AmountCard extends StatelessWidget {
         children: [
           Text(title,
               style:
-                  TextStyle(fontSize: 18, color: grey5454, fontWeight: wt400)),
+              TextStyle(fontSize: 18, color: grey5454, fontWeight: wt400)),
           Text(amount,
               style: TextStyle(
                   fontSize: 20, fontWeight: FontWeight.w600, color: black0000)),

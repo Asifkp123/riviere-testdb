@@ -212,6 +212,7 @@ class SettlementReportClass {
   final String? cashierId;
   final String? cashierPhone;
   final num? cashReceived;
+  final num? receivedAmount;
   final num? companyAdjustment;
   final num? corporateCustomerAmount;
   final num? corporateCustomerCount;
@@ -256,6 +257,7 @@ class SettlementReportClass {
     this.cashierId,
     this.cashierPhone,
     this.cashReceived,
+    this.receivedAmount,
     this.companyAdjustment,
     this.corporateCustomerAmount,
     this.corporateCustomerCount,
@@ -301,6 +303,7 @@ class SettlementReportClass {
       cashierId: json['CASHIER_ID'] as String?,
       cashierPhone: json['CASHIER_PHONE'] as String?,
       cashReceived: json['CASH_RECEIVED'] as num?,
+      receivedAmount: json['RECEIVED_AMOUNT'] as num?,
       companyAdjustment: json['COMPANY_ADJUSTMENT'] as num?,
       corporateCustomerAmount: json['CORPORATE_CUSTOMER_AMOUNT'] as num?,
       corporateCustomerCount: json['CORPORATE_CUSTOMER_COUNT'] as num?,

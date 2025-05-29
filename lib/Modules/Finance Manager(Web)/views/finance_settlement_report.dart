@@ -24,7 +24,7 @@ class FinanceSettlementTab extends StatelessWidget {
         String selectedCategory = value.selectedTab;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!value2.hasInitialDataFetch &&
-              value2.filteredCreditSettlements.isEmpty &&
+              value2.filteredSettlementReport.isEmpty &&
               !value2.isLoading) {
             print("Initial load - fetching all settlement data");
             value2.fetchSettlementReport();
@@ -115,29 +115,6 @@ class FinanceSettlementTab extends StatelessWidget {
       });
     });
   }
-
-  // Widget getContentForSelectedCategory(String category, BuildContext context,
-  //     List<RegionModelForFc> regionsList) {
-  //   if (category == "All") {
-  //     return FinanceSettlementReport(context);
-  //   }
-  //   bool regionExists =
-  //       regionsList.any((region) => region.regionName == category);
-  //
-  //   if (regionExists) {
-  //     return FinanceSettlementReport(context);
-  //   } else {
-  //     return const Center(
-  //       child: Text(
-  //         "No Data Available",
-  //         style: TextStyle(
-  //           fontSize: 16,
-  //           color: Colors.grey,
-  //         ),
-  //       ),
-  //     );
-  //   }
-  // }
   Widget getContentForSelectedCategory(String category, BuildContext context,
       List<RegionModelForFc> regionsList, FinanaceManagerMainProvider provider) {
 
@@ -148,7 +125,7 @@ class FinanceSettlementTab extends StatelessWidget {
     bool regionExists = regionsList.any((region) => region.regionName == category);
 
     if (regionExists) {
-      if (provider.filteredCreditSettlements.isNotEmpty) {
+      if (provider.filteredSettlementReport.isNotEmpty) {
         return FinanceSettlementReport(context);
       } else if (provider.isLoading) {
         return const Center(
@@ -298,7 +275,7 @@ Widget FinanceSettlementReport(BuildContext context) {
                       );
                     }
 
-                    if (provider.filteredCreditSettlements.isEmpty) {
+                    if (provider.filteredSettlementReport.isEmpty) {
                       return Container(
                         height: height / 2,
                         width: width,
@@ -319,22 +296,22 @@ Widget FinanceSettlementReport(BuildContext context) {
                       );
                     }
 
-                    double totalSalesByCard = provider.filteredCreditSettlements
+                    double totalSalesByCard = provider.filteredSettlementReport
                         .fold(
                             0.0,
                             (sum, item) =>
                                 sum + (item.salesByCard?.toDouble() ?? 0.0));
                     double totalSalesByCredit =
-                        provider.filteredCreditSettlements.fold(
+                        provider.filteredSettlementReport.fold(
                             0.0,
                             (sum, item) =>
                                 sum + (item.salesByCredit?.toDouble() ?? 0.0));
-                    double totalSalesByCash = provider.filteredCreditSettlements
+                    double totalSalesByCash = provider.filteredSettlementReport
                         .fold(
                             0.0,
                             (sum, item) =>
                                 sum + (item.salesByCash?.toDouble() ?? 0.0));
-                    double totalCredit = provider.filteredCreditSettlements
+                    double totalCredit = provider.filteredSettlementReport
                         .fold(
                             0.0,
                             (sum, item) =>
@@ -500,12 +477,12 @@ Widget FinanceSettlementReport(BuildContext context) {
                                   10: FixedColumnWidth(width / 5.5),
                                 },
                                 children: List.generate(
-                                    provider.filteredCreditSettlements.length,
+                                    provider.filteredSettlementReport.length,
                                     (index) {
                                   Color colorRow =
                                       index.isEven ? Colors.white : whiteF4F4;
                                   final settlement =
-                                      provider.filteredCreditSettlements[index];
+                                      provider.filteredSettlementReport[index];
                                   return TableRow(
                                     decoration: BoxDecoration(color: colorRow),
                                     children: [
