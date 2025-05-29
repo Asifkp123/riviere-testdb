@@ -12,6 +12,7 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Salesman/models/serviceRequestSalesman.dart';
 import '../../Widgets/serviceTech_Alertwidget_Screen.dart';
 import '../../controllers/serviceTech_Provider.dart';
 
@@ -24,8 +25,10 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
   String userRegion;
   String userDesignation;
   String userPhoto;
+  final ServiceRequestSalesMan request;
 
-   SalesPostponedServiceDetailsScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
+   SalesPostponedServiceDetailsScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,
+   required this.request});
 
   @override
   Widget build(BuildContext context) {

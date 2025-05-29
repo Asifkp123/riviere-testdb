@@ -12,7 +12,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:universal_html/html.dart' as html;
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as excel;
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'dart:html' as html;
+// import 'dart:html' as html;
 class FinanaceManagerMainProvider with ChangeNotifier {
 
   final FirebaseFirestore db = FirebaseFirestore.instance;

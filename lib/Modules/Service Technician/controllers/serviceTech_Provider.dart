@@ -73,7 +73,7 @@ class ServiceTechProvider with ChangeNotifier {
   final TextEditingController selectedTimeController = TextEditingController();
 
   DateTime get selectedDate => _selectedDate;
-
+  TimeOfDay get selectedTime =>_selectedTime;
   void updateDate(DateTime date) {
     _selectedDate = date;
     selectedDateController.text = _formatDate(_selectedDate); // Update text

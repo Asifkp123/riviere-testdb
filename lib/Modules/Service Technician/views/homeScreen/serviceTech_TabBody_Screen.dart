@@ -73,47 +73,45 @@ class _ServiceTechTabBodyScreenState extends State<ServiceTechTabBodyScreen> {
     return
       Scaffold(
         backgroundColor: whiteF4F4,
-        body: SingleChildScrollView(
-          child: Consumer<ServiceTechProvider>(
-            builder: (context, value, _) {
-              String selectedCategory = value.selectedCategoryForServiceTech;
-              final selected = value.selectedCategoryForServiceTech;
-              return SizedBox(
-                height: MediaQuery.of(context).size.height, // Constrain to screen height
-                child: Column(
-                  children: [
-                    sizedBoxHT12,
-                    ServiceTechTabBar2(
-                      selectedCategory: selected,
-                      onCategorySelected: (category) {
-                        value.setCategoryForServiceTechCategory(category);
-                      },
-                      firstCategory: 'Facility',
-                      secondCategory: 'Sale',
+        body: Consumer<ServiceTechProvider>(
+          builder: (context, value, _) {
+            String selectedCategory = value.selectedCategoryForServiceTech;
+            final selected = value.selectedCategoryForServiceTech;
+            return SizedBox(
+              height: MediaQuery.of(context).size.height, // Constrain to screen height
+              child: Column(
+                children: [
+                  sizedBoxHT12,
+                  ServiceTechTabBar2(
+                    selectedCategory: selected,
+                    onCategorySelected: (category) {
+                      value.setCategoryForServiceTechCategory(category);
+                    },
+                    firstCategory: 'Facility',
+                    secondCategory: 'Sale',
 
 
+                  ),
+                  sizedBoxHT8,
+                  Expanded( // Use Expanded to give remaining space to content
+                    child: _getContentForAllSelectedCategoryForServiceTech(
+                      selectedCategory,
+                      context,
+                      widget.userId,
+                      widget.userName,
+                      widget.userPhone,
+                      widget.userRouteNumber,
+                      widget.userRegionId,
+                      widget.userRegion,
+                      widget.userDesignation,
+                      widget.userPhoto,
                     ),
-                    sizedBoxHT8,
-                    Expanded( // Use Expanded to give remaining space to content
-                      child: _getContentForAllSelectedCategoryForServiceTech(
-                        selectedCategory,
-                        context,
-                        widget.userId,
-                        widget.userName,
-                        widget.userPhone,
-                        widget.userRouteNumber,
-                        widget.userRegionId,
-                        widget.userRegion,
-                        widget.userDesignation,
-                        widget.userPhoto,
-                      ),
-                    ),
-                    sizedBoxHT25,
-                  ],
-                ),
-              );
-            },
-          ),
+                  ),
+                  sizedBoxHT25,
+                ],
+              ),
+            );
+          },
         ),
         resizeToAvoidBottomInset: false,
         floatingActionButton: Row(
@@ -289,6 +287,7 @@ class IssueListScreen extends StatelessWidget {
                   itemCount: controller.filteredAllFacilityServiceRequests.length,
                   itemBuilder: (context, index) {
                     final request = controller.filteredAllFacilityServiceRequests[index];
+                    print(request.requestStatus+"ddddddddddd");
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                       child: InkWell(
@@ -330,6 +329,16 @@ class IssueCard extends StatelessWidget {
     String formatDate(Timestamp timestamp) {
       final date = timestamp.toDate();
       return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
+    }
+    String formattedDate = '';
+    String formattedTime = '';
+    if (request.requestStatus == "PENDING") {
+      return const SizedBox.shrink();
+    }
+    if (request.serviceDate is Timestamp) {
+      final DateTime estimatedTime = (request.serviceDate as Timestamp).toDate();
+      formattedDate = DateFormat("dd-MM-yyyy").format(estimatedTime);
+      formattedTime = DateFormat("hh:mm a").format(estimatedTime);
     }
     var height= MediaQuery.of(context).size.height;
     var width= MediaQuery.of(context).size.width;
@@ -393,11 +402,24 @@ class IssueCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 4,),
+                     SizedBox(height: 4,),
                     Text(
-                      '12-08-2024  12:40 PM',
+                      request.requestStatus == 'PICKED_UP'
+                          ? formatDate(request.pickedupDate)
+                          : request.requestStatus == 'IN_PROGRESS'
+                          ? formatDate(request.inProgressDate)
+                          : request.requestStatus == 'POSTPONED'
+                          ?formatDate(request.postponedDate)
+                          : request.requestStatus == 'SERVICE_PENDING'
+                          ? formatDate(request.servicePendingDate)
+                          : request.requestStatus == 'RETURNED FROM STORE'
+                          ? formatDate(request.returnDate)
+                          : request.requestStatus == 'COMPLETED'
+                          ?formatDate(request.completedDate)
+                          : formatDate(request.serviceDate),
                       style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
-                    ),
+                    )
+
                   ],
                 )
               ],
@@ -460,7 +482,7 @@ class IssueCard extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: InkWell(
               onTap:(){
-                dateTimeUpdateAlertDialog(context,"Pending");
+                dateTimeUpdateAlertDialog(context,"SERVICE_PENDING",request.serviceRequestId);
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
@@ -492,7 +514,7 @@ class IssueCard extends StatelessWidget {
           ):const SizedBox(),
           request.requestStatus == "IN_PROGRESS"?InkWell(
             onTap:(){
-              dateTimeUpdateAlertDialog(context,"In Progress");
+              dateTimeUpdateAlertDialog(context,"IN_PROGRESS",request.serviceRequestId);
             },
             child: Align(
               alignment: Alignment.centerRight,
@@ -505,17 +527,17 @@ class IssueCard extends StatelessWidget {
                 ),
                 child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const SizedBox(child: Row(
+                     SizedBox(child: Row(
                       children: [
                         Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
-                        Text_Widget(text: "04-11-2024", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                        Text_Widget(text: formattedDate, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
                       ],
                     )),
                     SizedBox(child: Row(
                       children: [
                         Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
                         const SizedBox(width: 3,),
-                        const Text_Widget(text: "12:30 PM", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                         Text_Widget(text: formattedTime, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
                       ],
                     )),
                     Container(
@@ -557,7 +579,7 @@ class IssueCard extends StatelessWidget {
               const SizedBox(height: 10,),
               InkWell(
                 onTap:(){
-                  dateTimeUpdateAlertDialog(context,'Postponed');
+                  dateTimeUpdateAlertDialog(context,'POSTPONED',request.serviceRequestId);
                 },
                 child:
                 Container(
@@ -569,17 +591,17 @@ class IssueCard extends StatelessWidget {
                   ),
                   child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const SizedBox(child: Row(
+                       SizedBox(child: Row(
                         children: [
                           Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
-                          Text_Widget(text: "04-11-2024", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                          Text_Widget(text: formattedDate, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
                         ],
                       )),
                       SizedBox(child: Row(
                         children: [
                           Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
                           const SizedBox(width: 3,),
-                          const Text_Widget(text: "12:30 PM", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                           Text_Widget(text:formattedTime, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
                         ],
                       )),
                       Container(
@@ -784,6 +806,7 @@ class SalesIssueListScreen extends StatelessWidget {
           userRegion: userRegion,
           userDesignation: userDesignation,
           userPhoto: userPhoto,
+          request: request,
         );
       case 'IN_PROGRESS':
         return SalesInProgressServiceDetailsScreen(
@@ -795,6 +818,7 @@ class SalesIssueListScreen extends StatelessWidget {
             userRegion: userRegion,
             userDesignation: userDesignation,
             userPhoto: userPhoto,
+          request: request,
         );
       case 'POSTPONED':
         return SalesPostponedServiceDetailsScreen(
@@ -805,6 +829,7 @@ class SalesIssueListScreen extends StatelessWidget {
             userRegionId: userRegionId,
             userRegion: userRegion,
             userDesignation: userDesignation,userPhoto: userPhoto,
+          request: request,
         );
       case 'SERVICED':
         return   SalesServicedServiceDetailsScreen(
@@ -866,26 +891,26 @@ class SalesIssueListScreen extends StatelessWidget {
           }
 
           return ListView.builder(
-            physics: const NeverScrollableScrollPhysics(),
-            shrinkWrap: true,
+            physics: ScrollPhysics(),
+            // shrinkWrap: true,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
             itemCount: controller.filteredAllServiceRequests.length,
             itemBuilder: (context, index) {
               final request = controller.filteredAllServiceRequests[index];
-              print(index);
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4,vertical: 8),
-                child: InkWell(
+              print(request.requestStatus+"sssssssssssssssssssssss");
 
-              onTap: () {
-              Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => _getDestinationScreen(index,request)),
-              );
-                  },
-                  child: SalesIssueCard(
-                   request:request,
-                    statusImageMap: statusImageMap,
-                  ),
+              print(index);
+              return InkWell(
+
+                            onTap: () {
+                            Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => _getDestinationScreen(index,request)),
+                            );
+                },
+                child: SalesIssueCard(
+                 request:request,
+                  statusImageMap: statusImageMap,
                 ),
               );
             },
@@ -907,10 +932,21 @@ class SalesIssueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    String formattedDate = '';
+    String formattedTime = '';
+    if (request.requestStatus == "PENDING") {
+      return const SizedBox.shrink();
+    }
+    if (request.serviceDate is Timestamp) {
+      final DateTime estimatedTime = (request.serviceDate as Timestamp).toDate();
+      formattedDate = DateFormat("dd-MM-yyyy").format(estimatedTime);
+      formattedTime = DateFormat("hh:mm a").format(estimatedTime);
+    }
     String formatDate(Timestamp timestamp) {
       final date = timestamp.toDate();
       return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
     }
+
     var height= MediaQuery.of(context).size.height;
     var width= MediaQuery.of(context).size.width;
     return Container(
@@ -973,8 +1009,21 @@ class SalesIssueCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4,),
-                    Text(
-                      '12-08-2024  12:40 PM',
+
+                      Text(
+    request.requestStatus == 'PICKED_UP'
+    ? formatDate(request.pickedupDate)
+        : request.requestStatus == 'IN_PROGRESS'
+    ? formatDate(request.inProgressDate)
+        : request.requestStatus == 'POSTPONED'
+    ?formatDate(request.postponedDate)
+        : request.requestStatus == 'SERVICE_PENDING'
+    ? formatDate(request.servicePendingDate)
+        : request.requestStatus == 'RETURNED FROM STORE'
+    ? formatDate(request.returnDate)
+        : request.requestStatus == 'COMPLETED'
+    ?formatDate(request.completedDate)
+        : formatDate(request.serviceDate),
                       style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
                     ),
                   ],
@@ -1039,7 +1088,7 @@ class SalesIssueCard extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: InkWell(
               onTap:(){
-                dateTimeUpdateAlertDialog(context,"SERVICE_PENDING");
+                dateTimeUpdateAlertDialog(context,"SERVICE_PENDING",request.serviceRequestId);
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
@@ -1073,7 +1122,7 @@ class SalesIssueCard extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: InkWell(
               onTap:(){
-                dateTimeUpdateAlertDialog(context,"IN_PROGRESS");
+                dateTimeUpdateAlertDialog(context,"IN_PROGRESS",request.serviceRequestId);
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
@@ -1084,17 +1133,17 @@ class SalesIssueCard extends StatelessWidget {
                 ),
                 child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const SizedBox(child: Row(
+                     SizedBox(child: Row(
                       children: [
                         Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
-                        Text_Widget(text: "04-11-2024", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                        Text_Widget(text:formattedDate, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
                       ],
                     )),
                     SizedBox(child: Row(
                       children: [
                         Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
                         const SizedBox(width: 3,),
-                        const Text_Widget(text: "12:30 PM", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                         Text_Widget(text: formattedTime, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
                       ],
                     )),
                     Container(
@@ -1136,7 +1185,7 @@ class SalesIssueCard extends StatelessWidget {
               const SizedBox(height: 10,),
               InkWell(
                 onTap:(){
-                  dateTimeUpdateAlertDialog(context,'POSTPONED');
+                  dateTimeUpdateAlertDialog(context,'POSTPONED',request.serviceRequestId);
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
@@ -1147,17 +1196,17 @@ class SalesIssueCard extends StatelessWidget {
                   ),
                   child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const SizedBox(child: Row(
+                       SizedBox(child: Row(
                         children: [
                           Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
-                          Text_Widget(text: "04-11-2024", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                          Text_Widget(text:formattedDate, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
                         ],
                       )),
                       SizedBox(child: Row(
                         children: [
                           Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
                           const SizedBox(width: 3,),
-                          const Text_Widget(text: "12:30 PM", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                           Text_Widget(text:formattedTime, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
                         ],
                       )),
                       Container(
@@ -1395,36 +1444,34 @@ class _ServiceTechTabBodyScreenPickedUpState extends State<ServiceTechTabBodyScr
     var width = MediaQuery.of(context).size.width;
     return  Scaffold(
       backgroundColor: whiteF4F4,
-      body:SingleChildScrollView(
-        child: Consumer<ServiceTechProvider>(
-            builder: (context,value,_) {
-              String selectedCategory = value.selectedCategoryForServiceTech;
-              return Column(
-                children: [
-                  const SizedBox(height: 10,),
-                  ServiceTechTabBar2(
-                    firstCategory: 'Facility',
-                    secondCategory: 'Sale',
-                    selectedCategory: selectedCategory,
-                    onCategorySelected: (category) {
-                      value.setCategoryForServiceTechCategory(category);
-                    },
+      body:Consumer<ServiceTechProvider>(
+          builder: (context,value,_) {
+            String selectedCategory = value.selectedCategoryForServiceTech;
+            return Column(
+              children: [
+                const SizedBox(height: 10,),
+                ServiceTechTabBar2(
+                  firstCategory: 'Facility',
+                  secondCategory: 'Sale',
+                  selectedCategory: selectedCategory,
+                  onCategorySelected: (category) {
+                    value.setCategoryForServiceTechCategory(category);
+                  },
 
-                  ),
+                ),
 
-                  const SizedBox(height: 10,),
-                  _getContentForPickupSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
-                     widget.userName,
-                     widget.userPhone,
-                     widget.userRouteNumber,
-                     widget.userRegionId,
-                     widget.userRegion,
-                     widget.userDesignation,widget.userPhoto),
+                const SizedBox(height: 10,),
+                _getContentForPickupSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
+                   widget.userName,
+                   widget.userPhone,
+                   widget.userRouteNumber,
+                   widget.userRegionId,
+                   widget.userRegion,
+                   widget.userDesignation,widget.userPhoto),
 
-                ],
-              );
-            }
-        ),
+              ],
+            );
+          }
       ),
       resizeToAvoidBottomInset: false,
       floatingActionButton: Row(
@@ -2802,36 +2849,34 @@ class _ServiceTechTabBodyScreenPendingState extends State<ServiceTechTabBodyScre
     var width = MediaQuery.of(context).size.width;
     return  Scaffold(
       backgroundColor: whiteF4F4,
-      body: SingleChildScrollView(
-        child: Consumer<ServiceTechProvider>(
-            builder: (context,value,_) {
-              String selectedCategory = value.selectedCategoryForServiceTech;
-              return Column(
-                children: [
-                  const SizedBox(height: 10,),
-                  ServiceTechTabBar2(
-                    firstCategory: 'Facility',
-                    secondCategory: 'Sale',
-                    selectedCategory: selectedCategory,
-                    onCategorySelected: (category) {
-                      value.setCategoryForServiceTechCategory(category);
-                    },
+      body: Consumer<ServiceTechProvider>(
+          builder: (context,value,_) {
+            String selectedCategory = value.selectedCategoryForServiceTech;
+            return Column(
+              children: [
+                const SizedBox(height: 10,),
+                ServiceTechTabBar2(
+                  firstCategory: 'Facility',
+                  secondCategory: 'Sale',
+                  selectedCategory: selectedCategory,
+                  onCategorySelected: (category) {
+                    value.setCategoryForServiceTechCategory(category);
+                  },
 
-                  ),
+                ),
 
-                  const SizedBox(height: 10,),
-                  _getContentForPendingSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
-                     widget.userName,
-                     widget.userPhone,
-                     widget.userRouteNumber,
-                     widget.userRegionId,
-                     widget.userRegion,
-                     widget.userDesignation,widget.userPhoto),
+                const SizedBox(height: 10,),
+                _getContentForPendingSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
+                   widget.userName,
+                   widget.userPhone,
+                   widget.userRouteNumber,
+                   widget.userRegionId,
+                   widget.userRegion,
+                   widget.userDesignation,widget.userPhoto),
 
-                ],
-              );
-            }
-        ),
+              ],
+            );
+          }
       ),
       resizeToAvoidBottomInset: false,
       floatingActionButton: Row(
@@ -2953,9 +2998,11 @@ class IssueListScreenPending extends StatelessWidget {
         }
 
         return ListView.builder(
+          physics: const NeverScrollableScrollPhysics(),
+          shrinkWrap: true,
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           itemCount: controller.filteredServiceFacilityPendingRequests.length,
-          shrinkWrap: true,
+
           itemBuilder: (context, index) {
             final request = controller.filteredServiceFacilityPendingRequests[index];
             return InkWell(
@@ -3034,7 +3081,7 @@ class IssueCardPending extends StatelessWidget {
                               ),
                               child: Row(mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Text_Widget(text: 'Pending', fontSize: 12,fontweight: FontWeight.w400,
+                                  Text_Widget(text: 'SERVICE_PENDING', fontSize: 12,fontweight: FontWeight.w400,
                                       color: orange9501),
                                   sizedBoxWT3,
                                   Image.asset('assets/images/avg_pace.png',scale: 3.5,)
@@ -3043,7 +3090,7 @@ class IssueCardPending extends StatelessWidget {
                             ),
                             const SizedBox(height: 4,),
                             Text(
-                              '12-08-2024  12:40 PM',
+                              formatDate(request.servicePendingDate),
                               style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
                             ),
                           ],
@@ -3314,6 +3361,8 @@ class SalesIssueListScreenPending extends StatelessWidget {
         }
 
         return ListView.builder(
+          physics: const NeverScrollableScrollPhysics(),
+          shrinkWrap: true,
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           itemCount: controller.filteredServicePendingRequests.length,
           itemBuilder: (context, index) {
@@ -3329,7 +3378,7 @@ class SalesIssueListScreenPending extends StatelessWidget {
                   userRegionId: userRegionId,
                   userRegion: userRegion,
                   userDesignation: userDesignation,
-                  userPhoto: userPhoto,
+                  userPhoto: userPhoto,request: request,
                 ),
                 context,
               ),
@@ -3393,7 +3442,7 @@ class SalesIssueCardPending extends StatelessWidget {
                       ),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text_Widget(text: 'Pending', fontSize: 12,fontweight: FontWeight.w400,
+                          Text_Widget(text: 'SERVICE_PENDING', fontSize: 12,fontweight: FontWeight.w400,
                               color: orange9501),
                           sizedBoxWT3,
                           Image.asset('assets/images/avg_pace.png',scale: 3.5,)
@@ -3402,7 +3451,7 @@ class SalesIssueCardPending extends StatelessWidget {
                     ),
                     const SizedBox(height: 4,),
                     Text(
-                      '12-08-2024  12:40 PM',
+    formatDate(request.servicePendingDate),
                       style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
                     ),
                   ],
@@ -3668,35 +3717,33 @@ class _ServiceTechTabBodyScreenInProgressState extends State<ServiceTechTabBodyS
     var width = MediaQuery.of(context).size.width;
     return  Scaffold(
       backgroundColor: whiteF4F4,
-      body: SingleChildScrollView(
-        child: Consumer<ServiceTechProvider>(
-            builder: (context,value,_) {
-              String selectedCategory = value.selectedCategoryForServiceTech;
-              return Column(
-                children: [
-                  const SizedBox(height: 10,),
-                  ServiceTechTabBar2(
-                    firstCategory: 'Facility',
-                    secondCategory: 'Sale',
-                    selectedCategory: selectedCategory,
-                    onCategorySelected: (category) {
-                      value.setCategoryForServiceTechCategory(category);
-                    },
+      body: Consumer<ServiceTechProvider>(
+          builder: (context,value,_) {
+            String selectedCategory = value.selectedCategoryForServiceTech;
+            return Column(
+              children: [
+                const SizedBox(height: 10,),
+                ServiceTechTabBar2(
+                  firstCategory: 'Facility',
+                  secondCategory: 'Sale',
+                  selectedCategory: selectedCategory,
+                  onCategorySelected: (category) {
+                    value.setCategoryForServiceTechCategory(category);
+                  },
 
-                  ),
+                ),
 
-                  const SizedBox(height: 10,),
-                  _getContentForInProgressSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
-                     widget.userName,
-                     widget.userPhone,
-                     widget.userRouteNumber,
-                     widget.userRegionId,
-                     widget.userRegion,  widget.userDesignation,widget.userPhoto),
+                const SizedBox(height: 10,),
+                _getContentForInProgressSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,
+                   widget.userName,
+                   widget.userPhone,
+                   widget.userRouteNumber,
+                   widget.userRegionId,
+                   widget.userRegion,  widget.userDesignation,widget.userPhoto),
 
-                ],
-              );
-            }
-        ),
+              ],
+            );
+          }
       ),
       resizeToAvoidBottomInset: false,
       floatingActionButton: Row(
@@ -3865,6 +3912,14 @@ class IssueCardInProgress extends StatelessWidget {
       final date = timestamp.toDate();
       return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
     }
+    String formattedDate = '';
+    String formattedTime = '';
+
+    if (request.serviceDate is Timestamp) {
+      final DateTime estimatedTime = (request.serviceDate as Timestamp).toDate();
+      formattedDate = DateFormat("dd-MM-yyyy").format(estimatedTime);
+      formattedTime = DateFormat("hh:mm a").format(estimatedTime);
+    }
     var height= MediaQuery.of(context).size.height;
     var width= MediaQuery.of(context).size.width;
     return Container(
@@ -3911,7 +3966,7 @@ class IssueCardInProgress extends StatelessWidget {
                     ),
                     const SizedBox(height: 4,),
                     Text(
-                      formatDate(request.pickedupDate),
+                      formatDate(request.inProgressDate),
                       style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
                     ),
                   ],
@@ -3977,38 +4032,43 @@ class IssueCardInProgress extends StatelessWidget {
 
           Align(
             alignment: Alignment.centerRight,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
-              width: width/1.5,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(15),
-                color: blueDBF3,
-              ),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const SizedBox(child: Row(
-                    children: [
-                      Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
-                      Text_Widget(text: "04-11-2024", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                    ],
-                  )),
-                  SizedBox(child: Row(
-                    children: [
-                      Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
-                      const SizedBox(width: 3,),
-                      const Text_Widget(text: "12:30 PM", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                    ],
-                  )),
-                  Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
-                      decoration: BoxDecoration(
-                        color: blue2C3F,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
-                  )
+            child: InkWell(
+              onTap: (){
+                dateTimeUpdateAlertDialog(context,'IN_PROGRESS',request.serviceRequestId);
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
+                width: width/1.5,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(15),
+                  color: blueDBF3,
+                ),
+                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                     SizedBox(child: Row(
+                      children: [
+                        Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
+                        Text_Widget(text: formattedDate, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                      ],
+                    )),
+                    SizedBox(child: Row(
+                      children: [
+                        Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
+                        const SizedBox(width: 3,),
+                         Text_Widget(text: formattedTime, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                      ],
+                    )),
+                    Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
+                        decoration: BoxDecoration(
+                          color: blue2C3F,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
+                    )
 
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -4236,6 +4296,14 @@ class SalesIssueCardInProgress extends StatelessWidget {
       final date = timestamp.toDate();
       return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
     }
+    String formattedDate = '';
+    String formattedTime = '';
+
+    if (request.serviceDate is Timestamp) {
+      final DateTime estimatedTime = (request.serviceDate as Timestamp).toDate();
+      formattedDate = DateFormat("dd-MM-yyyy").format(estimatedTime);
+      formattedTime = DateFormat("hh:mm a").format(estimatedTime);
+    }
     var height= MediaQuery.of(context).size.height;
     var width= MediaQuery.of(context).size.width;
     return Container(
@@ -4282,7 +4350,7 @@ class SalesIssueCardInProgress extends StatelessWidget {
                     ),
                     const SizedBox(height: 4,),
                     Text(
-                      formatDate(request.pickedupDate),
+                      formatDate(request.inProgressDate),
                       style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
                     ),
                   ],
@@ -4348,38 +4416,43 @@ class SalesIssueCardInProgress extends StatelessWidget {
 
           Align(
             alignment: Alignment.centerRight,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
-              width: width/1.5,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(15),
-                color: blueDBF3,
-              ),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const SizedBox(child: Row(
-                    children: [
-                      Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
-                      Text_Widget(text: "04-11-2024", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                    ],
-                  )),
-                  SizedBox(child: Row(
-                    children: [
-                      Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
-                      const SizedBox(width: 3,),
-                      const Text_Widget(text: "12:30 PM", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                    ],
-                  )),
-                  Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
-                      decoration: BoxDecoration(
-                        color: blue2C3F,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
-                  )
+            child: InkWell(
+              onTap: (){
+                dateTimeUpdateAlertDialog(context,'IN_PROGRESS',request.serviceRequestId);
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
+                width: width/1.5,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(15),
+                  color: blueDBF3,
+                ),
+                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                     SizedBox(child: Row(
+                      children: [
+                        Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
+                        Text_Widget(text: formattedDate, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                      ],
+                    )),
+                    SizedBox(child: Row(
+                      children: [
+                        Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
+                        const SizedBox(width: 3,),
+                         Text_Widget(text: formattedTime, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                      ],
+                    )),
+                    Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
+                        decoration: BoxDecoration(
+                          color: blue2C3F,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
+                    )
 
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -4559,35 +4632,33 @@ class _ServiceTechTabBodyScreenInPostponedState extends State<ServiceTechTabBody
     var width = MediaQuery.of(context).size.width;
     return  Scaffold(
       backgroundColor: whiteF4F4,
-      body: SingleChildScrollView(
-        child: Consumer<ServiceTechProvider>(
-            builder: (context,value,_) {
-              String selectedCategory = value.selectedCategoryForServiceTech;
-              return Column(
-                children: [
-                  const SizedBox(height: 10,),
-                  ServiceTechTabBar2(
-                    firstCategory: 'Facility',
-                    secondCategory: 'Sale',
-                    selectedCategory: selectedCategory,
-                    onCategorySelected: (category) {
-                      value.setCategoryForServiceTechCategory(category);
-                    },
+      body: Consumer<ServiceTechProvider>(
+          builder: (context,value,_) {
+            String selectedCategory = value.selectedCategoryForServiceTech;
+            return Column(
+              children: [
+                const SizedBox(height: 10,),
+                ServiceTechTabBar2(
+                  firstCategory: 'Facility',
+                  secondCategory: 'Sale',
+                  selectedCategory: selectedCategory,
+                  onCategorySelected: (category) {
+                    value.setCategoryForServiceTechCategory(category);
+                  },
 
-                  ),
+                ),
 
-                  const SizedBox(height: 10,),
-                  _getContentForInPostponedSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,  widget.userName,
-                     widget.userPhone,
-                     widget.userRouteNumber,
-                     widget.userRegionId,
-                     widget.userRegion,
-                     widget.userDesignation,widget.userPhoto),
+                const SizedBox(height: 10,),
+                _getContentForInPostponedSelectedCategoryForServiceTech(selectedCategory,context, widget.userId,  widget.userName,
+                   widget.userPhone,
+                   widget.userRouteNumber,
+                   widget.userRegionId,
+                   widget.userRegion,
+                   widget.userDesignation,widget.userPhoto),
 
-                ],
-              );
-            }
-        ),
+              ],
+            );
+          }
       ),
       resizeToAvoidBottomInset: false,
       floatingActionButton: Row(
@@ -4756,6 +4827,15 @@ class IssueCardInPostponed extends StatelessWidget {
       final date = timestamp.toDate();
       return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
     }
+    String formattedDate = '';
+    String formattedTime = '';
+
+    if (request.serviceDate is Timestamp) {
+      final DateTime estimatedTime = (request.serviceDate as Timestamp).toDate();
+      formattedDate = DateFormat("dd-MM-yyyy").format(estimatedTime);
+      formattedTime = DateFormat("hh:mm a").format(estimatedTime);
+    }
+
     var height= MediaQuery.of(context).size.height;
     var width= MediaQuery.of(context).size.width;
     return Container(
@@ -4802,7 +4882,7 @@ class IssueCardInPostponed extends StatelessWidget {
                     ),
                     const SizedBox(height: 4,),
                     Text(
-                      formatDate(request.createdDate),
+                      formatDate(request.postponedDate),
                       style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
                     ),
                   ],
@@ -4888,7 +4968,7 @@ class IssueCardInPostponed extends StatelessWidget {
               const SizedBox(height: 10,),
               InkWell(
                 onTap:(){
-                  dateTimeUpdateAlertDialog(context,'Postponed');
+                  dateTimeUpdateAlertDialog(context,'POSTPONED',request.serviceRequestId);
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
@@ -4899,17 +4979,17 @@ class IssueCardInPostponed extends StatelessWidget {
                   ),
                   child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const SizedBox(child: Row(
+                       SizedBox(child: Row(
                         children: [
                           Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
-                          Text_Widget(text: "04-11-2024", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                          Text_Widget(text: formattedDate, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
                         ],
                       )),
                       SizedBox(child: Row(
                         children: [
                           Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
                           const SizedBox(width: 3,),
-                          const Text_Widget(text: "12:30 PM", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                           Text_Widget(text:formattedTime, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
                         ],
                       )),
                       Container(
@@ -5154,6 +5234,14 @@ class SalesIssueCardInPostponed extends StatelessWidget {
       final date = timestamp.toDate();
       return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
     }
+    String formattedDate = '';
+    String formattedTime = '';
+
+    if (request.serviceDate is Timestamp) {
+      final DateTime estimatedTime = (request.serviceDate as Timestamp).toDate();
+      formattedDate = DateFormat("dd-MM-yyyy").format(estimatedTime);
+      formattedTime = DateFormat("hh:mm a").format(estimatedTime);
+    }
     var height= MediaQuery.of(context).size.height;
     var width= MediaQuery.of(context).size.width;
     return Container(
@@ -5200,7 +5288,7 @@ class SalesIssueCardInPostponed extends StatelessWidget {
                     ),
                     const SizedBox(height: 4,),
                     Text(
-                      formatDate(request.createdDate),
+                      formatDate(request.postponedDate),
                       style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
                     ),
                   ],
@@ -5286,7 +5374,7 @@ class SalesIssueCardInPostponed extends StatelessWidget {
               const SizedBox(height: 10,),
               InkWell(
                 onTap:(){
-                  dateTimeUpdateAlertDialog(context,'Postponed');
+                  dateTimeUpdateAlertDialog(context,'POSTPONED',request.serviceRequestId);
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
@@ -5297,17 +5385,17 @@ class SalesIssueCardInPostponed extends StatelessWidget {
                   ),
                   child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const SizedBox(child: Row(
+                       SizedBox(child: Row(
                         children: [
                           Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
-                          Text_Widget(text: "04-11-2024", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                          Text_Widget(text: formattedDate, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
                         ],
                       )),
                       SizedBox(child: Row(
                         children: [
                           Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
                           const SizedBox(width: 3,),
-                          const Text_Widget(text: "12:30 PM", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                           Text_Widget(text: formattedTime, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
                         ],
                       )),
                       Container(
@@ -5501,84 +5589,90 @@ class _ServiceTechTabBodyScreenInServicedState extends State<ServiceTechTabBodyS
   }
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
+    var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return  Scaffold(
+    return Scaffold(
       backgroundColor: whiteF4F4,
       body: SingleChildScrollView(
         child: Consumer<ServiceTechProvider>(
-            builder: (context,value,_) {
-              String selectedCategory = value.selectedCategoryForServiceTech;
-              return Column(
-                children: [
-                  const SizedBox(height: 10,),
-                  ServiceTechTabBar2(
+          builder: (context, value, _) {
+            String selectedCategory = value.selectedCategoryForServiceTech;
+            return Column(
+              children: [
+                const SizedBox(height: 10),
+                ServiceTechTabBar2(
                   firstCategory: 'Facility',
                   secondCategory: 'Sale',
-                    selectedCategory: selectedCategory,
-                    onCategorySelected: (category) {
-                      value.setCategoryForServiceTechCategory(category);
-                    },
-
-                  ),
-
-                  const SizedBox(height: 10,),
-                  _getContentForServicedSelectedCategoryForServiceTech(selectedCategory,context,widget.userName,widget.userId,
-                       widget.userPhone,
-                       widget.userRouteNumber,
-                       widget.userRegionId,
-                       widget.userRegion,
-                       widget.userDesignation,
-                       widget.userPhoto),
-
-                ],
-              );
-            }
+                  selectedCategory: selectedCategory,
+                  onCategorySelected: (category) {
+                    value.setCategoryForServiceTechCategory(category);
+                  },
+                ),
+                const SizedBox(height: 10),
+                _getContentForServicedSelectedCategoryForServiceTech(
+                  selectedCategory,
+                  context,
+                  widget.userName,
+                  widget.userId,
+                  widget.userPhone,
+                  widget.userRouteNumber,
+                  widget.userRegionId,
+                  widget.userRegion,
+                  widget.userDesignation,
+                  widget.userPhoto,
+                ),
+              ],
+            );
+          },
         ),
       ),
-      resizeToAvoidBottomInset: false,
+      resizeToAvoidBottomInset: true, // Set to true to adjust for keyboard
       floatingActionButton: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           SizedBox(),
           Consumer<Servicerequestcontrollers>(builder: (context, mainPro, _) {
-              return ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
-                  elevation: 5,
-                  backgroundColor: blue008E,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+            return ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                padding: EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+                elevation: 5,
+                backgroundColor: blue008E,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                onPressed: () {
-                  print(widget.userRegion+"Regionnnnn");
-                  mainPro.getRouteNumbers(widget.userRegion); // Fetch
-
-                  mainPro.fetchServiceReports( widget.userRouteNumber,'SERVICED',widget.userRegion);
-                  print("Service Report Button clicked");
-
-                  callNext(ServiceReportScreen(userRoute: widget.userRouteNumber,status: 'SERVICED',userRegion:widget.userRegion), context);
-
-                },
-                child: Container(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Image.asset("assets/images/report.png", scale: 4),
-                      const SizedBox(width: 5),
-                      Text(
-                        "Service Report",
-                        style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
-                      ),
-                    ],
+              ),
+              onPressed: () {
+                print(widget.userRegion + "Regionnnnn");
+                mainPro.getRouteNumbers(widget.userRegion);
+                mainPro.fetchServiceReports(
+                    widget.userRouteNumber, 'SERVICED', widget.userRegion);
+                print("Service Report Button clicked");
+                callNext(
+                  ServiceReportScreen(
+                    userRoute: widget.userRouteNumber,
+                    status: 'SERVICED',
+                    userRegion: widget.userRegion,
                   ),
+                  context,
+                );
+              },
+              child: Container(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Image.asset("assets/images/report.png", scale: 4),
+                    const SizedBox(width: 5),
+                    Text(
+                      "Service Report",
+                      style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+                    ),
+                  ],
                 ),
-              );
-            }
-          ),
+              ),
+            );
+          }),
         ],
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
@@ -5740,7 +5834,7 @@ class IssueCardInServiced extends StatelessWidget {
                     ),
                     const SizedBox(height: 4,),
                     Text(
-                      '12-08-2024  12:40 PM',
+                      formatDate(request.serviceDateTime),
                       style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
                     ),
                   ],
@@ -6001,7 +6095,7 @@ class SalesIssueListScreenInServiced extends StatelessWidget {
                         userDesignation: userDesignation,userPhoto: userPhoto,request:request), context);
 
                   },
-                  child: IssueCardInServiced(
+                  child: SalesIssueCardInServiced(
                       request:request  // Correct key
                   ),
                 ),
@@ -6016,22 +6110,21 @@ class SalesIssueListScreenInServiced extends StatelessWidget {
 }
 
 class SalesIssueCardInServiced extends StatelessWidget {
-  final String status;
-  final String title;
-  final String subtitle;
-  final String image;
+  final ServiceRequestSalesMan request;
 
   const SalesIssueCardInServiced({
-    required this.status,
-    required this.title,
-    required this.subtitle,
-    required this.image,
+    required this.request,
+   
   });
 
   @override
   Widget build(BuildContext context) {
     var height= MediaQuery.of(context).size.height;
     var width= MediaQuery.of(context).size.width;
+    String formatDate(Timestamp timestamp) {
+      final date = timestamp.toDate();
+      return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
+    }
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -6053,7 +6146,7 @@ class SalesIssueCardInServiced extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
-                  text: 'RD20012304',
+                  text: request.serviceRequestId,
                   fontSize: font16,
                   color: blue2C3F,
                   fontweight: wt600,),
@@ -6067,16 +6160,16 @@ class SalesIssueCardInServiced extends StatelessWidget {
                       ),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text_Widget(text: status, fontSize: 12,fontweight: FontWeight.w400,
+                          Text_Widget(text: 'Serviced', fontSize: 12,fontweight: FontWeight.w400,
                               color: greenA140),
                           sizedBoxWT3,
-                          Image.asset(image,scale: 3.5,)
+                          Image.asset('assets/images/power-service.png',scale: 3.5,)
                         ],
                       ),
                     ),
                     const SizedBox(height: 4,),
                     Text(
-                      '12-08-2024  12:40 PM',
+                      formatDate(request.serviceDateTime),
                       style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
                     ),
                   ],
@@ -6094,8 +6187,11 @@ class SalesIssueCardInServiced extends StatelessWidget {
                   width: 100,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
-                    image: const DecorationImage(
-                      image: AssetImage('assets/images/water.png'),
+                    image: DecorationImage(
+                      image: request.servicePhoto.isNotEmpty
+                          ? NetworkImage(request.servicePhoto)
+                          : const AssetImage('assets/images/water.png')
+                      as ImageProvider,
                       fit: BoxFit.cover,
                     ),
                   ),
@@ -6105,19 +6201,28 @@ class SalesIssueCardInServiced extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text_Widget(text: title, color: blue8ED0,fontweight: FontWeight.w600,
-                        fontSize: 16,),
-                      Text_Widget(text: subtitle, color: Colors.black,fontweight: FontWeight.w500, fontSize: 10,),
+                      Text_Widget(
+                        text: request.complaintTitle,
+                        color: blue8ED0,
+                        fontweight: FontWeight.w600,
+                        fontSize: 16,
+                      ),
+                      Text_Widget(
+                        text: request.customerType,
+                        color: Colors.black,
+                        fontweight: FontWeight.w500,
+                        fontSize: 10,
+                      ),
                       const SizedBox(height: 4),
-                      Text_Widget(text: "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.", fontSize: 12,fontweight: wt400,),
+                      Text_Widget(
+                        text: request.complaintDetails,
+                        fontSize: 12,
+                        fontweight: wt400,
+                      ),
                       const SizedBox(height: 4),
-                      const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '12-08-2024   12:40 PM',
-                            style: TextStyle(color: Colors.grey, fontSize: 12),
-                          ),
-                        ],
+                      Text(
+                        formatDate(request.createdDate),
+                        style: const TextStyle(color: Colors.grey, fontSize: 12),
                       ),
                     ],
                   ),
@@ -6142,14 +6247,14 @@ class SalesIssueCardInServiced extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text_Widget(
-                              text: 'Muhammed Faris kk',
+                              text: request.customerName,
                               color: black0000,
                               fontweight: wt400,
                               fontSize: font10),
                           sizedBoxHT3,
 
                           Text_Widget(
-                            text: '055 7483347 ',
+                            text: request.customerPhone,
                             fontweight: wt400,
                             fontSize: font10,
                             color: grey5A5A,
@@ -6165,7 +6270,7 @@ class SalesIssueCardInServiced extends StatelessWidget {
                                   InkWell(
                                     onTap: () {
                                       print('whatapp Button clicked');
-                                      value1.launchWhatsApp();
+                                      whatsappLaunch(number:request.customerPhone, message: '');
                                     },
                                     child: Image.asset(
                                       'assets/whatsAppButton.png',
@@ -6175,7 +6280,7 @@ class SalesIssueCardInServiced extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      value1.launchPhoneDialer();
+                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
                                       print('call Button clicked');
                                     },
                                     child: Image.asset(
@@ -6316,39 +6421,37 @@ class _ServiceTechTabBodyScreenInReturnedState extends State<ServiceTechTabBodyS
     var width = MediaQuery.of(context).size.width;
     return  Scaffold(
       backgroundColor: whiteF4F4,
-      body: SingleChildScrollView(
-        child: Consumer<ServiceTechProvider>(
-            builder: (context,value,_) {
-              String selectedCategory = value.selectedCategoryForServiceTech;
-              return Column(
-                children: [
-                  const SizedBox(height: 10,),
-                  ServiceTechTabBar2(
-                    firstCategory: 'Facility',
-                    secondCategory: 'Sale',
-                    selectedCategory: selectedCategory,
-                    onCategorySelected: (category) {
-                      value.setCategoryForServiceTechCategory(category);
-                    },
+      body: Consumer<ServiceTechProvider>(
+          builder: (context,value,_) {
+            String selectedCategory = value.selectedCategoryForServiceTech;
+            return Column(
+              children: [
+                const SizedBox(height: 10,),
+                ServiceTechTabBar2(
+                  firstCategory: 'Facility',
+                  secondCategory: 'Sale',
+                  selectedCategory: selectedCategory,
+                  onCategorySelected: (category) {
+                    value.setCategoryForServiceTechCategory(category);
+                  },
 
-                  ),
+                ),
 
-                  const SizedBox(height: 10,),
-                  _getContentForReturnedSelectedCategoryForServiceTech(selectedCategory,context, widget.userName,
-                       widget.userId,
-                       widget.userPhone,
-                       widget.userRouteNumber,
-                       widget.userRegionId,
-                       widget.userRegion,
-                       widget.userDesignation,
-                       widget.userPhoto),
+                const SizedBox(height: 10,),
+                _getContentForReturnedSelectedCategoryForServiceTech(selectedCategory,context, widget.userName,
+                     widget.userId,
+                     widget.userPhone,
+                     widget.userRouteNumber,
+                     widget.userRegionId,
+                     widget.userRegion,
+                     widget.userDesignation,
+                     widget.userPhoto),
 
-                ],
-              );
-            }
-        ),
+              ],
+            );
+          }
       ),
-      resizeToAvoidBottomInset: false,
+      resizeToAvoidBottomInset: true,
       floatingActionButton: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -6545,7 +6648,7 @@ class IssueCardInReturned extends StatelessWidget {
                     ),
                     const SizedBox(height: 4,),
                     Text(
-                      '12-08-2024  12:40 PM',
+                     formatDate(request.returnDate),
                       style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
                     ),
                   ],
@@ -6882,7 +6985,7 @@ class SalesIssueCardInReturned extends StatelessWidget {
                     ),
                     const SizedBox(height: 4,),
                     Text(
-                      '12-08-2024  12:40 PM',
+                      formatDate(request.returnDate),
                       style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
                     ),
                   ],
@@ -7134,39 +7237,37 @@ class _ServiceTechTabBodyScreenInCompletedState extends State<ServiceTechTabBody
     var width = MediaQuery.of(context).size.width;
     return  Scaffold(
       backgroundColor: whiteF4F4,
-      body: SingleChildScrollView(
-        child: Consumer<ServiceTechProvider>(
-            builder: (context,value,_) {
-              String selectedCategory = value.selectedCategoryForServiceTech;
-              return Column(
-                children: [
-                  const SizedBox(height: 10,),
-                  ServiceTechTabBar2(
-                    firstCategory: 'Facility',
-                    secondCategory: 'Sale',
-                    selectedCategory: selectedCategory,
-                    onCategorySelected: (category) {
-                      value.setCategoryForServiceTechCategory(category);
-                    },
+      body: Consumer<ServiceTechProvider>(
+          builder: (context,value,_) {
+            String selectedCategory = value.selectedCategoryForServiceTech;
+            return Column(
+              children: [
+                const SizedBox(height: 10,),
+                ServiceTechTabBar2(
+                  firstCategory: 'Facility',
+                  secondCategory: 'Sale',
+                  selectedCategory: selectedCategory,
+                  onCategorySelected: (category) {
+                    value.setCategoryForServiceTechCategory(category);
+                  },
 
-                  ),
+                ),
 
-                  const SizedBox(height: 10,),
-                  _getContentForCompletedSelectedCategoryForServiceTech(selectedCategory,context, widget.userName,
-              widget.userId,
-              widget.userPhone,
-              widget.userRouteNumber,
-              widget.userRegionId,
-              widget.userRegion,
-              widget.userDesignation,
-              widget.userPhoto),
+                const SizedBox(height: 10,),
+                _getContentForCompletedSelectedCategoryForServiceTech(selectedCategory,context, widget.userName,
+            widget.userId,
+            widget.userPhone,
+            widget.userRouteNumber,
+            widget.userRegionId,
+            widget.userRegion,
+            widget.userDesignation,
+            widget.userPhoto),
 
-                ],
-              );
-            }
-        ),
+              ],
+            );
+          }
       ),
-      resizeToAvoidBottomInset: false,
+      resizeToAvoidBottomInset: true,
       floatingActionButton: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -7373,7 +7474,7 @@ class IssueCardInCompleted extends StatelessWidget {
                     ),
                     const SizedBox(height: 4,),
                     Text(
-                      '12-08-2024  12:40 PM',
+                      formatDate(request.completedDate),
                       style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
                     ),
                   ],
@@ -7713,7 +7814,7 @@ class SalesIssueCardInCompleted extends StatelessWidget {
                     ),
                     const SizedBox(height: 4,),
                     Text(
-                      '12-08-2024  12:40 PM',
+                      formatDate(request.completedDate),
                       style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
                     ),
                   ],

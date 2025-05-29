@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -7,6 +8,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Service%20Technician/controllers/serviceTech_Provider.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
+import 'package:riviere/Providers/MainProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/fontSize.dart';
@@ -17,7 +19,7 @@ import '../../Salesman/models/serviceRequestSalesman.dart';
 import '../views/homeScreen/facilityPickedUpServiceDetails_Screen.dart';
 import '../views/homeScreen/salesPending_ServiceDetailsInvoice_Screen.dart';
 
-void dateTimeUpdateAlertDialog(BuildContext context,String from) {
+void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId) {
   Future<void> _selectDate(BuildContext context) async {
     final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
@@ -54,8 +56,8 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from) {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
-        content:   Consumer<ServiceTechProvider>(
-          builder: (context,SerTechPro,_) {
+        content:   Consumer2<ServiceTechProvider,MainProvider>(
+          builder: (context,SerTechPro,mainPro,_) {
             return Container(
               width: width,
               // padding: EdgeInsets.all(16),
@@ -67,7 +69,7 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from) {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Text_Widget(
-                    text:from=="SERVICE_PENDING"? "Add Estimate Date & Time":"Edit Estimate Date & Time", fontSize: 14,
+                    text:from=="IN_PROGRESS"? "Add Estimate Date & Time":"Edit Estimate Date & Time", fontSize: 14,
                     fontweight: FontWeight.w600,color: black1111,),
                   SizedBox(height: 20,),
                   Padding(
@@ -240,7 +242,8 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from) {
 
               InkWell(
                 onTap: () async {
-                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  SharedPreferences prefs = await SharedPreferences
+                      .getInstance();
                   String staffEmployeeId = '';
                   String staffPhone = '';
                   String staffRegion = '';
@@ -251,8 +254,10 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from) {
                   String staffDesignation = '';
                   String userPhoto = '';
                   // Save staff details to SharedPreferences
-                  await prefs.setString('serviceTechnicianEmployeeId', staffEmployeeId);
-                  await prefs.setString('serviceTechnicianphoneNumber', staffPhone);
+                  await prefs.setString(
+                      'serviceTechnicianEmployeeId', staffEmployeeId);
+                  await prefs.setString(
+                      'serviceTechnicianphoneNumber', staffPhone);
                   await prefs.setString('region', staffRegion);
                   await prefs.setString('regionId', staffRegionId);
                   await prefs.setString('userId', staffId);
@@ -260,34 +265,65 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from) {
                   await prefs.setString('staff_phone', staffPhone);
                   await prefs.setString('job_role', staffDesignation);
                   await prefs.setString('userimage', userPhoto);
+                  final updatedDate = SerTechPro.selectedDate;
+                  final updatedTime = SerTechPro.selectedTime;
 
-                  // Call navigation
-                  callNextReplacement(
-                    from == "POSTPONED"
-                        ? ServiceTechnicianHomeScreen(
-                      selectedServiceCategory: "POSTPONED",
-                      userPhone: staffPhone,
-                      userId: staffId,
-                      userName: staffName,
-                      userRouteNumber: staffRouteNumber, // ensure this variable is defined
-                      userRegionId: staffRegionId,
-                      userRegion: staffRegion,
-                      userDesignation: staffDesignation,
-                        userPhoto: userPhoto
+                  if (updatedDate != null && updatedTime != null) {
+                    final updatedDateTime = DateTime(
+                      updatedDate.year,
+                      updatedDate.month,
+                      updatedDate.day,
+                      updatedTime.hour,
+                      updatedTime.minute
+                    );
+           print("catchhhhh");
+                  print(updatedDateTime.toString);
+                    await FirebaseFirestore.instance
+                        .collection(
+                        'SERVICE_REQUEST') // Adjust the collection name as per your Firestore structure
+                        .doc(
+                        requestId) // Use the CUSTOMER_ID from the complaint details
+                        .update({
+                      'ESTIMATED_SERVICE_TIME': updatedDateTime,
+                    });
+                  }
+                  if (from == "POSTPONED") {
+                    mainPro.setServiceTechCategory("Postponed");
+                  } else {
+                    mainPro.setServiceTechCategory("In Progress");
+                  }
+                    // Call navigation
+                    callNextReplacement(
+                      from == "POSTPONED"
 
-                    )
-                        : ServiceTechnicianHomeScreen(
-                      selectedServiceCategory: "IN_PROGRESS", userPhone: staffPhone,
-                      userId: staffId,
-                      userName: staffName,
-                      userRouteNumber: staffRouteNumber, // ensure this variable is defined
-                      userRegionId: staffRegionId,
-                      userRegion: staffRegion,
-                      userDesignation: staffDesignation,userPhoto: userPhoto
-                    ),
-                    context,
-                  );
-                },
+                          ? ServiceTechnicianHomeScreen(
+                          selectedServiceCategory: "POSTPONED",
+                          userPhone: staffPhone,
+                          userId: staffId,
+                          userName: staffName,
+                          userRouteNumber: staffRouteNumber,
+                          // ensure this variable is defined
+                          userRegionId: staffRegionId,
+                          userRegion: staffRegion,
+                          userDesignation: staffDesignation,
+                          userPhoto: userPhoto
+
+                      )
+                          : ServiceTechnicianHomeScreen(
+                          selectedServiceCategory: "IN_PROGRESS",
+                          userPhone: staffPhone,
+                          userId: staffId,
+                          userName: staffName,
+                          userRouteNumber: staffRouteNumber,
+                          // ensure this variable is defined
+                          userRegionId: staffRegionId,
+                          userRegion: staffRegion,
+                          userDesignation: staffDesignation,
+                          userPhoto: userPhoto
+                      ),
+                      context,
+                    );
+                  },
                 child: Container(
                   width: width / 2.6,
                   padding: const EdgeInsets.symmetric(vertical: 10),
@@ -573,34 +609,41 @@ String userPhoto, ServiceRequestSalesMan request,
                     child: Row(mainAxisSize: MainAxisSize.max,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        InkWell(
-                          onTap:(){
-                            Navigator.of(context).pop();
-                           callNextReplacement(ServiceTechnicianHomeScreen(userId: userId,
-                             userName: userName,
-                             userPhone: userPhone,
-                             userRouteNumber: userRouteNumber,
-                             userRegionId: userRegionId,
-                             userRegion: userRegion,
-                             userDesignation: userDesignation,userPhoto: userPhoto,), context);
-                          },
-                          child: Container(
-                            width: width/2.55,
-                            padding: const EdgeInsets.symmetric(vertical: 10,),
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(50),
-                                color: whiteF4F4,
-                                border: Border.all(color: blue2C3F,width: 1)
-                            ),
-                            child:  Center(
-                              child: Text_Widget(
-                                text: 'Cancel',
-                                fontSize: font14,
-                                color: blue2C3F,
-                                fontweight: wt600,),
-                            ),
+                        Consumer2<MainProvider,Servicerequestcontrollers>(
+                            builder: (context,mainPro,serReq,_) {
+                            return InkWell(
+                              onTap:(){
+                                Navigator.of(context).pop();
 
-                          ),
+                               callNextReplacement(ServiceTechnicianHomeScreen(
+                                 selectedServiceCategory: 'Postponed',
+                                 userId: userId,
+                                 userName: userName,
+                                 userPhone: userPhone,
+                                 userRouteNumber: userRouteNumber,
+                                 userRegionId: userRegionId,
+                                 userRegion: userRegion,
+                                 userDesignation: userDesignation,userPhoto: userPhoto,), context);
+                              },
+                              child: Container(
+                                width: width/2.55,
+                                padding: const EdgeInsets.symmetric(vertical: 10,),
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(50),
+                                    color: whiteF4F4,
+                                    border: Border.all(color: blue2C3F,width: 1)
+                                ),
+                                child:  Center(
+                                  child: Text_Widget(
+                                    text: 'Cancel',
+                                    fontSize: font14,
+                                    color: blue2C3F,
+                                    fontweight: wt600,),
+                                ),
+
+                              ),
+                            );
+                          }
                         ),
                         sizedBoxWT8,
 

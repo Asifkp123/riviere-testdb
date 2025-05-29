@@ -52,22 +52,24 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
       if (widget.selectedServiceCategory != null && widget.selectedServiceCategory!.isNotEmpty) {
         categoryProvider.setServiceTechCategory(widget.selectedServiceCategory!);
       }
+
       serviceRequestPro.fetchServiceRequestCount(widget.userRouteNumber,widget.userRegion);
-      // serviceRequestPro.fetchAllServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchAllFacilityServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchPickUpServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchPickUpFacilityServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchServicePendingRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchServiceFacilityServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchInProgressServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchPostponedServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchPostponedFacilityServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchServicedFacilityServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchReturnedFacilityServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchApprovedFacilityServiceRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchServicedRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchReturnRequests(widget.userRouteNumber);
-      // serviceRequestPro.fetchApprovedServiceRequests(widget.userRouteNumber);
+      serviceRequestPro.fetchAllServiceRequests(widget.userRouteNumber);
+      serviceRequestPro.fetchAllFacilityServiceRequests(widget.userRouteNumber);
+      serviceRequestPro.fetchPickUpServiceRequests(widget.userRouteNumber);
+      serviceRequestPro.fetchPickUpFacilityServiceRequests(widget.userRouteNumber);
+      serviceRequestPro.fetchServicePendingRequests(widget.userRouteNumber);
+      serviceRequestPro.fetchServiceFacilityServiceRequests(widget.userRouteNumber);
+      serviceRequestPro.fetchInProgressServiceRequests(widget.userRouteNumber);
+      serviceRequestPro.fetchInProgressFacilityServiceRequests(widget.userRouteNumber);
+      serviceRequestPro.fetchPostponedServiceRequests(widget.userRouteNumber);
+      serviceRequestPro.fetchPostponedFacilityServiceRequests(widget.userRouteNumber);
+      serviceRequestPro.fetchServicedFacilityServiceRequests(widget.userRouteNumber);
+      serviceRequestPro.fetchReturnedFacilityServiceRequests(widget.userRouteNumber);
+      serviceRequestPro.fetchApprovedFacilityServiceRequests(widget.userRouteNumber);
+      serviceRequestPro.fetchServicedRequests(widget.userRouteNumber);
+      serviceRequestPro.fetchReturnRequests(widget.userRouteNumber);
+      serviceRequestPro.fetchApprovedServiceRequests(widget.userRouteNumber);
     });
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -487,6 +489,7 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                   child: Consumer<MainProvider>(
                     builder: (context, provider, child) {
                       final selectedCategory = provider.selectedServiceTechCategory;
+                      print(selectedCategory+"categoryyyyy");
                       return getContentForSelectedCategoryForServiceTechnician(selectedCategory, context, widget.userId,
                          widget.userName,
                          widget.userPhone,

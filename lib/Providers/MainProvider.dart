@@ -2754,6 +2754,11 @@ class MainProvider with ChangeNotifier {
           pickedupDate: productData['PICKED_UP_TIMESTAMP'] ?? Timestamp.now(),
           serviceDate: productData['ESTIMATED_SERVICE_TIME'] ?? Timestamp.now(),
           returnDate: productData['ESTIMATED_RETURN_TIME'] ?? Timestamp.now(),
+          inProgressDate: productData['INPROGRESS_TIME'] ?? Timestamp.now(),
+          completedDate: productData['COMPLETED_TIME'] ?? Timestamp.now(),
+          postponedDate: productData['POSTPONED_TIME'] ?? Timestamp.now(),
+            serviceDateTime:productData['SERVICE_TIME'] ?? Timestamp.now(),
+          servicePendingDate: productData['SERVICEPENDING_TIME'] ?? Timestamp.now(),
           createdDateMillis: productData['CREATED_DATE_MILLIS'] ?? 0,
           complaintTitle: productData['COMPLAINT_TITLE'] ?? '',
           complaintDetails: productData['COMPLAINT_DETAILS'] ?? '',
@@ -2766,6 +2771,14 @@ class MainProvider with ChangeNotifier {
           routeno: productData['ROUTE'] ?? '',
           floorno: productData['FLOOR'] ?? '',
           addedByName: productData['ADDED_ADMIN_NAME'] ?? '',
+          roomNo: productData['ROOM_NUMBER'] ?? '',
+          whatsappnum:productData['WHATSAPP_NUMBER'] ?? '',
+          email:productData['EMAIL'] ?? '' ,
+          location:productData['LOCATION'] ?? '',
+          street:productData['STREET_NAME'] ?? '',
+          mainroad:productData['MAIN_ROAD'] ?? '',
+          salesmanName:productData['ADDED_BY_NAME'] ?? '',
+          salesexeutiveName:productData['ADDED_BY_NAME'] ?? '',
         );
 
         // Add the new product to the listServiceRequestSalesMan

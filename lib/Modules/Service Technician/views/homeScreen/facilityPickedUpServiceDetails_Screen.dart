@@ -525,7 +525,9 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                       userRegion: userRegion,
                       userDesignation: userDesignation,userPhoto: userPhoto), context);
                     serviceReqPro.pendingServicedRequest(request.serviceRequestId);
+                    serviceReqPro.fetchServicePendingRequests(userRouteNumber);
                     mainPro.setServiceTechCategory("Pending");
+
                   },
 
                   child: Container(
@@ -579,7 +581,8 @@ class ServiceDetailsScreen2 extends StatelessWidget {
 
 
 
-
+                    serviceReqPro.fetchInProgressServiceRequests(userRouteNumber);
+                    mainPro.setServiceTechCategory("In Progress");
                     // Navigate away …
                     callNextReplacement(
                       ServiceTechnicianHomeScreen(

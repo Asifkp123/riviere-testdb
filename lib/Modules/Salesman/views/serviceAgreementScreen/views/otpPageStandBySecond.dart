@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:pinput/pinput.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Service%20Technician/controllers/serviceTech_Provider.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
@@ -133,13 +135,36 @@ class OtpPageStandBySecond extends StatelessWidget {
       ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.symmetric(vertical: 33,horizontal: 20),
-        child: Consumer<Servicerequestcontrollers>(
-            builder: (context, controller, child) {
+        child: Consumer2<Servicerequestcontrollers,ServiceTechProvider>(
+            builder: (context, controller,serTec, child) {
             return SizedBox(
               height: 52,
               child: ElevatedButton(
                 onPressed: () {
-                   controller.completedRequest(requestId);
+                  final dateStr = serTec.selectedDateController.text.trim();
+                  final timeStr = serTec.selectedTimeController.text.trim();
+
+
+                  if (dateStr.isEmpty || timeStr.isEmpty  ) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                          content: Text('Please select date, time, and reason')),
+                    );
+                    return;
+                  }
+
+                  DateTime eta;
+                  try {
+                    eta = DateFormat('dd/MM/yyyy hh:mm a').parse(
+                      "$dateStr $timeStr",
+                    );
+                  } on FormatException {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Invalid date/time format')),
+                    );
+                    return;
+                  }
+                   controller.completedRequest(requestId,eta);
                   _showCustomBottomSheetAndNavigate(context,addedById,addedByName,addedByPhone);
                 },
                 style: ElevatedButton.styleFrom(

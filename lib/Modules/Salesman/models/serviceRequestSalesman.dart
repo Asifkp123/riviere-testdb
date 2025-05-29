@@ -8,6 +8,11 @@ class ServiceRequestSalesMan {
   final Timestamp pickedupDate;
   final Timestamp serviceDate;
   final Timestamp returnDate;
+  final Timestamp inProgressDate;
+  final Timestamp completedDate;
+  final Timestamp postponedDate;
+  final Timestamp serviceDateTime;
+  final Timestamp servicePendingDate;
   final int createdDateMillis;
   final String complaintTitle;
   final String complaintDetails;
@@ -20,6 +25,15 @@ class ServiceRequestSalesMan {
   final String routeno;
   final String floorno;
   final String addedByName;
+  final String roomNo;
+  final String whatsappnum;
+  final String email;
+  final String location;
+  final String street;
+  final String mainroad;
+  final String salesmanName;
+  final String salesexeutiveName;
+
 
   ServiceRequestSalesMan({
     required this.serviceRequestId,
@@ -29,6 +43,11 @@ class ServiceRequestSalesMan {
     required this.pickedupDate,
     required this.serviceDate,
     required this.returnDate,
+    required this.inProgressDate,
+    required this. completedDate,
+    required this.postponedDate,
+    required this.serviceDateTime,
+    required this.servicePendingDate,
     required this.createdDateMillis,
     required this.complaintTitle,
     required this.complaintDetails,
@@ -41,6 +60,14 @@ class ServiceRequestSalesMan {
     required this.routeno,
     required this.floorno,
     required this.addedByName,
+    required this.roomNo,
+    required this.whatsappnum,
+    required this.email,
+    required this.location,
+    required this.street,
+    required this. mainroad,
+    required this.salesmanName,
+    required this.salesexeutiveName,
   });
 
   // Factory method to create a ServiceRequest from Firestore document
@@ -53,6 +80,11 @@ class ServiceRequestSalesMan {
       pickedupDate: data['PICKED_UP_TIMESTAMP'] ?? Timestamp.now(),
       serviceDate: data['ESTIMATED_SERVICE_TIME'] ?? Timestamp.now(),
       returnDate: data['ESTIMATED_RETURN_TIME'] ?? Timestamp.now(),
+      inProgressDate: data['INPROGRESS_TIME'] ?? Timestamp.now(),
+      completedDate: data['COMPLETED_TIME'] ?? Timestamp.now(),
+      postponedDate: data['POSTPONED_TIME'] ?? Timestamp.now(),
+      serviceDateTime: data['SERVICE_TIME'] ?? Timestamp.now(),
+      servicePendingDate: data['SERVICEPENDING_TIME'] ?? Timestamp.now(),
       createdDateMillis: data['CREATED_DATE_MILLIS'] ?? 0,
       complaintTitle: data['COMPLAINT_TITLE'] ?? '',
       complaintDetails: data['COMPLAINT_DETAILS'] ?? '',
@@ -65,6 +97,20 @@ class ServiceRequestSalesMan {
       routeno: data['ROUTE'] ?? '',
       floorno: data['FLOOR'] ?? '',
       addedByName: data['ADDED_ADMIN_NAME'] ?? '',
+      roomNo: data['ROOM_NUMBER'] ?? '',
+        whatsappnum:data['WHATSAPP_NUMBER'] ?? '',
+        email:data['EMAIL'] ?? '' ,
+        location:data['LOCATION'] ?? '',
+        street:data['STREET_NAME'] ?? '',
+        mainroad:data['MAIN_ROAD'] ?? '',
+        salesmanName:data['ADDED_BY_NAME'] ?? '',
+        salesexeutiveName:data['ADDED_BY_NAME'] ?? '',
+
+
+
+
+
+
     );
   }
 
@@ -78,6 +124,11 @@ class ServiceRequestSalesMan {
       'ESTIMATED_SERVICE_TIME': serviceDate,
       'ESTIMATED_RETURN_TIME': returnDate,
       'PICKED_UP_TIMESTAMP': pickedupDate,
+     'INPROGRESS_TIME' :inProgressDate,
+     'COMPLETED_TIME':completedDate,
+    'POSTPONED_TIME':postponedDate,
+      'SERVICE_TIME':serviceDateTime,
+    'SERVICEPENDING_TIME':servicePendingDate,
       'CREATED_DATE_MILLIS': createdDateMillis,
       'COMPLAINT_TITLE': complaintTitle,
       'COMPLAINT_DETAILS': complaintDetails,
@@ -90,6 +141,14 @@ class ServiceRequestSalesMan {
       'ROUTE': routeno,
       'FLOOR': floorno,
       'ADDED_ADMIN_NAME': addedByName,
+      'ROOM_NUMBER' :roomNo,
+   'WHATSAPP_NUMBER': whatsappnum,
+    'EMAIL': email ,
+     'LOCATION':location,
+    'STREET_NAME': street,
+   'MAIN_ROAD':  mainroad,
+     'ADDED_BY_NAME': salesmanName,
+     'ADDED_BY_NAME':salesexeutiveName,
     };
   }
 }

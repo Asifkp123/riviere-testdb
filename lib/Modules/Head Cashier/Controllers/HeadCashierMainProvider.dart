@@ -1440,39 +1440,39 @@ DateTime selectedDateForCashier=DateTime.now();
 
     try {
       final bytes = await pdf.save();
-      if (kIsWeb) {
-        final blob = html.Blob([bytes], 'application/pdf');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        try {
-          final anchor = html.document.createElement('a') as html.AnchorElement
-            ..href = url
-            ..style.display = 'none'
-            ..download = "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.pdf";
-
-          html.document.body?.append(anchor);
-          anchor.click();
-          anchor.remove();
-        } catch (e) {
-          print('Download approach 1 failed: $e');
-
-          html.window.open(url, "_blank");
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("PDF opened in new tab. Please save it manually."),
-              duration: Duration(seconds: 5),
-            ),
-          );
-        }
-
-        Future.delayed(Duration(seconds: 5), () {
-          html.Url.revokeObjectUrl(url);
-        });
-      } else {
-        // Handle non-web platforms if needed
-        // (Not implementing here as your issue is web-specific)
-      }
+      // if (kIsWeb) {
+      //   final blob = html.Blob([bytes], 'application/pdf');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //
+      //   try {
+      //     final anchor = html.document.createElement('a') as html.AnchorElement
+      //       ..href = url
+      //       ..style.display = 'none'
+      //       ..download = "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.pdf";
+      //
+      //     html.document.body?.append(anchor);
+      //     anchor.click();
+      //     anchor.remove();
+      //   } catch (e) {
+      //     print('Download approach 1 failed: $e');
+      //
+      //     html.window.open(url, "_blank");
+      //
+      //     ScaffoldMessenger.of(context).showSnackBar(
+      //       SnackBar(
+      //         content: Text("PDF opened in new tab. Please save it manually."),
+      //         duration: Duration(seconds: 5),
+      //       ),
+      //     );
+      //   }
+      //
+      //   Future.delayed(Duration(seconds: 5), () {
+      //     html.Url.revokeObjectUrl(url);
+      //   });
+      // } else {
+      //   // Handle non-web platforms if needed
+      //   // (Not implementing here as your issue is web-specific)
+      // }
     } catch (e) {
       print('Error generating PDF: $e');
       ScaffoldMessenger.of(context).showSnackBar(
