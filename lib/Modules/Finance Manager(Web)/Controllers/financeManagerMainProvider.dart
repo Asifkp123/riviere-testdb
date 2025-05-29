@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Head Cashier/model/CorpurateCustomerListModel.dart';
 import '../../Head Cashier/model/modelClass.dart';
 import '../model/modelClass.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -45,6 +46,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       await getHeadCashiers("All");
       await getAllRegionSettlementData(savedRegionId!);
       await fetchSettlementsForRoute();
+      await fetchCorporateCustomer();
 
       for (var staff in filteredHeadCashiersList) {
         if (staff.staffRegionId != null && staff.staffRegionId!.isNotEmpty) {
@@ -1351,7 +1353,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   Future<void> fetchSettlementsForRoute() async {
     try {
-      final QuerySnapshot snapshot = await FirebaseFirestore.instance
+      final QuerySnapshot snapshot = await db
           .collection('CASHIER_SETTLEMENT')
           .get();
 
@@ -1499,7 +1501,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   Future<void> fetchSettlementReport({String? regionId}) async {
     try {
       hasInitialDataFetch = true;
-      Query query = FirebaseFirestore.instance
+      Query query = db
           .collection('CREDIT_SETTLEMENT')
           .where("TYPE", isEqualTo: "CREDIT");
 
@@ -1518,7 +1520,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       clearCreditSettlementSearch();
       notifyListeners();
 
-      print('Settlements fetched successfully: ${settlementReportList.length} items');
+      // print('Settlements fetched successfully: ${settlementReportList.length} items');
     } catch (e) {
       print('Error fetching cashier settlements: $e');
       settlementReportList = [];
@@ -1526,11 +1528,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
-  List<SettlementReportClass> creditSettlementReportList = [];
-  List<SettlementReportClass> filteredCreditReport = [];
-
-
 
 
   /// Date Filtter for Settlemnt .....
@@ -2557,6 +2554,807 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
 
 
+  /// fetch Credit Settlement...........
+
+  List<SettlementReportClass> creditSettlementReportList = [];
+  List<SettlementReportClass> filteredCreditReport = [];
+  bool hasInitialDataFetchCredit = false;
+  List<SettlementReportClass> baseFilteredList = [];
+  Future<void> fetchCreditSettlementReport({String? regionId}) async {
+    try {
+      hasInitialDataFetchCredit = true;
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add( Duration(hours: 23, seconds: 59, minutes: 59));
+
+      Query query = db
+          .collection('CREDIT_SETTLEMENT')
+          // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+          // .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where("TYPE", isEqualTo: "SETTLED");
+
+      if (regionId != null && regionId != "All") {
+        query = query.where("REGION_ID", isEqualTo: regionId);
+      }
+
+      final QuerySnapshot snapshot = await query.get();
+
+      List<SettlementReportClass> fetchedSettlements = snapshot.docs.map((doc) {
+        return SettlementReportClass.fromJson(doc.data() as Map<String, dynamic>);
+      }).toList();
+
+      creditSettlementReportList = fetchedSettlements;
+      filteredCreditReport = fetchedSettlements;
+      baseFilteredList = fetchedSettlements;
+      clearCreditSettlementSearch();
+      calculateTotals();
+      notifyListeners();
+
+      // print('credit Settlemtn fetched successfully: ${creditSettlementReportList.length} items');
+    } catch (e) {
+      print('Error fetching cashier settlements: $e');
+      creditSettlementReportList = [];
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  double totalCreditAmount = 0.0;
+  double totalReceivedAmount = 0.0;
+  double totalPendingAmount = 0.0;
+
+  void calculateTotals() {
+    totalCreditAmount = 0.0;
+    totalReceivedAmount = 0.0;
+    totalPendingAmount = 0.0;
+
+    for (var creditSettlementReportList in filteredCreditReport) {
+      totalCreditAmount += (creditSettlementReportList.totalCredit ?? 0.0).toDouble();
+      totalReceivedAmount += (creditSettlementReportList.receivedAmount ?? 0.0).toDouble();
+      totalPendingAmount += (creditSettlementReportList.pendingAmount ?? 0.0).toDouble();
+    }
+    notifyListeners();
+  }
+
+
+  /// Date Filtter for Credit Settlement
+
+  DateTime? selectedCreditSettlementDate;
+  TextEditingController creditSettlementDateController = TextEditingController();
+
+  void filterCreditSettlementByDate() {
+    List<SettlementReportClass> listToFilter;
+
+    if (creditSearchQueryReport.isNotEmpty) {
+      listToFilter = getSearchFilteredList();
+    } else {
+      listToFilter = baseFilteredList;
+    }
+
+    if (selectedCreditSettlementDate == null) {
+      filteredCreditReport = List.from(listToFilter);
+    } else {
+      filteredCreditReport = listToFilter.where((creditSettlement) {
+        DateTime creditSettlementDate = creditSettlement.addedByDate ?? DateTime.now();
+        bool matches = creditSettlementDate.year == selectedCreditSettlementDate!.year &&
+            creditSettlementDate.month == selectedCreditSettlementDate!.month &&
+            creditSettlementDate.day == selectedCreditSettlementDate!.day;
+        return matches;
+      }).toList();
+    }
+
+    calculateTotals();
+    notifyListeners();
+  }
+
+  List<SettlementReportClass> getSearchFilteredList() {
+    if (creditSearchQueryReport.isEmpty) {
+      return baseFilteredList;
+    } else {
+      return baseFilteredList.where((creditSettlement) {
+        final routeNumber = creditSettlement.routeNumber?.join(", ").toLowerCase() ?? '';
+        final cashier = creditSettlement.cashier?.toLowerCase() ?? '';
+        final customerName = creditSettlement.staffName?.toLowerCase() ?? '';
+        final regionName = creditSettlement.staffName?.toLowerCase() ?? '';
+
+        return routeNumber.contains(creditSearchQueryReport) ||
+            cashier.contains(creditSearchQueryReport) ||
+            customerName.contains(creditSearchQueryReport) ||
+            regionName.contains(creditSearchQueryReport);
+      }).toList();
+    }
+  }
+  Future<void> selectCreditSettlementDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedCreditSettlementDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+    );
+
+    if (picked != null) {
+      selectedCreditSettlementDate = picked;
+      creditSettlementDateController.text = "${picked.day}/${picked.month}/${picked.year}";
+
+      if (creditSettlementReportList.isEmpty) {
+        await fetchCreditSettlementReport();
+      }
+
+      filterCreditSettlementByDate();
+    }
+  }
+  void clearCreditSettlementDateFilter() {
+    selectedCreditSettlementDate = null;
+    creditSettlementDateController.clear();
+
+    if (creditSearchQueryReport.isNotEmpty) {
+      filteredCreditReport = getSearchFilteredList();
+    } else {
+      filteredCreditReport = List.from(baseFilteredList);
+    }
+    calculateTotals();
+    notifyListeners();
+  }
+
+  /// Search function for my credit settlement...
+
+  String creditSearchQueryReport = '';
+  TextEditingController creditSearchControllerReport = TextEditingController();
+
+  void searchCreditSettlementsReport(String query) {
+    creditSearchQueryReport = query.toLowerCase();
+
+    if (selectedCreditSettlementDate != null) {
+      filterCreditSettlementByDate();
+    } else {
+      if (creditSearchQueryReport.isEmpty) {
+        filteredCreditReport = List.from(baseFilteredList);
+      } else {
+        filteredCreditReport = getSearchFilteredList();
+      }
+      calculateTotals();
+      notifyListeners();
+    }
+  }
+
+  void clearCreditSettlementReportSearch() {
+    creditSearchQueryReport = '';
+    creditSearchControllerReport.clear();
+
+    if (selectedCreditSettlementDate != null) {
+      filterCreditSettlementByDate();
+    } else {
+      filteredCreditReport = List.from(baseFilteredList);
+      calculateTotals();
+      notifyListeners();
+    }
+  }
+
+  /// pdf and excel for creditSettlement Report...
+
+  Future<void> creditSettlementReportPDF(BuildContext context, FinanaceManagerMainProvider provider) async {
+    if (provider.filteredCreditReport.isEmpty) {
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: Text("Attention"),
+            content: Text("Credit Settlement Report data is not available"),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: Text("Ok"),
+              )
+            ],
+          );
+        },
+      );
+      return;
+    }
+
+    try {
+      final pdf = pw.Document();
+
+      // Calculate totals
+      double totalCreditAmount = provider.filteredCreditReport
+          .fold(0.0, (sum, item) => sum + (item.totalCredit?.toDouble() ?? 0.0));
+      double totalAmountPaid = provider.filteredCreditReport
+          .fold(0.0, (sum, item) => sum + (item.receivedAmount?.toDouble() ?? 0.0));
+      double totalCreditBalance = provider.filteredCreditReport
+          .fold(0.0, (sum, item) => sum + (item.pendingAmount?.toDouble() ?? 0.0));
+
+      pdf.addPage(
+        pw.MultiPage(
+          pageFormat: PdfPageFormat.a4.landscape,
+          margin: pw.EdgeInsets.all(20),
+          build: (pw.Context context) {
+            return [
+              // Header Title
+              pw.Center(
+                child: pw.Text(
+                  'Credit Settlement Report',
+                  style: pw.TextStyle(
+                    fontSize: 20,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
+                ),
+              ),
+              pw.SizedBox(height: 10),
+
+              pw.Text(
+                'Generated Date: ${DateFormat('dd-MM-yyyy HH:mm').format(DateTime.now())}',
+                style: pw.TextStyle(fontSize: 12),
+              ),
+              pw.SizedBox(height: 20),
+
+              // Summary Section
+              pw.Text(
+                'SUMMARY',
+                style: pw.TextStyle(
+                  fontSize: 16,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+              pw.SizedBox(height: 10),
+
+              // Summary Table
+              pw.Table(
+                border: pw.TableBorder.all(),
+                columnWidths: {
+                  0: pw.FlexColumnWidth(2),
+                  1: pw.FlexColumnWidth(1.5),
+                },
+                children: [
+                  pw.TableRow(
+                    decoration: pw.BoxDecoration(color: PdfColors.grey300),
+                    children: [
+                      pw.Padding(
+                        padding: pw.EdgeInsets.all(8),
+                        child: pw.Text('Description', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                      ),
+                      pw.Padding(
+                        padding: pw.EdgeInsets.all(8),
+                        child: pw.Text('Amount (AED)', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                      ),
+                    ],
+                  ),
+                  pw.TableRow(
+                    children: [
+                      pw.Padding(padding: pw.EdgeInsets.all(8), child: pw.Text('Total Credit Amount')),
+                      pw.Padding(padding: pw.EdgeInsets.all(8), child: pw.Text(NumberFormat("#,##0.00").format(totalCreditAmount))),
+                    ],
+                  ),
+                  pw.TableRow(
+                    children: [
+                      pw.Padding(padding: pw.EdgeInsets.all(8), child: pw.Text('Total Amount Paid')),
+                      pw.Padding(padding: pw.EdgeInsets.all(8), child: pw.Text(NumberFormat("#,##0.00").format(totalAmountPaid))),
+                    ],
+                  ),
+                  pw.TableRow(
+                    children: [
+                      pw.Padding(padding: pw.EdgeInsets.all(8), child: pw.Text('Total Credit Balance')),
+                      pw.Padding(padding: pw.EdgeInsets.all(8), child: pw.Text(NumberFormat("#,##0.00").format(totalCreditBalance))),
+                    ],
+                  ),
+                ],
+              ),
+
+              pw.SizedBox(height: 20),
+
+              // Detailed Records Table
+              pw.Text(
+                'DETAILED RECORDS',
+                style: pw.TextStyle(
+                  fontSize: 16,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+              pw.SizedBox(height: 10),
+
+              // Main Data Table
+              pw.Table(
+                border: pw.TableBorder.all(),
+                columnWidths: {
+                  0: pw.FlexColumnWidth(0.8), // Sl No
+                  1: pw.FlexColumnWidth(1.2), // Date
+                  2: pw.FlexColumnWidth(1), // Time
+                  3: pw.FlexColumnWidth(1.2), // Cashier
+                  4: pw.FlexColumnWidth(1), // Route
+                  5: pw.FlexColumnWidth(1.5), // Staff
+                  6: pw.FlexColumnWidth(1.3), // Credit Amount
+                  7: pw.FlexColumnWidth(1.3), // Amount Paid
+                  8: pw.FlexColumnWidth(1.3), // Credit Balance
+                },
+                children: [
+                  // Header Row
+                  pw.TableRow(
+                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    children: [
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('Sl No', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('Date', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('Time', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('Cashier', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('Route', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('Staff', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('Credit Amount', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('Amount Paid', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('Credit Balance', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                    ],
+                  ),
+                  // Data Rows
+                  ...List.generate(provider.filteredCreditReport.length, (index) {
+                    final settlement = provider.filteredCreditReport[index];
+                    return pw.TableRow(
+                      decoration: pw.BoxDecoration(
+                        color: index.isEven ? PdfColors.white : PdfColors.grey50,
+                      ),
+                      children: [
+                        pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text((index + 1).toString(), style: pw.TextStyle(fontSize: 9))),
+                        pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text(
+                          settlement.addedByDate != null ? provider.outputDateFormat.format(settlement.addedByDate!) : '',
+                          style: pw.TextStyle(fontSize: 9),
+                        )),
+                        pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text(
+                          settlement.addedByDate != null ? DateFormat.jm().format(settlement.addedByDate!) : '',
+                          style: pw.TextStyle(fontSize: 9),
+                        )),
+                        pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text(settlement.addedByName ?? '', style: pw.TextStyle(fontSize: 9))),
+                        pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text(settlement.staffRoute ?? '', style: pw.TextStyle(fontSize: 9))),
+                        pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text(settlement.staffName ?? '', style: pw.TextStyle(fontSize: 9))),
+                        pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('${settlement.totalCredit ?? 0} AED', style: pw.TextStyle(fontSize: 9))),
+                        pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('${settlement.receivedAmount ?? 0} AED', style: pw.TextStyle(fontSize: 9))),
+                        pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('${settlement.pendingAmount ?? 0} AED', style: pw.TextStyle(fontSize: 9))),
+                      ],
+                    );
+                  }),
+                  // Footer/Total Row
+                  pw.TableRow(
+                    decoration: pw.BoxDecoration(color: PdfColors.blue100),
+                    children: [
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('TOTAL', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('', style: pw.TextStyle(fontSize: 9))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('${NumberFormat("#,##0.00").format(totalCreditAmount)} AED', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('${NumberFormat("#,##0.00").format(totalAmountPaid)} AED', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                      pw.Padding(padding: pw.EdgeInsets.all(4), child: pw.Text('${NumberFormat("#,##0.00").format(totalCreditBalance)} AED', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                    ],
+                  ),
+                ],
+              ),
+            ];
+          },
+        ),
+      );
+
+      final bytes = await pdf.save();
+      if (kIsWeb) {
+        final blob = html.Blob([bytes], 'application/pdf');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        try {
+          final anchor = html.document.createElement('a') as html.AnchorElement
+            ..href = url
+            ..style.display = 'none'
+            ..download = "credit_settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf";
+
+          html.document.body?.append(anchor);
+          anchor.click();
+          anchor.remove();
+        } catch (e) {
+          print('Download approach 1 failed: $e');
+          html.window.open(url, "_blank");
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("PDF opened in a new tab. Please save manually."),
+              duration: Duration(seconds: 5),
+            ),
+          );
+        }
+
+        Future.delayed(Duration(seconds: 5), () {
+          html.Url.revokeObjectUrl(url);
+        });
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Credit Settlement Report PDF successfully downloaded!"),
+          duration: Duration(seconds: 3),
+        ),
+      );
+
+    } catch (e) {
+      print('Error generating PDF: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error generating PDF: $e"),
+          duration: Duration(seconds: 5),
+        ),
+      );
+    }
+  }
+
+  Future<void> creditSettlementReportExcel(BuildContext context, FinanaceManagerMainProvider provider) async {
+    if (provider.filteredCreditReport.isEmpty) {
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: Text("Attention"),
+            content: Text("Credit Settlement Report data is not available"),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: Text("OK"),
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
+
+    try {
+      // Create Excel workbook
+      final excel.Workbook workbook = excel.Workbook();
+      final excel.Worksheet worksheet = workbook.worksheets[0];
+      worksheet.name = 'Credit Settlement Report';
+
+      int currentRow = 1;
+
+      // Title
+      worksheet.getRangeByIndex(currentRow, 1, currentRow, 9).merge();
+      worksheet.getRangeByIndex(currentRow, 1).setText('Credit Settlement Report');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 16;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.hAlign = excel.HAlignType.center;
+      currentRow += 2;
+
+      // Generated Date
+      worksheet.getRangeByIndex(currentRow, 1).setText('Generated Date: ${DateFormat('dd-MM-yyyy HH:mm').format(DateTime.now())}');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      currentRow += 2;
+
+      // Calculate totals
+      double totalCreditAmount = provider.filteredCreditReport
+          .fold(0.0, (sum, item) => sum + (item.totalCredit?.toDouble() ?? 0.0));
+      double totalAmountPaid = provider.filteredCreditReport
+          .fold(0.0, (sum, item) => sum + (item.receivedAmount?.toDouble() ?? 0.0));
+      double totalCreditBalance = provider.filteredCreditReport
+          .fold(0.0, (sum, item) => sum + (item.pendingAmount?.toDouble() ?? 0.0));
+
+      // Summary Section
+      worksheet.getRangeByIndex(currentRow, 1).setText('SUMMARY');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#D3D3D3';
+      currentRow += 1;
+
+      // Summary Headers
+      worksheet.getRangeByIndex(currentRow, 1).setText('Description');
+      worksheet.getRangeByIndex(currentRow, 2).setText('Amount (AED)');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 2).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#E6E6E6';
+      worksheet.getRangeByIndex(currentRow, 2).cellStyle.backColor = '#E6E6E6';
+      currentRow += 1;
+
+      // Summary Data
+      final summaryData = [
+        ['Total Credit Amount', NumberFormat("#,##0.00").format(totalCreditAmount)],
+        ['Total Amount Paid', NumberFormat("#,##0.00").format(totalAmountPaid)],
+        ['Total Credit Balance', NumberFormat("#,##0.00").format(totalCreditBalance)],
+      ];
+
+      for (List<String> rowData in summaryData) {
+        for (int col = 0; col < rowData.length; col++) {
+          worksheet.getRangeByIndex(currentRow, col + 1).setText(rowData[col]);
+          if (col == 1) {
+            worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.hAlign = excel.HAlignType.right;
+          }
+        }
+        currentRow += 1;
+      }
+
+      currentRow += 2;
+
+      // Detailed Records Section
+      worksheet.getRangeByIndex(currentRow, 1).setText('DETAILED RECORDS');
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
+      worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#D3D3D3';
+      currentRow += 1;
+
+      // Table Headers
+      final headers = [
+        'Sl No', 'Date', 'Time', 'Cashier', 'Route', 'Staff',
+        'Credit Amount', 'Amount Paid', 'Credit Balance'
+      ];
+
+      for (int col = 0; col < headers.length; col++) {
+        worksheet.getRangeByIndex(currentRow, col + 1).setText(headers[col]);
+        worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.bold = true;
+        worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.backColor = '#E6E6E6';
+      }
+      currentRow += 1;
+
+      // Table Data
+      for (int index = 0; index < provider.filteredCreditReport.length; index++) {
+        final settlement = provider.filteredCreditReport[index];
+
+        final rowData = [
+          (index + 1).toString(),
+          settlement.addedByDate != null ? provider.outputDateFormat.format(settlement.addedByDate!) : '',
+          settlement.addedByDate != null ? DateFormat.jm().format(settlement.addedByDate!) : '',
+          settlement.addedByName ?? '',
+          settlement.staffRoute ?? '',
+          settlement.staffName ?? '',
+          '${settlement.totalCredit ?? 0}',
+          '${settlement.receivedAmount ?? 0}',
+          '${settlement.pendingAmount ?? 0}',
+        ];
+
+        for (int col = 0; col < rowData.length; col++) {
+          worksheet.getRangeByIndex(currentRow, col + 1).setText(rowData[col]);
+        }
+        currentRow += 1;
+      }
+
+      // Total Row
+      final totalRowData = [
+        'TOTAL', '', '', '', '', '',
+        NumberFormat("#,##0.00").format(totalCreditAmount),
+        NumberFormat("#,##0.00").format(totalAmountPaid),
+        NumberFormat("#,##0.00").format(totalCreditBalance),
+      ];
+
+      for (int col = 0; col < totalRowData.length; col++) {
+        worksheet.getRangeByIndex(currentRow, col + 1).setText(totalRowData[col]);
+        worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.bold = true;
+        worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.backColor = '#D3D3D3';
+      }
+
+      // Auto-fit columns
+      for (int i = 1; i <= headers.length; i++) {
+        worksheet.autoFitColumn(i);
+      }
+
+      // Save Excel file
+      final List<int> bytes = workbook.saveAsStream();
+      workbook.dispose();
+
+      if (kIsWeb) {
+        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        try {
+          final anchor = html.document.createElement('a') as html.AnchorElement
+            ..href = url
+            ..style.display = 'none'
+            ..download = "credit_settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx";
+
+          html.document.body?.append(anchor);
+          anchor.click();
+          anchor.remove();
+        } catch (e) {
+          print('Download approach 1 failed: $e');
+          html.window.open(url, "_blank");
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("Excel file opened in a new tab. Please save manually."),
+              duration: Duration(seconds: 5),
+            ),
+          );
+        }
+
+        Future.delayed(Duration(seconds: 5), () {
+          html.Url.revokeObjectUrl(url);
+        });
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Credit Settlement Report Excel successfully downloaded!"),
+          duration: Duration(seconds: 3),
+        ),
+      );
+
+    } catch (e) {
+      print('Error generating Excel: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error generating Excel: $e"),
+          duration: Duration(seconds: 5),
+        ),
+      );
+    }
+  }
+
+
+  /// Fetch corporate Customer .........
+
+  List<CorporateCustomerModel> corporatesCustomerModelList = [];
+  List<CorporateCustomerModel> filteredCorporateCustomerList = [];
+  bool corporatesCustomerLoader=false;
+  bool hasInitialDataFetchCreditSettle = false;
+
+  Future<void> fetchCorporateCustomer({String? regionId}) async {
+    try {
+      corporatesCustomerModelList.clear();
+      filteredCorporateCustomerList.clear();
+      corporatesCustomerLoader = true;
+      hasInitialDataFetchCreditSettle = true;
+      notifyListeners();
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
+      Query query = db
+          .collection("CUSTOMERS")
+          .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
+
+      if (regionId != null && regionId != "All") {
+        query = query.where("REGION_ID", isEqualTo: regionId);
+      }
+
+      QuerySnapshot snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var element in snapshot.docs) {
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+          List<FiveGallonBottleModel> bottleList = [];
+
+          if (map["FIVE_GALLON_BOTTLE"] is Map) {
+            var item = map["FIVE_GALLON_BOTTLE"] as Map;
+
+            double parseToDouble(dynamic value) {
+              if (value == null) return 0.0;
+              if (value is double) return value;
+              if (value is int) return value.toDouble();
+              if (value is String) return double.tryParse(value) ?? 0.0;
+              return 0.0;
+            }
+
+            bottleList.add(
+              FiveGallonBottleModel(
+                parseToDouble(item["DEPOSIT_COUNT"]),
+                parseToDouble(item["DEPOSIT_PRICE"]),
+                parseToDouble(item["FACILITY_COUNT"]),
+                parseToDouble(item["FACILITY_PRICE"]),
+                parseToDouble(item["TOTAL_COUNT"]),
+                parseToDouble(item["TOTAL_PRICE"]),
+              ),
+            );
+          }
+
+          DateTime timestamp = DateTime.now();
+          if (map["timestamp"] != null && map["timestamp"] is Timestamp) {
+            timestamp = (map["timestamp"] as Timestamp).toDate();
+          } else {
+            print("Warning: 'timestamp' field is missing or invalid for document ${element.id}");
+          }
+
+          DateTime followUpDate = DateTime.now();
+          if (map["FOLLOW_UP_DATE"] != null && map["FOLLOW_UP_DATE"] is Timestamp) {
+            followUpDate = (map["FOLLOW_UP_DATE"] as Timestamp).toDate();
+          } else {
+            print("Warning: 'FOLLOW_UP_DATE' field is missing or invalid for document ${element.id}");
+          }
+
+          corporatesCustomerModelList.add(
+            CorporateCustomerModel(
+                element.id,
+                map["ADDED_BY_ID"]?.toString() ?? '',
+                map["ADDED_BY_NAME"]?.toString() ?? '',
+                map["ADDED_BY_PHONE"]?.toString() ?? '',
+                map["ADDED_BY_DATE"]?.toString() ?? '',
+                map["ADDED_BY_ADMIN_TYPE"]?.toString() ?? '',
+                map["DESIGNATION"]?.toString() ?? '',
+                map["AUTHORITY_NAME"]?.toString() ?? '',
+                map["CUSTOMER_STATUS"]?.toString() ?? '',
+                map["CUSTOMER_NAME"]?.toString() ?? '',
+                map["CUSTOMER_PHONE"]?.toString() ?? '',
+                map["CUSTOMER_CATEGORY"]?.toString() ?? '',
+                map["BUILDING_NAME"]?.toString() ?? '',
+                map["BUILDING_NUMBER"]?.toString() ?? '',
+                timestamp,
+                bottleList,
+                map["EMAIL"]?.toString() ?? '',
+                map["BACHELOR"]?.toString() ?? '',
+                map["EXISTING_CUSTOMER"]?.toString() ?? '',
+                map["WHATSAPP_NUMBER"]?.toString() ?? '',
+                map["REGION"]?.toString() ?? '',
+                map["REGION_ID"]?.toString() ?? '',
+                map["ROUTE_NUMBER"]?.toString() ?? '',
+                map["STREET_NAME"]?.toString() ?? '',
+                map["MAIN_ROAD"]?.toString() ?? '',
+                map["LAND_MARK"]?.toString() ?? '',
+                map["FLOOR"]?.toString() ?? '',
+                map["ROOM_NUMBER"]?.toString() ?? '',
+                map["DND_STATUS"]?.toString() ?? '',
+                map["REMARKS"]?.toString() ?? '',
+                map["DELIVERY_DAY"]?.toString() ?? '',
+                map["LOCATION"]?.toString() ?? '',
+                map["CUSTOMER_PRICE"] != null
+                    ? double.parse(map["CUSTOMER_PRICE"].toString())
+                    : 0.0,
+                map["CURRENT_WEEKLY_CONSUMPTION"] != null
+                    ? double.parse(map["CURRENT_WEEKLY_CONSUMPTION"].toString())
+                    : 0.0,
+                map["CURRENT_PRIZE"] != null
+                    ? double.parse(map["CURRENT_PRIZE"].toString())
+                    : 0.0,
+                map["LATITUDE"] != null
+                    ? double.parse(map["LATITUDE"].toString())
+                    : 0.0,
+                map["LONGITUDE"] != null
+                    ? double.parse(map["LONGITUDE"].toString())
+                    : 0.0,
+                map["BUILDING_LOCATION"]?.toString() ?? '',
+                map["CURRENT_SUPPLIER"]?.toString() ?? '',
+                followUpDate
+            ),
+          );
+        }
+        filteredCorporateCustomerList = corporatesCustomerModelList;
+        notifyListeners();
+      } else {
+        print("No corporate customers found in this date range.");
+      }
+    } catch (e) {
+      print("Error fetching data: $e");
+    }
+    corporatesCustomerLoader = false;
+    notifyListeners();
+  }
+
+
+  /// Search corporate customer .....
+
+  String corporateSearchQuery = '';
+  TextEditingController corporateSearchController = TextEditingController();
+
+  void searchCorporateCustomers(String query) {
+    corporateSearchQuery = query.toLowerCase();
+
+    if (corporateSearchQuery.isEmpty) {
+      filteredCorporateCustomerList = List.from(corporatesCustomerModelList);
+    } else {
+      filteredCorporateCustomerList = corporatesCustomerModelList.where((customer) {
+        return customer.customerName.toLowerCase().contains(corporateSearchQuery) ||
+            customer.customerPhone.toLowerCase().contains(corporateSearchQuery) ||
+            customer.buildingName.toLowerCase().contains(corporateSearchQuery) ||
+            customer.authorityName.toLowerCase().contains(corporateSearchQuery) ||
+            customer.designation.toLowerCase().contains(corporateSearchQuery) ||
+            customer.region.toLowerCase().contains(corporateSearchQuery) ||
+            customer.streetName.toLowerCase().contains(corporateSearchQuery) ||
+            customer.mainRoad.toLowerCase().contains(corporateSearchQuery) ||
+            customer.landMark.toLowerCase().contains(corporateSearchQuery) ||
+            customer.currentSupplier.toLowerCase().contains(corporateSearchQuery) ||
+            customer.whatsappNumber.toLowerCase().contains(corporateSearchQuery);
+      }).toList();
+    }
+    notifyListeners();
+  }
+
+  void clearCorporateCustomerSearch() {
+    corporateSearchQuery = '';
+    corporateSearchController.clear();
+    filteredCorporateCustomerList = List.from(corporatesCustomerModelList);
+    notifyListeners();
+  }
 
 }
 

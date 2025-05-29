@@ -1393,7 +1393,6 @@ print(selectedSalesmanId);
     }
   }
 
-  // Add these properties
   double totalCreditAmount = 0.0;
   double totalReceivedAmount = 0.0;
   double totalPendingAmount = 0.0;

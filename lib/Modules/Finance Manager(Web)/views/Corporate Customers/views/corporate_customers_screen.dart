@@ -1,93 +1,317 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/financeManagerMainProvider.dart';
 
+import '../../../../../Constants/fontSize.dart';
+import '../../../../../Constants/fontWeights.dart';
+import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Head Cashier/views/Credit Settlement/credit_settlement.dart';
+import '../../../Controllers/dashboardScreenController.dart';
 import '../../../Controllers/finance_manager_controllers.dart';
+import '../../../model/modelClass.dart';
 import '../widgets/custom_tabs_for_FM.dart';
 import 'abuDhabi_details_screen.dart';
 
 class CorporateCustomersScreen extends StatelessWidget {
   CorporateCustomersScreen({super.key});
-
-  final List<String> _locations = [
-    'All',
-    'Abu Dhabi',
-    'Dubai',
-    'Sharjah',
-    'Umm Al Qaiwain',
-    'Fujairah',
-    'Ajman',
-    'Ras Al Khaimah'
-  ];
-
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      child:
-          Consumer<FinanceManagerProvider>(builder: (context, value, child) {
-        String selectedCategory = value.selectedTab;
-        return Container(
-          height: double.infinity,
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: whiteFFFF,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                offset: const Offset(0, 4),
-                blurRadius: 4,
-                spreadRadius: -1,
-              ),
-              BoxShadow(
-                color: Colors.black.withOpacity(0.2),
-                offset: const Offset(0, 16),
-                blurRadius: 16,
-                spreadRadius: -2,
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: CustomTabBarForFM(
-                  tabs: _locations,
-                  onTabChanged: (selectedTab) {
-                    value.selectTab(selectedTab);
-                  },
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return Consumer<FinanaceManagerMainProvider>(
+        builder: (context2, value2, child) {
+          return Consumer<FinanceManagerProvider>(builder: (context, value, child) {
+            String selectedCategory = value.selectedTab;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!value2.hasInitialDataFetchCreditSettle &&
+                  value2.filteredCorporateCustomerList.isEmpty &&
+                  !value2.isLoading) {
+                print("Initial load - fetching all Credit settlement data");
+                value2.fetchCorporateCustomer();
+              }
+            });
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    CustomTabBarForFM(
+                      tabs: [
+                        "All",
+                        ...value2.regionsListForFM
+                            .map((region) => region.regionName)
+                            .toList()
+                      ],
+                      onTabChanged: (selectedTab) {},
+                    ),
+                  ],
                 ),
-              ),
-              Expanded(
-                  child: _getContentForSelectedCategory(
-                      selectedCategory, context)),
-            ],
+                getContentForSelectedCategory(
+                    selectedCategory, context, value2.regionsListForFM,value2),
+
+              ],
+            );
+          });
+        });
+  }
+  Widget getContentForSelectedCategory(String category, BuildContext context,
+      List<RegionModelForFc> regionsList, FinanaceManagerMainProvider provider) {
+
+    if (category == "All") {
+      return CorporateCustomerList();
+    }
+
+    bool regionExists = regionsList.any((region) => region.regionName == category);
+
+    if (regionExists) {
+      if (provider.filteredCorporateCustomerList.isNotEmpty) {
+        return CorporateCustomerList();
+      } else if (provider.isLoading) {
+        return const Center(
+          child: CircularProgressIndicator(),
+        );
+      } else {
+        return const Center(
+          child: Text(
+            "No Data Available",
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.grey,
+            ),
           ),
         );
-      }),
+      }
+    } else {
+      return const Center(
+        child: Text(
+          "No Data Available",
+          style: TextStyle(
+            fontSize: 16,
+            color: Colors.grey,
+          ),
+        ),
+      );
+    }
+  }
+}
+
+class CustomTabBarForFM extends StatelessWidget {
+  final List<String> tabs;
+  final Function(String) onTabChanged;
+  final String initialTab;
+
+  const CustomTabBarForFM({
+    super.key,
+    required this.tabs,
+    required this.onTabChanged,
+    this.initialTab = 'All',
+  });
+
+  BoxDecoration _buildContainerDecoration(
+      {required BuildContext context, required bool isSelected}) {
+    return BoxDecoration(
+      color: isSelected ? blue3F9D : whiteFFFF,
+      border: Border.all(color: isSelected ? blue3F9D : grey9B9B),
+      borderRadius: BorderRadius.circular(30),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.1),
+          offset: const Offset(0, 1),
+          blurRadius: 3,
+          spreadRadius: -0.25,
+        ),
+      ],
     );
   }
 
-  Widget _getContentForSelectedCategory(String category, BuildContext context) {
-    switch (category) {
-      case "All":
-        return buildAbuDhabi(context);
-      case "Abu Dhabi":
-        return buildAbuDhabi(context);
-      case "Dubai":
-        return Text('Dubai');
-      case "Sharjah":
-        return Text('Sharjah');
-      case "Umm Al Qaiwain":
-        return Text('Umm Al Qaiwain');
-      case "Fujairah":
-        return Text('Fujairah');
-      case "Ajman":
-        return Text('Ajman');
-      case "Ras Al Khaimah":
-        return Text('Ras Al Khaimah');
-      default:
-        return const Center(child: Text("No Data Available"));
-    }
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<FinanaceManagerMainProvider>(
+        builder: (context1, value, child) {
+          return Consumer<FinanceManagerProvider>(
+            builder: (context, tabProvider, child) {
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: tabs.map((tab) {
+                    bool isSelected = tabProvider.selectedTab == tab;
+                    return GestureDetector(
+                      onTap: () {
+                        // value.clearCreditSettlementReportSearch();
+                        // value.clearCreditSettlementDateFilter();
+                        tabProvider.selectTab(tab);
+
+                        if (tab == "All") {
+                          value.fetchCorporateCustomer();
+                        } else {
+                          String? regionId;
+                          for (var region in value.regionsListForFM) {
+                            if (region.regionName == tab) {
+                              regionId = region.regionId;
+                              break;
+                            }
+                          }
+
+                          if (regionId != null) {
+                            value.fetchCorporateCustomer(regionId: regionId);
+                          } else {
+                            print("Region not found: $tab");
+                            value.fetchCorporateCustomer();
+                          }
+                        }
+
+                        onTabChanged(tab);
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 10),
+                        decoration: _buildContainerDecoration(
+                            context: context, isSelected: isSelected),
+                        child: Text_Widget(
+                          text: tab,
+                          fontSize: font14,
+                          fontweight: wt400,
+                          color: isSelected ? whiteFFFF : black0000,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              );
+            },
+          );
+        });
+  }
+}
+
+class CorporateCustomerList extends StatelessWidget {
+  const CorporateCustomerList({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenProvider>(context);
+    return Consumer<FinanaceManagerMainProvider>(
+      builder: (context, value, child) {
+        return value.corporatesCustomerLoader
+            ? CircularProgressIndicator(color: Colors.blue)
+            : value.filteredCorporateCustomerList.isEmpty
+            ? Center(
+          child: SizedBox(
+            height: 100,
+            width: 150,
+            child: Center(child: Text("No data found...")),
+          ),
+        )
+            : ListView.builder(
+          itemCount: value.filteredCorporateCustomerList.length,
+          shrinkWrap: true,
+          physics: ScrollPhysics(),
+          itemBuilder: (context, index) {
+            var item = value.filteredCorporateCustomerList[index];
+            var bottle = item.fiveGallonBottle.isNotEmpty
+                ? item.fiveGallonBottle.first
+                : null;
+
+            return InkWell(
+              onTap: () {
+                provider.showCorporateCustomer2Screen();
+              },
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(9),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x19000000),
+                        offset: Offset(0, 4),
+                        blurRadius: 4,
+                        spreadRadius: -1,
+                      ),
+                      BoxShadow(
+                        color: Color(0x33000000),
+                        offset: Offset(0, 8),
+                        blurRadius: 16,
+                        spreadRadius: -1,
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Image.asset('assets/images/user 2.png',
+                          scale: 2),
+                      const SizedBox(width: 10),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.customerName,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black,
+                            ),
+                          ),
+                          Text(
+                            item.customerPhone,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const Spacer(),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            bottle != null
+                                ? '${bottle.totalPrice.toStringAsFixed(0)} AED'
+                                : '0 AED',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black,
+                            ),
+                          ),
+                          Text(
+                            bottle != null
+                                ? '${bottle.totalCount.toStringAsFixed(0)} Bottles'
+                                : '0 Bottles',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                              color: Colors.grey,
+                            ),
+                          ),
+                          const Text(
+                            'Due on 12/05/2024',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                              color: Colors.red,
+                            ),
+                          ),
+                        ],
+                      )
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 }
