@@ -254,10 +254,20 @@ class IssueListScreen extends StatelessWidget {
             userRegion: userRegion,
             userDesignation: userDesignation,userPhoto: userPhoto,userId:userId,request: request,);
       case 'RETURNED FROM STORE':
-        return const FacilityReturnServiceDetailsScreen();
+        return  FacilityReturnServiceDetailsScreen(   userName: userName,
+          userPhone: userPhone,
+          userRouteNumber: userRouteNumber,
+          userRegionId: userRegionId,
+          userRegion: userRegion,
+          userDesignation: userDesignation,userPhoto: userPhoto,userId:userId,request: request,);
       case 'COMPLETED':
       default:
-        return const FacilityCompletedServiceDetailsScreen();
+        return  FacilityCompletedServiceDetailsScreen(   userName: userName,
+          userPhone: userPhone,
+          userRouteNumber: userRouteNumber,
+          userRegionId: userRegionId,
+          userRegion: userRegion,
+          userDesignation: userDesignation,userPhoto: userPhoto,userId:userId,request: request,);
     }
   }
 
@@ -6573,7 +6583,12 @@ class IssueListScreenInReturned extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
                 onTap:(){
-                  callNext(FacilityReturnServiceDetailsScreen(), context);
+                  callNext(FacilityReturnServiceDetailsScreen( userName: userName,
+                    userPhone: userPhone,
+                    userRouteNumber: userRouteNumber,
+                    userRegionId: userRegionId,
+                    userRegion: userRegion,
+                    userDesignation: userDesignation,userPhoto: userPhoto,userId:userId,request: request,), context);
                 },
                 child: IssueCardInReturned(
                 request:request  // Correct key
@@ -7390,7 +7405,12 @@ class IssueListScreenInCompleted extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: InkWell(
                 onTap:(){
-                  callNext(FacilityCompletedServiceDetailsScreen(),context);
+                  callNext(FacilityCompletedServiceDetailsScreen( userName: userName,
+                    userPhone: userPhone,
+                    userRouteNumber: userRouteNumber,
+                    userRegionId: userRegionId,
+                    userRegion: userRegion,
+                    userDesignation: userDesignation,userPhoto: userPhoto,userId:userId,request: request,),context);
                 },
                 child: IssueCardInCompleted(
                  request:request // Correct key
