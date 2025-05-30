@@ -169,7 +169,7 @@ class ServicedForServicedList extends StatelessWidget {
                           if (dateStr.isEmpty || timeStr.isEmpty  ) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                  content: Text('Please select date, time, and reason')),
+                                  content: Text('Please seddddlect date, time, and reason')),
                             );
                             return;
                           }

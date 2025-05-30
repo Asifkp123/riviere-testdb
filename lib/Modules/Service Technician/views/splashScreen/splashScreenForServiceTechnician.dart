@@ -6,6 +6,8 @@ import 'package:riviere/Modules/Service%20Technician/views/homeScreen/index.dart
 import 'package:riviere/Modules/Service%20Technician/views/loginScreen/loginScreenForServiceTechnician.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../Salesman/controllers/ServiceRequestControllers.dart';
+
 class SplashScreenForServiceTechnician extends StatefulWidget {
   @override
   _SplashScreenForServiceTechnicianState createState() =>
@@ -62,6 +64,8 @@ class _SplashScreenForServiceTechnicianState
 
   Future<void> _navigateToNextScreen(bool isLoggedIn, String? phone) async {
     if (isLoggedIn && phone != null) {
+      Servicerequestcontrollers serReq  =
+      Provider.of<Servicerequestcontrollers>(context, listen: false);
       final prefs = await SharedPreferences.getInstance();
 
       // Retrieve user data with null checks and defaults
@@ -75,7 +79,8 @@ class _SplashScreenForServiceTechnicianState
       const userDesignation = ''; // Replace with actual data if available
       final userRegion = prefs.getString('region') ?? '';// Replace with actual data if available
       const userRegionId = ''; // Replace with actual data if available
-
+      serReq.fetchServiceRequestCount(userRouteNumber,userRegion);
+      serReq.fetchAndSetNotifications(userRouteNumber,userRegion);
       // Navigate to ServiceTechnicianHomeScreen
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(

@@ -203,3 +203,35 @@ class ServiceReport {
     );
   }
 }
+class ServiceTechNotificationModel {
+  final String id;
+  final String title;
+  final String description;
+  final Timestamp addedDate;
+  final String region;
+  final String route;
+  final dynamic viewedBy;
+
+  ServiceTechNotificationModel({
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.addedDate,
+    required this.region,
+    required this.route,
+    this.viewedBy,
+  });
+
+  factory ServiceTechNotificationModel.fromFirestore(Map<String, dynamic> data) {
+    return ServiceTechNotificationModel(
+      id: data['NOTIFICATION_ID'] ?? '',
+      title: data['NOTIFICATION_TITLE'] ?? '',
+      description: data['NOTIFICATION_DESCRIPTION'] ?? '',
+      addedDate: data['NOTIFICATION_ADDED_TIME'] ?? Timestamp.now(),
+      region: (data['NOTIFICATION_REGION'] as List<dynamic>?)?.join(', ') ?? '',
+      route: (data['NOTIFICATION_ROUTES'] as List<dynamic>?)?.join(', ') ?? '',
+      viewedBy: data['VIEWED_BY'],
+    );
+  }
+}
+

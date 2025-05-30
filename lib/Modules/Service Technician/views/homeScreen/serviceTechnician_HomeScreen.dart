@@ -43,17 +43,20 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
   final GlobalKey<SearchBarWidgetState> _searchBarKey = GlobalKey();
   ServiceRequestSalesMan? serviceRequest;
   @override
-  Widget build(BuildContext context) {
-    print(widget.userRouteNumber);
+  void initState() {
+    super.initState();
+
     final categoryProvider = Provider.of<MainProvider>(context, listen: false);
     final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.selectedServiceCategory != null && widget.selectedServiceCategory!.isNotEmpty) {
+      if (widget.selectedServiceCategory != null &&
+          widget.selectedServiceCategory!.isNotEmpty) {
         categoryProvider.setServiceTechCategory(widget.selectedServiceCategory!);
       }
 
-      serviceRequestPro.fetchServiceRequestCount(widget.userRouteNumber,widget.userRegion);
+      serviceRequestPro.fetchServiceRequestCount(widget.userRouteNumber, widget.userRegion);
+      serviceRequestPro.fetchAndSetNotifications(widget.userRouteNumber, widget.userRegion);
       serviceRequestPro.fetchAllServiceRequests(widget.userRouteNumber);
       serviceRequestPro.fetchAllFacilityServiceRequests(widget.userRouteNumber);
       serviceRequestPro.fetchPickUpServiceRequests(widget.userRouteNumber);
@@ -71,6 +74,13 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
       serviceRequestPro.fetchReturnRequests(widget.userRouteNumber);
       serviceRequestPro.fetchApprovedServiceRequests(widget.userRouteNumber);
     });
+  }
+  @override
+  Widget build(BuildContext context) {
+    print(widget.userRouteNumber);
+    final categoryProvider = Provider.of<MainProvider>(context, listen: false);
+    final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return WillPopScope(
@@ -125,25 +135,32 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
             ],
           ),
           actions: [
-            IconButton(
-                onPressed: (){
 
-                  callNext(
-                    NotificationscreenServiceTech(),
-                    context,
-                  );
-                },
-                icon: Badge.count(
-                  backgroundColor: Colors.red,
-                  count: 3,
-                  child: const Icon(
-                    Icons.notifications_none_rounded,size: 24,
-                    color: blue2C3F,
+              Consumer<Servicerequestcontrollers>(
+                builder: (context, serReq, __) => IconButton(
+                  onPressed: () {
+                    callNext(
+                      NotificationscreenServiceTech(serviceTechid: widget.userId,userRouteNumber: widget.userRouteNumber,userRegion: widget.userRegion,),
+                      context,
+                    );
+                  },
+                  icon: Badge.count(
+                    backgroundColor: Colors.red,
+                    count: serReq.unviewedCount,      // ⬅️ updates automatically
+                    child: const Icon(
+                      Icons.notifications_none_rounded,
+                      size: 24,
+                      color: blue2C3F,
+                    ),
                   ),
-                ),),
+                ),
+              ),
+              sizedBoxWT15,
+            ],
 
-            sizedBoxWT15,
-          ],
+
+
+
         ),
         body: Padding(
           padding: const EdgeInsets.all(10.0),
@@ -188,7 +205,7 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 GradientText(
-                                  text:serreq.combinedTotalCount.toString() ,
+                                  text:serviceRequestPro.combinedTotalCount.toString() ,
                                   style: TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
@@ -229,7 +246,7 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 GradientText(
-                                  text: serreq.combinedcompletedCount.toString(),
+                                  text: serviceRequestPro.combinedcompletedCount.toString(),
                                   style: TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
@@ -271,7 +288,7 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 GradientText(
-                                  text: serreq.pendingTotalCount.toString(),
+                                  text: serviceRequestPro.pendingTotalCount.toString(),
                                   style: TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
