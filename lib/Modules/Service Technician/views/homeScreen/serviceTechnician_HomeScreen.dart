@@ -70,6 +70,7 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
       serviceRequestPro.fetchServicedFacilityServiceRequests(widget.userRouteNumber);
       serviceRequestPro.fetchReturnedFacilityServiceRequests(widget.userRouteNumber);
       serviceRequestPro.fetchApprovedFacilityServiceRequests(widget.userRouteNumber);
+      serviceRequestPro.fetchCustomerApprovalServiceRequests(widget.userRouteNumber);
       serviceRequestPro.fetchServicedRequests(widget.userRouteNumber);
       serviceRequestPro.fetchReturnRequests(widget.userRouteNumber);
       serviceRequestPro.fetchApprovedServiceRequests(widget.userRouteNumber);
@@ -466,7 +467,8 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                    Consumer3<MainProvider,Servicerequestcontrollers,ServiceTechProvider>(
                     builder: (context, provider,serReq, tech,child) {
                     final selectedCategory = provider.selectedServiceTechCategory;
-                    // provider.clearSearchQuery();
+                    // provider.clearSearchQuery();\
+                    final isSale = tech.selectedCategoryForServiceTech == "Sale";
                     final selected = tech.selectedCategoryForServiceTech;
                     print(selectedCategory+"categoryyyyy");
                     print(selected+"categoryyyyysa");
@@ -479,6 +481,8 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                       serReq.totalFacilityCount,
                       SerivceTechPickedUp:  selected == "Sale"?serReq.pickedupserviceRequestsCount:
                       serReq.pickedupserviceRequestsFacilityCount,
+                      ServiceTechAwaitingApproval: selected == "Sale"?serReq.awaitingCustomerApprovalCount:
+                     0,
                       ServiceTechPending: selected == "Sale"?
                       serReq.pendingServiceRequestsCount:serReq.pendingServiceRequestsFacilityCount,
                       ServiceTechInProgress:
@@ -496,24 +500,28 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                       ServiceTechCompleted: selected == "Sale"
                           ? serReq.completedRequestsCount:serReq.completedRequestsFacilityCount
                       ,
-                      selectedCategory: selectedCategory,
+                      selectedCategory: selectedCategory,isSale:isSale
 
                     );
                   }
                 ),
 
                 Expanded(
-                  child: Consumer<MainProvider>(
-                    builder: (context, provider, child) {
+                  child: Consumer2<MainProvider,ServiceTechProvider>(
+                    builder: (context, provider,tech, child) {
                       final selectedCategory = provider.selectedServiceTechCategory;
+
                       print(selectedCategory+"categoryyyyy");
+                      print("Ffffffffffffffff");
+
                       return getContentForSelectedCategoryForServiceTechnician(selectedCategory, context, widget.userId,
-                         widget.userName,
+                          widget.userName,
                          widget.userPhone,
                          widget.userRouteNumber,
                          widget.userRegionId,
                          widget.userRegion,
-                         widget.userDesignation,widget.userPhoto);
+                         widget.userDesignation,widget.userPhoto,
+                      );
                     },
                   ),  ),
 
@@ -532,7 +540,9 @@ String userRouteNumber,
 String userRegionId,
 String userRegion,
 String userDesignation,
-String userPhoto) {
+String userPhoto,
+    ) {
+
   switch (category) {
     case "All":
       return  ServiceTechTabBodyScreen(userId: userId,
@@ -550,6 +560,14 @@ String userPhoto) {
         userRegionId: userRegionId,
         userRegion: userRegion,
         userDesignation: userDesignation,userPhoto: userPhoto);
+    case "Awaiting Approval":
+      return ServiceTechTabBodyScreenAppraisal(userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          userRouteNumber: userRouteNumber,
+          userRegionId: userRegionId,
+          userRegion: userRegion,
+          userDesignation: userDesignation,userPhoto: userPhoto);
     case "Pending":
       return  ServiceTechTabBodyScreenPending(userId: userId,
         userName: userName,

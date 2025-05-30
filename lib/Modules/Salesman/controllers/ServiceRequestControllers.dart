@@ -278,6 +278,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
   List<ServiceRequestSalesMan> _pendingserviceRequests = [];
   List<ServiceRequestSalesMan> _approvedserviceRequests = [];
+  List<ServiceRequestSalesMan> _approvalwaitingserviceRequests = [];
   List<ServiceRequestSalesMan> _pickedupserviceRequests = [];
   List<ServiceRequestSalesMan> _pickedupfacilityserviceRequests = [];
   List<ServiceRequestSalesMan> _servicePendingRequests = [];
@@ -307,6 +308,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
   int _serviceRequestsCount = 0;
   int _returnedRequestsCount = 0;
   int _completedRequestsCount = 0;
+  int _awaitingCustomerApprovalCount = 0;
   int _pendingServiceRequestsFacilityCount = 0;
   int _pickedupserviceRequestsFacilityCount = 0;
   int _servicePendingRequestsFacilityCount = 0;
@@ -316,13 +318,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
   int _returnedRequestsFacilityCount = 0;
   int _completedRequestsFacilityCount = 0;
 
+
   int get pendingServiceRequestsCount => _pendingServiceRequestsCount;
 
   int get pendingServiceRequestsFacilityCount =>
       _pendingServiceRequestsFacilityCount;
 
   int get pickedupserviceRequestsCount => _pickedupserviceRequestsCount;
-
+  int get awaitingCustomerApprovalCount => _awaitingCustomerApprovalCount;
   int get pickedupserviceRequestsFacilityCount =>
       _pickedupserviceRequestsFacilityCount;
 
@@ -360,7 +363,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           _inprogressserviceRequestsCount +
           _postponedserviceRequestsCount +
           _serviceRequestsCount +
-          _returnedRequestsCount + _completedRequestsCount;
+          _returnedRequestsCount + _completedRequestsCount+_awaitingCustomerApprovalCount;
 
 
   int get totalFacilityCount =>
@@ -378,6 +381,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
   List<ServiceRequestSalesMan> get approvedserviceRequests =>
       _approvedserviceRequests;
+  List<ServiceRequestSalesMan> get approvalwaitingserviceRequests =>
+      _approvalwaitingserviceRequests;
 
   List<ServiceRequestSalesMan> get pickedupserviceRequests =>
       _pickedupserviceRequests;
@@ -440,6 +445,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
   List<ServiceRequestSalesMan> _filteredReturnedFacilityRequests = [];
   List<ServiceRequestSalesMan> _filteredApprovedServiceRequests = [];
   List<ServiceRequestSalesMan> _filteredCompletedFacilityRequests = [];
+  List<ServiceRequestSalesMan> _filteredapprovalwaitingServiceRequests = [];
 
   String get searchQuery => _searchQuery;
 
@@ -494,6 +500,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
   List<ServiceRequestSalesMan> get filteredCompletedFacilityRequests =>
       _filteredCompletedFacilityRequests;
+
+  List<ServiceRequestSalesMan> get filteredapprovalwaitingServiceRequests =>
+      _filteredapprovalwaitingServiceRequests;
+
   String _searchQuery = '';
 
   String? get error => _error;
@@ -843,7 +853,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
         _completedfacilityRequests.where((request) {
           return matchesSearchAndDate(request, _searchQuery);
         }).toList();
-
+    _filteredapprovalwaitingServiceRequests =
+        _approvalwaitingserviceRequests.where((request) {
+          return matchesSearchAndDate(request, _searchQuery);
+        }).toList();
     // Debugging output
     print('Search query: $_searchQuery');
     print('Date range: ${salesManagerHomeScreenSelectedFromDate?.toString() ??
@@ -2427,7 +2440,92 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     }
   }
+  Future<void> fetchCustomerApprovalServiceRequests(String servicetechoute) async {
+    print("ddddddddd");
+    try {
+      _isLoading = true;
+      _error = null;
+      notifyListeners();
 
+      final db = FirebaseFirestore.instance;
+      final querySnapshot = await db
+          .collection('SERVICE_REQUEST')
+          .where('ROUTE', isEqualTo: servicetechoute).where(
+          'REQUEST_STATUS', isEqualTo: 'APPROVAL WAITING')
+          .get();
+
+      _approvalwaitingserviceRequests = querySnapshot.docs
+          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
+          .toList();
+
+
+      if (_approvalwaitingserviceRequests.isEmpty) {
+        print("Warning: _No customer IDs to process.");
+        _approvalwaitingserviceRequests = [];
+        _filteredapprovalwaitingServiceRequests = [];
+        _salesProducts = [];
+        _isLoading = false;
+        notifyListeners();
+        return;
+      }
+      List<String> customerIds = _approvalwaitingserviceRequests
+          .map((request) => request.customerId)
+          .toSet()
+          .toList();
+
+
+      List<Map<String, dynamic>> saleProducts = [];
+      List<String> saleCustomerIds = [
+      ];
+      for (String customerId in customerIds) {
+        final customerSnapshot = await db
+            .collection('CUSTOMERS')
+            .where('CUSTOMER_ID', isEqualTo: customerId)
+            .get();
+
+        for (var doc in customerSnapshot.docs) {
+          var customerData = doc.data();
+          // Check if PRODUCTS field exists and is a map
+          if (customerData.containsKey('PRODUCTS') &&
+              customerData['PRODUCTS'] is Map) {
+            Map<String, dynamic> products = customerData['PRODUCTS'];
+
+            products.forEach((productName, productDetails) {
+              if (productDetails['PLAN'] == 'Sale') {
+                saleProducts.add({
+                  'CUSTOMER_ID': customerId,
+                  'PRODUCT_NAME': productName,
+                  'PRODUCT_DETAILS': productDetails,
+                });
+                saleCustomerIds.add(
+                    customerId); // Track customers with Facility products
+              }
+            });
+          }
+        }
+      }
+
+
+      // _approvalwaitingserviceRequests = _approvalwaitingserviceRequests
+      //     .where((request) => saleCustomerIds.contains(request.customerId))
+      //     .toList();
+      _salesProducts = saleProducts;
+      filterServiceRequests();
+      _awaitingCustomerApprovalCount = _approvalwaitingserviceRequests.length;
+      _isLoading = false;
+      notifyListeners();
+
+      print("Fetched ${_approvalwaitingserviceRequests
+          .length} sale approvallllservice requests for route: $servicetechoute");
+      print("Fetched ${_salesProducts
+          .length} sale products with Five Gallon Bottle for customers.");
+    } catch (e) {
+      print('Error fetching service requests or products: $e');
+      _error = e.toString();
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 
   Future<void> updateServiceRequestStatus(BuildContext context,
       String serviceRequestId,
