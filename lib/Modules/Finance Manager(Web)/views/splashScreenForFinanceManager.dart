@@ -59,7 +59,7 @@ class _SplashScreenForFinanceManager
       await fmProvider.loadCurrentUserHeadCashierData();
 
 
-      pushAndRemoveUntil(DashboardScreenForFinanceManager(staffName:staffName ,), context);
+      pushAndRemoveUntil(DashboardScreenForFinanceManager(staffName:staffName,jobRole: staffJobRole,staffId:staffId ,), context);
     } else {
 
       pushAndRemoveUntil(LoginScreenForFM(), context);

@@ -5844,6 +5844,12 @@ class DriverProvider with ChangeNotifier {
         });
       }
       clearShortageAndExcessValue();
+      for(var product in loadingList) {
+        print("Product: ${product.productName}, Category: ${product.productCategory}, Controller: ${product.controller.text}");
+      }
+      print("Loading list length: ${loadingList.length}");
+      print("Pet bottles filtered: ${petBottlesWithQuantity.length}");
+      print("Accessories filtered: ${accessoriesWithQuantity.length}");
       notifyListeners();
     }
   }

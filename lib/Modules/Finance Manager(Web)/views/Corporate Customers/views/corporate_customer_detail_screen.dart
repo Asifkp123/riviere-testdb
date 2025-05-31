@@ -13,7 +13,9 @@ import '../../../../Head Cashier/model/CorpurateCustomerListModel.dart';
 
 class CorporateCustomer2DetailScreen extends StatelessWidget {
   CorporateCustomerModel customer;
-  CorporateCustomer2DetailScreen({super.key,required this.customer});
+  String staffId;
+  String staffJobRole;
+  CorporateCustomer2DetailScreen({super.key,required this.customer,required this.staffId,required this.staffJobRole});
 
   @override
   Widget build(BuildContext context) {
@@ -107,7 +109,12 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
                 });
 
                 try {
-                  await value1.updatePaymentFunction(customer.customerId,context);
+                  await value1.updatePaymentFunction(
+                    customer.customerId,
+                    context,
+                    customer.grandTotal,
+                    staffId,staffJobRole,",",",",",","",""
+                  );
                   await  value2.fetchCorporateCustomer();
                   provider.backToPreviousScreen();
                   ScaffoldMessenger.of(context1).showSnackBar(

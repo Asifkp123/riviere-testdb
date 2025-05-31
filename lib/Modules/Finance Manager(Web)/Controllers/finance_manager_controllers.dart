@@ -55,33 +55,51 @@ bool isSelected(int index) {
 
 bool isUpdatingPayment = false;
   final TextEditingController checkNumberController = TextEditingController();
-  Future<void> updatePaymentFunction(String customerId,BuildContext context) async {
+  Future<void> updatePaymentFunction(
+      String customerId,
+      BuildContext context,
+      double amount,
+      String staffId,
+      String staffJobRole,
+      String customerName,
+      String customerPhone,
+      String customerRegion,
+      String customerRegionId,
+      String customerRouteNumber,
+      ) async {
     try {
+
       isUpdatingPayment = true;
       notifyListeners();
 
+      String id = DateTime.now().millisecondsSinceEpoch.toString();
       Map<String, dynamic> paymentUpdateData = {
+        'CUSTOMER_ID': customerId,
+        'CUSTOMER_NAME':customerName,
+        'CUSTOMER_PHONE':customerPhone,
+        "REGION":customerRegion,
+        "REGION_ID":customerRegionId,
+        "ROUTE_NUMBER":customerRouteNumber,
         'PAYMENT_METHOD': getSelectedPaymentMethod(),
         'PAYMENT_STATUS': 'Paid',
+        'AMOUNT': amount,
         'PAYMENT_UPDATED_DATE': DateTime.now(),
+        'UPDATED_BY_NAME': staffId,
+        'UPDATED_BY_ID': staffJobRole,
       };
 
       if (_selectedIndex == 0 && checkNumberController.text.isNotEmpty) {
         paymentUpdateData['CHECK_NUMBER'] = checkNumberController.text.trim();
       }
-
-      // Firebase update
       await FirebaseFirestore.instance
-          .collection('CUSTOMERS')
-          .doc(customerId)
-          .set(paymentUpdateData, SetOptions(merge: true));
-
-      print('Payment successfully updated for customer: $customerId');
+          .collection('BILLS')
+          .doc(id)
+          .set(paymentUpdateData);
 
       checkNumberController.clear();
       _selectedIndex = 0;
     } catch (e) {
-      print('Error updating payment: $e');
+      print('Error adding payment: $e');
     } finally {
       isUpdatingPayment = false;
       notifyListeners();

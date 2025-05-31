@@ -124,15 +124,19 @@ class DashboardScreenProvider with ChangeNotifier {
     notifyListeners();
   }
   CorporateCustomerModel? selectedStaffForPaymentHisto;
-  void showPaymentHistory( CorporateCustomerModel staff,) {
+
+  void showPaymentHistory(CorporateCustomerModel staff,) {
     selectedStaffForPaymentHisto =staff;
     showPaymentHistoryScreen = true;
     notifyListeners();
   }
-
+  String? selectedStaffId;
+  String? selectedJobRole;
   CorporateCustomerModel? customer;
-  void showCorporateCustomer2Screen(CorporateCustomerModel cop) {
+  void showCorporateCustomer2Screen(CorporateCustomerModel cop,String staffId, String jobRole) {
     customer = cop;
+    selectedStaffId = staffId;
+    selectedJobRole = jobRole;
     showCorporateCustomer2DetailScreen = true;
     notifyListeners();
   }

@@ -15,7 +15,9 @@ import '../widgets/custom_tabs_for_FM.dart';
 import 'abuDhabi_details_screen.dart';
 
 class CorporateCustomersScreen extends StatelessWidget {
-  CorporateCustomersScreen({super.key});
+  final String? jobRole;
+  final String? staffId;
+  CorporateCustomersScreen({super.key, this.jobRole, this.staffId});
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -53,7 +55,7 @@ class CorporateCustomersScreen extends StatelessWidget {
                   ),
                   sizedBoxHT15,
                   getContentForSelectedCategory(
-                      selectedCategory, context, value2.regionsListForFM,value2),
+                      selectedCategory, context, value2.regionsListForFM,value2,staffId??'',jobRole??''),
               
                 ],
               ),
@@ -62,17 +64,17 @@ class CorporateCustomersScreen extends StatelessWidget {
         });
   }
   Widget getContentForSelectedCategory(String category, BuildContext context,
-      List<RegionModelForFc> regionsList, FinanaceManagerMainProvider provider) {
+      List<RegionModelForFc> regionsList, FinanaceManagerMainProvider provider,String staffId,String jobrole) {
 
     if (category == "All") {
-      return CorporateCustomerList();
+      return CorporateCustomerList(jobRole: jobrole,staffId: staffId,);
     }
 
     bool regionExists = regionsList.any((region) => region.regionName == category);
 
     if (regionExists) {
       if (provider.filteredCorporateCustomerList.isNotEmpty) {
-        return CorporateCustomerList();
+        return  CorporateCustomerList(jobRole: jobrole,staffId: staffId,);
       } else if (provider.isLoading) {
         return const Center(
           child: CircularProgressIndicator(),
@@ -214,7 +216,13 @@ class CustomTabBarForFM extends StatelessWidget {
 }
 
 class CorporateCustomerList extends StatelessWidget {
-  const CorporateCustomerList({Key? key}) : super(key: key);
+   String jobRole;
+   String staffId;
+   CorporateCustomerList({
+    Key? key,
+    required this.jobRole,
+    required this.staffId,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -243,7 +251,7 @@ class CorporateCustomerList extends StatelessWidget {
 
             return InkWell(
               onTap: () {
-                provider.showCorporateCustomer2Screen(item);
+                provider.showCorporateCustomer2Screen(item,staffId,jobRole);
                 value.clearFiltersForPaymentStatus();
 
               },

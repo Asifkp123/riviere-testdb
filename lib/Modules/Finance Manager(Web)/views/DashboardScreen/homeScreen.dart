@@ -51,22 +51,24 @@ import '../loginScreen/loginScreenForFM.dart';
 class DashboardScreenForFinanceManager extends StatelessWidget {
   final String? staffName;
   final String? jobRole;
+  final String? staffId;
   DashboardScreenForFinanceManager({
     this.staffName,
-    this.jobRole
+    this.jobRole,
+    this.staffId
   });
 
-  final List<Widget> sections = [
-    Dashboardsection(),
-    HeadCashiersHome(),
-    FinanceRoutes(),
-    FinanceSettlementTab(),
-    CreditSettlement(),
-    CorporateCustomersScreen()
-  ];
 
   @override
   Widget build(BuildContext context) {
+    final List<Widget> sections = [
+      Dashboardsection(),
+      HeadCashiersHome(),
+      FinanceRoutes(),
+      FinanceSettlementTab(),
+      CreditSettlement(),
+      CorporateCustomersScreen(staffId: staffId ?? '',jobRole: jobRole??'',)
+    ];
     final sidebarProvider = Provider.of<DashboardScreenProvider>(context);
 
     return Consumer<FinanaceManagerMainProvider>(
@@ -499,7 +501,8 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                                                         : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
                                                                             ? PaymentHistory(customer: sidebarProvider.selectedStaffForPaymentHisto!,)
                                                                             : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
-                                                                                ? CorporateCustomer2DetailScreen(customer: sidebarProvider.customer!,)
+                                                                                ? CorporateCustomer2DetailScreen(
+                          customer: sidebarProvider.customer!,staffId: sidebarProvider.selectedStaffId!,staffJobRole: sidebarProvider.selectedJobRole!,)
                                                                                 : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
                                                                                     ? TotalSalesAmountForHeadCashiers()
                                                                                     : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1

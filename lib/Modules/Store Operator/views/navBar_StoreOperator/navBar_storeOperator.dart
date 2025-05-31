@@ -203,11 +203,16 @@ class NavBar_storeOparator extends StatelessWidget {
             currentIndex: storePro.selectedIndex,
             onTap: (index) {
               storePro.setSelectedIndex(index);
-
               final dbProvider = Provider.of<DbProviderForStoreOperator>(
                   context,
                   listen: false);
-              // dbProvider.getPendingData();
+
+
+              if (index == 2) {
+                print("Transfer Log tab selected, fetching pending data");
+                dbProvider.getPendingData();
+                dbProvider.getApprovedData();
+              }
 
               if (index == 1) {
                 print("Stock Transfer tab selected, fetching region data");

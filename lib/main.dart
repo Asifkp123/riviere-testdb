@@ -464,7 +464,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForSalesManager(),
             // home:  SplashScreen(),
             // home: LoginScreenForCustomerCare(),
-            // home: SplashScreenForStoreOperator(),
+            home: SplashScreenForStoreOperator(),
             //  home: SplashScreenForStoreManager(),
             // home: HomeScreenForAdmin(),
             // home: LoginScreenForCashier/(),
@@ -477,7 +477,7 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForHC(),
             //  home: LoginScreenForHC(),
             // home:LoginScreenForStoreManager(),
-            home:SplashScreenForFinanceManager(),
+            // home:SplashScreenForFinanceManager(),
           );
         });
   }
@@ -492,6 +492,7 @@ class NoBouncingScrollBehavior extends ScrollBehavior {
   Widget buildViewportChrome(BuildContext context, Widget child, AxisDirection axisDirection) {
     return child;
   }
+
 }
 
 class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
