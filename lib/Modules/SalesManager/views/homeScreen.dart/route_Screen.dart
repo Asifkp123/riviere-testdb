@@ -210,6 +210,9 @@ class SalesManagerRouteScreen extends StatelessWidget {
                   shrinkWrap: true,
                   physics: NeverScrollableScrollPhysics(),
                   itemBuilder: (context, index) {
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                     final progressBarItem = provider.filteredrouteProgressBarsCount[index];
                     return InkWell(
                       onTap: () {
@@ -218,6 +221,9 @@ class SalesManagerRouteScreen extends StatelessWidget {
                         smPro.salesMenForRouteSelect(progressBarItem.routeNumber);
                         smPro.driverForRouteSelect(progressBarItem.routeNumber);
                         smPro.getBuildingSettings(progressBarItem.routeNumber);
+                        smPro.fetchTodayDeliveriesCount(progressBarItem.routeNumber, firstDate, endDate);
+                        smPro.getSalesmen();
+                        provider.fetchServiceAgreementsForSalesMan(DateTime.now(), progressBarItem.routeNumber);
                         // smPro.getSalesmen(progressBarItem.routeI);
                         callNext(
                           RouteDetailsScreen(
