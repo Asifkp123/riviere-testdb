@@ -22,6 +22,7 @@ import '../../../../Constants/my_functions.dart';
 import '../../../Sales Executive/Dialogs/deactivateCustomersDialog.dart';
 import '../../../Sales Executive/Dialogs/showShiftLocationDialog.dart';
 import '../../../Sales Executive/activity_Screen.dart';
+import '../../../Sales Executive/controller/serviceAgreementControllerForSE.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../Sales Executive/phoneOrder_Screen.dart';
@@ -1556,15 +1557,16 @@ class CustomerDetailScreenForSalesExecutive3TabInfo extends StatelessWidget {
                 ],
               ),
             ),
-            Consumer<MainProvider>(builder: (context, value, child) {
-              return InkWell(
-                onTap: () {
-                  // value.updateServiceItem('Extra');
+            Consumer<ServiceAgreementProviderForSE>(
+                builder: (context55,serviceProvider, child) {
+                  return InkWell(
+                    onTap: () {
+                      serviceProvider.fetchServiceAgreementsForCustomer(customer.customerId,"NEW");
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      // builder: (context) => ServiceAgreementsScreen()),
-                        builder: (context) => ServiceAgreementSE()),
+                      builder: (context) => ServiceAgreementsScreen(customerId: customer.customerId,)),
+                        // builder: (context) => ServiceAgreementSE()),
                   );
                 },
                 child: Container(
