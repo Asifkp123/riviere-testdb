@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -6,21 +7,36 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScre
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Constants/fontWeights.dart';
+import '../../../../Head Cashier/model/CorpurateCustomerListModel.dart';
 
 class PaymentHistory extends StatelessWidget {
-  const PaymentHistory({super.key});
+  CorporateCustomerModel customer;
+  PaymentHistory({super.key, required this.customer});
 
   @override
   Widget build(BuildContext context) {
-    final paymentHistory = [
-      {"date": "12/05/2024", "method": "Bank", "amount": "1500.0 AED"},
-      {"date": "12/05/2024", "method": "Bank", "amount": "1500.0 AED"},
-      {"date": "12/05/2024", "method": "Bank", "amount": "1500.0 AED"},
-      {"date": "12/05/2024", "method": "Bank", "amount": "1500.0 AED"},
-      {"date": "12/05/2024", "method": "Check", "amount": "1500.0 AED"},
-      {"date": "12/05/2024", "method": "Check", "amount": "1500.0 AED"},
-      {"date": "12/05/2024", "method": "Check", "amount": "1500.0 AED"},
-    ];
+    List<Map<String, String>> getPaymentHistory() {
+      List<Map<String, String>> payments = [];
+
+      if (customer.paymentUpdatedDate != null ||
+          customer.paymenMethod.isNotEmpty ||
+          customer.totalAmount > 0) {
+        payments.add({
+          "date": customer.paymentUpdatedDate != null
+              ? DateFormat('MM/dd/yyyy').format(customer.paymentUpdatedDate!)
+              : "N/A",
+          "method": customer.paymenMethod.isNotEmpty
+              ? customer.paymenMethod
+              : "N/A",
+          "amount": customer.totalAmount > 0
+              ? "${customer.totalAmount.toStringAsFixed(2)} AED"
+              : "0.0 AED",
+        });
+      }
+
+      return payments;
+    }
+    final paymentHistory = getPaymentHistory();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -29,22 +45,21 @@ class PaymentHistory extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Column(
             children: [
-              _buildUserHeader(context),
+              _buildUserHeader(context, customer),
               sizedBoxHT10,
               _buildTableHeader(),
               sizedBoxHT10,
               Expanded(
-                child: ListView.separated(
+                child: paymentHistory.isEmpty
+                    ? _buildNoDataWidget()
+                    : ListView.separated(
                   padding: const EdgeInsets.all(16),
-                  itemCount: paymentHistory.length + 1,
+                  itemCount: paymentHistory.length,
                   separatorBuilder: (context, index) => const Divider(
                     color: Color(0xFFE6E6E6),
                     thickness: 1,
                   ),
                   itemBuilder: (context, index) {
-                    if (index == paymentHistory.length) {
-                      return const SizedBox.shrink();
-                    }
                     final payment = paymentHistory[index];
                     return _buildPaymentItem(payment);
                   },
@@ -57,7 +72,36 @@ class PaymentHistory extends StatelessWidget {
     );
   }
 
-  Widget _buildUserHeader(BuildContext context) {
+  Widget _buildNoDataWidget() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.payment_outlined,
+            size: 64,
+            color: Colors.grey[400],
+          ),
+          SizedBox(height: 16),
+          Text_Widget(
+            text: 'No Payment History Found',
+            fontSize: 16,
+            fontweight: wt500,
+            color: Colors.grey[600]!,
+          ),
+          SizedBox(height: 8),
+          Text_Widget(
+            text: 'This customer has no payment history',
+            fontSize: 14,
+            fontweight: wt400,
+            color: Colors.grey[500]!,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildUserHeader(BuildContext context, CorporateCustomerModel customer) {
     final provider = Provider.of<DashboardScreenProvider>(context);
     return Container(
       padding: const EdgeInsets.all(16),
@@ -101,13 +145,13 @@ class PaymentHistory extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Muhammed Al Waris P',
+                  customer.customerName,
                   style: TextStyle(
                       fontSize: 14, fontWeight: wt500, color: black1111),
                 ),
                 sizedBoxHT3,
                 Text(
-                  '+0548392361',
+                  customer.customerPhone,
                   style: TextStyle(
                       fontSize: 14, color: black1111, fontWeight: wt400),
                 ),
@@ -169,34 +213,37 @@ class PaymentHistory extends StatelessWidget {
   }
 
   Widget _buildPaymentItem(Map<String, String> payment) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Text_Widget(
-            text: payment["date"]!,
-            fontSize: 12,
-            fontweight: wt500,
-            color: black1111,
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text_Widget(
+              text: payment["date"] ?? "N/A",
+              fontSize: 12,
+              fontweight: wt500,
+              color: black1111,
+            ),
           ),
-        ),
-        Expanded(
-          child: Text_Widget(
-            text: payment["method"]!,
-            fontSize: 12,
-            fontweight: wt500,
-            color: black1111,
+          Expanded(
+            child: Text_Widget(
+              text: payment["method"] ?? "N/A",
+              fontSize: 12,
+              fontweight: wt500,
+              color: black1111,
+            ),
           ),
-        ),
-        Expanded(
-          child: Text_Widget(
-            text: payment["amount"]!,
-            fontSize: 12,
-            fontweight: wt500,
-            color: black1111,
+          Expanded(
+            child: Text_Widget(
+              text: payment["amount"] ?? "0.0 AED",
+              fontSize: 12,
+              fontweight: wt500,
+              color: black1111,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

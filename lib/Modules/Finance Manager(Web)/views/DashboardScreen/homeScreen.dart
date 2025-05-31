@@ -497,9 +497,9 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                                                     : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
                                                                         ? TotalRecievedAmountDetailScreenForFM()
                                                                         : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
-                                                                            ? PaymentHistory()
+                                                                            ? PaymentHistory(customer: sidebarProvider.selectedStaffForPaymentHisto!,)
                                                                             : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
-                                                                                ? CorporateCustomer2DetailScreen()
+                                                                                ? CorporateCustomer2DetailScreen(customer: sidebarProvider.customer!,)
                                                                                 : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
                                                                                     ? TotalSalesAmountForHeadCashiers()
                                                                                     : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
@@ -824,59 +824,57 @@ void showProfileDialog2(BuildContext context, String name, String phone) {
   );
 }
 
-class RoundedDropdown extends StatefulWidget {
-  @override
-  _RoundedDropdownState createState() => _RoundedDropdownState();
-}
-
-class _RoundedDropdownState extends State<RoundedDropdown> {
-  final List<String> items = ['Paid', 'Unpaid', 'Pending']; // Dropdown options
-  String selectedValue = 'Paid'; // Default selected value
+class RoundedDropdown extends StatelessWidget {
+  final List<String> items = ['All', 'Paid', 'Unpaid'];
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        width: 150,
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: BoxDecoration(
-          color: whiteFFFF,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.5),
-              spreadRadius: 1,
-              blurRadius: 2,
-              offset: const Offset(0, 1), // changes position of shadow
+    return Consumer<FinanaceManagerMainProvider>(
+      builder: (context, provider, child) {
+        return Center(
+          child: Container(
+            width: 150,
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.5),
+                  spreadRadius: 1,
+                  blurRadius: 2,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+              border: Border.all(color: Colors.black, width: .7),
+              borderRadius: BorderRadius.circular(30),
             ),
-          ],
-          border: Border.all(color: Colors.black, width: .7),
-          borderRadius: BorderRadius.circular(30), // Rounded corners
-        ),
-        child: DropdownButtonHideUnderline(
-          child: DropdownButton<String>(
-            focusColor: whiteFFFF,
-            value: selectedValue,
-            icon: const Icon(
-              Icons.keyboard_arrow_down,
-              color: black0000,
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                focusColor: Colors.white,
+                value: provider.selectedPaymentFilter, // Provider-ന്റെ value
+                icon: const Icon(
+                  Icons.keyboard_arrow_down,
+                  color: Colors.black,
+                ),
+                style: TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w500
+                ),
+                onChanged: (String? newValue) {
+                  provider.filterByPaymentStatus(newValue!);
+                },
+                items: items.map<DropdownMenuItem<String>>((String value) {
+                  return DropdownMenuItem<String>(
+                    value: value,
+                    child: Text(value),
+                  );
+                }).toList(),
+              ),
             ),
-            style: TextStyle(color: Colors.black, fontWeight: wt500),
-            onChanged: (String? newValue) {
-              // Update the selected value
-              setState(() {
-                selectedValue = newValue!;
-              });
-            },
-            items: items.map<DropdownMenuItem<String>>((String value) {
-              return DropdownMenuItem<String>(
-                value: value,
-                child: Text(value),
-              );
-            }).toList(),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

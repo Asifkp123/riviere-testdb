@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Head Cashier/model/CorpurateCustomerListModel.dart';
 import 'financeManagerMainProvider.dart';
 
 class DashboardScreenProvider with ChangeNotifier {
@@ -122,17 +123,20 @@ class DashboardScreenProvider with ChangeNotifier {
     showHeadCashierInfoScreen = true;
     notifyListeners();
   }
-
-  void showPaymentHistory() {
+  CorporateCustomerModel? selectedStaffForPaymentHisto;
+  void showPaymentHistory( CorporateCustomerModel staff,) {
+    selectedStaffForPaymentHisto =staff;
     showPaymentHistoryScreen = true;
     notifyListeners();
   }
 
-
-  void showCorporateCustomer2Screen() {
+  CorporateCustomerModel? customer;
+  void showCorporateCustomer2Screen(CorporateCustomerModel cop) {
+    customer = cop;
     showCorporateCustomer2DetailScreen = true;
     notifyListeners();
   }
+
 
   void showSalesByCardScreenHC() {
     showSalesByCardHC = true;

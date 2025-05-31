@@ -34,26 +34,29 @@ class CorporateCustomersScreen extends StatelessWidget {
               }
             });
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    CustomTabBarForFM(
-                      tabs: [
-                        "All",
-                        ...value2.regionsListForFM
-                            .map((region) => region.regionName)
-                            .toList()
-                      ],
-                      onTabChanged: (selectedTab) {},
-                    ),
-                  ],
-                ),
-                getContentForSelectedCategory(
-                    selectedCategory, context, value2.regionsListForFM,value2),
-
-              ],
+            return SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      CustomTabBarForFM(
+                        tabs: [
+                          "All",
+                          ...value2.regionsListForFM
+                              .map((region) => region.regionName)
+                              .toList()
+                        ],
+                        onTabChanged: (selectedTab) {},
+                      ),
+                    ],
+                  ),
+                  sizedBoxHT15,
+                  getContentForSelectedCategory(
+                      selectedCategory, context, value2.regionsListForFM,value2),
+              
+                ],
+              ),
             );
           });
         });
@@ -141,9 +144,11 @@ class CustomTabBarForFM extends StatelessWidget {
                   children: tabs.map((tab) {
                     bool isSelected = tabProvider.selectedTab == tab;
                     return GestureDetector(
-                      onTap: () {
+                      onTap: value.isLoadinggg ? null : () {
                         // value.clearCreditSettlementReportSearch();
                         // value.clearCreditSettlementDateFilter();
+                        value.clearFiltersForPaymentStatus();
+                        value.clearCorporateCustomerSearch();
                         tabProvider.selectTab(tab);
 
                         if (tab == "All") {
@@ -173,11 +178,29 @@ class CustomTabBarForFM extends StatelessWidget {
                             horizontal: 10, vertical: 10),
                         decoration: _buildContainerDecoration(
                             context: context, isSelected: isSelected),
-                        child: Text_Widget(
-                          text: tab,
-                          fontSize: font14,
-                          fontweight: wt400,
-                          color: isSelected ? whiteFFFF : black0000,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text_Widget(
+                              text: tab,
+                              fontSize: font14,
+                              fontweight: wt400,
+                              color: isSelected ? whiteFFFF : black0000,
+                            ),
+                            if (value.isLoadinggg && isSelected) ...[
+                              const SizedBox(width: 8),
+                              SizedBox(
+                                width: 12,
+                                height: 12,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    isSelected ? whiteFFFF : black0000,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     );
@@ -199,7 +222,7 @@ class CorporateCustomerList extends StatelessWidget {
     return Consumer<FinanaceManagerMainProvider>(
       builder: (context, value, child) {
         return value.corporatesCustomerLoader
-            ? CircularProgressIndicator(color: Colors.blue)
+            ? CircularProgressIndicator(color: Colors.transparent)
             : value.filteredCorporateCustomerList.isEmpty
             ? Center(
           child: SizedBox(
@@ -220,7 +243,9 @@ class CorporateCustomerList extends StatelessWidget {
 
             return InkWell(
               onTap: () {
-                provider.showCorporateCustomer2Screen();
+                provider.showCorporateCustomer2Screen(item);
+                value.clearFiltersForPaymentStatus();
+
               },
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 10),
@@ -276,7 +301,7 @@ class CorporateCustomerList extends StatelessWidget {
                         children: [
                           Text(
                             bottle != null
-                                ? '${bottle.totalPrice.toStringAsFixed(0)} AED'
+                                ? '${bottle.totalPrice.toStringAsFixed(1)} AED'
                                 : '0 AED',
                             style: const TextStyle(
                               fontSize: 14,
@@ -286,7 +311,7 @@ class CorporateCustomerList extends StatelessWidget {
                           ),
                           Text(
                             bottle != null
-                                ? '${bottle.totalCount.toStringAsFixed(0)} Bottles'
+                                ? '${bottle.totalCount.toStringAsFixed(1)} Bottles'
                                 : '0 Bottles',
                             style: const TextStyle(
                               fontSize: 14,
@@ -294,8 +319,10 @@ class CorporateCustomerList extends StatelessWidget {
                               color: Colors.grey,
                             ),
                           ),
-                          const Text(
-                            'Due on 12/05/2024',
+                           Text(
+                             item.dueDate.isNotEmpty
+                                 ? 'Due on ${item.dueDate}'  
+                                 : 'No Due Date',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w400,

@@ -1,13 +1,14 @@
 class CorporateCustomerModel {
   String id;
+  String email;
   String staffId;
   String staffName;
-  String staffPhoneNumber;String addedDate;
+  String staffPhoneNumber;
+  String addedDate;
   String addedByAdminType;
-String designation;
-String authorityName;
+  String designation;
+  String authorityName;
   String customerStatus;
-
   String customerName;
   String customerPhone;
   String customerCategory;
@@ -39,49 +40,70 @@ String authorityName;
   String buildingLocation;
   String currentSupplier;
   DateTime followUpDate;
+  double totalAmount;
+  String customerId;
+  String paymentStatus;
+  DateTime? paymentUpdatedDate;
+  String paymenMethod;
+  double grandTotal;
+  int dsrBottles;
+  DateTime? lastServiceDate;
+  String dueDate;
+
 
   CorporateCustomerModel(
-      this.id,
-      this.staffId,
-      this.staffName,
-      this.staffPhoneNumber,
-      this.addedDate,
-      this.addedByAdminType,
-      this.designation,
-      this.authorityName,
-      this.customerStatus,
-      this.customerName,
-      this.customerPhone,
-      this.customerCategory,
-      this.buildingName,
-      this.buildingNumber,
-      this.addedTime,
-      this.fiveGallonBottle,
-      this.emailId,
-      this.bachelor,
-      this.existingCustomer,
-      this.whatsappNumber,
-      this.region,
-      this.regionId,
-      this.routeNumber,
-      this.streetName,
-      this.mainRoad,
-      this.landMark,
-      this.floor,
-      this.roomNumber,
-      this.dndStatus,
-      this.remarks,
-      this.deliveryDay,
-      this.location,
-      this.customerPrice,
-      this.currentWeeklyConsumption,
-      this.currentPrize,
-      this.latitude,
-      this.longitude,
-      this.buildingLocation,
-      this.currentSupplier,
-      this.followUpDate,
-      );
+    this.id,
+    this.email,
+    this.staffId,
+    this.staffName,
+    this.staffPhoneNumber,
+    this.addedDate,
+    this.addedByAdminType,
+    this.designation,
+    this.authorityName,
+    this.customerStatus,
+    this.customerName,
+    this.customerPhone,
+    this.customerCategory,
+    this.buildingName,
+    this.buildingNumber,
+    this.addedTime,
+    this.fiveGallonBottle,
+    this.emailId,
+    this.bachelor,
+    this.existingCustomer,
+    this.whatsappNumber,
+    this.region,
+    this.regionId,
+    this.routeNumber,
+    this.streetName,
+    this.mainRoad,
+    this.landMark,
+    this.floor,
+    this.roomNumber,
+    this.dndStatus,
+    this.remarks,
+    this.deliveryDay,
+    this.location,
+    this.customerPrice,
+    this.currentWeeklyConsumption,
+    this.currentPrize,
+    this.latitude,
+    this.longitude,
+    this.buildingLocation,
+    this.currentSupplier,
+    this.followUpDate,
+    this.totalAmount,
+    this.customerId,
+    this.paymentStatus,
+    this.paymentUpdatedDate,
+    this.paymenMethod,
+      this.grandTotal,
+      this.dsrBottles,
+      this.lastServiceDate,
+      this.dueDate,
+
+  );
 }
 
 class FiveGallonBottleModel {
@@ -93,11 +115,11 @@ class FiveGallonBottleModel {
   double totalPrice;
 
   FiveGallonBottleModel(
-      this.deposit,
-      this.depositPrice,
-      this.facility,
-      this.facilityPrice,
-      this.totalCount,
-      this.totalPrice,
-      );
+    this.deposit,
+    this.depositPrice,
+    this.facility,
+    this.facilityPrice,
+    this.totalCount,
+    this.totalPrice,
+  );
 }

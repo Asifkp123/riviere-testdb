@@ -1575,10 +1575,21 @@ DateTime selectedDateForCashier=DateTime.now();
           } else {
             print("Warning: 'FOLLOW_UP_DATE' field is missing or invalid for document ${element.id}");
           }
+          double totalAmount = 0.0;
+          if (map["TOTAL_AMOUNT"] != null) {
+            totalAmount = double.parse(map["TOTAL_AMOUNT"].toString());
+          }
+          DateTime? paymentUpdatedDate;
+          if (map["PAYMENT_UPDATED_DATE"] != null && map["PAYMENT_UPDATED_DATE"] is Timestamp) {
+            paymentUpdatedDate = (map["PAYMENT_UPDATED_DATE"] as Timestamp).toDate();
+          } else {
+            print("Warning: 'PAYMENT_UPDATED_DATE' field is missing or invalid for document ${element.id}");
+          }
+
           corporatesCustomerModelList.add(
             CorporateCustomerModel(
               element.id,
-
+              map["EMAIL_ID"]?.toString() ?? '',
               map["ADDED_BY_ID"]?.toString() ?? '',
               map["ADDED_BY_NAME"]?.toString() ?? '',
               map["ADDED_BY_PHONE"]?.toString() ?? '',
@@ -1628,7 +1639,18 @@ DateTime selectedDateForCashier=DateTime.now();
                   : 0.0,
               map["BUILDING_LOCATION"]?.toString() ?? '',
               map["CURRENT_SUPPLIER"]?.toString() ?? '',
-                followUpDate
+                followUpDate,
+              totalAmount,
+              map["CUSTOMER_ID"]?.toString() ?? '',
+              map["PAYMENT_STATUS"]?.toString() ?? '',
+                paymentUpdatedDate,
+              map["PAYMENT_METHOD"]?.toString() ?? '',
+                paymentUpdatedDate as double,
+                paymentUpdatedDate as int,
+                timestamp,
+                timestamp as String,
+
+
             ),
           );
         }
