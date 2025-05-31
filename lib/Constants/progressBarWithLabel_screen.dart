@@ -32,14 +32,13 @@ class MultiSegmentLinearIndicatorCustom extends StatefulWidget {
 
 class _MultiSegmentLinearIndicatorCustomState
     extends State<MultiSegmentLinearIndicatorCustom> {
-  late List<double> animatedPercents; // 0‑1 numbers
+  late List<double> animatedPercents;
 
   @override
   void initState() {
     super.initState();
     animatedPercents = List.filled(widget.segments.length, 0.0);
 
-    // start animation on next frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
       setState(() {
         for (int i = 0; i < widget.segments.length; i++) {
@@ -51,18 +50,18 @@ class _MultiSegmentLinearIndicatorCustomState
 
   List<SegmentLinearIndicatorCustom> get _normSegments {
     final total = widget.segments.fold<double>(
-        0.0, (sum, s) => sum + s.percent);
+      0.0,
+          (sum, s) => sum + s.percent,
+    );
 
     if (total == 0) {
-      // avoid /0
       return widget.segments
           .map((s) => s.copyWith(percent: 0))
           .toList();
     }
 
     return widget.segments
-        .map((s) =>
-        s.copyWith(percent: s.percent / total))
+        .map((s) => s.copyWith(percent: s.percent / total))
         .toList();
   }
 
@@ -95,25 +94,30 @@ class _MultiSegmentLinearIndicatorCustomState
 
   List<Widget> _buildSegments(List<SegmentLinearIndicatorCustom> segs) {
     return List.generate(segs.length, (i) {
-      final pct =
-      animatedPercents[i].clamp(0.0, segs[i].percent); // safety
+      final segment = segs[i];
+      double safeTarget = segment.percent.isNaN || segment.percent.isNegative ? 0.0 : segment.percent;
+      double safeAnimated = animatedPercents[i].isNaN || animatedPercents[i].isNegative ? 0.0 : animatedPercents[i];
+      final pct = safeAnimated.clamp(0.0, safeTarget);
 
-      return AnimatedContainer(
-        duration: Duration(
-            milliseconds: widget.animation ? widget.animationDuration : 0),
-        curve: widget.curve,
-        width: widget.width * pct,
-        height: widget.lineHeight,
-        color: widget.segments[i].color,
+      int flex = (pct * 1000).round();
+      if (flex == 0) flex = 1;
+
+      return Expanded(
+        flex: flex,
+        child: Container(
+          height: widget.lineHeight,
+          color: widget.segments[i].color,
+        ),
       );
     });
   }
 
-  /// --------  Build labels  ------------------------------------------------
 
   Widget _buildPercentageLabels(List<SegmentLinearIndicatorCustom> segs) {
-    return Stack(alignment: Alignment.center,
-        children: _buildPercentagePositions(segs));
+    return Stack(
+      alignment: Alignment.center,
+      children: _buildPercentagePositions(segs),
+    );
   }
 
   List<Widget> _buildPercentagePositions(List<SegmentLinearIndicatorCustom> segs) {
@@ -121,8 +125,8 @@ class _MultiSegmentLinearIndicatorCustomState
     double left = 0;
 
     for (final s in segs) {
-
       final segW = widget.width * s.percent;
+
       labels.add(Positioned(
         top: 0,
         left: left,
@@ -130,7 +134,7 @@ class _MultiSegmentLinearIndicatorCustomState
         height: 20,
         child: Center(
           child: Text(
-              s.originalCount!=0?'${(s.originalCount).round()}':'',
+            s.originalCount != 0 ? '${(s.originalCount).round()}' : '',
             style: const TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 12,

@@ -39,8 +39,10 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
   void initState() {
     super.initState();
     // Scroll to current date after frame is rendered
+    selectedDate=DateTime.now();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollToCurrentDate();
+
       // Initialize filtering after provider is accessible
       try {
         final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
