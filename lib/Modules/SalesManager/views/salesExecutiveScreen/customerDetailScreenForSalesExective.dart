@@ -1597,7 +1597,7 @@ class CustomerDetailScreenForSalesExecutive3TabInfo extends StatelessWidget {
                             context,
                             MaterialPageRoute(
                                 builder: (context) =>
-                                    ServiceAgreementsScreen()),
+                                    ServiceAgreementsScreen(customerId: customer.customerId,)),
                           );
                         },
                         icon: Icon(
