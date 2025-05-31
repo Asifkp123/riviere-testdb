@@ -216,7 +216,7 @@ class NewBuildingCustomerDetailScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: addedRegion, fontSize: font14),
+                                Text_Widget(text: enquiry.region, fontSize: font14),
                               ],
                             ),
                           ),
