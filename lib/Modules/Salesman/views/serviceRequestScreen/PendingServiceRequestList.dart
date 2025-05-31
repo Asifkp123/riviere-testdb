@@ -84,8 +84,8 @@ class IssueListScreen extends StatelessWidget {
           return const Center(child: Text("No Pending Service Requests"));
         }
 
-        return SizedBox(
-          height: MediaQuery.of(context).size.height/0.88,
+        return Expanded(
+
           child: ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,

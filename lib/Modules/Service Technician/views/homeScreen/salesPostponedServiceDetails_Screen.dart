@@ -1,7 +1,10 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -32,6 +35,10 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    String formatDate(Timestamp timestamp) {
+      final date = timestamp.toDate();
+      return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
+    }
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -77,14 +84,14 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                   Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      const Text_Widget(
-                                        text: "Muhammed Al Waris P ",
+                                       Text_Widget(
+                                        text: request.customerName,
                                         fontSize: 14,
                                         fontweight: FontWeight.w500,
                                         color: black1111,
                                       ),
-                                      const Text_Widget(
-                                        text: "+0548392361",
+                                       Text_Widget(
+                                        text: request.customerPhone,
                                         fontSize: 14,
                                         fontweight: FontWeight.w400,
                                         color: black1111,
@@ -199,7 +206,9 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                         sizedBoxWT20,
                                         InkWell(
                                           onTap: () {
-                                            print('whatapp Button clicked');
+                                                      whatsappLaunch(
+                                            number: request.whatsappnum, message: '');
+
                                           },
                                           child: Image.asset(
                                             'assets/whatsAppButton.png',
@@ -209,7 +218,9 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                         sizedBoxWT20,
                                         InkWell(
                                           onTap: () {
-                                            print('call Button clicked');
+                                                  launchUrl(
+                                             Uri.parse("tel://${request.customerPhone}"));
+
                                           },
                                           child: Image.asset(
                                             'assets/callButton.png',
@@ -234,8 +245,8 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                               const SizedBox(
                                 height: 3,
                               ),
-                              const Text_Widget(
-                                text: "Shadhiya STC Building",
+                               Text_Widget(
+                                text: request.buildingname,
                                 fontSize: 14,
                                 fontweight: FontWeight.w400,
                                 color: black1111,
@@ -243,7 +254,7 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                               const SizedBox(
                                 height: 16,
                               ),
-                              const Row(
+                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Column(
@@ -259,7 +270,7 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                         height: 3,
                                       ),
                                       Text_Widget(
-                                        text: "Dubai",
+                                        text: userRegion,
                                         fontSize: 14,
                                         fontweight: FontWeight.w400,
                                         color: black1111,
@@ -279,7 +290,7 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                         height: 3,
                                       ),
                                       Text_Widget(
-                                        text: "105",
+                                        text: userRouteNumber,
                                         fontSize: 14,
                                         fontweight: FontWeight.w400,
                                         color: black1111,
@@ -299,7 +310,7 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                         height: 3,
                                       ),
                                       Text_Widget(
-                                        text: "12",
+                                        text: request.floorno,
                                         fontSize: 14,
                                         fontweight: FontWeight.w400,
                                         color: black1111,
@@ -319,7 +330,7 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                         height: 3,
                                       ),
                                       Text_Widget(
-                                        text: "313",
+                                        text: request.roomNo,
                                         fontSize: 14,
                                         fontweight: FontWeight.w400,
                                         color: black1111,
@@ -358,7 +369,7 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                     ],
                                   ),
                                   if (provider.isExpanded(0))
-                                    const Column(
+                                     Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text_Widget(
@@ -371,7 +382,7 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                           height: 3,
                                         ),
                                         Text_Widget(
-                                          text: "12546",
+                                          text:request.customerId,
                                           fontSize: 14,
                                           fontweight: FontWeight.w400,
                                           color: black1111,
@@ -416,7 +427,7 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                           ],
                                         ),
                                         if (provider.isExpanded(0))
-                                          const Column(
+                                           Column(
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
                                               Text_Widget(
@@ -429,7 +440,7 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                                 height: 3,
                                               ),
                                               Text_Widget(
-                                                text: "12546",
+                                                text: request.customerId,
                                                 fontSize: 14,
                                                 fontweight: FontWeight.w400,
                                                 color: black1111,
@@ -451,8 +462,8 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                     const SizedBox(
                                       height: 3,
                                     ),
-                                    const Text_Widget(
-                                      text: "+0548637658",
+                                     Text_Widget(
+                                      text:request.whatsappnum,
                                       fontSize: 14,
                                       fontweight: FontWeight.w400,
                                       color: black1111,
@@ -469,8 +480,8 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                     const SizedBox(
                                       height: 3,
                                     ),
-                                    const Text_Widget(
-                                      text: "customer@gmail.com",
+                                     Text_Widget(
+                                      text: request.email,
                                       fontSize: 14,
                                       fontweight: FontWeight.w400,
                                       color: black1111,
@@ -487,8 +498,8 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                     const SizedBox(
                                       height: 3,
                                     ),
-                                    const Text_Widget(
-                                      text: "Location Name",
+                                     Text_Widget(
+                                      text: request.location,
                                       fontSize: 14,
                                       fontweight: FontWeight.w400,
                                       color: black1111,
@@ -505,8 +516,8 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                     const SizedBox(
                                       height: 3,
                                     ),
-                                    const Text_Widget(
-                                      text: "Street Name",
+                                     Text_Widget(
+                                      text: request.street,
                                       fontSize: 14,
                                       fontweight: FontWeight.w400,
                                       color: black1111,
@@ -523,8 +534,8 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                     const SizedBox(
                                       height: 3,
                                     ),
-                                    const Text_Widget(
-                                      text: "Road Name",
+                                     Text_Widget(
+                                      text:request.mainroad,
                                       fontSize: 14,
                                       fontweight: FontWeight.w400,
                                       color: black1111,
@@ -535,7 +546,7 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                     Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
-                                        const Column(
+                                         Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Text_Widget(
@@ -548,7 +559,7 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                               height: 3,
                                             ),
                                             Text_Widget(
-                                              text: "Salesman Name",
+                                              text: request.salesmanName,
                                               fontSize: 14,
                                               fontweight: FontWeight.w400,
                                               color: black1111,
@@ -556,7 +567,7 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                           ],
                                         ),
                                         if (provider.isExpanded(0))
-                                          const Column(
+                                           Column(
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
                                               Text_Widget(
@@ -569,7 +580,7 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                                 height: 3,
                                               ),
                                               Text_Widget(
-                                                text: "Sales Executive Name",
+                                                text: request.salesexeutiveName,
                                                 fontSize: 14,
                                                 fontweight: FontWeight.w400,
                                                 color: black1111,
@@ -701,7 +712,7 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text_Widget(
-                              text: 'RD20012304',
+                              text: request.serviceRequestId,
                               fontSize: font16,
                               color: blue2C3F,
                               fontweight: wt600,),
@@ -733,8 +744,11 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                               width: 100,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(19),
-                                image: const DecorationImage(
-                                  image: AssetImage('assets/images/water.png'),
+                                image: DecorationImage(
+                                  image: request.servicePhoto.isNotEmpty
+                                      ? NetworkImage(request.servicePhoto)
+                                      : const AssetImage('assets/images/water.png')
+                                  as ImageProvider,
                                   fit: BoxFit.cover,
                                 ),
                               ),
@@ -744,19 +758,28 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text_Widget(text: "Overheating", color: blue8ED0,fontweight: FontWeight.w600,
-                                    fontSize: 16,),
-                                  const Text_Widget(text: "Mini Water Dispenser", color: Colors.black,fontweight: FontWeight.w500, fontSize: 10,),
+                                  Text_Widget(
+                                    text: request.complaintTitle,
+                                    color: blue8ED0,
+                                    fontweight: FontWeight.w600,
+                                    fontSize: 16,
+                                  ),
+                                  Text_Widget(
+                                    text: request.customerType,
+                                    color: Colors.black,
+                                    fontweight: FontWeight.w500,
+                                    fontSize: 10,
+                                  ),
                                   const SizedBox(height: 4),
-                                  Text_Widget(text: "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.", fontSize: 12,fontweight: wt400,),
+                                  Text_Widget(
+                                    text: request.complaintDetails,
+                                    fontSize: 12,
+                                    fontweight: wt400,
+                                  ),
                                   const SizedBox(height: 4),
-                                  const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        '12-08-2024   12:40 PM',
-                                        style: TextStyle(color: Colors.grey, fontSize: 12),
-                                      ),
-                                    ],
+                                  Text(
+                                    formatDate(request.createdDate),
+                                    style: const TextStyle(color: Colors.grey, fontSize: 12),
                                   ),
                                 ],
                               ),
@@ -772,7 +795,7 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                             color: const Color.fromARGB(125, 244, 244, 245),
                           ),
                           padding:
-                          const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+                           EdgeInsets.symmetric(vertical: 7, horizontal: 13),
                           child: Column(
                             children: [
                               Row(
@@ -781,14 +804,14 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
-                                          text: 'Muhammed Faris kk',
+                                          text: request.customerName,
                                           color: black0000,
                                           fontweight: wt400,
                                           fontSize: font10),
                                       sizedBoxHT3,
 
                                       Text_Widget(
-                                        text: '055 7483347 ',
+                                        text:request.customerPhone,
                                         fontweight: wt400,
                                         fontSize: font10,
                                         color: grey5A5A,
@@ -800,7 +823,10 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                       mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
                                         InkWell(
-                                          onTap: () {
+                                        onTap: () {
+                                         whatsappLaunch(
+                                         number: request.whatsappnum, message: '');
+
                                             print('whatapp Button clicked');
                                           },
                                           child: Image.asset(
@@ -811,7 +837,9 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                         sizedBoxWT10,
                                         InkWell(
                                           onTap: () {
-                                            print('call Button clicked');
+                                               launchUrl(
+                                           Uri.parse("tel://${request.customerPhone}"));
+
                                           },
                                           child: Image.asset(
                                             'assets/callButton.png',

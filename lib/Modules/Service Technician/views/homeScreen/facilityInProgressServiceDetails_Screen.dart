@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -208,7 +209,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                     // sizedBoxWT20,
                                     InkWell(
                                       onTap: () {
-                                        whatsappLaunch(number: request.customerPhone, message: '');
+                                        whatsappLaunch(number: request.whatsappnum, message: '');
                                         print('whatapp Button clicked');
                                       },
                                       child: Image.asset(
@@ -221,7 +222,9 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                         builder: (context1,value1,child) {
                                         return InkWell(
                                           onTap: () {
-                                            value1.launchPhoneDialer();
+                      launchUrl(
+                      Uri.parse("tel://${request.customerPhone}"));
+
                                             print('call Button clicked');
                                           },
                                           child: Image.asset(
@@ -332,7 +335,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                     height: 3,
                                   ),
                                   Text_Widget(
-                                    text:request.buildingno,
+                                    text:request.roomNo,
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
@@ -467,7 +470,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                   height: 3,
                                 ),
                                  Text_Widget(
-                                  text: request.customerPhone,
+                                  text: request.whatsappnum,
                                   fontSize: 14,
                                   fontweight: FontWeight.w400,
                                   color: black1111,
@@ -484,8 +487,8 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                 const SizedBox(
                                   height: 3,
                                 ),
-                                const Text_Widget(
-                                  text: "customer@gmail.com",
+                                 Text_Widget(
+                                  text: request.email,
                                   fontSize: 14,
                                   fontweight: FontWeight.w400,
                                   color: black1111,
@@ -502,8 +505,8 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                 const SizedBox(
                                   height: 3,
                                 ),
-                                const Text_Widget(
-                                  text: "Location Name",
+                                 Text_Widget(
+                                  text:request.location,
                                   fontSize: 14,
                                   fontweight: FontWeight.w400,
                                   color: black1111,
@@ -520,8 +523,8 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                 const SizedBox(
                                   height: 3,
                                 ),
-                                const Text_Widget(
-                                  text: "Street Name",
+                                 Text_Widget(
+                                  text: request.street,
                                   fontSize: 14,
                                   fontweight: FontWeight.w400,
                                   color: black1111,
@@ -538,8 +541,8 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                 const SizedBox(
                                   height: 3,
                                 ),
-                                const Text_Widget(
-                                  text: "Road Name",
+                                 Text_Widget(
+                                  text: request.mainroad,
                                   fontSize: 14,
                                   fontweight: FontWeight.w400,
                                   color: black1111,
@@ -551,7 +554,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    const Column(
+                                     Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
@@ -565,7 +568,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                           height: 3,
                                         ),
                                         Text_Widget(
-                                          text: "Salesman Name",
+                                          text: request.salesmanName,
                                           fontSize: 14,
                                           fontweight: FontWeight.w400,
                                           color: black1111,
@@ -573,7 +576,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                       ],
                                     ),
                                     if (provider.isExpanded(0))
-                                      const Column(
+                                       Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
@@ -587,7 +590,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                             height: 3,
                                           ),
                                           Text_Widget(
-                                            text: "Sales Executive Name",
+                                            text: request.salesexeutiveName,
                                             fontSize: 14,
                                             fontweight: FontWeight.w400,
                                             color: black1111,
@@ -725,7 +728,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text_Widget(
-                              text: 'RD20012304',
+                              text: request.serviceRequestId,
                               fontSize: font16,
                               color: blue2C3F,
                               fontweight: wt600,
@@ -849,7 +852,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                               InkWell(
                                                 onTap: () {
                                                   print('whatapp Button clicked');
-                                                  whatsappLaunch(number: request.customerPhone, message: '');
+                                                  whatsappLaunch(number: request.whatsappnum, message: '');
                                                 },
                                                 child: Image.asset(
                                                   'assets/whatsAppButton.png',
@@ -859,7 +862,9 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                               sizedBoxWT10,
                                               InkWell(
                                                 onTap: () {
-                                                  value1.launchPhoneDialer();
+                                  launchUrl(
+                                 Uri.parse("tel://${request.customerPhone}"));
+
                                                   print('call Button clicked');
                                                 },
                                                 child: Image.asset(

@@ -26,6 +26,7 @@ class Barcodescanning extends StatefulWidget {
   String userDesignation;
   String userPhoto;
 
+
   Barcodescanning({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,});
 
   @override

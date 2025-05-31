@@ -354,8 +354,8 @@ class SalesReturnServiceDetailsScreen extends StatelessWidget {
                                   const SizedBox(
                                     height: 3,
                                   ),
-                                  const Text_Widget(
-                                    text: "+0548637658",
+                                   Text_Widget(
+                                    text: request.whatsappnum,
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
@@ -372,8 +372,8 @@ class SalesReturnServiceDetailsScreen extends StatelessWidget {
                                   const SizedBox(
                                     height: 3,
                                   ),
-                                  const Text_Widget(
-                                    text: "customer@gmail.com",
+                                   Text_Widget(
+                                    text: request.email,
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
@@ -390,8 +390,8 @@ class SalesReturnServiceDetailsScreen extends StatelessWidget {
                                   const SizedBox(
                                     height: 3,
                                   ),
-                                  const Text_Widget(
-                                    text: "Location Name",
+                                   Text_Widget(
+                                    text: request.location,
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
@@ -408,8 +408,8 @@ class SalesReturnServiceDetailsScreen extends StatelessWidget {
                                   const SizedBox(
                                     height: 3,
                                   ),
-                                  const Text_Widget(
-                                    text: "Street Name",
+                                   Text_Widget(
+                                    text: request.street,
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
@@ -426,8 +426,8 @@ class SalesReturnServiceDetailsScreen extends StatelessWidget {
                                   const SizedBox(
                                     height: 3,
                                   ),
-                                  const Text_Widget(
-                                    text: "Road Name",
+                                   Text_Widget(
+                                    text: request.mainroad,
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
@@ -438,7 +438,7 @@ class SalesReturnServiceDetailsScreen extends StatelessWidget {
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      const Column(
+                                       Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text_Widget(
@@ -451,7 +451,7 @@ class SalesReturnServiceDetailsScreen extends StatelessWidget {
                                             height: 3,
                                           ),
                                           Text_Widget(
-                                            text: "Salesman Name",
+                                            text: request.addedByName,
                                             fontSize: 14,
                                             fontweight: FontWeight.w400,
                                             color: black1111,
@@ -459,7 +459,7 @@ class SalesReturnServiceDetailsScreen extends StatelessWidget {
                                         ],
                                       ),
                                       if (provider.isExpanded(0))
-                                        const Column(
+                                         Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Text_Widget(
@@ -472,7 +472,7 @@ class SalesReturnServiceDetailsScreen extends StatelessWidget {
                                               height: 3,
                                             ),
                                             Text_Widget(
-                                              text: "Sales Executive Name",
+                                              text: request.addedByName,
                                               fontSize: 14,
                                               fontweight: FontWeight.w400,
                                               color: black1111,

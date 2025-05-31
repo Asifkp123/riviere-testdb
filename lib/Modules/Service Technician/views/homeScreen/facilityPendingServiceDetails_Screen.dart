@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -231,7 +232,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                                                   InkWell(
                                                     onTap: () {
                                                       print('whatapp Button clicked');
-                                                      whatsappLaunch(number: request.customerPhone, message: '');
+                                                      whatsappLaunch(number: request.whatsappnum, message: '');
                                                     },
                                                     child: Image.asset(
                                                       'assets/whatsAppButton.png',
@@ -241,7 +242,9 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                                                   sizedBoxWT10,
                                                   InkWell(
                                                     onTap: () {
-                                                      value1.launchPhoneDialer();
+                                               launchUrl(
+                                                  Uri.parse("tel://${request.customerPhone}"));
+
                                                       print('call Button clicked');
                                                     },
                                                     child: Image.asset(

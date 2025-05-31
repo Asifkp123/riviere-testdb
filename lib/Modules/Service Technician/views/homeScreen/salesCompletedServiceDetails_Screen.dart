@@ -2,11 +2,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Salesman/models/serviceRequestSalesman.dart';
@@ -355,8 +357,8 @@ class SalesCompletedServiceDetailsScreen extends StatelessWidget {
                                   const SizedBox(
                                     height: 3,
                                   ),
-                                  const Text_Widget(
-                                    text: "+0548637658",
+                                   Text_Widget(
+                                    text: request.whatsappnum,
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
@@ -373,8 +375,8 @@ class SalesCompletedServiceDetailsScreen extends StatelessWidget {
                                   const SizedBox(
                                     height: 3,
                                   ),
-                                  const Text_Widget(
-                                    text: "customer@gmail.com",
+                                   Text_Widget(
+                                    text:request.email,
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
@@ -382,7 +384,7 @@ class SalesCompletedServiceDetailsScreen extends StatelessWidget {
                                   const SizedBox(
                                     height: 16,
                                   ),
-                                  const Text_Widget(
+                                   Text_Widget(
                                     text: "Location",
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
@@ -391,8 +393,8 @@ class SalesCompletedServiceDetailsScreen extends StatelessWidget {
                                   const SizedBox(
                                     height: 3,
                                   ),
-                                  const Text_Widget(
-                                    text: "Location Name",
+                                   Text_Widget(
+                                    text: request.location,
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
@@ -409,8 +411,8 @@ class SalesCompletedServiceDetailsScreen extends StatelessWidget {
                                   const SizedBox(
                                     height: 3,
                                   ),
-                                  const Text_Widget(
-                                    text: "Street Name",
+                                   Text_Widget(
+                                    text: request.street,
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
@@ -427,8 +429,8 @@ class SalesCompletedServiceDetailsScreen extends StatelessWidget {
                                   const SizedBox(
                                     height: 3,
                                   ),
-                                  const Text_Widget(
-                                    text: "Road Name",
+                                   Text_Widget(
+                                    text: request.mainroad,
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
@@ -439,7 +441,7 @@ class SalesCompletedServiceDetailsScreen extends StatelessWidget {
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      const Column(
+                                       Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text_Widget(
@@ -452,7 +454,7 @@ class SalesCompletedServiceDetailsScreen extends StatelessWidget {
                                             height: 3,
                                           ),
                                           Text_Widget(
-                                            text: "Salesman Name",
+                                            text: request.addedByName,
                                             fontSize: 14,
                                             fontweight: FontWeight.w400,
                                             color: black1111,
@@ -460,7 +462,7 @@ class SalesCompletedServiceDetailsScreen extends StatelessWidget {
                                         ],
                                       ),
                                       if (provider.isExpanded(0))
-                                        const Column(
+                                         Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Text_Widget(
@@ -473,7 +475,7 @@ class SalesCompletedServiceDetailsScreen extends StatelessWidget {
                                               height: 3,
                                             ),
                                             Text_Widget(
-                                              text: "Sales Executive Name",
+                                              text:  request.addedByName,
                                               fontSize: 14,
                                               fontweight: FontWeight.w400,
                                               color: black1111,
@@ -721,8 +723,9 @@ class SalesCompletedServiceDetailsScreen extends StatelessWidget {
                                             InkWell(
                                               onTap: () {
                                                 print('whatapp Button clicked');
-                                                value1.launchWhatsApp();
-                                              },
+                                                whatsappLaunch(
+                                                number: request.whatsappnum, message: '');
+                                            },
                                               child: Image.asset(
                                                 'assets/whatsAppButton.png',
                                                 scale: 2.50,
@@ -731,9 +734,11 @@ class SalesCompletedServiceDetailsScreen extends StatelessWidget {
                                             sizedBoxWT10,
                                             InkWell(
                                               onTap: () {
-                                                value1.launchPhoneDialer();
-                                                print('call Button clicked');
-                                              },
+                                                 launchUrl(
+                                             Uri.parse("tel://${request.customerPhone}"));
+                                                  },
+
+
                                               child: Image.asset(
                                                 'assets/callButton.png',
                                                 scale: 2.30,

@@ -43,17 +43,20 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
   final GlobalKey<SearchBarWidgetState> _searchBarKey = GlobalKey();
   ServiceRequestSalesMan? serviceRequest;
   @override
-  Widget build(BuildContext context) {
-    print(widget.userRouteNumber);
+  void initState() {
+    super.initState();
+
     final categoryProvider = Provider.of<MainProvider>(context, listen: false);
     final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.selectedServiceCategory != null && widget.selectedServiceCategory!.isNotEmpty) {
+      if (widget.selectedServiceCategory != null &&
+          widget.selectedServiceCategory!.isNotEmpty) {
         categoryProvider.setServiceTechCategory(widget.selectedServiceCategory!);
       }
 
-      serviceRequestPro.fetchServiceRequestCount(widget.userRouteNumber,widget.userRegion);
+      serviceRequestPro.fetchServiceRequestCount(widget.userRouteNumber, widget.userRegion);
+      serviceRequestPro.fetchAndSetNotifications(widget.userRouteNumber, widget.userRegion);
       serviceRequestPro.fetchAllServiceRequests(widget.userRouteNumber);
       serviceRequestPro.fetchAllFacilityServiceRequests(widget.userRouteNumber);
       serviceRequestPro.fetchPickUpServiceRequests(widget.userRouteNumber);
@@ -67,10 +70,18 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
       serviceRequestPro.fetchServicedFacilityServiceRequests(widget.userRouteNumber);
       serviceRequestPro.fetchReturnedFacilityServiceRequests(widget.userRouteNumber);
       serviceRequestPro.fetchApprovedFacilityServiceRequests(widget.userRouteNumber);
+      serviceRequestPro.fetchCustomerApprovalServiceRequests(widget.userRouteNumber);
       serviceRequestPro.fetchServicedRequests(widget.userRouteNumber);
       serviceRequestPro.fetchReturnRequests(widget.userRouteNumber);
       serviceRequestPro.fetchApprovedServiceRequests(widget.userRouteNumber);
     });
+  }
+  @override
+  Widget build(BuildContext context) {
+    print(widget.userRouteNumber);
+    final categoryProvider = Provider.of<MainProvider>(context, listen: false);
+    final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return WillPopScope(
@@ -125,25 +136,32 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
             ],
           ),
           actions: [
-            IconButton(
-                onPressed: (){
 
-                  callNext(
-                    NotificationscreenServiceTech(),
-                    context,
-                  );
-                },
-                icon: Badge.count(
-                  backgroundColor: Colors.red,
-                  count: 3,
-                  child: const Icon(
-                    Icons.notifications_none_rounded,size: 24,
-                    color: blue2C3F,
+              Consumer<Servicerequestcontrollers>(
+                builder: (context, serReq, __) => IconButton(
+                  onPressed: () {
+                    callNext(
+                      NotificationscreenServiceTech(serviceTechid: widget.userId,userRouteNumber: widget.userRouteNumber,userRegion: widget.userRegion,),
+                      context,
+                    );
+                  },
+                  icon: Badge.count(
+                    backgroundColor: Colors.red,
+                    count: serReq.unviewedCount,      // ⬅️ updates automatically
+                    child: const Icon(
+                      Icons.notifications_none_rounded,
+                      size: 24,
+                      color: blue2C3F,
+                    ),
                   ),
-                ),),
+                ),
+              ),
+              sizedBoxWT15,
+            ],
 
-            sizedBoxWT15,
-          ],
+
+
+
         ),
         body: Padding(
           padding: const EdgeInsets.all(10.0),
@@ -188,7 +206,7 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 GradientText(
-                                  text:serreq.combinedTotalCount.toString() ,
+                                  text:serviceRequestPro.combinedTotalCount.toString() ,
                                   style: TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
@@ -229,7 +247,7 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 GradientText(
-                                  text: serreq.combinedcompletedCount.toString(),
+                                  text: serviceRequestPro.combinedcompletedCount.toString(),
                                   style: TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
@@ -271,7 +289,7 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 GradientText(
-                                  text: serreq.pendingTotalCount.toString(),
+                                  text: serviceRequestPro.pendingTotalCount.toString(),
                                   style: TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
@@ -449,7 +467,8 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                    Consumer3<MainProvider,Servicerequestcontrollers,ServiceTechProvider>(
                     builder: (context, provider,serReq, tech,child) {
                     final selectedCategory = provider.selectedServiceTechCategory;
-                    // provider.clearSearchQuery();
+                    // provider.clearSearchQuery();\
+                    final isSale = tech.selectedCategoryForServiceTech == "Sale";
                     final selected = tech.selectedCategoryForServiceTech;
                     print(selectedCategory+"categoryyyyy");
                     print(selected+"categoryyyyysa");
@@ -462,6 +481,8 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                       serReq.totalFacilityCount,
                       SerivceTechPickedUp:  selected == "Sale"?serReq.pickedupserviceRequestsCount:
                       serReq.pickedupserviceRequestsFacilityCount,
+                      ServiceTechAwaitingApproval: selected == "Sale"?serReq.awaitingCustomerApprovalCount:
+                     0,
                       ServiceTechPending: selected == "Sale"?
                       serReq.pendingServiceRequestsCount:serReq.pendingServiceRequestsFacilityCount,
                       ServiceTechInProgress:
@@ -479,24 +500,28 @@ class _ServiceTechnicianHomeScreenState extends State<ServiceTechnicianHomeScree
                       ServiceTechCompleted: selected == "Sale"
                           ? serReq.completedRequestsCount:serReq.completedRequestsFacilityCount
                       ,
-                      selectedCategory: selectedCategory,
+                      selectedCategory: selectedCategory,isSale:isSale
 
                     );
                   }
                 ),
 
                 Expanded(
-                  child: Consumer<MainProvider>(
-                    builder: (context, provider, child) {
+                  child: Consumer2<MainProvider,ServiceTechProvider>(
+                    builder: (context, provider,tech, child) {
                       final selectedCategory = provider.selectedServiceTechCategory;
+
                       print(selectedCategory+"categoryyyyy");
+                      print("Ffffffffffffffff");
+
                       return getContentForSelectedCategoryForServiceTechnician(selectedCategory, context, widget.userId,
-                         widget.userName,
+                          widget.userName,
                          widget.userPhone,
                          widget.userRouteNumber,
                          widget.userRegionId,
                          widget.userRegion,
-                         widget.userDesignation,widget.userPhoto);
+                         widget.userDesignation,widget.userPhoto,
+                      );
                     },
                   ),  ),
 
@@ -515,7 +540,9 @@ String userRouteNumber,
 String userRegionId,
 String userRegion,
 String userDesignation,
-String userPhoto) {
+String userPhoto,
+    ) {
+
   switch (category) {
     case "All":
       return  ServiceTechTabBodyScreen(userId: userId,
@@ -533,6 +560,14 @@ String userPhoto) {
         userRegionId: userRegionId,
         userRegion: userRegion,
         userDesignation: userDesignation,userPhoto: userPhoto);
+    case "Awaiting Approval":
+      return ServiceTechTabBodyScreenAppraisal(userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          userRouteNumber: userRouteNumber,
+          userRegionId: userRegionId,
+          userRegion: userRegion,
+          userDesignation: userDesignation,userPhoto: userPhoto);
     case "Pending":
       return  ServiceTechTabBodyScreenPending(userId: userId,
         userName: userName,
