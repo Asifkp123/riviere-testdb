@@ -37,41 +37,48 @@ class SalesManagerRouteScreen extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-              Container(
-                height: height / 17,
-                width: width,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: TextFormField(
-                  cursorColor: grey9B9B,
-                  decoration: InputDecoration(
-                    prefixIcon: Icon(
-                      Icons.search,
-                      color: grey5454,
-                      size: 24,
+              Consumer<SalesManagerHomeScreenProvider>(
+                  builder: (context, provider, _) {
+                  return Container(
+                    height: height / 17,
+                    width: width,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: whiteFFFF,
                     ),
-                    contentPadding: EdgeInsets.only(bottom: 10, left: 10),
-                    hintText: "Search Route",
-                    hintStyle: GoogleFonts.inter(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 13,
-                      color: grey9B9B,
-                    ),
-                    labelStyle: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: 14,
-                        color: grey5454,
+                    child: TextFormField(
+                      onChanged: (value){
+                        provider.searchRouteProgressBars(value);
+                      },
+                      cursorColor: grey9B9B,
+                      decoration: InputDecoration(
+                        prefixIcon: Icon(
+                          Icons.search,
+                          color: grey5454,
+                          size: 24,
+                        ),
+                        contentPadding: EdgeInsets.only(bottom: 10, left: 10),
+                        hintText: "Search Route",
+                        hintStyle: GoogleFonts.inter(
+                          fontWeight: FontWeight.w400,
+                          fontSize: 13,
+                          color: grey9B9B,
+                        ),
+                        labelStyle: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            fontWeight: FontWeight.w400,
+                            fontSize: 14,
+                            color: grey5454,
+                          ),
+                        ),
+                        floatingLabelBehavior: FloatingLabelBehavior.always,
+                        border: const OutlineInputBorder(
+                          borderSide: BorderSide.none,
+                        ),
                       ),
                     ),
-                    floatingLabelBehavior: FloatingLabelBehavior.always,
-                    border: const OutlineInputBorder(
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                ),
+                  );
+                }
               ),
               SizedBox(
                 height: 16,
@@ -193,16 +200,17 @@ class SalesManagerRouteScreen extends StatelessWidget {
               ),
           Consumer2<SalesManagerHomeScreenProvider,SalesManagerMainProvider>(
             builder: (context, provider,smPro, _) {
-              return SizedBox(
+              return  provider.filteredrouteProgressBarsCount.isNotEmpty?
+               SizedBox(
                 child: ListView.separated(
                   separatorBuilder: (BuildContext context, int index) {
                     return SizedBox(height: 10);
                   },
-                  itemCount: provider.routeProgressBarsCount.length,
+                  itemCount: provider.filteredrouteProgressBarsCount.length,
                   shrinkWrap: true,
                   physics: NeverScrollableScrollPhysics(),
                   itemBuilder: (context, index) {
-                    final progressBarItem = provider.routeProgressBarsCount[index];
+                    final progressBarItem = provider.filteredrouteProgressBarsCount[index];
                     return InkWell(
                       onTap: () {
                         smPro.getBuildingsAndFloorsByRoute(progressBarItem.routeNumber);
@@ -393,6 +401,8 @@ class SalesManagerRouteScreen extends StatelessWidget {
                     );
                   },
                 ),
+              ):Center(
+                child: Text("No data found"),
               );
             },
           ),
