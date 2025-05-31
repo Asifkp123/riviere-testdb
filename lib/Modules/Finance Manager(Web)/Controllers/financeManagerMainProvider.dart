@@ -44,7 +44,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       DateTime day = DateTime.now();
 
       await getHeadCashiers("All");
-      await getAllRegionSettlementData(savedRegionId!);
+      await getAllRegionSettlementData('All');
       await fetchSettlementsForRoute();
       await fetchCorporateCustomer();
 
@@ -86,11 +86,34 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   /// get total settled amounts region....
 
-  Future<double> getRegionTotalAmount(String regionName) async {
+//   Future<double> getRegionTotalAmount(String regionName) async {
+//     try {
+//       DateTime day = DateTime.now();
+//       DateTime firstDate = DateTime(day.year, day.month, day.day);
+//       DateTime endDate = firstDate.add( Duration(hours: 23, seconds: 59, minutes: 59));
+//       QuerySnapshot snapshot = await db
+//           .collection('CASHIER_SETTLEMENT')
+//           .where('REGION', isEqualTo: regionName)
+//           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+//           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+//           .get();
+//
+//       double totalAmount = 0.0;
+//       for (var doc in snapshot.docs) {
+//         totalAmount += (doc.data() as Map<String, dynamic>)['TOTAL_SALES_AMOUNT'] ?? 0.0;
+//       }
+//       return totalAmount;
+//     } catch (e) {
+//       print('Error: $e');
+//       return 0.0;
+//     }
+// }
+  Future<double> getRegionTotalAmount(String regionName, DateTime selectedDate) async {
     try {
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add( Duration(hours: 23, seconds: 59, minutes: 59));
+
+      DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
       QuerySnapshot snapshot = await db
           .collection('CASHIER_SETTLEMENT')
           .where('REGION', isEqualTo: regionName)
@@ -107,8 +130,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       print('Error: $e');
       return 0.0;
     }
-}
-
+  }
 
 
 /// fetch headCash .....
@@ -144,10 +166,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               : (settlementData['CASH_RECEIVED'] as double);
         }
 
-        // Add to cashier's total
         totalCashForCashier += cashReceived;
 
-        // Store transaction details
         transactions.add({
           'DOC_ID': settlementData['DOC_ID'] ?? '',
           'DATE': settlementData['DATE'] ?? '',
@@ -3181,8 +3201,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
 
   /// Fetch corporate Customer .........
-  ///
-  /// /// financeMnagerMainProvider code...........
+
 
   List<CorporateCustomerModel> corporatesCustomerModelList = [];
   List<CorporateCustomerModel> filteredCorporateCustomerList = [];
@@ -3380,7 +3399,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         if (latestBill["LAST_SERVICE_DATE"] != null && latestBill["LAST_SERVICE_DATE"] is Timestamp) {
           latestServiceDate = (latestBill["LAST_SERVICE_DATE"] as Timestamp).toDate();
 
-          // Due date................. 28 .. 4 weeks
+          // Due date................. 28 .. 4 weeks..
+
           DateTime calculatedDueDate = latestServiceDate!.add(Duration(days: 28));
 
           dueDate = DateFormat('dd/MM/yy').format(calculatedDueDate);
