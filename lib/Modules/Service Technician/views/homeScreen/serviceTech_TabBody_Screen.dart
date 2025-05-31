@@ -311,7 +311,9 @@ class IssueListScreen extends StatelessWidget {
                             ),
                           );
                         },
-                        child: IssueCard(
+                        child: (request.requestStatus == "PENDING" || request.requestStatus == "APPROVAL WAITING")
+                            ? SizedBox.shrink()
+                            : IssueCard(
                           request: request,
                           statusImageMap: statusImageMap,
                         ),
@@ -338,15 +340,14 @@ class IssueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
     String formatDate(Timestamp timestamp) {
       final date = timestamp.toDate();
       return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
     }
     String formattedDate = '';
     String formattedTime = '';
-    if (request.requestStatus == "PENDING" && request.requestStatus == "APPROVAL WAITING") {
-      return const SizedBox.shrink();
-    }
+
     if (request.serviceDate is Timestamp) {
       final DateTime estimatedTime = (request.serviceDate as Timestamp).toDate();
       formattedDate = DateFormat("dd-MM-yyyy").format(estimatedTime);
@@ -376,6 +377,7 @@ class IssueCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
+                  // text: request.serviceRequestId,
                   text: request.serviceRequestId,
                   fontSize: font16,
                   color: blue2C3F,
