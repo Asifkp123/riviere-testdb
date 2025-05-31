@@ -679,6 +679,19 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
     notifyListeners();
   }
+  Future<void> awaitApprovalRequest(String requestId) async {
+    await db.collection('SERVICE_REQUEST').doc(requestId).update({
+      'REQUEST_STATUS': 'APPROVAL WAITING',
+      'APPROVALREQUEST_TIME': FieldValue.serverTimestamp(),
+
+    });
+
+
+    _servicePendingRequests.removeWhere((r) => r.serviceRequestId == requestId);
+    _servicePendingRequestsCount = _servicePendingRequests.length;
+
+    notifyListeners();
+  }
 
   Future<void> postponedRequest(String requestId, DateTime eta,
       String reason) async {
@@ -2975,5 +2988,74 @@ class Servicerequestcontrollers extends ChangeNotifier {
     unviewedCount = 0;
     notifyListeners();
   }
+
+  final TextEditingController serviceNameController = TextEditingController();
+  final TextEditingController serviceAmountController = TextEditingController();
+
+  List<Map<String, dynamic>> serviceCharges = [];
+  void addServiceChargeToUI(String name, String amount) {
+    if (name.isNotEmpty && amount.isNotEmpty) {
+      try {
+        double parsedAmount = double.parse(amount);
+        serviceCharges.add({
+          'SERVICE_NAME': name,
+          'SERVICE_AMOUNT': parsedAmount.toString(),
+        });
+        serviceNameController.clear();
+        serviceAmountController.clear();
+        notifyListeners();
+      } catch (e) {
+        // Handle invalid amount input (e.g., show error message)
+        print('Invalid amount format: $e');
+      }
+    }
+  }
+  Future<void> addServiceCharge(String requestId) async {
+    if (serviceCharges.isEmpty) {
+      return; // Optionally notify user that no charges were added
+    }
+
+    try {
+      final firestore = FirebaseFirestore.instance;
+
+      // Prepare charges as a list of maps for Firestore
+      final chargesData = serviceCharges.map((charge) => {
+        'SERVICE_NAME': charge['SERVICE_NAME'],
+        'SERVICE_AMOUNT': double.parse(charge['SERVICE_AMOUNT']),
+
+      }).toList();
+
+      // Update the SERVICE_REQUEST document with the charges field
+      await firestore.collection('SERVICE_REQUEST').doc(requestId).set(
+        {
+          'CHARGES': chargesData,
+        },
+        SetOptions(merge: true), // Merge to avoid overwriting other fields
+      );
+
+      print('Successfully saved ${serviceCharges.length} charges to Firestore');
+
+      // Clear the serviceCharges list after saving
+      serviceCharges.clear();
+      notifyListeners(); // Notify UI to update
+    } catch (e) {
+      print('Error saving to Firestore: $e');
+      throw Exception('Failed to save service charges: $e');
+    }
+  }
+
+
+  void removeServiceCharge(int index) {
+    serviceCharges.removeAt(index);
+    notifyListeners();
+  }
+
+  double get totalAmount {
+    return serviceCharges.fold(0.0, (sum, item) {
+      final amount = double.tryParse(item['SERVICE_AMOUNT'] ?? '0') ?? 0.0;
+      return sum + amount;
+    });
+  }
+
 
 }

@@ -237,7 +237,7 @@ void alertScaneer(
                               userRegion: userRegion,
                               userDesignation: userDesignation,
                               userPhoto: userPhoto,
-                              request: request, // Pass scannedBarcode as request
+                              request: request,from:'' // Pass scannedBarcode as request
                             ),
                             context,
                           );

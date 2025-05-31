@@ -178,62 +178,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
               ),
             ),
             sizedBoxWT10,
-            InkWell(
-              onTap: () => selectCategory("Pending"),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(7),
-                  color: widget.selectedCategory == "Pending"
-                      ? blue3F9D // Change to your desired selected background color
-                      : greyF3F3,
-                ),
-                child: Center(
-                    child: Row(
-                      children: [
-                        Text_Widget(
-                          text: "Pending",
-                          fontSize: 12,
-                          fontweight: FontWeight.w400,
-                          color: widget.selectedCategory == "Pending"
-                              ? Colors
-                              .white // Change to your desired selected text color
-                              : Colors.black,
-                        ),
-                        Visibility(
-                          visible: widget.selectedCategory == "Pending" &&
-                              widget.ServiceTechPending > 0,
-                          child: Row(
-                            children: [
-                              sizedBoxWT10,
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                    color: const Color.fromARGB(29, 255, 255, 255),
-                                    borderRadius: BorderRadius.circular(10)),
-                                child: Center(
-                                  child: Text_Widget(
-                                    text: widget.ServiceTechPending.toString(),
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w400,
-                                    color: widget.selectedCategory == "Pending"
-                                        ? Colors
-                                        .white
-                                        : Colors.black,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    )),
-              ),
-            ),
-            sizedBoxWT10,
+          
             widget.isSale?
             InkWell(
               onTap: () => selectCategory("Awaiting Approval"),
@@ -290,6 +235,62 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                     )),
               ),
             ):SizedBox.shrink(),
+            InkWell(
+              onTap: () => selectCategory("Pending"),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 15),
+                height: 27,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(7),
+                  color: widget.selectedCategory == "Pending"
+                      ? blue3F9D // Change to your desired selected background color
+                      : greyF3F3,
+                ),
+                child: Center(
+                    child: Row(
+                      children: [
+                        Text_Widget(
+                          text: "Pending",
+                          fontSize: 12,
+                          fontweight: FontWeight.w400,
+                          color: widget.selectedCategory == "Pending"
+                              ? Colors
+                              .white // Change to your desired selected text color
+                              : Colors.black,
+                        ),
+                        Visibility(
+                          visible: widget.selectedCategory == "Pending" &&
+                              widget.ServiceTechPending > 0,
+                          child: Row(
+                            children: [
+                              sizedBoxWT10,
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                    color: const Color.fromARGB(29, 255, 255, 255),
+                                    borderRadius: BorderRadius.circular(10)),
+                                child: Center(
+                                  child: Text_Widget(
+                                    text: widget.ServiceTechPending.toString(),
+                                    fontSize: 12,
+                                    fontweight: FontWeight.w400,
+                                    color: widget.selectedCategory == "Pending"
+                                        ? Colors
+                                        .white
+                                        : Colors.black,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    )),
+              ),
+            ),
+
             sizedBoxWT10,
             InkWell(
               onTap: () => selectCategory("In Progress"),
