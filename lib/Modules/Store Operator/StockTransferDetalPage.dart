@@ -19,6 +19,7 @@ import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../Widgets/containerWidgets/capacity100Container_Widget.dart';
 import '../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
+import 'Route_ForStoreOperator.dart';
 import 'modals/class.dart';
 
   class StockTransferDetailPage extends StatelessWidget {
@@ -32,6 +33,7 @@ import 'modals/class.dart';
 
     @override
     Widget build(BuildContext context) {
+      print("loadd");
       List<String> PetBottlesImages = [
         "assets/petBottles/petBottle.png",
         "assets/petBottles/petBottle.png",
@@ -128,6 +130,7 @@ import 'modals/class.dart';
 
       var height = MediaQuery.of(context).size.height;
       var width = MediaQuery.of(context).size.width;
+
       return Consumer<DbProviderForStoreOperator>(
         builder: (context3,store,child) {
           int loaded = int.tryParse(store.loadingFiveGallonBottleController.text) ?? 0;
@@ -138,7 +141,9 @@ import 'modals/class.dart';
           appBar: Appbar_Widget(
             title: 'Stock Transfer',
             onBackPressed: () {
-              callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
+              // Navigator.pop(context);
+
+              callNextReplacement(DetailsPageStockTransfer(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
             },
             height: height / 12.7,
           ),
