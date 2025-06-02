@@ -368,6 +368,7 @@ class EditEnquiryCorporate_Screen extends StatelessWidget {
                   child: TextFormField2_Widget(
                     controller: buildingNumberController,
                     showMandatoryIcon: true,
+                    readOnly: true,
                     title: "Building Number",
                     validator: (value) {
                       if (value == null || value.isEmpty) {

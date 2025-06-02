@@ -379,6 +379,7 @@ class EditEnquiryResidence_Screen extends StatelessWidget {
                 Expanded(
                   child: TextFormField2_Widget(
                     showMandatoryIcon: true,
+                    readOnly: true,
                     title: "Building Number",
                     controller: buildingNumberController,
                     validator: (value) {

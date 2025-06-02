@@ -17,6 +17,7 @@ class TextFormField2_Widget extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
   final Color? titleColor;
+  final bool readOnly;
 
   const TextFormField2_Widget(
       {super.key,
@@ -28,7 +29,8 @@ class TextFormField2_Widget extends StatelessWidget {
       required this.title,
       this.inputFormatters,
       this.onChanged,
-      this.titleColor});
+      this.titleColor,
+      this.readOnly=false});
 
   @override
   Widget build(BuildContext context) {

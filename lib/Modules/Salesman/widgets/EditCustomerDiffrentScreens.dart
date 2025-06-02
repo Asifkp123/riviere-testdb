@@ -345,6 +345,7 @@ class EditCustomerResidence_Screen_SalseMen extends StatelessWidget {
               children: [
                 TextFormField2_Widget(
                   star: true,
+                  readOnly: true,
                   title: "Building Number",
                   controller: buildingNumberController,
                   validator: (value) {
@@ -999,6 +1000,7 @@ class EditCustomerWatchman_Screen_SalseMen extends StatelessWidget {
               children: [
                 TextFormField2_Widget(
                   star: true,
+                  readOnly: true,
                   title: "Building Number",
                   controller: buildingNumberController,
                   validator: (value) {
@@ -1664,6 +1666,7 @@ class EditCustomerCorporate_Screen_SalseMen extends StatelessWidget {
                 TextFormField2_Widget(
                   star: true,
                   title: "Building Number",
+                  readOnly: true,
                   controller: buildingNumberController,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
@@ -2395,6 +2398,7 @@ class EditCustomerShop_Screen_SalseMen extends StatelessWidget {
                 TextFormField2_Widget(
                   star: true,
                   title: "Building Number",
+                  readOnly: true,
                   controller: buildingNumberController,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
@@ -2823,6 +2827,8 @@ class TextFormField2_Widget extends StatelessWidget {
   final bool star;
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
+  final bool? readOnly;
+
 
   const TextFormField2_Widget({
     super.key,
@@ -2836,6 +2842,7 @@ class TextFormField2_Widget extends StatelessWidget {
     this.inputFormatters,
     this.onChanged,
     this.star = false,
+    this.readOnly = false,
   });
 
   @override
