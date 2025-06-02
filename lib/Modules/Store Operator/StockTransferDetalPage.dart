@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
 import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
+import 'package:riviere/Modules/Store%20Operator/views/stockTransferScreen/stockTranscferWithContinue2_ForStoreOperator.dart';
 import 'package:riviere/Widgets/AccessoriesWidget.dart';
 import 'package:riviere/Widgets/petBottlesWidget.dart';
 
@@ -26,10 +27,15 @@ import 'modals/class.dart';
     String addedById;
     String addedByName;
     String addedByPhone;
+    String executiveName;
+    String routeNumber;
+    String from;
+    String type;
     StockTransferDetailPage({
       super.key,
-      required this.addedById,required this.addedByName,required this.addedByPhone
+      required this.addedById,required this.addedByName,required this.addedByPhone,required this.executiveName,required this.routeNumber,required this.from,required this.type
     });
+
 
     @override
     Widget build(BuildContext context) {
@@ -130,20 +136,27 @@ import 'modals/class.dart';
 
       var height = MediaQuery.of(context).size.height;
       var width = MediaQuery.of(context).size.width;
-
+     print(addedByName+"nameeee");
       return Consumer<DbProviderForStoreOperator>(
         builder: (context3,store,child) {
           int loaded = int.tryParse(store.loadingFiveGallonBottleController.text) ?? 0;
           int unloaded = int.tryParse(store.unloadedFiveGallonBottleController.text) ?? 0;
           int filledCount = (loaded - unloaded).abs();
+
           return Scaffold(
             backgroundColor: whiteF7F7,
           appBar: Appbar_Widget(
             title: 'Stock Transfer',
             onBackPressed: () {
-              // Navigator.pop(context);
 
-              callNextReplacement(DetailsPageStockTransfer(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
+              from=='route'?
+              callNextReplacement(DetailsPageStockTransferForRoute(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,routeNumber: routeNumber,), context):
+
+              from=='executive'?
+              callNextReplacement(DetailsPageStockTransfer(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,executivename: executiveName,), context):
+              callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
+
+
             },
             height: height / 12.7,
           ),
