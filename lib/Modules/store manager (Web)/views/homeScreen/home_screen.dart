@@ -39,7 +39,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForStoreManager>(context);
     final otherProvider = Provider.of<StoreManagerWebProvider>(context);
-
+     otherProvider.clearFormFields();
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Padding(
