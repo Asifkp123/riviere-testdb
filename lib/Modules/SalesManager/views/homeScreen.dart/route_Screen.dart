@@ -262,12 +262,15 @@ class SalesManagerRouteScreen extends StatelessWidget {
                                   ),
                                 ),
                                 SizedBox(width: 5),
-                                Text(
-                                  progressBarItem.routeNumber,
-                                  style: GoogleFonts.inter(
-                                    color: black1111,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 12,
+                                SizedBox(
+                                  width: 70,
+                                  child: Text(
+                                    progressBarItem.routeNumber,
+                                    style: GoogleFonts.inter(
+                                      color: black1111,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 12,
+                                    ),
                                   ),
                                 ),
                                 SizedBox(width: 9),
