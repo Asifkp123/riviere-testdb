@@ -1396,7 +1396,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
   }
 
 
-  void _navigateToScreen(BuildContext context, String routeName, String status) async {
+  void _navigateToScreen(BuildContext context, String routeName, String status,) async {
     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
     final value3 = Provider.of<DriverProvider>(context, listen: false);
 
@@ -1417,6 +1417,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
           provider.fetchDamageDataForOperator(routeName),
           provider.getExcessShortageData(routeName),
           provider.checkApprovedByStatus(routeName),
+          provider.getDriverAndSalesmanByRoute(routeName),
         ]);
       } else if (status == "Approval Pending" || status == "Closed") {
         await provider.getStockTransferForRouteStock(routeName);
@@ -1896,7 +1897,8 @@ class SalesExecutiveList extends StatelessWidget {
       if (status == "Pending"|| status == "") {
         await Future.wait([
           provider.getStockTransferForExecutive(executiveName),
-          provider.checkApprovedByStatus(executiveName, isExecutive: true)
+          provider.checkApprovedByStatus(executiveName, isExecutive: true),
+          provider.getDriverAndSalesmanByExecutiveName(executiveName),
         ]);
 
         // Close loading indicator
