@@ -96,6 +96,15 @@ bool isUpdatingPayment = false;
           .doc(id)
           .set(paymentUpdateData);
 
+      await FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .doc(customerId)
+          .update({
+        'PAYMENT_STATUS': 'Paid',
+        'LAST_PAYMENT_DATE': DateTime.now(),
+        'LAST_PAYMENT_AMOUNT': amount,
+      });
+
       checkNumberController.clear();
       _selectedIndex = 0;
     } catch (e) {

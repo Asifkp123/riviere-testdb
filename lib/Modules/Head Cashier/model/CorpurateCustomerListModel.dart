@@ -49,6 +49,7 @@ class CorporateCustomerModel {
   int dsrBottles;
   DateTime? lastServiceDate;
   String dueDate;
+  String routeId;
 
 
   CorporateCustomerModel(
@@ -102,6 +103,7 @@ class CorporateCustomerModel {
       this.dsrBottles,
       this.lastServiceDate,
       this.dueDate,
+      this.routeId,
 
   );
 }

@@ -413,3 +413,52 @@ class SettlementReportClass {
 
 
 
+class PaymentHistoryModel {
+  final String amount;
+  final String checkNumber;
+  final String customerId;
+  final String customerName;
+  final String customerPhone;
+  final String paymentMethod;
+  final String paymentStatus;
+  final DateTime? paymentUpdatedDate;
+  final String region;
+  final String regionId;
+  final String routeNumber;
+  final String updatedById;
+  final String updatedByName;
+
+  PaymentHistoryModel({
+    required this.amount,
+    required this.checkNumber,
+    required this.customerId,
+    required this.customerName,
+    required this.customerPhone,
+    required this.paymentMethod,
+    required this.paymentStatus,
+    this.paymentUpdatedDate,
+    required this.region,
+    required this.regionId,
+    required this.routeNumber,
+    required this.updatedById,
+    required this.updatedByName,
+  });
+
+  factory PaymentHistoryModel.fromFirestore(Map<String, dynamic> data) {
+    return PaymentHistoryModel(
+      amount: data['AMOUNT']?.toString() ?? '0',
+      checkNumber: data['CHECK_NUMBER'] ?? '',
+      customerId: data['CUSTOMER_ID'] ?? '',
+      customerName: data['CUSTOMER_NAME'] ?? '',
+      customerPhone: data['CUSTOMER_PHONE'] ?? '',
+      paymentMethod: data['PAYMENT_METHOD'] ?? '',
+      paymentStatus: data['PAYMENT_STATUS'] ?? '',
+      paymentUpdatedDate: data['PAYMENT_UPDATED_DATE']?.toDate(),
+      region: data['REGION'] ?? '',
+      regionId: data['REGION_ID'] ?? '',
+      routeNumber: data['ROUTE_NUMBER'] ?? '',
+      updatedById: data['UPDATED_BY_ID'] ?? '',
+      updatedByName: data['UPDATED_BY_NAME'] ?? '',
+    );
+  }
+}

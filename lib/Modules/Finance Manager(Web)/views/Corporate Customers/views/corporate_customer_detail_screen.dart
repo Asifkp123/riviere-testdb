@@ -88,6 +88,10 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
     return Consumer<FinanceManagerProvider>(
       builder: (context1, value1, child) {
         bool isLoading = false;
+        final amount = value2.grandTotalForCorporateCustomer?.toString() ?? '0';
+        if (amount == '0') {
+          return SizedBox.shrink();
+        }
         return StatefulBuilder(
           builder: (context2, setState) {
             return PrimaryButton_Widget(
@@ -112,8 +116,8 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
                   await value1.updatePaymentFunction(
                     customer.customerId,
                     context,
-                    customer.grandTotal,
-                    staffId,staffJobRole,",",",",",","",""
+                      value2.grandTotalForCorporateCustomer.abs(),
+                    staffId,staffJobRole,customer.customerName,customer.customerPhone,customer.region,customer.regionId,customer.routeNumber
                   );
                   await  value2.fetchCorporateCustomer();
                   provider.backToPreviousScreen();
@@ -237,7 +241,7 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
     final value = Provider.of<FinanaceManagerMainProvider>(context);
     return InkWell(
       onTap: ()async {
-        await value.fetchCorporateCustomer();
+        await value.fetchPaymentHistory(customer.customerId);
         provider.showPaymentHistory(customer);
       },
       child: Container(
@@ -514,7 +518,7 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: _buildReceivedAmountCard(customer),
+          child: _buildReceivedAmountCard(customer,context),
         ),
         sizedBoxWT10,
         Expanded(
@@ -525,7 +529,8 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildReceivedAmountCard( CorporateCustomerModel customer) {
+  Widget _buildReceivedAmountCard( CorporateCustomerModel customer,BuildContext context) {
+    final value2 = Provider.of<FinanaceManagerMainProvider>(context);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 30),
       decoration: BoxDecoration(
@@ -549,7 +554,7 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
       child: Column(
         children: [
           Text_Widget(
-            text: 'AED ${customer.totalAmount.toString()}',
+            text: 'AED ${value2.grandTotalForCorporateCustomer.abs().toString()}',
             fontSize: 24,
             fontweight: wt500,
             color: black1111,

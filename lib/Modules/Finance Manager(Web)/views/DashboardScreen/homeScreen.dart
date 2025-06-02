@@ -421,7 +421,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                       ),
                     ],
                     if (sidebarProvider.selectedIndex == 5)  ...[
-                      RoundedDropdown()
+                      StatusDropDown()
                     ],
                     SizedBox(width: 10),
                     if (value.selectedFromDate != null || value.selectedToDate != null)
@@ -827,7 +827,7 @@ void showProfileDialog2(BuildContext context, String name, String phone) {
   );
 }
 
-class RoundedDropdown extends StatelessWidget {
+class StatusDropDown extends StatelessWidget {
   final List<String> items = ['All', 'Paid', 'Unpaid'];
 
   @override
