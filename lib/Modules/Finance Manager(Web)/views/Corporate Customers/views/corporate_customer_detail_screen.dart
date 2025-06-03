@@ -84,74 +84,77 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
   }
   Widget _buildCashReceivedButton(BuildContext context, CorporateCustomerModel customer) {
     final provider = Provider.of<DashboardScreenProvider>(context);
-    final value2 = Provider.of<FinanaceManagerMainProvider>(context);
-    return Consumer<FinanceManagerProvider>(
-      builder: (context1, value1, child) {
-        bool isLoading = false;
-        final amount = value2.grandTotalForCorporateCustomer?.toString() ?? '0';
-        if (amount == '0') {
-          return SizedBox.shrink();
-        }
-        return StatefulBuilder(
-          builder: (context2, setState) {
-            return PrimaryButton_Widget(
-              text: isLoading ? '' : 'Cash Received',
-              onPressed: () async {
-                if (value1.isSelected(0) && value1.checkNumberController.text.isEmpty) {
-                  ScaffoldMessenger.of(context1).showSnackBar(
-                    SnackBar(
-                      content: Text('Please enter a check number'),
-                      backgroundColor: Colors.red,
-                      duration: Duration(seconds: 2),
-                    ),
-                  );
-                  return;
-                }
+    return Consumer<FinanaceManagerMainProvider>(
+        builder: (context11, value2, child) {
+        return Consumer<FinanceManagerProvider>(
+          builder: (context1, value1, child) {
+            bool isLoading = false;
+            final amount = value2.grandTotalForCorporateCustomer ?? 0.0;
+            if (amount <= 0) {
+              return SizedBox.shrink();
+            }
+            return StatefulBuilder(
+              builder: (context2, setState) {
+                return PrimaryButton_Widget(
+                  text: isLoading ? '' : 'Cash Received',
+                  onPressed: () async {
+                    if (value1.isSelected(0) && value1.checkNumberController.text.isEmpty) {
+                      ScaffoldMessenger.of(context1).showSnackBar(
+                        SnackBar(
+                          content: Text('Please enter a check number'),
+                          backgroundColor: Colors.red,
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                      return;
+                    }
 
-                setState(() {
-                  isLoading = true;
-                });
+                    setState(() {
+                      isLoading = true;
+                    });
 
-                try {
-                  await value1.updatePaymentFunction(
-                    customer.customerId,
-                    context,
-                      value2.grandTotalForCorporateCustomer.abs(),
-                    staffId,staffJobRole,customer.customerName,customer.customerPhone,customer.region,customer.regionId,customer.routeNumber
-                  );
-                  await  value2.fetchCorporateCustomer();
-                  provider.backToPreviousScreen();
-                  ScaffoldMessenger.of(context1).showSnackBar(
-                    SnackBar(
-                      content: Text('Payment updated successfully for customer: ${customer.customerName}'),
-                      backgroundColor: Colors.green,
-                      duration: Duration(seconds: 2),
-                    ),
-                  );
-                } catch (e) {
-                  ScaffoldMessenger.of(context1).showSnackBar(
-                    SnackBar(
-                      content: Text('Error updating payment: $e'),
-                      backgroundColor: Colors.red,
-                      duration: Duration(seconds: 2),
-                    ),
-                  );
-                } finally {
-                  setState(() {
-                    isLoading = false;
-                  });
-                }
+                    try {
+                      await value1.updatePaymentFunction(
+                        customer.customerId,
+                        context,
+                          value2.grandTotalForCorporateCustomer.abs(),
+                        staffId,staffJobRole,customer.customerName,customer.customerPhone,customer.region,customer.regionId,customer.routeNumber
+                      );
+                      await  value2.fetchCorporateCustomer();
+                      provider.backToPreviousScreen();
+                      ScaffoldMessenger.of(context1).showSnackBar(
+                        SnackBar(
+                          content: Text('Payment updated successfully for customer: ${customer.customerName}'),
+                          backgroundColor: Colors.green,
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    } catch (e) {
+                      ScaffoldMessenger.of(context1).showSnackBar(
+                        SnackBar(
+                          content: Text('Error updating payment: $e'),
+                          backgroundColor: Colors.red,
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    } finally {
+                      setState(() {
+                        isLoading = false;
+                      });
+                    }
+                  },
+                  width: MediaQuery.of(context).size.width,
+                  child: isLoading
+                      ? CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  )
+                      : null, // Show CircularProgressIndicator when loading
+                );
               },
-              width: MediaQuery.of(context).size.width,
-              child: isLoading
-                  ? CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-              )
-                  : null, // Show CircularProgressIndicator when loading
             );
           },
         );
-      },
+      }
     );
   }
 
@@ -606,7 +609,7 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
                 return const SizedBox.shrink();
               },
             ),
-            if (customer.paymentStatus != 'Paid')
+
               Expanded(child: _buildCashReceivedButton(context,customer)),
           ],
         ),

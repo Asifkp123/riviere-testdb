@@ -3227,10 +3227,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
       Query query = db
           .collection("CUSTOMERS")
-          .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer");
-          // .orderBy('ADDED_DATE', descending: true);
-          // .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          // .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
+          .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
 
       if (regionId != null && regionId != "All") {
         query = query.where("REGION_ID", isEqualTo: regionId);
@@ -3399,62 +3398,85 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-  //
-  // Future<Map<String, dynamic>> fetchCustomerBillsData(String customerId) async {
+
+  // Future<Map<String, Map<String, dynamic>>> fetchAllBillsAtOnce(List<String> customerIds) async {
   //   try {
-  //     QuerySnapshot billsSnapshot = await db
-  //         .collection("BILLS")
-  //         .where('CUSTOMER_ID', isEqualTo: customerId)
-  //         .get();
+  //     Map<String, Map<String, dynamic>> result = {};
   //
-  //     double totalGrandTotal = 0.0;
-  //     int totalDsrBottles = 0;
-  //     DateTime? latestServiceDate;
-  //     String dueDate = '';
+  //     if (customerIds.isEmpty) return result;
+  //     const int batchSize = 10;
   //
-  //     if (billsSnapshot.docs.isNotEmpty) {
+  //     for (int i = 0; i < customerIds.length; i += batchSize) {
+  //       List<String> batch = customerIds.skip(i).take(batchSize).toList();
   //
-  //       Map<String, dynamic> latestBill = billsSnapshot.docs.first.data() as Map<String, dynamic>;
-  //       if (latestBill["LAST_SERVICE_DATE"] != null && latestBill["LAST_SERVICE_DATE"] is Timestamp) {
-  //         latestServiceDate = (latestBill["LAST_SERVICE_DATE"] as Timestamp).toDate();
+  //       QuerySnapshot billsSnapshot = await db
+  //           .collection("BILLS")
+  //           .where('CUSTOMER_ID', whereIn: batch)
+  //           .get();
   //
-  //         // Due date................. 28 .. 4 weeks..
+  //       Map<String, List<QueryDocumentSnapshot>> customerBillsMap = {};
+  //       for (var doc in billsSnapshot.docs) {
+  //         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //         String customerId = data['CUSTOMER_ID']?.toString() ?? '';
   //
-  //         DateTime calculatedDueDate = latestServiceDate!.add(Duration(days: 28));
-  //
-  //         dueDate = DateFormat('dd/MM/yy').format(calculatedDueDate);
+  //         if (!customerBillsMap.containsKey(customerId)) {
+  //           customerBillsMap[customerId] = [];
+  //         }
+  //         customerBillsMap[customerId]!.add(doc);
   //       }
   //
+  //       for (String customerId in batch) {
+  //         List<QueryDocumentSnapshot> customerBills = customerBillsMap[customerId] ?? [];
   //
-  //       for (var billDoc in billsSnapshot.docs) {
-  //         Map<String, dynamic> billData = billDoc.data() as Map<String, dynamic>;
+  //         // ഇവിടെയാണ് പ്രധാന മാറ്റം - Outstanding calculation
+  //         double totalOutstanding = 0.0;  // totalGrandTotal-ന് പകരം outstanding
+  //         int totalDsrBottles = 0;
+  //         DateTime? latestServiceDate;
+  //         String dueDate = '';
   //
-  //         if (billData["GRAND_TOTAL"] != null) {
-  //           totalGrandTotal += double.parse(billData["GRAND_TOTAL"].toString());
+  //         if (customerBills.isNotEmpty) {
+  //           // Latest service date-ന് വേണ്ടി latest bill എടുക്കുക
+  //           Map<String, dynamic> latestBill = customerBills.first.data() as Map<String, dynamic>;
+  //           if (latestBill["LAST_SERVICE_DATE"] != null && latestBill["LAST_SERVICE_DATE"] is Timestamp) {
+  //             latestServiceDate = (latestBill["LAST_SERVICE_DATE"] as Timestamp).toDate();
+  //             DateTime calculatedDueDate = latestServiceDate!.add(Duration(days: 28));
+  //             dueDate = DateFormat('dd/MM/yy').format(calculatedDueDate);
+  //           }
+  //
+  //           // ഇവിടെയാണ് നിങ്ങളുടെ outstanding calculation logic add ചെയ്യുന്നത്
+  //           for (QueryDocumentSnapshot doc in customerBills) {
+  //             Map data = doc.data() as Map;
+  //
+  //             double grandTotal = (data['GRAND_TOTAL'] ?? 0).toDouble();
+  //             double paidAmount = (data['AMOUNT'] ?? 0).toDouble();
+  //
+  //             double balance = grandTotal - paidAmount;
+  //             totalOutstanding += balance;  // Outstanding amount add ചെയ്യുക
+  //
+  //             // DSR Bottles count
+  //             if (data["DSR_BOTTLES"] != null) {
+  //               totalDsrBottles += int.parse(data["DSR_BOTTLES"].toString());
+  //             }
+  //           }
   //         }
   //
-  //         if (billData["DSR_BOTTLES"] != null) {
-  //           totalDsrBottles += int.parse(billData["DSR_BOTTLES"].toString());
-  //         }
+  //         result[customerId] = {
+  //           'grandTotal': totalOutstanding,  // ഇപ്പോൾ ഇത് outstanding amount ആണ്
+  //           'dsrBottles': totalDsrBottles,
+  //           'lastServiceDate': latestServiceDate,
+  //           'dueDate': dueDate.isEmpty ? 'No Due Date' : dueDate,
+  //         };
   //       }
   //     }
   //
-  //     return {
-  //       'grandTotal': totalGrandTotal,
-  //       'dsrBottles': totalDsrBottles,
-  //       'lastServiceDate': latestServiceDate,
-  //       'dueDate': dueDate.isEmpty ? 'No Due Date' : dueDate,
-  //     };
+  //     return result;
   //   } catch (e) {
-  //     print("Error fetching bills data for customer $customerId: $e");
-  //     return {
-  //       'grandTotal': 0.0,
-  //       'dsrBottles': 0,
-  //       'lastServiceDate': null,
-  //       'dueDate': 'No Due Date',
-  //     };
+  //     print("Error fetching all bills: $e");
+  //     return {};
   //   }
   // }
+
+
   Future<Map<String, Map<String, dynamic>>> fetchAllBillsAtOnce(List<String> customerIds) async {
     try {
       Map<String, Map<String, dynamic>> result = {};
@@ -3485,6 +3507,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           List<QueryDocumentSnapshot> customerBills = customerBillsMap[customerId] ?? [];
 
           double totalGrandTotal = 0.0;
+          double totalPaidAmount = 0.0;
           int totalDsrBottles = 0;
           DateTime? latestServiceDate;
           String dueDate = '';
@@ -3497,21 +3520,30 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               dueDate = DateFormat('dd/MM/yy').format(calculatedDueDate);
             }
 
-            for (var billDoc in customerBills) {
-              Map<String, dynamic> billData = billDoc.data() as Map<String, dynamic>;
+            for (QueryDocumentSnapshot doc in customerBills) {
+              Map data = doc.data() as Map;
 
-              if (billData["GRAND_TOTAL"] != null) {
-                totalGrandTotal += double.parse(billData["GRAND_TOTAL"].toString());
+              if (data.containsKey('AMOUNT') && data['PAYMENT_STATUS'] == 'Paid') {
+                double paidAmount = (data['AMOUNT'] ?? 0).toDouble();
+                totalPaidAmount += paidAmount;
+              } else if (data.containsKey('GRAND_TOTAL')) {
+                double grandTotal = (data['GRAND_TOTAL'] ?? 0).toDouble();
+                totalGrandTotal += grandTotal;
               }
 
-              if (billData["DSR_BOTTLES"] != null) {
-                totalDsrBottles += int.parse(billData["DSR_BOTTLES"].toString());
+              if (data["DSR_BOTTLES"] != null) {
+                totalDsrBottles += int.parse(data["DSR_BOTTLES"].toString());
               }
             }
           }
 
+          double finalGrandTotal = totalGrandTotal - totalPaidAmount;
+          if (finalGrandTotal < 0) {
+            finalGrandTotal = 0.0;
+          }
+
           result[customerId] = {
-            'grandTotal': totalGrandTotal,
+            'grandTotal': finalGrandTotal,
             'dsrBottles': totalDsrBottles,
             'lastServiceDate': latestServiceDate,
             'dueDate': dueDate.isEmpty ? 'No Due Date' : dueDate,
@@ -3528,26 +3560,89 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
 /// payment Status filtter .....
 
-  void filterByPaymentStatus(String paymentStatus) {
+  Future<void> filterByPaymentStatus(String paymentStatus) async {
     selectedPaymentFilter = paymentStatus;
 
     if (paymentStatus == 'All') {
       filteredCorporateCustomerList = List.from(corporatesCustomerModelList);
-    } else if (paymentStatus == 'Paid') {
-      filteredCorporateCustomerList = corporatesCustomerModelList
-          .where((customer) => customer.paymentStatus == 'Paid')
-          .toList();
-    } else if (paymentStatus == 'Unpaid') {
-      filteredCorporateCustomerList = corporatesCustomerModelList
-          .where((customer) =>
-      customer.paymentStatus == null ||
-          customer.paymentStatus!.isEmpty ||
-          customer.paymentStatus == 'Unpaid')
-          .toList();
+    } else {
+      try {
+        List<String> customerIds = corporatesCustomerModelList
+            .map((customer) => customer.customerId)
+            .where((id) => id.isNotEmpty)
+            .toList();
+
+        if (customerIds.isEmpty) {
+          filteredCorporateCustomerList = [];
+          notifyListeners();
+          return;
+        }
+
+        List<String> filteredCustomerIds = [];
+
+        if (paymentStatus == 'Paid') {
+          QuerySnapshot paidBills = await db
+              .collection('BILLS')
+              .where('CUSTOMER_ID', whereIn: customerIds)
+              .where('PAYMENT_STATUS', isEqualTo: 'Paid')
+              .get();
+
+          filteredCustomerIds = paidBills.docs
+              .map((doc) => (doc.data() as Map<String, dynamic>)['CUSTOMER_ID']?.toString() ?? '')
+              .where((id) => id.isNotEmpty)
+              .toSet()
+              .toList();
+
+        } else if (paymentStatus == 'Unpaid') {
+          QuerySnapshot allBills = await db
+              .collection('BILLS')
+              .where('CUSTOMER_ID', whereIn: customerIds)
+              .get();
+
+          Map<String, List<String>> customerPaymentMap = {};
+
+          for (var doc in allBills.docs) {
+            var data = doc.data() as Map<String, dynamic>;
+            String customerId = data['CUSTOMER_ID']?.toString() ?? '';
+            String paymentStatus = data['PAYMENT_STATUS']?.toString() ?? '';
+
+            if (customerId.isNotEmpty) {
+              customerPaymentMap.putIfAbsent(customerId, () => []);
+              customerPaymentMap[customerId]!.add(paymentStatus);
+            }
+          }
+
+          List<String> unpaidCustomerIds = [];
+
+          for (String customerId in customerIds) {
+            if (!customerPaymentMap.containsKey(customerId)) {
+              unpaidCustomerIds.add(customerId);
+            } else {
+              List<String> payments = customerPaymentMap[customerId]!;
+              bool hasUnpaidBills = payments.any((status) => status != 'Paid');
+
+              if (hasUnpaidBills) {
+                unpaidCustomerIds.add(customerId);
+              }
+            }
+          }
+
+          filteredCustomerIds = unpaidCustomerIds;
+        }
+
+        filteredCorporateCustomerList = corporatesCustomerModelList
+            .where((customer) => filteredCustomerIds.contains(customer.customerId))
+            .toList();
+
+      } catch (e) {
+        print('Error filtering by payment status: $e');
+        filteredCorporateCustomerList = [];
+      }
     }
 
     notifyListeners();
   }
+
   void clearFiltersForPaymentStatus() {
     selectedPaymentFilter = 'All';
     corporateSearchQuery = '';
@@ -3604,20 +3699,26 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         .where('CUSTOMER_ID', isEqualTo: customerId)
         .get();
 
-    double totalOutstanding = 0.0;
+    double totalGrandTotal = 0.0;
+    double totalPaidAmount = 0.0;
 
     for (QueryDocumentSnapshot doc in billsQuery.docs) {
       Map data = doc.data() as Map;
-
-      double grandTotal = (data['GRAND_TOTAL'] ?? 0).toDouble();
-      double paidAmount = (data['AMOUNT'] ?? 0).toDouble();
-
-      double balance = grandTotal - paidAmount;
-      totalOutstanding += balance;
+      if (data.containsKey('AMOUNT') && data['PAYMENT_STATUS'] == 'Paid') {
+        double paidAmount = (data['AMOUNT'] ?? 0).toDouble();
+        totalPaidAmount += paidAmount;
+      } else if (data.containsKey('GRAND_TOTAL')) {
+        double grandTotal = (data['GRAND_TOTAL'] ?? 0).toDouble();
+        totalGrandTotal += grandTotal;
+      }
     }
+    grandTotalForCorporateCustomer = totalGrandTotal - totalPaidAmount;
 
-    grandTotalForCorporateCustomer = totalOutstanding;
-    print("Total Outstanding: $grandTotalForCorporateCustomer");
+
+    print("Total Grand Total: $totalGrandTotal");
+    print("Total Paid Amount: $totalPaidAmount");
+    print("Final Outstanding: $grandTotalForCorporateCustomer");
+
     notifyListeners();
     return grandTotalForCorporateCustomer;
   }
