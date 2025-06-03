@@ -1232,7 +1232,7 @@ class CreditSettlementScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Text_Widget(
-                              text: "Credit Amount (AED)",
+                              text: "Total Credit Amount (AED)",
                               fontSize: 10,
                               fontweight: wt400,
                               color: grey5454,
@@ -1286,7 +1286,7 @@ class CreditSettlementScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Text_Widget(
-                              text: "Credit Balance",
+                              text: "Total Credit Balance",
                               fontSize: 10,
                               fontweight: wt400,
                               color: grey5454,

@@ -202,6 +202,7 @@ class CashierMainHomeScreen extends StatelessWidget {
 
                           cashierProvider.getCreditSettlementReport(regionId);
                           cashierProvider.clearFiltersForCredit();
+
                           callNext(
                               CreditSettlementScreen(
                                 regionid: regionId,

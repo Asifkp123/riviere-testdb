@@ -342,6 +342,8 @@ class CashierHomeScreen extends StatelessWidget {
 
                                 callNext(CreditSettlementScreen(staffId: staffIdToUse,route: routeNumber,staffName: staffNameToUse,routeList: routeList,isSelectedStaff: true), context);
                               } else if (fromWhere == 'SALES_EXECUTIVE') {
+                                final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
+                                cashierProvider.creditSearchController.clear();
                                 callNext(CreditSettlementScreen(staffId: docId,route: routeNumber ,staffName: staffName, routeList: routeList,isSelectedStaff: true), context);
                               }
                             },
