@@ -294,15 +294,17 @@ class ReportDashboard_Screen extends StatelessWidget {
         //   ),
         // ),
 
-        Consumer<SalesExecutiveProvider>(
-            builder: (context58,salesExPro,child) {
+        Consumer2<SalesExecutiveProvider,SalesExecutiveHomeScreenProvider>(
+            builder: (context58,salesExPro,homePro,child) {
             return InkWell(
               onTap: () {
-                DateTime day=DateTime.now();
+                String dateText = homePro.datePickerDashBoardController.text;
+                DateTime day = DateFormat('dd-MM-yyyy').parse(dateText);
+                print('${day}Ffffffffffffffffffffffff');
                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                 salesExPro.fetchSalesByCashOrCard(userId,"CASH",firstDate,endDate);
-                callNext(SalesByCashScreen(userId: userId,), context);
+                callNext(SalesByCashScreen(userId: userId,from: 'SE',), context);
               },
               child:  Container_Widget(
                   backgroundColor: orangeE6D2,

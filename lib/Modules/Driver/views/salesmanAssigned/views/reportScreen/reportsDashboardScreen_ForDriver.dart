@@ -198,7 +198,7 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                   reportPro.setSalesByCashDefault(day);
                   reportPro.paymentByCashListCollapse();
                   reportPro.fetchSalesByCashForSalesman(userId,firstDate,endDate);
-                  callNext(SalesByCashScreen(userId: userId,), context);
+                  callNext(SalesByCashScreen(userId: userId,from: '',), context);
                 },
                 child: Container_Widget(
                     backgroundColor:orangeE6D2,
