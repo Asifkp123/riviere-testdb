@@ -10,6 +10,7 @@ class ServiceRequestSalesMan {
   final Timestamp returnDate;
   final Timestamp inProgressDate;
   final Timestamp completedDate;
+  final Timestamp approvalAwaitDate;
   final Timestamp postponedDate;
   final Timestamp serviceDateTime;
   final Timestamp servicePendingDate;
@@ -33,6 +34,7 @@ class ServiceRequestSalesMan {
   final String mainroad;
   final String salesmanName;
   final String salesexeutiveName;
+  final List<Map<String, dynamic>> charges;
 
 
   ServiceRequestSalesMan({
@@ -45,6 +47,7 @@ class ServiceRequestSalesMan {
     required this.returnDate,
     required this.inProgressDate,
     required this. completedDate,
+    required this. approvalAwaitDate,
     required this.postponedDate,
     required this.serviceDateTime,
     required this.servicePendingDate,
@@ -68,10 +71,17 @@ class ServiceRequestSalesMan {
     required this. mainroad,
     required this.salesmanName,
     required this.salesexeutiveName,
+    required this.charges,
   });
 
   // Factory method to create a ServiceRequest from Firestore document
   factory ServiceRequestSalesMan.fromFirestore(Map<String, dynamic> data) {
+    List<Map<String, dynamic>> chargesList = [];
+    if (data['CHARGES'] != null && data['CHARGES'] is List) {
+      chargesList = (data['CHARGES'] as List)
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+    }
     return ServiceRequestSalesMan(
       serviceRequestId: data['SERVICE_REQUEST_ID'] ?? '',
       customerId: data['CUSTOMER_ID'] ?? '',
@@ -82,6 +92,7 @@ class ServiceRequestSalesMan {
       returnDate: data['ESTIMATED_RETURN_TIME'] ?? Timestamp.now(),
       inProgressDate: data['INPROGRESS_TIME'] ?? Timestamp.now(),
       completedDate: data['COMPLETED_TIME'] ?? Timestamp.now(),
+      approvalAwaitDate: data['APPROVALREQUEST_TIME'] ?? Timestamp.now(),
       postponedDate: data['POSTPONED_TIME'] ?? Timestamp.now(),
       serviceDateTime: data['SERVICE_TIME'] ?? Timestamp.now(),
       servicePendingDate: data['SERVICEPENDING_TIME'] ?? Timestamp.now(),
@@ -105,6 +116,7 @@ class ServiceRequestSalesMan {
         mainroad:data['MAIN_ROAD'] ?? '',
         salesmanName:data['ADDED_BY_NAME'] ?? '',
         salesexeutiveName:data['ADDED_BY_NAME'] ?? '',
+      charges: chargesList, //
 
 
 
@@ -126,6 +138,7 @@ class ServiceRequestSalesMan {
       'PICKED_UP_TIMESTAMP': pickedupDate,
      'INPROGRESS_TIME' :inProgressDate,
      'COMPLETED_TIME':completedDate,
+     'APPROVALREQUEST_TIME':approvalAwaitDate,
     'POSTPONED_TIME':postponedDate,
       'SERVICE_TIME':serviceDateTime,
     'SERVICEPENDING_TIME':servicePendingDate,
@@ -149,6 +162,7 @@ class ServiceRequestSalesMan {
    'MAIN_ROAD':  mainroad,
      'ADDED_BY_NAME': salesmanName,
      'ADDED_BY_NAME':salesexeutiveName,
+      'charges': charges,
     };
   }
 }

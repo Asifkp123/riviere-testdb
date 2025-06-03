@@ -540,7 +540,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
                   Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(
-                          builder: (_) => StockTransferDetailPage(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,)));
+                          builder: (_) => StockTransferDetailPage(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,executiveName: executivename??'',routeNumber: '',from: 'executive',type:'')));
                 } else {
                   // Show snackbar in Malayalam
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -2222,7 +2222,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                       Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
-                              builder: (_) => StockTransferDetailPage(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,)));
+                              builder: (_) => StockTransferDetailPage(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,executiveName:'',routeNumber: routeNumber??'',from:'route',type:'')));
                     } else {
                       // Show snackbar in Malayalam
                       ScaffoldMessenger.of(context).showSnackBar(

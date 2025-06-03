@@ -406,6 +406,7 @@ class EditEnquiryShop_Screen extends StatelessWidget {
                   child: TextFormField2_Widget(
                     showMandatoryIcon: true,
                     controller: deliveryDayController,
+                    readOnly: true,
                     title: "Building Number",
                     validator: (value) {
                       if (value == null || value.isEmpty) {

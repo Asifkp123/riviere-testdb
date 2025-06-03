@@ -1794,7 +1794,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                               builder: (_) => StockTransferDetailPage(
                                   addedByName: addedByName,
                                   addedById: addedById,
-                                  addedByPhone: addedByPhone)));
+                                  addedByPhone: addedByPhone,executiveName: '',routeNumber: '',from: '',type:value.staffType)));
                     } else {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(

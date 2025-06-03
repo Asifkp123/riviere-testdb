@@ -1079,7 +1079,7 @@ class CustomerDetailsScreen1 extends StatelessWidget {
               onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => ServiceAgreementsScreen(),
+                    builder: (context) => ServiceAgreementsScreen(customerId: '',),
                   )),
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -1108,7 +1108,7 @@ class CustomerDetailsScreen1 extends StatelessWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (context) => ServiceAgreementsScreen()),
+                              builder: (context) => ServiceAgreementsScreen(customerId: '',)),
                         );
                       },
                       icon: Icon(

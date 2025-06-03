@@ -236,6 +236,15 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                           Provider.of<StoreManagerWebProvider>(context,
                                   listen: false)
                               .addInventory(context);
+                          provider.filledFiveGallonBottle.clear();
+                          provider.emptyFiveGallonBottle.clear();
+                          provider.noonElectronics.clear();
+                          provider.remarckController.clear();
+
+                          // Clear quantity controllers
+                          provider.quantityControllers.forEach((key, controller) {
+                            controller.clear();
+                          });
                           callNextReplacement(
                               HomeScreenForStoreManagerWeb(), context);
                         },

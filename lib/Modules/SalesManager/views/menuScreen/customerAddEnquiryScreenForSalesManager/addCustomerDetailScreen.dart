@@ -310,6 +310,7 @@ class AddResidenceCustomerDetailscreenSalesManager extends StatelessWidget {
                               child: TextFormField2_Widget(
                                 controller: provider.customerBuildingNumber,
                                 showMandatoryIcon: true,
+                                readOnly: true,
                                 title: "Building Number",
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {

@@ -138,23 +138,28 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
 
 
   void _navigateToNextScreen(bool isLoggedIn, String? phone) {
+    AuthProviderForDriver authProvider =
+    Provider.of<AuthProviderForDriver>(context, listen: false);
     if (phone != null && phone.isNotEmpty && isLoggedIn) {
+      authProvider.userAuthorizedForDriver(phone, context);
+      //   Navigator.of(context).pushAndRemoveUntil(
+      //     MaterialPageRoute(
+      //       builder: (context) => NavBarScreen_Driver(
+      //         userRouteNumber: '',
+      //         userName: '',
+      //         userId: '',
+      //         userPhone: phone,
+      //         userDesignation: '',
+      //         userRegion: '',
+      //         userRegionId: '',
+      //       ),
+      //     ),
+      //         (route) => false,
+      //   );
+    }
+    // }
 
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(
-          builder: (context) => NavBarScreen_Driver(
-            userRouteNumber: '',
-            userName: '',
-            userId: '',
-            userPhone: phone,
-            userDesignation: '',
-            userRegion: '',
-            userRegionId: '',
-          ),
-        ),
-            (route) => false,
-      );
-    } else {
+    else {
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(
           builder: (context) => LoginScreenForDriver(

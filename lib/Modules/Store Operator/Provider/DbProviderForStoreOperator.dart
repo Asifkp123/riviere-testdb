@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Driver/Dialogs/model/modelClass.dart';
 import '../modals/class.dart';
+import '../modals/staffDetails.dart';
 import 'authProviderForStoreOperator.dart';
 import 'package:flutter/material.dart';
 
@@ -53,6 +54,109 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
   // for stcok transfer route dropdown ...
+  List<StaffMember> staffList = [];
+  Future<List<StaffMember>> getDriverAndSalesmanByRoute(String routeName) async {
+    try {
+      final qs = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_ROUTE', arrayContains: routeName.trim())
+          .where('STAFF_JOB_ROLE', whereIn: ['Driver', 'Salesman'])
+          .get();
+
+
+      for (final doc in qs.docs) {
+        final role  = doc['STAFF_JOB_ROLE'] ?? '';
+        final name  = doc['STAFF_NAME'] ?? '';
+        final phone = doc['STAFF_PHONE_NUMBER'] ?? '';
+
+        staffList.add(StaffMember(
+          name: name,
+          phone: phone,
+          role: role,
+        ));
+      }
+
+      return staffList;
+    } catch (e) {
+      print('Error: $e');
+      return [];
+    }
+  }
+  List<StaffMember> staffListByExecutiveroute = [];
+
+
+  Future<void> getDriverAndSalesmanByExecutiveName(String execName) async {
+    print(' Fetching data for executive: $execName');
+
+    try {
+
+      final execSnap = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_NAME', isEqualTo:execName)
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          .get();
+
+      print(' Executive docs found: ${execSnap.docs.length}');
+
+      if (execSnap.docs.isEmpty) {
+        staffListByExecutiveroute.clear();
+        print('️ No executive found with name: $execName');
+        return;
+      }
+
+
+      final Set<String> execRoutes = {};
+      for (final doc in execSnap.docs) {
+        final routeField = doc['STAFF_ROUTE'];
+        if (routeField is String && routeField.trim().isNotEmpty) {
+          execRoutes.add(routeField.trim());
+        } else if (routeField is List) {
+          execRoutes.addAll(routeField.map((e) => e.toString().trim()));
+        }
+      }
+
+      print('Extracted routes: $execRoutes');
+
+      if (execRoutes.isEmpty) {
+        staffListByExecutiveroute.clear();
+        print(' Executive has no assigned routes.');
+        return;
+      }
+
+
+      final qs = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_ROUTE', arrayContainsAny: execRoutes.toList())
+          .where('STAFF_JOB_ROLE', whereIn: ['Driver', 'Salesman'])
+          .get();
+
+      print('Matching staff found: ${qs.docs.length}');
+
+
+      staffListByExecutiveroute.clear();
+      for (final doc in qs.docs) {
+        staffListByExecutiveroute.add(StaffMember(
+          name: doc['STAFF_NAME'] ?? '',
+          phone: doc['STAFF_PHONE_NUMBER'] ?? '',
+          role: doc['STAFF_JOB_ROLE'] ?? '',
+        ));
+      }
+
+      print('Saved ${staffListByExecutiveroute.length} staff for executive: $execName');
+    } on FirebaseException catch (e, s) {
+      print('FirebaseException [${e.code}]: ${e.message}');
+      print(s);
+    } catch (e, s) {
+      print('Unexpected error: $e');
+      print(s);
+    }
+  }
+
+
+
+
+
+
 
   List<String> assignedRoutes = [];
 

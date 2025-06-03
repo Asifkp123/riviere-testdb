@@ -2745,6 +2745,12 @@ class MainProvider with ChangeNotifier {
       if (querySnapshot.docs.isNotEmpty) {
         final productData = querySnapshot.docs.first.data();
         print("Product Details: $productData");
+        List<Map<String, dynamic>> chargesList = [];
+        if (productData['CHARGES'] != null && productData['CHARGES'] is List) {
+          chargesList = (productData['CHARGES'] as List)
+              .map((item) => Map<String, dynamic>.from(item))
+              .toList();
+        }
         // Create ServiceRequestSalesMan instance from productData
         ServiceRequestSalesMan newProduct = ServiceRequestSalesMan(
           serviceRequestId: productData['SERVICE_REQUEST_ID'] ?? '',
@@ -2756,6 +2762,7 @@ class MainProvider with ChangeNotifier {
           returnDate: productData['ESTIMATED_RETURN_TIME'] ?? Timestamp.now(),
           inProgressDate: productData['INPROGRESS_TIME'] ?? Timestamp.now(),
           completedDate: productData['COMPLETED_TIME'] ?? Timestamp.now(),
+          approvalAwaitDate: productData['APPROVALREQUEST_TIME'] ?? Timestamp.now(),
           postponedDate: productData['POSTPONED_TIME'] ?? Timestamp.now(),
             serviceDateTime:productData['SERVICE_TIME'] ?? Timestamp.now(),
           servicePendingDate: productData['SERVICEPENDING_TIME'] ?? Timestamp.now(),
@@ -2779,6 +2786,8 @@ class MainProvider with ChangeNotifier {
           mainroad:productData['MAIN_ROAD'] ?? '',
           salesmanName:productData['ADDED_BY_NAME'] ?? '',
           salesexeutiveName:productData['ADDED_BY_NAME'] ?? '',
+          charges: chargesList,
+
         );
 
         // Add the new product to the listServiceRequestSalesMan

@@ -47,6 +47,8 @@ class InventoryTransferHomeForSMWeb extends StatelessWidget {
                       Expanded(
                         child: CustomTabBarForSmWeb(
                           onCategorySelected: (String category) {
+                            final smProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                            smProvider.clearFormFields();
                             getContentForSelectedCategory(
                                 context, val.selectedCategory, width);
                           },

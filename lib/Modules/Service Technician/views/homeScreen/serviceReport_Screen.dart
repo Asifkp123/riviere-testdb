@@ -373,7 +373,7 @@ class _ServiceReportScreenState extends State<ServiceReportScreen> {
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
                                   const Icon(Icons.calendar_month_outlined,
-                                      color: Colors.blue),
+                                      color: blue3F9D),
                                   const SizedBox(width: 5),
                                   routeProvider.selectedFromDateSalesManager != null
                                       ? Text(DateFormat('dd/MM/yyyy').format(
@@ -405,7 +405,7 @@ class _ServiceReportScreenState extends State<ServiceReportScreen> {
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
                                   const Icon(Icons.calendar_month_outlined,
-                                      color: Colors.blue),
+                                      color: blue3F9D),
                                   const SizedBox(width: 5),
                                   routeProvider.selectedToDateSalesManager != null
                                       ? Text(DateFormat('dd/MM/yyyy').format(
@@ -789,7 +789,7 @@ class _ServiceReportScreenState extends State<ServiceReportScreen> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 10, vertical: 10),
                             decoration: BoxDecoration(
-                              color: Colors.blue,
+                              color: blue3F9D,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Row(
@@ -825,7 +825,7 @@ class _ServiceReportScreenState extends State<ServiceReportScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 10),
                       decoration: BoxDecoration(
-                        color: Colors.blue,
+                        color:blue3F9D,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(

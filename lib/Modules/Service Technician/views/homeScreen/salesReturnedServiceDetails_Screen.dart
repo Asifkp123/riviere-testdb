@@ -10,6 +10,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../../Salesman/models/serviceRequestSalesman.dart';
 import '../../controllers/serviceTech_Provider.dart';
 
@@ -27,6 +28,10 @@ class SalesReturnServiceDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final double totalAmountsss = request.charges.fold<double>(
+      0,
+          (sum, item) => sum + ((item['SERVICE_AMOUNT'] as num?) ?? 0).toDouble(),
+    );
     String formatDate(Timestamp timestamp) {
       final date = timestamp.toDate();
       return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
@@ -844,77 +849,71 @@ class SalesReturnServiceDetailsScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 17),
-                decoration: const BoxDecoration(
-                  borderRadius: BorderRadius.only(
-                      bottomLeft:Radius.circular(16),
-                      bottomRight: Radius.circular(16)),
-                  color: whiteFFFF,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: "Change Water Reservoir",
-                          fontSize: 12,
-                          fontweight: FontWeight.w400,
-                          color: black1111,
-                        ),
+              Consumer<Servicerequestcontrollers>(
+                  builder: (context, provider, child) {
+                    return Container(
+                      padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 17),
+                      decoration: const BoxDecoration(
+                        borderRadius: BorderRadius.only(
+                            bottomLeft:Radius.circular(16),
+                            bottomRight: Radius.circular(16)),
+                        color: whiteFFFF,
+                      ),
+                      child:
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ListView.builder(
+                              shrinkWrap: true,
+                              itemCount: request.charges.length,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemBuilder: (context, index) {
+                                final item = request.charges[index];
+                                return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: item['SERVICE_NAME'] ?? '',
+                                      fontSize: 12,
+                                      fontweight: FontWeight.w400,
+                                      color: black1111,
+                                    ),
 
-                        Text_Widget(
-                          text: "3 AED",
-                          fontSize: 13,
-                          fontweight: FontWeight.w400,
-                          color: black1111,
-                        ),
-                      ],
-                    ),
-                    sizedBoxHT16,
-                    const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: "Service Charge",
-                          fontSize: 12,
-                          fontweight: FontWeight.w400,
-                          color: black1111,
-                        ),
+                                    Text_Widget(
+                                      text: "${(item['SERVICE_AMOUNT'] as num?)?.toStringAsFixed(2) ?? '0.00'} AED",
+                                      fontSize: 13,
+                                      fontweight: FontWeight.w400,
+                                      color: black1111,
+                                    ),
+                                  ],
+                                );
+                              }
+                          ),
+                          const Divider(
+                            height: 0.9,
+                            color: greyE8E8,
+                          ),
+                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: "Total Amount",
+                                fontSize: 16,
+                                fontweight: FontWeight.w600,
+                                color: blue2C3F,
+                              ),
 
-                        Text_Widget(
-                          text: "1 AED",
-                          fontSize: 13,
-                          fontweight: FontWeight.w400,
-                          color: black1111,
-                        ),
-                      ],
-                    ),
-                    sizedBoxHT16,
-                    const Divider(
-                      height: 0.9,
-                      color: greyE8E8,
-                    ),
-                    sizedBoxHT16,
-                    const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: "Total Amount",
-                          fontSize: 16,
-                          fontweight: FontWeight.w600,
-                          color: blue2C3F,
-                        ),
+                              Text_Widget(
+                                text:totalAmountsss.toString(),
+                                fontSize: 16,
+                                fontweight: FontWeight.w600,
+                                color: blue2C3F,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
 
-                        Text_Widget(
-                          text: "4 AED",
-                          fontSize: 16,
-                          fontweight: FontWeight.w600,
-                          color: blue2C3F,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                    );
+                  }
               ),
               sizedBoxHT16,
             ],

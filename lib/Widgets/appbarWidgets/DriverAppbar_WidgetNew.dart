@@ -44,20 +44,55 @@ class DriverAppbar_WidgetNew extends StatelessWidget
         titleSpacing: 0,
         leading: InkWell(
           onTap: () {
-            callNext(ProfileScreenForDriver(userId: addedById,userName: addedByName,userPhone: addedByPhone,), context);
+            callNext(
+              ProfileScreenForDriver(
+                userId: addedById,
+                userName: addedByName,
+                userPhone: addedByPhone,
+              ),
+              context,
+            );
           },
           child: Transform.scale(
             scale: 0.6,
             child: CircleAvatar(
               radius: 15,
               backgroundColor: Colors.white,
-              backgroundImage: value.currentStaffDetails != null &&
-                      value.currentStaffDetails!.staffImage.isNotEmpty
-                  ? NetworkImage(value.currentStaffDetails!.staffImage)
-                  : AssetImage('assets/person.png') as ImageProvider,
+              child: ClipOval(
+                child: value.currentStaffDetails != null &&
+                    value.currentStaffDetails!.staffImage.isNotEmpty
+                    ? Image.network(
+                  value.currentStaffDetails!.staffImage,
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                  loadingBuilder: (context, child, loadingProgress) {
+                    if (loadingProgress == null) {
+                      return child;
+                    } else {
+                      return const Center(
+                        child: SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  errorBuilder: (context, error, stackTrace) {
+                    return Image.asset('assets/person.png', fit: BoxFit.cover);
+                  },
+                )
+                    : Image.asset('assets/person.png', fit: BoxFit.cover),
+              ),
             ),
           ),
         ),
+
+
         title: FittedBox(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.start,

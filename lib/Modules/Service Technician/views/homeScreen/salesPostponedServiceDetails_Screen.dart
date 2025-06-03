@@ -15,6 +15,7 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../../Salesman/models/serviceRequestSalesman.dart';
 import '../../Widgets/serviceTech_Alertwidget_Screen.dart';
 import '../../controllers/serviceTech_Provider.dart';
@@ -35,6 +36,10 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final double totalAmountsss = request.charges.fold<double>(
+      0,
+          (sum, item) => sum + ((item['SERVICE_AMOUNT'] as num?) ?? 0).toDouble(),
+    );
     String formatDate(Timestamp timestamp) {
       final date = timestamp.toDate();
       return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
@@ -944,156 +949,71 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16,),
-                      Container(
-                        width: width,
-                        padding: const EdgeInsets.symmetric(vertical: 15,horizontal: 15),
-                        decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(42),
-                            color: whiteF4F4
-                        ),
-                        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text_Widget(
-                              text: 'Change Water Reservoir',
-                              fontSize: 12,
-                              fontweight: FontWeight.w400,
-                              color: black1111,
-                            ),
-                            SizedBox(
-                              width: width/3.8,
-                              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  const Text_Widget(
-                                    text: "3 AED",
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w600,
-                                    color: black1111,
-                                  ),
-                                  Image.asset("assets/images/delete.png",scale: 3,)
-                                ],
+                      Consumer<Servicerequestcontrollers>(
+                          builder: (context, provider, child) {
+                            return Container(
+                              padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 17),
+                              decoration: const BoxDecoration(
+                                borderRadius: BorderRadius.only(
+                                    bottomLeft:Radius.circular(16),
+                                    bottomRight: Radius.circular(16)),
+                                color: whiteFFFF,
                               ),
-                            )
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16,),
-                      Container(
-                        width: width,
-                        padding: const EdgeInsets.symmetric(vertical: 15,horizontal: 15),
-                        decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(42),
-                            color: whiteF4F4
-                        ),
-                        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text_Widget(
-                              text: 'Service Charge',
-                              fontSize: 12,
-                              fontweight: FontWeight.w400,
-                              color: black1111,
-                            ),
-                            SizedBox(
-                              width: width/3.8,
-                              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              child:
+                              Column(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Text_Widget(
-                                    text: "1 AED",
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w600,
-                                    color: black1111,
-                                  ),
-                                  Image.asset("assets/images/delete.png",scale: 3,)
-                                ],
-                              ),
-                            )
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16,),
-                      Container(
-                        width: width,
-                        padding: const EdgeInsets.symmetric(vertical: 15,horizontal: 15),
-                        decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(42),
-                            color: whiteF4F4
-                        ),
-                        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text_Widget(
-                              text: 'Wiring and Connectors',
-                              fontSize: 12,
-                              fontweight: FontWeight.w400,
-                              color: black1111,
-                            ),
-                            SizedBox(
-                              width: width/3.2,
-                              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Container(
-                                    height:30,
-                                    width: 84,
-                                    decoration:BoxDecoration(
-                                      borderRadius: BorderRadius.circular(10),
-                                      color: whiteFFFF,
-                                    ),
-                                    padding:const EdgeInsets.symmetric(vertical: 6,horizontal: 9),
-                                    child: TextFormField(
+                                  ListView.builder(
+                                      shrinkWrap: true,
+                                      itemCount: request.charges.length,
+                                      physics: const NeverScrollableScrollPhysics(),
+                                      itemBuilder: (context, index) {
+                                        final item = request.charges[index];
+                                        return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                              text: item['SERVICE_NAME'] ?? '',
+                                              fontSize: 12,
+                                              fontweight: FontWeight.w400,
+                                              color: black1111,
+                                            ),
 
-                                      decoration: InputDecoration(
-                                        contentPadding: const EdgeInsets.only(top:10),
-                                        hintText: "Enter Amount",
-                                        hintStyle: GoogleFonts.poppins(
-                                          fontWeight: FontWeight.w400,
-                                          fontSize: 12,
-                                          color: grey5454,
-                                        ),
-                                        border: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(12),
-                                          borderSide: const BorderSide(color: Colors.transparent),
-                                        ),
-                                        enabledBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(12),
-                                          borderSide: const BorderSide(color: Colors.transparent),
-                                        ),
-                                        focusedBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(12),
-                                          borderSide: const BorderSide(color: Colors.transparent),
-                                        ),
-                                        disabledBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(12),
-                                          borderSide: const BorderSide(color: Colors.transparent),
-                                        ),
-                                      ),
-                                    ),
+                                            Text_Widget(
+                                              text: "${(item['SERVICE_AMOUNT'] as num?)?.toStringAsFixed(2) ?? '0.00'} AED",
+                                              fontSize: 13,
+                                              fontweight: FontWeight.w400,
+                                              color: black1111,
+                                            ),
+                                          ],
+                                        );
+                                      }
                                   ),
-                                  const Icon(Icons.add,size: 23,color: blue2C3F,)
+                                  const Divider(
+                                    height: 0.9,
+                                    color: greyE8E8,
+                                  ),
+                                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: "Total Amount",
+                                        fontSize: 16,
+                                        fontweight: FontWeight.w600,
+                                        color: blue2C3F,
+                                      ),
+
+                                      Text_Widget(
+                                        text:totalAmountsss.toString(),
+                                        fontSize: 16,
+                                        fontweight: FontWeight.w600,
+                                        color: blue2C3F,
+                                      ),
+                                    ],
+                                  ),
                                 ],
                               ),
-                            )
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 5,),
-                      Center(
-                        child: Container(
-                          width: width/1.35,
-                          child: const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                text: 'Total Amount',
-                                fontSize: 12,
-                                fontweight: FontWeight.w600,
-                                color: black1111,
-                              ),
-                              Text_Widget(
-                                text: '4 AED',
-                                fontSize: 12,
-                                fontweight: FontWeight.w600,
-                                color: black1111,
-                              ),
-                            ],
-                          ),
-                        ),
+
+                            );
+                          }
                       ),
                       const SizedBox(height: 16,),
                       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,

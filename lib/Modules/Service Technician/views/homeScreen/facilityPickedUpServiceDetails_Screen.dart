@@ -28,8 +28,9 @@ class ServiceDetailsScreen2 extends StatelessWidget {
   String userRegion;
   String userDesignation;
    String userPhoto;
+   String from;
   final ServiceRequestSalesMan request;
-   ServiceDetailsScreen2({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,required this.request});
+   ServiceDetailsScreen2({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,required this.from,required this.request});
   Future<void> _selectDate(BuildContext context) async {
     final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
@@ -339,7 +340,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16,),
-
+                 from=='Facility'?
                   Container(
                     width: width,
                     padding: const EdgeInsets.all(16),
@@ -494,7 +495,182 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                         ),
                       ],
                     ),
-                  ),
+                  ):
+                 Container(
+                   width: width,
+                   padding: const EdgeInsets.all(16),
+                   decoration: BoxDecoration(
+                     color: whiteFFFF,
+                     borderRadius: BorderRadius.circular(22),
+                   ),
+                   child: Column(
+                     crossAxisAlignment: CrossAxisAlignment.start,
+                     children: [
+
+                        Align(
+                          alignment: Alignment.topLeft,
+                         child: Text_Widget(
+                           text: 'Service Charge',
+                           fontSize: 14,
+                           fontweight: FontWeight.w600,
+                           color: blue2C3F,
+                         ),
+                       ),
+                       const SizedBox(height: 20),
+
+
+
+                       //— List of added charges ————————————————
+                       Consumer<Servicerequestcontrollers>(
+                         builder: (context, serReq, _) {
+                           return Column(
+                             children: List.generate(serReq.serviceCharges.length, (index) {
+                               final service = serReq.serviceCharges[index];
+                               return Padding(
+                                 padding: const EdgeInsets.only(bottom: 12),
+                                 child: Row(
+                                   children: [
+                                     // service name
+                                     SizedBox(
+                                       width:width/2,
+                                       child: Text_Widget(
+                                         text: service['SERVICE_NAME'],
+                                         fontSize: 14,
+                                         fontweight: FontWeight.w400,
+                                         color: black1111,
+                                       ),
+                                     ),
+                                     SizedBox(width: 10,),
+                                     Text_Widget(
+                                       text: '${service['SERVICE_AMOUNT']} AED',
+                                       fontSize: 14,
+                                       fontweight: FontWeight.w600,
+                                       color: blue2C3F,
+                                     ),
+                                     const SizedBox(width: 10),
+                                     // delete icon
+                                     InkWell(
+                                       onTap: () {
+                                         serReq.removeServiceCharge(index);
+                                       },
+                                       child: const Icon(Icons.delete_outline,
+                                           size: 20, color: grey9B9B),
+                                     ),
+                                   ],
+                                 ),
+                               );
+                             }),
+                           );
+                         },
+                       ),
+
+                       //— Input row ——————————————————————————
+                       Consumer<Servicerequestcontrollers>(
+                           builder: (context,serReq,_) {
+                           return Row(
+                             children: [
+
+                               Expanded(
+                                 flex: 2,
+                                 child: Container(
+                                   height: 43,
+                                   decoration: BoxDecoration(
+                                     borderRadius: BorderRadius.circular(12),
+                                     color: greyEBEB,
+                                   ),
+                                   padding: const EdgeInsets.symmetric(horizontal: 12),
+                                   child: TextFormField(
+                                     controller: serReq.serviceNameController,
+                                     decoration: InputDecoration(
+                                       hintText: 'Type Service',
+                                       hintStyle: GoogleFonts.poppins(
+                                           fontSize: 14,
+                                           fontWeight: FontWeight.w400,
+                                           color: grey9B9B),
+                                       border: InputBorder.none,
+                                     ),
+                                   ),
+                                 ),
+                               ),
+                               const SizedBox(width: 8),
+                               // amount field
+                               Expanded(
+                                 child: Container(
+                                   height: 43,
+                                   decoration: BoxDecoration(
+                                     borderRadius: BorderRadius.circular(12),
+                                     color: greyEBEB,
+                                   ),
+                                   padding: const EdgeInsets.symmetric(horizontal: 12),
+                                   child: TextFormField(
+                                     controller: serReq.serviceAmountController,
+                                     keyboardType: TextInputType.number,
+                                     decoration: InputDecoration(
+                                       hintText: 'Enter Amount',
+                                       hintStyle: GoogleFonts.poppins(
+                                           fontSize: 14,
+                                           fontWeight: FontWeight.w200,
+                                           color: grey9B9B),
+                                       border: InputBorder.none,
+                                     ),
+                                   ),
+                                 ),
+                               ),
+                               const SizedBox(width: 8),
+                               // add button
+                               Consumer<Servicerequestcontrollers>(
+                                   builder: (context,serReq,_) {
+                                   return InkWell(
+                                     onTap: (){
+                                       serReq.addServiceChargeToUI(serReq.serviceNameController.text,  serReq.serviceAmountController.text);
+                                     },
+                                     child: Container(
+                                       height: 43,
+                                       width: 43,
+                                       decoration: BoxDecoration(
+                                                // your brand colour
+                                         borderRadius: BorderRadius.circular(12),
+                                       ),
+                                       child: const Icon(Icons.add, color: Colors.black),
+                                     ),
+                                   );
+                                 }
+                               ),
+                             ],
+                           );
+                         }
+                       ),
+
+                       const SizedBox(height: 16),
+                       //— Divider
+                       const Divider(height: 1, color: greyEBEB),
+                       const SizedBox(height: 12),
+
+                       //— Total amount row ————————————————
+                       Row(
+                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                         children: [
+                           const Text_Widget(
+                             text: 'Total Amount',
+                             fontSize: 14,
+                             fontweight: FontWeight.w600,
+                             color: black1111,
+                           ),
+                           Consumer<Servicerequestcontrollers>(
+                             builder: (context, serReq, _) {
+                               return Text_Widget(
+                                 text: '${serReq.totalAmount.toStringAsFixed(2)} AED',
+                                 fontSize: 14,
+                                 fontweight: FontWeight.w600,
+                                 color: black1111,
+                               );
+                             },
+                           ),
+                         ],
+                       ),
+                     ],
+                   ),
+                 ),
 
 
 
@@ -540,7 +716,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                     ),
                     child:  Center(
                       child: Text_Widget(
-                        text: 'Skip',
+                        text: from == 'Sales' ? 'Cancel' : 'Skip',
                         fontSize: font14,
                         color: blue2C3F,
                         fontweight: wt600,),
@@ -551,9 +727,35 @@ class ServiceDetailsScreen2 extends StatelessWidget {
               }
             ),
             Consumer<MainProvider>(
-              builder: (context,mainPro,_) {
+              builder: (context, mainPro, _) {
                 return InkWell(
                   onTap: () async {
+                    final serviceReqPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
+                    if (from == 'Sales') {
+                      // Handle Sales flow: Add service charges and set to Awaiting Approval
+                       serviceReqPro.addServiceCharge(request.serviceRequestId);
+                      await serviceReqPro.awaitApprovalRequest(request.serviceRequestId);
+                      await serviceReqPro.fetchCustomerApprovalServiceRequests(userRouteNumber);
+                      mainPro.setServiceTechCategory("Awaiting Approval");
+                      callNextReplacement(
+                        ServiceTechnicianHomeScreen(
+                          selectedServiceCategory: "Awaiting Approval",
+                          userId: userId,
+                          userName: userName,
+                          userPhone: userPhone,
+                          userRouteNumber: userRouteNumber,
+                          userRegionId: userRegionId,
+                          userRegion: userRegion,
+                          userDesignation: userDesignation,
+                          userPhoto: userPhoto,
+                        ),
+                        context,
+                      );
+                      mainPro.setServiceTechCategory("Awaiting Approval");
+                      return; // Exit the callback to skip date/time logic
+                    }
+
+                    // Non-Sales flow: Validate date and time, update to In Progress
                     final dateStr = SerTechPro.selectedDateController.text.trim();
                     final timeStr = SerTechPro.selectedTimeController.text.trim();
 
@@ -566,10 +768,9 @@ class ServiceDetailsScreen2 extends StatelessWidget {
 
                     DateTime eta;
                     try {
-                       eta = DateFormat('dd/MM/yyyy hh:mm a').parse(
+                      eta = DateFormat('dd/MM/yyyy hh:mm a').parse(
                         "${SerTechPro.selectedDateController.text} ${SerTechPro.selectedTimeController.text}",
                       );
-                      // Use eta...
                     } on FormatException {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Invalid date/time format')),
@@ -577,47 +778,43 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                       return;
                     }
 
-                    serviceReqPro.inProgressRequest(request.serviceRequestId,eta);
-
-
-
-                    serviceReqPro.fetchInProgressServiceRequests(userRouteNumber);
+                    await serviceReqPro.inProgressRequest(request.serviceRequestId, eta);
+                    await serviceReqPro.fetchInProgressServiceRequests(userRouteNumber);
                     mainPro.setServiceTechCategory("In Progress");
-                    // Navigate away …
                     callNextReplacement(
                       ServiceTechnicianHomeScreen(
                         selectedServiceCategory: "In Progress",
-                        userId:        userId,
-                        userName:      userName,
-                        userPhone:     userPhone,
+                        userId: userId,
+                        userName: userName,
+                        userPhone: userPhone,
                         userRouteNumber: userRouteNumber,
-                        userRegionId:  userRegionId,
-                        userRegion:    userRegion,
+                        userRegionId: userRegionId,
+                        userRegion: userRegion,
                         userDesignation: userDesignation,
-                        userPhoto:     userPhoto,
+                        userPhoto: userPhoto,
                       ),
                       context,
                     );
                     mainPro.setServiceTechCategory("In Progress");
                   },
-
                   child: Container(
-                    width: width/2.25,
+                    width: width / 2.25,
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(50),
-                        color: blue2C3F
+                      borderRadius: BorderRadius.circular(50),
+                      color: blue2C3F,
                     ),
                     child: Center(
                       child: Text_Widget(
-                        text: 'update',
+                        text: from == 'Sales' ? 'Send Request' : 'Update',
                         fontSize: font14,
                         color: whiteFFFF,
-                        fontweight: wt600,),
+                        fontweight: wt600,
+                      ),
                     ),
                   ),
                 );
-              }
+              },
             ),
           ],
         ),

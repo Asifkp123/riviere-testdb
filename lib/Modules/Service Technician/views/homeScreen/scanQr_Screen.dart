@@ -20,8 +20,9 @@ class ScanQrScreen extends StatefulWidget {
   String userRegion;
   String userDesignation;
   String userPhoto;
+  String from;
 
-   ScanQrScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,required this.request});
+   ScanQrScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,required this.request,required this.from});
 
   @override
   State<ScanQrScreen> createState() => _ScanQrScreenState();
@@ -53,7 +54,7 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
          widget.userRouteNumber,
          widget.userRegionId,
          widget.userRegion,
-         widget.userDesignation,widget.userPhoto,widget.request);
+         widget.userDesignation,widget.userPhoto,widget.request,widget.from);
     });
     return Scaffold(
       backgroundColor: whiteFFFF,

@@ -6731,7 +6731,13 @@ class StoreManagerWebProvider with ChangeNotifier {
   TextEditingController unloadedEmptyFiveGallonBottleWareHouseController = TextEditingController();
   TextEditingController loadedEmptyFiveGallonBottleWareHouseController = TextEditingController();
 
-
+  void clearFormFields() {
+    filledFiveGallonBottle.clear();
+    emptyFiveGallonBottle.clear();
+    noonElectronics.clear();
+    remarckController.clear();
+    quantityControllers.forEach((_, controller) => controller.clear());
+  }
 
 
   /// new stock transfer funciotns.................

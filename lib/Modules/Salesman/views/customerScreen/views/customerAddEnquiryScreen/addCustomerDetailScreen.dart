@@ -437,6 +437,7 @@ class Addcustomerdetailscreen extends StatelessWidget {
                 ),
                 TextFormField2_Widget(
                   title: "Building Number",
+                  readOnly: true,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Please enter your Route';

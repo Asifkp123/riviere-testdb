@@ -29,6 +29,7 @@ import '../../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../../Salesman/models/serviceRequestSalesman.dart';
 import '../../Widgets/serviceTech_Alertwidget_Screen.dart';
+import 'SalesAwaitApprovalServiceDetailsScreen.dart';
 import 'facilityInProgressServiceDetails_Screen.dart';
 import 'facilityPendingServiceDetails_Screen.dart';
 import 'facilityPostponedServiceDetails_Screen.dart';
@@ -211,7 +212,7 @@ class IssueListScreen extends StatelessWidget {
           userRegionId: userRegionId,
           userRegion: userRegion,
           userDesignation: userDesignation,
-            userPhoto: userPhoto,request: request,
+            userPhoto: userPhoto,request: request,from:'Facility'
 
         );
       case 'SERVICE_PENDING':
@@ -310,7 +311,9 @@ class IssueListScreen extends StatelessWidget {
                             ),
                           );
                         },
-                        child: IssueCard(
+                        child: (request.requestStatus == "PENDING" || request.requestStatus == "APPROVAL WAITING")
+                            ? SizedBox.shrink()
+                            : IssueCard(
                           request: request,
                           statusImageMap: statusImageMap,
                         ),
@@ -337,15 +340,14 @@ class IssueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
     String formatDate(Timestamp timestamp) {
       final date = timestamp.toDate();
       return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
     }
     String formattedDate = '';
     String formattedTime = '';
-    if (request.requestStatus == "PENDING" && request.requestStatus == "APPROVAL WAITING") {
-      return const SizedBox.shrink();
-    }
+
     if (request.serviceDate is Timestamp) {
       final DateTime estimatedTime = (request.serviceDate as Timestamp).toDate();
       formattedDate = DateFormat("dd-MM-yyyy").format(estimatedTime);
@@ -375,6 +377,7 @@ class IssueCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
+                  // text: request.serviceRequestId,
                   text: request.serviceRequestId,
                   fontSize: font16,
                   color: blue2C3F,
@@ -805,11 +808,11 @@ class SalesIssueListScreen extends StatelessWidget {
           userRegionId: userRegionId,
           userRegion: userRegion,
           userDesignation: userDesignation,
-          userPhoto: userPhoto,request: request,
+          userPhoto: userPhoto,request: request,from:'Sales'
 
         );
       case 'Awaiting Customer Approval':
-        return ScanQrScreen(
+        return SalesAwaitApprovalServiceDetailsScreen(
           userId: userId,
           userName: userName,
           userPhone: userPhone,
@@ -1646,7 +1649,7 @@ class IssueListScreenPickedUp extends StatelessWidget {
                         userRegionId: userRegionId,
                         userRegion: userRegion,
                         userDesignation: userDesignation,
-                        userPhoto: userPhoto,request: request,)
+                        userPhoto: userPhoto,request: request,from:'Facility')
                         : OtherBrandProductScreen(
                         userId: userId,
                         userName: userName,
@@ -2315,7 +2318,7 @@ class SalesIssueListScreenPickedUp extends StatelessWidget {
                       userRegionId: userRegionId,
                       userRegion: userRegion,
                       userDesignation: userDesignation,
-                      userPhoto: userPhoto,request: request,)
+                      userPhoto: userPhoto,request: request,from:'Sales')
                         : OtherBrandProductScreen(
                         userId: userId,
                         userName: userName,
@@ -8196,7 +8199,7 @@ Widget _getContentForAwaitSelectedCategoryForServiceTech(
     case "Facility":
       return SizedBox(); // or Container()
 
-    case "Sales":
+    case "Sale":
       return SalesIssueListScreenAwait(
         userId: userId,
         userName: userName,
@@ -8608,7 +8611,7 @@ class SalesIssueListScreenAwait extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                 child: InkWell(
                   onTap:(){
-                    callNext(SalesCompletedServiceDetailsScreen(userId: userId,
+                    callNext(SalesAwaitApprovalServiceDetailsScreen(userId: userId,
                         userName: userName,
                         userPhone: userPhone,
                         userRouteNumber: userRouteNumber,
@@ -8661,7 +8664,7 @@ class SalesIssueCardAwait extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -8674,9 +8677,9 @@ class SalesIssueCardAwait extends StatelessWidget {
                 Column(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                       decoration: BoxDecoration(
-                        color: greenFCE6,
+                        color:orange9501.withOpacity(0.06),
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Row(
@@ -8684,13 +8687,13 @@ class SalesIssueCardAwait extends StatelessWidget {
                         children: [
                           Text_Widget(
                             text: 'Awaiting Customer Approval',
-                            fontSize: 12,
+                            fontSize: 10,
                             fontweight: FontWeight.w400,
-                            color: greenA140,
+                            color: orange9501,
                           ),
                           sizedBoxWT3,
                           Image.asset(
-                            'assets/images/pending.png',
+                            'assets/images/avg_pace.png',
                             scale: 4.5,
                           ),
                         ],

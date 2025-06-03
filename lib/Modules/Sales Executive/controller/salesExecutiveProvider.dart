@@ -5599,7 +5599,16 @@ notifyListeners();
     notifyListeners();
   }
 
-
+  bool isLoadingInvoice=false;
+  invoiceLoader(bool value){
+    isLoadingInvoice=value;
+    notifyListeners();
+  }
+  bool isLoadingAgreement=false;
+  agreementLoader(bool value){
+    isLoadingAgreement=value;
+    notifyListeners();
+  }
 }
 class UpdateButtonState {
   static bool isProcessing = false;
