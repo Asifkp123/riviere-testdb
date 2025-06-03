@@ -3247,7 +3247,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           }
         }
 
-        Map<String, Map<String, dynamic>> allBillsData = await fetchAllBillsAtOnce(customerIds);
+        Map<String, Map<String, dynamic>> allBillsData = await fetchAmountDsrDate(customerIds);
 
         for (var element in snapshot.docs) {
           Map<String, dynamic> map = element.data() as Map<String, dynamic>;
@@ -3477,7 +3477,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   // }
 
 
-  Future<Map<String, Map<String, dynamic>>> fetchAllBillsAtOnce(List<String> customerIds) async {
+  Future<Map<String, Map<String, dynamic>>> fetchAmountDsrDate(List<String> customerIds) async {
     try {
       Map<String, Map<String, dynamic>> result = {};
 
