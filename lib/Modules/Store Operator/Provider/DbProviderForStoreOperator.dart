@@ -4235,6 +4235,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     return transferIds.toList();
   }
 
+
   Future<void> getProductsForTransfer(String transferId) async {
     try {
       // Clear existing lists

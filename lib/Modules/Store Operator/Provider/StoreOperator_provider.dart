@@ -51,10 +51,33 @@ class StoreOperator_provider with ChangeNotifier {
   int _selectedTabIndex = 0;
 
   int get selectedTabIndex => _selectedTabIndex;
+ final TextEditingController _routesearchController = TextEditingController();
+  final TextEditingController _execsearchController = TextEditingController();
+
+
+  TextEditingController get routesearchController => _routesearchController;
+  TextEditingController get execsearchController => _execsearchController;
+
+
+
+  void clearSearchControllers() {
+    _routesearchController.clear();
+    _execsearchController.clear();
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _routesearchController.dispose();
+    _execsearchController.dispose();
+    super.dispose();
+  }
 
   void updateTabIndex(int index) {
     _selectedTabIndex = index;
+    clearSearchControllers();
     notifyListeners();
+
   }
 
 
