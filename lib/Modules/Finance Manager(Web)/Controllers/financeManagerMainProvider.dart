@@ -1435,31 +1435,22 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   /// Date Filtter ........
 
-  DateTime? selectedFromDate;
   DateTime? selectedToDate;
-  TextEditingController fromDateController = TextEditingController();
   TextEditingController toDateController = TextEditingController();
-
-  void filterByDateRange() {
-    if (selectedFromDate == null && selectedToDate == null) {
+  void filterByExactDate() {
+    if (selectedToDate == null) {
       filteredSettlements = List.from(settlements);
     } else {
       filteredSettlements = settlements.where((settlement) {
-
         DateTime settlementDate = settlement.addedDate ?? DateTime.now();
 
-        bool isAfterFromDate = selectedFromDate == null ||
-            settlementDate.isAfter(selectedFromDate!) ||
-            settlementDate.isAtSameMomentAs(selectedFromDate!);
+        bool matches = settlementDate.year == selectedToDate!.year &&
+            settlementDate.month == selectedToDate!.month &&
+            settlementDate.day == selectedToDate!.day;
 
-        bool isBeforeToDate = selectedToDate == null ||
-            settlementDate.isBefore(selectedToDate!.add(Duration(days: 1))) ||
-            settlementDate.isAtSameMomentAs(selectedToDate!);
-
-        return isAfterFromDate && isBeforeToDate;
+        return matches;
       }).toList();
     }
-
 
     if (settlementSearchQuery.isNotEmpty) {
       searchSettlements(settlementSearchQuery);
@@ -1468,43 +1459,36 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
   }
 
-
-  Future<void> selectFromDate(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: selectedFromDate ?? DateTime.now(),
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
-    );
-
-    if (picked != null) {
-      selectedFromDate = picked;
-      fromDateController.text = "${picked.day}/${picked.month}/${picked.year}";
-      filterByDateRange();
-    }
-  }
-
   Future<void> selectToDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: selectedToDate ?? DateTime.now(),
-      firstDate: selectedFromDate ?? DateTime(2020),
+      firstDate: DateTime(2020),
       lastDate: DateTime.now(),
     );
 
     if (picked != null) {
       selectedToDate = picked;
       toDateController.text = "${picked.day}/${picked.month}/${picked.year}";
-      filterByDateRange();
+
+      print("Selected Date: ${picked.toString()}");
+      print("Total settlements: ${settlements.length}");
+
+      if (settlements.isEmpty) {
+        await fetchSettlementsForRoute();
+      }
+      filterByExactDate();
+
+      print("Filtered settlements: ${filteredSettlements.length}");
     }
   }
 
+// Clear filter function
   void clearDateFilter() {
-    selectedFromDate = null;
     selectedToDate = null;
-    fromDateController.clear();
     toDateController.clear();
-    filterByDateRange();
+    filteredSettlements = List.from(settlements);
+    notifyListeners();
   }
   var outputDateFormat = DateFormat('dd-MM-yyyy');
 
@@ -3756,6 +3740,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+
+  /// HeadCasheier Details page functions..........
+
+  ///
 
 }
 

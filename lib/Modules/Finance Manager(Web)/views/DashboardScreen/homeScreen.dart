@@ -180,130 +180,127 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                       ),
                     ),
                     SizedBox(width: 10),
-                   if (sidebarProvider.selectedIndex == 2) ...[
-                    Row(
-                      children: [
-                        Container(
-                          width: 150,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(30.0),
+                    if (sidebarProvider.selectedIndex == 2) ...[
+                      Row(
+                        children: [
+                          Container(
+                            width: 150,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(30.0),
+                              ),
+                              color: whiteFFFF,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.5),
+                                  spreadRadius: 1,
+                                  blurRadius: 2,
+                                  offset: Offset(0, 1),
+                                ),
+                              ],
                             ),
-                            color: whiteFFFF,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: TextField(
-                            controller: value.toDateController,
-                            readOnly: true,
-                            onTap: () {
-                              value.selectToDate(context);
-                              value.clearSettlementSearch();
-                              value.clearSearch();
-                            },
-                            decoration: InputDecoration(
-                              hintText: 'Select Date',
-                              prefixIcon: Icon(
-                                Icons.calendar_today,
-                                color: Colors.grey[600],
-                                size: 18,
-                              ),
-                              suffixIcon: value.selectedToDate != null
-                                  ? IconButton(
-                                icon: Icon(Icons.clear, size: 16),
-                                onPressed: () {
-                                  value.selectedToDate = null;
-                                  value.toDateController.clear();
-                                  value.filterByDateRange();
-                                },
-                              )
-                                  : null,
-                              border: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey5454),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
+                            child: TextField(
+                              controller: value.toDateController,
+                              readOnly: true,
+                              onTap: () {
+                                value.selectToDate(context);
+                                value.clearSettlementSearch();
+                                value.clearSearch();
+                              },
+                              decoration: InputDecoration(
+                                hintText: 'Select Date',
+                                prefixIcon: Icon(
+                                  Icons.calendar_today,
+                                  color: Colors.grey[600],
+                                  size: 18,
+                                ),
+                                suffixIcon: value.selectedToDate != null
+                                    ? IconButton(
+                                  icon: Icon(Icons.clear, size: 16),
+                                  onPressed: () {
+                                    value.clearDateFilter();
+                                  },
+                                )
+                                    : null,
+                                border: OutlineInputBorder(
+                                  borderSide: BorderSide(color: grey5454),
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(30.0),
+                                  ),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(color: grey5454),
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(30.0),
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(30.0)),
                                 ),
                               ),
-                              enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey5454),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
+                            ),
+                          ),
+                          sizedBoxWT15,
+                          Center(
+                            child: InkWell(
+                              onTap: () {
+                                value.downloadRouteReportPDF(context, value);
+                              },
+                              child: Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.2),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 8,
+                                      spreadRadius: 0,
+                                    ),
+                                  ],
                                 ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                                child: Center(
+                                    child: Image.asset(
+                                      "assets/images/vscode-icons_file-type-pdf2.png",
+                                      scale: 4,
+                                    )),
                               ),
                             ),
                           ),
-                        ),
-                        sizedBoxWT15,
-                        Center(
-                          child: InkWell(
-                            onTap: () {
-                              value.downloadRouteReportPDF(context, value);
-                            },
-                            child: Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(8),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.2),
-                                    offset: Offset(0, 4),
-                                    blurRadius: 8,
-                                    spreadRadius: 0,
-                                  ),
-                                ],
+                          sizedBoxWT10,
+                          Center(
+                            child: InkWell(
+                              onTap: () {
+                                value.downloadRouteReportExcel(context, value);
+                              },
+                              child: Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.2),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 8,
+                                      spreadRadius: 0,
+                                    ),
+                                  ],
+                                ),
+                                child: Center(
+                                    child: Image.asset(
+                                      "assets/images/vscode-icons_file-type-excel.png",
+                                      scale: 4,
+                                    )),
                               ),
-                              child: Center(
-                                  child: Image.asset(
-                                    "assets/images/vscode-icons_file-type-pdf2.png",
-                                    scale: 4,
-                                  )),
                             ),
                           ),
-                        ),
-                        sizedBoxWT10,
-                        Center(
-                          child: InkWell(
-                            onTap: () {
-                              value. downloadRouteReportExcel(context, value);
-
-                            },
-                            child: Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(8),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.2),
-                                    offset: Offset(0, 4),
-                                    blurRadius: 8,
-                                    spreadRadius: 0,
-                                  ),
-                                ],
-                              ),
-                              child: Center(
-                                  child: Image.asset(
-                                    "assets/images/vscode-icons_file-type-excel.png",
-                                    scale: 4,
-                                  )),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-      ],
+                        ],
+                      ),
+                    ],
                     if (sidebarProvider.selectedIndex == 3) ...[
                       Row(
                         children: [
@@ -424,24 +421,6 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                       StatusDropDown()
                     ],
                     SizedBox(width: 10),
-                    if (value.selectedFromDate != null || value.selectedToDate != null)
-                      Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(30),
-                          color: Colors.red.withOpacity(0.1),
-                        ),
-                        child: IconButton(
-                          onPressed: () {
-                            value.clearDateFilter();
-                          },
-                          icon: Icon(
-                            Icons.filter_alt_off,
-                            color: Colors.red[600],
-                            size: 20,
-                          ),
-                          tooltip: 'Clear Date Filter',
-                        ),
-                      ),
                   ],
                 ),
                 sizedBoxHT10,

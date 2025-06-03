@@ -466,7 +466,7 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForStoreOperator(),
             //  home: SplashScreenForStoreManager(),
-            // home: HomeScreenForAdmin(),
+            home: HomeScreenForAdmin(),
             // home: LoginScreenForCashier(),
             // home: LoopScreen(),
             // home: SplashScreenForCashier(),
@@ -477,7 +477,7 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForHC(),
             //  home: LoginScreenForHC(),
             // home:LoginScreenForStoreManager(),
-            home:SplashScreenForFinanceManager(),
+            // home:SplashScreenForFinanceManager(),
           );
         });
   }
