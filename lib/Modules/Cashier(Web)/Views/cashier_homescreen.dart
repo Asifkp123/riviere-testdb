@@ -339,11 +339,15 @@ class CashierHomeScreen extends StatelessWidget {
                                 final staffIdToUse = selectedSalesman != null ? selectedSalesman.staffId : docId;
                                 final staffNameToUse = selectedSalesman != null ? selectedSalesman.staffName : staffName;
                                 print("Selected Staff ID (ROUTE): $staffIdToUse");
-
+                                cashierProvider.creditSearchController.clear();
+                                cashierProvider.filterStartDate = null;
+                                cashierProvider.filterEndDate = null;
                                 callNext(CreditSettlementScreen(staffId: staffIdToUse,route: routeNumber,staffName: staffNameToUse,routeList: routeList,isSelectedStaff: true), context);
                               } else if (fromWhere == 'SALES_EXECUTIVE') {
                                 final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
                                 cashierProvider.creditSearchController.clear();
+                                cashierProvider.filterStartDate = null;
+                                cashierProvider.filterEndDate = null;
                                 callNext(CreditSettlementScreen(staffId: docId,route: routeNumber ,staffName: staffName, routeList: routeList,isSelectedStaff: true), context);
                               }
                             },
