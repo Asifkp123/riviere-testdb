@@ -117,6 +117,7 @@ class PaginationForSettlementWidget extends StatelessWidget {
   }
 
   Widget _buildPageNumber(BuildContext context, int pageNum, int currentPage, CashierSettlementProvider provider) {
+    print(pageNum+currentPage);
     bool isSelected = pageNum == currentPage;
 
     return Padding(
