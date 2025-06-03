@@ -3305,6 +3305,16 @@ loadSalesReport(bool value){
   isLoadSalesReport=value;
   notifyListeners();
 }
+  searchBySalesCashReport(String query){
+    filterSalesReportListForSe = salesReportListForSe.where((element) =>
+    element.buildingName.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerType.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerName.toLowerCase().contains(query.toLowerCase()) ||
+        element.phone.toString().contains(query.toString()) ||
+        element.roomNumber.toString().contains(query) ||
+        element.floorNumber.toString().contains(query)).toList();
+    notifyListeners();
+  }
   List<SalesReportModelForSe>salesReportListForSe=[];
   List<SalesReportModelForSe>filterSalesReportListForSe=[];
   bool isLoadSalesReport=false;

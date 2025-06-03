@@ -53,13 +53,13 @@ class SalesByCashScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       flex: 2,
-                      child: Consumer<SaleReportScreenProvider>(
+                      child: Consumer<SalesExecutiveProvider>(
                           builder: (context22,reportPro,child) {
                             return SearchBar_Widget(
                               length: width,
                               label: "Search",
                               onChanged: (text){
-                                reportPro.searchByCashReport(text);
+                                reportPro.searchBySalesCashReport(text);
                               },
                             );
                           }
