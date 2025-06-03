@@ -70,8 +70,8 @@ class NavBarScreen_Driver extends StatelessWidget {
             addedByName:userName,
             addedByPhone: userPhone,
             title: driverProvider.currentStaffDetails?.staffName ?? "User Name",
-            subtitle: driverProvider.currentStaffDetails?.staffPhoneNumber ??
-                "Phone Number",
+            subtitle: driverProvider.currentStaffDetails?.staffRoute.first ??
+                "Route",
             height: 66,
           ),
           body: _pages[driverProvider.selectedIndex],

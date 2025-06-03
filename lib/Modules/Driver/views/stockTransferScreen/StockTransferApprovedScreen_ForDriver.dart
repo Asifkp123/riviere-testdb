@@ -125,7 +125,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                   ),
                   sizedBoxWT10,
                   Container(
-                      width: width / 3,
+                      width: width / 4,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(6),
                         color: whiteFFFF,
@@ -376,7 +376,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                         child: Column(
                           children: [
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children: [
                                 SizedBox(
                                   child: Column(
@@ -390,7 +390,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                             color: Colors.green,
                                             size: 20,
                                           ),
-                                          sizedBoxWT5,
+                                          sizedBoxWT3,
                                           Text_Widget(
                                             text: item.addedByType == "Driver"
                                                 ? (isReceivingDriver
@@ -422,13 +422,13 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                         text:
                                             item.transferStatus ?? 'no Status',
                                         fontSize: font14,
-                                        fontweight: wt500,
+                                        fontweight: wt400,
                                         color: red30000,
                                       ),
                                       Text_Widget(
                                         text: formattedTime,
                                         fontSize: font14,
-                                        fontweight: wt500,
+                                        fontweight: wt400,
                                         color: grey5454,
                                       ),
                                     ],
