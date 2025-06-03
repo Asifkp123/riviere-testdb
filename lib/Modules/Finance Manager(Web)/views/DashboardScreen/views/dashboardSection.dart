@@ -460,7 +460,7 @@ class Dashboardsection extends StatelessWidget {
                           final region = provider.regionsListForFM[index];
 
                           return FutureBuilder<double>(
-                            future: provider.getRegionTotalAmount(region.regionName),
+                            future: provider.getRegionTotalAmount(region.regionName, value23.selectedDate),
                             builder: (context, snapshot) {
                               double amount = snapshot.data ?? 0.0;
                               return AmountCard(

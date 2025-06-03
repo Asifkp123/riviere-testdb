@@ -51,22 +51,24 @@ import '../loginScreen/loginScreenForFM.dart';
 class DashboardScreenForFinanceManager extends StatelessWidget {
   final String? staffName;
   final String? jobRole;
+  final String? staffId;
   DashboardScreenForFinanceManager({
     this.staffName,
-    this.jobRole
+    this.jobRole,
+    this.staffId
   });
 
-  final List<Widget> sections = [
-    Dashboardsection(),
-    HeadCashiersHome(),
-    FinanceRoutes(),
-    FinanceSettlementTab(),
-    CreditSettlement(),
-    CorporateCustomersScreen()
-  ];
 
   @override
   Widget build(BuildContext context) {
+    final List<Widget> sections = [
+      Dashboardsection(),
+      HeadCashiersHome(),
+      FinanceRoutes(),
+      FinanceSettlementTab(),
+      CreditSettlement(),
+      CorporateCustomersScreen(staffId: staffId ?? '',jobRole: jobRole??'',)
+    ];
     final sidebarProvider = Provider.of<DashboardScreenProvider>(context);
 
     return Consumer<FinanaceManagerMainProvider>(
@@ -178,130 +180,127 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                       ),
                     ),
                     SizedBox(width: 10),
-                   if (sidebarProvider.selectedIndex == 2) ...[
-                    Row(
-                      children: [
-                        Container(
-                          width: 150,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(30.0),
+                    if (sidebarProvider.selectedIndex == 2) ...[
+                      Row(
+                        children: [
+                          Container(
+                            width: 150,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(30.0),
+                              ),
+                              color: whiteFFFF,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.5),
+                                  spreadRadius: 1,
+                                  blurRadius: 2,
+                                  offset: Offset(0, 1),
+                                ),
+                              ],
                             ),
-                            color: whiteFFFF,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: TextField(
-                            controller: value.toDateController,
-                            readOnly: true,
-                            onTap: () {
-                              value.selectToDate(context);
-                              value.clearSettlementSearch();
-                              value.clearSearch();
-                            },
-                            decoration: InputDecoration(
-                              hintText: 'Select Date',
-                              prefixIcon: Icon(
-                                Icons.calendar_today,
-                                color: Colors.grey[600],
-                                size: 18,
-                              ),
-                              suffixIcon: value.selectedToDate != null
-                                  ? IconButton(
-                                icon: Icon(Icons.clear, size: 16),
-                                onPressed: () {
-                                  value.selectedToDate = null;
-                                  value.toDateController.clear();
-                                  value.filterByDateRange();
-                                },
-                              )
-                                  : null,
-                              border: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey5454),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
+                            child: TextField(
+                              controller: value.toDateController,
+                              readOnly: true,
+                              onTap: () {
+                                value.selectToDate(context);
+                                value.clearSettlementSearch();
+                                value.clearSearch();
+                              },
+                              decoration: InputDecoration(
+                                hintText: 'Select Date',
+                                prefixIcon: Icon(
+                                  Icons.calendar_today,
+                                  color: Colors.grey[600],
+                                  size: 18,
+                                ),
+                                suffixIcon: value.selectedToDate != null
+                                    ? IconButton(
+                                  icon: Icon(Icons.clear, size: 16),
+                                  onPressed: () {
+                                    value.clearDateFilter();
+                                  },
+                                )
+                                    : null,
+                                border: OutlineInputBorder(
+                                  borderSide: BorderSide(color: grey5454),
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(30.0),
+                                  ),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(color: grey5454),
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(30.0),
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(30.0)),
                                 ),
                               ),
-                              enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey5454),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
+                            ),
+                          ),
+                          sizedBoxWT15,
+                          Center(
+                            child: InkWell(
+                              onTap: () {
+                                value.downloadRouteReportPDF(context, value);
+                              },
+                              child: Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.2),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 8,
+                                      spreadRadius: 0,
+                                    ),
+                                  ],
                                 ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                                child: Center(
+                                    child: Image.asset(
+                                      "assets/images/vscode-icons_file-type-pdf2.png",
+                                      scale: 4,
+                                    )),
                               ),
                             ),
                           ),
-                        ),
-                        sizedBoxWT15,
-                        Center(
-                          child: InkWell(
-                            onTap: () {
-                              value.downloadRouteReportPDF(context, value);
-                            },
-                            child: Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(8),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.2),
-                                    offset: Offset(0, 4),
-                                    blurRadius: 8,
-                                    spreadRadius: 0,
-                                  ),
-                                ],
+                          sizedBoxWT10,
+                          Center(
+                            child: InkWell(
+                              onTap: () {
+                                value.downloadRouteReportExcel(context, value);
+                              },
+                              child: Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.2),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 8,
+                                      spreadRadius: 0,
+                                    ),
+                                  ],
+                                ),
+                                child: Center(
+                                    child: Image.asset(
+                                      "assets/images/vscode-icons_file-type-excel.png",
+                                      scale: 4,
+                                    )),
                               ),
-                              child: Center(
-                                  child: Image.asset(
-                                    "assets/images/vscode-icons_file-type-pdf2.png",
-                                    scale: 4,
-                                  )),
                             ),
                           ),
-                        ),
-                        sizedBoxWT10,
-                        Center(
-                          child: InkWell(
-                            onTap: () {
-                              value. downloadRouteReportExcel(context, value);
-
-                            },
-                            child: Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(8),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.2),
-                                    offset: Offset(0, 4),
-                                    blurRadius: 8,
-                                    spreadRadius: 0,
-                                  ),
-                                ],
-                              ),
-                              child: Center(
-                                  child: Image.asset(
-                                    "assets/images/vscode-icons_file-type-excel.png",
-                                    scale: 4,
-                                  )),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-      ],
+                        ],
+                      ),
+                    ],
                     if (sidebarProvider.selectedIndex == 3) ...[
                       Row(
                         children: [
@@ -419,27 +418,9 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                       ),
                     ],
                     if (sidebarProvider.selectedIndex == 5)  ...[
-                      RoundedDropdown()
+                      StatusDropDown()
                     ],
                     SizedBox(width: 10),
-                    if (value.selectedFromDate != null || value.selectedToDate != null)
-                      Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(30),
-                          color: Colors.red.withOpacity(0.1),
-                        ),
-                        child: IconButton(
-                          onPressed: () {
-                            value.clearDateFilter();
-                          },
-                          icon: Icon(
-                            Icons.filter_alt_off,
-                            color: Colors.red[600],
-                            size: 20,
-                          ),
-                          tooltip: 'Clear Date Filter',
-                        ),
-                      ),
                   ],
                 ),
                 sizedBoxHT10,
@@ -497,9 +478,10 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                                                     : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
                                                                         ? TotalRecievedAmountDetailScreenForFM()
                                                                         : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
-                                                                            ? PaymentHistory()
+                                                                            ? PaymentHistory(customer: sidebarProvider.selectedStaffForPaymentHisto!,)
                                                                             : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
-                                                                                ? CorporateCustomer2DetailScreen()
+                                                                                ? CorporateCustomer2DetailScreen(
+                          customer: sidebarProvider.customer!,staffId: sidebarProvider.selectedStaffId!,staffJobRole: sidebarProvider.selectedJobRole!,)
                                                                                 : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
                                                                                     ? TotalSalesAmountForHeadCashiers()
                                                                                     : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
@@ -824,59 +806,57 @@ void showProfileDialog2(BuildContext context, String name, String phone) {
   );
 }
 
-class RoundedDropdown extends StatefulWidget {
-  @override
-  _RoundedDropdownState createState() => _RoundedDropdownState();
-}
-
-class _RoundedDropdownState extends State<RoundedDropdown> {
-  final List<String> items = ['Paid', 'Unpaid', 'Pending']; // Dropdown options
-  String selectedValue = 'Paid'; // Default selected value
+class StatusDropDown extends StatelessWidget {
+  final List<String> items = ['All', 'Paid', 'Unpaid'];
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        width: 150,
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: BoxDecoration(
-          color: whiteFFFF,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.5),
-              spreadRadius: 1,
-              blurRadius: 2,
-              offset: const Offset(0, 1), // changes position of shadow
+    return Consumer<FinanaceManagerMainProvider>(
+      builder: (context, provider, child) {
+        return Center(
+          child: Container(
+            width: 150,
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.5),
+                  spreadRadius: 1,
+                  blurRadius: 2,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+              border: Border.all(color: Colors.black, width: .7),
+              borderRadius: BorderRadius.circular(30),
             ),
-          ],
-          border: Border.all(color: Colors.black, width: .7),
-          borderRadius: BorderRadius.circular(30), // Rounded corners
-        ),
-        child: DropdownButtonHideUnderline(
-          child: DropdownButton<String>(
-            focusColor: whiteFFFF,
-            value: selectedValue,
-            icon: const Icon(
-              Icons.keyboard_arrow_down,
-              color: black0000,
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                focusColor: Colors.white,
+                value: provider.selectedPaymentFilter, // Provider-ന്റെ value
+                icon: const Icon(
+                  Icons.keyboard_arrow_down,
+                  color: Colors.black,
+                ),
+                style: TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w500
+                ),
+                onChanged: (String? newValue) {
+                  provider.filterByPaymentStatus(newValue!);
+                },
+                items: items.map<DropdownMenuItem<String>>((String value) {
+                  return DropdownMenuItem<String>(
+                    value: value,
+                    child: Text(value),
+                  );
+                }).toList(),
+              ),
             ),
-            style: TextStyle(color: Colors.black, fontWeight: wt500),
-            onChanged: (String? newValue) {
-              // Update the selected value
-              setState(() {
-                selectedValue = newValue!;
-              });
-            },
-            items: items.map<DropdownMenuItem<String>>((String value) {
-              return DropdownMenuItem<String>(
-                value: value,
-                child: Text(value),
-              );
-            }).toList(),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

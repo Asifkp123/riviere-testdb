@@ -19,7 +19,7 @@ Widget buildAbuDhabi(BuildContext context) {
       sizedBoxHT20,
       InkWell(
         onTap: () {
-          provider.showCorporateCustomer2Screen();
+          // provider.showCorporateCustomer2Screen();
         },
         child: ListView.builder(
           itemCount: name.length,

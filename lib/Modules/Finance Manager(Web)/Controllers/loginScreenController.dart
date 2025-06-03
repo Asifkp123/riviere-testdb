@@ -115,14 +115,17 @@ class LoginScreenProviderFM with ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
 
-      String? staffRegion = prefs.getString('staffRegion');
-      String? staffRegionId = prefs.getString('staffRegionId');
+      String? savedPhone = prefs.getString('staffPhoneNumber');
+      String? savedRegionId = prefs.getString('staffRegionId');
+      String? savedRegion = prefs.getString('staffRegion');
       String? staffName = prefs.getString('staffName');
+      String? staffId = prefs.getString('staffId');
+      String? staffJobRole = prefs.getString('staffJobRole');
       DateTime today = DateTime.now();
       DateTime startDate = DateTime(today.year, today.month, today.day); // Start of today
       DateTime endDate = DateTime(today.year, today.month, today.day, 23, 59, 59, 999);
 
-      callNextReplacement(DashboardScreenForFinanceManager(staffName: staffName),  context);
+      callNextReplacement(DashboardScreenForFinanceManager(staffName: staffName,jobRole: staffJobRole,staffId: staffId,),  context);
     } else {
 
       ScaffoldMessenger.of(context).showSnackBar(

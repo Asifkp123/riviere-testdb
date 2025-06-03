@@ -251,34 +251,34 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
       ],
       isExpanded
           ? [
-              _buildInfoItem(
-                label: 'Authority Name',
-                value:customer.authorityName,
-              ),
-              _buildInfoItem(
-                label: 'Customer ID',
-                value: customer.id,
-              ),
-              _buildInfoItem(
-                label: 'Email',
-                value: customer.emailId,
-              ),
-              _buildInfoItem(
-                label: 'Street Name',
-                value: customer.streetName,
-              ),
-              _buildInfoItem(
-                label: 'Sales Executive',
-                value: customer.staffName,
-              ),
-              _buildInfoItem(
-                label: 'Building Number',
-                value: customer.buildingNumber,
-              ),
-              _buildInfoItem(
-                label: 'Previous Supplier',
-                value: customer.currentSupplier,
-              ),
+        _buildInfoItem(
+          label: 'Authority Name',
+          value:customer.authorityName,
+        ),
+        _buildInfoItem(
+          label: 'Customer ID',
+          value: customer.id,
+        ),
+        _buildInfoItem(
+          label: 'Email',
+          value: customer.emailId,
+        ),
+        _buildInfoItem(
+          label: 'Street Name',
+          value: customer.streetName,
+        ),
+        _buildInfoItem(
+          label: 'Sales Executive',
+          value: customer.staffName,
+        ),
+        _buildInfoItem(
+          label: 'Building Number',
+          value: customer.buildingNumber,
+        ),
+        _buildInfoItem(
+          label: 'Previous Supplier',
+          value: customer.currentSupplier,
+        ),
             ]
           : [],
     );

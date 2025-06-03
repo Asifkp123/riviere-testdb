@@ -21,8 +21,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
     getAssignedRoutesForReport();
     getAllProducts();
     getAllStaffDetails();
-    getPendingData();
-    getApprovedData();
+    // getPendingData();
+    // getApprovedData();
     getAllProductsNameForReport();
     reloadStockTransferDataLists();
     getTransferReport();
@@ -1469,7 +1469,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
     _clearControllers();
     await verifyStockConsistency();
-    getPendingData();
+    // await getPendingData();
     isLoadingStock = false;
     notifyListeners();
   }
@@ -5145,8 +5145,15 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<TransferModel> loadedOnlyPendingList = [];
   List<TransferModel> unloadedOnlyPendingList = [];
   List<TransferModel> loadedAndUnloadedPendingList = [];
+  bool _isLoadingTransferData = false;
+
+  bool get isLoadingTransferData => _isLoadingTransferData;
+
 
   Future<void> getPendingData() async {
+    if (_isLoadingTransferData) return;
+
+    _isLoadingTransferData = true;
     loadedOnlyPendingList.clear();
     unloadedOnlyPendingList.clear();
     loadedAndUnloadedPendingList.clear();
@@ -5199,7 +5206,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     loadedOnlyPendingList.addAll(loadedItems.values);
 
     unloadedOnlyPendingList.addAll(unloadedItems.values);
-
+    _isLoadingTransferData = false;
     notifyListeners();
   }
 
@@ -5706,7 +5713,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
           .where('ADDED_BY_TYPE', whereIn: ["Store Manager", "Store Operator"]);
       query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
+          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+          .where('TRANSFER_STATUS', isLessThanOrEqualTo: 'Approved');
 
       final QuerySnapshot querySnapshot = await query.get();
       for (var doc in querySnapshot.docs) {

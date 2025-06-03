@@ -45,10 +45,10 @@ class StockTransferPending_storeOperator extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-      provider.getPendingData();
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) async{
+    //   final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+    // await provider.getPendingData();
+    // });
 
     return Consumer<DbProviderForStoreOperator>(
         builder: (context, value, child) {
@@ -58,15 +58,56 @@ class StockTransferPending_storeOperator extends StatelessWidget {
             child: Column(
               children: [
                sizedBoxHT10,
-                if (value.loadedOnlyPendingList.isEmpty &&
+                if (value.isLoadingTransferData)
+                  Container(
+                    height: MediaQuery.of(context).size.height * 0.6,
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset('assets/loading.gif', scale: 5),
+                          SizedBox(height: 16),
+                          Text_Widget(
+                            text: "Loading Transfer Data...",
+                            fontSize: font14,
+                            fontweight: wt400,
+                            color: grey5454,
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else if (!value.isLoadingTransferData &&
+                    value.loadedOnlyPendingList.isEmpty &&
                     value.loadedAndUnloadedPendingList.isEmpty &&
                     value.unloadedOnlyPendingList.isEmpty)
-                  Center(
-                    child: Text_Widget(
-                      text: "No Pending",
-                      fontSize: font16,
-                      fontweight: wt500,
-                      color: grey5454,
+                  Container(
+                    height: MediaQuery.of(context).size.height * 0.6,
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.inbox_outlined,
+                            size: 64,
+                            color: grey5454.withOpacity(0.5),
+                          ),
+                          SizedBox(height: 16),
+                          Text_Widget(
+                            text: "No Pending Transfers",
+                            fontSize: font16,
+                            fontweight: wt500,
+                            color: grey5454,
+                          ),
+                          SizedBox(height: 8),
+                          Text_Widget(
+                            text: "All transfers have been processed",
+                            fontSize: font12,
+                            fontweight: wt400,
+                            color:Colors.transparent,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 if (value.loadedOnlyPendingList.isNotEmpty)
