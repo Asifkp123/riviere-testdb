@@ -661,6 +661,26 @@ debugPrint("manualCouponList : ${manualCouponList.length}");
     notifyListeners();
   }
 
+  void toggleSameAsMobileNumber(bool value) {
+    isSameAsMobile = value;
+    if (isSameAsMobile && customerPhoneControllers[0].text.isNotEmpty) {
+      enquiryCustomerWhatsappCt.text = customerPhoneControllers[0].text;
+    } else {
+      enquiryCustomerWhatsappCt.clear();
+    }
+
+    notifyListeners();
+  }
+
+  void updateWhatsAppNumber(String value) {
+    if (isSameAsMobile) {
+      enquiryCustomerWhatsappCt.text = value;
+      notifyListeners();
+    }
+  }
+
+
+
    List<CustomerTypeModel> customerCategoryList = [];
 fetchCustomerCategory(){
   customerCategoryList.clear();
