@@ -61,37 +61,22 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                   width: double.maxFinite,
                   text: "Continue",
                   onPressed: () {
-                    print('🎯 Continue button clicked');
-
-                    // Selected products check ചെയ്യുക
+                    print('Continue button clicked');
                     var selectedPetBottles = saleValue.petBottleList.where((p) => p.isSelected).toList();
                     var selectedAccessories = saleValue.accessoriesList.where((p) => p.isSelected).toList();
-
-                    print('📦 Selected Pet Bottles: ${selectedPetBottles.length}');
                     for (var product in selectedPetBottles) {
                       print('   - ${product.productName}');
                     }
-
-                    print('📦 Selected Accessories: ${selectedAccessories.length}');
                     for (var product in selectedAccessories) {
                       print('   - ${product.productName}');
                     }
-
-                    // QR വേണ്ട products ഉണ്ടോ check ചെയ്യുക
                     bool hasQRProducts = saleValue.checkForQRRequiredProducts();
-                    print('🔍 Has QR Required Products: $hasQRProducts');
-
                     if (hasQRProducts) {
-                      print('✅ Starting QR process...');
                       saleValue.startQRScanningProcess();
-
-                      // QR dialog കാണിക്കുക
                       Future.delayed(Duration(milliseconds: 100), () {
-                        print('🚀 Showing QR Dialog...');
                         saleValue.showQRDialog(context);
                       });
                     } else {
-                      print('❌ No QR products - going back');
                       Navigator.pop(context);
                     }
                   },

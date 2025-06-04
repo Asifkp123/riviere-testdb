@@ -5677,7 +5677,6 @@ notifyListeners();
       print('No QR required products selected');
     }
   }
-
   void onQRScanComplete(String scannedData) {
     String serialNumber = generateSerialNumber();
     if (currentProductForQR != null) {
@@ -5956,18 +5955,27 @@ notifyListeners();
   Future<void> addSerialNumber(String serialNumber, ProductModel product) async {
     try {
       String docId = DateTime.now().millisecondsSinceEpoch.toString();
+      final prefs = await SharedPreferences.getInstance();
+
+      String? userId = prefs.getString('userId');
+      String? userName = prefs.getString('userName');
+      String? phoneNumber = prefs.getString('phoneNumber');
+      String? route =  prefs.getString('route');
+      String? region =   prefs.getString('region');
+      String? regionId = prefs.getString('regionId');
+      String? jobRole = prefs.getString('job_role');
       Map<String, dynamic> serialData = {
         'SERIAL_NUMBER': serialNumber,
         'ADDED_TIME': DateTime.now(),
-        'ADDED_BY': '',
-        'ADDED_BY_NAME': '',
+        'ADDED_BY_ID': userId,
+        'ADDED_BY_TYPE': jobRole,
         'PRODUCT_ID': product.productId,
         'PRODUCT_NAME': product.productName,
         'PRODUCT_IMAGE': product.productImage,
         'PRODUCT_CATEGORY_NAME': product.productCategory,
-        // 'REGION': 'region',
-        // 'CUSTOMER_ID': 'customerId',
-        'DOC_ID': docId, // Sales document reference
+        'ADDED_BY_REGION': region,
+        'ADDED_BY_REGION_ID': regionId,
+        'DOC_ID': docId,
       };
 
       await FirebaseFirestore.instance
