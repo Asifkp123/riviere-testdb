@@ -92,7 +92,7 @@ class StockTransferPendingStoreWeb extends StatelessWidget {
                                   text: transfer.transferStatus?? 'No Status',
                                   fontSize: font14,
                                   fontweight: wt500,
-                                  color: greenB315,
+                                  color:transfer.transferStatus=='Pending'? Colors.red:green00A82A,
                                 ),
                                 Text_Widget(
                                   text: value.formatTime(transfer.addedDate ?? 'No Time'),
