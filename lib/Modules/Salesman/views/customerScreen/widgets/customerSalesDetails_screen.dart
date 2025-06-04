@@ -45,12 +45,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Consumer<SalesExecutiveProvider>(
             builder: (context23,salesExecutiveProvider,child) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (salesExecutiveProvider.isShowingQRDialog &&
-                    salesExecutiveProvider.currentProductForQR != null) {
-                  salesExecutiveProvider.showQRDialog(context);
-                }
-              });
+
               return Column(
                 children: [
                   Container(

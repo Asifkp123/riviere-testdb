@@ -80,3 +80,55 @@ class ExistingProductModel {
       this.productFacilityQuantity,
       );
 }
+
+
+class SerialNumberModel {
+  final String serialNumber;
+  final String productId;
+  final String productName;
+  final String productImage;
+  final String productCategory;
+  final DateTime addedTime;
+  final String addedByName;
+  final String addedByRegion;
+  final String? phoneNumber;
+  final String? route;
+  final String? routeId;
+
+  SerialNumberModel({
+    required this.serialNumber,
+    required this.productId,
+    required this.productName,
+    required this.productImage,
+    required this.productCategory,
+    required this.addedTime,
+    required this.addedByName,
+    required this.addedByRegion,
+    this.phoneNumber,
+    this.route,
+    this.routeId,
+  });
+
+
+  Map<String, dynamic> toFirebaseMap(String userId, String regionId, String jobRole) {
+    String docId = DateTime.now().millisecondsSinceEpoch.toString();
+    return {
+      'SERIAL_NUMBER': serialNumber,
+      'ADDED_TIME': addedTime,
+      'ADDED_BY_ID': userId,
+      'ADDED_BY_NAME': addedByName,
+      'ADDED_BY_TYPE': jobRole,
+      'PRODUCT_ID': productId,
+      'PRODUCT_NAME': productName,
+      'PRODUCT_IMAGE': productImage,
+      'PRODUCT_CATEGORY_NAME': productCategory,
+      'ADDED_BY_REGION': addedByRegion,
+      'ADDED_BY_REGION_ID': regionId,
+      'ADDED_BY_PHONE_NUMBER': phoneNumber ?? '',
+      'ADDED_BY_ROUTE': route ?? '',
+      'ADDED_BY_ROUTE_ID': routeId ?? '',
+      'DOC_ID': docId,
+
+    };
+  }
+}
