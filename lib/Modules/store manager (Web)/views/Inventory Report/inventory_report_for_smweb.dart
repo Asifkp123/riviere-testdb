@@ -397,6 +397,55 @@ class InventoryReportForSMWeb extends StatelessWidget {
                           Row(
                             children: [
                               if (filterProvider.selectedFilter == 'Route')
+                                sizedBoxWT10,
+                              InkWell(
+                                onTap: () {
+                                  final productProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                                  final dateProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                                  // Clear date filters for all categories
+                                  dateProvider.clearDateFiltersCurrentReportInventoryIn();
+                                  dateProvider.clearDateFiltersCurrentReportInventoryOut();
+                                  dateProvider.clearDateFiltersCurrentReportRoute();
+                                  dateProvider.clearDateFiltersCurrentReportWareHouse();
+                                  dateProvider.clearDateFiltersExecutiveReport();
+
+                                  // Clear dropdown selections
+                                  productProvider.clearDropdownSelection();
+
+                                  // Clear route selection
+                                  productProvider.selectType(''); // Clear selected route
+                                  productProvider.routeController?.clear(); // Clear route text field
+
+                                  // Reset selected filter to 'All'
+                                  productProvider.setSelectedFilter('All');
+
+                                  // Re-fetch or reset data for all tables
+                                  productProvider.getInventoryInOutReports("Inventory In");
+                                  productProvider.getInventoryInOutReports("Inventory Out");
+                                  productProvider.getRouteTransferReports();
+                                  productProvider.getExecutiveTransferReports();
+                                  productProvider.getWareHouseTransferReports();
+
+                                  // Apply filters to refresh the table
+                                  productProvider.applyAllFilters();
+
+
+                                },
+                                child: Container(
+                                  width: 50,
+                                  padding: EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: blue3F9D,
+                                  ),
+                                  child: Icon(
+                                    Icons.replay,
+                                    size: 30,
+                                    color: whiteFFFF,
+                                  ),
+                                ),
+                              ),
+                              sizedBoxWT10,
                               SizedBox(
                                   width: 164,
                                   child:RouteSelectionWidget(width: 800,)
