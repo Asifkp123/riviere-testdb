@@ -31,6 +31,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    final homeProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -44,6 +45,12 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Consumer<SalesExecutiveProvider>(
             builder: (context23,salesExecutiveProvider,child) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (salesExecutiveProvider.isShowingQRDialog &&
+                    salesExecutiveProvider.currentProductForQR != null) {
+                  salesExecutiveProvider.showQRDialog(context);
+                }
+              });
               return Column(
                 children: [
                   Container(

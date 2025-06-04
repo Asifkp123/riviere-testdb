@@ -34,21 +34,72 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
           },
           //height: 50,
         ),
+        // bottomNavigationBar: Consumer<SalesExecutiveProvider>(
+        //     builder: (context12, saleValue, child) {
+        //   return saleValue.petBottleList.any((product) => product.isSelected)||saleValue.accessoriesList.any((product) => product.isSelected)?
+        //     Padding(
+        //     padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
+        //     child: PrimaryButton_Widget(
+        //       width: double.maxFinite,
+        //       text: "Continue",
+        //       onPressed: () {
+        //               // saleValue.clearSelections();
+        //               Navigator.pop(context);
+        //             }, // Disable button if nothing is selected
+        //     ),
+        //   ):const SizedBox.shrink();
+        // }),
+
+
         bottomNavigationBar: Consumer<SalesExecutiveProvider>(
             builder: (context12, saleValue, child) {
-          return saleValue.petBottleList.any((product) => product.isSelected)||saleValue.accessoriesList.any((product) => product.isSelected)?
-            Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
-            child: PrimaryButton_Widget(
-              width: double.maxFinite,
-              text: "Continue",
-              onPressed: () {
-                      // saleValue.clearSelections();
+              return saleValue.petBottleList.any((product) => product.isSelected) ||
+                  saleValue.accessoriesList.any((product) => product.isSelected)
+                  ? Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
+                child: PrimaryButton_Widget(
+                  width: double.maxFinite,
+                  text: "Continue",
+                  onPressed: () {
+                    print('🎯 Continue button clicked');
+
+                    // Selected products check ചെയ്യുക
+                    var selectedPetBottles = saleValue.petBottleList.where((p) => p.isSelected).toList();
+                    var selectedAccessories = saleValue.accessoriesList.where((p) => p.isSelected).toList();
+
+                    print('📦 Selected Pet Bottles: ${selectedPetBottles.length}');
+                    for (var product in selectedPetBottles) {
+                      print('   - ${product.productName}');
+                    }
+
+                    print('📦 Selected Accessories: ${selectedAccessories.length}');
+                    for (var product in selectedAccessories) {
+                      print('   - ${product.productName}');
+                    }
+
+                    // QR വേണ്ട products ഉണ്ടോ check ചെയ്യുക
+                    bool hasQRProducts = saleValue.checkForQRRequiredProducts();
+                    print('🔍 Has QR Required Products: $hasQRProducts');
+
+                    if (hasQRProducts) {
+                      print('✅ Starting QR process...');
+                      saleValue.startQRScanningProcess();
+
+                      // QR dialog കാണിക്കുക
+                      Future.delayed(Duration(milliseconds: 100), () {
+                        print('🚀 Showing QR Dialog...');
+                        saleValue.showQRDialog(context);
+                      });
+                    } else {
+                      print('❌ No QR products - going back');
                       Navigator.pop(context);
-                    }, // Disable button if nothing is selected
-            ),
-          ):const SizedBox.shrink();
-        }),
+                    }
+                  },
+                ),
+              )
+                  : const SizedBox.shrink();
+            }
+        ),
         body: Consumer<SalesExecutiveProvider>(
             builder: (context15, saleValue, child) {
           return Container(
@@ -226,3 +277,5 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
     );
   }
 }
+
+

@@ -1,6 +1,7 @@
 import 'dart:collection';
 import 'dart:core';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -24,6 +25,7 @@ import '../models/locationModel.dart';
 import '../models/routessModel.dart';
 import '../models/salesReportModelForSe.dart';
 import '../models/stockTransferModel.dart';
+import '../views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
 
 class SalesExecutiveProvider with ChangeNotifier {
 
@@ -5609,11 +5611,350 @@ notifyListeners();
     isLoadingAgreement=value;
     notifyListeners();
   }
-}
-class UpdateButtonState {
-  static bool isProcessing = false;
-}
 
+    /// Qr code and generate serialNumber code .......
 
+  int _currentQRIndex = 0;
+  List<ProductModel> _selectedProductsForQR = [];
+  bool _isShowingQRDialog = false;
+  int get currentQRIndex => _currentQRIndex;
+  List<ProductModel> get selectedProductsForQR => _selectedProductsForQR;
+  bool get isShowingQRDialog => _isShowingQRDialog;
+  ProductModel? get currentProductForQR =>
+      _selectedProductsForQR.isNotEmpty && _currentQRIndex < _selectedProductsForQR.length
+          ? _selectedProductsForQR[_currentQRIndex]
+          : null;
+  int get totalSelectedProductsCount => _selectedProductsForQR.length;
+  int get remainingQRCount => _selectedProductsForQR.length - _currentQRIndex;
+  void startQRScanningProcess() {
+    _selectedProductsForQR.clear();
+    List<String> qrRequiredProducts = [
+      " Used Hot & Cool Dispenser",
+      " Fresh Hot & Cool Dispenser"
+    ];
+    for (var product in accessoriesList) {
+      if (product.isSelected && qrRequiredProducts.contains(product.productName)) {
+        _selectedProductsForQR.add(product);
+      }
+    }
 
+    _currentQRIndex = 0;
+    if (_selectedProductsForQR.isNotEmpty) {
+      _isShowingQRDialog = true;
+      notifyListeners();
 
+    } else {
+      print('No QR required products selected');
+    }
+  }
+
+  void onQRScanComplete(String scannedData) {
+    String serialNumber = generateSerialNumber();
+    if (currentProductForQR != null) {
+    }
+    _currentQRIndex++;
+    notifyListeners();
+  }
+  String generateSerialNumber() {
+    Random random = Random();
+    int digits = 100 + random.nextInt(900);
+    int numbers = 100 + random.nextInt(900);
+
+    return '$digits$numbers';
+  }
+  void finishQRProcess({BuildContext? context}) {
+    _isShowingQRDialog = false;
+    _currentQRIndex = 0;
+    _selectedProductsForQR.clear();
+
+    notifyListeners();
+  }
+  void cancelQRProcess() {
+    _isShowingQRDialog = false;
+    _currentQRIndex = 0;
+    _selectedProductsForQR.clear();
+    notifyListeners();
+  }
+  bool checkForQRRequiredProducts() {
+    List<String> qrRequiredProducts = [
+      " Used Hot & Cool Dispenser",
+      " Fresh Hot & Cool Dispenser"
+    ];
+    for (var product in accessoriesList) {
+      if (product.isSelected && qrRequiredProducts.contains(product.productName)) {
+        return true;
+      }
+    }
+    return false;
+  }
+  void checkAndTriggerQRProcess() {
+    if (checkForQRRequiredProducts()) {
+      startQRScanningProcess();
+    }
+  }
+  void showQRDialog(BuildContext context) {
+    if (_isShowingQRDialog && currentProductForQR != null) {
+      showQRScanDialog(context);
+    } else {
+      if (_isShowingQRDialog && currentProductForQR == null) {
+        finishQRProcess(context: context);
+      }
+    }
+  }
+  void showQRScanDialog(BuildContext context) {
+    final currentProduct = currentProductForQR;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: Colors.white, // whiteFFFF
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          title: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.blue.shade50,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.blue, width: 1), // blue3F9D
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      height: 40,
+                      width: 40,
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: Colors.white,
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Colors.grey,
+                            blurRadius: 1,
+                            spreadRadius: 1,
+                          ),
+                        ],
+                      ),
+                      child: Image.network(
+                        currentProduct?.productImage ?? '',
+                        errorBuilder: (context, error, stackTrace) {
+                          return const Icon(Icons.image, color: Colors.grey);
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    // Product name
+                    Expanded(
+                      child: Text(
+                        currentProduct?.productName ?? '',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 15),
+              const Text(
+                'Scan QR Code',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                'Product ${_currentQRIndex + 1} of ${_selectedProductsForQR.length}',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey,
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                height: 200,
+                width: 200,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.blue, width: 2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Center(
+                  child: Icon(
+                    Icons.qr_code_scanner,
+                    size: 100,
+                    color: Colors.blue,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 15),
+              const Text(
+                'Point camera at QR code',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            // Demo purpose - replace with actual QR scan result
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                // Demo QR data
+                String demoQRData = 'DEMO_QR_${DateTime.now().millisecondsSinceEpoch}';
+
+                // Serial number dialog കാണിക്കുക
+                showSerialNumberDialog(context, demoQRData);
+              },
+              child: const Text(
+                'Simulate QR Scan',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.blue,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                cancelQRProcess();
+              },
+              child: const Text(
+                'Cancel',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+  void showSerialNumberDialog(BuildContext context, String qrData) {
+    String serialNumber = generateSerialNumber();
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          title: const Text(
+            'Generated Serial Number',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(15),
+                decoration: BoxDecoration(
+                  color: Colors.blue.shade50,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.blue, width: 1),
+                ),
+                child: Text(
+                  serialNumber,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.blue,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Serial number automatically generated',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            ElevatedButton(
+              onPressed: () async {
+                await addSerialNumber(serialNumber, currentProductForQR!);
+
+                if (context.mounted) {
+                  Navigator.of(context).pop();
+                }
+
+                onQRScanComplete(qrData);
+                if (context.mounted) {
+                  if (_currentQRIndex < _selectedProductsForQR.length) {
+                    Future.delayed(const Duration(milliseconds: 500), () {
+                      if (context.mounted) {
+                        showQRScanDialog(context);
+                      }
+                    });
+                  } else {
+                    finishQRProcess(context: context);
+                  }
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.blue,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+  Future<void> addSerialNumber(String serialNumber, ProductModel product) async {
+    try {
+      String docId = DateTime.now().millisecondsSinceEpoch.toString();
+      Map<String, dynamic> serialData = {
+        'SERIAL_NUMBER': serialNumber,
+        'ADDED_TIME': DateTime.now(),
+        'ADDED_BY': '',
+        'ADDED_BY_NAME': '',
+        'PRODUCT_ID': product.productId,
+        'PRODUCT_NAME': product.productName,
+        'PRODUCT_IMAGE': product.productImage,
+        'PRODUCT_CATEGORY_NAME': product.productCategory,
+        // 'REGION': 'region',
+        // 'CUSTOMER_ID': 'customerId',
+        'DOC_ID': docId, // Sales document reference
+      };
+
+      await FirebaseFirestore.instance
+          .collection('SERIAL_NUMBER')
+          .doc(docId)
+          .set(serialData);
+
+    } catch (error) {
+      print('Error saving serial number to Firebase: $error');
+    }
+  }
+
+  }
+  class UpdateButtonState {
+    static bool isProcessing = false;
+  }
+
+  
+  
+  
