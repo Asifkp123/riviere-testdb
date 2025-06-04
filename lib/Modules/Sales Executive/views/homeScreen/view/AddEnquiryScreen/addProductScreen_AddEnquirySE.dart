@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
+import 'package:qr_code_scanner/qr_code_scanner.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
@@ -34,21 +38,59 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
           },
           //height: 50,
         ),
+        // bottomNavigationBar: Consumer<SalesExecutiveProvider>(
+        //     builder: (context12, saleValue, child) {
+        //   return saleValue.petBottleList.any((product) => product.isSelected)||saleValue.accessoriesList.any((product) => product.isSelected)?
+        //     Padding(
+        //     padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
+        //     child: PrimaryButton_Widget(
+        //       width: double.maxFinite,
+        //       text: "Continue",
+        //       onPressed: () {
+        //               // saleValue.clearSelections();
+        //               Navigator.pop(context);
+        //             }, // Disable button if nothing is selected
+        //     ),
+        //   ):const SizedBox.shrink();
+        // }),
+
         bottomNavigationBar: Consumer<SalesExecutiveProvider>(
             builder: (context12, saleValue, child) {
-          return saleValue.petBottleList.any((product) => product.isSelected)||saleValue.accessoriesList.any((product) => product.isSelected)?
-            Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
-            child: PrimaryButton_Widget(
-              width: double.maxFinite,
-              text: "Continue",
-              onPressed: () {
-                      // saleValue.clearSelections();
-                      Navigator.pop(context);
-                    }, // Disable button if nothing is selected
-            ),
-          ):const SizedBox.shrink();
-        }),
+              return saleValue.petBottleList.any((product) => product.isSelected) ||
+                  saleValue.accessoriesList.any((product) => product.isSelected)
+                  ? Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
+                child: PrimaryButton_Widget(
+                  width: double.maxFinite,
+                  text: "Continue",
+                  onPressed: () {
+                    Navigator.pop(context);
+
+                    var selectedPetBottles = saleValue.petBottleList.where((p) => p.isSelected).toList();
+                    var selectedAccessories = saleValue.accessoriesList.where((p) => p.isSelected).toList();
+
+                    for (var product in selectedPetBottles) {
+                      print('   - ${product.productName}');
+                    }
+                    for (var product in selectedAccessories) {
+                      print('   - ${product.productName}');
+                    }
+
+                    bool hasQRProducts = saleValue.checkForQRRequiredProducts();
+                    if (hasQRProducts) {
+                      saleValue.startQRScanningProcess();
+                      Future.delayed(Duration(milliseconds: 100), () {
+                        saleValue.showQRDialog(context).then((_) {
+                        });
+                      });
+                    } else {
+                    }
+                  },
+                ),
+              )
+                  : const SizedBox();
+            }
+        ),
         body: Consumer<SalesExecutiveProvider>(
             builder: (context15, saleValue, child) {
           return Container(
@@ -222,6 +264,165 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
             ),
           );
         }),
+      ),
+    );
+  }
+}
+
+
+
+class QRScannerWidget extends StatefulWidget {
+  final Function(String) onQRScanned;
+
+  const QRScannerWidget({
+    Key? key,
+    required this.onQRScanned,
+  }) : super(key: key);
+
+  @override
+  State<QRScannerWidget> createState() => _QRScannerWidgetState();
+}
+
+class _QRScannerWidgetState extends State<QRScannerWidget> {
+  final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
+  QRViewController? controller;
+  bool hasScanned = false;
+  bool permissionGranted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _requestCameraPermission();
+  }
+
+  Future<void> _requestCameraPermission() async {
+    final status = await Permission.camera.request();
+    setState(() {
+      permissionGranted = status == PermissionStatus.granted;
+    });
+
+    if (!permissionGranted) {
+      _showPermissionDialog();
+    }
+  }
+
+  void _showPermissionDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Camera Permission Required'),
+        content: Text('To scan the QR code, camera access must be allowed. Go to Settings and enable it.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              openAppSettings();
+            },
+            child: Text('Settings'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  void reassemble() {
+    super.reassemble();
+    if (Platform.isAndroid) {
+      controller?.pauseCamera();
+    }
+    controller?.resumeCamera();
+  }
+
+  void _onQRViewCreated(QRViewController controller) {
+    setState(() {
+      this.controller = controller;
+    });
+
+    controller.scannedDataStream.listen((scanData) {
+      if (!hasScanned && scanData.code != null) {
+        setState(() {
+          hasScanned = true;
+        });
+
+        controller.pauseCamera();
+        if (Platform.isAndroid) {
+          // HapticFeedback.vibrate();
+        }
+        Future.delayed(const Duration(seconds: 2), () {
+          if (mounted) {
+            setState(() {
+              hasScanned = false;
+            });
+            controller.resumeCamera();
+          }
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!permissionGranted) {
+      return Container(
+        height: 180,
+        width: 180,
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.red, width: 2),
+          borderRadius: BorderRadius.circular(10),
+          color: Colors.grey.shade100,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.camera_alt_outlined, size: 40, color: Colors.grey),
+            SizedBox(height: 10),
+            Text(
+              'Camera Permission\nRequired',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.grey.shade600,
+                fontSize: 12,
+              ),
+            ),
+            SizedBox(height: 10),
+            ElevatedButton(
+              onPressed: _requestCameraPermission,
+              child: Text('Allow', style: TextStyle(fontSize: 12)),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.blue, width: 2),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: QRView(
+          key: qrKey,
+          onQRViewCreated: _onQRViewCreated,
+          overlay: QrScannerOverlayShape(
+            borderColor: Colors.blue,
+            borderRadius: 10,
+            borderLength: 20,
+            borderWidth: 3,
+            cutOutSize: 140,
+          ),
+        ),
       ),
     );
   }

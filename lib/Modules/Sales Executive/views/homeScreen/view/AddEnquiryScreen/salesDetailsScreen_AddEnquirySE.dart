@@ -742,8 +742,14 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                     Consumer<SalesExecutiveProvider>(
                                                         builder: (context5, value, child) {
                                                           return InkWell(
-                                                            onTap: (){
+                                                            onTap: () async {
                                                               value.incrementAccessoriesSale(item.productName);
+                                                              await Future.delayed(Duration(milliseconds: 100));
+                                                              if (value.isShowingQRDialog && context.mounted) {
+                                                                // Show QR dialog immediately after increment
+                                                                value.showQRScannerDialog(context5);
+                                                              }
+
                                                             },
                                                             child: const CircleAvatar(
                                                               radius: 15,
@@ -829,6 +835,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                       fontweight: wt400,
                       onPressed: () {
                         // showAddOtherProductDialog2(context);
+                        // salesExecutiveProvider.clearAllSelections();
                         callNext(const AddProductScreen_AddEnquirySE(), context);
                       }),
                 ),
@@ -1538,7 +1545,13 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                   ),
                 ),
                 sizedBoxHT15,
-
+                // PrimaryButton_Widget(
+                //     text: 'Gesdadast OTP',
+                //     width: width / 1.1,
+                //     onPressed: () async {
+                //       await salesExecutiveProvider.allSerialNumbersAdd();
+                //     }
+                // ),
                 Consumer3<SalesExecutiveProvider,SalesManProvider,AuthProviderForSalesMan>(
                     builder: (context23,provider,salesmanPro,authPro,child) {
                       // provider.isContinueEnquiry=false;
@@ -1575,6 +1588,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                 if (authPro.fixedOtpList.contains("9048521267")){
                                   callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
                                 }else{
+
                                   salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,fromWhere,userId,userName,userPhone,region,regionId,route);
                                 }
                               }
