@@ -470,6 +470,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
   }
 
 
+
+
   Widget _buildDateFieldCurrentReport(String label, bool isFromDate, BuildContext context) {
     return GestureDetector(
       onTap: () async {
@@ -477,6 +479,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
         final productProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
 
         DateTime initialDate;
+        DateTime firstDate = DateTime(2000);
+        DateTime lastDate = DateTime.now(); // Restrict to today or earlier
 
         // Handle initialDate based on the currently selected filter
         if (productProvider.selectedFilter == "SalesExecutive") {
@@ -510,15 +514,42 @@ class InventoryReportForSMWeb extends StatelessWidget {
             initialDate = dateProvider.toDateCurrentReportInventoryOut ?? DateTime.now();
           }
         } else {
-          // Default case
           initialDate = DateTime.now();
+        }
+
+        // Adjust firstDate for "To Date" to be at least the "From Date"
+        if (!isFromDate) {
+          DateTime? fromDate;
+          if (productProvider.selectedFilter == "SalesExecutive") {
+            fromDate = dateProvider.fromDateExecutiveReport;
+          } else if (productProvider.selectedFilter == "Warehouse") {
+            fromDate = dateProvider.fromDateCurrentReportWareHouse;
+          } else if (productProvider.selectedFilter == "Route") {
+            fromDate = dateProvider.fromDateCurrentReportRoute;
+          } else if (productProvider.selectedFilter == "Inventory In") {
+            fromDate = dateProvider.fromDateCurrentReportInventoryIn;
+          } else if (productProvider.selectedFilter == "Inventory Out") {
+            fromDate = dateProvider.fromDateCurrentReportInventoryOut;
+          }
+
+          if (fromDate != null) {
+            firstDate = fromDate; // "To Date" cannot be earlier than "From Date"
+          }
+        }
+
+        // Ensure initialDate is within the valid range
+        if (initialDate.isAfter(lastDate)) {
+          initialDate = lastDate;
+        }
+        if (initialDate.isBefore(firstDate)) {
+          initialDate = firstDate;
         }
 
         DateTime? selectedDate = await showDatePicker(
           context: context,
           initialDate: initialDate,
-          firstDate: DateTime(2000),
-          lastDate: DateTime(2100),
+          firstDate: firstDate,
+          lastDate: lastDate,
         );
 
         if (selectedDate != null) {
@@ -533,7 +564,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
             if (isFromDate) {
               dateProvider.setFromDateCurrentReportWareHouse(selectedDate);
             } else {
-              dateProvider.setToDateCurrentReportWareHouse(selectedDate); // Fixed typo
+              dateProvider.setToDateCurrentReportWareHouse(selectedDate);
             }
           } else if (productProvider.selectedFilter == "Route") {
             if (isFromDate) {
@@ -628,8 +659,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                 const Positioned(
                   left: 12,
                   top: 12,
-                  child: Icon(Icons.calendar_month_outlined,
-                      size: 20, color: Colors.black),
+                  child: Icon(Icons.calendar_month_outlined, size: 20, color: Colors.black),
                 ),
               ],
             ),
