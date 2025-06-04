@@ -663,6 +663,26 @@ debugPrint("manualCouponList : ${manualCouponList.length}");
     notifyListeners();
   }
 
+  void toggleSameAsMobileNumber(bool value) {
+    isSameAsMobile = value;
+    if (isSameAsMobile && customerPhoneControllers[0].text.isNotEmpty) {
+      enquiryCustomerWhatsappCt.text = customerPhoneControllers[0].text;
+    } else {
+      enquiryCustomerWhatsappCt.clear();
+    }
+
+    notifyListeners();
+  }
+
+  void updateWhatsAppNumber(String value) {
+    if (isSameAsMobile) {
+      enquiryCustomerWhatsappCt.text = value;
+      notifyListeners();
+    }
+  }
+
+
+
    List<CustomerTypeModel> customerCategoryList = [];
 fetchCustomerCategory(){
   customerCategoryList.clear();
@@ -3287,6 +3307,16 @@ loadSalesReport(bool value){
   isLoadSalesReport=value;
   notifyListeners();
 }
+  searchBySalesCashReport(String query){
+    filterSalesReportListForSe = salesReportListForSe.where((element) =>
+    element.buildingName.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerType.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerName.toLowerCase().contains(query.toLowerCase()) ||
+        element.phone.toString().contains(query.toString()) ||
+        element.roomNumber.toString().contains(query) ||
+        element.floorNumber.toString().contains(query)).toList();
+    notifyListeners();
+  }
   List<SalesReportModelForSe>salesReportListForSe=[];
   List<SalesReportModelForSe>filterSalesReportListForSe=[];
   bool isLoadSalesReport=false;

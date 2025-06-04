@@ -90,6 +90,7 @@ class CashierSettlementProvider with ChangeNotifier {
     }
 
     if (pageNumber != null && pageNumber <= _settlementPages.length) {
+      print("Using cached page: pageNumber=$pageNumber, _currentPageIndex=$_currentPageIndex");
       _currentPageIndex = pageNumber;
       _lastDocument = _settlementPages[pageNumber - 1].isNotEmpty ? _settlementPages[pageNumber - 1].last : null;
       _hasMoreData = pageNumber < (totalDocs / pageSize).ceil();
@@ -98,6 +99,7 @@ class CashierSettlementProvider with ChangeNotifier {
       notifyListeners();
       return;
     }
+
 
     try {
       Query query = _settlementReports;
@@ -144,7 +146,7 @@ class CashierSettlementProvider with ChangeNotifier {
         _lastDocument = snapshot.docs.last;
         if (pageNumber == null || pageNumber > _settlementPages.length) {
           _settlementPages.add(snapshot.docs);
-          _currentPageIndex = _settlementPages.length;
+          _currentPageIndex = pageNumber ?? 1;
         }
         _processFetchedSettlements(snapshot.docs);
         _hasMoreData = snapshot.docs.length == _pageSize && _currentPageIndex < (totalDocs / pageSize).ceil();
@@ -395,7 +397,7 @@ class CashierSettlementProvider with ChangeNotifier {
 
   void resetAndFetchPendingTaskProvider() {
     resetPendingFilters();
-    fetchSettlements(isRefresh: true);
+    fetchSettlements(isRefresh: true,);
     fetchTotalDocCount();
   }
 

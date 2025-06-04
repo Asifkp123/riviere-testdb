@@ -603,6 +603,7 @@ for(var element in filterSalesByCardList){
     notifyListeners();
   }
 
+
 double totalCardPayments=0;
 int totalCardPaymentsCount=0;
   List<SalesReportModelForSe>filterSalesByCardList=[];

@@ -1114,33 +1114,50 @@ class CreditSettlementScreen extends StatelessWidget {
                               ),
                             ),
                             onPressed: () async {
-                              DateTimeRange? dateRange =
-                              await showDateRangePicker(
+                              // Show a custom dialog with constrained size
+                              DateTimeRange? dateRange = await showDialog<DateTimeRange>(
                                 context: context,
-                                firstDate: DateTime(2020),
-                                lastDate: DateTime.now(),
-                                initialDateRange:
-                                provider.filterStartDate != null &&
-                                    provider.filterEndDate != null
-                                    ? DateTimeRange(
-                                  start: provider.filterStartDate!,
-                                  end: provider.filterEndDate!,
-                                )
-                                    : null,
+                                builder: (BuildContext context) {
+                                  return Dialog(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(15),
+                                    ),
+                                    child: Container(
+                                      width: 600, // Set desired width
+                                      height: 600, // Set desired height
+                                      child: Column(
+                                        children: [
+                                          Expanded(
+                                            child: DateRangePickerDialog(
+                                              firstDate: DateTime(2020),
+                                              lastDate: DateTime.now(),
+                                              initialDateRange:
+                                              provider.filterStartDate != null &&
+                                                  provider.filterEndDate != null
+                                                  ? DateTimeRange(
+                                                start: provider.filterStartDate!,
+                                                end: provider.filterEndDate!,
+                                              )
+                                                  : null,
+                                            ),
+                                          ),
+
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
                               );
 
                               if (dateRange != null) {
-                                provider.setDateFilter(
-                                    dateRange.start, dateRange.end);
+                                provider.setDateFilter(dateRange.start, dateRange.end);
                               }
                             },
                             child: Container(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 8),
+                              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                               child: Row(
                                 children: [
-                                  Icon(Icons.calendar_today,
-                                      color: grey5454, size: 18),
+                                  Icon(Icons.calendar_today, color: grey5454, size: 18),
                                   SizedBox(width: 8),
                                   Text(
                                     provider.filterStartDate != null
@@ -1232,7 +1249,7 @@ class CreditSettlementScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Text_Widget(
-                              text: "Credit Amount (AED)",
+                              text: "Total Credit Amount (AED)",
                               fontSize: 10,
                               fontweight: wt400,
                               color: grey5454,
@@ -1286,7 +1303,7 @@ class CreditSettlementScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Text_Widget(
-                              text: "Credit Balance",
+                              text: "Total Credit Balance",
                               fontSize: 10,
                               fontweight: wt400,
                               color: grey5454,

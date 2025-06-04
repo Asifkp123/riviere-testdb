@@ -1209,6 +1209,7 @@ print(selectedSalesmanId);
   void filterSettlements() {
     if (creditSearchController.text.isEmpty && filterStartDate == null) {
       filteredSettlements = List.from(creditSettlements);
+      calculateTotals();
       notifyListeners();
       return;
     }

@@ -19,6 +19,7 @@ class TextFormField_Widget extends StatelessWidget {
   final ValueChanged<String>? onChanged;
 final bool? showMandatoryIcon;
 final bool? readOnly;
+final bool? enabled;
   final VoidCallback? onPressed;
 
   const TextFormField_Widget({
@@ -36,6 +37,7 @@ final bool? readOnly;
     this.hintText,
     this.showMandatoryIcon = false,
     this.readOnly = false,
+    this.enabled = false,
     this.onPressed,
   });
 
