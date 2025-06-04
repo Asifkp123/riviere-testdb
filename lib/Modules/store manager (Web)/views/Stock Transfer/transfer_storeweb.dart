@@ -163,7 +163,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                         _buildBackButton(context),
                         SizedBox(width: size.width / 50),
                         const Text_Widget(
-                          text: "Tranasfer Status",
+                          text: "Transfer Status",
                           fontSize: 18,
                           fontweight: FontWeight.w500,
                           color: black1111,

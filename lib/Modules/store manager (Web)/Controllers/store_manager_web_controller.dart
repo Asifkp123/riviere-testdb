@@ -5408,10 +5408,10 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (!passesDateFilter) {
           continue;
         }
-
+        final timeFormatter = DateFormat('HH:mm');
         // Date formatting for display
-        String dateStr = documentDate.toString().split(' ')[0];
-        String timeStr = documentDate.toString().split(' ')[1].split('.')[0];
+        String dateStr = DateFormat('yyyy/MM/dd').format(documentDate); // Consistent date format
+        String timeStr = timeFormatter.format(documentDate); // Format as HH:mm
 
         String unitName = data['UNIT_NAME'] ?? '';
         int emptyBottles = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
@@ -5511,10 +5511,11 @@ class StoreManagerWebProvider with ChangeNotifier {
           continue;
         }
       }
-
+      final timeFormatter = DateFormat('HH:mm'); // Format as
       String routeNumber = data['ROUTE_NUMBER'] ?? '';
-      String formattedDate = addedDate.toString().split(' ')[0];
-      String formattedTime = addedDate.toString().split(' ')[1].split('.')[0];
+
+      String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate); // Consistent date format
+      String formattedTime = timeFormatter.format(addedDate);
 
       int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
       int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
@@ -6270,9 +6271,10 @@ class StoreManagerWebProvider with ChangeNotifier {
               continue;
             }
           }
+          final timeFormatter = DateFormat('HH:mm'); // Format as HH:mm (24-hour) or use 'hh:mm a' for 12-hour with AM/PM
+          String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate); // Consistent date format
+          String formattedTime = timeFormatter.format(addedDate); // Format as HH:mm
 
-          String formattedDate = addedDate.toString().split(' ')[0];
-          String formattedTime = addedDate.toString().split(' ')[1].split('.')[0];
           String docKey = '${formattedDate}_${formattedTime}_${executiveName}';
 
 
@@ -6374,8 +6376,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       String transferTo = data['TRANSFER_TO'] ?? '';
-      String formattedDate = addedDate.toString().split(' ')[0];
-      String formattedTime = addedDate.toString().split(' ')[1].split('.')[0];
+      final timeFormatter = DateFormat('HH:mm'); // Format as HH:mm (24-hour) or use 'hh:mm a' for 12-hour with AM/PM
+      String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate); // Consistent date format
+      String formattedTime = timeFormatter.format(addedDate);
+
 
       int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
       int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
