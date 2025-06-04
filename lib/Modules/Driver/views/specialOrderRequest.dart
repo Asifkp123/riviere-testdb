@@ -1027,6 +1027,12 @@ sizedBoxHT15,
                     child: SecondaryButton_Widget(
                       text: "Cancel",
                       onPressed: () {
+                        value.loadingFiveGallonBottleController.clear();
+                        value.loadedEmptyFiveGallonBottleController.clear();
+
+                        for (var item in value.loadingList) {
+                          item.controller.clear();
+                        }
                         back(context);
                       },
                     ),

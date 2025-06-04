@@ -113,6 +113,9 @@ class NavBarScreen_Driver extends StatelessWidget {
                         serviceProvider.fetchServiceAgreementsForSalesMan(userId,"NEW",firstDate,endDate);
                         serviceProvider.updateSelectDateExtra(day);
                         break;
+                      case 4:
+                      value. resetDates();
+                        break;
                       default:
                         break;
                     }
