@@ -6608,6 +6608,33 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+  void clearDateFiltersCurrentReportInventoryOut() {
+    fromDateCurrentReportInventoryOut = null;
+    toDateCurrentReportInventoryOut = null;
+    notifyListeners();
+  }
+
+  void clearDateFiltersCurrentReportRoute() {
+    fromDateCurrentReportRoute = null;
+    toDateCurrentReportRoute = null;
+    notifyListeners();
+  }
+
+  void clearDateFiltersCurrentReportWareHouse() {
+    fromDateCurrentReportWareHouse = null;
+    toDateCurrentReportWareHouse = null;
+    notifyListeners();
+  }
+
+  void clearDateFiltersExecutiveReport() {
+    fromDateExecutiveReport = null;
+    toDateExecutiveReport = null;
+    notifyListeners();
+  }
+
+
+
   void clearDateFiltersCurrentReportInventoryIn() {
     fromDateCurrentReportInventoryIn = null;
     toDateCurrentReportInventoryIn = null;

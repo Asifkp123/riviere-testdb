@@ -181,6 +181,62 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                 text: 'Submit',
                 fontSize: font14,
                 onPressed: () async {
+                  String? errorMessage;
+
+                  // Check if selectedUnit is null
+                  if (value5.selectedUnit == null) {
+                    errorMessage = 'Please select an Inventory From option';
+                  }
+                  // Check if remarks is empty
+                  else if (value5.remarckController.text.isEmpty) {
+                    errorMessage = 'Please enter Remarks';
+                  }
+                  // Check if at least one relevant field has a value
+                  else {
+                    bool hasAtLeastOneValue = false;
+
+                    // Check fields based on selectedUnit
+                    if (value5.selectedUnit == "Production Unit DXB" ||
+                        value5.selectedUnit == "Production Unit AUH") {
+                      if (value5.filledFiveGallonBottle.text.isNotEmpty ||
+                          value5.emptyFiveGallonBottle.text.isNotEmpty) {
+                        hasAtLeastOneValue = true;
+                      }
+                    } else if (value5.selectedUnit == "Bottle Manufacturing Unit") {
+                      if (value5.emptyFiveGallonBottle.text.isNotEmpty) {
+                        hasAtLeastOneValue = true;
+                      }
+                    } else if (value5.selectedUnit == "Purchase") {
+                      if (value5.noonElectronics.text.isNotEmpty) {
+                        hasAtLeastOneValue = true;
+                      }
+                    }
+
+                    // Check quantity controllers for non-Purchase units
+                    if (value5.selectedUnit != "Purchase") {
+                      for (var controller in value5.quantityControllers.values) {
+                        if (controller.text.isNotEmpty) {
+                          hasAtLeastOneValue = true;
+                          break;
+                        }
+                      }
+                    }
+
+                    if (!hasAtLeastOneValue) {
+                      errorMessage = 'Please enter at least one field value';
+                    }
+                  }
+
+                  // If there's an error, show a SnackBar and prevent submission
+                  if (errorMessage != null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(errorMessage),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    return;
+                  }
                   showDialog(
                     context: context,
                     builder: (BuildContext context) {

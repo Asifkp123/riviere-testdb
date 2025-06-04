@@ -292,6 +292,7 @@ class InventoryReport_driver extends StatelessWidget {
     return Consumer<DriverProvider>(
       builder: (context1,value1,child) {
         return Scaffold(
+
           backgroundColor: whiteF4F4,
           body: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -304,18 +305,24 @@ class InventoryReport_driver extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _buildDatePickerForReport(
-                          context,
-                          value1.fromDateForReport,
-                              (date) => value1.setFromDateForReport(date),
-                        ),
+                          context1,
+                          value1.fromDateForReport, // Correct for "from" date
+                              (pickedDate) {
+                            value1.setFromDateForReport(pickedDate);
+                          },
+                          isToDate: false,
+                        )
                       ),
                       const SizedBox(width: 16.0),
                       Expanded(
                         child: _buildDatePickerForReport(
-                          context,
-                          value1.toDateForReport,
-                              (date) => value1.setToDateForReport(date),
-                        ),
+                          context1,
+                          value1.toDateForReport, // Correct for "to" date
+                              (pickedDate) {
+                            value1.setToDateForReport(pickedDate);
+                          },
+                          isToDate: true,
+                        )
                       ),
                     ],
                   ),
@@ -735,48 +742,59 @@ Widget _buildDatePickerForReport(
     BuildContext context,
     DateTime selectedDate,
     Function(DateTime) onDateSelected,
-    ) {
+    {required bool isToDate}) {
   return Container(
     decoration: BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(12.0),
-      // border: Border.all(color: Colors.grey.shade300),
     ),
     child: Consumer<DriverProvider>(
-      builder: (context1,value,child) {
-        return InkWell(
-          borderRadius: BorderRadius.circular(12.0),
-          onTap: () => value.selectDateForReport(context, selectedDate, onDateSelected),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.calendar_month,
-                  color: Colors.black,
-                  size: 24.0,
-                ),
-                const SizedBox(width: 12.0),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+      builder: (context, value, child) {
+        // Get actual date (null if not set)
+        DateTime? actualDate = isToDate ? value.toDateForReport : value.fromDateForReport;
 
-                    const SizedBox(height: 4.0),
-                    Text(
-                      DateFormat('dd MMM yyyy').format(selectedDate),
-                      style: TextStyle(
-                        fontSize: 14.0,
-                        color: Colors.black87,
-                        fontWeight: FontWeight.w400,
+        return Builder(
+          builder: (context1) => InkWell(
+            borderRadius: BorderRadius.circular(12.0),
+            onTap: () => value.selectDateForReport(
+              context1,
+              selectedDate,
+              onDateSelected,
+              isToDate: isToDate,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.calendar_month,
+                    color: Colors.black,
+                    size: 24.0,
+                  ),
+                  const SizedBox(width: 12.0),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(height: 4.0),
+                      Text(
+                        actualDate == null
+                            ? 'Select Date'
+                            : DateFormat('dd MMM yyyy').format(actualDate),
+                        style: const TextStyle(
+                          fontSize: 14.0,
+                          color: Colors.black87,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         );
-      }
+      },
     ),
-  );}
+  );
+}

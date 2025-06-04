@@ -519,6 +519,58 @@ class wareHouseTransferScreen extends StatelessWidget {
                                 text: 'Continue',
                                 onPressed: () {
                                   final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                                  String? errorMessage;
+
+                                  // Check if selectedRegion is empty
+                                  if (provider.selectedRegion.isEmpty) {
+                                    errorMessage = 'Please select a Warehouse';
+                                  } else {
+                                    // Check if at least one controller has a value
+                                    bool hasAtLeastOneValue = false;
+
+                                    // Check loading controllers
+                                    if (provider.loadedFiveGallonBottleWareHouseController.text.isNotEmpty ||
+                                        provider.loadedEmptyFiveGallonBottleWareHouseController.text.isNotEmpty) {
+                                      hasAtLeastOneValue = true;
+                                    }
+
+                                    // Check unloading controllers
+                                    if (provider.unloadedFiveGallonBottleWareHouseController.text.isNotEmpty ||
+                                        provider.unloadedEmptyFiveGallonBottleWareHouseController.text.isNotEmpty) {
+                                      hasAtLeastOneValue = true;
+                                    }
+
+                                    // Check warehouseLoadedList controllers
+                                    for (var item in provider.warehouseLoadedList) {
+                                      if (item.controller.text.isNotEmpty) {
+                                        hasAtLeastOneValue = true;
+                                        break;
+                                      }
+                                    }
+
+                                    // Check warehouseUnloadedList controllers
+                                    for (var item in provider.warehouseUnloadedList) {
+                                      if (item.controller.text.isNotEmpty) {
+                                        hasAtLeastOneValue = true;
+                                        break;
+                                      }
+                                    }
+
+                                    if (!hasAtLeastOneValue) {
+                                      errorMessage = 'Please enter at least one quantity';
+                                    }
+                                  }
+
+                                  // If there's an error, show a SnackBar and prevent submission
+                                  if (errorMessage != null) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(errorMessage),
+                                        backgroundColor: Colors.red,
+                                      ),
+                                    );
+                                    return;
+                                  }
                                   showDialog(
                                     context: context,
                                     builder: (BuildContext context) {

@@ -5352,8 +5352,18 @@ class DriverProvider with ChangeNotifier {
   DateTime get toDateForReport => _toDateForReport;
   bool get isForReport => _isForReport;
 
+  void resetDates() {
+    _fromDateForReport = DateTime.now(); // Or set to null
+    _toDateForReport = DateTime.now(); // Or set to null
+    notifyListeners();
+  }
+
   void setFromDateForReport(DateTime date) {
     _fromDateForReport = date;
+    // If the new from date is after the to date, reset or adjust to date
+    if (_toDateForReport != null && _toDateForReport!.isBefore(date)) {
+      _toDateForReport = date;
+    }
     notifyListeners();
     if (_toDateForReport != null) {
       fetchStockTransferData();
@@ -5361,6 +5371,10 @@ class DriverProvider with ChangeNotifier {
   }
 
   void setToDateForReport(DateTime date) {
+    if (_fromDateForReport != null && date.isBefore(_fromDateForReport!)) {
+      print('Invalid to date: $date is before $_fromDateForReport');
+      return;
+    }
     _toDateForReport = date;
     notifyListeners();
     fetchStockTransferData();
@@ -5370,20 +5384,57 @@ class DriverProvider with ChangeNotifier {
     _isForReport = value;
     notifyListeners();
   }
+  final GlobalKey<ScaffoldMessengerState> _scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
   Future<void> selectDateForReport(
       BuildContext context,
       DateTime initialDate,
       Function(DateTime) onDateSelected,
+      {required bool isToDate}
       ) async {
+    print('Selecting date: isToDate=$isToDate, _fromDateForReport=$_fromDateForReport');
+
+    // Handle case where _fromDateForReport is null for "to" date picker
+    if (isToDate && _fromDateForReport == null) {
+      print('Cannot select to date: fromDateForReport is null');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select a from date first'),
+          duration: Duration(seconds: 3),
+        ),
+      );
+      return;
+    }
+
+    // Set firstDate: for "to" date, use _fromDateForReport; for "from" date, use 2000
+    final DateTime firstDate = isToDate && _fromDateForReport != null
+        ? _fromDateForReport!
+        : DateTime(2000);
+
+    // Set lastDate to today to prevent selecting tomorrow
+    final DateTime lastDate = DateTime(
+      DateTime.now().year,
+      DateTime.now().month,
+      DateTime.now().day,
+    );
+
+    // Ensure initialDate is within bounds
+    final DateTime validInitialDate = initialDate.isBefore(firstDate)
+        ? firstDate
+        : initialDate.isAfter(lastDate)
+        ? lastDate
+        : initialDate;
+
+    print('Date picker config: firstDate=$firstDate, initialDate=$validInitialDate, lastDate=$lastDate');
+
     final DateTime? pickedDate = await showDatePicker(
       context: context,
-      initialDate: initialDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+      initialDate: validInitialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
+            colorScheme: const ColorScheme.light(
               primary: Colors.blue,
               onPrimary: Colors.white,
               onSurface: Colors.black,
@@ -5394,12 +5445,26 @@ class DriverProvider with ChangeNotifier {
       },
     );
 
+    print('Picked date: $pickedDate');
+
     if (pickedDate != null) {
+      // Additional validation for "to" date (fallback, should be rare due to firstDate)
+      if (isToDate && _fromDateForReport != null && pickedDate.isBefore(_fromDateForReport!)) {
+        print('Invalid to date selected: $pickedDate is before $_fromDateForReport');
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('To date cannot be before from date'),
+            duration: Duration(seconds: 3),
+          ),
+        );
+        return;
+      }
+      print('Valid date selected: $pickedDate');
       onDateSelected(pickedDate);
+    } else {
+      print('No date picked');
     }
   }
-
-
   /// Special Order Request ........
 
   List<LoadedClass> productList = [];
