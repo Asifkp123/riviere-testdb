@@ -5,6 +5,15 @@ class ServiceRequestSalesMan {
   final String customerId;
   final String requestStatus;
   final Timestamp createdDate;
+  final Timestamp pickedupDate;
+  final Timestamp serviceDate;
+  final Timestamp returnDate;
+  final Timestamp inProgressDate;
+  final Timestamp completedDate;
+  final Timestamp approvalAwaitDate;
+  final Timestamp postponedDate;
+  final Timestamp serviceDateTime;
+  final Timestamp servicePendingDate;
   final int createdDateMillis;
   final String complaintTitle;
   final String complaintDetails;
@@ -16,12 +25,32 @@ class ServiceRequestSalesMan {
   final String buildingno;
   final String routeno;
   final String floorno;
+  final String addedByName;
+  final String roomNo;
+  final String whatsappnum;
+  final String email;
+  final String location;
+  final String street;
+  final String mainroad;
+  final String salesmanName;
+  final String salesexeutiveName;
+  final List<Map<String, dynamic>> charges;
+
 
   ServiceRequestSalesMan({
     required this.serviceRequestId,
     required this.customerId,
     required this.requestStatus,
     required this.createdDate,
+    required this.pickedupDate,
+    required this.serviceDate,
+    required this.returnDate,
+    required this.inProgressDate,
+    required this. completedDate,
+    required this. approvalAwaitDate,
+    required this.postponedDate,
+    required this.serviceDateTime,
+    required this.servicePendingDate,
     required this.createdDateMillis,
     required this.complaintTitle,
     required this.complaintDetails,
@@ -33,15 +62,40 @@ class ServiceRequestSalesMan {
     required this.buildingno,
     required this.routeno,
     required this.floorno,
+    required this.addedByName,
+    required this.roomNo,
+    required this.whatsappnum,
+    required this.email,
+    required this.location,
+    required this.street,
+    required this. mainroad,
+    required this.salesmanName,
+    required this.salesexeutiveName,
+    required this.charges,
   });
 
   // Factory method to create a ServiceRequest from Firestore document
   factory ServiceRequestSalesMan.fromFirestore(Map<String, dynamic> data) {
+    List<Map<String, dynamic>> chargesList = [];
+    if (data['CHARGES'] != null && data['CHARGES'] is List) {
+      chargesList = (data['CHARGES'] as List)
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+    }
     return ServiceRequestSalesMan(
       serviceRequestId: data['SERVICE_REQUEST_ID'] ?? '',
       customerId: data['CUSTOMER_ID'] ?? '',
       requestStatus: data['REQUEST_STATUS'] ?? '',
       createdDate: data['CREATED_DATE'] ?? Timestamp.now(),
+      pickedupDate: data['PICKED_UP_TIMESTAMP'] ?? Timestamp.now(),
+      serviceDate: data['ESTIMATED_SERVICE_TIME'] ?? Timestamp.now(),
+      returnDate: data['ESTIMATED_RETURN_TIME'] ?? Timestamp.now(),
+      inProgressDate: data['INPROGRESS_TIME'] ?? Timestamp.now(),
+      completedDate: data['COMPLETED_TIME'] ?? Timestamp.now(),
+      approvalAwaitDate: data['APPROVALREQUEST_TIME'] ?? Timestamp.now(),
+      postponedDate: data['POSTPONED_TIME'] ?? Timestamp.now(),
+      serviceDateTime: data['SERVICE_TIME'] ?? Timestamp.now(),
+      servicePendingDate: data['SERVICEPENDING_TIME'] ?? Timestamp.now(),
       createdDateMillis: data['CREATED_DATE_MILLIS'] ?? 0,
       complaintTitle: data['COMPLAINT_TITLE'] ?? '',
       complaintDetails: data['COMPLAINT_DETAILS'] ?? '',
@@ -53,6 +107,22 @@ class ServiceRequestSalesMan {
       buildingno: data['ROOM_NUMBER'] ?? '',
       routeno: data['ROUTE'] ?? '',
       floorno: data['FLOOR'] ?? '',
+      addedByName: data['ADDED_ADMIN_NAME'] ?? '',
+      roomNo: data['ROOM_NUMBER'] ?? '',
+        whatsappnum:data['WHATSAPP_NUMBER'] ?? '',
+        email:data['EMAIL'] ?? '' ,
+        location:data['LOCATION'] ?? '',
+        street:data['STREET_NAME'] ?? '',
+        mainroad:data['MAIN_ROAD'] ?? '',
+        salesmanName:data['ADDED_BY_NAME'] ?? '',
+        salesexeutiveName:data['ADDED_BY_NAME'] ?? '',
+      charges: chargesList, //
+
+
+
+
+
+
     );
   }
 
@@ -63,6 +133,15 @@ class ServiceRequestSalesMan {
       'CUSTOMER_ID': customerId,
       'REQUEST_STATUS': requestStatus,
       'CREATED_DATE': createdDate,
+      'ESTIMATED_SERVICE_TIME': serviceDate,
+      'ESTIMATED_RETURN_TIME': returnDate,
+      'PICKED_UP_TIMESTAMP': pickedupDate,
+     'INPROGRESS_TIME' :inProgressDate,
+     'COMPLETED_TIME':completedDate,
+     'APPROVALREQUEST_TIME':approvalAwaitDate,
+    'POSTPONED_TIME':postponedDate,
+      'SERVICE_TIME':serviceDateTime,
+    'SERVICEPENDING_TIME':servicePendingDate,
       'CREATED_DATE_MILLIS': createdDateMillis,
       'COMPLAINT_TITLE': complaintTitle,
       'COMPLAINT_DETAILS': complaintDetails,
@@ -74,6 +153,99 @@ class ServiceRequestSalesMan {
       'ROOM_NUMBER': buildingno,
       'ROUTE': routeno,
       'FLOOR': floorno,
+      'ADDED_ADMIN_NAME': addedByName,
+      'ROOM_NUMBER' :roomNo,
+   'WHATSAPP_NUMBER': whatsappnum,
+    'EMAIL': email ,
+     'LOCATION':location,
+    'STREET_NAME': street,
+   'MAIN_ROAD':  mainroad,
+     'ADDED_BY_NAME': salesmanName,
+     'ADDED_BY_NAME':salesexeutiveName,
+      'charges': charges,
     };
   }
 }
+
+
+
+
+class ServiceReport {
+  final String sl;
+  final String serialNumber;
+  final String complaint;
+  final String complaintBrief;
+  final String customer;
+  final String customerId;
+  final String region;
+  final String route;
+  final String salesman;
+  final String initiationDate;
+  final String servicedDate;
+  final String returnedDate;
+
+  ServiceReport({
+    required this.sl,
+    required this.serialNumber,
+    required this.complaint,
+    required this.complaintBrief,
+    required this.customer,
+    required this.customerId,
+    required this.region,
+    required this.route,
+    required this.salesman,
+    required this.initiationDate,
+    required this.servicedDate,
+    required this.returnedDate,
+  });
+
+  // Factory method to create a ServiceReport from Firestore data
+  factory ServiceReport.fromJson(Map<String, dynamic> json) {
+    return ServiceReport(
+      sl: json['sl'] ?? '',
+      serialNumber: json['serialNumber'] ?? '',
+      complaint: json['complaint'] ?? '',
+      complaintBrief: json['complaintBrief'] ?? '',
+      customer: json['customer'] ?? '',
+      customerId: json['customerId'] ?? '',
+      region: json['region'] ?? '',
+      route: json['route'] ?? '',
+      salesman: json['salesman'] ?? '',
+      initiationDate: json['initiationDate'] ?? '',
+      servicedDate: json['servicedDate'] ?? '',
+      returnedDate: json['returnedDate'] ?? '',
+    );
+  }
+}
+class ServiceTechNotificationModel {
+  final String id;
+  final String title;
+  final String description;
+  final Timestamp addedDate;
+  final String region;
+  final String route;
+  final dynamic viewedBy;
+
+  ServiceTechNotificationModel({
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.addedDate,
+    required this.region,
+    required this.route,
+    this.viewedBy,
+  });
+
+  factory ServiceTechNotificationModel.fromFirestore(Map<String, dynamic> data) {
+    return ServiceTechNotificationModel(
+      id: data['NOTIFICATION_ID'] ?? '',
+      title: data['NOTIFICATION_TITLE'] ?? '',
+      description: data['NOTIFICATION_DESCRIPTION'] ?? '',
+      addedDate: data['NOTIFICATION_ADDED_TIME'] ?? Timestamp.now(),
+      region: (data['NOTIFICATION_REGION'] as List<dynamic>?)?.join(', ') ?? '',
+      route: (data['NOTIFICATION_ROUTES'] as List<dynamic>?)?.join(', ') ?? '',
+      viewedBy: data['VIEWED_BY'],
+    );
+  }
+}
+

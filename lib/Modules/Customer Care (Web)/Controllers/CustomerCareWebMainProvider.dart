@@ -2995,6 +2995,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             print("Customer found with ID: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
             // Create CustomerModel from the fetched data
             CustomerModel2 customer = CustomerModel2(
+
               customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
               customerName: data['CUSTOMER_NAME'] ?? '-',
               bachelorStatus: data['BACHELOR'] ?? '-',
@@ -3086,6 +3087,8 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
           return null; // Return null on error
         }
       }
+
+
 
   int _selectedIndexForNewStructure = 0;
 
@@ -3340,9 +3343,11 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
     if (customerDetailsForExistingCustomer == null) {
       return "no customer found";
     }
-
+print("key   $key");
     if (customerDetailsForExistingCustomer!.containsKey(key) && customerDetailsForExistingCustomer![key] != null) {
+
       String value = customerDetailsForExistingCustomer![key].toString();
+      print("key   $key");
       return value
           .trim()
           .isNotEmpty ? value : defaultValue;
@@ -4065,6 +4070,10 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
   }
   void fetchInitalActivities(String callType) async {
     print("Activity fetch started for call type: $callType");
+    activityPages.clear();
+    activityList.clear();
+    filterActivityList.clear();
+    activityCurrentPageIndex = 1;
     isLoadingFetchActivity = true;
     notifyListeners();
 
@@ -5593,7 +5602,7 @@ String mainIssue = "";
             phoneOrderPaymentStatus,
           map["CUSTOMER_PHONE"],
           map["SHIFTING_LOCATION"]?.toString()??"No Location selected",
-
+          map["CANCELLATION_REASON"]??"",
 
 
 
@@ -9790,6 +9799,39 @@ print(item.phoneOrderDeliveryDate);
 
   }
 
+  List<ConsumptionModel>consumption3List=[];
+  fetchConsumptionHistory(String customerId) async {
+    consumption3List.clear();
+  final querySnapshot= await db.collection("BILLS")
+      .where("CUSTOMER_ID",isEqualTo: customerId)
+      .where("STATUS",isEqualTo: "COMPLETED")
+        .orderBy("ADDED_BY_DATE",descending: true).limit(3).get();
+  if(querySnapshot.docs.isNotEmpty){
+    for(var element in querySnapshot.docs){
+      Map<dynamic,dynamic>map=element.data();
+      DateTime addedDate = DateTime.now();
+      if (map['ADDED_BY_DATE'] is Timestamp) {
+        addedDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+      }
+String paymentType='';
+      if(map['PAYMENT_TYPE']!=null){
+        paymentType=map['PAYMENT_TYPE'].join(", ");
+      }
+
+      consumption3List.add(ConsumptionModel(
+          dsrCount: (map["DSR_BOTTLES"].toString())??"",
+          paymentType: paymentType,
+          date: addedDate,
+          totalAmount: (map["GRAND_TOTAL"].toString())??"",));
+    }
+    print("list length : ${consumption3List.length}");
+    notifyListeners();
+
+  }
+
+
+
+  }
 
 
 }

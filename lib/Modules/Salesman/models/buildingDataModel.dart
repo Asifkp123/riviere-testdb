@@ -19,7 +19,6 @@ class BuildingsData {
     // Organize into buildings and floors
     Map<String, Map<String, List<EnquiryModel>>> organizedData = {};
     for (var enquiry in enquiries) {
-      print("eleeeeeeeeeee ${enquiry.enquiryId}");
       String building = enquiry.buildingName;
       String floor = enquiry.floor;
 

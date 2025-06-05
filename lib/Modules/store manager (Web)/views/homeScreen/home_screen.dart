@@ -20,6 +20,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/views/storeOperator/stor
 import 'package:riviere/Modules/store%20manager%20(Web)/views/storeOperator/store_operators_screen.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/widgets/sideBar.dart';
 import '../../../../Constants/myColors.dart';
+import '../DeliveryOrderReport/deliveryOrderReportScreen.dart';
 import '../Stock Transfer/dailyClosingPageForStoreManager.dart';
 
 class HomeScreenForStoreManagerWeb extends StatelessWidget {
@@ -29,7 +30,8 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
     InventoryTransferHomeForSMWeb(),
     InventoryReportForSMWeb(),
     CurrentStatusStoremanager(),
-    StoreOperatorsScreen()
+    StoreOperatorsScreen(),
+    DeliveryOrderReportScreen(),
   ];
 
   @override
@@ -37,7 +39,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForStoreManager>(context);
     final otherProvider = Provider.of<StoreManagerWebProvider>(context);
-
+     otherProvider.clearFormFields();
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Padding(

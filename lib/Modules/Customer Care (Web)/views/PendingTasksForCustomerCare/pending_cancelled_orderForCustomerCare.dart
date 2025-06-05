@@ -63,7 +63,7 @@ class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledO
                 return Row(
                   children: [
                     Container(
-                      width: width / 5.5,
+                      width: width / 7,
                       height: height / 17,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(30),
@@ -533,8 +533,7 @@ class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledO
               final headings = [
                 "SL.No", "Region", "Route", "Customer Name",
                 "Customer ID", "Phone Number", "Customer Message", "Date", "Time",
-                "Forwarded By", "Remarks", "Called By", "Date", "Time",
-                "Status",
+                "Forwarded By", "Reason",
               ];
 
               // Map pendingTasks to table rows
@@ -552,11 +551,8 @@ class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledO
                   task.date,
                   task.time,
                   task.agentName,
-                  task.complaintBrief.isEmpty ? "----------" : task.complaintBrief,
-                  task.calledBy, // Placeholder for Called By
-                  task.calledDate, // Placeholder for called date
-                  task.calledTime, // Placeholder for called time
-                  task.calledStatus // Placeholder for Status
+                  task.cancellationReason, // Placeholder for Called By
+              // Placeholder for Status
                 ];
                 dataRows.add(
                   _buildTableRow(
@@ -570,18 +566,21 @@ class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledO
               }
 
               return SingleChildScrollView(
-                scrollDirection: Axis.vertical,
-                child: Table(
-                  border: const TableBorder.symmetric(
-                    inside: BorderSide(color: Colors.transparent, width: 1),
+                scrollDirection: Axis.horizontal,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.vertical,
+                  child: Table(
+                    border: const TableBorder.symmetric(
+                      inside: BorderSide(color: Colors.transparent, width: 1),
+                    ),
+                    columnWidths: {
+                      for (int i = 0; i < headings.length; i++) i: const FixedColumnWidth(150),
+                    },
+                    children: [
+                      _buildTableRow(headings, isHeading: true),
+                      ...dataRows,
+                    ],
                   ),
-                  columnWidths: {
-                    for (int i = 0; i < headings.length; i++) i: const FixedColumnWidth(150),
-                  },
-                  children: [
-                    _buildTableRow(headings, isHeading: true),
-                    ...dataRows,
-                  ],
                 ),
               );
             },

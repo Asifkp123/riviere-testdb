@@ -295,7 +295,7 @@ class CashierSettlementReport extends StatelessWidget {
                                     SizedBox(
                                       width: width / 6,
                                       child: Text(
-                                        "Sales by Credit",
+                                        "Corporate Customer",
                                         style: GoogleFonts.poppins(
                                           color: black1111,
                                           fontWeight: FontWeight.w500,
@@ -1060,3 +1060,5 @@ class DatePickersettlement extends StatelessWidget {
     }
   }
 }
+
+

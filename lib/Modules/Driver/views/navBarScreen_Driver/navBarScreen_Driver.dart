@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -58,167 +60,267 @@ class NavBarScreen_Driver extends StatelessWidget {
 
     final driverProvider = Provider.of<DriverProvider>(context, listen: false);
     return Consumer<DriverProvider>(builder: (context1, value, child) {
-      return Scaffold(
-        appBar: DriverAppbar_WidgetNew(
-          addedById: userId,
-          addedByName:userName,
-          addedByPhone: userPhone,
-          title: driverProvider.currentStaffDetails?.staffName ?? "User Name",
-          subtitle: driverProvider.currentStaffDetails?.staffPhoneNumber ??
-              "Phone Number",
-          height: 66,
-        ),
-        body: _pages[driverProvider.selectedIndex],
-        bottomNavigationBar: Consumer2<ServiceAgreementProviderForSalesMan,DriverProvider>(
-          builder: (context58,serviceProvider,value,child) {
-            return Container(
-              height: 87,
-              decoration: BoxDecoration(
-                color: whiteFFFF,
-                boxShadow: [
-                  BoxShadow(
-                    color: black0000.withOpacity(0.2),
-                    spreadRadius: 1,
-                    blurRadius: 10,
-                    offset: const Offset(0, 0.75),
-                  ),
-                ],
-              ),
-              child: BottomNavigationBar(
-                currentIndex: driverProvider.selectedIndex,
-                // onTap: driverProvider.setSelectedIndex,
-                onTap: (index){
-                  value.setSelectedIndex(index);
-                  switch(index){
-                    case 1:
-                      // value. getApprovedStockTransfers();
-                      break;
-                    case 2:
-                      DateTime day = DateTime.now();
-                      DateTime firstDate = DateTime(day.year, day.month, day.day);
-                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                      value.fetchSharedToDriverPendingBuilding(firstDate,endDate,userRouteNumber);
-                      value.clearSharedDataCt();
-                      break;
-                    case 3:
-                      DateTime day = DateTime.now();
-                      DateTime firstDate = DateTime(day.year, day.month, day.day);
-                      DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                      serviceProvider.fetchServiceAgreementsForSalesMan(userId,"NEW",firstDate,endDate);
-                      serviceProvider.updateSelectDateExtra(day);
-                      break;
-                    default:
-                      break;
-                  }
-                },
-                backgroundColor: whiteFFFF,
-                selectedLabelStyle: TextStyle(
-                    color: whiteFFFF,
-                    fontSize: font10,
-                    fontWeight: FontWeight.w400),
-                unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-                unselectedItemColor: black0000,
-                unselectedFontSize: 10,
-                selectedItemColor: black0000,
-                showUnselectedLabels: true,
-                type: BottomNavigationBarType.fixed,
-                items: <BottomNavigationBarItem>[
-                  BottomNavigationBarItem(
-                    icon: Container(
-                      height: 29,
-                      width: 29,
-                      decoration: BoxDecoration(
-                          color:
-                              driverProvider.selectedIndex == 0 ? blue3F9D : null,
-                          borderRadius: BorderRadius.circular(9)),
-                      child: Image.asset(
-                          color: driverProvider.selectedIndex == 0
-                              ? whiteFFFF
-                              : black0000,
-                          scale: 2.5,
-                          'assets/icons/vehicleStatus_icon.png'),
+      return WillPopScope(
+          onWillPop: () async {
+        return showExitPopup(context);
+      },
+        child: Scaffold(
+          appBar: DriverAppbar_WidgetNew(
+            addedById: userId,
+            addedByName:userName,
+            addedByPhone: userPhone,
+            title: driverProvider.currentStaffDetails?.staffName ?? "User Name",
+            subtitle: driverProvider.currentStaffDetails?.staffRoute.first ??
+                "Route",
+            height: 66,
+          ),
+          body: _pages[driverProvider.selectedIndex],
+          bottomNavigationBar: Consumer2<ServiceAgreementProviderForSalesMan,DriverProvider>(
+            builder: (context58,serviceProvider,value,child) {
+              return Container(
+                height: 87,
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  boxShadow: [
+                    BoxShadow(
+                      color: black0000.withOpacity(0.2),
+                      spreadRadius: 1,
+                      blurRadius: 10,
+                      offset: const Offset(0, 0.75),
                     ),
-                    label: 'Current Status',
-                  ),
-                  BottomNavigationBarItem(
-                    icon:
-                        Consumer<DriverProvider>(builder: (context1, value, child) {
-                      return Container(
+                  ],
+                ),
+                child: BottomNavigationBar(
+                  currentIndex: driverProvider.selectedIndex,
+                  // onTap: driverProvider.setSelectedIndex,
+                  onTap: (index){
+                    value.setSelectedIndex(index);
+                    switch(index){
+                      case 1:
+                        // value. getApprovedStockTransfers();
+                        break;
+                      case 2:
+                        DateTime day = DateTime.now();
+                        DateTime firstDate = DateTime(day.year, day.month, day.day);
+                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                        value.fetchSharedToDriverPendingBuilding(firstDate,endDate,userRouteNumber);
+                        value.clearSharedDataCt();
+                        break;
+                      case 3:
+                        DateTime day = DateTime.now();
+                        DateTime firstDate = DateTime(day.year, day.month, day.day);
+                        DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                        serviceProvider.fetchServiceAgreementsForSalesMan(userId,"NEW",firstDate,endDate);
+                        serviceProvider.updateSelectDateExtra(day);
+                        break;
+                      case 4:
+                      value. resetDates();
+                        break;
+                      default:
+                        break;
+                    }
+                  },
+                  backgroundColor: whiteFFFF,
+                  selectedLabelStyle: TextStyle(
+                      color: whiteFFFF,
+                      fontSize: font10,
+                      fontWeight: FontWeight.w400),
+                  unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+                  unselectedItemColor: black0000,
+                  unselectedFontSize: 10,
+                  selectedItemColor: black0000,
+                  showUnselectedLabels: true,
+                  type: BottomNavigationBarType.fixed,
+                  items: <BottomNavigationBarItem>[
+                    BottomNavigationBarItem(
+                      icon: Container(
                         height: 29,
                         width: 29,
                         decoration: BoxDecoration(
-                            color: driverProvider.selectedIndex == 1
-                                ? blue3F9D
-                                : null,
+                            color:
+                                driverProvider.selectedIndex == 0 ? blue3F9D : null,
                             borderRadius: BorderRadius.circular(9)),
                         child: Image.asset(
-                            color: driverProvider.selectedIndex == 1
+                            color: driverProvider.selectedIndex == 0
                                 ? whiteFFFF
                                 : black0000,
                             scale: 2.5,
-                            'assets/icons/stockTransfer_Icon.png'),
-                      );
-                    }),
-                    label: 'Stock Transfer',
-                  ),
-                  BottomNavigationBarItem(
-                    icon: Container(
-                      height: 29,
-                      width: 29,
-                      decoration: BoxDecoration(
-                          color:
-                              driverProvider.selectedIndex == 2 ? blue3F9D : null,
-                          borderRadius: BorderRadius.circular(9)),
-                      child: Image.asset(
-                          color: driverProvider.selectedIndex == 2
-                              ? whiteFFFF
-                              : black0000,
-                          scale: 4,
-                          'assets/icons/salesAssigedNew.png'),
+                            'assets/icons/vehicleStatus_icon.png'),
+                      ),
+                      label: 'Current Status',
                     ),
-                    label: 'Assigned',
-                  ),
+                    BottomNavigationBarItem(
+                      icon:
+                          Consumer<DriverProvider>(builder: (context1, value, child) {
+                        return Container(
+                          height: 29,
+                          width: 29,
+                          decoration: BoxDecoration(
+                              color: driverProvider.selectedIndex == 1
+                                  ? blue3F9D
+                                  : null,
+                              borderRadius: BorderRadius.circular(9)),
+                          child: Image.asset(
+                              color: driverProvider.selectedIndex == 1
+                                  ? whiteFFFF
+                                  : black0000,
+                              scale: 2.5,
+                              'assets/icons/stockTransfer_Icon.png'),
+                        );
+                      }),
+                      label: 'Stock Transfer',
+                    ),
+                    BottomNavigationBarItem(
+                      icon: Container(
+                        height: 29,
+                        width: 29,
+                        decoration: BoxDecoration(
+                            color:
+                                driverProvider.selectedIndex == 2 ? blue3F9D : null,
+                            borderRadius: BorderRadius.circular(9)),
+                        child: Image.asset(
+                            color: driverProvider.selectedIndex == 2
+                                ? whiteFFFF
+                                : black0000,
+                            scale: 4,
+                            'assets/icons/salesAssigedNew.png'),
+                      ),
+                      label: 'Assigned',
+                    ),
 
-                  BottomNavigationBarItem(
-                    icon: Container(
-                      height: 29,
-                      width: 29,
-                      decoration: BoxDecoration(
-                          color:
-                              driverProvider.selectedIndex == 3 ? blue3F9D : null,
-                          borderRadius: BorderRadius.circular(9)),
-                      child: Image.asset(
-                          color: driverProvider.selectedIndex == 3
-                              ? whiteFFFF
-                              : black0000,
-                          scale:4,
-                          'assets/icons/serviceAgreementNew.png'),
+                    BottomNavigationBarItem(
+                      icon: Container(
+                        height: 29,
+                        width: 29,
+                        decoration: BoxDecoration(
+                            color:
+                                driverProvider.selectedIndex == 3 ? blue3F9D : null,
+                            borderRadius: BorderRadius.circular(9)),
+                        child: Image.asset(
+                            color: driverProvider.selectedIndex == 3
+                                ? whiteFFFF
+                                : black0000,
+                            scale:4,
+                            'assets/icons/serviceAgreementNew.png'),
+                      ),
+                      label: 'Service Agreements',
                     ),
-                    label: 'Service Agreements',
-                  ),
-                  BottomNavigationBarItem(
-                    icon: Container(
-                      height: 29,
-                      width: 29,
-                      decoration: BoxDecoration(
-                          color:
-                              driverProvider.selectedIndex == 4 ? blue3F9D : null,
-                          borderRadius: BorderRadius.circular(9)),
-                      child: Image.asset(
-                          color: driverProvider.selectedIndex == 4
-                              ? whiteFFFF
-                              : black0000,
-                          scale: 2.2,
-                          'assets/icons/inventory_Icon.png'),
+                    BottomNavigationBarItem(
+                      icon: Container(
+                        height: 29,
+                        width: 29,
+                        decoration: BoxDecoration(
+                            color:
+                                driverProvider.selectedIndex == 4 ? blue3F9D : null,
+                            borderRadius: BorderRadius.circular(9)),
+                        child: Image.asset(
+                            color: driverProvider.selectedIndex == 4
+                                ? whiteFFFF
+                                : black0000,
+                            scale: 2.2,
+                            'assets/icons/inventory_Icon.png'),
+                      ),
+                      label: 'Transfer Report',
                     ),
-                    label: 'Transfer Report',
-                  ),
-                ],
-              ),
-            );
-          }
+                  ],
+                ),
+              );
+            }
+          ),
         ),
       );
     });
   }
+}
+Future<bool> showExitPopup(BuildContext context) async {
+  return await showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.white,
+          content: SizedBox(
+            height: 95,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                const Text("Do you want to exit?"),
+                const SizedBox(height: 19),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Expanded(
+                        flex: 1,
+                        child: InkWell(
+                          onTap: () async {
+                            exit(0);
+                          },
+                          child: Container(
+                            height: 35,
+                            alignment: Alignment.center,
+                            decoration: ShapeDecoration(
+                              color: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              shadows: const [
+                                BoxShadow(
+                                  color: Color(0x1C000000),
+                                  blurRadius: 4,
+                                  offset: Offset(0, 2),
+                                  spreadRadius: 0,
+                                )
+                              ],
+                            ),
+                            child: const Text(
+                              'Yes',
+                              style: TextStyle(
+                                color: Colors.black,
+                                fontSize: 12,
+                                fontFamily: 'Poppins',
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        )),
+                    const SizedBox(width: 15),
+                    Expanded(
+                      flex: 1,
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.of(context).pop();
+                        },
+                        child: Container(
+                          alignment: Alignment.center,
+                          height: 35,
+                          decoration: ShapeDecoration(
+                            gradient: LinearGradient(
+                              begin: const Alignment(-1.00, -0.00),
+                              end: const Alignment(1, 0),
+                              colors: [blue51C2, blue5BCC],
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: const Text(
+                            'No',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontFamily: 'Poppins',
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      });
 }

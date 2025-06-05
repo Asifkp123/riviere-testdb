@@ -213,7 +213,8 @@ class ProductDetailsScreen extends StatelessWidget {
                                     okText: "Delete",
                                     onOkPressed: () {
                                       value.deletedProducts(productId,context);
-                                      callNextReplacement(HomeScreenForAdmin(), context);
+                                      callNextReplacement(HomeScreenForAdmin(addedByName: '',addedByPhone: '',addedById: '',
+                                      ), context);
                                     },
                                   );
 

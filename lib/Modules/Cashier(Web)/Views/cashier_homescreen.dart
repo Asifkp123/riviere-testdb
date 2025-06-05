@@ -206,7 +206,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                           item.creditLimit);
 
                                                     } else {
-
+                                                      String loggedInCashierRoute = "104";
                                                       await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
                                                       if (cashierPro.searchedSalesMansList.isNotEmpty) {
                                                         final firstDoc = cashierPro.searchedSalesMansList.first.docId;
@@ -339,9 +339,15 @@ class CashierHomeScreen extends StatelessWidget {
                                 final staffIdToUse = selectedSalesman != null ? selectedSalesman.staffId : docId;
                                 final staffNameToUse = selectedSalesman != null ? selectedSalesman.staffName : staffName;
                                 print("Selected Staff ID (ROUTE): $staffIdToUse");
-
+                                cashierProvider.creditSearchController.clear();
+                                cashierProvider.filterStartDate = null;
+                                cashierProvider.filterEndDate = null;
                                 callNext(CreditSettlementScreen(staffId: staffIdToUse,route: routeNumber,staffName: staffNameToUse,routeList: routeList,isSelectedStaff: true), context);
                               } else if (fromWhere == 'SALES_EXECUTIVE') {
+                                final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
+                                cashierProvider.creditSearchController.clear();
+                                cashierProvider.filterStartDate = null;
+                                cashierProvider.filterEndDate = null;
                                 callNext(CreditSettlementScreen(staffId: docId,route: routeNumber ,staffName: staffName, routeList: routeList,isSelectedStaff: true), context);
                               }
                             },
@@ -384,11 +390,11 @@ class CashierHomeScreen extends StatelessWidget {
                               return InkWell(
                                 onTap: () {
                                   if(fromWhere=="SALES_EXECUTIVE"){
-                                    cashierPro.addCashierSearchedTabsIntoDb('SALES_EXECUTIVE',docId,
-                                        searchedModel.staffName,searchedModel.staffId,searchedModel.staffPhone,searchedModel.staffJobRole,
+                                    cashierPro.addCashierSearchedTabsIntoDb('SALES_EXECUTIVE',docId,searchedModel.staffName,searchedModel.staffId,searchedModel.staffPhone,searchedModel.staffJobRole,
                                         searchedModel.routeNumber,queryId,searchedModel.creditLimit);
                                   }else{
                                     cashierPro.addCashierSearchedTabsIntoDb('ROUTE',docId,"","","","",
+                                        // cashierPro.addCashierSearchedTabsIntoDb('ROUTE',docId,"","","","",
                                         searchedModel.routeNumber,queryId,0);
                                   }
                                   Navigator.pop(context);
@@ -479,6 +485,7 @@ class CashierHomeScreen extends StatelessWidget {
                                             cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
                                             cashierPro.setSalesmanSelectionItemWiseSr(item.staffId);
                                             cashierPro.selectCashierDate(day);
+
                                             cashierPro.setSearchStaffDetails(
                                                 item.staffJobRole,item.staffName,item.staffId, item.staffPhone,"ROUTE",
                                                 item.routeNumber, item.creditLimit);
@@ -1554,25 +1561,45 @@ class CashierHomeScreen extends StatelessWidget {
                                       Consumer<CashierProvider>(
                                           builder: (context25,cashierPro,child) {
                                             return InkWell(
-                                              onTap:cashierPro.isLoadingDailySettlement?null: () {
-                                                if(cashierPro.receiveAmountCt.text.isNotEmpty){
-                                                  cashierPro.addDailySettlement(
-                                                    context,
-                                                    searchedModel,
-                                                    cashierPro.totalSalesByCashAmount,
-                                                    cashierPro.totalSalesByCardAmount,
-                                                    cashierPro.totalPenalty,
-                                                    cashierPro.totalSalesByCashAmountCount,
-                                                    cashierPro.totalCountByCard,
-                                                    cashierPro.totalPenaltyCount,
-                                                    double.tryParse(cashierPro.receiveAmountCt.text.trim()) ?? 0,
-                                                  );
-                                                }else{
-                                                  showSnackbar(context, "Please enter amount");
-                                                }
-                            
-                                              },
-                                              child: Container(
+                                              // onTap:cashierPro.isLoadingDailySettlement?null: () {
+                                              //   if(cashierPro.receiveAmountCt.text.isNotEmpty){
+                                              //     cashierPro.addDailySettlement(
+                                              //       context,
+                                              //       searchedModel,
+                                              //       cashierPro.totalSalesByCashAmount,
+                                              //       cashierPro.totalSalesByCardAmount,
+                                              //       cashierPro.totalPenalty,
+                                              //       cashierPro.totalSalesByCashAmountCount,
+                                              //       cashierPro.totalCountByCard,
+                                              //       cashierPro.totalPenaltyCount,
+                                              //       double.tryParse(cashierPro.receiveAmountCt.text.trim()) ?? 0,
+                                              //     );
+                                              //   }else{
+                                              //     showSnackbar(context, "Please enter amount");
+                                              //   }
+                                              //
+                                              // },
+                                                onTap: cashierPro.isLoadingDailySettlement ? null : () {
+                                                  if (cashierPro.totalSalesByCashAmount == 0) {
+                                                    showSnackbar(context, "Your receivable amount is empty");
+                                                  } else if (cashierPro.receiveAmountCt.text.isNotEmpty) {
+                                                    cashierPro.addDailySettlement(
+                                                      context,
+                                                      searchedModel,
+                                                      cashierPro.totalSalesByCashAmount,
+                                                      cashierPro.totalSalesByCardAmount,
+                                                      cashierPro.totalPenalty,
+                                                      cashierPro.totalSalesByCashAmountCount,
+                                                      cashierPro.totalCountByCard,
+                                                      cashierPro.totalPenaltyCount,
+                                                      double.tryParse(cashierPro.receiveAmountCt.text.trim()) ?? 0,
+                                                    );
+                                                  } else {
+                                                    showSnackbar(context, "Please enter amount");
+                                                  }
+                                                },
+
+                                                child: Container(
                                             width: double.infinity,
                                             padding:
                                             const EdgeInsets.symmetric(vertical: 15),

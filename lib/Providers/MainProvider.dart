@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../Modules/Sales Executive/models/customerDetailsModel.dart';
 import '../Modules/SalesManager/modalClass/serviceAgreementModelForSalesManager.dart';
 import '../Modules/SalesManager/modelsScreen/percentage_Model.dart';
+import '../Modules/Salesman/models/serviceRequestSalesman.dart';
 
 class MainProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -2672,16 +2673,28 @@ class MainProvider with ChangeNotifier {
     showDateRowHomeScreen = !showDateRowHomeScreen;
     notifyListeners();
   }
-
+  String? _error;
+  String? get error => _error;
   String _selectedServiceTechCategory = "All";
 
   String get selectedServiceTechCategory => _selectedServiceTechCategory;
+  String _searchQuery = "";
+  String get searchQuery => _searchQuery;
+  void setSearchQuery(String query) {
+    _searchQuery = query;
+    notifyListeners();
+  }
 
+  void clearSearchQuery() {
+    _searchQuery = "";
+    notifyListeners();
+  }
   int _selectedServiceTechPageIndex = 0;
 
   int get selectedServiceTechPageIndex => _selectedServiceTechPageIndex;
 
   void setServiceTechCategory(String category) {
+
     _selectedServiceTechCategory = category;
     notifyListeners();
   }
@@ -2711,5 +2724,111 @@ class MainProvider with ChangeNotifier {
     await Future.delayed(Duration(seconds: 1));
 
     setLoading(false);
+  }
+  List<ServiceRequestSalesMan> listServiceRequestSalesMan = [];
+  void onBarcodeScanned(
+      String barcode, BuildContext context, String shopID, String userRoute) async {
+    print("Scanning barcode...");
+    try {
+      // Reference to Firestore products collection
+      final collection = FirebaseFirestore.instance
+          .collection('SERVICE_REQUEST')
+          .where("SERVICE_REQUEST_ID", isEqualTo: shopID);
+
+      // Query product by barcode and route
+      final querySnapshot = await collection
+          .where('ITEM_CODE', isEqualTo: barcode)
+          .where('BARCODE_ID', isEqualTo: barcode)
+          .where('ROUTE', isEqualTo: userRoute) // Add route filter
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        final productData = querySnapshot.docs.first.data();
+        print("Product Details: $productData");
+        List<Map<String, dynamic>> chargesList = [];
+        if (productData['CHARGES'] != null && productData['CHARGES'] is List) {
+          chargesList = (productData['CHARGES'] as List)
+              .map((item) => Map<String, dynamic>.from(item))
+              .toList();
+        }
+        // Create ServiceRequestSalesMan instance from productData
+        ServiceRequestSalesMan newProduct = ServiceRequestSalesMan(
+          serviceRequestId: productData['SERVICE_REQUEST_ID'] ?? '',
+          customerId: productData['CUSTOMER_ID'] ?? '',
+          requestStatus: productData['REQUEST_STATUS'] ?? '',
+          createdDate: productData['CREATED_DATE'] ?? Timestamp.now(),
+          pickedupDate: productData['PICKED_UP_TIMESTAMP'] ?? Timestamp.now(),
+          serviceDate: productData['ESTIMATED_SERVICE_TIME'] ?? Timestamp.now(),
+          returnDate: productData['ESTIMATED_RETURN_TIME'] ?? Timestamp.now(),
+          inProgressDate: productData['INPROGRESS_TIME'] ?? Timestamp.now(),
+          completedDate: productData['COMPLETED_TIME'] ?? Timestamp.now(),
+          approvalAwaitDate: productData['APPROVALREQUEST_TIME'] ?? Timestamp.now(),
+          postponedDate: productData['POSTPONED_TIME'] ?? Timestamp.now(),
+            serviceDateTime:productData['SERVICE_TIME'] ?? Timestamp.now(),
+          servicePendingDate: productData['SERVICEPENDING_TIME'] ?? Timestamp.now(),
+          createdDateMillis: productData['CREATED_DATE_MILLIS'] ?? 0,
+          complaintTitle: productData['COMPLAINT_TITLE'] ?? '',
+          complaintDetails: productData['COMPLAINT_DETAILS'] ?? '',
+          servicePhoto: productData['SERVICE_PHOTO'] ?? '',
+          customerName: productData['CUSTOMER_NAME'] ?? '',
+          customerPhone: productData['CUSTOMER_PHONE'] ?? '',
+          customerType: productData['CUSTOMER_TYPE'] ?? '',
+          buildingname: productData['BUILDING_NAME'] ?? '',
+          buildingno: productData['ROOM_NUMBER'] ?? '',
+          routeno: productData['ROUTE'] ?? '',
+          floorno: productData['FLOOR'] ?? '',
+          addedByName: productData['ADDED_ADMIN_NAME'] ?? '',
+          roomNo: productData['ROOM_NUMBER'] ?? '',
+          whatsappnum:productData['WHATSAPP_NUMBER'] ?? '',
+          email:productData['EMAIL'] ?? '' ,
+          location:productData['LOCATION'] ?? '',
+          street:productData['STREET_NAME'] ?? '',
+          mainroad:productData['MAIN_ROAD'] ?? '',
+          salesmanName:productData['ADDED_BY_NAME'] ?? '',
+          salesexeutiveName:productData['ADDED_BY_NAME'] ?? '',
+          charges: chargesList,
+
+        );
+
+        // Add the new product to the listServiceRequestSalesMan
+        listServiceRequestSalesMan.add(newProduct);
+        notifyListeners(); // Notify listeners to update the UI if necessary
+
+        // Navigate to the ServiceDetailsScreen2
+        Navigator.pop(context);
+
+      } else {
+        print("No product found for barcode: $barcode or route: $userRoute");
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("No product found for barcode: $barcode or route: $userRoute"),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+
+        // Wait for the snackbar to finish, then navigate back
+        Future.delayed(const Duration(seconds: 3), () {
+          Navigator.pop(context);
+        });
+      }
+    } catch (e) {
+      print("Error fetching product details: $e");
+
+      // Show snackbar and navigate back after it
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Error fetching product details. Please try again."),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 3),
+        ),
+      );
+
+      // Wait for the snackbar to finish, then navigate back
+      Future.delayed(const Duration(seconds: 3), () {
+        Navigator.pop(context);
+      });
+    }
   }
 }

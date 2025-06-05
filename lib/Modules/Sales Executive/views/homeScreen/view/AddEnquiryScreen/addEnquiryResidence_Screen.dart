@@ -41,6 +41,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
+
     return Form(
       key: formKey,
       child: Column(
@@ -136,14 +137,14 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
           ),
 
           Consumer<SalesExecutiveProvider>(
-              builder: (context12,provider,child) {
+            builder: (context12, provider, child) {
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Expanded(
                     child: TextFormField_Widget(
-                      controller:provider.customerPhoneControllers[0],
+                      controller: provider.customerPhoneControllers[0],
                       showMandatoryIcon: true,
                       title: "Mobile Number 1",
                       keyboardType: TextInputType.phone,
@@ -159,9 +160,14 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                         }
                         return null;
                       },
+                      onChanged: (value) {
+                        if (provider.isSameAsMobile) {
+                          provider.updateWhatsAppNumber(value);
+                        }
+                      },
                     ),
                   ),
-                  const SizedBox(width: 15,),
+                  const SizedBox(width: 15),
                   CircleAvatar(
                     backgroundColor: Colors.white,
                     child: IconButton(
@@ -171,10 +177,10 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                   ),
                 ],
               );
-            }
+            },
           ),
           Consumer<SalesExecutiveProvider>(
-              builder: (context12,provider,child) {
+            builder: (context12, provider, child) {
               return ListView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -212,62 +218,41 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                   );
                 },
               );
-            }
+            },
           ),
-          // Consumer<SalesExecutiveProvider>(
-          //   builder: (context12, value, child) {
-          //     return Row(
-          //       children: [
-          //         Transform.scale(
-          //           scale: 0.9,
-          //           child: Checkbox(
-          //             value: value.isSameAsMobile,
-          //             onChanged: (bool? value1) {
-          //               value.toggleSameAsMobile(value1!);
-          //             },
-          //             shape: RoundedRectangleBorder(
-          //               borderRadius: BorderRadius.circular(
-          //                   4.0), // Optional, for rounded edges
-          //             ),
-          //             activeColor: blue3F9D, // Color when selected
-          //             checkColor: Colors.white, // Color of the checkmark
-          //             side: const BorderSide(
-          //                 color: grey9F9F), // Border color when unselected
-          //           ),
-          //         ),
-          //         Text('WhatsApp number same as above',
-          //             style: GoogleFonts.poppins(
-          //                 textStyle: TextStyle(
-          //               color: black0000,
-          //               fontWeight: wt500,
-          //               fontSize: font12,
-          //             ))),
-          //       ],
-          //     );
-          //   },
-          // ),
-
           Consumer<SalesExecutiveProvider>(
-              builder: (context58, value, child) {
-            return TextFormField_Widget(
-              controller:value.enquiryCustomerWhatsappCt,
-              title: "WhatsApp Number",
-              showMandatoryIcon: true,
-              keyboardType: TextInputType.phone,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(10),
-              ],
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your phone number';
-                } else if (value.length != 10) {
-                  return 'Phone number must be 10 digits long';
-                }
-                return null;
-              },
-            );
-          }),
+            builder: (context58, provider, child) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CheckboxListTile(
+                    title: const Text('Same as Mobile Number '),
+                    value: provider.isSameAsMobile,
+                    onChanged: (value) => provider.toggleSameAsMobileNumber(value ?? false),
+                  ),
+                  TextFormField_Widget(
+                    controller: provider.enquiryCustomerWhatsappCt,
+                    title: "WhatsApp Number",
+                    showMandatoryIcon: true,
+                    keyboardType: TextInputType.phone,
+                    enabled: !provider.isSameAsMobile, // Disable when checkbox is checked
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(10),
+                    ],
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your phone number';
+                      } else if (value.length != 10) {
+                        return 'Phone number must be 10 digits long';
+                      }
+                      return null;
+                    },
+                  ),
+                ],
+              );
+            },
+          ),
 
           Consumer<SalesExecutiveProvider>(
               builder: (context12,provider,child) {
@@ -343,6 +328,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                   Expanded(
                     flex: 1,
                     child: TextFormField2_Widget(
+                      readOnly: true,
                       controller: provider.enquiryCustomerBuildingNumberCt,
                       showMandatoryIcon: true,
                       inputFormatters: [ LengthLimitingTextInputFormatter(10),],

@@ -186,7 +186,7 @@ class AddProductScreen extends StatelessWidget {
 
                                   sizedBoxHT10,
                                   buildTextField('Description', 'Riviere 500ml Bottle',
-                                      270, 73, 3,addValue.productDescriptionController,
+                                      270, 50, 3,addValue.productDescriptionController,
                                     validator: (value) {
                                       if (value == null || value.trim().isEmpty) {
                                         return 'Please enter a product description';
@@ -197,7 +197,7 @@ class AddProductScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            sizedBoxHT10,
+                            sizedBoxHT40,
                             Text_Widget(
                               text: '  • Minimum Size: 800px × 800px ',
                               fontSize: 12,
@@ -320,7 +320,6 @@ class AddProductScreen extends StatelessWidget {
                                   ),
 
                                  sizedBoxHT15,
-
                                   Container(
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(14),
@@ -390,9 +389,8 @@ class AddProductScreen extends StatelessWidget {
                                 return;
                               }
 
-                              addValue.backToPreviousPage();
+                              // addValue.backToPreviousPage();
                               addValue.addProduct(context1);
-
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text('Product added successfully!'),
@@ -418,7 +416,6 @@ class AddProductScreen extends StatelessWidget {
   }
 }
 
-
 Widget buildTextField(
     String label,
     String hint,
@@ -426,12 +423,13 @@ Widget buildTextField(
     double? height,
     int? maxline,
     TextEditingController controller,
-    {bool readOnly = false, String? Function(String?)? validator,}) {
-
+    {bool readOnly = false, String? Function(String?)? validator}) {
   return Container(
     width: width ?? double.infinity,
     margin: EdgeInsets.symmetric(horizontal: 4),
     padding: EdgeInsets.all(8),
+    // Ensure container adapts to content
+    constraints: BoxConstraints(minHeight: height ?? 50),
     decoration: BoxDecoration(
       color: Colors.grey[200],
       borderRadius: BorderRadius.circular(8),
@@ -439,18 +437,30 @@ Widget buildTextField(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          height: 1,
-        ),
         Text(
           label,
           style: TextStyle(fontSize: 12, color: Colors.grey[600]),
         ),
-        SizedBox(
+        // Don't constrain height with SizedBox for multiline fields
+        maxline != null && maxline > 1
+            ? TextFormField(
+          controller: controller,
+          maxLines: maxline,
+          readOnly: readOnly,
+          decoration: InputDecoration(
+            contentPadding: EdgeInsets.symmetric(vertical: 8),
+            hintText: hint,
+            border: OutlineInputBorder(borderSide: BorderSide.none),
+          ),
+          onChanged: (text) {
+            print('Input: $text');
+          },
+          validator: validator,
+        )
+            : SizedBox(
           height: height ?? 30,
           child: TextFormField(
             controller: controller,
-
             maxLines: maxline ?? 1,
             readOnly: readOnly,
             decoration: InputDecoration(
@@ -459,7 +469,6 @@ Widget buildTextField(
               border: OutlineInputBorder(borderSide: BorderSide.none),
             ),
             onChanged: (text) {
-              // Handle the text input
               print('Input: $text');
             },
             validator: validator,
@@ -469,44 +478,48 @@ Widget buildTextField(
     ),
   );
 }
-
 class CategoryDropDown extends StatelessWidget {
   CategoryDropDown({super.key});
+
   final List<String> categories = [
     'Select Category',
     'Pet Bottles',
     'Five Gallon Bottle',
     'Accessories',
+    "Others",
+    "Five Gallon Filled Damage Bottle"
   ];
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        vertical: 6,
-        horizontal: 11,
-      ),
-      decoration: BoxDecoration(
-        color: Colors.grey[200],
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            'Category',
-            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+        return Container(
+          padding: EdgeInsets.symmetric(
+            vertical: 6,
+            horizontal: 11,
           ),
-          SizedBox(
-            height: 30,
-            width: 250,
-            child: Consumer<AdminProvider>(
-              builder: (context, categoryProvider, child) {
-                return DropdownButtonHideUnderline(
-                  child:  DropdownButton<String>(
-                    value: categoryProvider.selectedCategoryForProducts == 'Select Category'
-                        ? null //
-                        : categoryProvider.selectedCategoryForProducts,
+          decoration: BoxDecoration(
+            color: Colors.grey[200],
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Main Category Dropdown
+              Text(
+                'Category',
+                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+              ),
+              SizedBox(
+                height: 30,
+                width: 259,
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: provider.selectedCategoryForProducts == 'Select Category'
+                        ? null
+                        : provider.selectedCategoryForProducts,
                     hint: Text(
                       'Select Category',
                       style: TextStyle(fontSize: 16, color: Colors.grey),
@@ -521,20 +534,145 @@ class CategoryDropDown extends StatelessWidget {
                       );
                     }).toList(),
                     onChanged: (value) {
-                      categoryProvider.updateCategoryForProducts(value!);
+                      if (value != null) {
+                        provider.updateCategoryForProducts(value);
+
+                        // Get the main category ID
+                        String selectedMainCategoryId = '';
+                        for (var category in provider.productCategoriesList) {
+                          if (category.productCategoryName == value) {
+                            selectedMainCategoryId = category.productCategoryId;
+                            break;
+                          }
+                        }
+
+                        // Load subcategories based on selected main category
+                        if (selectedMainCategoryId.isNotEmpty) {
+                          provider.getSubCategoriesByMainCategory(selectedMainCategoryId);
+                        }
+                      }
                     },
-                    icon: Icon(Icons.keyboard_arrow_down_outlined,
-                        color: Colors.black),
+                    icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
                   ),
-                );
-              },
-            ),
+                ),
+              ),
+
+              // Subcategory Dropdown (only show if main category is selected and subcategories exist)
+              if (provider.selectedCategoryForProducts != 'Select Category' &&
+                  provider.selectedCategoryForProducts != null &&
+                  provider.subCategoriesList.isNotEmpty)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: 16),
+                    Text(
+                      'Sub Category',
+                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    ),
+                    SizedBox(
+                      height: 30,
+                      width: 250,
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: provider.selectedSubCategory,
+                          hint: Text(
+                            'Select Sub Category',
+                            style: TextStyle(fontSize: 16, color: Colors.grey),
+                          ),
+                          items: provider.subCategoriesList.map((subCategory) {
+                            return DropdownMenuItem<String>(
+                              value: subCategory.subCategoryName,
+                              child: Text(
+                                subCategory.subCategoryName,
+                                style: TextStyle(fontSize: 16, color: Colors.black),
+                              ),
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            if (value != null) {
+                              provider.setSelectedSubCategory(value);
+                            }
+                          },
+                          icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
+// class CategoryDropDown extends StatelessWidget {
+//   CategoryDropDown({super.key});
+//   final List<String> categories = [
+//     'Select Category',
+//     'Pet Bottles',
+//     'Five Gallon Bottle',
+//     'Accessories',
+//     "Others",
+//     "Five Gallon Filled Damage Bottle"
+//   ];
+//   @override
+//   Widget build(BuildContext context) {
+//     return Container(
+//       padding: EdgeInsets.symmetric(
+//         vertical: 6,
+//         horizontal: 11,
+//       ),
+//       decoration: BoxDecoration(
+//         color: Colors.grey[200],
+//         borderRadius: BorderRadius.circular(12),
+//       ),
+//       child: Column(
+//         crossAxisAlignment: CrossAxisAlignment.start,
+//         mainAxisSize: MainAxisSize.min,
+//         children: [
+//           Text(
+//             'Category',
+//             style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+//           ),
+//           SizedBox(
+//             height: 30,
+//             width: 250,
+//             child: Consumer<AdminProvider>(
+//               builder: (context, categoryProvider, child) {
+//                 return DropdownButtonHideUnderline(
+//                   child:  DropdownButton<String>(
+//                     value: categoryProvider.selectedCategoryForProducts == 'Select Category'
+//                         ? null //
+//                         : categoryProvider.selectedCategoryForProducts,
+//                     hint: Text(
+//                       'Select Category',
+//                       style: TextStyle(fontSize: 16, color: Colors.grey),
+//                     ),
+//                     items: categories.map((category) {
+//                       return DropdownMenuItem<String>(
+//                         value: category,
+//                         child: Text(
+//                           category,
+//                           style: TextStyle(fontSize: 16, color: Colors.black),
+//                         ),
+//                       );
+//                     }).toList(),
+//                     onChanged: (value) {
+//                       categoryProvider.updateCategoryForProducts(value!);
+//                     },
+//                     icon: Icon(Icons.keyboard_arrow_down_outlined,
+//                         color: Colors.black),
+//                   ),
+//                 );
+//               },
+//             ),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }
 
 
 Widget _buildTextField(String label, TextEditingController controller, String hintText, {bool isEditable = true}) {

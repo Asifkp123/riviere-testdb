@@ -205,6 +205,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
   String staffRegion= "";
   String staffRegionId="";
   String staffRoute = "";
+  List<String> staffRouteId = [];
   String staffEmployeeId="";
   String staffDesignation="";
   Future<void> userAuthorizedForSalesMan(String? phoneNumber, BuildContext context) async {
@@ -215,6 +216,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
      staffRegion= "";
      staffRegionId="";
      staffRoute = "";
+    staffRouteId = [];
     staffEmployeeId = "";
     staffDesignation = "";
     SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
@@ -237,12 +239,14 @@ class AuthProviderForSalesMan with ChangeNotifier {
        staffPhone= map["STAFF_PHONE_NUMBER"]??"";
        staffRegion= map["STAFF_REGION"]??"";
        staffRegionId= map["STAFF_REGION_ID"]??"";
+      staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
       staffEmployeeId= map["STAFF_EMPLOYEE_ID"]??"";
       prefs.setString('userId', staffId);
       prefs.setString('userName', staffName);
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
       prefs.setString('regionId', staffRegionId);
+      await prefs.setStringList('routeId', staffRouteId);
       prefs.setString('job_role', map["STAFF_JOB_ROLE"]??"");
 
       if (map.containsKey('STAFF_ROUTE')) {

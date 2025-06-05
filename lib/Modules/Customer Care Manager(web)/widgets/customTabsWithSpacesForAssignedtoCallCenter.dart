@@ -35,7 +35,54 @@ class CustomTabsContent extends StatelessWidget {
     final mainProvider = Provider.of<MainProvider>(context);
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+    PendingTasksProvider pendingProv=Provider.of<PendingTasksProvider>(context, listen: false);
+    final List<TabInfo> _tabs = [
 
+      TabInfo(
+        label: "Tickets Raised",
+        icon: "assets/images/ticketraisedicon.png",
+        index: 0, count:pendingProv.ticketRaisedCount ,
+      ),
+       TabInfo(
+        label: "Phone Orders",
+        icon: "assets/images/phoneordericon.png",
+        index: 1, count:pendingProv.phoneOrdersCount,
+      ),
+       TabInfo(
+        label: "Location Shifted",
+        icon: "assets/images/location icon.png",
+        index: 2, count: pendingProv.locationShiftedCount,
+      ),
+       TabInfo(
+        label: "On vacation",
+        icon: "assets/images/on vacationicon.png",
+        index: 3, count: pendingProv.onVacationCount,
+      ),
+    ];
+    final List<TabInfo> _tabs1 = [
+
+
+       TabInfo(
+        label: "Existing Customers",
+        icon: "assets/images/person.png",
+        index: 4,count: pendingProv.existingCustomerCount
+      ),
+       TabInfo(
+        label: "Split Account",
+        icon: "assets/images/spliticon.png",
+        index: 5,count: 0,
+      ),
+       TabInfo(
+        label: "Other",
+        icon: "assets/images/otherr.png",
+        index: 6,count: pendingProv.otherCallCount
+      ),
+       TabInfo(
+        label: "Service Request",
+        icon: "assets/images/group_add.png",
+        index: 7,count: pendingProv.serviceRequestCount
+      ),
+    ];
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -52,13 +99,16 @@ class CustomTabsContent extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: _tabs.map((tab) => Expanded(
-                        child: _buildTab(
-
-                          context: context,
-                          label: tab.label,
-                          image: tab.icon,
-                          index: tab.index,
-                          width: screenWidth, availableWidth: constraints.maxWidth / _tabs.length,
+                        child: Consumer<PendingTasksProvider>(
+                          builder: (context5,customerPro,child) {
+                            return _buildTab(
+                              context: context,
+                              label: tab.label,
+                              image: tab.icon,
+                              index: tab.index,
+                              width: screenWidth, availableWidth: constraints.maxWidth / _tabs.length, itemCount:tab.count,
+                            );
+                          }
                         ),
                       )).toList(),
                     ),
@@ -71,7 +121,7 @@ class CustomTabsContent extends StatelessWidget {
                           label: tab.label,
                           image: tab.icon,
                           index: tab.index,
-                          width: screenWidth, availableWidth: constraints.maxWidth / _tabs1.length,
+                          width: screenWidth, availableWidth: constraints.maxWidth / _tabs1.length, itemCount: tab.count,
                         ),
                       )).toList(),
                     ),
@@ -106,6 +156,8 @@ class CustomTabsContent extends StatelessWidget {
     required int index,
     required double width,
     required double availableWidth,
+    required int itemCount,
+    
   }) {
     final mainProvider = Provider.of<MainProvider>(context);
 
@@ -188,7 +240,7 @@ class CustomTabsContent extends StatelessWidget {
                 borderRadius: BorderRadius.circular(18)
                 
               ),
-              child: Center(child: Text("5",style: textStyleForSmall,)),
+              child: Center(child: Text(itemCount.toString(),style: textStyleForSmall,)),
             )
           ],
         ),
@@ -239,60 +291,17 @@ class TabInfo {
   final String label;
   final String icon;
   final int index;
+  final int count;
 
   const TabInfo({
     required this.label,
     required this.icon,
     required this.index,
+    required this.count,
   });
 }
 
-final List<TabInfo> _tabs = [
-  const TabInfo(
-    label: "Tickets Raised",
-    icon: "assets/images/ticketraisedicon.png",
-    index: 0,
-  ),
-  const TabInfo(
-    label: "Phone Orders",
-    icon: "assets/images/phoneordericon.png",
-    index: 1,
-  ),
-  const TabInfo(
-    label: "Location Shifted",
-    icon: "assets/images/location icon.png",
-    index: 2,
-  ),
-  const TabInfo(
-    label: "On vacation",
-    icon: "assets/images/on vacationicon.png",
-    index: 3,
-  ),
-];
-final List<TabInfo> _tabs1 = [
 
-
-  const TabInfo(
-    label: "Existing Customers",
-    icon: "assets/images/person.png",
-    index: 4,
-  ),
-  const TabInfo(
-    label: "Split Account",
-    icon: "assets/images/spliticon.png",
-    index: 5,
-  ),
-  const TabInfo(
-    label: "Other",
-    icon: "assets/images/otherr.png",
-    index: 6,
-  ),
-  const TabInfo(
-    label: "Service Request",
-    icon: "assets/images/group_add.png",
-    index: 7,
-  ),
-];
 
 
 

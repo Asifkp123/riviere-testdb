@@ -16,6 +16,7 @@ import '../../store manager (Web)/Controllers/authProviderForStoreManager.dart';
 import '../../store manager (Web)/Controllers/store_manager_web_controller.dart';
 import '../../store manager (Web)/views/LoginScreen/loginScreenForStoreManager.dart';
 import '../../store manager (Web)/views/widgets/sideBar.dart';
+import '../Controllers/authProviderForCashier.dart';
 import '../Controllers/casher_controller.dart';
 import '../Controllers/cashierSettlementProvider.dart';
 import 'LoginScreen/loginScreenForCashier.dart';
@@ -153,7 +154,6 @@ class CashierMainHomeScreen extends StatelessWidget {
                               value10.resetAndFetchPendingTaskProvider();
 
                               // value10.fetchSettlements();
-
                               callNext(CashierSettlementReport(), context);
                             },
                             child: Container(
@@ -197,7 +197,12 @@ class CashierMainHomeScreen extends StatelessWidget {
                           CashierProvider cashierProvider =
                               Provider.of<CashierProvider>(context,
                                   listen: false);
+                          cashierProvider.filterStartDate = null;
+                          cashierProvider.filterEndDate = null;
+
                           cashierProvider.getCreditSettlementReport(regionId);
+                          cashierProvider.clearFiltersForCredit();
+
                           callNext(
                               CreditSettlementScreen(
                                 regionid: regionId,
@@ -368,11 +373,11 @@ class CashierMainHomeScreen extends StatelessWidget {
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
                                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 5, // Number of items per row
+                                  crossAxisCount: 5,
                                   crossAxisSpacing: 15,
                                   mainAxisSpacing: 20,
                                   mainAxisExtent: 70,
-                                  childAspectRatio: 5, // Adjust the height/width ratio
+                                  childAspectRatio: 5,
                                 ),
                                 itemCount:cashierPro.cashierSearchedTabList.length,
                                 itemBuilder: (BuildContext context69, int index) {
@@ -402,13 +407,20 @@ class CashierMainHomeScreen extends StatelessWidget {
                                               cashierPro.setSearchFocused(false);
                                               FocusScope.of(context).unfocus();
                                               await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
-                                              cashierPro.fetchCreditAmount(item.staffName);
+                                              cashierPro.fetchCreditAmount(item.staffId);
+
                                               await cashierPro.fetchStoreStatusForCashier(
                                                 item.regionId,'', item.staffId, 'SALES_EXECUTIVE', firstDate, endDate,);
                                               Navigator.of(context).pop();
                                               cashierPro.setSearchStaffDetails(
-                                                  item.staffJobRole,item.staffName,item.staffId,item.staffPhone,'SALES_EXECUTIVE',
-                                                  item.routeNumber, item.creditLimit);
+                                                  item.staffJobRole,
+                                                  item.staffName,
+                                                  item.staffId,
+                                                  item.staffPhone,
+                                                  'SALES_EXECUTIVE',
+                                                  item.routeNumber,
+                                                  item.creditLimit
+                                              );
                                               SearchRouteAndSEModel searchModel=
                                               SearchRouteAndSEModel(item.staffId,
                                                   item.staffName,
@@ -446,10 +458,15 @@ class CashierMainHomeScreen extends StatelessWidget {
                                                 await cashierPro.fetchStoreStatusForCashier(
                                                   item.regionId, item.routeNumber.first,item.staffId, 'ROUTE', firstDate, endDate,
                                                 );
-                                                cashierPro.setSearchStaffDetails(cashierPro.searchedSalesMansList.first.staffJobRole,
+
+                                                cashierPro.setSearchStaffDetails(
+                                                    cashierPro.searchedSalesMansList.first.staffJobRole,
                                                     cashierPro.searchedSalesMansList.first.staffName,
-                                                    cashierPro.searchedSalesMansList.first.staffId, cashierPro.searchedSalesMansList.first.staffPhone,"ROUTE",
-                                                    item.routeNumber,cashierPro.searchedSalesMansList.first.creditLimit);
+                                                    cashierPro.searchedSalesMansList.first.staffId,
+                                                    cashierPro.searchedSalesMansList.first.staffPhone,
+                                                    "ROUTE",
+                                                    item.routeNumber,
+                                                    cashierPro.searchedSalesMansList.first.creditLimit);
                                                 Navigator.of(context).pop();
 
                                                 SearchRouteAndSEModel searchModel=
@@ -459,7 +476,9 @@ class CashierMainHomeScreen extends StatelessWidget {
                                                     item.creditLimit,
                                                     item.routeNumber,
                                                     item.region,
-                                                    item.regionId,item.queryCategory,item.staffJobRole
+                                                    item.regionId,
+                                                    item.queryCategory,
+                                                    item.staffJobRole
                                                 );
                                                 callNext(
                                                   CashierHomeScreen(
@@ -688,8 +707,11 @@ void showProfileDialog2(BuildContext context, String name, String phone) {
                   text: "Logout",
                   onPressed: () async {
                     AuthProviderForCustomerCare log = Provider.of<AuthProviderForCustomerCare>(context, listen: false);
-
-                    // Clear SharedPreferences
+                    AuthProviderForCashier authCashier = Provider.of<AuthProviderForCashier>(context, listen: false);
+                    authCashier.stopLoading();
+                    authCashier.mobileController.clear();
+                    authCashier.otpController.clear();
+                    authCashier.notifyOtpSendValue(false);
                     SharedPreferences prefs = await SharedPreferences.getInstance();
                     await prefs.clear();
 

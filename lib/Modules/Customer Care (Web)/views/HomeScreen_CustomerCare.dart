@@ -25,7 +25,9 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Inventory%20Transfer/inventory_warehouse_storemanager_web.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../Providers/MainProvider.dart';
 import '../../../Providers/ServiceAgrementProvider.dart';
+import '../../Salesman/controllers/customerDetailScreenController.dart';
 import '../Controllers/authProviderForCustomerCare.dart';
 import '../Controllers/home_screen_provider.dart';
 import '../modalClass/customerSearch.dart';
@@ -184,56 +186,66 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                 ),
                                               ),
                                             ),
-                                            InkWell(
-                                              onTap: () async {
-                                                if(carePro.searchController.text.isNotEmpty){
-                                                  var customers = await carePro.fetchCustomerDetailsNewStructure(carePro.searchController.text,context);
-                                                  if (customers != null) {
-                                                    String? region = customers.first['REGION']; // Use first customer's region
-                                                    String? cusID = customers.first['CUSTOMER_ID'];
-                                                  carePro.getAllProducts(region);
-                                                    activityLogPro.applyInitalActivityLogs("");
-                                                    activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
-                                                    activityLogPro.getUserName();
-                                                  callNext(
-                                                    ExistingCustomer_Details(
-                                                      customer: activityLogPro.selectedCustomerID,
-                                                      region: activityLogPro.selectedCustomerRegion,
-                                                      customers:customers ,
+                                            Consumer<CustomerDetailsProvider>(
+                                                builder: (context2,customerPro,child) {
+                                                return InkWell(
+                                                  onTap: () async {
+                                                    if(carePro.searchController.text.isNotEmpty){
+                                                      carePro.tempCustomerMessageController.clear();
+                                                      carePro.messageController.clear();
+                                                      carePro.notifyListeners();
+                                                      var customers = await carePro.fetchCustomerDetailsNewStructure(carePro.searchController.text,context);
+                                                      if (customers != null) {
+                                                        String? region = customers.first['REGION']; // Use first customer's region
+                                                        String? cusID = customers.first['CUSTOMER_ID'];
+                                                        print("customer id ... ${activityLogPro.selectedCustomerID}");
+                                                        carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+                                                      carePro.getAllProducts(region);
+                                                        activityLogPro.applyInitalActivityLogs("");
+                                                        activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
+                                                        activityLogPro.getUserName();
+                                                        await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
+                                                      callNext(
+                                                        ExistingCustomer_Details(
+                                                          customer: activityLogPro.selectedCustomerID,
+                                                          region: activityLogPro.selectedCustomerRegion,
+                                                          customers:customers ,
 
-                                                    ),
-                                                    context,
-                                                  );
-                                                }
-                                                }
+                                                        ),
+                                                        context,
+                                                      );
+                                                    }
+                                                    }
 
-                                              },
-                                              child: Container(
-                                                width: width / 12,
-                                                height: height / 20,
-                                                decoration: BoxDecoration(
-                                                    color: blue3F9D,
-                                                    borderRadius:
-                                                        BorderRadius.circular(15)),
-                                                child: Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  children: [
-                                                    Text_Widget(
-                                                      text: "Search",
-                                                      fontSize: font10,
-                                                      fontweight: wt500,
-                                                      color: whiteFFFF,
+                                                  },
+                                                  child: Container(
+                                                    width: width / 12,
+                                                    height: height / 20,
+                                                    decoration: BoxDecoration(
+                                                        color: blue3F9D,
+                                                        borderRadius:
+                                                            BorderRadius.circular(15)),
+                                                    child: Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment.center,
+                                                      children: [
+                                                        Text_Widget(
+                                                          text: "Search",
+                                                          fontSize: font10,
+                                                          fontweight: wt500,
+                                                          color: whiteFFFF,
+                                                        ),
+                                                        sizedBoxWT3,
+                                                        const Icon(
+                                                          Icons.search,
+                                                          color: whiteFFFF,
+                                                          size: 15,
+                                                        )
+                                                      ],
                                                     ),
-                                                    sizedBoxWT3,
-                                                    const Icon(
-                                                      Icons.search,
-                                                      color: whiteFFFF,
-                                                      size: 15,
-                                                    )
-                                                  ],
-                                                ),
-                                              ),
+                                                  ),
+                                                );
+                                              }
                                             )
                                           ],
                                         ),
@@ -244,9 +256,8 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                   Row(
                                     children: [
                                       InkWell(
-                                        onTap: () {
+                                        onTap: () async {
                                           carePro.fetchActivityRegions();
-
                                           carePro.fetchInitalActivities("TICKET");
                                           carePro.fetchTicketCounts();
                                           callNext(const ActivitiesCustomTabCareWeb(), context);
@@ -289,50 +300,56 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                         ),
                                       ),
                                       sizedBoxWT10,
-                                      InkWell(
-                                        onTap: () {
-                                          ///asif
-                                          pendingTaskPro.fetchInitalPendingTasks("CALL_BACK");
+                                      Consumer2<MainProvider,PendingTasksProvider>(
+                                          builder: (context1,mainPro,pendingTaskPro,child) {
+                                          return InkWell(
+                                            onTap: () {
+                                              ///asif
+                                              mainPro.setSelectedCategory('Call Back');
+                                              pendingTaskPro. getPendingTasksHeaderCount();
+                                              pendingTaskPro.fetchInitalPendingTasks("CALL_BACK");
 
-                                          callNext(
-                                              const PendingTasksHomeForCustomerCare(),
-                                              context);
-                                        },
-                                        child: Container(
-                                          width: width / 7.1,
-                                          height: height / 16,
-                                          decoration: BoxDecoration(
-                                              color: whiteFFFF,
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color:
-                                                      Colors.grey.withOpacity(0.5),
-                                                  spreadRadius: -4,
-                                                  blurRadius: 13,
-                                                  offset: const Offset(0, 5),
-                                                ),
-                                              ]),
-                                          // color: whiteFFFF,
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Image.asset(
-                                                "assets/icons/pendingTaskBlue.png",
-                                                scale: 5.5,
+                                              callNext(
+                                                  const PendingTasksHomeForCustomerCare(),
+                                                  context);
+                                            },
+                                            child: Container(
+                                              width: width / 7.1,
+                                              height: height / 16,
+                                              decoration: BoxDecoration(
+                                                  color: whiteFFFF,
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color:
+                                                          Colors.grey.withOpacity(0.5),
+                                                      spreadRadius: -4,
+                                                      blurRadius: 13,
+                                                      offset: const Offset(0, 5),
+                                                    ),
+                                                  ]),
+                                              // color: whiteFFFF,
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  Image.asset(
+                                                    "assets/icons/pendingTaskBlue.png",
+                                                    scale: 5.5,
+                                                  ),
+                                                  sizedBoxWT5,
+                                                  Text_Widget(
+                                                    text: "Pending Task",
+                                                    fontSize: font11,
+                                                    fontweight: wt600,
+                                                    color: black0000,
+                                                  )
+                                                ],
                                               ),
-                                              sizedBoxWT5,
-                                              Text_Widget(
-                                                text: "Pending Task",
-                                                fontSize: font11,
-                                                fontweight: wt600,
-                                                color: black0000,
-                                              )
-                                            ],
-                                          ),
-                                        ),
+                                            ),
+                                          );
+                                        }
                                       ),
                                       sizedBoxWT10,
                                       InkWell(
@@ -852,6 +869,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                 String? region = customers.first['REGION']; // Use first customer's region
                 String? cusID = customers.first['CUSTOMER_ID'];
                 carePro.getAllProducts(region);
+
                 activityLogPro.applyInitalActivityLogs("");
                 activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
                 activityLogPro.getUserName();

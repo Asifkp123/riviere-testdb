@@ -598,16 +598,7 @@ class CustomAlertDialogForExcess extends StatelessWidget {
           // for (var item in accessoriesLoadingList) {
           //   item.controller.clear();
           // }
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (context.mounted) {
-              for (var item in petBottlesLoadingList) {
-                item.controller.clear();
-              }
-              for (var item in accessoriesLoadingList) {
-                item.controller.clear();
-              }
-            }
-          });
+
 
 
           return SingleChildScrollView(
@@ -908,7 +899,13 @@ class CustomAlertDialogForExcess extends StatelessWidget {
                                         children: [
                                           InkWell(
                                             onTap: () async {
-                                              value.addExcessOrShortage();
+                                              await value.addExcessOrShortage();
+                                              for (var item in value.loadingList) {
+                                                if (item.productCategory == "Pet Bottles" ||
+                                                    item.productCategory == "Accessories") {
+                                                  item.controller.clear();
+                                                }
+                                              }
                                               callNextReplacement(
                                                   NavBarScreen_Driver(
                                                     userRouteNumber: '',
@@ -1030,6 +1027,12 @@ sizedBoxHT15,
                     child: SecondaryButton_Widget(
                       text: "Cancel",
                       onPressed: () {
+                        value.loadingFiveGallonBottleController.clear();
+                        value.loadedEmptyFiveGallonBottleController.clear();
+
+                        for (var item in value.loadingList) {
+                          item.controller.clear();
+                        }
                         back(context);
                       },
                     ),

@@ -104,6 +104,7 @@ for(var element in filterSalesByCardList){
       final results = await Future.wait([
         // Get total sales amount
         db.collection("BILLS")
+            .where("STATUS", isEqualTo: "COMPLETED")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
             .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
@@ -111,6 +112,7 @@ for(var element in filterSalesByCardList){
             .get(),
         db.collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("STATUS", isEqualTo: "COMPLETED")
             .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
             .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
             .aggregate(sum('CARD'))
@@ -118,6 +120,7 @@ for(var element in filterSalesByCardList){
 
     db.collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
+        .where("STATUS", isEqualTo: "COMPLETED")
         .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
         .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
         .where("CARD", isGreaterThan: 0)
@@ -126,12 +129,14 @@ for(var element in filterSalesByCardList){
 
         db.collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("STATUS", isEqualTo: "COMPLETED")
             .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
             .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
             .aggregate(sum('CREDIT'))
             .get(),
         db.collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("STATUS", isEqualTo: "COMPLETED")
             .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
             .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
             .where("CREDIT", isGreaterThan: 0)
@@ -139,12 +144,14 @@ for(var element in filterSalesByCardList){
             .get(),
         db.collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("STATUS", isEqualTo: "COMPLETED")
             .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
             .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
             .aggregate(sum('CASH'))
             .get(),
         db.collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("STATUS", isEqualTo: "COMPLETED")
             .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
             .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
             .where("CASH", isGreaterThan: 0)
@@ -152,6 +159,7 @@ for(var element in filterSalesByCardList){
             .get(),
         db.collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("STATUS", isEqualTo: "COMPLETED")
             .where("AGREEMENT_TYPE",isEqualTo:"LOST")
             .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
             .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
@@ -159,6 +167,7 @@ for(var element in filterSalesByCardList){
             .get(),
         db.collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("STATUS", isEqualTo: "COMPLETED")
             .where("AGREEMENT_TYPE",isEqualTo:"LOST")
             .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
             .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
@@ -203,6 +212,7 @@ for(var element in filterSalesByCardList){
     salesReportListForSalesman.clear();
     db.collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
+        .where("STATUS", isEqualTo: 'COMPLETED')
         .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
         .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate).orderBy('ADDED_BY_DATE',descending: true)
         .get().then((value) {
@@ -592,6 +602,7 @@ for(var element in filterSalesByCardList){
         element.floorNumber.toString().contains(query)).toList();
     notifyListeners();
   }
+
 
 double totalCardPayments=0;
 int totalCardPaymentsCount=0;

@@ -132,6 +132,25 @@ class InventoryReportForSMWeb extends StatelessWidget {
       List<String> columns, List<List<String>> rows, BuildContext context) {
     final double tableWidth = MediaQuery.of(context).size.width - 32;
 
+    // Create a copy of the rows to avoid modifying the original list
+    List<List<String>> sortedRows = List.from(rows);
+
+    // Sort rows by date and time in descending order (most recent first)
+    sortedRows.sort((a, b) {
+      try {
+        // Combine date (index 0) and time (index 1) into DateTime objects
+        final dateFormatter = DateFormat('yyyy/MM/dd HH:mm');
+        final dateTimeA = dateFormatter.parse('${a[0]} ${a[1]}');
+        final dateTimeB = dateFormatter.parse('${b[0]} ${b[1]}');
+
+        // Sort in descending order (most recent first)
+        return dateTimeB.compareTo(dateTimeA);
+      } catch (e) {
+        print('Error parsing date/time for sorting: $e');
+        return 0; // If parsing fails, maintain original order for that row
+      }
+    });
+
     return SizedBox(
       width: double.infinity,
       child: SingleChildScrollView(
@@ -172,18 +191,18 @@ class InventoryReportForSMWeb extends StatelessWidget {
                   ),
                 ),
                 ...columns.map((column) => DataColumn(
-                      label: Text(
-                        column,
-                        style: const TextStyle(
-                            color: black1111,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600),
-                      ),
-                    )),
+                  label: Text(
+                    column,
+                    style: const TextStyle(
+                        color: black1111,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),
+                  ),
+                )),
               ],
               rows: List.generate(
-                rows.length,
-                (index) => DataRow(
+                sortedRows.length,
+                    (index) => DataRow(
                   color: MaterialStateProperty.all(
                     index.isEven ? Colors.white : whiteF5F5,
                   ),
@@ -195,13 +214,13 @@ class InventoryReportForSMWeb extends StatelessWidget {
                           fontSize: 14,
                           fontWeight: FontWeight.w600),
                     )),
-                    ...rows[index].map((cell) => DataCell(Text(
-                          cell,
-                          style: const TextStyle(
-                              color: Color(0xFF545454),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600),
-                        ))),
+                    ...sortedRows[index].map((cell) => DataCell(Text(
+                      cell,
+                      style: const TextStyle(
+                          color: Color(0xFF545454),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600),
+                    ))),
                   ],
                 ),
               ),
@@ -397,6 +416,55 @@ class InventoryReportForSMWeb extends StatelessWidget {
                           Row(
                             children: [
                               if (filterProvider.selectedFilter == 'Route')
+                                sizedBoxWT10,
+                              InkWell(
+                                onTap: () {
+                                  final productProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                                  final dateProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                                  // Clear date filters for all categories
+                                  dateProvider.clearDateFiltersCurrentReportInventoryIn();
+                                  dateProvider.clearDateFiltersCurrentReportInventoryOut();
+                                  dateProvider.clearDateFiltersCurrentReportRoute();
+                                  dateProvider.clearDateFiltersCurrentReportWareHouse();
+                                  dateProvider.clearDateFiltersExecutiveReport();
+
+                                  // Clear dropdown selections
+                                  productProvider.clearDropdownSelection();
+
+                                  // Clear route selection
+                                  productProvider.selectType(''); // Clear selected route
+                                  productProvider.routeController?.clear(); // Clear route text field
+
+                                  // Reset selected filter to 'All'
+                                  productProvider.setSelectedFilter('All');
+
+                                  // Re-fetch or reset data for all tables
+                                  productProvider.getInventoryInOutReports("Inventory In");
+                                  productProvider.getInventoryInOutReports("Inventory Out");
+                                  productProvider.getRouteTransferReports();
+                                  productProvider.getExecutiveTransferReports();
+                                  productProvider.getWareHouseTransferReports();
+
+                                  // Apply filters to refresh the table
+                                  productProvider.applyAllFilters();
+
+
+                                },
+                                child: Container(
+                                  width: 50,
+                                  padding: EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: blue3F9D,
+                                  ),
+                                  child: Icon(
+                                    Icons.replay,
+                                    size: 30,
+                                    color: whiteFFFF,
+                                  ),
+                                ),
+                              ),
+                              sizedBoxWT10,
                               SizedBox(
                                   width: 164,
                                   child:RouteSelectionWidget(width: 800,)
@@ -470,6 +538,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
   }
 
 
+
+
   Widget _buildDateFieldCurrentReport(String label, bool isFromDate, BuildContext context) {
     return GestureDetector(
       onTap: () async {
@@ -477,6 +547,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
         final productProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
 
         DateTime initialDate;
+        DateTime firstDate = DateTime(2000);
+        DateTime lastDate = DateTime.now(); // Restrict to today or earlier
 
         // Handle initialDate based on the currently selected filter
         if (productProvider.selectedFilter == "SalesExecutive") {
@@ -510,15 +582,42 @@ class InventoryReportForSMWeb extends StatelessWidget {
             initialDate = dateProvider.toDateCurrentReportInventoryOut ?? DateTime.now();
           }
         } else {
-          // Default case
           initialDate = DateTime.now();
+        }
+
+        // Adjust firstDate for "To Date" to be at least the "From Date"
+        if (!isFromDate) {
+          DateTime? fromDate;
+          if (productProvider.selectedFilter == "SalesExecutive") {
+            fromDate = dateProvider.fromDateExecutiveReport;
+          } else if (productProvider.selectedFilter == "Warehouse") {
+            fromDate = dateProvider.fromDateCurrentReportWareHouse;
+          } else if (productProvider.selectedFilter == "Route") {
+            fromDate = dateProvider.fromDateCurrentReportRoute;
+          } else if (productProvider.selectedFilter == "Inventory In") {
+            fromDate = dateProvider.fromDateCurrentReportInventoryIn;
+          } else if (productProvider.selectedFilter == "Inventory Out") {
+            fromDate = dateProvider.fromDateCurrentReportInventoryOut;
+          }
+
+          if (fromDate != null) {
+            firstDate = fromDate; // "To Date" cannot be earlier than "From Date"
+          }
+        }
+
+        // Ensure initialDate is within the valid range
+        if (initialDate.isAfter(lastDate)) {
+          initialDate = lastDate;
+        }
+        if (initialDate.isBefore(firstDate)) {
+          initialDate = firstDate;
         }
 
         DateTime? selectedDate = await showDatePicker(
           context: context,
           initialDate: initialDate,
-          firstDate: DateTime(2000),
-          lastDate: DateTime(2100),
+          firstDate: firstDate,
+          lastDate: lastDate,
         );
 
         if (selectedDate != null) {
@@ -533,7 +632,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
             if (isFromDate) {
               dateProvider.setFromDateCurrentReportWareHouse(selectedDate);
             } else {
-              dateProvider.setToDateCurrentReportWareHouse(selectedDate); // Fixed typo
+              dateProvider.setToDateCurrentReportWareHouse(selectedDate);
             }
           } else if (productProvider.selectedFilter == "Route") {
             if (isFromDate) {
@@ -628,8 +727,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                 const Positioned(
                   left: 12,
                   top: 12,
-                  child: Icon(Icons.calendar_month_outlined,
-                      size: 20, color: Colors.black),
+                  child: Icon(Icons.calendar_month_outlined, size: 20, color: Colors.black),
                 ),
               ],
             ),

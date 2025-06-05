@@ -1,4 +1,5 @@
 import 'dart:collection';
+import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -6,7 +7,8 @@ import 'package:intl/intl.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-// import 'dart:html' as html;
+import 'package:flutter/foundation.dart';
+import 'package:universal_html/html.dart' as html;
 import 'package:excel/excel.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -18,6 +20,174 @@ import '../models/credit_settlement_model.dart';
 import '../models/search_tabs_Model.dart';
 
 class CashierProvider with ChangeNotifier {
+
+  // for headCash total fetch home page
+  Future<void> fetchTotalProductsFromTotalSalesForHC(String regionId) async {
+    final Map<String, Map<String, dynamic>> productMap = {};
+    double totalDeposit = 0.0;
+    double totalDepositPrice = 0.0;
+    double totalFacility = 0.0;
+    double totalDsrBottles=0.0;
+    double totalDsrBottlesAmount=0.0;
+    totalSalesProductsHistory.clear();
+    DateTime startDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day);
+    DateTime endDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day, 23, 59, 59, 999);
+    QuerySnapshot<Map<String, dynamic>>  billsSnapshot= await db.collection('BILLS')
+        .where("REGION_ID",isEqualTo: regionId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
+    // switch(fromWhere){
+    //   case "TOTAL_SALES":
+    //     billsSnapshot= await db.collection('BILLS')
+    //         .where("ADDED_BY_ID",isEqualTo: staffId)
+    //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+    //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
+    //     break;
+    //   case "SALES_BY_CASH":
+    //     billsSnapshot= await db.collection('BILLS')
+    //         .where("ADDED_BY_ID",isEqualTo: staffId)
+    //         .where("PAYMENT_TYPE", arrayContains: "CASH")
+    //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+    //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+    //         .get();
+    //     break;
+    //   case "SALES_BY_CARD":
+    //     billsSnapshot= await db.collection('BILLS')
+    //         .where("ADDED_BY_ID",isEqualTo: staffId)
+    //         .where("PAYMENT_TYPE", arrayContains: "CARD")
+    //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+    //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+    //         .get();
+    //     break;
+    //     default:
+    //     break;
+    // }
+    totalSalesProductsHistory.clear();
+    for (var doc in billsSnapshot.docs) {
+      final data = doc.data();
+      totalDsrBottles+= (data["DSR_BOTTLES"] ?? 0).toDouble();
+      totalDsrBottlesAmount+=(data["DSR_BOTTLES"] ?? 0).toDouble()*(data["CUSTOMER_PRICE"] ?? 0).toDouble();
+      if (data['PRODUCTS'] is Map<String, dynamic>) {
+        final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
+
+        for (var entry in productsMap.entries) {
+          final productData = Map<String, dynamic>.from(entry.value);
+          final name = (productData["NAME"] ?? "").toString();
+          final quantity = (productData["QUANTITY"] ?? 0).toDouble();
+          final price = (productData["PRICE"] ?? 0).toDouble();
+          final category = (productData["CATEGORY"] ?? "").toString();
+
+          if (name.isNotEmpty) {
+            if (!productMap.containsKey(name)) {
+              productMap[name] = {
+                'name': name,
+                'count': 0.0,
+                'totalAmount': 0.0,
+                'category':category,
+
+              };
+            }
+            productMap[name]!['count'] += quantity;
+            productMap[name]!['totalAmount'] += quantity * price;
+          }
+        }
+      }
+      // --- FIVE_GALLON_BOTTLE ---
+      if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
+        final bottleData = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+
+        totalDeposit += (bottleData["DEPOSIT"] ?? 0).toDouble();
+        totalDepositPrice = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
+        totalFacility += (bottleData["FACILITY"] ?? 0).toDouble();
+      }
+    }
+    totalSalesProductsHistory = productMap.values.toList();
+
+    totalSalesProductsHistory.add({
+      'name': 'Water',
+      'count': totalDsrBottles,
+      'totalAmount': totalDsrBottlesAmount,
+      'category': 'Water',
+    });
+    totalSalesProductsHistory.add({
+      'name': 'Five Gallon Bottle Deposit',
+      'count': totalDeposit,
+      'totalAmount': totalDeposit*totalDepositPrice,
+      'category': 'Five Gallon Deposit',
+    });
+    totalSalesProductsHistory.add({
+      'name': 'Five Gallon Bottle Facility',
+      'count': totalFacility,
+      'totalAmount': 0,
+      'category': 'Five Gallon Facility',
+    });
+
+    totalSalesProductsHistory.add({
+      'name': 'Total',
+      'count': totalSalesProductsHistory.fold(0.0, (price, item) => price + item['count']??0.0),
+      'totalAmount': totalSalesProductsHistory.fold(0.0, (price, item) => price + item['totalAmount']??0.0),
+      'category': 'Total',
+    });
+    List<String> customOrder = [
+      "Water",
+      "Five Gallon Deposit",
+      "Five Gallon Facility",
+      "Accessories",
+      "Pet Bottles",
+      "Total",
+    ];
+    totalSalesProductsHistory.sort((a, b) {
+      int indexA = customOrder.indexOf(a['category']);
+      int indexB = customOrder.indexOf(b['category']);
+      indexA = indexA == -1 ? customOrder.length : indexA;
+      indexB = indexB == -1 ? customOrder.length : indexB;
+
+      return indexA.compareTo(indexB);
+    });
+
+
+    notifyListeners();
+  }
+
+  Future<void> fetchCustomersByCashReceivedForHC(String regionId) async {
+    customersByCashReceivedList.clear();
+    DateTime day = DateTime.now();
+    DateTime firstDate = DateTime(day.year, day.month, day.day);
+    DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+    final billsSnapshot= await db.collection('BILLS')
+        .where("REGION_ID",isEqualTo: regionId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .get();
+    customersByCashReceivedList.clear();
+    for (var doc in billsSnapshot.docs) {
+      final data = doc.data();
+      // customersByCashReceivedList.add({
+      //   'customer name': data["CUSTOMER_NAME"]??"",
+      //   'customer phone': data["CUSTOMER_PHONE"]??"",
+      //   'customer id': data["CUSTOMER_ID"]??"",
+      //   'by cash': data["CASH"]??0,
+      //   'by card': data["CARD"]??0,
+      //   'totalAmount': data["GRAND_TOTAL"]??0,
+      //   'time': data["ADDED_BY_DATE"].toDate(),
+      // });
+      if (data["CUSTOMER_CATEGORY"] != "Corporate Customer") {
+        customersByCashReceivedList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'by cash': data["CASH"] ?? 0,
+          'by card': data["CARD"] ?? 0,
+          'totalAmount': data["GRAND_TOTAL"] ?? 0,
+          'time': data["ADDED_BY_DATE"].toDate(),
+        });
+      }
+    }
+    notifyListeners();
+  }
+
+
+
   ///select date for coupon details
   final FirebaseFirestore db = FirebaseFirestore.instance;
   bool isLoadingSettlements = false;
@@ -206,6 +376,10 @@ print("route  "+route );
             false,
           map["CREDIT_LIMIT"] ?? 0,map["STAFF_JOB_ROLE"] ?? "",
         ));
+      }
+      print("searchedSalesMansList length: ${searchedSalesMansList.length}");
+      for (var salesman in searchedSalesMansList) {
+        print("Salesman name: ${salesman.staffName}");
       }
       notifyListeners();
     }
@@ -758,7 +932,7 @@ String searchFieldName(String fieldName){
 
      selectedSalesmanId = uniqueSalesmen.values.first['id'];
       salesmanList = uniqueSalesmen.values.toList();
-      print("Salesman List: $salesmanList"); 
+      print("Salesman List: $salesmanList");
       // calculateSalesmanCredits();
       notifyListeners();
     } catch (e) {
@@ -809,7 +983,7 @@ print('Total Credit Amount: $totalCreditAmount');
 
       notifyListeners();
     } catch (e) {
-     
+
     }
   }
 
@@ -1036,6 +1210,7 @@ print(selectedSalesmanId);
   void filterSettlements() {
     if (creditSearchController.text.isEmpty && filterStartDate == null) {
       filteredSettlements = List.from(creditSettlements);
+      calculateTotals();
       notifyListeners();
       return;
     }
@@ -1085,27 +1260,27 @@ print(selectedSalesmanId);
   try {
     isLoadingSettlements = true;
     notifyListeners();
-    
+
     final snapshot = await db
         .collection('CREDIT_SETTLEMENT')
         .where('REGION_ID', isEqualTo: regionId)
         .where('TYPE', isEqualTo: "SETTLED")
         .orderBy('SETTLEMENT_DATE', descending: true)
         .get();
-    
+
     creditSettlements = snapshot.docs.map((doc) {
       final data = doc.data() as Map<String, dynamic>;
       return CreditSettlementModel(
         id: doc.id,
         salesmanId: data['STAFF_ID'] ?? '',
-        settlementDate: data['SETTLEMENT_DATE'] != null 
-            ? (data['SETTLEMENT_DATE'] as Timestamp).toDate() 
+        settlementDate: data['SETTLEMENT_DATE'] != null
+            ? (data['SETTLEMENT_DATE'] as Timestamp).toDate()
             : DateTime.now(),
         totalCredit: (data['TOTAL_CREDIT'] ?? 0.0).toDouble(),
         receivedAmount: (data['RECEIVED_AMOUNT'] ?? 0.0).toDouble(),
         pendingAmount: (data['PENDING_AMOUNT'] ?? 0.0).toDouble(),
-        addedByDate: data['ADDED_BY_DATE'] != null 
-            ? (data['ADDED_BY_DATE'] as Timestamp).toDate() 
+        addedByDate: data['ADDED_BY_DATE'] != null
+            ? (data['ADDED_BY_DATE'] as Timestamp).toDate()
             : DateTime.now(),
         addedByName: data['ADDED_BY_NAME'] ?? '',
         employeeId: data['EMPLOYEE_ID'] ?? '',
@@ -1117,10 +1292,10 @@ print(selectedSalesmanId);
         salesmanRoute: data['STAFF_ROUTE'] ?? '',
       );
     }).toList();
-    
+
     filteredSettlements = List.from(creditSettlements);
     calculateTotals();
-    
+
     notifyListeners();
   } catch (e) {
     print('Error fetching credit settlements: $e');
@@ -1220,7 +1395,6 @@ print(selectedSalesmanId);
     }
   }
 
-  // Add these properties
   double totalCreditAmount = 0.0;
   double totalReceivedAmount = 0.0;
   double totalPendingAmount = 0.0;
@@ -1287,61 +1461,73 @@ print(selectedSalesmanId);
   try {
     final bytes = await pdf.save();
     // Save and download logic for web
-    // final blob = html.Blob([bytes], 'application/pdf');
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute("download", "credit_settlements_${DateTime.now().toString()}.pdf")
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
+    if (kIsWeb) {
+      final blob = html.Blob([bytes], 'application/pdf');
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute("download", "CreditSettlement.pdf")
+        ..click();
+      html.Url.revokeObjectUrl(url);
+    }
+
   } catch (e) {
     print('Error generating PDF: $e');
   }
 }
 
-Future<void> downloadFilteredSettlementsAsExcel() async {
-  final excel = Excel.createExcel();
-  final sheet = excel['Credit Settlements'];
+  Future<void> downloadFilteredSettlementsAsExcel() async {
+    final excel = Excel.createExcel(); // Create without default sheet
 
-  sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value = 'Credit Settlement Report';
-  sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value = filterStartDate != null
-      ? '${DateFormat('dd/MM/yyyy').format(filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(filterEndDate!)}'
-      : 'All Dates';
 
-  final headers = ['Date', 'Cashier', 'Route', 'Salesman', 'Credit Amount', 'Amount Paid', 'Balance'];
-  for (var i = 0; i < headers.length; i++) {
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3)).value = headers[i];
-  }
+    final customSheet = excel['Sheet1'];
 
-  var row = 4;
-  for (var settlement in filteredSettlements) {
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
-        DateFormat('dd/MM/yyyy').format(settlement.settlementDate);
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = settlement.addedByName;
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = settlement.salesmanRoute;
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = settlement.salesmanName;
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value =
-        '${NumberFormat("#,##0.00").format(settlement.totalCredit)} AED';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value =
-        '${NumberFormat("#,##0.00").format(settlement.receivedAmount)} AED';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value =
-        '${NumberFormat("#,##0.00").format(settlement.pendingAmount)} AED';
-    row++;
-  }
+    // Title row
+    customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value = 'Credit Settlement Report';
 
-  try {
-    final bytes = excel.save();
-    if (bytes != null) {
-      // final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      // final url = html.Url.createObjectUrlFromBlob(blob);
-      // final anchor = html.AnchorElement(href: url)
-      //   ..setAttribute("download", "credit_settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-      //   ..click();
-      // html.Url.revokeObjectUrl(url);
+    // Date filter row
+    customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value =
+    filterStartDate != null
+        ? '${DateFormat('dd/MM/yyyy').format(filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(filterEndDate!)}'
+        : 'All Dates';
+
+    // Header row
+    final headers = ['Date', 'Cashier', 'Route', 'Salesman', 'Credit Amount', 'Amount Paid', 'Balance'];
+    for (var i = 0; i < headers.length; i++) {
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3)).value = headers[i];
     }
-  } catch (e) {
-    print('Error generating Excel: $e');
+
+    // Data rows
+    var row = 4;
+    for (var settlement in filteredSettlements) {
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
+          DateFormat('dd/MM/yyyy').format(settlement.settlementDate);
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = settlement.addedByName;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = settlement.salesmanRoute;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = settlement.salesmanName;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value =
+      '${NumberFormat("#,##0.00").format(settlement.totalCredit)} AED';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value =
+      '${NumberFormat("#,##0.00").format(settlement.receivedAmount)} AED';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value =
+      '${NumberFormat("#,##0.00").format(settlement.pendingAmount)} AED';
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "credit_settlements.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e) {
+      print('Error generating Excel: $e');
+    }
   }
-}
+
 
   TextEditingController receiveAmountCt = TextEditingController();
   double salesPendingAmount=0;
@@ -1368,6 +1554,7 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
 
   double totalCreditAmountForStaff=0;
 fetchCreditAmount(String staffId) async {
+  print("stafId....................."+staffId);
   totalCreditAmountForStaff=0;
   final results = await Future.wait([
   db.collection("CREDIT_SETTLEMENT")
@@ -1436,7 +1623,7 @@ bool isLoadingDailySettlement=false;
         'STAFF_NAME':searchStaffName,
         'STAFF_ID': searchStaffId,
         'STAFF_PHONE':searchStaffPhone,
-        'STAFF_JOB_ROLE': item.staffJobRole,
+        'STAFF_JOB_ROLE': searchStaffType,
         'PENALTY': penaltyAmount,
         'PENALTY_COUNT': penaltyCount,
         'COMPANY_ADJUSTMENT': 0.0,
@@ -1449,8 +1636,8 @@ bool isLoadingDailySettlement=false;
         'COUPON_BOOK_SALE_AMOUNT': 0,
         'COUPON_BOOK_SALE_COUNT': 0,
         'CREDIT': 0.0,
-        'SALES_BY_CREDIT': 0.0,
-        'SALES_BY_CREDIT_COUNT': 0.0,
+        'SALES_BY_CREDIT': totalSalesByCorporateCustomers,
+        'SALES_BY_CREDIT_COUNT': totalSalesByCorporateCustomersCount,
         'SALES_BY_OFFLINE_COUPON': 0.0,
         'SALES_BY_OFFLINE_COUPON_COUNT':0.0,
         'SALES_BY_ONLINE_COUPON': 0.0,
@@ -1945,4 +2132,88 @@ clearPreviousSearchTabs(String cashierId) async {
   notifyListeners();
 }
 
+
+
+/// page
+
+  int _currentPage = 1;
+  int _itemsPerPage = 10;
+  int get currentPage => _currentPage;
+  int get itemsPerPage => _itemsPerPage;
+  int get totalPages => (filteredSettlements.isEmpty) ? 1 : ((filteredSettlements.length / _itemsPerPage).ceil());
+
+  // Get paginated settlements
+  List<CreditSettlementModel> get paginatedSettlements {
+    if (filteredSettlements.isEmpty) return [];
+
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+    final endIndex = min(startIndex + _itemsPerPage, filteredSettlements.length);
+
+    if (startIndex >= filteredSettlements.length) {
+
+      _currentPage = 1;
+      return paginatedSettlements;
+    }
+
+    return filteredSettlements.sublist(startIndex, endIndex);
+  }
+
+  void setPage(int page) {
+    if (page < 1 || page > totalPages) return;
+    _currentPage = page;
+    notifyListeners();
+  }
+
+
+  void nextPage() {
+    if (_currentPage < totalPages) {
+      _currentPage++;
+      notifyListeners();
+    }
+  }
+
+
+  void prevPage() {
+    if (_currentPage > 1) {
+      _currentPage--;
+      notifyListeners();
+    }
+  }
+
+
+  void filterSettlementsForCredit() {
+    final searchTerm = creditSearchController.text.toLowerCase();
+
+    if (searchTerm.isEmpty && filterStartDate == null) {
+      filteredSettlements = List.from(creditSettlements);
+    } else {
+      filteredSettlements = creditSettlements.where((settlement) {
+        bool matchesSearch = searchTerm.isEmpty ||
+            settlement.salesmanName.toLowerCase().contains(searchTerm) ||
+            settlement.salesmanRoute.toLowerCase().contains(searchTerm) ||
+            settlement.salesmanId.toLowerCase().contains(searchTerm);
+
+        bool matchesDateRange = filterStartDate == null ||
+            (settlement.settlementDate.isAfter(filterStartDate!) &&
+                settlement.settlementDate.isBefore(filterEndDate!.add(Duration(days: 1))));
+
+        return matchesSearch && matchesDateRange;
+      }).toList();
+    }
+
+    _currentPage = 1;
+    calculateTotals();
+    notifyListeners();
+  }
+
+
+  void clearFiltersForCredit() {
+    creditSearchController.clear();
+    filterStartDate = null;
+    filterEndDate = null;
+    filteredSettlements = List.from(creditSettlements);
+    _currentPage = 1;
+    calculateTotals();
+    notifyListeners();
+  }
 }

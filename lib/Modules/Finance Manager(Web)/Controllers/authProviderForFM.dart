@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/homeScreen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthProviderForFM with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -197,6 +198,15 @@ class AuthProviderForFM with ChangeNotifier {
     if (enteredOTP == _otp) {
       try {
         // 🔹 Save OTP and login timestamp to Firestore
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+
+
+        String? savedPhone = prefs.getString('staffPhoneNumber');
+        String? savedRegionId = prefs.getString('staffRegionId');
+        String? savedRegion = prefs.getString('staffRegion');
+        String? staffName = prefs.getString('staffName');
+        String? staffId = prefs.getString('staffId');
+        String? staffJobRole = prefs.getString('staffJobRole');
         await db.collection("LOGINS").doc(adminId).set(
             {
               'MOBILE': _mobileNumber,
@@ -224,7 +234,8 @@ class AuthProviderForFM with ChangeNotifier {
         if (context.mounted) {
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(builder: (context) => DashboardScreenForFinanceManager()),
+            MaterialPageRoute(builder: (context) => DashboardScreenForFinanceManager(staffName: staffName,jobRole: staffJobRole,staffId: staffId,)),
+
           );
         }
       } catch (e) {
@@ -246,4 +257,7 @@ class AuthProviderForFM with ChangeNotifier {
     otpController.dispose();
     super.dispose();
   }
+
+
+
 }

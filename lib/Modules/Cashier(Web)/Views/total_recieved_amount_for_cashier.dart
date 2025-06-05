@@ -7,12 +7,14 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../Controllers/casher_controller.dart';
 
 class TotalReceivedAmountForCashier extends StatelessWidget {
   String fromWhere;
-   TotalReceivedAmountForCashier({super.key,required this.fromWhere});
+  final bool isHeadCashier;
+   TotalReceivedAmountForCashier({super.key,required this.fromWhere,this.isHeadCashier = false,});
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -127,10 +129,13 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
+
           Consumer<CashierProvider>(
               builder: (context32,cashierPro,child) {
                 print("object "+ cashierPro.searchStaffName,);
-                return _buildSalesmanCard(cashierPro.searchStaffType, cashierPro.searchStaffName, Colors.black);
+                return isHeadCashier
+                    ? const SizedBox.shrink() // Show empty SizedBox when headCashier is true
+                    :  _buildSalesmanCard(cashierPro.searchStaffType, cashierPro.searchStaffName, Colors.black);
               }
           ),
         ],
@@ -193,6 +198,17 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       padding: const EdgeInsets.only(top: 12,bottom: 12,left: 14,right: 14),
       child: Column(
         children: [
+          fromWhere == "HC"
+              ? Consumer<HeadCashierMainProvider>(
+            builder: (context, hcProvider, child) {
+              return Text_Widget(
+                text: "${hcProvider.cashReceived} AED",
+                fontSize: 32,
+                fontweight: wt800,
+                color: blue3F9D,
+              );
+            },
+          ):
           Consumer<CashierProvider>(
             builder: (context32,cashier,child) {
               return Text_Widget(

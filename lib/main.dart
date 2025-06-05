@@ -16,6 +16,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/LoginScreen/loginScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
+import 'package:riviere/Modules/Admin(web)/views/splashforAdmin.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/authProviderForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/crmProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
@@ -83,8 +84,11 @@ import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
 import 'Modules/Driver/views/splashScreen/splashScreenForDriver.dart';
 import 'Modules/Driver/views/loginScreen/loginScreenForDriver.dart';
 
+import 'Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
+import 'Modules/Finance Manager(Web)/views/DashboardScreen/homeScreen.dart';
+import 'Modules/Finance Manager(Web)/views/splashScreenForFinanceManager.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
@@ -106,6 +110,7 @@ import 'Modules/Salesman/controllers/salesManProvider.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'Modules/Salesman/views/homeScreen/views/InvoiceScreen.dart';
 import 'Modules/Salesman/views/splashScreen/splashScreenForSalesMan.dart';
+import 'Modules/Service Technician/Providers/serviceTechnicianProvider.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
 import 'Modules/Store Operator/Provider/DbProviderForStoreOperator.dart';
@@ -222,7 +227,7 @@ void main() async {
       create: (context) => CashierProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => LoginScreenProvider(),
+      create: (context) => LoginScreenProviderFM(),
     ),
     ChangeNotifierProvider(
       create: (context) => HeadCashierDashboardScreenProvider(),
@@ -419,7 +424,12 @@ void main() async {
         ChangeNotifierProvider(
           create: (context) => MapProvider(),),
         ChangeNotifierProvider(
-          create: (context) => Servicerequestcontrollers(),),
+          create: (context) => Servicerequestcontrollers(),
+        ), ChangeNotifierProvider(
+          create: (context) => FinanaceManagerMainProvider(),
+        ),
+        ChangeNotifierProvider(   create: (context) => ServiceTechnicianProvider()),
+
   ], child: const MyApp()));
 }
 
@@ -453,19 +463,22 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: SplashScreenForSalesManager(),
-            home:  SplashScreen(),
+            // home:  SplashScreen(),
             // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForStoreOperator(),
             //  home: SplashScreenForStoreManager(),
-            // home: HomeScreenForAdmin(),
-            // home: LoginScreenForCashier/(),
+            home: SplashScreenForAdmin(),
+            // home: LoginScreenForCashier(),
             // home: LoopScreen(),
             // home: SplashScreenForCashier(),
             // home: SplashScreenForDriver(),
             // home: SplashScreenForSE(),
+            // home: SplashScreenForServiceTechnician(),
             // home: SplashScreenForHeadCashier(),
             // home: LoginScreenForHC(),
             //  home: LoginScreenForHC(),
+            // home:LoginScreenForStoreManager(),
+            // home:SplashScreenForFinanceManager(),
           );
         });
   }
@@ -480,6 +493,7 @@ class NoBouncingScrollBehavior extends ScrollBehavior {
   Widget buildViewportChrome(BuildContext context, Widget child, AxisDirection axisDirection) {
     return child;
   }
+
 }
 
 class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {

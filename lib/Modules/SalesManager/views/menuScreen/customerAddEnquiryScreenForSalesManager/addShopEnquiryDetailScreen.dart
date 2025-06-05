@@ -315,6 +315,7 @@ class AddShopEnquiryDetailscreenSalesManager extends StatelessWidget {
                                 controller: provider.customerBuildingNumber,
                                 showMandatoryIcon: true,
                                 title: "Building Number",
+                                readOnly: true,
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
                                     return 'Please enter your Route';

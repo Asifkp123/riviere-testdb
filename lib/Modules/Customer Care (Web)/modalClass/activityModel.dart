@@ -238,6 +238,7 @@ class ActivityModel {
    String phoneOrderTransactionStatus;
    String customerMainPhoneNumber;
    String shiftingLocation;
+   String cancellationReason;
 
   ActivityModel(
       this.sl,
@@ -311,6 +312,7 @@ class ActivityModel {
       this.phoneOrderTransactionStatus,
       this.customerMainPhoneNumber,
       this.shiftingLocation,
+      this.cancellationReason,
       );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map, {int sl = 1}) {
@@ -481,6 +483,7 @@ class ActivityModel {
     String mainIssue = map["MAIN_ISSUE"]?.toString() ?? "-";
     String phoneOrderDeliveryStatus = map["PHONE_ORDER_STATUS"]?.toString() ?? "-";
     String phoneOrderTransactionStatus = map["PHONE_ORDER_PAYMENT_STATUS"]?.toString() ?? "-";
+    String cancellationReason =(map["CANCELLATION_REASON"].toString()) ?? "-";
 
     return ActivityModel(
       sl,
@@ -554,7 +557,7 @@ class ActivityModel {
       phoneOrderTransactionStatus,
         map["CUSTOMER_PHONE"],
         map["SHIFTING_LOCATION"]?.toString()??"No Location selected",
-
+        cancellationReason
     );
   }
 }

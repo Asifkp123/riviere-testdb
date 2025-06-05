@@ -101,101 +101,59 @@ class RoutePendingScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: double.infinity,
-                      padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                      margin: const EdgeInsets.symmetric(vertical: 8),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        color: whiteFFFF,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Image.asset(
-                                "assets/icons/driverNew.png",
-                                scale: 4,
+                    Consumer<DbProviderForStoreOperator>(
+                        builder: (context1,value1,child) {
+                            return Container(
+                              width: double.infinity,
+                              padding:
+                              const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                              margin: const EdgeInsets.symmetric(vertical: 8),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                color: whiteFFFF,
                               ),
-                              Text_Widget(
-                                text: 'Driver Name',
-                                fontSize: font14,
-                                fontweight: wt600,
+                              child: ListView.builder(
+                                physics:NeverScrollableScrollPhysics(),
+                                 itemCount: value1.staffList.length,
+                                    shrinkWrap: true,
+                                   itemBuilder: (BuildContext context, int index) {
+                                           var staff=value1.staffList[index];
+                                  return Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Image.asset(
+                                          staff.role=="Driver"?  "assets/icons/driverNew.png": "assets/icons/storeOperators.png",
+                                            scale: 4,
+                                          ),
+                                          Text_Widget(
+                                            text: staff.name,
+                                            fontSize: font14,
+                                            fontweight: wt600,
+                                          ),
+                                        ],
+                                      ),
+                                      sizedBoxHT10,
+                                      Row(
+                                        children: [
+                                          Icon(Icons.phone_outlined, size: 15),
+                                          Text_Widget(
+                                            text: staff.phone,
+                                            fontSize: font14,
+                                            fontweight: wt600,
+                                          ),
+                                        ],
+                                      ),
+                                      sizedBoxHT5,
+                                      Divider(), //sizedBoxHT5,
+                                    ],
+                                  );
+                                }
                               ),
-                            ],
-                          ),
-                          sizedBoxHT10,
-                          Row(
-                            children: [
-                              Icon(Icons.phone_outlined, size: 15),
-                              Text_Widget(
-                                text: '+971 2-8765432',
-                                fontSize: font14,
-                                fontweight: wt600,
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT5,
-                          Divider(),
-                          sizedBoxHT5,
-                          Row(
-                            children: [
-                              Image.asset(
-                                "assets/icons/storeOperators.png",
-                                scale: 4,
-                              ),
-                              Text_Widget(
-                                text: 'Sales Name',
-                                fontSize: font14,
-                                fontweight: wt600,
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT10,
-                          Row(
-                            children: [
-                              Icon(Icons.phone_outlined, size: 15),
-                              Text_Widget(
-                                text: '+971 2-8765432',
-                                fontSize: font14,
-                                fontweight: wt600,
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT5,
-                          Divider(),
-                          sizedBoxHT5,
-                          Row(
-                            children: [
-                              Image.asset(
-                                "assets/icons/storeOperators.png",
-                                scale: 4,
-                              ),
-                              Text_Widget(
-                                text: 'SalesMan Name',
-                                fontSize: font14,
-                                fontweight: wt600,
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT10,
-                          Row(
-                            children: [
-                              Icon(Icons.phone_outlined, size: 15),
-                              Text_Widget(
-                                text: '+971 2-8765432',
-                                fontSize: font14,
-                                fontweight: wt600,
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT5,
-                          Divider(),
-                          //sizedBoxHT5,
-                        ],
-                      ),
+                            );
+
+                      }
                     ),
                     sizedBoxHT10,
 
@@ -676,6 +634,7 @@ class RoutePendingScreen extends StatelessWidget {
                           onPressed: () {
                             final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
                             provider.resetSelections();
+                            provider.clearAllControllers();
                             provider.selectStaffType("Route");
                             provider.setSelectedRoute(routeNumber);
                             Navigator.push(

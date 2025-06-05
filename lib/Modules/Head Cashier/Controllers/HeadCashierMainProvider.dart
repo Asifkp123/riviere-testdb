@@ -180,7 +180,6 @@ class HeadCashierMainProvider with ChangeNotifier {
   double totalCashAmount = 0.0;
 
 
-
   Future<void> fetchSettlementForCashier(String cashierId,) async {
     try {
 
@@ -234,6 +233,7 @@ class HeadCashierMainProvider with ChangeNotifier {
       print("Error fetching settlement data for cashier $cashierId: $e");
     }
   }
+
 
 
   /// cashiers details page search ...........
@@ -1440,39 +1440,39 @@ DateTime selectedDateForCashier=DateTime.now();
 
     try {
       final bytes = await pdf.save();
-      if (kIsWeb) {
-        final blob = html.Blob([bytes], 'application/pdf');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        try {
-          final anchor = html.document.createElement('a') as html.AnchorElement
-            ..href = url
-            ..style.display = 'none'
-            ..download = "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.pdf";
-
-          html.document.body?.append(anchor);
-          anchor.click();
-          anchor.remove();
-        } catch (e) {
-          print('Download approach 1 failed: $e');
-
-          html.window.open(url, "_blank");
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("PDF opened in new tab. Please save it manually."),
-              duration: Duration(seconds: 5),
-            ),
-          );
-        }
-
-        Future.delayed(Duration(seconds: 5), () {
-          html.Url.revokeObjectUrl(url);
-        });
-      } else {
-        // Handle non-web platforms if needed
-        // (Not implementing here as your issue is web-specific)
-      }
+      // if (kIsWeb) {
+      //   final blob = html.Blob([bytes], 'application/pdf');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //
+      //   try {
+      //     final anchor = html.document.createElement('a') as html.AnchorElement
+      //       ..href = url
+      //       ..style.display = 'none'
+      //       ..download = "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.pdf";
+      //
+      //     html.document.body?.append(anchor);
+      //     anchor.click();
+      //     anchor.remove();
+      //   } catch (e) {
+      //     print('Download approach 1 failed: $e');
+      //
+      //     html.window.open(url, "_blank");
+      //
+      //     ScaffoldMessenger.of(context).showSnackBar(
+      //       SnackBar(
+      //         content: Text("PDF opened in new tab. Please save it manually."),
+      //         duration: Duration(seconds: 5),
+      //       ),
+      //     );
+      //   }
+      //
+      //   Future.delayed(Duration(seconds: 5), () {
+      //     html.Url.revokeObjectUrl(url);
+      //   });
+      // } else {
+      //   // Handle non-web platforms if needed
+      //   // (Not implementing here as your issue is web-specific)
+      // }
     } catch (e) {
       print('Error generating PDF: $e');
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1529,8 +1529,8 @@ DateTime selectedDateForCashier=DateTime.now();
       final snapshot = await db
           .collection("CUSTOMERS")
           .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
-          .where('timestamp', isGreaterThanOrEqualTo: start)
-          .where('timestamp', isLessThan: end)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
+          .where('ADDED_BY_DATE', isLessThan:  end)
           .get();
 
       if (snapshot.docs.isNotEmpty) {
@@ -1562,11 +1562,34 @@ DateTime selectedDateForCashier=DateTime.now();
               ),
             );
           }
+          DateTime timestamp = DateTime.now();
+          if (map["timestamp"] != null && map["timestamp"] is Timestamp) {
+            timestamp = (map["timestamp"] as Timestamp).toDate();
+          } else {
+            print("Warning: 'timestamp' field is missing or invalid for document ${element.id}");
+          }
+
+          DateTime followUpDate = DateTime.now();
+          if (map["FOLLOW_UP_DATE"] != null && map["FOLLOW_UP_DATE"] is Timestamp) {
+            followUpDate = (map["FOLLOW_UP_DATE"] as Timestamp).toDate();
+          } else {
+            print("Warning: 'FOLLOW_UP_DATE' field is missing or invalid for document ${element.id}");
+          }
+          double totalAmount = 0.0;
+          if (map["TOTAL_AMOUNT"] != null) {
+            totalAmount = double.parse(map["TOTAL_AMOUNT"].toString());
+          }
+          DateTime? paymentUpdatedDate;
+          if (map["PAYMENT_UPDATED_DATE"] != null && map["PAYMENT_UPDATED_DATE"] is Timestamp) {
+            paymentUpdatedDate = (map["PAYMENT_UPDATED_DATE"] as Timestamp).toDate();
+          } else {
+            print("Warning: 'PAYMENT_UPDATED_DATE' field is missing or invalid for document ${element.id}");
+          }
 
           corporatesCustomerModelList.add(
             CorporateCustomerModel(
               element.id,
-
+              map["EMAIL_ID"]?.toString() ?? '',
               map["ADDED_BY_ID"]?.toString() ?? '',
               map["ADDED_BY_NAME"]?.toString() ?? '',
               map["ADDED_BY_PHONE"]?.toString() ?? '',
@@ -1581,7 +1604,7 @@ DateTime selectedDateForCashier=DateTime.now();
               map["CUSTOMER_CATEGORY"]?.toString() ?? '',
               map["BUILDING_NAME"]?.toString() ?? '',
               map["BUILDING_NUMBER"]?.toString() ?? '',
-              (map["timestamp"] as Timestamp).toDate(),
+                timestamp,
               bottleList,
               map["EMAIL"]?.toString() ?? '',
               map["BACHELOR"]?.toString() ?? '',
@@ -1616,9 +1639,19 @@ DateTime selectedDateForCashier=DateTime.now();
                   : 0.0,
               map["BUILDING_LOCATION"]?.toString() ?? '',
               map["CURRENT_SUPPLIER"]?.toString() ?? '',
-              map["FOLLOW_UP_DATE"] != null
-                  ? (map["FOLLOW_UP_DATE"] as Timestamp).toDate()
-                  : DateTime.now(),
+                followUpDate,
+              totalAmount,
+              map["CUSTOMER_ID"]?.toString() ?? '',
+              map["PAYMENT_STATUS"]?.toString() ?? '',
+                paymentUpdatedDate,
+              map["PAYMENT_METHOD"]?.toString() ?? '',
+                paymentUpdatedDate as double,
+                paymentUpdatedDate as int,
+                timestamp,
+                timestamp as String,
+              ''
+
+
             ),
           );
         }

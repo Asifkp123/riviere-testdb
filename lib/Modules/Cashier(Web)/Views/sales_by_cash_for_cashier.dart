@@ -9,6 +9,7 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 
 class SalesByCashForCashier extends StatelessWidget {
@@ -131,9 +132,31 @@ class SalesByCashForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
+          fromWhere=="HC"?
+          Consumer<HeadCashierMainProvider>(
+              builder: (context32,cashierPro,child) {
+                 return _buildSalesmanCard(
+                  cashierPro.isSearchingExecutive
+                      ? 'Sales Executive'
+                      : cashierPro.isSearchingSalesman
+                      ? 'Salesman'
+                      : cashierPro.isSearchingDriver
+                      ? 'Driver'
+                      : cashierPro.searchText,   // default
+                  cashierPro.selectedStaffName ?? '',
+                  Colors.black,
+                );
+
+              }
+          ):
           Consumer<CashierProvider>(
               builder: (context32,cashierPro,child) {
-                return _buildSalesmanCard(cashierPro.searchStaffType, cashierPro.searchStaffName, Colors.black);
+                return _buildSalesmanCard(
+                 cashierPro.searchStaffType,   // default
+                  cashierPro.searchStaffName ?? '',
+                  Colors.black,
+                );
+
               }
           ),
         ],
@@ -218,6 +241,18 @@ class SalesByCashForCashier extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 15),
+          fromWhere == "HC"
+              ? Consumer<HeadCashierMainProvider>(
+            builder: (context, hcProvider, child) {
+               return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSummaryColumn('${hcProvider.salesByCashCount}', 'Count'),
+                  _buildSummaryColumn('${hcProvider.salesByCash} AED', 'Payments'),
+                ],
+              );
+            },
+          ):
           Consumer<CashierProvider>(
             builder: (context21,cashierPro,child) {
               return Row(

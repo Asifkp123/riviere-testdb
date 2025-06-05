@@ -20,7 +20,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   List<bool> isSubmitButtonClickedList = List.filled(5, false);
 
-
+  DateTime? selectedDateForHome;
+  void updateSelectedDate(DateTime date) {
+    selectedDateForHome = date;
+    notifyListeners();
+  }
   String dsrClearanceTabHome = "Pending";
   void updateDsrClearanceHome(String item) {
     dsrClearanceTabHome = item;
@@ -460,6 +464,31 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   int cancelledPhoneOrders=0;
   List<ProgressBarItemRoute> _routeProgressBarsCount = [];
   List<ProgressBarItemRoute> get routeProgressBarsCount => _routeProgressBarsCount;
+  // ---------- State in your provider ----------
+
+  List<ProgressBarItemRoute> _filteredRouteProgressBars = [];
+  List<ProgressBarItemRoute> get filteredrouteProgressBarsCount =>
+      _filteredRouteProgressBars;
+  // active filter → return hits only
+
+
+  void searchRouteProgressBars(String query) {
+    final text = query.trim().toLowerCase();
+
+    if (text.isEmpty) {
+      // show every route again
+      _filteredRouteProgressBars = List.from(_routeProgressBarsCount);
+    } else {
+      _filteredRouteProgressBars = _routeProgressBarsCount
+          .where((item) => item.routeNumber.toLowerCase().contains(text))
+          .toList();
+    }
+
+    notifyListeners();
+  }
+
+
+
   Future<void> fetchTodayDeliveriesCountProgress(
       String regionId, DateTime startDate, DateTime endDate) async {
     totalCustomersCount = 0;
@@ -472,6 +501,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     completedPhoneOrders = 0;
     cancelledPhoneOrders = 0;
     _routeProgressBarsCount = []; // Clear existing route progress data
+    _filteredRouteProgressBars = []; // Clear existing route progress data
 
     String today = DateFormat('EEEE').format(startDate);
     FirebaseFirestore db = FirebaseFirestore.instance;
@@ -667,8 +697,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           total: totalRouteCustomers,
         ));
       }
-
+      _filteredRouteProgressBars = List.from(_routeProgressBarsCount);
       notifyListeners();
+
     } catch (e) {
       print('Error fetching route progress: $e');
       // Optionally handle error (e.g., show a snackbar)
@@ -858,6 +889,10 @@ List<int>cancelledProgressItems=[];
   int totalPendingBuilding = 0;
 
   fetchTodayOverView(String regionId,DateTime startDate, DateTime endDate) async {
+   totalProgressItems=[];
+   deliveredProgressItems=[];
+   pendingProgressItems=[];
+   cancelledProgressItems=[];
      totalCancelledBottles=0;
      totalBuildings = 0;
       totalCancelledBuildings = 0;
@@ -950,6 +985,7 @@ List<int>cancelledProgressItems=[];
     pendingProgressItems=[
       totalCustomersCount-(completedCustomersCount+cancelledCustomersCount),
       (totalBottlesCount-(totalCompletedBottlesCount+totalCancelledBottlesCount)).toInt(),
+      // (totalBottlesCount-(totalCompletedBottlesCount+totalCancelledBottlesCount)),
       totalPhoneOrders-(completedPhoneOrders+cancelledPhoneOrders),0
 
     ];

@@ -381,40 +381,45 @@ class ActivityLogs_Widget extends StatelessWidget {
                         ),
                       ),
                       sizedBoxWT5,
-                      InkWell(
-                        onTap: () {
-                          showDialog(
-                            context: context,
-                            builder: (context) {
-                              return CancelOrder_showDialogue(id: log.id, index: index);
+                      Consumer<ActivityLogsProvider>(
+                          builder: (context1,value10,child) {
+                          return InkWell(
+                            onTap: () {
+                              value10. clearCancelCt();
+                              showDialog(
+                                context: context,
+                                builder: (context) {
+                                  return CancelOrder_showDialogue(id: log.id, index: index);
+                                },
+                              );
                             },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 5),
+                              width: width / 10,
+                              height: height / 25,
+                              decoration: BoxDecoration(
+                                border: Border.all(color: red3B30),
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.cancel,
+                                    color: red3B30,
+                                    size: 21,
+                                  ),
+                                  sizedBoxWT5,
+                                  Text_Widget(
+                                    text: "Cancel Order",
+                                    fontSize: font12,
+                                    fontweight: wt500,
+                                    color: red3B30,
+                                  ),
+                                ],
+                              ),
+                            ),
                           );
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 5),
-                          width: width / 10,
-                          height: height / 25,
-                          decoration: BoxDecoration(
-                            border: Border.all(color: red3B30),
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.cancel,
-                                color: red3B30,
-                                size: 21,
-                              ),
-                              sizedBoxWT5,
-                              Text_Widget(
-                                text: "Cancel Order",
-                                fontSize: font12,
-                                fontweight: wt500,
-                                color: red3B30,
-                              ),
-                            ],
-                          ),
-                        ),
+                        }
                       ),
                     ],
                   ),

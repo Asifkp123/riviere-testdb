@@ -1,19 +1,30 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBarItem.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../views/LoginScreen/loginScreen.dart';
+
 class SidebarForAdmin extends StatelessWidget {
+  String adminName;
+  SidebarForAdmin({super.key,
+  required this.adminName,});
+
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
-
+    final authProvider =
+    Provider.of<AuthProviderForAdmin>(context);
+    bool _isTapped = false;
     return Container(
       height: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 20),
@@ -35,6 +46,7 @@ class SidebarForAdmin extends StatelessWidget {
           children: [
             Row(
               children: [
+
                 CircleAvatar(
                   radius: 20,
                   backgroundColor: Colors.white,
@@ -44,7 +56,7 @@ class SidebarForAdmin extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text_Widget(
-                      text: 'Muhammed Haneen',
+                      text: adminName,
                       fontSize: font14,
                       color: blue3F9D,
                       fontweight: wt600,
@@ -204,6 +216,23 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 23,
               onTap: () => sidebarProvider.setSelectedIndex(23),
             ),
+      SidebarItemForAdmin(
+        unselectedicon: "assets/adminImages/unavailable.png",// Add a logout icon to your assets
+        label: 'Logout',
+        selected: sidebarProvider.selectedIndex == 24, // Adjust index as needed
+        onTap: () {
+          authProvider.otpController.clear();
+          if (!_isTapped) {
+            _isTapped = true;
+            print("dsddd");
+            showDialog(
+              context: context,
+              builder: (BuildContext context) {
+                return LogoutConfirmationDialog(context);
+              },
+            ).then((_) => _isTapped = false);
+          }
+        },),
           ],
         ),
       ),
@@ -368,6 +397,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 23,
               onTap: () => sidebarProvider.setSelectedIndex(23),
             ),
+
           ],
         ),
       ),
@@ -544,4 +574,55 @@ class ReportSidebarForAdmin extends StatelessWidget {
       ),
     );
   }
+}
+
+// Your AlertDialog function
+Widget LogoutConfirmationDialog(BuildContext context) {
+return AlertDialog(
+title: Center(
+  child: Text(
+  'Logout Confirmation',
+  style: TextStyle(fontSize: font16, fontWeight: wt600, color: blue3F9D),
+  ),
+),
+content: Column(
+mainAxisSize: MainAxisSize.min,
+crossAxisAlignment: CrossAxisAlignment.center,
+children: [
+Text_Widget(
+text: 'Are you sure you want to logout?',
+fontSize: font14,
+color: Colors.black,
+fontweight: wt600,
+),
+],
+),
+actions: [
+TextButton(
+onPressed: () {
+Navigator.pop(context); // Use Navigator.pop instead of back(context)
+},
+child: Text_Widget(
+text: 'Cancel',
+fontSize: font14,
+color: Colors.grey,
+fontweight: wt600,
+),
+),
+TextButton(
+onPressed: () {
+Navigator.of(context).pushAndRemoveUntil(
+MaterialPageRoute(builder: (context) => LoginScreenAdmin()),
+(Route<dynamic> route) => false,
+);
+},
+child: Text_Widget(
+text: 'Logout',
+fontSize: font14,
+color: Colors.red,
+fontweight: wt600,
+),
+),
+],
+);
 }

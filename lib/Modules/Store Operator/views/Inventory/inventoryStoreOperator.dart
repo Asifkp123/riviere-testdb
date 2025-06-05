@@ -512,13 +512,6 @@ import '../../modals/class.dart';
 class InventoryStoreOperator extends StatelessWidget {
   InventoryStoreOperator({super.key});
 
-
-  List<List<String>> allRows = [
-    ['30/09/2024', '10:30 AM', 'Warehouse AUH', '180', '', '230'],
-    ['30/09/2024', '5:30 AM', 'Warehouse AUH', '', '180', '0'],
-    ['30/09/2024', '8:30 AM', 'Route 108', '5', '10', '200'],
-    ['30/09/2024', '5:30 PM', 'Route 106', '10', '', '105'],
-  ];
   List<String> inventoryOutColumns = [
     'Date',
     'Time',
@@ -526,12 +519,7 @@ class InventoryStoreOperator extends StatelessWidget {
     'Count',
     'Balance'
   ];
-  List<List<String>> inventoryOutRows = [
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '50', '753'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-  ];
+
   List<String> routeColumns = [
     'Date',
     'Time',
@@ -539,12 +527,7 @@ class InventoryStoreOperator extends StatelessWidget {
     'Loaded',
     'Unloaded',
   ];
-  List<List<String>> routeRows = [
-    ['30/09/2024', '10:00 AM', 'Route 102', '31', '', '2420'],
-    ['30/09/2024', '12:30 AM', 'Route 104', '22', '', '150'],
-    ['30/09/2024', '10:30 AM', 'Route 106', '', '5', '160'],
-    ['30/09/2024', '10:30 AM', 'Route 108', '10', '10', '200'],
-  ];
+
   List<String> wareHouseColumns = [
     'Date',
     'Time',
@@ -553,12 +536,7 @@ class InventoryStoreOperator extends StatelessWidget {
     'Unloaded',
     'Balance'
   ];
-  List<List<String>> wareHouseRows = [
-    ['30/09/2024', '08:00 AM', 'Warehouse AUH', '180', '', '230'],
-    ['30/09/2024', '10:30 PM', 'Warehouse AUH', '', '180', '0'],
-    ['30/09/2024', '10:30 AM', 'Warehouse AUH', '200', '', '200'],
-    ['30/09/2024', '10:30 PM', 'Warehouse AUH', '', '180', '0'],
-  ];
+
   List<String> inventoryInColumns = [
     'Date',
     'Time',
@@ -567,12 +545,7 @@ class InventoryStoreOperator extends StatelessWidget {
     'Unloaded',
     'Balance'
   ];
-  List<List<String>> inventoryInRows = [
-    ['30/09/2024', '08:00 AM', 'Sales Executive Name', '180', '', '230'],
-    ['30/09/2024', '10:30 PM', 'Sales Executive Name', '', '180', '0'],
-    ['30/09/2024', '10:30 AM', 'Sales Executive Name', '200', '', '200'],
-    ['30/09/2024', '10:30 PM', 'Sales Executive Name', '', '180', '0'],
-  ];
+
 
   List<DataRow> buildDataRows(List<List<String>> rows) {
     return List.generate(rows.length, (index) {

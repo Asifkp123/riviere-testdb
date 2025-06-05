@@ -7,6 +7,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/reportsSalesReportScreen_ForDriver.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/containerWidgets/container_Widget.dart';
@@ -19,7 +20,8 @@ import '../../controller/salesExecutiveProvider.dart';
 
 class SalesByCashScreen extends StatelessWidget {
   String userId;
-   SalesByCashScreen({super.key,required this.userId});
+  String from;
+   SalesByCashScreen({super.key,required this.userId,required this.from});
 
   @override
   Widget build(BuildContext context) {
@@ -51,13 +53,13 @@ class SalesByCashScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       flex: 2,
-                      child: Consumer<SaleReportScreenProvider>(
+                      child: Consumer<SalesExecutiveProvider>(
                           builder: (context22,reportPro,child) {
                             return SearchBar_Widget(
                               length: width,
                               label: "Search",
                               onChanged: (text){
-                                reportPro.searchByCashReport(text);
+                                reportPro.searchBySalesCashReport(text);
                               },
                             );
                           }
@@ -69,16 +71,20 @@ class SalesByCashScreen extends StatelessWidget {
                           final TextEditingController dateController = TextEditingController(
                             text: DateFormat('dd-MM-yyyy').format(DateTime.now()),
                           );
-                          return Consumer<SalesExecutiveProvider>(
-                              builder: (context57,saleExPro,child) {
+                          return Consumer2<SalesExecutiveProvider,SalesExecutiveHomeScreenProvider>(
+                              builder: (context57,saleExPro,homePro,child) {
                                 return CalenderBoxWithDateSalesReport(
                                   iconColor: blue3F9D,
                                   onDateSelected: (DateTime selectedDate) {
+                                    homePro.datePickerDashBoardController.text =
+                                        DateFormat('dd-MM-yyyy').format(selectedDate);
+                                    print(selectedDate.toString()+"gggggggg");
                                     DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                     saleExPro.fetchSalesByCashOrCard(userId,"CASH",firstDate,endDate);
+                                    saleExPro.fetchSalesReportForSalesExecutive(userId,firstDate,endDate);
                                   },
-                                  controller: dateController,);
+                                  controller:  homePro.datePickerDashBoardController,);
                               }
                           );
                         }
@@ -88,22 +94,23 @@ class SalesByCashScreen extends StatelessWidget {
               ),
             ),
             sizedBoxHT5,
-            Consumer<SaleReportScreenProvider>(
-                builder: (context36,reportPro,child) {
+            Consumer2<SaleReportScreenProvider,SalesExecutiveProvider>(
+                builder: (context36,reportPro,salesExPro,child) {
                  return Container_Widget(
                     backgroundColor: orangeE6D2,
                     title: 'Sales By Cash',
-                    paymentData: '${amountFormat(reportPro.totalCashPayments)} AED',
-                    countData: reportPro.totalCashPaymentsCount.toString(),
+
+                    paymentData: from=='SE'?'${salesExPro.amountFormat(salesExPro.totalSalesByCashAmount)} AED':'${amountFormat(reportPro.totalCashPayments)} AED',
+                    countData: from=='SE'?salesExPro.totalCountByCash.toString():reportPro.totalCashPaymentsCount.toString(),
                     textColor: orange770A);
                }
              ),
             sizedBoxHT10,
-            Consumer<SaleReportScreenProvider>(
+            Consumer<SalesExecutiveProvider>(
                 builder: (context45, provider, child) {
-                  return   provider.isLoadingCashPayments?
+                  return   provider.isLoadSalesReport?
                   Image.asset('assets/loading.gif', scale: 4.5,):
-                  provider.filterSalesByCashList.isEmpty?SizedBox(
+                  provider.filterSalesReportListForSe.isEmpty?SizedBox(
                     height: height/2,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -120,15 +127,15 @@ class SalesByCashScreen extends StatelessWidget {
                     ),
                   ):
                   ListView.builder(
-                      itemCount: provider.filterSalesByCashList.length,
+                      itemCount: provider.filterSalesReportListForSe.length,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemBuilder: (context88, index) {
-                        var item=provider.filterSalesByCashList[index];
+                        var item=provider.filterSalesReportListForSe[index];
 
                         return InkWell(
                           onTap: () {
-                            provider.paymentByCashListExpand(index);
+                            provider.salesReportListExpand(index);
                             },
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 300),

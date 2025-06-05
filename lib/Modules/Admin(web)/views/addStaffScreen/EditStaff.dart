@@ -626,7 +626,7 @@ class StaffEditPage extends StatelessWidget {
                                     staffValue.editStaffDetails(
                                         context, staffId);
                                     callNextReplacement(
-                                        HomeScreenForAdmin(), context);
+                                        HomeScreenForAdmin(addedByName: '',addedByPhone:'' ,addedById: '',), context);
                                   }
                                 },
                               ),

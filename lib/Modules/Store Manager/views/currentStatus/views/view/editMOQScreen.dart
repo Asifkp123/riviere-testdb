@@ -229,7 +229,7 @@ class EditMoqScreen_storeManager extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            SecondaryButton_Widget(text: 'Cancel', onPressed: () {}),
+            SecondaryButton_Widget(text: 'Cancel', onPressed: () {provider.backToMinimumOrderScreen();}),
             PrimaryButton_Widget(
                 text: 'Save',
                 onPressed: () {

@@ -21,6 +21,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<CashierSettlementProvider>(context, listen: false);
+
       provider.fetchSettlements(isRefresh: true);
       provider.fetchTotalDocCount();
     });
@@ -198,6 +199,17 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.start,
                                   children: [
                                     SizedBox(
+                                      width: width / 14,
+                                      child: Text(
+                                        "Sl No",
+                                        style: GoogleFonts.poppins(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
                                       width: width / 10,
                                       child: Text(
                                         "Date",
@@ -351,16 +363,18 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                         children: [
                                           Table(
                                             columnWidths: {
-                                              0: FixedColumnWidth(width / 10),
-                                              1: FixedColumnWidth(width / 8),
-                                              2: FixedColumnWidth(width / 9),
+                                              0: FixedColumnWidth(width / 14),
+                                              1: FixedColumnWidth(width / 10),
+                                              2: FixedColumnWidth(width / 8),
                                               3: FixedColumnWidth(width / 9),
-                                              4: FixedColumnWidth(width / 5.8),
-                                              5: FixedColumnWidth(width / 6),
+                                              4: FixedColumnWidth(width / 9),
+                                              5: FixedColumnWidth(width / 5.8),
                                               6: FixedColumnWidth(width / 6),
                                               7: FixedColumnWidth(width / 6),
                                               8: FixedColumnWidth(width / 6),
-                                              9: FixedColumnWidth(width / 5.5),
+                                              9: FixedColumnWidth(width / 6),
+                                              10: FixedColumnWidth(width / 5.5),
+
                                             },
                                             children: List.generate(provider.settlements.length, (index) {
                                               Color colorRow = index.isEven ? Colors.white : whiteF4F4;
@@ -368,6 +382,45 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                               return TableRow(
                                                 decoration: BoxDecoration(color: colorRow),
                                                 children: [
+                                                  TableCell(
+                                                    child: Container(
+                                                      alignment: Alignment.centerLeft,
+                                                      height: height / 15,
+                                                      child: Padding(
+                                                        padding: const EdgeInsets.only(left: 5),
+                                                        child: Text(
+                                                          "${provider.pageSize * (provider.currentPageIndex - 1) + index + 1}",
+
+                                                          style: GoogleFonts.poppins(
+                                                            color: black1111,
+                                                            fontWeight: FontWeight.w500,
+                                                            fontSize: 12,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  TableCell(
+                                                    child: Container(
+                                                      alignment: Alignment.centerLeft,
+                                                      height: height / 15,
+                                                      child: Padding(
+                                                        padding: const EdgeInsets.only(left: 5),
+                                                        child: Consumer<CashierSettlementProvider>(
+                                                          builder: (context, value100, child) {
+                                                            return Text(
+                                                              value100.outputDateFormat.format(settlement.addedDate),
+                                                              style: GoogleFonts.poppins(
+                                                                color: black1111,
+                                                                fontWeight: FontWeight.w500,
+                                                                fontSize: 12,
+                                                              ),
+                                                            );
+                                                          },
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
                                                   TableCell(
                                                     child: Container(
                                                       alignment: Alignment.centerLeft,

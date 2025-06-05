@@ -39,13 +39,17 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
   void initState() {
     super.initState();
     // Scroll to current date after frame is rendered
+    selectedDate=DateTime.now();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollToCurrentDate();
+
       // Initialize filtering after provider is accessible
       try {
         final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
         print('Initializing filter with selectedDate: $selectedDate');
         provider.filterEnquiriesByDate(selectedDate);
+        final homeProvider = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+        homeProvider.updateSelectedDate(selectedDate);
         print('Initial filter applied. Filtered list length: ${provider.filterdriverEnquiryLists.length}');
       } catch (e) {
         print('Error accessing provider in initState: $e');
@@ -129,6 +133,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                           selectedDate,
                           selectedDate,
                         );
+                        sale.updateSelectedDate(date);
                       });
                     }
                         : null,

@@ -9,10 +9,13 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Store Operator/modals/class.dart';
 
 class StockTransferPendingScreenForDriver extends StatelessWidget {
   const StockTransferPendingScreenForDriver(
@@ -250,7 +253,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                         width: width / 1,
                         height: height / 18,
                         onPressed: () {
-                          value1.approveTransfer(item);
+                          showDeactivationDialog(context,item);
                         },
                       ):SizedBox()
                     ],
@@ -415,7 +418,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                         width: width / 1,
                         height: height / 18,
                         onPressed: () {
-                          value1.approveTransfer(item);
+                          showDeactivationDialog(context,item);
                         },
                       ):SizedBox()
                     ],
@@ -549,7 +552,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                         width: width / 1,
                         height: height / 18,
                         onPressed: () {
-                          value1.approveTransfer(item);
+                          showDeactivationDialog(context,item);
                         },
                       ):SizedBox()
                     ],
@@ -603,7 +606,60 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
 }
 
 
+void showDeactivationDialog(
+    BuildContext context, StockTransferClass item) {
 
+  final driverProvider = Provider.of<DriverProvider>(context, listen: false);
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      backgroundColor: whiteFFFF,
+      title: Text(
+         "Confirm Transfer",
+        style: GoogleFonts.poppins(fontWeight: wt400),
+      ),
+      content: Text(
+
+            "Do you want to confirm this transfer?",
+
+        style: GoogleFonts.poppins(color: Colors.black),
+      ),
+      actions: [
+        SecondaryButton_Widget(
+          text: "Cancel",
+          onPressed: () {
+            back(context);
+          },
+        ),
+
+        PrimaryButton_Widget(
+          text: "Ok",
+          onPressed: () async {
+
+            await driverProvider.approveTransfer(item);
+
+
+
+            Navigator.pop(context);
+          },
+        ),
+
+        // TextButton(
+        //   onPressed: () async {
+        //     staffProvider.setTempDeactivation(!isCurrentlyDeactivated);
+        //
+        //     await staffProvider.updateDeactivationStatus(staffId);
+        //
+        //     staffProvider.notifyListeners();
+        //
+        //     Navigator.pop(context);
+        //   },
+        //   child: const Text("OK"),
+        // ),
+      ],
+    ),
+  );
+}
 
 
 class DropDownButton_Widget extends StatefulWidget {

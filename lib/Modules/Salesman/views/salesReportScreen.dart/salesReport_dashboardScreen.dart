@@ -430,7 +430,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                 reportPro.paymentPenaltyCollapse();
                 reportPro.setSalesPenaltyDateDefault(day);
-                reportPro.fetchCorporateReportForSalesman(userId,firstDate,endDate);
+                reportPro.fetchPenaltyReportForSalesman(userId,firstDate,endDate);
               callNext(PenaltyScreen(userId:userId,), context);
                 },
               child: Consumer<SaleReportScreenProvider>(

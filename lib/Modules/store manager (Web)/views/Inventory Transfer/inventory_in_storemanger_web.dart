@@ -94,11 +94,13 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
               ),
               sizedBoxHT10,
               BottleInputWidget(
-                controller: value6.emptyFiveGallonBottle,
+                controller: value6.unloadedEmptyFiveGallonBottleController,
                 backgroundColor: greenFFBA,
                 bottleImagePath: 'assets/bottleEmpty_Img.png',
                 quantityBoxColor: greenFFD9,
-                bottleText: 'Empty Five Gallon Bottle',
+                bottleText: value6.emptyFiveGallonList.isNotEmpty
+                    ? value6.emptyFiveGallonList.first.productName
+                    : 'Loading...',
                 packageImagePath: 'assets/icons/package-received.png',
                 // productId: '',
               ),
@@ -221,6 +223,62 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                 text: 'Submit',
                 fontSize: font14,
                 onPressed: () async {
+                  String? errorMessage;
+
+                  // Check if selectedUnit is null
+                  if (value6.selectedUnit == null) {
+                    errorMessage = 'Please select an Inventory From option';
+                  }
+                  // Check if remarks is empty
+                  else if (value6.remarckController.text.isEmpty) {
+                    errorMessage = 'Please enter Remarks';
+                  }
+                  // Check if at least one relevant field has a value
+                  else {
+                    bool hasAtLeastOneValue = false;
+
+                    // Check fields based on selectedUnit
+                    if (value6.selectedUnit == "Production Unit DXB" ||
+                        value6.selectedUnit == "Production Unit AUH") {
+                      if (value6.filledFiveGallonBottle.text.isNotEmpty ||
+                          value6.emptyFiveGallonBottle.text.isNotEmpty) {
+                        hasAtLeastOneValue = true;
+                      }
+                    } else if (value6.selectedUnit == "Bottle Manufacturing Unit") {
+                      if (value6.emptyFiveGallonBottle.text.isNotEmpty) {
+                        hasAtLeastOneValue = true;
+                      }
+                    } else if (value6.selectedUnit == "Purchase") {
+                      if (value6.noonElectronics.text.isNotEmpty) {
+                        hasAtLeastOneValue = true;
+                      }
+                    }
+
+                    // Check quantity controllers for non-Purchase units
+                    if (value6.selectedUnit != "Purchase") {
+                      for (var controller in value6.quantityControllers.values) {
+                        if (controller.text.isNotEmpty) {
+                          hasAtLeastOneValue = true;
+                          break;
+                        }
+                      }
+                    }
+
+                    if (!hasAtLeastOneValue) {
+                      errorMessage = 'Please enter at least one field value ';
+                    }
+                  }
+
+                  // If there's an error, show a SnackBar and prevent submission
+                  if (errorMessage != null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(errorMessage),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    return;
+                  }
                   showDialog(
                     context: context,
                     builder: (BuildContext context) {
@@ -236,6 +294,15 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                           Provider.of<StoreManagerWebProvider>(context,
                                   listen: false)
                               .addInventory(context);
+                          provider.filledFiveGallonBottle.clear();
+                          provider.emptyFiveGallonBottle.clear();
+                          provider.noonElectronics.clear();
+                          provider.remarckController.clear();
+
+                          // Clear quantity controllers
+                          provider.quantityControllers.forEach((key, controller) {
+                            controller.clear();
+                          });
                           callNextReplacement(
                               HomeScreenForStoreManagerWeb(), context);
                         },

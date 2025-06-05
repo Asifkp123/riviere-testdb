@@ -14,6 +14,7 @@ import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../Dialogs/showMarkVacationDialog.dart';
 import '../Dialogs/showShiftLocationDialog.dart';
 import '../activity_Screen.dart';
+import '../controller/serviceAgreementControllerForSE.dart';
 import '../inhand_products_for_executive.dart';
 import '../models/customerDetailsModel.dart';
 import '../sales_Screen.dart';
@@ -814,49 +815,55 @@ class InActiveCustomerDetailScreen extends StatelessWidget {
               ),
             ),
             ///service agreement
-            InkWell(
-              onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => ServiceAgreementsScreen(),
-                  )),
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: greenFCE6,
-                      child: ImageIcon(
-                          AssetImage('assets/icons/serviceAgreements_Icon.png'),
-                          color: greenE100,
-                          size: 20),
+        Consumer<ServiceAgreementProviderForSE>(
+        builder: (context55,serviceProvider, child) {
+              return InkWell(
+                onTap: () {
+                 serviceProvider.fetchServiceAgreementsForCustomer(data!.customerId,"NEW");
+                      Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => ServiceAgreementsScreen(customerId: data!.customerId,),
+                      ));},
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: whiteFFFF,
                     ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: "Service Agreements",
-                      fontSize: font14,
+                    child: Row(
+                      children: [
+                        const CircleAvatar(
+                          backgroundColor: greenFCE6,
+                          child: ImageIcon(
+                              AssetImage('assets/icons/serviceAgreements_Icon.png'),
+                              color: greenE100,
+                              size: 20),
+                        ),
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text: "Service Agreements",
+                          fontSize: font14,
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => ServiceAgreementsScreen(customerId: data!.customerId,)),
+                            );
+                          },
+                          icon: Icon(
+                            Icons.navigate_next_outlined,
+                          ),
+                        ),
+                      ],
                     ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => ServiceAgreementsScreen()),
-                        );
-                      },
-                      icon: Icon(
-                        Icons.navigate_next_outlined,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              }
             ),
             InkWell(
               onTap: () {

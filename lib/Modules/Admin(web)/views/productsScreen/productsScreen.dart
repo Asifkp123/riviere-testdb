@@ -496,6 +496,84 @@ class ProductScreen extends StatelessWidget {
                     ),
                   ):Text("No data")
                 ),
+
+                // Row(
+                //   children: [
+                //     Text_Widget(
+                //       text: "Products",
+                //       fontSize: 22,
+                //       fontweight: wt500,
+                //     ),
+                //     const Spacer(),
+                //     Consumer<AdminProvider>(
+                //       builder: (context, proValue, child) {
+                //         return DropdownButton<String>(
+                //           value: proValue.selectedSubCategory,
+                //           hint: const Text('Select Sub Category'),
+                //           items: const [
+                //             DropdownMenuItem(
+                //               value: 'petBottle',
+                //               child: Text('petBottle'),
+                //             ),
+                //             DropdownMenuItem(
+                //               value: 'Hot&CoolDispenser',
+                //               child: Text('Hot&CoolDispenser'),
+                //             ),
+                //             DropdownMenuItem(
+                //               value: 'MiniWaterDispenser',
+                //               child: Text('MiniWaterDispenser'),
+                //             ),
+                //             DropdownMenuItem(
+                //               value: 'ManualPump',
+                //               child: Text('ManualPump'),
+                //             ),
+                //             DropdownMenuItem(
+                //               value: 'BottleRack',
+                //               child: Text('BottleRack'),
+                //             ),  DropdownMenuItem(
+                //               value: 'Others',
+                //               child: Text('Others'),
+                //             ), DropdownMenuItem(
+                //               value: 'Five GallonFilledDamageBottle',
+                //               child: Text('Five GallonFilledDamageBottle'),
+                //             ),DropdownMenuItem(
+                //               value: 'RiviereTissue',
+                //               child: Text('RiviereTissue'),
+                //             ),
+                //           ],
+                //           onChanged: (String? newValue) {
+                //             if (newValue != null) {
+                //               proValue.setSelectedSubCategory(newValue);
+                //             }
+                //           },
+                //           dropdownColor: Colors.white,
+                //           style: const TextStyle(color: Colors.black, fontSize: 16),
+                //           icon: const Icon(Icons.arrow_drop_down, color: Colors.black),
+                //         );
+                //       },
+                //     ),
+                //     sizedBoxWT15,
+                //     Consumer<AdminProvider>(
+                //       builder: (context, proValue, child) {
+                //         return PrimaryButton_Widget(
+                //           text: 'Add',
+                //           fontSize: 19,
+                //           fontweight: wt500,
+                //           onPressed: () {
+                //             if (proValue.selectedSubCategory != null) {
+                //               proValue.addSubCategoryToFirestore(context);
+                //             } else {
+                //               ScaffoldMessenger.of(context).showSnackBar(
+                //                 const SnackBar(content: Text('Please select a sub-category')),
+                //               );
+                //             }
+                //           },
+                //           height: 50,
+                //         );
+                //       },
+                //     ),
+                //   ],
+                // ),
                   ],
             ),
           ),

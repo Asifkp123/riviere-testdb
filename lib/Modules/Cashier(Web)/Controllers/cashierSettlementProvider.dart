@@ -1,9 +1,8 @@
-import 'dart:async';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:excel/excel.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:excel/excel.dart';
+import 'dart:async';
 
 import '../models/cashSettleMentModel.dart';
 
@@ -12,10 +11,7 @@ class CashierSettlementProvider with ChangeNotifier {
   FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
   var outputDateFormat = DateFormat('dd-MM-yyyy');
 
-
-
   String loadingArrowDirection = '';
-
 
   List<CashierSettlement> _settlements = [];
   bool _isLoading = false;
@@ -78,12 +74,8 @@ class CashierSettlementProvider with ChangeNotifier {
   }
 
   Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber}) async {
-    if (isLoading && !isRefresh) return;
+    if (_isLoading && !isRefresh) return;
     print("Fetching settlements, isRefresh: $isRefresh, pageNumber: $pageNumber");
-    if (_isLoading) {
-      print("Exiting: _isLoading: $_isLoading");
-      return;
-    }
 
     _isLoading = true;
     notifyListeners();
@@ -97,25 +89,17 @@ class CashierSettlementProvider with ChangeNotifier {
       _currentPageIndex = 1;
     }
 
-    if (pageNumber != null) {
-      if (pageNumber <= _settlementPages.length) {
-        _currentPageIndex = pageNumber;
-        _lastDocument = _settlementPages[pageNumber - 1].isNotEmpty ? _settlementPages[pageNumber - 1].last : null;
-        _hasMoreData = pageNumber < (totalDocs / pageSize).ceil();
-        _processFetchedSettlements(_settlementPages[pageNumber - 1]);
-        _isLoading = false;
-        notifyListeners();
-        return;
-      }
-
-      while (_currentPageIndex < pageNumber) {
-        await fetchNextPage();
-        if (!_hasMoreData) break;
-      }
+    if (pageNumber != null && pageNumber <= _settlementPages.length) {
+      print("Using cached page: pageNumber=$pageNumber, _currentPageIndex=$_currentPageIndex");
+      _currentPageIndex = pageNumber;
+      _lastDocument = _settlementPages[pageNumber - 1].isNotEmpty ? _settlementPages[pageNumber - 1].last : null;
+      _hasMoreData = pageNumber < (totalDocs / pageSize).ceil();
+      _processFetchedSettlements(_settlementPages[pageNumber - 1]);
       _isLoading = false;
       notifyListeners();
       return;
     }
+
 
     try {
       Query query = _settlementReports;
@@ -151,7 +135,7 @@ class CashierSettlementProvider with ChangeNotifier {
       }
 
       query = query.limit(_pageSize);
-      if (_lastDocument != null) {
+      if (_lastDocument != null && pageNumber == null) {
         query = query.startAfterDocument(_lastDocument!);
       }
 
@@ -160,8 +144,10 @@ class CashierSettlementProvider with ChangeNotifier {
         _hasMoreData = false;
       } else {
         _lastDocument = snapshot.docs.last;
-        _settlementPages.add(snapshot.docs);
-        _currentPageIndex = _settlementPages.length;
+        if (pageNumber == null || pageNumber > _settlementPages.length) {
+          _settlementPages.add(snapshot.docs);
+          _currentPageIndex = pageNumber ?? 1;
+        }
         _processFetchedSettlements(snapshot.docs);
         _hasMoreData = snapshot.docs.length == _pageSize && _currentPageIndex < (totalDocs / pageSize).ceil();
       }
@@ -174,23 +160,10 @@ class CashierSettlementProvider with ChangeNotifier {
   }
 
   Future<void> fetchNextPage() async {
+    if (_isLoading || !_hasMoreData) return;
     print("Next page fetch started");
-    if (isLoading) return;
 
     loadingArrowDirection = 'next';
-    _isLoading = true;
-    notifyListeners();
-
-    int totalPages = (totalDocs / pageSize).ceil();
-    if (_currentPageIndex >= totalPages) {
-      print("Reached end of pages");
-      _hasMoreData = false;
-      _isLoading = false;
-      loadingArrowDirection = '';
-      notifyListeners();
-      return;
-    }
-
     _isLoading = true;
     notifyListeners();
 
@@ -236,7 +209,7 @@ class CashierSettlementProvider with ChangeNotifier {
         _lastDocument = snapshot.docs.last;
         _currentPageIndex++;
         _processFetchedSettlements(snapshot.docs);
-        _hasMoreData = snapshot.docs.length == _pageSize && _currentPageIndex < totalPages;
+        _hasMoreData = snapshot.docs.length == _pageSize && _currentPageIndex < (totalDocs / pageSize).ceil();
         print("Fetched ${snapshot.docs.length} documents for page $_currentPageIndex");
       } else {
         _hasMoreData = false;
@@ -246,15 +219,16 @@ class CashierSettlementProvider with ChangeNotifier {
       print("Failed to fetch next page: $error");
     } finally {
       _isLoading = false;
+      loadingArrowDirection = '';
       notifyListeners();
     }
   }
 
   Future<void> fetchPreviousPage() async {
-    if (_currentPageIndex <= 1 || _isLoading) {
-      return;
-    }
+    if (_currentPageIndex <= 1 || _isLoading) return;
+    print("Previous page fetch started");
 
+    loadingArrowDirection = 'previous';
     _isLoading = true;
     notifyListeners();
 
@@ -269,15 +243,11 @@ class CashierSettlementProvider with ChangeNotifier {
       print("Failed to fetch previous page: $error");
     } finally {
       _isLoading = false;
+      loadingArrowDirection = '';
       notifyListeners();
     }
   }
 
-  // void setSearchQuery(String query) {
-  //   _searchQuery = query;
-  //   fetchSettlements(isRefresh: true);
-  //   fetchTotalDocCount();
-  // }
   Timer? _debounceTimer;
   void setSearchQuery(String query) {
     _searchQuery = query;
@@ -288,14 +258,11 @@ class CashierSettlementProvider with ChangeNotifier {
 
     _debounceTimer = Timer(const Duration(milliseconds: 500), () {
       fetchSettlements(isRefresh: true);
-      if (_searchQuery.isEmpty) {
-        fetchTotalDocCount();
-      }
+      fetchTotalDocCount();
     });
 
     notifyListeners();
   }
-
 
   void setDateFilter(String? date) {
     _filterDate = date;
@@ -430,7 +397,7 @@ class CashierSettlementProvider with ChangeNotifier {
 
   void resetAndFetchPendingTaskProvider() {
     resetPendingFilters();
-    fetchSettlements(isRefresh: true);
+    fetchSettlements(isRefresh: true,);
     fetchTotalDocCount();
   }
 
