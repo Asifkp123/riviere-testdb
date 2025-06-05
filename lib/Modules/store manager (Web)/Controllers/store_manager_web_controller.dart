@@ -26,6 +26,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     getWarehousePending();
     getWarehouseApproved();
     getRouteTransferReports();
+    fetchProductionUnits();
   }
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -168,17 +169,9 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   /// Inventory Management
-  String? _selectedUnit;
+
   final Map<String, TextEditingController> _controllers = {};
 
-  String? get selectedUnit => _selectedUnit;
-
-  final List<String> productionUnits = [
-    "Production Unit DXB",
-    "Production Unit AUH",
-    "Bottle Manufacturing Unit",
-    "Purchase",
-  ];
 
   Map<String, List<Map<String, dynamic>>> get inventoryItems {
     return {
@@ -332,11 +325,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     return _outControllers[controllerId];
   }
 
-  void setSelectedUnit(String? unit) {
-    _selectedUnit = unit;
-    _controllers.forEach((_, controller) => controller.clear());
-    notifyListeners();
-  }
+
 
   void setSelectedOutUnit(String? unit) {
     _selectedOutUnit = unit;
@@ -3686,6 +3675,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
           "OTHER_PRODUCTS": productList,
           "UNIT_NAME": selectedUnit,
+          "UNIT_ID": selectedUnitId,
           "REGION_NAME": currentStaffDetails?.staffRegion,
           "REGION_ID": currentStaffDetails?.staffRegionId,
           "INVENTORY_STATUS": selectedCategory,
@@ -3713,232 +3703,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     });
   }
 
-  // Add inventory...........
 
-  Future<void> addInventory(BuildContext context) async {
-    try {
-      loadCurrentStaffDetails();
-      String documentId = DateTime.now().millisecondsSinceEpoch.toString();
-
-      List<Map<String, dynamic>> productList = [];
-
-      for (var product in inventoryProducts) {
-        String productId = product.productId;
-        String quantity = quantityControllers[productId]?.text ?? "";
-
-        if (quantity.isNotEmpty) {
-          int quantityToAdd = int.parse(quantity);
-
-          productList.add({
-            "productId": productId,
-            "productName": product.productName,
-            "quantity": quantityToAdd,
-            "productCategory": product.productCategoryName
-          });
-        }
-      }
-
-      int filledFiveGallonCount = int.tryParse(filledFiveGallonBottle.text) ?? 0;
-      int emptyFiveGallonCount = int.tryParse(emptyFiveGallonBottle.text) ?? 0;
-
-      if (productList.isNotEmpty || filledFiveGallonCount > 0 || emptyFiveGallonCount > 0) {
-        await db.collection("STOCK_TRANSFER").doc(documentId).set({
-          "ID": documentId,
-          "ADDED_DATE": DateTime.now(),
-          "ADDED_BY": currentStaffDetails?.staffId,
-          "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
-          "OTHER_PRODUCTS": productList,
-          "UNIT_NAME": selectedUnit,
-          "REGION_NAME": currentStaffDetails?.staffRegion,
-          "REGION_ID": currentStaffDetails?.staffRegionId,
-          "INVENTORY_STATUS": selectedCategory,
-          "REMARKS": remarckController.text,
-          "FILLED_FIVE_GALLON_BOTTLE": filledFiveGallonCount,
-          "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
-        });
-
-        print("Looking for specific WAREHOUSE");
-
-        QuerySnapshot warehouseQuery = await db.collection("STOCKS")
-            .where("TYPE", isEqualTo: "WAREHOUSE")
-            .where("UNIT_NAME", isEqualTo: selectedUnit)
-            .get();
-
-        if (warehouseQuery.docs.isEmpty) {
-          print("No matching WAREHOUSE found for UNIT_NAME: $selectedUnit");
-          throw Exception("Warehouse not found. Please check the unit.");
-        }
-
-        String warehouseId = warehouseQuery.docs.first.id;
-        print("Processing warehouse: $warehouseId");
-
-        // Update regular products
-        for (var product in productList) {
-          String productId = product["productId"];
-          int quantityToAdd = product["quantity"];
-          String productName = product["productName"];
-
-          print("Updating product: $productId with quantity: $quantityToAdd in warehouse: $warehouseId");
-
-          try {
-            DocumentSnapshot productDoc = await db.collection("STOCKS")
-                .doc(warehouseId)
-                .collection("PRODUCTS")
-                .doc(productId)
-                .get();
-
-            if (productDoc.exists) {
-              Map<String, dynamic>? data = productDoc.data() as Map<String, dynamic>?;
-              int currentStock = data != null && data.containsKey("STOCK") ?
-              (data["STOCK"] is int ? data["STOCK"] : int.tryParse(data["STOCK"].toString()) ?? 0) : 0;
-
-              print("Current stock for product $productId: $currentStock");
-
-              await db.collection("STOCKS")
-                  .doc(warehouseId)
-                  .collection("PRODUCTS")
-                  .doc(productId)
-                  .update({
-                "STOCK": FieldValue.increment(quantityToAdd),
-                "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
-              });
-            } else {
-              await db.collection("STOCKS")
-                  .doc(warehouseId)
-                  .collection("PRODUCTS")
-                  .doc(productId)
-                  .set({
-                "PRODUCT_ID": productId,
-                "NAME": productName,
-                "STOCK": quantityToAdd,
-                "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
-              });
-            }
-          } catch (e) {
-            print("Error updating product $productId in STOCKS: $e");
-            throw e;
-          }
-        }
-
-
-        String emptyBottleProductId = "1743759795190";
-
-        String? filledBottleProductId;
-        try {
-          QuerySnapshot filledBottleQuery = await db.collection("PRODUCTS")
-              .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
-              .get();
-
-          for (var doc in filledBottleQuery.docs) {
-            String id = doc.get("PRODUCT_ID");
-            if (id != emptyBottleProductId) {
-              filledBottleProductId = id;
-              print("Found Filled Bottle Product ID: $filledBottleProductId");
-              break;
-            }
-          }
-
-          if (filledBottleProductId == null) {
-            print("Could not find filled bottle product");
-            throw Exception("Could not find filled bottle product");
-          }
-        } catch (e) {
-          print("Error finding filled bottle product ID: $e");
-          throw e;
-        }
-
-        if (filledFiveGallonCount > 0) {
-          try {
-
-            await db.collection("STOCKS").doc(warehouseId).update({
-              "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledFiveGallonCount),
-              "LAST_UPDATED": DateTime.now()
-            });
-
-            DocumentSnapshot filledBottleDoc = await db.collection("STOCKS")
-                .doc(warehouseId)
-                .collection("PRODUCTS")
-                .doc(filledBottleProductId)
-                .get();
-
-            if (filledBottleDoc.exists) {
-              await db.collection("STOCKS")
-                  .doc(warehouseId)
-                  .collection("PRODUCTS")
-                  .doc(filledBottleProductId)
-                  .update({
-                "STOCK": FieldValue.increment(filledFiveGallonCount),
-                "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
-              });
-            } else {
-              await db.collection("STOCKS")
-                  .doc(warehouseId)
-                  .collection("PRODUCTS")
-                  .doc(filledBottleProductId)
-                  .set({
-                "PRODUCT_ID": filledBottleProductId,
-                "NAME": "Filled Fivegallon Bottle",
-                "STOCK": filledFiveGallonCount,
-                "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
-              });
-            }
-
-            print("Filled Five Gallon bottle stocks updated in both places successfully");
-          } catch (e) {
-            print("Error updating Filled Five Gallon bottle stocks: $e");
-            throw e;
-          }
-        }
-
-        // Handle empty five gallon bottles
-        if (emptyFiveGallonCount > 0 && emptyBottleProductId != null) {
-          try {
-            // 1. Update in main warehouse document
-            await db.collection("STOCKS").doc(warehouseId).update({
-              "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyFiveGallonCount),
-              "LAST_UPDATED": DateTime.now()
-            });
-
-            DocumentSnapshot emptyBottleDoc = await db.collection("STOCKS")
-                .doc(warehouseId)
-                .collection("PRODUCTS")
-                .doc(emptyBottleProductId)
-                .get();
-
-            if (emptyBottleDoc.exists) {
-              await db.collection("STOCKS")
-                  .doc(warehouseId)
-                  .collection("PRODUCTS")
-                  .doc(emptyBottleProductId)
-                  .update({
-                "STOCK": FieldValue.increment(emptyFiveGallonCount),
-                "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
-              });
-            } else {
-              await db.collection("STOCKS")
-                  .doc(warehouseId)
-                  .collection("PRODUCTS")
-                  .doc(emptyBottleProductId)
-                  .set({
-                "PRODUCT_ID": emptyBottleProductId,
-                "NAME": "Empty Fivegallon Bottle",
-                "STOCK": emptyFiveGallonCount,
-                "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
-              });
-            }
-
-            print("Empty Five Gallon bottle stocks updated in both places successfully");
-          } catch (e) {
-            print("Error updating Empty Five Gallon bottle stocks: $e");
-            throw e;
-          }
-        }
-      }
-    } catch (e) {
-      print("Error in addInventory: $e");
-      throw e;
-    }
-  }
 
 
   /// Current Status........................
@@ -6770,6 +6535,250 @@ class StoreManagerWebProvider with ChangeNotifier {
     quantityControllers.forEach((_, controller) => controller.clear());
   }
 
+  /// Add inventory...........
+
+  bool _isLoadingForStock = false;
+  bool get isLoadingForStock => _isLoadingForStock;
+
+  void setLoadingForStock(bool value) {
+    _isLoadingForStock = value;
+    notifyListeners();
+  }
+  Future<void> addInventory(BuildContext context) async {
+    setLoadingForStock(true);
+
+    try {
+      await loadCurrentStaffDetails();
+      String documentId = DateTime.now().millisecondsSinceEpoch.toString();
+
+      List<Map<String, dynamic>> productList = [];
+
+      for (var product in inventoryProducts) {
+        String productId = product.productId;
+        String quantity = quantityControllers[productId]?.text ?? "";
+
+        if (quantity.isNotEmpty) {
+          int quantityToAdd = int.parse(quantity);
+
+          productList.add({
+            "productId": productId,
+            "productName": product.productName,
+            "quantity": quantityToAdd,
+            "productCategory": product.productCategoryName
+          });
+        }
+      }
+
+      int filledFiveGallonCount = int.tryParse(filledFiveGallonBottle.text) ?? 0;
+      int emptyFiveGallonCount = int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0;
+
+      if (productList.isNotEmpty || filledFiveGallonCount > 0 || emptyFiveGallonCount > 0) {
+
+        await FirebaseFirestore.instance.collection("STOCK_TRANSFER").doc(documentId).set({
+          "ID": documentId,
+          "ADDED_DATE": DateTime.now(),
+          "ADDED_BY": currentStaffDetails?.staffId,
+          "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+          "OTHER_PRODUCTS": productList,
+          "UNIT_NAME": selectedUnit,
+          "UNIT_ID": selectedUnitId,
+          "REGION_NAME": currentStaffDetails?.staffRegion,
+          "REGION_ID": currentStaffDetails?.staffRegionId,
+          "INVENTORY_STATUS": selectedCategory,
+          "REMARKS": remarckController.text,
+          "FILLED_FIVE_GALLON_BOTTLE": filledFiveGallonCount,
+          "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
+        });
+
+        print("Stock transfer record created successfully");
+        print("Staff region ID: ${currentStaffDetails?.staffRegionId}");
+
+        // Step 2: Warehouse fetch
+        QuerySnapshot warehouseQuery = await FirebaseFirestore.instance.collection("STOCKS")
+            .where("TYPE", isEqualTo: "WAREHOUSE")
+            .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+            .get();
+
+        if (warehouseQuery.docs.isEmpty) {
+          print("No matching WAREHOUSE found for REGION_ID: ${currentStaffDetails?.staffRegionId}");
+          throw Exception("Warehouse not found for your region. Please contact admin.");
+        }
+
+        String warehouseId = warehouseQuery.docs.first.id;
+        print("Processing warehouse: $warehouseId for region: ${currentStaffDetails?.staffRegionId}");
+
+        // Step 3: all products  warehouse  update
+        for (var product in productList) {
+          String productId = product["productId"];
+          int quantityToAdd = product["quantity"];
+          String productName = product["productName"];
+
+          print("Updating product: $productId with quantity: $quantityToAdd");
+
+          try {
+            QuerySnapshot productQuery = await FirebaseFirestore.instance.collection("STOCKS")
+                .doc(warehouseId)
+                .collection("PRODUCTS")
+                .where("PRODUCT_ID", isEqualTo: productId)
+                .get();
+
+            if (productQuery.docs.isNotEmpty) {
+              String existingDocId = productQuery.docs.first.id;
+              print("Found existing product document: $existingDocId");
+
+              await FirebaseFirestore.instance.collection("STOCKS")
+                  .doc(warehouseId)
+                  .collection("PRODUCTS")
+                  .doc(existingDocId)
+                  .update({
+                "STOCK": FieldValue.increment(quantityToAdd),
+                "LAST_UPDATE": Timestamp.now()
+              });
+
+              print("Product $productId stock updated successfully. Added quantity: $quantityToAdd");
+            } else {
+              print("ERROR: Product $productId not found in STOCKS subcollection!");
+              print("This product should have been added during region creation.");
+
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text("Warning: Product $productName not found in warehouse. Please contact admin."),
+                  backgroundColor: Colors.orange,
+                ),
+              );
+            }
+          } catch (e) {
+            print("Error updating product $productId in STOCKS: $e");
+            throw e;
+          }
+        }
+
+        // Step 4: Filled Five Gallon bottles update
+        if (filledFiveGallonCount > 0) {
+          print("Updating filled five gallon bottles: $filledFiveGallonCount");
+          try {
+            // Main warehouse document  filled bottle count update
+            await FirebaseFirestore.instance.collection("STOCKS").doc(warehouseId).update({
+              "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledFiveGallonCount),
+              "LAST_UPDATED": Timestamp.now()
+            });
+
+            // Filled bottle product ID fetch and update
+            if (fiveGallonList.isNotEmpty) {
+              String filledBottleProductId = fiveGallonList.first.productId;
+
+              DocumentSnapshot filledBottleDoc = await FirebaseFirestore.instance.collection("STOCKS")
+                  .doc(warehouseId)
+                  .collection("PRODUCTS")
+                  .doc(filledBottleProductId)
+                  .get();
+
+              if (filledBottleDoc.exists) {
+                await FirebaseFirestore.instance.collection("STOCKS")
+                    .doc(warehouseId)
+                    .collection("PRODUCTS")
+                    .doc(filledBottleProductId)
+                    .update({
+                  "STOCK": FieldValue.increment(filledFiveGallonCount),
+                  "LAST_UPDATE": Timestamp.now()
+                });
+                print("Filled Five Gallon bottle stocks updated successfully");
+              } else {
+                print("ERROR: Filled Five Gallon bottle not found in STOCKS subcollection!");
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text("Warning: Filled Five Gallon bottle not found in warehouse. Please contact admin."),
+                    backgroundColor: Colors.orange,
+                  ),
+                );
+              }
+            }
+          } catch (e) {
+            print("Error updating Filled Five Gallon bottle stocks: $e");
+            throw e;
+          }
+        }
+
+        // Step 5: Empty Five Gallon bottles update
+        if (emptyFiveGallonCount > 0) {
+          print("Updating empty five gallon bottles: $emptyFiveGallonCount");
+          try {
+            // Main warehouse document  empty bottle count update
+            await FirebaseFirestore.instance.collection("STOCKS").doc(warehouseId).update({
+              "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyFiveGallonCount),
+              "LAST_UPDATED": Timestamp.now()
+            });
+
+            // Empty bottle product ID fetch and update
+            if (emptyFiveGallonList.isNotEmpty) {
+              String emptyBottleProductId = emptyFiveGallonList.first.productId;
+
+              DocumentSnapshot emptyBottleDoc = await FirebaseFirestore.instance.collection("STOCKS")
+                  .doc(warehouseId)
+                  .collection("PRODUCTS")
+                  .doc(emptyBottleProductId)
+                  .get();
+
+              if (emptyBottleDoc.exists) {
+                await FirebaseFirestore.instance.collection("STOCKS")
+                    .doc(warehouseId)
+                    .collection("PRODUCTS")
+                    .doc(emptyBottleProductId)
+                    .update({
+                  "STOCK": FieldValue.increment(emptyFiveGallonCount),
+                  "LAST_UPDATE": Timestamp.now()
+                });
+                print("Empty Five Gallon bottle stocks updated successfully");
+              } else {
+                print("ERROR: Empty Five Gallon bottle not found in STOCKS subcollection!");
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text("Warning: Empty Five Gallon bottle not found in warehouse. Please contact admin."),
+                    backgroundColor: Colors.orange,
+                  ),
+                );
+              }
+            }
+          } catch (e) {
+            print("Error updating Empty Five Gallon bottle stocks: $e");
+            throw e;
+          }
+        }
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Inventory added successfully!"),
+            backgroundColor: Colors.green,
+          ),
+        );
+
+      } else {
+        print("No items to add to inventory");
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Please add at least one item"),
+            backgroundColor: Colors.orange,
+          ),
+        );
+      }
+
+    } catch (e) {
+      print("Error in addInventory: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error adding inventory: $e"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      rethrow;
+    } finally {
+      setLoadingForStock(false);
+      print("Loading state reset to false");
+    }
+  }
+
+
+
 
   /// new stock transfer funciotns.................
 
@@ -6796,4 +6805,66 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// production unit fetcing .........
+  String? _selectedUnit;
+  List<UnitModel> _productionUnits = [];
+
+  String? get selectedUnit => _selectedUnit;
+  List<UnitModel> get productionUnits => _productionUnits;
+
+  String? _selectedUnitId;
+  String? get selectedUnitId => _selectedUnitId;
+
+  void setSelectedUnit(String? value) {
+    _selectedUnit = value;
+
+    if (value != null) {
+      try {
+        final selectedUnitModel = _productionUnits.firstWhere(
+              (unit) => unit.name == value,
+        );
+        _selectedUnitId = selectedUnitModel.id;
+      } catch (e) {
+        _selectedUnitId = null;
+        print("Unit ID not found for: $value");
+      }
+    } else {
+      _selectedUnitId = null;
+    }
+
+    _controllers.forEach((_, controller) => controller.clear());
+    notifyListeners();
+  }
+  void setSelectedUnitId(String? value) {
+    _selectedUnitId = value;
+    notifyListeners();
+  }
+  UnitModel? get selectedUnitModel {
+    if (_selectedUnit == null) return null;
+    try {
+      return _productionUnits.firstWhere((unit) => unit.name == _selectedUnit);
+    } catch (e) {
+      return null;
+    }
+  }
+  Future<void> fetchProductionUnits() async {
+    try {
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection("PRODUCTION_UNIT")
+          .get();
+
+      _productionUnits = snapshot.docs
+          .map((doc) => UnitModel.fromMap(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching production units: $e");
+    }
+  }
 }
+
+
+
+
+

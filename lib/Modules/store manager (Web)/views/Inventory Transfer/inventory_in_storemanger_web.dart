@@ -15,24 +15,24 @@ import '../../../Store Manager/views/Inventory/widgets/inventorywidgets.dart';
 import '../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
 import '../../../Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import '../../Controllers/store_manager_web_controller.dart';
+import '../../modal/modalClass.dart';
 import '../homeScreen/home_screen.dart';
 
 class InventoryInStoreMangerWeb extends StatelessWidget {
   const InventoryInStoreMangerWeb({super.key});
 
-  Widget _buildInventoryDropdown(
-      BuildContext context, StoreManagerWebProvider provider) {
-    return Consumer<StoreManagerWebProvider>(builder: (context1, value, child) {
-      return Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          color: whiteF5F5,
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: DropdownButtonHideUnderline(
-          child: Builder(
-            builder: (context) => DropdownButton<String>(
-              value: provider.selectedUnit,
+  Widget _buildInventoryDropdown(BuildContext context, StoreManagerWebProvider provider) {
+    return Consumer<StoreManagerWebProvider>(
+      builder: (context1, value, child) {
+        return Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            color: Colors.grey.shade100,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<UnitModel>(
+              value: provider.selectedUnitModel,
               isExpanded: true,
               hint: Text(
                 "Select",
@@ -42,31 +42,37 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                   fontWeight: FontWeight.w400,
                 ),
               ),
-              items: provider.productionUnits.map((String value) {
-                return DropdownMenuItem<String>(
-                  value: value,
+              items: provider.productionUnits.map((unit) {
+                return DropdownMenuItem<UnitModel>(
+                  value: unit,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                     child: Text(
-                      value,
-                      style: TextStyle(
-                        color: black1111,
-                        fontSize: font14,
-                        fontWeight: wt400,
+                      unit.name,
+                      style: const TextStyle(
+                        color: Colors.black,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
                   ),
                 );
               }).toList(),
-              onChanged: (newValue) => provider.setSelectedUnit(newValue),
+              onChanged: (UnitModel? newValue) {
+                if (newValue != null) {
+                  provider.setSelectedUnit(newValue.name);
+                  provider.setSelectedUnitId(newValue.id);
+                }
+              },
               dropdownColor: Colors.white,
             ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
+
+
 
   Widget _buildInventoryItems(
       BuildContext context, StoreManagerWebProvider provider) {
@@ -106,11 +112,13 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
               ),
             ] else if (value6.selectedUnit == "Bottle Manufacturing Unit") ...[
               BottleInputWidget(
-                controller: value6.emptyFiveGallonBottle,
+                controller: value6.unloadedEmptyFiveGallonBottleController,
                 backgroundColor: greenFFBA,
                 bottleImagePath: 'assets/bottleEmpty_Img.png',
                 quantityBoxColor: greenFFD9,
-                bottleText: 'Empty Five Gallon Bottle',
+                bottleText: value6.emptyFiveGallonList.isNotEmpty
+                    ? value6.emptyFiveGallonList.first.productName
+                    : 'Loading...',
                 packageImagePath: 'assets/icons/package-received.png',
                 // productId: '',
               ),
@@ -147,7 +155,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
 
             sizedBoxHT10,
 
-            // Show Products list if selectedUnit is NOT "Purchase"
+
             if (value6.selectedUnit != "Purchase") ...[
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
@@ -282,34 +290,46 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (BuildContext context) {
-                      return AlertBox_ProcessCompletedStoreMnager(
-                        fromStoreManagerInventory: false,
-                        fromStoreManagerStockTransfer: false,
-                        stockTransferScreenForDriver: false,
-                        stockTransfer3ForStoreOperator: false,
-                        stockTransferScreenForSalesExecutive: false,
-                        stockTransferScreenForStoreManagerWeb: false,
-                        stockInventoryTransferScreenForStoreManagerWeb: true,
-                        onConfirm: () {
-                          Provider.of<StoreManagerWebProvider>(context,
-                                  listen: false)
-                              .addInventory(context);
-                          provider.filledFiveGallonBottle.clear();
-                          provider.emptyFiveGallonBottle.clear();
-                          provider.noonElectronics.clear();
-                          provider.remarckController.clear();
+                      return
+                        AlertBox_ProcessCompletedStoreMnager(
+                          fromStoreManagerInventory: false,
+                          fromStoreManagerStockTransfer: false,
+                          stockTransferScreenForDriver: false,
+                          stockTransfer3ForStoreOperator: false,
+                          stockTransferScreenForSalesExecutive: false,
+                          stockTransferScreenForStoreManagerWeb: false,
+                          stockInventoryTransferScreenForStoreManagerWeb: true,
+                          onConfirm: () async {
+                            try {
 
-                          // Clear quantity controllers
-                          provider.quantityControllers.forEach((key, controller) {
-                            controller.clear();
-                          });
-                          callNextReplacement(
-                              HomeScreenForStoreManagerWeb(), context);
-                        },
-                        onCancel: () {
-                          Navigator.pop(context);
-                        },
-                      );
+                              await Provider.of<StoreManagerWebProvider>(context, listen: false).addInventory(context);
+
+                              final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+
+                              provider.filledFiveGallonBottle.clear();
+                              provider.emptyFiveGallonBottle.clear();
+                              provider.unloadedEmptyFiveGallonBottleController.clear();
+                              provider.noonElectronics.clear();
+                              provider.remarckController.clear();
+
+                              provider.quantityControllers.forEach((key, controller) {
+                                controller.clear();
+                              });
+
+                              Navigator.pop(context);
+
+                              // callNextReplacement(HomeScreenForStoreManagerWeb(), context);
+
+                            } catch (e) {
+                              print("Error in onConfirm: $e");
+                              Navigator.pop(context);
+
+                            }
+                          },
+                          onCancel: () {
+                            Navigator.pop(context);
+                          },
+                        );
                     },
                   );
                 },
@@ -396,93 +416,106 @@ class AlertBox_ProcessCompletedStoreMnager extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return Consumer<DbProviderForStoreOperator>(
-      builder: (context1, value, child) {
-        return AlertDialog(
-          backgroundColor: whiteFFFF,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return Consumer<StoreManagerWebProvider>(
+      builder: (context1, provider, child) {
+        return WillPopScope(
 
-                children: [
-                  Align(
-                    alignment: Alignment.topLeft,
-                    child: Text_Widget(
-                      text: 'Process Completed',
-                      fontSize: font16,
-                      fontweight: wt500,
-                    ),
-                  ),
-                  Align(
-                    alignment: Alignment.topLeft,
-                    child: Text_Widget(
-                      text: 'Process successfully completed. Confirm to update inventory records.',
-                      fontSize: font12,
-                      fontweight: wt400,
-                    ),
-                  ),
-                ],
-              ),
-              sizedBoxHT25,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  // Cancel Button
-                  InkWell(
-                    onTap: onCancel,
-                    child: Container(
-                      height: height / 23,
-                      width: width / 5,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        color: greyF4F4,
-                      ),
-                      child: Center(
-                        child: Text_Widget(
-                          text: "Cancel",
-                          fontSize: font14,
-                          fontweight: wt600,
-                          color: black1111,
-                        ),
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT10,
-                  // Confirm Button
-                  InkWell(
-                    onTap: onConfirm,
-                    child: Container(
-                      height: height / 23,
-                      width: width / 5,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        color: blue3F9D,
-                      ),
-                      child: Center(
-                        child: Text_Widget(
-                          text: "Confirm",
-                          fontSize: font14,
-                          fontweight: wt600,
-                          color: whiteFFFF,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+          onWillPop: () async => !provider.isLoadingForStock,
+          child: AlertDialog(
+            backgroundColor: provider.isLoadingForStock ? Colors.transparent : whiteFFFF,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+            ),
+            content: provider.isLoadingForStock
+                ? SizedBox(
+              width: 24,
+              height: 24,
+              child:CircleAvatar(
+                radius: 14,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                ),
               )
-            ],
+            )
+                : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: Text_Widget(
+                        text: 'Process Completed',
+                        fontSize: font16,
+                        fontweight: wt500,
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: Text_Widget(
+                        text: 'Process successfully completed. Confirm to update inventory records.',
+                        fontSize: font12,
+                        fontweight: wt400,
+                      ),
+                    ),
+                  ],
+                ),
+                sizedBoxHT25,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    // Cancel Button
+                    InkWell(
+                      onTap: provider.isLoadingForStock ? null : onCancel,
+                      child: Container(
+                        height: height / 23,
+                        width: width / 5,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: provider.isLoadingForStock ? greyF4F4.withOpacity(0.5) : greyF4F4,
+                        ),
+                        child: Center(
+                          child: Text_Widget(
+                            text: "Cancel",
+                            fontSize: font14,
+                            fontweight: wt600,
+                            color: provider.isLoadingForStock ? black1111.withOpacity(0.5) : black1111,
+                          ),
+                        ),
+                      ),
+                    ),
+                    sizedBoxWT10,
+                    // Confirm Button
+                    InkWell(
+                      onTap: provider.isLoadingForStock ? null : onConfirm,
+                      child: Container(
+                        height: height / 23,
+                        width: width / 5,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: provider.isLoadingForStock ? blue3F9D.withOpacity(0.5) : blue3F9D,
+                        ),
+                        child: Center(
+                          child: Text_Widget(
+                            text: "Confirm",
+                            fontSize: font14,
+                            fontweight: wt600,
+                            color: whiteFFFF,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              ],
+            ),
           ),
         );
       },
     );
   }
 }
-
 
 
 class BottleInputWidget extends StatelessWidget {
@@ -578,31 +611,6 @@ class BottleInputWidget extends StatelessWidget {
                     ),
                     child: TextField(
                       controller: controller,
-                      // onChanged: (value) async {
-                      //   // Check if quantity exceeds available stock
-                      //   if (value.isNotEmpty) {
-                      //     bool isValid = await provider.validateStockQuantity(
-                      //       productId??'',
-                      //       value,
-                      //       bottleText,
-                      //       context,
-                      //     );
-                      //
-                      //     if (!isValid) {
-                      //       // Get available stock to show in the message
-                      //       int availableStock = await provider.getAvailableStockForProduct(productId??"");
-                      //
-                      //       // Show out of stock message
-                      //       provider.showOutOfStockSnackBar(context, bottleText, availableStock);
-                      //
-                      //     }
-                      //   }
-                      //
-                      //   // Call the original onChanged if provided
-                      //   if (onChanged != null) {
-                      //     onChanged!(value);
-                      //   }
-                      // },
                       textAlign: TextAlign.left,
                       decoration: InputDecoration(
                         hintText: quantityHint,

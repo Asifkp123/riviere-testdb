@@ -397,27 +397,20 @@ class AdminProvider with ChangeNotifier {
   /// for add region-------------------------------------------------------------------
 
   TextEditingController regionNameController = TextEditingController();
-
   void addRegionsForAdmin(BuildContext context, String from, String oldId) {
     String id = oldId;
     HashMap<String, Object> addRegion = HashMap();
-    String stockId = DateTime
-        .now()
-        .millisecondsSinceEpoch
-        .toString();
+    String stockId = DateTime.now().millisecondsSinceEpoch.toString();
 
-    // Make sure regionNameController has value
     String regionName = regionNameController.text.trim();
     print("Region Name from controller: $regionName");
 
     if (from == "NEW") {
-      id = DateTime
-          .now()
-          .microsecondsSinceEpoch
-          .toString();
+      id = DateTime.now().microsecondsSinceEpoch.toString();
       addRegion["REGION_ID"] = id;
       addRegion["ADDED_DATE"] = DateTime.now();
     }
+
     addRegion["REGION_NAME"] = regionName;
     addRegion["ADDED_BY"] = "";
 
@@ -425,59 +418,150 @@ class AdminProvider with ChangeNotifier {
         .collection("REGIONS")
         .doc(id)
         .set(addRegion, SetOptions(merge: true))
-        .then(
-          (value) {
-        Map<String, dynamic> stockData = {
-          "TYPE": "WAREHOUSE",
-          "UNIT_NAME": "Production Unit DXB",
-          "REGION_NAME": regionName,
-          "REGION_ID": id,
-          "TYPE_NAME": "WAREHOUSE",
-          "TYPE_ID": id,
-          "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
-          "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
-        };
+        .then((value) async {
+      Map<String, dynamic> stockData = {
+        "TYPE": "WAREHOUSE",
+        "REGION_NAME": regionName,
+        "REGION_ID": id,
+        "TYPE_NAME": "WAREHOUSE",
+        "TYPE_ID": id,
+        "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
+        "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+      };
 
-        print("Stock data being saved: $stockData");
+      print("Stock data being saved: $stockData");
 
-        // Use set with merge option to ensure all fields are updated
-        db.collection("STOCKS")
-            .doc(stockId)
-            .set(stockData, SetOptions(merge: true))
-            .then((_) {
-          print("Region stock updated with ID: $stockId");
-        }).catchError((error) {
-          print("Error updating stock data: $error");
-        });
+      await db.collection("STOCKS").doc(stockId).set(stockData, SetOptions(merge: true));
+      print("Region stock updated with ID: $stockId");
 
-        if (from == "NEW") {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text("Successfully Added New Region"),
-            backgroundColor: Colors.green,
-          ));
-        } else {
-          HashMap<String, Object> logmap = HashMap();
-          logmap["EDITED_BY"] = "";
-          logmap["EDITED_TIME"] = DateTime.now();
+      final QuerySnapshot<Map<String, dynamic>> snapshot =
+      await db.collection("PRODUCTS").get();
 
-          db
-              .collection("REGIONS")
-              .doc(oldId)
-              .collection("LOGS")
-              .doc(id)
-              .set(logmap, SetOptions(merge: true));
-
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text("Region Edited Successfully"),
-            backgroundColor: Colors.green,
-          ));
+      if (snapshot.docs.isNotEmpty) {
+        for (var element in snapshot.docs) {
+          final productMap = element.data();
+          await db
+              .collection("STOCKS")
+              .doc(stockId)
+              .collection("PRODUCTS")
+              .doc(element.id)
+              .set({
+            "PRODUCT_ID": productMap["PRODUCT_ID"],
+            "LAST_UPDATE": DateTime.now(),
+            "NAME": productMap["PRODUCT_NAME"],
+            "STOCK": 0,
+          }, SetOptions(merge: true));
         }
-      },
-    );
+      }
+
+      if (from == "NEW") {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text("Successfully Added New Region"),
+          backgroundColor: Colors.green,
+        ));
+      } else {
+        HashMap<String, Object> logmap = HashMap();
+        logmap["EDITED_BY"] = "";
+        logmap["EDITED_TIME"] = DateTime.now();
+
+        db
+            .collection("REGIONS")
+            .doc(oldId)
+            .collection("LOGS")
+            .doc(id)
+            .set(logmap, SetOptions(merge: true));
+
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text("Region Edited Successfully"),
+          backgroundColor: Colors.green,
+        ));
+      }
+    });
 
     getRegionsForAdmin();
     notifyListeners();
   }
+
+  // void addRegionsForAdmin(BuildContext context, String from, String oldId) {
+  //   String id = oldId;
+  //   HashMap<String, Object> addRegion = HashMap();
+  //   String stockId = DateTime
+  //       .now()
+  //       .millisecondsSinceEpoch
+  //       .toString();
+  //
+  //   // Make sure regionNameController has value
+  //   String regionName = regionNameController.text.trim();
+  //   print("Region Name from controller: $regionName");
+  //
+  //   if (from == "NEW") {
+  //     id = DateTime
+  //         .now()
+  //         .microsecondsSinceEpoch
+  //         .toString();
+  //     addRegion["REGION_ID"] = id;
+  //     addRegion["ADDED_DATE"] = DateTime.now();
+  //   }
+  //   addRegion["REGION_NAME"] = regionName;
+  //   addRegion["ADDED_BY"] = "";
+  //
+  //   db
+  //       .collection("REGIONS")
+  //       .doc(id)
+  //       .set(addRegion, SetOptions(merge: true))
+  //       .then(
+  //         (value) {
+  //       Map<String, dynamic> stockData = {
+  //         "TYPE": "WAREHOUSE",
+  //         "UNIT_NAME": "Production Unit DXB",
+  //         "REGION_NAME": regionName,
+  //         "REGION_ID": id,
+  //         "TYPE_NAME": "WAREHOUSE",
+  //         "TYPE_ID": id,
+  //         "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
+  //         "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+  //       };
+  //
+  //       print("Stock data being saved: $stockData");
+  //
+  //       // Use set with merge option to ensure all fields are updated
+  //       db.collection("STOCKS")
+  //           .doc(stockId)
+  //           .set(stockData, SetOptions(merge: true))
+  //           .then((_) {
+  //         print("Region stock updated with ID: $stockId");
+  //       }).catchError((error) {
+  //         print("Error updating stock data: $error");
+  //       });
+  //
+  //       if (from == "NEW") {
+  //         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+  //           content: Text("Successfully Added New Region"),
+  //           backgroundColor: Colors.green,
+  //         ));
+  //       } else {
+  //         HashMap<String, Object> logmap = HashMap();
+  //         logmap["EDITED_BY"] = "";
+  //         logmap["EDITED_TIME"] = DateTime.now();
+  //
+  //         db
+  //             .collection("REGIONS")
+  //             .doc(oldId)
+  //             .collection("LOGS")
+  //             .doc(id)
+  //             .set(logmap, SetOptions(merge: true));
+  //
+  //         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+  //           content: Text("Region Edited Successfully"),
+  //           backgroundColor: Colors.green,
+  //         ));
+  //       }
+  //     },
+  //   );
+  //
+  //   getRegionsForAdmin();
+  //   notifyListeners();
+  // }
 
   ///get region
 
