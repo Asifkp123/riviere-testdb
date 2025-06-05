@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -5,6 +6,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBarItem.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -20,6 +22,8 @@ class SidebarForAdmin extends StatelessWidget {
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
+    final authProvider =
+    Provider.of<AuthProviderForAdmin>(context);
     bool _isTapped = false;
     return Container(
       height: double.infinity,
@@ -217,6 +221,7 @@ class SidebarForAdmin extends StatelessWidget {
         label: 'Logout',
         selected: sidebarProvider.selectedIndex == 24, // Adjust index as needed
         onTap: () {
+          authProvider.otpController.clear();
           if (!_isTapped) {
             _isTapped = true;
             print("dsddd");
