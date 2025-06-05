@@ -16,6 +16,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/LoginScreen/loginScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
+import 'package:riviere/Modules/Admin(web)/views/splashforAdmin.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/authProviderForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/crmProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
@@ -466,10 +467,10 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForStoreOperator(),
             //  home: SplashScreenForStoreManager(),
-            // home: HomeScreenForAdmin(),
+            home: SplashScreenForAdmin(),
             // home: LoginScreenForCashier(),
             // home: LoopScreen(),
-            home: SplashScreenForCashier(),
+            // home: SplashScreenForCashier(),
             // home: SplashScreenForDriver(),
             // home: SplashScreenForSE(),
             // home: SplashScreenForServiceTechnician(),

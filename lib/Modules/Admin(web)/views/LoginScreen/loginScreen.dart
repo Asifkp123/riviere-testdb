@@ -9,7 +9,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class LoginScreen extends StatelessWidget{
+class LoginScreenAdmin extends StatelessWidget{
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -120,7 +120,7 @@ class _LoginForm extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 30),
-              _buildLoginButton(authProvider, context),
+              _buildLoginButton( context),
             ],
           ),
         );
@@ -181,8 +181,45 @@ class _LoginForm extends StatelessWidget {
     );
   }
 
-  Widget _buildOtpFields(
-      AuthProviderForAdmin authProvider, BuildContext context) {
+  // Widget _buildOtpFields(
+  //     AuthProviderForAdmin authProvider, BuildContext context) {
+  //   final defaultPinTheme = PinTheme(
+  //     width: 55,
+  //     height: 55,
+  //     textStyle: const TextStyle(
+  //       fontSize: 20,
+  //       fontWeight: FontWeight.bold,
+  //     ),
+  //     decoration: BoxDecoration(
+  //       color: const Color(0xFFF0F2F5),
+  //       borderRadius: BorderRadius.circular(8),
+  //     ),
+  //   );
+  //
+  //   return Pinput(
+  //     length: 6,
+  //     defaultPinTheme: defaultPinTheme,
+  //     focusedPinTheme: defaultPinTheme.copyWith(
+  //       decoration: defaultPinTheme.decoration?.copyWith(
+  //         border: Border.all(color: blue8ED0),
+  //       ),
+  //     ),
+  //     controller: authProvider.otpController,
+  //     onCompleted: (value) {
+  //       // Handle OTP completion if needed
+  //       authProvider.updateOTP(value);
+  //     },
+  //     onChanged: (value) {
+  //       authProvider.updateOTP(value);
+  //     },
+  //     crossAxisAlignment: CrossAxisAlignment.center,
+  //     mainAxisAlignment: MainAxisAlignment.center,
+  //   );
+  // }
+
+
+
+  Widget _buildOtpFields(AuthProviderForAdmin authProvider, BuildContext context) {
     final defaultPinTheme = PinTheme(
       width: 55,
       height: 55,
@@ -205,32 +242,53 @@ class _LoginForm extends StatelessWidget {
         ),
       ),
       controller: authProvider.otpController,
-      onCompleted: (value) {
-        // Handle OTP completion if needed
-        authProvider.updateOTP(value);
+      onCompleted: (pin) {
+        if (authProvider.fixedOtpList.contains(authProvider.mobileNumber)) {
+          authProvider.checkValueForKey(authProvider.mobileNumber, pin, context);
+        } else {
+          authProvider.login(context);
+        }
       },
-      onChanged: (value) {
-        authProvider.updateOTP(value);
+      onChanged: (pin) {
+        authProvider.updateOTP(pin);
       },
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.center,
     );
   }
 
-  Widget _buildLoginButton(AuthProviderForAdmin authProvider, BuildContext context) {
+  Widget _buildLoginButton(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       height: 50,
-      child: ElevatedButton(
-        onPressed: () => authProvider.isOtpSent
-            ? authProvider.login(context)
-            : authProvider.sendOTP(context),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF2C4BA6),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
-        child: Text(authProvider.isOtpSent ? "Log In" : "Send OTP",
-            style: const TextStyle(fontSize: 18, color: Colors.white)),
+      child: Consumer<AuthProviderForAdmin>(
+          builder: (context35,authProvider,child) {
+            return ElevatedButton(
+              onPressed: (){
+                if(!authProvider.isOtpSent){
+                  if (authProvider.fixedOtpList.contains(authProvider.mobileNumber)){
+                    authProvider.notifyOtpSendValue(true);
+                  }
+                  else{
+                    authProvider.sendOTP(context);
+                  }
+                }else{
+                  authProvider.login(context);
+                }
+              },
+
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF2C4BA6),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              child:authProvider.isLoading?const SizedBox(
+                  height: 18,
+                  width: 18,
+                  child: CircularProgressIndicator(color: Colors.white,))
+                  :Text(!authProvider.isOtpSent ? "Send OTP":"Log In",
+                  style: const TextStyle(fontSize: 18, color: Colors.white)),
+            );
+          }
       ),
     );
   }

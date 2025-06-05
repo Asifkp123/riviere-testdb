@@ -8,7 +8,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
-import 'dart:html' as html;
+import 'package:universal_html/html.dart' as html;
 import 'package:excel/excel.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -932,7 +932,7 @@ String searchFieldName(String fieldName){
 
      selectedSalesmanId = uniqueSalesmen.values.first['id'];
       salesmanList = uniqueSalesmen.values.toList();
-      print("Salesman List: $salesmanList"); 
+      print("Salesman List: $salesmanList");
       // calculateSalesmanCredits();
       notifyListeners();
     } catch (e) {
@@ -983,7 +983,7 @@ print('Total Credit Amount: $totalCreditAmount');
 
       notifyListeners();
     } catch (e) {
-     
+
     }
   }
 
@@ -1260,27 +1260,27 @@ print(selectedSalesmanId);
   try {
     isLoadingSettlements = true;
     notifyListeners();
-    
+
     final snapshot = await db
         .collection('CREDIT_SETTLEMENT')
         .where('REGION_ID', isEqualTo: regionId)
         .where('TYPE', isEqualTo: "SETTLED")
         .orderBy('SETTLEMENT_DATE', descending: true)
         .get();
-    
+
     creditSettlements = snapshot.docs.map((doc) {
       final data = doc.data() as Map<String, dynamic>;
       return CreditSettlementModel(
         id: doc.id,
         salesmanId: data['STAFF_ID'] ?? '',
-        settlementDate: data['SETTLEMENT_DATE'] != null 
-            ? (data['SETTLEMENT_DATE'] as Timestamp).toDate() 
+        settlementDate: data['SETTLEMENT_DATE'] != null
+            ? (data['SETTLEMENT_DATE'] as Timestamp).toDate()
             : DateTime.now(),
         totalCredit: (data['TOTAL_CREDIT'] ?? 0.0).toDouble(),
         receivedAmount: (data['RECEIVED_AMOUNT'] ?? 0.0).toDouble(),
         pendingAmount: (data['PENDING_AMOUNT'] ?? 0.0).toDouble(),
-        addedByDate: data['ADDED_BY_DATE'] != null 
-            ? (data['ADDED_BY_DATE'] as Timestamp).toDate() 
+        addedByDate: data['ADDED_BY_DATE'] != null
+            ? (data['ADDED_BY_DATE'] as Timestamp).toDate()
             : DateTime.now(),
         addedByName: data['ADDED_BY_NAME'] ?? '',
         employeeId: data['EMPLOYEE_ID'] ?? '',
@@ -1292,10 +1292,10 @@ print(selectedSalesmanId);
         salesmanRoute: data['STAFF_ROUTE'] ?? '',
       );
     }).toList();
-    
+
     filteredSettlements = List.from(creditSettlements);
     calculateTotals();
-    
+
     notifyListeners();
   } catch (e) {
     print('Error fetching credit settlements: $e');
@@ -1515,7 +1515,7 @@ print(selectedSalesmanId);
 
     try {
       final bytes = excel.save();
-      if (bytes != null) {
+      if (kIsWeb && bytes != null) {
         final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         final url = html.Url.createObjectUrlFromBlob(blob);
         final anchor = html.AnchorElement(href: url)

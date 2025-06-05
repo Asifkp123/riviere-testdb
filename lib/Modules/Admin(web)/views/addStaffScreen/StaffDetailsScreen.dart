@@ -467,7 +467,7 @@ class StaffDetailsPage extends StatelessWidget {
                                         staffValue.deletedStaffs(
                                             staffId, context);
                                         callNextReplacement(
-                                            HomeScreenForAdmin(), context);
+                                            HomeScreenForAdmin(addedById: '',addedByPhone: '',addedByName: '',), context);
                                       },
                                     );
                                   },
