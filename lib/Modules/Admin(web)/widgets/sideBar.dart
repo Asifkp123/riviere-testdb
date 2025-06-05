@@ -86,7 +86,7 @@ class SidebarForAdmin extends StatelessWidget {
             ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/route.png",
-              label: 'Routs',
+              label: 'Routes',
               selected: sidebarProvider.selectedIndex == 2,
               onTap: () => sidebarProvider.setSelectedIndex(2),
             ),
