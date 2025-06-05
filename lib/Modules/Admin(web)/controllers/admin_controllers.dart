@@ -1533,6 +1533,8 @@ class AdminProvider with ChangeNotifier {
         "TYPE": _selectedJobRole,
         "REGION_NAME": _selectedRegion,
         "REGION_ID": regionId,
+        "ROUTE":_selectedRoutes,
+        "ROUTE_ID":selectedRouteIds,
         "TYPE_NAME": staffNameController.text,
         "TYPE_ID": staffId,
         "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
@@ -4730,7 +4732,7 @@ class AdminProvider with ChangeNotifier {
       "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
     };
 
-    db.collection("STOCKS").doc(stockId).set(stockData);
+    // db.collection("STOCKS").doc(stockId).set(stockData);
     db.collection("ROUTES").doc(routeId).set(RouteData);
     getRouteDetails();
     notifyListeners();

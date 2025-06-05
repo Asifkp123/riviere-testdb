@@ -94,11 +94,13 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
               ),
               sizedBoxHT10,
               BottleInputWidget(
-                controller: value6.emptyFiveGallonBottle,
+                controller: value6.unloadedEmptyFiveGallonBottleController,
                 backgroundColor: greenFFBA,
                 bottleImagePath: 'assets/bottleEmpty_Img.png',
                 quantityBoxColor: greenFFD9,
-                bottleText: 'Empty Five Gallon Bottle',
+                bottleText: value6.emptyFiveGallonList.isNotEmpty
+                    ? value6.emptyFiveGallonList.first.productName
+                    : 'Loading...',
                 packageImagePath: 'assets/icons/package-received.png',
                 // productId: '',
               ),
