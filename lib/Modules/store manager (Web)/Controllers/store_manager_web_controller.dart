@@ -751,7 +751,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<void> fetchFiveGallonBottles() async {
     try {
       final snapshot = await FirebaseFirestore.instance
-          .collection('SUBCATEGORY_PRODUCTS')
+          .collection('PRODUCTS')
           .get();
 
       final allProducts = snapshot.docs.map((doc) {
@@ -792,23 +792,20 @@ class StoreManagerWebProvider with ChangeNotifier {
       petBottlesList.clear();
       fiveGallonList.clear();
 
-      var productData = await db.collection("SUBCATEGORY_PRODUCTS").get();
+      var productData = await db.collection("PRODUCTS").get();
 
-
+      // Check if there are any documents
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
+          // Convert document to map....
           Map<String, dynamic> productMap = doc.data();
 
-          print("SUB_CATEGORY_NAME: '${productMap['SUB_CATEGORY_NAME']}'");
-          print("Length: ${productMap['SUB_CATEGORY_NAME']?.toString().length}");
+          // add loadedList inside all product......
 
           LoadedClassStoreManager loadedProduct = LoadedClassStoreManager(
             productId: productMap['PRODUCT_ID'] ?? '',
             productName: productMap['PRODUCT_NAME'] ?? '',
             productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
-            subCategoryId:  productMap['SUB_CATEGORY_ID'] ?? '',
-            subCategoryName: (productMap['SUB_CATEGORY_NAME'] ?? '').toString().trim(),
-
             quantity: 0,
           );
 
@@ -816,15 +813,11 @@ class StoreManagerWebProvider with ChangeNotifier {
             productId: productMap['PRODUCT_ID'] ?? '',
             productName: productMap['PRODUCT_NAME'] ?? '',
             productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
-            subCategoryId:  productMap['SUB_CATEGORY_ID'] ?? '',
-            subCategoryName:  productMap['SUB_CATEGORY_NAME'] ?? '',
-
             quantity: 0,
           );
-          loadingList.add(loadedProduct);
-          unloadedList.add(unloadedProduct);
           Map<String, RegionPrice> regionalPrices = _extractRegionalPrices(
               productMap);
+          // Check product category
           switch (productMap['PRODUCT_CATEGORY_NAME']) {
             case 'Accessories':
               ProductClass accessoryProduct = ProductClass(
@@ -842,7 +835,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                   regionalPrices
               );
               accessoriesList.add(accessoryProduct);
-
+              loadingList.add(loadedProduct);
+              unloadedList.add(unloadedProduct);
 
               warehouseAccessoriesList.add(accessoryProduct);
               warehouseUnloadedList.add(unloadedProduct);
@@ -865,7 +859,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                   regionalPrices
               );
               petBottlesList.add(petBottleProduct);
-
+              loadingList.add(loadedProduct);
+              unloadedList.add(unloadedProduct);
 
               warehousePetBottlesList.add(petBottleProduct);
               warehouseUnloadedList.add(unloadedProduct);
@@ -888,7 +883,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                   regionalPrices
               );
               fiveGallonList.add(fiveGallonProduct);
-
+              loadingList.add(loadedProduct);
+              unloadedList.add(unloadedProduct);
 
               warehouseFiveGallonList.add(fiveGallonProduct);
               warehouseUnloadedList.add(unloadedProduct);
@@ -6548,7 +6544,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     setLoadingForStock(true);
 
     try {
-      await loadCurrentStaffDetails();
+       loadCurrentStaffDetails();
       String documentId = DateTime.now().millisecondsSinceEpoch.toString();
 
       List<Map<String, dynamic>> productList = [];
@@ -6557,20 +6553,34 @@ class StoreManagerWebProvider with ChangeNotifier {
         String productId = product.productId;
         String quantity = quantityControllers[productId]?.text ?? "";
 
-        if (quantity.isNotEmpty) {
-          int quantityToAdd = int.parse(quantity);
+        print("Product: ${product.productName} | ID: $productId | Quantity: '$quantity'");
 
-          productList.add({
-            "productId": productId,
-            "productName": product.productName,
-            "quantity": quantityToAdd,
-            "productCategory": product.productCategoryName
-          });
+        if (quantity.isNotEmpty && quantity.trim().isNotEmpty) {
+          try {
+            int quantityToAdd = int.parse(quantity.trim());
+            if (quantityToAdd > 0) {
+              productList.add({
+                "productId": productId,
+                "productName": product.productName,
+                "quantity": quantityToAdd,
+                "productCategory": product.productCategoryName
+              });
+              print(" Added to productList: ${product.productName} - $quantityToAdd");
+            }
+          } catch (e) {
+            print(" Error parsing quantity for ${product.productName}: $e");
+          }
         }
       }
 
+      print("Final productList count: ${productList.length}");
+
+
       int filledFiveGallonCount = int.tryParse(filledFiveGallonBottle.text) ?? 0;
       int emptyFiveGallonCount = int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0;
+
+      print("Filled bottles: $filledFiveGallonCount");
+      print("Empty bottles: $emptyFiveGallonCount");
 
       if (productList.isNotEmpty || filledFiveGallonCount > 0 || emptyFiveGallonCount > 0) {
 
@@ -6589,11 +6599,11 @@ class StoreManagerWebProvider with ChangeNotifier {
           "FILLED_FIVE_GALLON_BOTTLE": filledFiveGallonCount,
           "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
         });
-
+        //
         print("Stock transfer record created successfully");
         print("Staff region ID: ${currentStaffDetails?.staffRegionId}");
 
-        // Step 2: Warehouse fetch
+        // // Step 2: Warehouse fetch
         QuerySnapshot warehouseQuery = await FirebaseFirestore.instance.collection("STOCKS")
             .where("TYPE", isEqualTo: "WAREHOUSE")
             .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
@@ -6607,7 +6617,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         String warehouseId = warehouseQuery.docs.first.id;
         print("Processing warehouse: $warehouseId for region: ${currentStaffDetails?.staffRegionId}");
 
-        // Step 3: all products  warehouse  update
+        // Step 3: all products warehouse update
         for (var product in productList) {
           String productId = product["productId"];
           int quantityToAdd = product["quantity"];
@@ -6640,12 +6650,15 @@ class StoreManagerWebProvider with ChangeNotifier {
               print("ERROR: Product $productId not found in STOCKS subcollection!");
               print("This product should have been added during region creation.");
 
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text("Warning: Product $productName not found in warehouse. Please contact admin."),
-                  backgroundColor: Colors.orange,
-                ),
-              );
+              //Context check before showing SnackBar
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text("Warning: Product $productName not found in warehouse. Please contact admin."),
+                    backgroundColor: Colors.orange,
+                  ),
+                );
+              }
             }
           } catch (e) {
             print("Error updating product $productId in STOCKS: $e");
@@ -6657,13 +6670,11 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (filledFiveGallonCount > 0) {
           print("Updating filled five gallon bottles: $filledFiveGallonCount");
           try {
-            // Main warehouse document  filled bottle count update
             await FirebaseFirestore.instance.collection("STOCKS").doc(warehouseId).update({
               "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledFiveGallonCount),
               "LAST_UPDATED": Timestamp.now()
             });
 
-            // Filled bottle product ID fetch and update
             if (fiveGallonList.isNotEmpty) {
               String filledBottleProductId = fiveGallonList.first.productId;
 
@@ -6685,12 +6696,14 @@ class StoreManagerWebProvider with ChangeNotifier {
                 print("Filled Five Gallon bottle stocks updated successfully");
               } else {
                 print("ERROR: Filled Five Gallon bottle not found in STOCKS subcollection!");
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text("Warning: Filled Five Gallon bottle not found in warehouse. Please contact admin."),
-                    backgroundColor: Colors.orange,
-                  ),
-                );
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Warning: Filled Five Gallon bottle not found in warehouse. Please contact admin."),
+                      backgroundColor: Colors.orange,
+                    ),
+                  );
+                }
               }
             }
           } catch (e) {
@@ -6703,13 +6716,11 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (emptyFiveGallonCount > 0) {
           print("Updating empty five gallon bottles: $emptyFiveGallonCount");
           try {
-            // Main warehouse document  empty bottle count update
             await FirebaseFirestore.instance.collection("STOCKS").doc(warehouseId).update({
               "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyFiveGallonCount),
               "LAST_UPDATED": Timestamp.now()
             });
 
-            // Empty bottle product ID fetch and update
             if (emptyFiveGallonList.isNotEmpty) {
               String emptyBottleProductId = emptyFiveGallonList.first.productId;
 
@@ -6731,12 +6742,14 @@ class StoreManagerWebProvider with ChangeNotifier {
                 print("Empty Five Gallon bottle stocks updated successfully");
               } else {
                 print("ERROR: Empty Five Gallon bottle not found in STOCKS subcollection!");
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text("Warning: Empty Five Gallon bottle not found in warehouse. Please contact admin."),
-                    backgroundColor: Colors.orange,
-                  ),
-                );
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Warning: Empty Five Gallon bottle not found in warehouse. Please contact admin."),
+                      backgroundColor: Colors.orange,
+                    ),
+                  );
+                }
               }
             }
           } catch (e) {
@@ -6745,39 +6758,44 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
         }
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Inventory added successfully!"),
-            backgroundColor: Colors.green,
-          ),
-        );
+        //  Context check before success message
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("Inventory added successfully!"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
 
       } else {
         print("No items to add to inventory");
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Please add at least one item"),
-            backgroundColor: Colors.orange,
-          ),
-        );
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("Please add at least one item"),
+              backgroundColor: Colors.orange,
+            ),
+          );
+        }
       }
 
     } catch (e) {
       print("Error in addInventory: $e");
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Error adding inventory: $e"),
-          backgroundColor: Colors.red,
-        ),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Error adding inventory: $e"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
       rethrow;
     } finally {
       setLoadingForStock(false);
       print("Loading state reset to false");
     }
   }
-
-
 
 
   /// new stock transfer funciotns.................
@@ -6860,6 +6878,76 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("Error fetching production units: $e");
+    }
+  }
+
+  /// add purchase............
+  Future<void> addPurchase(BuildContext context) async {
+    try {
+
+      String docId = DateTime.now().millisecondsSinceEpoch.toString();
+
+      Map<String, dynamic> purchaseData = {
+        "ID": docId,
+        "ADDED_DATE": DateTime.now(),
+        "ADDED_BY": currentStaffDetails?.staffId,
+        "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+        "REGION_NAME": currentStaffDetails?.staffRegion,
+        "REGION_ID": currentStaffDetails?.staffRegionId,
+        "REMARKS": remarckController.text,
+        "PURCHASE_FROM": noonElectronics.text,
+      };
+
+
+      await FirebaseFirestore.instance
+          .collection('PURCHASE')
+          .doc(docId)
+          .set(purchaseData);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Purchase added successfully')),
+      );
+
+    } catch (e) {
+      print('Error adding purchase: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
+    }
+  }
+
+  /// ADD bottle manufacturing....
+  Future<void> addBottleManufacturing(BuildContext context) async {
+    try {
+
+      String docId = DateTime.now().millisecondsSinceEpoch.toString();
+
+      Map<String, dynamic> purchaseData = {
+        "ID": docId,
+        "ADDED_DATE": DateTime.now(),
+        "ADDED_BY": currentStaffDetails?.staffId,
+        "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+        "REGION_NAME": currentStaffDetails?.staffRegion,
+        "REGION_ID": currentStaffDetails?.staffRegionId,
+        "REMARKS": remarckController.text,
+        "EMPTY_FIVE_GALLON_BOTTLE": unloadedEmptyFiveGallonBottleController.text,
+      };
+
+
+      await FirebaseFirestore.instance
+          .collection('BOTTLE_MANUFACTURING')
+          .doc(docId)
+          .set(purchaseData);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(' added successfully')),
+      );
+
+    } catch (e) {
+      print('Error adding : $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
     }
   }
 }

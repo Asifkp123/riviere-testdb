@@ -156,7 +156,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
             sizedBoxHT10,
 
 
-            if (value6.selectedUnit != "Purchase") ...[
+            if (value6.selectedUnit != "Purchase" && value6.selectedUnit != "Bottle Manufacturing Unit") ...[
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
@@ -249,11 +249,11 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                     if (value6.selectedUnit == "Production Unit DXB" ||
                         value6.selectedUnit == "Production Unit AUH") {
                       if (value6.filledFiveGallonBottle.text.isNotEmpty ||
-                          value6.emptyFiveGallonBottle.text.isNotEmpty) {
+                          value6.unloadedEmptyFiveGallonBottleController.text.isNotEmpty) {
                         hasAtLeastOneValue = true;
                       }
                     } else if (value6.selectedUnit == "Bottle Manufacturing Unit") {
-                      if (value6.emptyFiveGallonBottle.text.isNotEmpty) {
+                      if (value6.unloadedEmptyFiveGallonBottleController.text.isNotEmpty) {
                         hasAtLeastOneValue = true;
                       }
                     } else if (value6.selectedUnit == "Purchase") {
@@ -290,7 +290,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (BuildContext context) {
-                      return
+                      return // Final implementation of AlertBox usage
                         AlertBox_ProcessCompletedStoreMnager(
                           fromStoreManagerInventory: false,
                           fromStoreManagerStockTransfer: false,
@@ -302,7 +302,17 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                           onConfirm: () async {
                             try {
 
-                              await Provider.of<StoreManagerWebProvider>(context, listen: false).addInventory(context);
+                              if (value6.selectedUnit == "Purchase") {
+                                await Provider.of<StoreManagerWebProvider>(context, listen: false)
+                                    .addPurchase(context);
+                              } else if (value6.selectedUnit == "Bottle Manufacturing Unit"
+                              ) {
+                                await Provider.of<StoreManagerWebProvider>(context, listen: false)
+                                    .addBottleManufacturing(context);
+                              } else {
+                                await Provider.of<StoreManagerWebProvider>(context, listen: false)
+                                    .addInventory(context);
+                              }
 
                               final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
 
@@ -317,8 +327,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                               });
 
                               Navigator.pop(context);
-
-                              // callNextReplacement(HomeScreenForStoreManagerWeb(), context);
+                              callNextReplacement(HomeScreenForStoreManagerWeb(), context);
 
                             } catch (e) {
                               print("Error in onConfirm: $e");
@@ -427,16 +436,10 @@ class AlertBox_ProcessCompletedStoreMnager extends StatelessWidget {
               borderRadius: BorderRadius.circular(15),
             ),
             content: provider.isLoadingForStock
-                ? SizedBox(
-              width: 24,
-              height: 24,
-              child:CircleAvatar(
-                radius: 14,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                ),
-              )
-            )
+                ? Container(
+                width: 12,
+                height: 12,
+                child: CircularProgressIndicator())
                 : Column(
               mainAxisSize: MainAxisSize.min,
               children: [
