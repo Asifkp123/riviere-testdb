@@ -25,7 +25,8 @@ class _SplashScreenState extends State<SplashScreenForAdmin> {
     Timer(const Duration(seconds: 4), () {
       AuthProviderForAdmin authProviderForAdmin = Provider.of<AuthProviderForAdmin>(context, listen: false);
       authProviderForAdmin.fixedOtpChecking();
-      var user = prefs.getString("phoneNumber");
+      // var user = prefs.getString("phoneNumber");
+      var user = prefs.getString("mobileNumber");
       if (user == null) {
         authProviderForAdmin.notifyOtpSendValue(false);
         Navigator.pushReplacement(

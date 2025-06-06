@@ -166,6 +166,7 @@ class StaffListPage extends StatelessWidget {
                               staffRegion: item.staffRegion,
                               staffRoute: item.staffRoute.join(", "),
                               staffImage: item.staffImage,
+
                             ),
                           ),
                         );

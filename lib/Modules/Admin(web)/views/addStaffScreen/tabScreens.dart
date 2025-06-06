@@ -314,7 +314,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                             Future.microtask(() {
                               staffDetails.updateRoutes(staff.staffRoute);
                               staffDetails.setSelectedJobRole(staff.staffJobRole);
-                              // staffDetails.setSelectedRegion(staff.staffRegion);
+                              staffDetails.setSelectedRegion(staff.staffRegion);
                               staffDetails.setDetailsPageRegion(staff.staffRegion);
                               staffDetails.staffEmployeeIdController.text =
                                   staff.staffEmployeeId;
@@ -381,15 +381,13 @@ class EmployeeDetailScreen extends StatelessWidget {
                                                     ),
                                                   );
                                                 },
-                                                errorBuilder:
-                                                    (context, error, stackTrace) {
-                                                  print(
-                                                      "Error loading image for staff ${staff.staffName}: $error");
-                                                  return Image.asset(
-                                                    "assets/images/Ahsan.png",
-                                                    fit: BoxFit.cover,
-                                                  );
-                                                },
+                                                // errorBuilder: (context, error, stackTrace) {
+                                                //   print("Error loading image for staff ${staff.staffName}: $error");
+                                                //   return Image.asset(
+                                                //     "assets/images/Ahsan.png",
+                                                //     fit: BoxFit.cover,
+                                                //   );
+                                                // },
                                               )
                                             : Image.asset(
                                                 "assets/images/Ahsan.png",
