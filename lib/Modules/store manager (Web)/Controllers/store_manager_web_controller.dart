@@ -64,6 +64,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
+
+
   Future<bool> loadCurrentStaffDetails() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -753,13 +755,11 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   bool get isRouteSelected => _isRouteSelected;
 
-  void setSelectedRoute(String route, String routeId) {
+  void setSelectedRoute(String route,) {
     _selectedRoute = route;
     _isRouteSelected = true;
-    _selectedRouteId = routeId;
     notifyListeners();
   }
-
   void clearSelection() {
     _selected = '';
 
@@ -6710,7 +6710,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         batch.set(loadedTransferRef, {
           "ROUTE_NUMBER": currentRoute,
-          "ROUTE_ID": currentRouteId,
+          // "ROUTE_ID": currentRouteId,
           "REGION_NAME": currentStaffDetails?.staffRegion,
           "REGION_ID": currentStaffDetails?.staffRegionId,
           "TRANSFER_TYPE": "LOADED",
@@ -6749,7 +6749,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         batch.set(unloadedTransferRef, {
           "ROUTE_NUMBER": currentRoute,
-          "ROUTE_ID": currentRouteId,
+          // "ROUTE_ID": currentRouteId,
           "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
           "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
           "TRANSFER_TYPE": "UNLOADED",
@@ -6954,14 +6954,15 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<void> updateRouteStock(Map<String, dynamic> transferData) async {
     try {
       String regionId = transferData["REGION_ID"];
-      String routeId = transferData["ROUTE_ID"];
+      String routeNumber = transferData["ROUTE_NUMBER"];
 
       QuerySnapshot routeStock = await FirebaseFirestore.instance
           .collection("STOCKS")
-          .where("TYPE", isEqualTo: "Driver")
+          .where("TYPE", isEqualTo: "ROUTE")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_ID", arrayContains: routeId)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .get();
+
 
       if (routeStock.docs.isNotEmpty) {
         String stockId = routeStock.docs.first.id;
