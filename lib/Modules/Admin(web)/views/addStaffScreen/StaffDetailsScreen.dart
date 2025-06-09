@@ -421,6 +421,7 @@ class StaffDetailsPage extends StatelessWidget {
                                         final currentRoutes = adminProvider
                                             .selectedRoutes
                                             .join(",");
+                                       adminProvider. loadStaffForEditing(staffId);
                                         callNext(
                                             StaffEditPage(
                                               staffImage: staffImage,
