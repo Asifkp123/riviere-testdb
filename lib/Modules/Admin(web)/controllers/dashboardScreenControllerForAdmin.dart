@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../Sales Executive/models/EnquiryModel.dart';
 import 'admin_controllers.dart';
 
 class DashboardScreenProviderForAdmin with ChangeNotifier {
@@ -243,7 +244,16 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
   bool? showAddProduct;
   bool? ProductDetalPage;
   bool? showAddCoupon;
-  bool? showEnquiryDetail;
+  EnquiryModel? selectedEnquirysss; // Assuming Enquiry is your model class
+  bool _showEnquiryDetail = false;
+  EnquiryModel? get selectedEnquiry => selectedEnquirysss;
+  bool get showEnquiryDetail => _showEnquiryDetail;
+
+  void setSelectedEnquiry(EnquiryModel enquiry) {
+    selectedEnquirysss = enquiry;
+    notifyListeners();
+  }
+
   bool? showRouteDetail;
   bool? showServiceAgreement;
   bool? showMissingAdjustment;
@@ -281,7 +291,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
   }
 
   void showEnquiryDetailScreen() {
-    showEnquiryDetail = true;
+    _showEnquiryDetail = true;
     notifyListeners();
   }
 int showCustomerIndex = 0;
@@ -312,7 +322,8 @@ int showCustomerIndex = 0;
 
   void backToPreviousScreen() {
     showRouteDetail = false;
-    showEnquiryDetail = false;
+    _showEnquiryDetail = false;
+    selectedEnquirysss = null;
     showAddCoupon = false;
     showAddProduct = false;
     showCustomerDetails = false;

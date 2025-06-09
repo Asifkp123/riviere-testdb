@@ -108,7 +108,7 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                     ? value6.emptyFiveGallonList.first.productName
                     : 'Loading...',
                 packageImagePath: 'assets/icons/package-received.png',
-                bottleType: "EMPTY",
+                  bottleType: "EMPTY",
                 // productId: '',
               ),
             ] else if (value6.selectedUnit == "Bottle Manufacturing Unit") ...[

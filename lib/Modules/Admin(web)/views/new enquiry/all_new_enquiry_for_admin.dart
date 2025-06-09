@@ -4,17 +4,16 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../Sales Executive/models/EnquiryModel.dart';
+
 Widget allContent(BuildContext context) {
   final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
+  final adminPro = Provider.of<AdminWebProvider>(context);
   var width = MediaQuery.of(context).size.width;
-  List<String> customerNames = [
-    'Muhammed Irfan',
-    'Omar Khalid',
-    'Zainab Ali',
-  ];
   return Column(
     children: [
       Container(
@@ -32,12 +31,14 @@ Widget allContent(BuildContext context) {
       ListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: customerNames.length,
+          itemCount: adminPro.filterEnquiriesList.length,
           itemBuilder: (context, index) {
+            var enquiry=adminPro.filterEnquiriesList[index];
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: InkWell(
                 onTap: () {
+                  provider.setSelectedEnquiry(enquiry);
                   provider.showEnquiryDetailScreen();
                 },
                 child: Container(
@@ -58,7 +59,7 @@ Widget allContent(BuildContext context) {
                                 Image.asset('assets/icons/personWithCircle.png',
                                     width: width / 67.36),
                                 sizedBoxWT10,
-                                Text(customerNames[index],
+                                Text(enquiry.customerName,
                                     style: GoogleFonts.poppins(
                                         textStyle: TextStyle(
                                             fontSize: 16,
@@ -76,7 +77,7 @@ Widget allContent(BuildContext context) {
                                         'assets/icons/buildingblackicon.png',
                                         width: width / 67.36),
                                     sizedBoxWT10,
-                                    Text('Shadiya Building',
+                                    Text(enquiry.buildingName,
                                         style: GoogleFonts.poppins(
                                             textStyle: TextStyle(
                                                 fontSize: 16,
@@ -90,7 +91,7 @@ Widget allContent(BuildContext context) {
                                         'assets/icons/mage_building-b.png',
                                         width: width / 67.36),
                                     sizedBoxWT3,
-                                    Text('101',
+                                    Text(enquiry.buildingNumber,
                                         style: GoogleFonts.poppins(
                                             textStyle: TextStyle(
                                                 fontSize: 16,
@@ -102,7 +103,7 @@ Widget allContent(BuildContext context) {
                             ),
                             sizedBoxHT10,
                             Row(
-                              children: _buildDetailsRow(width),
+                              children: _buildDetailsRow(width,enquiry),
                             ),
                             sizedBoxHT10,
                             Row(
@@ -114,7 +115,7 @@ Widget allContent(BuildContext context) {
                                             color: grey5454,
                                             fontWeight: FontWeight.w400))),
                                 sizedBoxWT3,
-                                Text('Muhammed Irfan',
+                                Text(enquiry.salesman,
                                     style: GoogleFonts.poppins(
                                         textStyle: TextStyle(
                                             fontSize: 16,
@@ -127,7 +128,7 @@ Widget allContent(BuildContext context) {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text('20/06/2024 10:56 AM',
+                          Text(enquiry.enquiryDate.toString(),
                               style: GoogleFonts.poppins(
                                   textStyle: TextStyle(
                                       fontSize: 16, color: black1111))),
@@ -152,7 +153,7 @@ Widget allContent(BuildContext context) {
                           ),
                           sizedBoxHT20,
                           Text_Widget(
-                            text: 'Sales Executive',
+                            text: enquiry.addedType,
                             fontSize: 14,
                             fontweight: wt400,
                             color: black1111,
@@ -203,37 +204,59 @@ List<Widget> _buildHeaderItems(double width) {
       .toList();
 }
 
-List<Widget> _buildDetailsRow(double width) {
+List<Widget> _buildDetailsRow(double width, EnquiryModel enquiry) {
   final List<Map<String, dynamic>> details = [
-    {'icon': 'assets/icons/call.png', 'text': '055 748 3347', 'isBlue': false},
+    {
+      'icon': 'assets/icons/call.png',
+      'text': enquiry.customerPhone ?? 'N/A',
+      'isBlue': false,
+    },
     {
       'icon': 'assets/icons/emptyGallonBottleNew.png',
-      'text': '2',
-      'isBlue': false
+      'text': enquiry.requiredBottles.toString(),
+      'isBlue': false,
     },
-    {'icon': 'assets/icons/floor.png', 'text': '5', 'isBlue': false},
-    {'icon': 'assets/images/bed.png', 'text': '306', 'isBlue': false},
-    {'icon': 'assets/images/location.png', 'text': 'Ajman', 'isBlue': true},
-    {'icon': 'assets/icons/routeIcon.png', 'text': '109', 'isBlue': false},
+    {
+      'icon': 'assets/icons/floor.png',
+      'text': enquiry.floor ?? 'N/A',
+      'isBlue': false,
+    },
+    {
+      'icon': 'assets/images/bed.png',
+      'text': enquiry.roomNumber ?? 'N/A',
+      'isBlue': false,
+    },
+    {
+      'icon': 'assets/images/location.png',
+      'text': enquiry.location ?? 'N/A',
+      'isBlue': true,
+    },
+    {
+      'icon': 'assets/icons/routeIcon.png',
+      'text': enquiry.route ?? 'N/A',
+      'isBlue': false,
+    },
   ];
 
   return details
       .expand((detail) => [
-            Image.asset(
-              detail['icon'],
-              width: width / 67.36,
-              color: detail['isBlue'] ? blue8ED0 : null,
-            ),
-            sizedBoxWT5,
-            Text(detail['text'],
-                style: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: detail['isBlue'] ? blue8ED0 : black1111,
-                  ),
-                )),
-            sizedBoxWT5,
-          ])
+    Image.asset(
+      detail['icon'],
+      width: width / 67.36,
+      color: detail['isBlue'] ? blue8ED0 : null,
+    ),
+    sizedBoxWT5,
+    Text(
+      detail['text'],
+      style: GoogleFonts.poppins(
+        textStyle: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+          color: detail['isBlue'] ? blue8ED0 : black1111,
+        ),
+      ),
+    ),
+    sizedBoxWT5,
+  ])
       .toList();
 }
