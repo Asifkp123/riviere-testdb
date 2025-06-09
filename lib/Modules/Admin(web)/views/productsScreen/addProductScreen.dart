@@ -168,7 +168,7 @@ class AddProductScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             SizedBox(
-                              height: 250,
+                              height: 280,
                               child: Column(
                                 children: [
                                   CategoryDropDown(),

@@ -620,7 +620,7 @@ class LoginProvider extends ChangeNotifier {
         await prefs.clear();
 
         Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (context) => LoginScreen()),
+          MaterialPageRoute(builder: (context) => LoginScreenAdmin()),
               (Route<dynamic> route) => false,
         );
 

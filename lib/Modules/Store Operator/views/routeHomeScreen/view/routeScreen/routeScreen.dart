@@ -634,6 +634,7 @@ class RoutePendingScreen extends StatelessWidget {
                           onPressed: () {
                             final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
                             provider.resetSelections();
+                            provider.clearAllControllers();
                             provider.selectStaffType("Route");
                             provider.setSelectedRoute(routeNumber);
                             Navigator.push(

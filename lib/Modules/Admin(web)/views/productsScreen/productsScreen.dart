@@ -626,7 +626,7 @@ class Productcard extends StatelessWidget {
               productImage != null && productImage.isNotEmpty
                   ? Image.network(
                 "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$productImage",
-                height: 130,
+                height: 120,
                 width: 130,
                 fit: BoxFit.contain,
                 loadingBuilder: (context, child, loadingProgress) {

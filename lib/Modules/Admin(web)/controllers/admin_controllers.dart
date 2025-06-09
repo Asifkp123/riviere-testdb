@@ -1655,12 +1655,31 @@ class AdminProvider with ChangeNotifier {
       print("Staff details added successfully");
 
       await getStaffDetails();
+      finish(context);
       isStaffLoading = false;
       notifyListeners();
     } catch (e) {
       print("Error adding staff details: $e");
     }
   }
+
+  Future<String?> checkEmpIdExists(String empId) async {
+    final firestore = db.collection('STAFF_DETAILS');
+
+    final result = await firestore
+        .where('STAFF_EMPLOYEE_ID', isEqualTo: empId)
+        .limit(1)
+        .get();
+
+    final bool empIdExists = result.docs.isNotEmpty;
+
+    if (empIdExists) {
+      return "Employee id already exists";
+    } else {
+      return null;
+    }
+  }
+
 
   // image picker for staff.........
 
@@ -1732,6 +1751,7 @@ class AdminProvider with ChangeNotifier {
           await FirebaseStorage.instance.refFromURL(oldImageUrl).delete();
         }
       }
+      print("cwdeecfe");
 
       String fileName = DateTime
           .now()
@@ -2237,7 +2257,7 @@ class AdminProvider with ChangeNotifier {
 
   // Edit StaffDetails...........
 
-  void editStaffDetails(BuildContext context, staffId) {
+  Future<void> editStaffDetails(BuildContext context, staffId) async {
     String regionId = '';
     for (RegionModel region in regionModelList) {
       if (region.regionName == _selectedRegion) {
@@ -2256,6 +2276,7 @@ class AdminProvider with ChangeNotifier {
         }
       }
     }
+    // staffImageUrl = await uploadStaffImageToFirebase();
 
     Map<String, dynamic> editStaff = {
       "STAFF_JOB_ROLE": _selectedJobRole,
@@ -2377,6 +2398,8 @@ class AdminProvider with ChangeNotifier {
     _selectedJobRole = '';
     _selectedRoutes.clear();
     isSameAsMobileTwo = false;
+    selectedStaffImage=null;
+    staffImageUrl='';
     notifyListeners();
   }
 

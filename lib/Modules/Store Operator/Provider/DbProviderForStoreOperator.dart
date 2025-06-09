@@ -5304,7 +5304,25 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<String> productNamesListForReport = [];
   TextEditingController productController = TextEditingController();
   bool isDefaultSet = false;
+  void clearAllControllers() {
+    // Clear five-gallon bottle controllers
+    loadingFiveGallonBottleController.clear();
+    loadedEmptyFiveGallonBottleController.clear();
+    unloadedFiveGallonBottleController.clear();
+    unloadedEmptyFiveGallonBottleController.clear();
 
+    // Clear controllers in loadingList
+    for (var item in loadingList) {
+      item.controller.clear();
+    }
+
+    // Clear controllers in unloadedList
+    for (var item in unloadedList) {
+      item.controller.clear();
+    }
+
+    notifyListeners(); // Notify UI to rebuild
+  }
   Future<void> getAllProductsNameForReport() async {
     try {
       final productData =

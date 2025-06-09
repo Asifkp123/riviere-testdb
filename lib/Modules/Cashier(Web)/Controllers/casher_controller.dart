@@ -7,7 +7,8 @@ import 'package:intl/intl.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-// import 'dart:html' as html;
+import 'package:flutter/foundation.dart';
+import 'package:universal_html/html.dart' as html;
 import 'package:excel/excel.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -931,7 +932,7 @@ String searchFieldName(String fieldName){
 
      selectedSalesmanId = uniqueSalesmen.values.first['id'];
       salesmanList = uniqueSalesmen.values.toList();
-      print("Salesman List: $salesmanList"); 
+      print("Salesman List: $salesmanList");
       // calculateSalesmanCredits();
       notifyListeners();
     } catch (e) {
@@ -982,7 +983,7 @@ print('Total Credit Amount: $totalCreditAmount');
 
       notifyListeners();
     } catch (e) {
-     
+
     }
   }
 
@@ -1259,27 +1260,27 @@ print(selectedSalesmanId);
   try {
     isLoadingSettlements = true;
     notifyListeners();
-    
+
     final snapshot = await db
         .collection('CREDIT_SETTLEMENT')
         .where('REGION_ID', isEqualTo: regionId)
         .where('TYPE', isEqualTo: "SETTLED")
         .orderBy('SETTLEMENT_DATE', descending: true)
         .get();
-    
+
     creditSettlements = snapshot.docs.map((doc) {
       final data = doc.data() as Map<String, dynamic>;
       return CreditSettlementModel(
         id: doc.id,
         salesmanId: data['STAFF_ID'] ?? '',
-        settlementDate: data['SETTLEMENT_DATE'] != null 
-            ? (data['SETTLEMENT_DATE'] as Timestamp).toDate() 
+        settlementDate: data['SETTLEMENT_DATE'] != null
+            ? (data['SETTLEMENT_DATE'] as Timestamp).toDate()
             : DateTime.now(),
         totalCredit: (data['TOTAL_CREDIT'] ?? 0.0).toDouble(),
         receivedAmount: (data['RECEIVED_AMOUNT'] ?? 0.0).toDouble(),
         pendingAmount: (data['PENDING_AMOUNT'] ?? 0.0).toDouble(),
-        addedByDate: data['ADDED_BY_DATE'] != null 
-            ? (data['ADDED_BY_DATE'] as Timestamp).toDate() 
+        addedByDate: data['ADDED_BY_DATE'] != null
+            ? (data['ADDED_BY_DATE'] as Timestamp).toDate()
             : DateTime.now(),
         addedByName: data['ADDED_BY_NAME'] ?? '',
         employeeId: data['EMPLOYEE_ID'] ?? '',
@@ -1291,10 +1292,10 @@ print(selectedSalesmanId);
         salesmanRoute: data['STAFF_ROUTE'] ?? '',
       );
     }).toList();
-    
+
     filteredSettlements = List.from(creditSettlements);
     calculateTotals();
-    
+
     notifyListeners();
   } catch (e) {
     print('Error fetching credit settlements: $e');
@@ -1460,61 +1461,73 @@ print(selectedSalesmanId);
   try {
     final bytes = await pdf.save();
     // Save and download logic for web
-    // final blob = html.Blob([bytes], 'application/pdf');
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute("download", "credit_settlements_${DateTime.now().toString()}.pdf")
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
+    if (kIsWeb) {
+      final blob = html.Blob([bytes], 'application/pdf');
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute("download", "CreditSettlement.pdf")
+        ..click();
+      html.Url.revokeObjectUrl(url);
+    }
+
   } catch (e) {
     print('Error generating PDF: $e');
   }
 }
 
-Future<void> downloadFilteredSettlementsAsExcel() async {
-  final excel = Excel.createExcel();
-  final sheet = excel['Credit Settlements'];
+  Future<void> downloadFilteredSettlementsAsExcel() async {
+    final excel = Excel.createExcel(); // Create without default sheet
 
-  sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value = 'Credit Settlement Report';
-  sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value = filterStartDate != null
-      ? '${DateFormat('dd/MM/yyyy').format(filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(filterEndDate!)}'
-      : 'All Dates';
 
-  final headers = ['Date', 'Cashier', 'Route', 'Salesman', 'Credit Amount', 'Amount Paid', 'Balance'];
-  for (var i = 0; i < headers.length; i++) {
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3)).value = headers[i];
-  }
+    final customSheet = excel['Sheet1'];
 
-  var row = 4;
-  for (var settlement in filteredSettlements) {
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
-        DateFormat('dd/MM/yyyy').format(settlement.settlementDate);
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = settlement.addedByName;
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = settlement.salesmanRoute;
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = settlement.salesmanName;
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value =
-        '${NumberFormat("#,##0.00").format(settlement.totalCredit)} AED';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value =
-        '${NumberFormat("#,##0.00").format(settlement.receivedAmount)} AED';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value =
-        '${NumberFormat("#,##0.00").format(settlement.pendingAmount)} AED';
-    row++;
-  }
+    // Title row
+    customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value = 'Credit Settlement Report';
 
-  try {
-    final bytes = excel.save();
-    if (bytes != null) {
-      // final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      // final url = html.Url.createObjectUrlFromBlob(blob);
-      // final anchor = html.AnchorElement(href: url)
-      //   ..setAttribute("download", "credit_settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-      //   ..click();
-      // html.Url.revokeObjectUrl(url);
+    // Date filter row
+    customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value =
+    filterStartDate != null
+        ? '${DateFormat('dd/MM/yyyy').format(filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(filterEndDate!)}'
+        : 'All Dates';
+
+    // Header row
+    final headers = ['Date', 'Cashier', 'Route', 'Salesman', 'Credit Amount', 'Amount Paid', 'Balance'];
+    for (var i = 0; i < headers.length; i++) {
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3)).value = headers[i];
     }
-  } catch (e) {
-    print('Error generating Excel: $e');
+
+    // Data rows
+    var row = 4;
+    for (var settlement in filteredSettlements) {
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
+          DateFormat('dd/MM/yyyy').format(settlement.settlementDate);
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = settlement.addedByName;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = settlement.salesmanRoute;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = settlement.salesmanName;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value =
+      '${NumberFormat("#,##0.00").format(settlement.totalCredit)} AED';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value =
+      '${NumberFormat("#,##0.00").format(settlement.receivedAmount)} AED';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value =
+      '${NumberFormat("#,##0.00").format(settlement.pendingAmount)} AED';
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "credit_settlements.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e) {
+      print('Error generating Excel: $e');
+    }
   }
-}
+
 
   TextEditingController receiveAmountCt = TextEditingController();
   double salesPendingAmount=0;

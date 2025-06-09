@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -31,7 +32,17 @@ import 'package:riviere/Modules/Admin(web)/views/subscriptionPrizeScreen/subscri
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 import 'package:riviere/Modules/Sales%20Executive/widgets/InActiveCustomerDetails_Screen.dart';
 
+import 'package:riviere/Providers/storeManagerProvider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:universal_html/js.dart';
+
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+
+
 import '../DSRclearanceForAdmin.dart';
+import '../LoginScreen/loginScreen.dart';
 import '../addStaffScreen/StaffListScreen.dart';
 import '../addSupplierScreen/addSupplierScreen.dart';
 import '../companyAdjustmentScreen/companyAdjustmentScreen.dart';
@@ -42,9 +53,13 @@ import '../new enquiry/new_enquires_for_admin.dart';
 import '../routes/routeDetailScreen_for_admin.dart';
 
 class HomeScreenForAdmin extends StatelessWidget {
-  late String addedById;
-  late String addedByName;
-  late String addedByPhone;
+  String addedById, addedByName, addedByPhone;
+  HomeScreenForAdmin({super.key,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+  } );
+
   final List<Widget> sections = [
     NewEnquiresForAdmin(),
     PhoneOrdersHomeForAdmin(),
@@ -97,6 +112,7 @@ class HomeScreenForAdmin extends StatelessWidget {
       return addSupplierScreen();
     }),
     Dsrclearanceforadmin(),
+
 
   ];
 
@@ -159,7 +175,7 @@ class HomeScreenForAdmin extends StatelessWidget {
           children: [
             sidebarProvider.selectedIndex == 10
                 ? IconSidebarForAdmin()
-                : SidebarForAdmin(),
+                : SidebarForAdmin(adminName:addedByName),
             sizedBoxWT10,
             // Main Content
             Expanded(
@@ -171,3 +187,4 @@ class HomeScreenForAdmin extends StatelessWidget {
     );
   }
 }
+

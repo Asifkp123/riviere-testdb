@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:multi_select_flutter/chip_display/multi_select_chip_display.dart';
 import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
@@ -457,13 +458,81 @@ class AddStaffPage extends StatelessWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: buildTextFieldAddStaffValidator(
-                                  'Phone Number',
-                                  'Enter phone number',
-                                  staffValue.staffPhoneNumberController,
-                                  isInteger: true,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.only(left: 8.0),
+                                      child: RichText(
+                                        text: TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: "Phone Number",
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.grey[600],
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: '*',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.red,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(height: 4),
+                                    Container(
+                                      margin: EdgeInsets.symmetric(horizontal: 4),
+                                      padding: EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                      child: TextFormField(
+                                        inputFormatters: [
+                                          FilteringTextInputFormatter.digitsOnly,
+                                          LengthLimitingTextInputFormatter(15)
+                                        ],
+                                        controller: staffValue.staffPhoneNumberController,
+                                        keyboardType:  TextInputType.number, // Integer mode uses number keyboard
+                                        decoration: InputDecoration(
+                                          contentPadding: EdgeInsets.only(left: 0),
+                                          hintText: "Enter phone number",
+                                          border: OutlineInputBorder(borderSide: BorderSide.none),
+                                        ),
+                                        autovalidateMode: AutovalidateMode.onUserInteraction, // Validate while typing
+                                        validator: (value) {
+                                          if (value == null || value.isEmpty) {
+                                            return 'Please enter mobile number';
+                                          }
+                                          if (value.length < 7) {
+                                            return 'Mobile number must be at least 7 digits';
+                                          }
+                                          if (value.length > 15) {
+                                            return 'Mobile number cannot exceed 15 digits';
+                                          }
+                                          if (!RegExp(r'^[0-9]+$').hasMatch(value)) {
+                                            return 'Please enter a valid number';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
+                              // Expanded(
+                              //   child: buildTextFieldAddStaffValidator(
+                              //     'Phone Number',
+                              //     'Enter phone number',
+                              //     staffValue.staffPhoneNumberController,
+                              //     isInteger: true,
+                              //   ),
+                              // ),
                               SizedBox(width: 16),
                               Expanded(
                                 child: Consumer<AdminProvider>(
@@ -587,13 +656,81 @@ class AddStaffPage extends StatelessWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: buildTextFieldAddStaffValidator(
-                                  'Whatsapp Number',
-                                  'Enter whatsapp number',
-                                  staffValue.staffWhatsappController,
-                                  isInteger: true,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.only(left: 8.0),
+                                      child: RichText(
+                                        text: TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: "Whatsapp Number",
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.grey[600],
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: '*',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.red,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(height: 4),
+                                    Container(
+                                      margin: EdgeInsets.symmetric(horizontal: 4),
+                                      padding: EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                      child: TextFormField(
+                                        inputFormatters: [
+                                          FilteringTextInputFormatter.digitsOnly,
+                                          LengthLimitingTextInputFormatter(15)
+                                        ],
+                                        controller: staffValue.staffWhatsappController,
+                                        keyboardType:  TextInputType.number, // Integer mode uses number keyboard
+                                        decoration: InputDecoration(
+                                          contentPadding: EdgeInsets.only(left: 0),
+                                          hintText: "Enter whatsapp number",
+                                          border: OutlineInputBorder(borderSide: BorderSide.none),
+                                        ),
+                                        autovalidateMode: AutovalidateMode.onUserInteraction, // Validate while typing
+                                        validator: (value) {
+                                          if (value == null || value.isEmpty) {
+                                            return 'Please enter mobile number';
+                                          }
+                                          if (value.length < 7) {
+                                            return 'Mobile number must be at least 7 digits';
+                                          }
+                                          if (value.length > 15) {
+                                            return 'Mobile number cannot exceed 15 digits';
+                                          }
+                                          if (!RegExp(r'^[0-9]+$').hasMatch(value)) {
+                                            return 'Please enter a valid number';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
+                              // Expanded(
+                              //   child: buildTextFieldAddStaffValidator(
+                              //     'Whatsapp Number',
+                              //     'Enter whatsapp number',
+                              //     staffValue.staffWhatsappController,
+                              //     isInteger: true,
+                              //   ),
+                              // ),
                               SizedBox(width: 16),
                               Expanded(child: SizedBox()),
                             ],
@@ -611,8 +748,8 @@ class AddStaffPage extends StatelessWidget {
                               ),
                               SizedBox(width: 16),
                               Expanded(
-                                child: PrimaryButton_Widget(
-                                  text: 'Add',
+                                child: ElevatedButton(
+                                  autofocus: true,
                                   onPressed: () async {
                                     if (staffValue.staffEmployeeIdController.text.isEmpty ||
                                         staffValue.staffEmiratesIdController
@@ -634,26 +771,97 @@ class AddStaffPage extends StatelessWidget {
                                           .showSnackBar(
                                         SnackBar(
                                           content:
-                                              Text('Please fill all fields!'),
+                                          Text('Please fill all fields!'),
                                           backgroundColor: Colors.red,
                                         ),
                                       );
                                     } else {
-                                      await staffValue.addStaffDetails(context);
-                                      Navigator.pop(context);
-                                      staffValue.clearStaffField();
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                              'Staff details added successfully!'),
-                                          backgroundColor: Colors.green,
-                                        ),
+                                      String? isAvailable;
+                                      print("Checking EMP_ID in database...");
+                                      isAvailable = await staffValue.checkEmpIdExists(
+                                        staffValue.staffEmployeeIdController.text,
                                       );
+                                      if (isAvailable == null) {
+                                        await staffValue.addStaffDetails(context);
+                                        staffValue.clearStaffField();
+
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text('Staff details added successfully!'),
+                                            backgroundColor: Colors.green,
+                                          ),
+                                        );
+                                      } else {
+                                        // EMP_ID already exists, show error
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text(isAvailable),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                      }
+
                                     }
+
                                   },
+                                  style: ElevatedButton.styleFrom(
+                                      elevation: 0,
+                                      backgroundColor: blue3F9D,
+                                      fixedSize: Size(177,  41),
+                                      side: BorderSide(color:  Colors.transparent)),
+                                  child: staffValue.isStaffLoading?CircularProgressIndicator(color: Colors.white,):Text("Add",
+                                      style: GoogleFonts.poppins(
+                                        textStyle: TextStyle(
+                                            color:  whiteFFFF,
+                                            fontWeight:  wt600,
+                                            fontSize:  14),
+                                      )),
                                 ),
                               ),
+                              // Expanded(
+                              //   child: PrimaryButton_Widget(
+                              //     text: 'Add',
+                              //     onPressed: () async {
+                              //       if (staffValue.staffEmployeeIdController.text.isEmpty ||
+                              //           staffValue.staffEmiratesIdController
+                              //               .text.isEmpty ||
+                              //           staffValue.selectedJobRole ==
+                              //               "Select JobRole" ||
+                              //           staffValue.selectedRoutes.isEmpty ||
+                              //           staffValue
+                              //               .staffNameController.text.isEmpty ||
+                              //           staffValue.staffPhoneNumberController
+                              //               .text.isEmpty ||
+                              //           staffValue.staffWhatsappController.text
+                              //               .isEmpty ||
+                              //           staffValue.selectedRegion.isEmpty ||
+                              //           staffValue
+                              //               .selectedEmployeeType.isEmpty ||
+                              //           staffValue.selectedStaffImage == null) {
+                              //         ScaffoldMessenger.of(context)
+                              //             .showSnackBar(
+                              //           SnackBar(
+                              //             content:
+                              //                 Text('Please fill all fields!'),
+                              //             backgroundColor: Colors.red,
+                              //           ),
+                              //         );
+                              //       } else {
+                              //         await staffValue.addStaffDetails(context);
+                              //         Navigator.pop(context);
+                              //         staffValue.clearStaffField();
+                              //         ScaffoldMessenger.of(context)
+                              //             .showSnackBar(
+                              //           SnackBar(
+                              //             content: Text(
+                              //                 'Staff details added successfully!'),
+                              //             backgroundColor: Colors.green,
+                              //           ),
+                              //         );
+                              //       }
+                              //     },
+                              //   ),
+                              // ),
                             ],
                           ),
                         ],
