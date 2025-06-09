@@ -1737,6 +1737,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                               ? PrimaryButton_Widget(
                                   text: 'Continue',
                                   onPressed: () {
+                                    value1.addStockTranferStoreManager();
                                     bool isSelectionValid = false;
 
                                     if (storeManagerProvider.staffType == "Sales Executive") {
@@ -2651,9 +2652,10 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_routesLoaded) {
         final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-        String userRegion = provider.currentStaffDetails?.staffRegion ?? "";
+        String userRegion = provider.currentStaffDetails?.staffRegionId ?? "";
+        print("USER REGION ID IN UI: $userRegion");
         if (userRegion.isNotEmpty) {
-          provider.loadRoutesForRegion(userRegion);
+          provider.getRoutes(userRegion);
           _routesLoaded = true;
         }
       }

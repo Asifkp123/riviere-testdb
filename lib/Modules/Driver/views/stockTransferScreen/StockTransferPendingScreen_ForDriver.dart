@@ -16,6 +16,7 @@ import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart'
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Store Operator/modals/class.dart';
+import '../../../store manager (Web)/Controllers/store_manager_web_controller.dart';
 
 class StockTransferPendingScreenForDriver extends StatelessWidget {
   const StockTransferPendingScreenForDriver(
@@ -610,6 +611,8 @@ void showDeactivationDialog(
     BuildContext context, StockTransferClass item) {
 
   final driverProvider = Provider.of<DriverProvider>(context, listen: false);
+  final storeManagerProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+
   showDialog(
     context: context,
     builder: (context) => AlertDialog(
@@ -635,7 +638,7 @@ void showDeactivationDialog(
         PrimaryButton_Widget(
           text: "Ok",
           onPressed: () async {
-
+            await storeManagerProvider.updateDriverApproval(item.transferId??'');
             await driverProvider.approveTransfer(item);
 
 
