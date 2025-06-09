@@ -746,14 +746,17 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   String _selectedRoute = '';
   bool _isRouteSelected = false;
+  String _selectedRouteId = '';
+  String get selectedRouteId => _selectedRouteId;
 
   String get selectedRoute => _selectedRoute;
 
   bool get isRouteSelected => _isRouteSelected;
 
-  void setSelectedRoute(String route) {
+  void setSelectedRoute(String route, String routeId) {
     _selectedRoute = route;
     _isRouteSelected = true;
+    _selectedRouteId = routeId;
     notifyListeners();
   }
 
@@ -6585,6 +6588,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       String currentRoute = this.selectedRoute;
+      String currentRouteId = this.selectedRoute;
 
       // Generate unique IDs
       String LdocumentId = DateTime
@@ -6706,6 +6710,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         batch.set(loadedTransferRef, {
           "ROUTE_NUMBER": currentRoute,
+          "ROUTE_ID": currentRouteId,
           "REGION_NAME": currentStaffDetails?.staffRegion,
           "REGION_ID": currentStaffDetails?.staffRegionId,
           "TRANSFER_TYPE": "LOADED",
@@ -6744,6 +6749,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         batch.set(unloadedTransferRef, {
           "ROUTE_NUMBER": currentRoute,
+          "ROUTE_ID": currentRouteId,
           "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
           "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
           "TRANSFER_TYPE": "UNLOADED",
@@ -6818,12 +6824,12 @@ class StoreManagerWebProvider with ChangeNotifier {
         await updateRouteStock(data);
 
         // // Transfer status approve
-        // await doc.reference.update({
-        //   "TRANSFER_STATUS": "Approved",
-        //   "APPROVED_BY": currentStaffDetails?.staffId,
-        //   "APPROVED_DATE": DateTime.now(),
-        //   "APPROVED_USER_TYPE": currentStaffDetails?.staffJobRole,
-        // });
+        await doc.reference.update({
+          "TRANSFER_STATUS": "Approved",
+          "APPROVED_BY": currentStaffDetails?.staffId,
+          "APPROVED_DATE": DateTime.now(),
+          "APPROVED_USER_TYPE": currentStaffDetails?.staffJobRole,
+        });
       }
 
 
@@ -6845,7 +6851,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       QuerySnapshot storeManagerStock = await FirebaseFirestore.instance
           .collection("STOCKS")
-          .where("TYPE", isEqualTo: "STORE_MANAGER")
+          .where("TYPE", isEqualTo: "WAREHOUSE")
           .where("REGION_ID", isEqualTo: regionId)
           .get();
 
@@ -6948,13 +6954,13 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<void> updateRouteStock(Map<String, dynamic> transferData) async {
     try {
       String regionId = transferData["REGION_ID"];
-      String routeNumber = transferData["ROUTE_NUMBER"];
+      String routeId = transferData["ROUTE_ID"];
 
       QuerySnapshot routeStock = await FirebaseFirestore.instance
           .collection("STOCKS")
-          .where("TYPE", isEqualTo: "ROUTE")
+          .where("TYPE", isEqualTo: "Driver")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where("ROUTE_ID", arrayContains: routeId)
           .get();
 
       if (routeStock.docs.isNotEmpty) {

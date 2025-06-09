@@ -628,24 +628,34 @@ void showDeactivationDialog(
         style: GoogleFonts.poppins(color: Colors.black),
       ),
       actions: [
-        SecondaryButton_Widget(
-          text: "Cancel",
-          onPressed: () {
-            back(context);
+        Consumer<StoreManagerWebProvider>(
+          builder: (context, storeManagerProvider, child) {
+            return storeManagerProvider.isCancellingDriver
+                ? CircularProgressIndicator()
+                : SecondaryButton_Widget(
+              text: "Cancel",
+              onPressed: () async {
+              await storeManagerProvider.cancelRouteTransfer(item.transferId ?? '');
+                Navigator.pop(context);
+              },
+            );
           },
         ),
 
-        PrimaryButton_Widget(
-          text: "Ok",
-          onPressed: () async {
-            await storeManagerProvider.updateDriverApproval(item.transferId??'');
-            await driverProvider.approveTransfer(item);
-
-
-
-            Navigator.pop(context);
+        Consumer<StoreManagerWebProvider>(
+          builder: (context, storeManagerProvider, child) {
+            return storeManagerProvider.isApprovingDriver
+                ? CircularProgressIndicator()
+                : PrimaryButton_Widget(
+              text: "Ok",
+              onPressed: () async {
+                await driverProvider.approveTransfer(item);
+                await storeManagerProvider.updateDriverApproval(item.transferId ?? '');
+                Navigator.pop(context);
+              },
+            );
           },
-        ),
+        )
 
         // TextButton(
         //   onPressed: () async {
