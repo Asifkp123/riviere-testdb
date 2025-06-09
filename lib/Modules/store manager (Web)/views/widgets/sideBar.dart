@@ -88,9 +88,10 @@ class Sidebar extends StatelessWidget {
                 selectedicon: "assets/storeManager/selectedcurrentstatus.png",
                 label: 'Current Status',
                 selected: sidebarProvider.selectedIndex == 4,
-                onTap: () {
+                onTap: ()async {
                   sidebarProvider.setSelectedIndex(4);
-                  value.loadInventoryData();
+                  print("clikeddddddddddd");
+                  await value.fetchCurrentStockStatus();
                 }),
             SidebarItem(
                 unselectedicon:

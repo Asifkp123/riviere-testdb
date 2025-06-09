@@ -449,6 +449,8 @@ class AdminProvider with ChangeNotifier {
             "PRODUCT_ID": productMap["PRODUCT_ID"],
             "LAST_UPDATE": DateTime.now(),
             "NAME": productMap["PRODUCT_NAME"],
+            "PRODUCT_CATEGORY_ID": productMap["PRODUCT_CATEGORY_ID"],
+            "PRODUCT_CATEGORY_NAME": productMap["PRODUCT_CATEGORY_NAME"],
             "STOCK": 0,
           }, SetOptions(merge: true));
         }
@@ -1643,6 +1645,8 @@ class AdminProvider with ChangeNotifier {
             "PRODUCT_ID": productMap["PRODUCT_ID"],
             "LAST_UPDATE": DateTime.now(),
             "NAME": productMap["PRODUCT_NAME"],
+            "PRODUCT_CATEGORY_ID": productMap["PRODUCT_CATEGORY_ID"],
+            "PRODUCT_CATEGORY_NAME": productMap["PRODUCT_CATEGORY_NAME"],
             "STOCK": 0,
           }, SetOptions(merge: true));
         }

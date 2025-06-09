@@ -436,9 +436,8 @@ class AlertBox_ProcessCompletedStoreMnager extends StatelessWidget {
               borderRadius: BorderRadius.circular(15),
             ),
             content: provider.isLoadingForStock
-                ? Container(
-                width: 12,
-                height: 12,
+                ? Center(
+
                 child: CircularProgressIndicator())
                 : Column(
               mainAxisSize: MainAxisSize.min,
