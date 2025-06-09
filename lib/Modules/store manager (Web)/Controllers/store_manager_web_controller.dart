@@ -6588,7 +6588,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       String currentRoute = this.selectedRoute;
-      String currentRouteId = this.selectedRoute;
+      String currentRouteId = this.selectedRouteId;
 
       // Generate unique IDs
       String LdocumentId = DateTime
