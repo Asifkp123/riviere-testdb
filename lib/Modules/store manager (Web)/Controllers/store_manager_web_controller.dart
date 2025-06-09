@@ -23,8 +23,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     // getStoreManagerApprovalPendingExecutive();
     // fetchSalesExecutives();
     getPendingTransfer();
-    getWarehousePending();
-    getWarehouseApproved();
     getRouteTransferReports();
     fetchProductionUnits();
   }
@@ -820,6 +818,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           // Check product category
           switch (productMap['PRODUCT_CATEGORY_NAME']) {
             case 'Accessories':
+            case 'Others':
               ProductClass accessoryProduct = ProductClass(
                   productMap['PRODUCT_ID'] ?? '',
                   productMap['PRODUCT_NAME'] ?? '',
@@ -3902,7 +3901,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           .collection('STOCK_TRANSFER')
           .where("TRANSFER_STATUS", isEqualTo: "Approved")
           .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
-          .where("PARTICIPANTS", arrayContainsAny: regionIds)
           .get();
 
 
@@ -7012,6 +7010,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<void> addStockTranferStoreManagerWareHouse() async {
     try {
       // Load staff details
+      print("cliked .............");
       bool staffLoaded = await loadCurrentStaffDetails();
 
       if (!staffLoaded) {
@@ -7063,7 +7062,27 @@ class StoreManagerWebProvider with ChangeNotifier {
       product.controller.text.isNotEmpty &&
           int.parse(product.controller.text) > 0)
           .toList();
+      bool hasFiveGallonLoaded = (loadedFiveGallonBottleWareHouseController.text.isNotEmpty &&
+          int.tryParse(loadedFiveGallonBottleWareHouseController.text) != null &&
+          int.parse(loadedFiveGallonBottleWareHouseController.text) > 0) ||
+          (loadedEmptyFiveGallonBottleWareHouseController.text.isNotEmpty &&
+              int.tryParse(loadedEmptyFiveGallonBottleWareHouseController.text) != null &&
+              int.parse(loadedEmptyFiveGallonBottleWareHouseController.text) > 0);
 
+      bool hasFiveGallonUnloaded = (unloadedFiveGallonBottleWareHouseController.text.isNotEmpty &&
+          int.tryParse(unloadedFiveGallonBottleWareHouseController.text) != null &&
+          int.parse(unloadedFiveGallonBottleWareHouseController.text) > 0) ||
+          (unloadedEmptyFiveGallonBottleWareHouseController.text.isNotEmpty &&
+              int.tryParse(unloadedEmptyFiveGallonBottleWareHouseController.text) != null &&
+              int.parse(unloadedEmptyFiveGallonBottleWareHouseController.text) > 0);
+
+      bool hasLoadedItems = loadedProductsWithQuantity.isNotEmpty || hasFiveGallonLoaded;
+      bool hasUnloadedItems = unloadedProductsWithQuantity.isNotEmpty || hasFiveGallonUnloaded;
+
+      if (!hasLoadedItems && !hasUnloadedItems) {
+        print("No items to transfer. Please add quantities.");
+        return;
+      }
 
       String transferId = (loadedProductsWithQuantity.isNotEmpty && unloadedProductsWithQuantity.isNotEmpty)
           ? commonIdWareHouse
@@ -7103,7 +7122,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       WriteBatch batch = db.batch();
 
       // Add loaded products document
-      if (loadedProductsWithQuantity.isNotEmpty) {
+      if (hasLoadedItems) {
         DocumentReference loadedDocRef = db.collection("STOCK_TRANSFER").doc(loadedDocumentId);
         batch.set(loadedDocRef, {
           "ROUTE_NUMBER": currentStaffDetails?.staffRoute ?? [],
@@ -7131,13 +7150,13 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       // Add unloaded products document
-      if (unloadedProductsWithQuantity.isNotEmpty) {
+      if (hasUnloadedItems) {
         DocumentReference unloadedDocRef = db.collection("STOCK_TRANSFER").doc(unloadedDocumentId);
         batch.set(unloadedDocRef, {
           "ROUTE_NUMBER": currentStaffDetails?.staffRoute ?? [],
           "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
           "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
-          "TRANSFER_TYPE": "LOADED",
+          "TRANSFER_TYPE": "UNLOADED",
           "TRANSFER_ID": transferId,
           "ID": unloadedDocumentId,
           "FILLED_FIVE_GALLON_BOTTLE":
@@ -7409,10 +7428,13 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-
+/// region to region transfer........
+  bool isApproving = false;
+  bool isCancelling = false;
   Future<void> updateWareHouseApproval(String transferId) async {
     try {
-
+      isApproving = true;
+      notifyListeners();
       QuerySnapshot transferDocs = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
           .where("TRANSFER_ID", isEqualTo: transferId)
@@ -7420,10 +7442,10 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       for (var doc in transferDocs.docs) {
         var data = doc.data() as Map<String, dynamic>;
+
         await updateSenderStock(data);
         await updateReceiverStock(data);
-        await  getWarehousePending();
-        await  getWarehouseApproved();
+
         await doc.reference.update({
           "TRANSFER_STATUS": "Approved",
           "APPROVED_BY": currentStaffDetails?.staffId,
@@ -7432,10 +7454,37 @@ class StoreManagerWebProvider with ChangeNotifier {
         });
       }
 
+
+      await getWarehousePending();
+      await getWarehouseApproved();
+
+      isApproving = false;
+      notifyListeners();
     } catch (e) {
       print("Approval error: $e");
     }
   }
+
+  Future<String?> getProductId(String warehouseId, String productName, String categoryName) async {
+    try {
+      QuerySnapshot productQuery = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .doc(warehouseId)
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", isEqualTo: categoryName)
+          .where("NAME", isEqualTo: productName)
+          .get();
+
+      if (productQuery.docs.isNotEmpty) {
+        return productQuery.docs.first.get("PRODUCT_ID");
+      }
+      return null;
+    } catch (e) {
+      print("Error fetching product ID: $e");
+      return null;
+    }
+  }
+
   Future<void> updateSenderStock(Map<String, dynamic> transferData) async {
     String senderRegionId = transferData["REGION_ID"];
 
@@ -7453,14 +7502,70 @@ class StoreManagerWebProvider with ChangeNotifier {
       int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
 
       if (filledBottles > 0 || emptyBottles > 0) {
+
         await FirebaseFirestore.instance.collection("STOCKS").doc(warehouseId).update({
           "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-filledBottles),
           "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-emptyBottles),
           "LAST_UPDATED": Timestamp.now()
         });
+
+        if (filledBottles > 0) {
+          String? filledProductId = await getProductId(
+              warehouseId,
+              ProductConstants.FILLED_FIVE_GALLON_NAME,
+              ProductConstants.FIVE_GALLON_CATEGORY
+          );
+
+          if (filledProductId != null) {
+            QuerySnapshot filledProductQuery = await FirebaseFirestore.instance
+                .collection("STOCKS")
+                .doc(warehouseId)
+                .collection("PRODUCTS")
+                .where("PRODUCT_ID", isEqualTo: filledProductId)
+                .get();
+
+            if (filledProductQuery.docs.isNotEmpty) {
+              await filledProductQuery.docs.first.reference.update({
+                "STOCK": FieldValue.increment(-filledBottles),
+                "LAST_UPDATE": Timestamp.now()
+              });
+              print("Filled bottle stock decremented by $filledBottles");
+            }
+          } else {
+            print("Filled bottle product ID not found in sender warehouse");
+          }
+        }
+
+        // PRODUCTS subcollection update for empty bottles - Dynamic ID fetch
+        if (emptyBottles > 0) {
+          String? emptyProductId = await getProductId(
+              warehouseId,
+              ProductConstants.EMPTY_FIVE_GALLON_NAME,
+              ProductConstants.FIVE_GALLON_CATEGORY
+          );
+
+          if (emptyProductId != null) {
+            QuerySnapshot emptyProductQuery = await FirebaseFirestore.instance
+                .collection("STOCKS")
+                .doc(warehouseId)
+                .collection("PRODUCTS")
+                .where("PRODUCT_ID", isEqualTo: emptyProductId)
+                .get();
+
+            if (emptyProductQuery.docs.isNotEmpty) {
+              await emptyProductQuery.docs.first.reference.update({
+                "STOCK": FieldValue.increment(-emptyBottles),
+                "LAST_UPDATE": Timestamp.now()
+              });
+              print("Empty bottle stock decremented by $emptyBottles");
+            }
+          } else {
+            print("Empty bottle product ID not found in sender warehouse");
+          }
+        }
       }
 
-      // Other products decrement
+      // Other products decrement ..........
       List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
       for (var product in otherProducts) {
         String productId = product["productId"];
@@ -7482,9 +7587,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
     }
   }
+
   Future<void> updateReceiverStock(Map<String, dynamic> transferData) async {
     String receiverRegionId = transferData["TRANSFER_TO_ID"];
-
 
     DocumentSnapshot regionDoc = await FirebaseFirestore.instance
         .collection("REGIONS")
@@ -7505,14 +7610,69 @@ class StoreManagerWebProvider with ChangeNotifier {
         int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
 
         if (filledBottles > 0 || emptyBottles > 0) {
+          // Main collection update
           await FirebaseFirestore.instance.collection("STOCKS").doc(warehouseId).update({
             "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledBottles),
             "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyBottles),
             "LAST_UPDATED": Timestamp.now()
           });
+
+          if (filledBottles > 0) {
+            String? filledProductId = await getProductId(
+                warehouseId,
+                ProductConstants.FILLED_FIVE_GALLON_NAME,
+                ProductConstants.FIVE_GALLON_CATEGORY
+            );
+
+            if (filledProductId != null) {
+              QuerySnapshot filledProductQuery = await FirebaseFirestore.instance
+                  .collection("STOCKS")
+                  .doc(warehouseId)
+                  .collection("PRODUCTS")
+                  .where("PRODUCT_ID", isEqualTo: filledProductId)
+                  .get();
+
+              if (filledProductQuery.docs.isNotEmpty) {
+                await filledProductQuery.docs.first.reference.update({
+                  "STOCK": FieldValue.increment(filledBottles),
+                  "LAST_UPDATE": Timestamp.now()
+                });
+                print("Filled bottle stock incremented by $filledBottles");
+              }
+            } else {
+              print("Filled bottle product not found in receiver warehouse - need to create");
+            }
+          }
+
+          if (emptyBottles > 0) {
+            String? emptyProductId = await getProductId(
+                warehouseId,
+                ProductConstants.EMPTY_FIVE_GALLON_NAME,
+                ProductConstants.FIVE_GALLON_CATEGORY
+            );
+
+            if (emptyProductId != null) {
+              QuerySnapshot emptyProductQuery = await FirebaseFirestore.instance
+                  .collection("STOCKS")
+                  .doc(warehouseId)
+                  .collection("PRODUCTS")
+                  .where("PRODUCT_ID", isEqualTo: emptyProductId)
+                  .get();
+
+              if (emptyProductQuery.docs.isNotEmpty) {
+                await emptyProductQuery.docs.first.reference.update({
+                  "STOCK": FieldValue.increment(emptyBottles),
+                  "LAST_UPDATE": Timestamp.now()
+                });
+                print("Empty bottle stock incremented by $emptyBottles");
+              }
+            } else {
+              print("Empty bottle product not found in receiver warehouse - need to create");
+            }
+          }
         }
 
-        // Other products increment
+        // Other products increment ....
         List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
         for (var product in otherProducts) {
           String productId = product["productId"];
@@ -7535,8 +7695,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
     }
   }
+
   Future<void> cancelTransfer(String transferId) async {
     try {
+      isCancelling = true;
+      notifyListeners();
       QuerySnapshot transferDocs = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
           .where("TRANSFER_ID", isEqualTo: transferId)
@@ -7551,7 +7714,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       await batch.commit();
 
 
-      await getPendingTransfer();
+      await getWarehousePending();
+      await getWarehouseApproved();
+      isCancelling = false;
       notifyListeners();
 
     } catch (e) {
