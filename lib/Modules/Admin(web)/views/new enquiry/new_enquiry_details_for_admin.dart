@@ -6,10 +6,12 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/fontWeights.dart';
+import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../controllers/admin_controllers.dart';
 
 class NewEnquiryDetailsForAdmin extends StatelessWidget {
-  const NewEnquiryDetailsForAdmin({super.key});
+  final EnquiryModel enquiry;
+   NewEnquiryDetailsForAdmin({super.key,required this.enquiry});
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +40,7 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
                   children: [
                     _buildHeader(width, context),
                     sizedBoxHT20,
-                    _buildCustomerDetailsCard(context, controller.isExpanded),
+                    _buildCustomerDetailsCard(context, controller.isExpanded,enquiry),
                   ],
                 ),
               ),
@@ -64,13 +66,13 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
     );
   }
 
-  Widget _buildCustomerDetailsCard(BuildContext context, bool isExpanded) {
+  Widget _buildCustomerDetailsCard(BuildContext context, bool isExpanded,EnquiryModel enquiry) {
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildCustomerInfoGrid(isExpanded),
+          _buildCustomerInfoGrid(isExpanded,enquiry),
           if (isExpanded)
             _buildInfoItem(
               label: 'Remarks',
@@ -85,23 +87,23 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
     );
   }
 
-  Widget _buildCustomerInfoGrid(bool isExpanded) {
+  Widget _buildCustomerInfoGrid(bool isExpanded,EnquiryModel enquiry) {
     final List<Widget> column1BaseItems = [
       _buildInfoItem(
           label: 'Customer Status',
           value: 'Active',
           valueColor: greenCB00,
           valueWeight: wt700),
-      _buildInfoItem(label: 'Phone Number 1', value: '+054 839 2339'),
-      _buildInfoItem(label: 'Phone Number 4', value: '+054 839 2339'),
+      _buildInfoItem(label: 'Phone Number 1', value: enquiry.customerPhone),
+      _buildInfoItem(label: 'Phone Number 4', value:enquiry.whatsappNumber),
     ];
 
     final List<Widget> column1ExpandedItems = [
-      _buildInfoItem(label: 'Customer ID', value: '10250'),
-      _buildInfoItem(label: 'Email', value: 'customer@gmail.com'),
-      _buildInfoItem(label: 'Street Name', value: 'Street Name'),
-      _buildInfoItem(label: 'Sales Executive', value: 'Executive Name'),
-      _buildInfoItem(label: 'Building Number', value: '80'),
+      _buildInfoItem(label: 'Customer ID', value: enquiry.customerId),
+      _buildInfoItem(label: 'Email', value: enquiry.email),
+      _buildInfoItem(label: 'Street Name', value: enquiry.street),
+      _buildInfoItem(label: 'Sales Executive', value: enquiry.salesexecutive),
+      _buildInfoItem(label: 'Building Number', value: enquiry.buildingNumber),
       _buildInfoItem(label: 'Previous Supplier', value: 'Rainbow Water LLC'),
     ];
 
@@ -135,11 +137,11 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
     ];
 
     final List<Widget> column3ExpandedItems = [
-      _buildInfoItem(label: 'Next Service Date', value: '10-12-2024'),
-      _buildInfoItem(label: 'Location', value: 'Dubai', valueColor: black1111),
-      _buildInfoItem(label: 'Landmark', value: 'Landmark'),
-      _buildInfoItem(label: 'Building Name', value: 'Shadhiya STC Building'),
-      _buildInfoItem(label: 'Room Number', value: '313'),
+      _buildInfoItem(label: 'Next Service Date', value:enquiry.serviceDay),
+      _buildInfoItem(label: 'Location', value:enquiry.location, valueColor: black1111),
+      _buildInfoItem(label: 'Landmark', value: enquiry.landmark),
+      _buildInfoItem(label: 'Building Name', value: enquiry.buildingName),
+      _buildInfoItem(label: 'Room Number', value: enquiry.roomNumber),
     ];
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
