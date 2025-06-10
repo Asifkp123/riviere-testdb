@@ -36,7 +36,8 @@ class SidebarItemForAdmin extends StatelessWidget {
           leading: Image.asset(
             unselectedicon,
             color: selected ? whiteFFFF : Colors.black87,
-            scale: 3,
+            scale: 3,  width: 32, // adjust as needed
+            height: 32,
           ),
           title: Text(
             label,
