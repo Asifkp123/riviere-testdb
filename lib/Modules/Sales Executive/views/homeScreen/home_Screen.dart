@@ -365,12 +365,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child:Consumer2<SalesManProvider,SalesExecutiveProvider>(
                   builder: (context15,salesManPro,saleExPro,child) {
-                  return  StreamBuilder<int>(
-                      stream: salesManPro.getNotViewedPendingOrdersStream(saleExPro.selectedRoute,regionId),
-                      initialData: 0,
-                      builder: (context, snapshot) {
-                        int notViewedCount = snapshot.data ?? 0;
-                      return Row(
+                  return Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
@@ -573,8 +568,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                           // )
                         ],
                       );
-                    }
-                  );
+
                 }
               ),
             ),
