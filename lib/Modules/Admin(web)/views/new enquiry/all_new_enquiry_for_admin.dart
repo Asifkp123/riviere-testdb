@@ -12,14 +12,12 @@ import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/pagination_provider.dart';
 
-Widget allContent(BuildContext context, String selectedCity,List<EnquiryModel> enquiries) {
+Widget allContent(BuildContext context, String selectedCity, List<EnquiryModel> enquiries) {
   final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
   final adminPro = Provider.of<AdminWebProvider>(context);
-  // final filteredEnquiries = adminPro.getFilteredEnquiries();
   final paginationProvider = Provider.of<PaginationProvider>(context);
-  final paginatedData = paginationProvider.getPaginatedData(adminPro.filterEnquiriesList);
-  final filteredEnquiries = adminPro.filterEnquiriesList;
-  print('Rendering allContent for city: $selectedCity, filtered enquiries: ${filteredEnquiries.length}');
+  final paginatedData = paginationProvider.getPaginatedEnquiries(enquiries); // Use provided enquiries
+  print('Rendering allContent for city: $selectedCity, paginated enquiries: ${paginatedData.length}');
 
   return Column(
     children: [
@@ -36,14 +34,14 @@ Widget allContent(BuildContext context, String selectedCity,List<EnquiryModel> e
         ),
       ),
       sizedBoxHT10,
-      filteredEnquiries.isEmpty
+      paginatedData.isEmpty
           ? const Center(child: Text("No enquiries found for this region"))
           : ListView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        itemCount: filteredEnquiries.length,
+        itemCount: paginatedData.length, // Use paginated data length
         itemBuilder: (context, index) {
-          var enquiry = filteredEnquiries[index];
+          var enquiry = paginatedData[index]; // Use paginated data
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: InkWell(
