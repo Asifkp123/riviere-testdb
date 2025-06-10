@@ -12,8 +12,12 @@ import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/calendarWidgets/calendarBox_Widget.dart';
+import '../../../Salesman/controllers/salesManProvider.dart';
+import '../../../Salesman/controllers/salesmanHomeScreenController.dart';
+import '../../../Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
 import '../../controller/salesExecutiveProvider.dart';
 import 'enquiryHomeScreen.dart';
 import 'followUpHomeScreen.dart';
@@ -26,6 +30,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: SingleChildScrollView(
@@ -358,127 +363,219 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
             sizedBoxHT10,
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      sizedBoxWT3,
-                      SizedBox(
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.corporate_fare_outlined,
-                              size: 12,
-                              color: black0000,
-                            ),
-                            sizedBoxWT3,
-                            Text_Widget(
-                              text: 'Building',
-                              fontSize: font12,
-                              color: grey8181,
-                            ),
-                          ],
-                        ),
-                      ),
-                      sizedBoxWT3,
-                      SizedBox(
-                        child: Row(
-                          children: [
-                            const Image(
-                              image: AssetImage('assets/icons/stackIcon.png'),
-                              width: 12,
-                              color: black0000,
-                            ),
-                            sizedBoxWT3,
-                            Text_Widget(
-                              text: 'floor',
-                              fontSize: font12,
-                              color: grey8181,
-                            ),
-                          ],
-                        ),
-                      ),
-                      // SizedBox(
-                      //   child: Row(
-                      //     children: [
-                      //       const Icon(
-                      //         Icons.circle,
-                      //         size: 12,
-                      //         color: greenCF08,
-                      //       ),
-                      //       sizedBoxWT3,
-                      //       Text_Widget(
-                      //         text: 'New',
-                      //         fontSize: font12,
-                      //         color: grey8181,
-                      //       ),
-                      //     ],
-                      //   ),
-                      // ),
-                      sizedBoxWT3,
-                      SizedBox(
-                          child: Row(
+              child:Consumer2<SalesManProvider,SalesExecutiveProvider>(
+                  builder: (context15,salesManPro,saleExPro,child) {
+                  return  StreamBuilder<int>(
+                      stream: salesManPro.getNotViewedPendingOrdersStream(saleExPro.selectedRoute,regionId),
+                      initialData: 0,
+                      builder: (context, snapshot) {
+                        int notViewedCount = snapshot.data ?? 0;
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          const Icon(
-                            Icons.remove_circle,
-                            size: 12,
-                            color: red30000,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              sizedBoxWT3,
+                              SizedBox(
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.corporate_fare_outlined,
+                                      size: 12,
+                                      color: black0000,
+                                    ),
+                                    sizedBoxWT3,
+                                    Text_Widget(
+                                      text: 'Building',
+                                      fontSize: font12,
+                                      color: grey8181,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              sizedBoxWT3,
+                              SizedBox(
+                                child: Row(
+                                  children: [
+                                    const Image(
+                                      image: AssetImage('assets/icons/stackIcon.png'),
+                                      width: 12,
+                                      color: black0000,
+                                    ),
+                                    sizedBoxWT3,
+                                    Text_Widget(
+                                      text: 'floor',
+                                      fontSize: font12,
+                                      color: grey8181,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              // SizedBox(
+                              //   child: Row(
+                              //     children: [
+                              //       const Icon(
+                              //         Icons.circle,
+                              //         size: 12,
+                              //         color: greenCF08,
+                              //       ),
+                              //       sizedBoxWT3,
+                              //       Text_Widget(
+                              //         text: 'New',
+                              //         fontSize: font12,
+                              //         color: grey8181,
+                              //       ),
+                              //     ],
+                              //   ),
+                              // ),
+                              sizedBoxWT3,
+                              SizedBox(
+                                  child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.remove_circle,
+                                    size: 12,
+                                    color: red30000,
+                                  ),
+                                  sizedBoxWT3,
+                                  Text_Widget(
+                                    text: 'DND',
+                                    fontSize: font12,
+                                    color: grey8181,
+                                  ),
+                                ],
+                              )),
+                            ],
                           ),
-                          sizedBoxWT3,
-                          Text_Widget(
-                            text: 'DND',
-                            fontSize: font12,
-                            color: grey8181,
+
+                          Consumer2<SalesManProvider,SalesExecutiveProvider>(
+                              builder: (context15,salesManPro,saleExPro,child) {
+                              return StreamBuilder<int>(
+                                  stream: salesManPro.getNotViewedPendingOrdersStream(saleExPro.selectedRoute,regionId),
+                                  initialData: 0,
+                                  builder: (context, snapshot) {
+                                    int notViewedCount = snapshot.data ?? 0;
+                                  return Stack(
+                                    children: [
+                                      Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
+                                          builder: (context58, salesManPro, salesHomePro, child) {
+                                            return Container(
+                                              // color: Colors.red,
+                                              padding: const EdgeInsets.only(top: 8),
+                                              child: InkWell(
+                                                onTap: () async {
+                                                  salesManPro.buildingSearchClear();
+                                                  await salesManPro.fetchPhoneOrdersForSalesMan(regionId,salesExecutiveProvider.selectedRoute, "PENDING");
+                                                  salesHomePro.selectCategoryPhoneOrder('Pending');
+                                                  callNext(PhoneOrderScreen(
+                                                    addedByName: userName,
+                                                    addedById: userId,
+                                                    addedByPhone: userPhone,
+                                                    userRouteNumber: salesExecutiveProvider.selectedRoute, fromWhere: 'SALES_EXECUTIVE', userDesignation: 'Sales Executive',
+                                                  ), context);
+                                                  await salesManPro.markOrdersAsViewed(userId);
+                                                },
+                                                child: Container(
+                                                  padding: const EdgeInsets.symmetric(vertical: 9,horizontal: 9),
+                                                  margin: const EdgeInsets.symmetric(horizontal: 6),
+                                                  decoration: BoxDecoration(
+                                                    color: blue8ED0,
+                                                    borderRadius: BorderRadius.circular(12),
+                                                  ),
+                                                  child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    children: [
+                                                      Image.asset(
+                                                        'assets/icons/order.png',
+                                                        scale: 1.5,
+                                                      ),
+                                                      const SizedBox(width: 8),
+                                                      Text_Widget(
+                                                        text: "Phone Orders",
+                                                        fontSize: 14,
+                                                        fontweight: wt400,
+                                                        color: whiteFFFF,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                      ),
+                                      if (notViewedCount > 0)
+                                        Positioned(
+                                          right: 3,
+                                          top: 3,
+                                          child: CircleAvatar(
+                                            backgroundColor:
+                                            const Color.fromARGB(255, 250, 78, 78),
+                                            radius: 10,
+                                            child: Text(
+                                              notViewedCount.toString(),
+                                              // '78',
+                                              style:
+                                              const TextStyle(color: whiteFFFF, fontSize: 10),
+                                            ),
+                                          ),
+                                        )
+
+                                    ],
+                                  );
+                                }
+                              );
+                            }
                           ),
+
+                          // Row(
+                          //   children: [
+                          //     Stack(
+                          //       children: [
+                          //         Container(
+                          //           padding: const EdgeInsets.only(
+                          //             top: 5,
+                          //           ),
+                          //           child: IconTextButton_Widget(
+                          //               image: 'assets/icons/order.png',
+                          //               label: 'Phone Orders',
+                          //               height: height / 24.7,
+                          //               width: width / 3.5,
+                          //               backgroundColor: blue8ED0,
+                          //               onPressed: () {
+                          //                 Navigator.push(
+                          //                     context,
+                          //                     MaterialPageRoute(
+                          //                         builder: (context) =>
+                          //                             PhoneOrder2Screen()));
+                          //               }),
+                          //         ),
+                          //         showPhoneOrderCount == true
+                          //             ? Positioned(
+                          //                 right: 0,
+                          //                 top: 0,
+                          //                 child: CircleAvatar(
+                          //                   backgroundColor:
+                          //                       const Color.fromARGB(255, 250, 78, 78),
+                          //                   radius: 8.5,
+                          //                   child: Text(
+                          //                     phoneOrderCount.toString(),
+                          //                     style: const TextStyle(
+                          //                         color: whiteFFFF, fontSize: 10),
+                          //                   ),
+                          //                 ),
+                          //               )
+                          //             : SizedBox()
+                          //       ],
+                          //     ),
+                          //   ],
+                          // )
                         ],
-                      )),
-                    ],
-                  ),
-                  // Row(
-                  //   children: [
-                  //     Stack(
-                  //       children: [
-                  //         Container(
-                  //           padding: const EdgeInsets.only(
-                  //             top: 5,
-                  //           ),
-                  //           child: IconTextButton_Widget(
-                  //               image: 'assets/icons/order.png',
-                  //               label: 'Phone Orders',
-                  //               height: height / 24.7,
-                  //               width: width / 3.5,
-                  //               backgroundColor: blue8ED0,
-                  //               onPressed: () {
-                  //                 Navigator.push(
-                  //                     context,
-                  //                     MaterialPageRoute(
-                  //                         builder: (context) =>
-                  //                             PhoneOrder2Screen()));
-                  //               }),
-                  //         ),
-                  //         showPhoneOrderCount == true
-                  //             ? Positioned(
-                  //                 right: 0,
-                  //                 top: 0,
-                  //                 child: CircleAvatar(
-                  //                   backgroundColor:
-                  //                       const Color.fromARGB(255, 250, 78, 78),
-                  //                   radius: 8.5,
-                  //                   child: Text(
-                  //                     phoneOrderCount.toString(),
-                  //                     style: const TextStyle(
-                  //                         color: whiteFFFF, fontSize: 10),
-                  //                   ),
-                  //                 ),
-                  //               )
-                  //             : SizedBox()
-                  //       ],
-                  //     ),
-                  //   ],
-                  // )
-                ],
+                      );
+                    }
+                  );
+                }
               ),
             ),
             Consumer<MainProvider>(builder: (context56, value, child) {

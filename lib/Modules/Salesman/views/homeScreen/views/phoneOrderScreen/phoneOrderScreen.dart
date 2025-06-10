@@ -11,6 +11,7 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/completedOrder
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/customTabBar.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrdersList.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/advancedCreatePhoneOrderScreen.dart';
 import '../../widgets/service_request_orderlist.dart';
@@ -75,9 +76,12 @@ class PhoneOrderScreen extends StatelessWidget {
                 builder: (context58,salesHomePro,salesmanPro,child) {
                   return CustomTabBarPhoneOrder(
                     showServiceTab: true,
-                    onCategorySelected: (category) {
+                    onCategorySelected: (category) async {
+                      final prefs = await SharedPreferences.getInstance();
+                      String? region =   prefs.getString('region');
+                      String? regionId = prefs.getString('regionId');
                       salesHomePro.selectCategoryPhoneOrder(category);
-                      salesmanPro.fetchPhoneOrdersForSalesMan(userRouteNumber,category.toUpperCase());
+                      salesmanPro.fetchPhoneOrdersForSalesMan(regionId!,userRouteNumber,category.toUpperCase());
                     },
                   );
                 }

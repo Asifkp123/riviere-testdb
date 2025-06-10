@@ -16,6 +16,7 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
@@ -1216,15 +1217,26 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                     return PrimaryButton_Widget(
                       text: "Home",
                       onPressed: () async {
-                        final userData = await salesmanPro.getUserData();
+                        final prefs = await SharedPreferences.getInstance();
+
+                        String? userId = prefs.getString('userId');
+                        String? userName = prefs.getString('userName');
+                        String? phoneNumber = prefs.getString('phoneNumber');
+                        String? route =  prefs.getString('route');
+                        String? region =   prefs.getString('region');
+                        String? regionId = prefs.getString('regionId');
+                        String? jobRole = prefs.getString('job_role');
+
                         if(fromWhere=="DRIVER"||(userDesignation=="Driver"&&fromWhere=="PHONE_ORDER")){
                           DateTime day = DateTime.now();
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                          driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,userData["route"]??"");
-                          pushAndRemoveUntil(NavBarScreen_Driver(userId: userData["userId"]??"", userName: userData["userId"]??"", userPhone: userData["phoneNumber"]??"", userRouteNumber: userData["route"]??"", userRegionId: userData["regionId"]??"", userRegion: userData["region"]??"", userDesignation: userData["job_role"]??"",), context);
-                        }else{
-                          pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??"", userDesignation: userData["job_role"]??"",), context);
+                          driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,route!);
+                          pushAndRemoveUntil(NavBarScreen_Driver(userId: userId!, userName: userName!, userPhone: phoneNumber!, userRouteNumber: route, userRegionId: regionId!, userRegion: region!, userDesignation:jobRole!,), context);
+                        }else if(fromWhere=="SALES_EXECUTIVE"||(userDesignation=="Sales Executive"&&fromWhere=="PHONE_ORDER")){
+                          pushAndRemoveUntil(BottomNavigation(userId: userId!, userName: userName!, userPhone: phoneNumber!, region: region!, regionId: regionId!,), context);
+                        } else{
+                          pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userId!, userName: userName!, userPhone: phoneNumber!, region:region!, regionId: regionId!, route: route!, userDesignation: jobRole!,), context);
                         }
                       },
                     );
