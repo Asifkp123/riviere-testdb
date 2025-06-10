@@ -67,7 +67,6 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProvider
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
-import 'Modules/Admin(web)/views/new enquiry/new_enquires_for_admin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart';
@@ -464,16 +463,17 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: SplashScreenForSalesManager(),
+            // home: SplashScreenForAdmin(),
             // home:  SplashScreen(),
             // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForStoreOperator(),
-            //  home: SplashScreenForStoreManager(),
-            home: SplashScreenForAdmin(),
-            // home: NewEnquiresForAdmin(),
+            //  home: SplashScreenForAdmin(),
+            // home: SplashScreenForDriver(),
+             home: SplashScreenForStoreManager(),
+            // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
             // home: LoginScreenForCashier(),
             // home: LoopScreen(),
             // home: SplashScreenForCashier(),
-            // home: SplashScreenForDriver(),
             // home: SplashScreenForSE(),
             // home: SplashScreenForServiceTechnician(),
             // home: SplashScreenForHeadCashier(),

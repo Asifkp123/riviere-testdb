@@ -1,19 +1,174 @@
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 
 import '../../../Constants/myColors.dart';
+import '../../Sales Executive/models/EnquiryModel.dart';
 
 class AdminWebProvider with ChangeNotifier {
+
   String _selectedCategoryyy = "Inventory In";
 
   String get selectedCategoryy => _selectedCategoryyy;
+
 
   void setSelectedCategory(String category) {
     _selectedCategoryyy = category;
     notifyListeners();
   }
+  bool isenquiryListLoading=false;
+  enquiryListLoaderOn(){
+    isenquiryListLoading=true;
+    notifyListeners();
+  }
+  enquiryListLoaderOff(){
+    isenquiryListLoading=false;
+    notifyListeners();
+  }
+  List<EnquiryModel>enquiriesList=[];
+  List<EnquiryModel>filterEnquiriesList=[];
+  List<EnquiryModel>followedUpEnquiriesList=[];
+  int enquiryStatusCount=0;
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+  Future<void> fetchEnquiries(String enquiryStatus, DateTime startDate, DateTime endDate) async {
+    print('fetchEnquiries called with status: $enquiryStatus, startDate: $startDate, endDate: $endDate');
 
+    enquiryListLoaderOn();
+    print('Loader turned ON');
+
+    filterEnquiriesList.clear();
+    enquiriesList.clear();
+    enquiryStatusCount = 0;
+    print('Cleared enquiriesList, filterEnquiriesList, and reset enquiryStatusCount');
+
+    QuerySnapshot querySnapshot;
+    print('Executing Firestore query for status: $enquiryStatus');
+    switch (enquiryStatus) {
+      case "FOLLOW_UP":
+        querySnapshot = await db
+            .collection("ENQUIRIES")
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+            .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("FOLLOW_UP_DATE", descending: true)
+            .get();
+        print('Fetched FOLLOW_UP enquiries: ${querySnapshot.docs.length} documents');
+        break;
+      case "SAVED":
+        querySnapshot = await db
+            .collection("ENQUIRIES")
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("ENQUIRY_DATE", descending: true)
+            .get();
+        print('Fetched SAVED enquiries: ${querySnapshot.docs.length} documents');
+        break;
+      case "CUSTOMERS":
+        querySnapshot = await db
+            .collection("CUSTOMERS")
+            .where("ENQUIRY_STATUS", isEqualTo: 'SALE')
+            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("ENQUIRY_DATE", descending: true)
+            .get();
+        print('Fetched CUSTOMERS enquiries: ${querySnapshot.docs.length} documents');
+        break;
+      default:
+        querySnapshot = await db
+            .collection("ENQUIRIES")
+            .where("ENQUIRY_STATUS", isEqualTo: "SALE")
+            .where("SALE_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("SALE_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("SALE_DATE", descending: true)
+            .get();
+        print('Fetched SALE enquiries: ${querySnapshot.docs.length} documents');
+        break;
+    }
+
+    if (querySnapshot.docs.isNotEmpty) {
+      print('Processing ${querySnapshot.docs.length} documents');
+      for (var element in querySnapshot.docs) {
+        Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+        DateTime enquiryDate = DateTime.now();
+        DateTime followUpDate = DateTime.now();
+        if (map['ENQUIRY_DATE'] != null) {
+          Timestamp timestamp = map['ENQUIRY_DATE'];
+          enquiryDate = timestamp.toDate();
+          print('Parsed ENQUIRY_DATE for doc ${element.id}: $enquiryDate');
+        }
+        if (map['FOLLOW_UP_DATE'] != null) {
+          Timestamp timestamp = map['FOLLOW_UP_DATE'];
+          followUpDate = timestamp.toDate();
+          print('Parsed FOLLOW_UP_DATE for doc ${element.id}: $followUpDate');
+        }
+        int bottleCount = 0;
+        if (enquiryStatus == "CUSTOMERS" || enquiryStatus == "SALE") {
+          bottleCount = map["DSR_BOTTLES"] ?? 0;
+          print('Set bottleCount for ${element.id} (CUSTOMERS/SALE): $bottleCount');
+        } else {
+          bottleCount = map["REQUIRED_BOTTLES"] ?? 0;
+          print('Set bottleCount for ${element.id} (non-CUSTOMERS/SALE): $bottleCount');
+        }
+        enquiriesList.add(EnquiryModel(
+          element.id,
+          map["CUSTOMER_CATEGORY"] ?? "",
+          map["BUILDING_NAME"] ?? "",
+          map["BUILDING_ID"] ?? "",
+          map["CUSTOMER_NAME"] ?? "",
+          map["CUSTOMER_PHONE"] ?? "",
+          map["CUSTOMER_ID"] ?? "",
+          map["ROUTE_NUMBER"] ?? "",
+          map["BUILDING_NUMBER"] ?? "",
+          map["DND_STATUS"] ?? "",
+          map["RECENTLY_ADDED"] ?? "",
+          map["VACATION_STATUS"] ?? "",
+          map["ENQUIRY_STATUS"] ?? '',
+          map["FOLLOWUP_STATUS"] ?? '',
+          map["ROOM_NUMBER"] ?? '',
+          map["FLOOR"] ?? '',
+          bottleCount,
+          map["DSR_BOTTLES"] ?? 0,
+          map["CUSTOMER_PRICE"] ?? 0,
+          enquiryDate,
+          followUpDate,
+          map["WHATSAPP_NUMBER"] ?? "",
+          map["DELIVERY_DAY"] ?? "",
+          map["EMAIL_ID"] ?? "",
+          map["LOCATION"] ?? "",
+          map["STREET_NAME"] ?? "",
+          map["MAIN_ROAD"] ?? "",
+          map["ADDED_BY_NAME"] ?? "",
+          "",
+          map["LATITUDE"] ?? "",
+          map["LONGITUDE"] ?? "",
+          map["ADDED_ADMIN_TYPE"] ??"",  map["REGION"]??"",
+         map["LAND_MARK"]??"",
+        ));
+        print('Added EnquiryModel for doc ${element.id} to enquiriesList');
+      }
+
+      if (enquiryStatus == "FOLLOW_UP") {
+        filterEnquiriesList = enquiriesList.where((element) => element.followUpStatus == "NOT_VIEWED").toSet().toList();
+        followedUpEnquiriesList = enquiriesList.where((element) => element.followUpStatus == "VIEWED").toSet().toList();
+        print('Filtered FOLLOW_UP: ${filterEnquiriesList.length} NOT_VIEWED, ${followedUpEnquiriesList.length} VIEWED');
+      } else {
+        filterEnquiriesList = List<EnquiryModel>.from(enquiriesList);
+        print('Copied ${filterEnquiriesList.length} items to filterEnquiriesList');
+      }
+      enquiryListLoaderOff();
+      print('Loader turned OFF');
+      notifyListeners();
+    } else {
+      print('No documents found for query');
+      filterEnquiriesList.clear();
+      enquiriesList.clear();
+      enquiryListLoaderOff();
+      print('Cleared lists and turned loader OFF');
+    }
+  }
   ///tabbar
   String _selectedCategory = "Inventory In";
   String get selectedCategory => _selectedCategory;
@@ -524,4 +679,6 @@ class AdminProviderTwo with ChangeNotifier {
     _selectedCallLoggTabCategory = category;
     notifyListeners();
   }
+
+
 }

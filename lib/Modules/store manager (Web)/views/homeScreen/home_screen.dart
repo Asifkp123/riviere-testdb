@@ -59,8 +59,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
     );
   }
 
-  Widget _buildContent(DashboardScreenProviderForStoreManager sidebarProvider,
-      StoreManagerWebProvider otherProvider) {
+  Widget _buildContent(DashboardScreenProviderForStoreManager sidebarProvider, StoreManagerWebProvider otherProvider) {
     switch (sidebarProvider.selectedIndex) {
       case 0:
         if (sidebarProvider.showTransferPreviewForRoute == true) {
@@ -71,10 +70,14 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
           return DailyClosingPageStoreManagerWeb(
               executive: sidebarProvider.isExecutiveClosing);
         } else if (sidebarProvider.showRouteBottleStoreWeb == true) {
-          return RouteBottleStoreweb(
+          print("otherProvider.selectedRoute: '${otherProvider.selectedRoute}'");
+          return RouteDetailsPageSM(
+            routeNumber: otherProvider.selectedRoute,
             executiveName: otherProvider.selectedExecutiveName?.executiveName,
             executive: sidebarProvider.isExecutive,
+
           );
+
         }
         break;
 

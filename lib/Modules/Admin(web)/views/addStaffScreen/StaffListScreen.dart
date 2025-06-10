@@ -162,10 +162,11 @@ class StaffListPage extends StatelessWidget {
                           MaterialPageRoute(
                             builder: (context) => StaffDetailsPage(
                               staffId: item.staffId,
+                              staffImage: item.staffImage,
                               staffJobRole: item.staffJobRole,
                               staffRegion: item.staffRegion,
                               staffRoute: item.staffRoute.join(", "),
-                              staffImage: item.staffImage,
+
                             ),
                           ),
                         );
@@ -184,7 +185,7 @@ class StaffListPage extends StatelessWidget {
                                 color: Colors.white,
                               ),
                               child: ListView.builder(
-                                padding: EdgeInsets.zero,
+                                padding: EdgeInsets.only(bottom: 5),
                                 itemCount: options.length,
                                 itemBuilder: (context, index) {
                                   List<StaffDetailsClass> optionsList =
@@ -192,6 +193,14 @@ class StaffListPage extends StatelessWidget {
                                   return SizedBox(
                                     height: 30,
                                     child: ListTile(
+                                      leading: CircleAvatar(
+                                        radius: 15,
+                                        backgroundImage: (optionsList[index].staffImage != null &&
+                                            optionsList[index].staffImage.isNotEmpty)
+                                            ? NetworkImage("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${optionsList[index].staffImage}",scale: 4)
+                                            : const AssetImage('assets/icons/user.png')
+                                        as ImageProvider,
+                                      ),
                                       title: Text(
                                         optionsList[index].staffName,
                                         style: const TextStyle(
@@ -310,28 +319,67 @@ class StaffListPage extends StatelessWidget {
 
                               // Firebase Job Roles List
 
-                              ...value1.jobRollModelList.map((jobRole) {
+                              // ...value1.jobRollModelList.map((jobRole) {
+                              //   return Padding(
+                              //     padding: const EdgeInsets.only(right: 8),
+                              //     child: GestureDetector(
+                              //       onTap: () {
+                              //         value2.clearRegionSelection();
+                              //         provider.setSelectedEmployee(
+                              //             jobRole.jobRollTitle);
+                              //       },
+                              //       child: Container(
+                              //         padding: EdgeInsets.symmetric(
+                              //             horizontal: 15, vertical: 8),
+                              //         decoration: BoxDecoration(
+                              //           borderRadius: BorderRadius.circular(30),
+                              //           border: Border.all(
+                              //               color: provider.selectedEmployee ==
+                              //                       jobRole.jobRollTitle
+                              //                   ? blue3F9D
+                              //                   : Colors.grey,
+                              //               width: 1),
+                              //           color: provider.selectedEmployee ==
+                              //                   jobRole.jobRollTitle
+                              //               ? blue3F9D
+                              //               : Colors.white,
+                              //         ),
+                              //         child: Center(
+                              //           child: Text(
+                              //             jobRole.jobRollTitle,
+                              //             style: TextStyle(
+                              //               color: provider.selectedEmployee ==
+                              //                       jobRole.jobRollTitle
+                              //                   ? Colors.white
+                              //                   : Colors.black,
+                              //             ),
+                              //           ),
+                              //         ),
+                              //       ),
+                              //     ),
+                              //   );
+                              // }).toList(),
+                              ...value1.jobRollModelList
+                                  .where((jobRole) => jobRole.jobRollTitle.toLowerCase() != "all")
+                                  .map((jobRole) {
                                 return Padding(
                                   padding: const EdgeInsets.only(right: 8),
                                   child: GestureDetector(
                                     onTap: () {
                                       value2.clearRegionSelection();
-                                      provider.setSelectedEmployee(
-                                          jobRole.jobRollTitle);
+                                      provider.setSelectedEmployee(jobRole.jobRollTitle);
                                     },
                                     child: Container(
-                                      padding: EdgeInsets.symmetric(
-                                          horizontal: 15, vertical: 8),
+                                      padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(30),
                                         border: Border.all(
-                                            color: provider.selectedEmployee ==
-                                                    jobRole.jobRollTitle
-                                                ? blue3F9D
-                                                : Colors.grey,
-                                            width: 1),
-                                        color: provider.selectedEmployee ==
-                                                jobRole.jobRollTitle
+                                          color: provider.selectedEmployee == jobRole.jobRollTitle
+                                              ? blue3F9D
+                                              : Colors.grey,
+                                          width: 1,
+                                        ),
+                                        color: provider.selectedEmployee == jobRole.jobRollTitle
                                             ? blue3F9D
                                             : Colors.white,
                                       ),
@@ -339,8 +387,7 @@ class StaffListPage extends StatelessWidget {
                                         child: Text(
                                           jobRole.jobRollTitle,
                                           style: TextStyle(
-                                            color: provider.selectedEmployee ==
-                                                    jobRole.jobRollTitle
+                                            color: provider.selectedEmployee == jobRole.jobRollTitle
                                                 ? Colors.white
                                                 : Colors.black,
                                           ),
@@ -350,6 +397,8 @@ class StaffListPage extends StatelessWidget {
                                   ),
                                 );
                               }).toList(),
+
+
                             ],
                           ),
                         ),
@@ -417,7 +466,7 @@ class StaffListPage extends StatelessWidget {
         return TabScreen();
 
       default:
-        return TabScreen();
+        return SizedBox();
     }
   }
 }

@@ -580,7 +580,6 @@ class InventoryWarehouseStoremanagerWeb extends StatelessWidget {
 
 // Pending Widget............
 
-
 class inventoryPending extends StatelessWidget {
 
 
@@ -603,6 +602,25 @@ class inventoryPending extends StatelessWidget {
             if (date == null) return 'No Time';
             return DateFormat('h:mm a').format(date);
           }
+
+          bool isEmpty = value.loadedOnlyPendingListForInventory.isEmpty &&
+              value.loadedAndUnloadedListForInventory.isEmpty &&
+              value.unloadedOnlyPendingListForInventory.isEmpty;
+
+          if (isEmpty) {
+            return Center(
+              child: Text(
+                'No Data',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.grey[600],
+                ),
+              ),
+            );
+          }
+
+
           return Column(
             children: [
               sizedBoxHT20,
@@ -616,8 +634,8 @@ class inventoryPending extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final transfer = value.loadedOnlyPendingListForInventory[index];
 
-                  print("region id on print  ${value.currentStaffDetails?.staffRegionId}");
-                  print("transfer region id ${ transfer.regionId}");
+                  // print("region id on print  ${value.currentStaffDetails?.staffRegionId}");
+                  // print("transfer region id ${ transfer.regionId}");
 
                   return Container(
                     margin: EdgeInsets.symmetric(vertical: 14),
@@ -715,43 +733,94 @@ class inventoryPending extends StatelessWidget {
                               ? Color.fromRGBO(186, 255, 186, 0.5)
                               : Color.fromRGBO(255, 208, 202, 0.5),
                         ),
-                        if(value.currentStaffDetails?.staffRegion == transfer.transferTo)
-                        PrimaryButton_Widget(
-                          width: double.infinity,
-                          backgroundColor: Color(0xff008ED0),
-                            onPressed: () async {
-                              try {
+                        if(transfer.addedBy != value.currentStaffDetails?.staffId?.toString())
+                          Row(
+                            children: [
+                              Expanded(
+                                child: PrimaryButton_Widget(
+                                  width: double.infinity,
+                                  backgroundColor: value.isApproving ? Colors.grey : Color(0xff008ED0),
+                                  onPressed: value.isApproving ? null : () async {
+                                    try {
+                                      if (transfer.transferId == null || transfer.transferId!.isEmpty) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(
+                                              content: Text('Invalid Transfer ID: ${transfer.transferId}'),
+                                              backgroundColor: Colors.red,
+                                            )
+                                        );
+                                        return;
+                                      }
 
-                                if (transfer.transferId == null || transfer.transferId!.isEmpty) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text('Invalid Transfer ID: ${transfer.transferId}'),
-                                        backgroundColor: Colors.red,
-                                      )
-                                  );
-                                  return;
-                                }
+                                      await value.updateWareHouseApproval(transfer.transferId!);
 
-                                await value.updateWareHouseApproval(transfer.transferId!);
-
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('Transfer Approved Successfully'),
-                                      backgroundColor: Colors.green,
-                                    )
-                                );
-                                 await value.updateWareHouseApproval(transfer.transferId!);
-                              } catch (e) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('Approval Failed: ${e.toString()}'),
-                                      backgroundColor: Colors.red,
-                                    )
-                                );
-                              }
-                            },
-                          text: transfer.transferStatus == "Pending" ? 'Approve' : 'Approved',
-                        )
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text('Transfer Approved Successfully'),
+                                            backgroundColor: Colors.green,
+                                          )
+                                      );
+                                    } catch (e) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text('Approval Failed: ${e.toString()}'),
+                                            backgroundColor: Colors.red,
+                                          )
+                                      );
+                                    }
+                                  },
+                                  text: '',
+                                  child: value.isApproving
+                                      ? Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                          color: Colors.white,
+                                          strokeWidth: 2,
+                                        ),
+                                      ),
+                                      SizedBox(width: 8),
+                                      Text('Approving...', style: TextStyle(color: Colors.white)),
+                                    ],
+                                  )
+                                      : Text(
+                                    transfer.transferStatus == "Pending" ? 'Approve' : 'Approved',
+                                    style: TextStyle(color: Colors.white),
+                                  ),
+                                ),
+                              ),
+                              sizedBoxWT15,
+                              Expanded(
+                                child: PrimaryButton_Widget(
+                                  backgroundColor: value.isCancelling ? Colors.grey : Colors.red,
+                                  onPressed: value.isCancelling ? null : () async {
+                                    await value.cancelTransfer(transfer.transferId!);
+                                  },
+                                  text: '',
+                                  child: value.isCancelling
+                                      ? Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                          color: Colors.white,
+                                          strokeWidth: 2,
+                                        ),
+                                      ),
+                                      SizedBox(width: 8),
+                                      Text('Cancelling...', style: TextStyle(color: Colors.white)),
+                                    ],
+                                  )
+                                      : Text('Cancel', style: TextStyle(color: Colors.white)),
+                                ),
+                              ),
+                            ],
+                          )
                       ],
                     ),
                   );
@@ -766,7 +835,7 @@ class inventoryPending extends StatelessWidget {
                 itemCount: value.loadedAndUnloadedListForInventory.length ~/ 2,
                 physics: NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
-                  // Find the loaded and unloaded transfers with the same ID
+
                   final loadedTransfer = value.loadedAndUnloadedListForInventory.firstWhere(
                           (t) => t.transferId == value.loadedAndUnloadedListForInventory[index * 2].transferId && t.transferType == "LOADED"
                   );
@@ -1066,7 +1135,6 @@ class inventoryPending extends StatelessWidget {
                               'label': 'Empty Five Gallon Bottle',
                               'count': (transfer.emptyFiveGallonBottle ?? 0).toString(),
                             },
-                            // Convert otherProducts list to the correct format
                             if (transfer.otherProducts != null)
                               ...List.generate(transfer.otherProducts!.length, (index) {
                                 var product = transfer.otherProducts![index];
@@ -1080,65 +1148,107 @@ class inventoryPending extends StatelessWidget {
                           color: grey5454,
                           backgroundColor: Color.fromRGBO(255, 208, 202, 0.5),
                         ),
-                        if(value.currentStaffDetails?.staffRegion == transfer.transferTo)
-                          PrimaryButton_Widget(
-                            width: double.infinity,
-                            backgroundColor: Color(0xff008ED0),
-                            onPressed: () async {
-                              try {
 
-                                if (transfer.transferId == null || transfer.transferId!.isEmpty) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text('Invalid Transfer ID: ${transfer.transferId}'),
-                                        backgroundColor: Colors.red,
-                                      )
-                                  );
-                                  return;
-                                }
+                        if(transfer.addedBy != value.currentStaffDetails?.staffId?.toString())
+                          Row(
+                            children: [
+                              Expanded(
+                                child: PrimaryButton_Widget(
+                                  width: double.infinity,
+                                  backgroundColor: value.isApproving ? Colors.grey : Color(0xff008ED0),
+                                  onPressed: value.isApproving ? null : () async {
+                                    try {
+                                      if (transfer.transferId == null || transfer.transferId!.isEmpty) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(
+                                              content: Text('Invalid Transfer ID: ${transfer.transferId}'),
+                                              backgroundColor: Colors.red,
+                                            )
+                                        );
+                                        return;
+                                      }
 
-                                await value.updateWareHouseApproval(transfer.transferId!);
+                                      await value.updateWareHouseApproval(transfer.transferId!);
 
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('Transfer Approved Successfully'),
-                                      backgroundColor: Colors.green,
-                                    )
-                                );
-                                await value.updateWareHouseApproval(transfer.transferId!);
-                              } catch (e) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('Approval Failed: ${e.toString()}'),
-                                      backgroundColor: Colors.red,
-                                    )
-                                );
-                              }
-                            },
-                            text: transfer.transferStatus == "Pending" ? 'Approve' : 'Approved',
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text('Transfer Approved Successfully'),
+                                            backgroundColor: Colors.green,
+                                          )
+                                      );
+                                    } catch (e) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text('Approval Failed: ${e.toString()}'),
+                                            backgroundColor: Colors.red,
+                                          )
+                                      );
+                                    }
+                                  },
+                                  text: '',
+                                  child: value.isApproving
+                                      ? Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                          color: Colors.white,
+                                          strokeWidth: 2,
+                                        ),
+                                      ),
+                                      SizedBox(width: 8),
+                                      Text('Approving...', style: TextStyle(color: Colors.white)),
+                                    ],
+                                  )
+                                      : Text(
+                                    transfer.transferStatus == "Pending" ? 'Approve' : 'Approved',
+                                    style: TextStyle(color: Colors.white),
+                                  ),
+                                ),
+                              ),
+                              sizedBoxWT15,
+                              Expanded(
+                                child: PrimaryButton_Widget(
+                                  backgroundColor: value.isCancelling ? Colors.grey : Colors.red,
+                                  onPressed: value.isCancelling ? null : () async {
+                                    await value.cancelTransfer(transfer.transferId!);
+                                  },
+                                  text: '',
+                                  child: value.isCancelling
+                                      ? Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                          color: Colors.white,
+                                          strokeWidth: 2,
+                                        ),
+                                      ),
+                                      SizedBox(width: 8),
+                                      Text('Cancelling...', style: TextStyle(color: Colors.white)),
+                                    ],
+                                  )
+                                      : Text('Cancel', style: TextStyle(color: Colors.white)),
+                                ),
+                              ),
+                            ],
                           )
                       ],
                     ),
                   );
                 },
               ),
-
-
-
             ],
           );
-        }
-    );
+        });
   }
-
-  // void _navigateToTransferStatus(BuildContext context) {
-  //   callNext(TransferStatusStoreweb(), context);
-  // }
 }
 
 class inventoryApproved extends StatelessWidget {
-
-
   const inventoryApproved({super.key});
 
   @override
@@ -1157,6 +1267,23 @@ class inventoryApproved extends StatelessWidget {
             if (date == null) return 'No Time';
             return DateFormat('h:mm a').format(date);
           }
+          bool isEmpty = value.loadedOnlyApprovedListForInventory.isEmpty &&
+              value.loadedAndUnloadedApprovedListForInventory.isEmpty &&
+              value.unloadedOnlyApprovedListForInventory.isEmpty;
+
+          if (isEmpty) {
+            return Center(
+              child: Text(
+                'No Data',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.grey[600],
+                ),
+              ),
+            );
+          }
+
 
           return Column(
             children: [

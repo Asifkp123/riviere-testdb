@@ -314,7 +314,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                             Future.microtask(() {
                               staffDetails.updateRoutes(staff.staffRoute);
                               staffDetails.setSelectedJobRole(staff.staffJobRole);
-                              // staffDetails.setSelectedRegion(staff.staffRegion);
+                              staffDetails.setSelectedRegion(staff.staffRegion);
                               staffDetails.setDetailsPageRegion(staff.staffRegion);
                               staffDetails.staffEmployeeIdController.text =
                                   staff.staffEmployeeId;
@@ -354,6 +354,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                                 Row(
                                   children: [
                                     Container(
+                                      margin: EdgeInsets.only(top: 5),
                                       height: 100,
                                       width: 100,
                                       child: ClipRRect(
@@ -381,18 +382,16 @@ class EmployeeDetailScreen extends StatelessWidget {
                                                     ),
                                                   );
                                                 },
-                                                errorBuilder:
-                                                    (context, error, stackTrace) {
-                                                  print(
-                                                      "Error loading image for staff ${staff.staffName}: $error");
+                                                errorBuilder: (context, error, stackTrace) {
+                                                  print("Error loading image for staff ${staff.staffName}: $error");
                                                   return Image.asset(
-                                                    "assets/images/Ahsan.png",
+                                                    "assets/person.png",
                                                     fit: BoxFit.cover,
                                                   );
                                                 },
                                               )
                                             : Image.asset(
-                                                "assets/images/Ahsan.png",
+                                                "assets/person.png",
                                                 fit: BoxFit.cover,
                                               ),
                                       ),
@@ -695,6 +694,31 @@ void showVacationDialog(BuildContext context, String staffId) {
                 const SizedBox(height: 12),
 
                 // To Date
+                // TextField(
+                //   controller: toDateController,
+                //   readOnly: true,
+                //   decoration: InputDecoration(
+                //     labelText: 'To Date',
+                //     hintText: 'Select To Date',
+                //     suffixIcon: const Icon(Icons.calendar_today),
+                //     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                //   ),
+                //   onTap: () async {
+                //     DateTime? picked = await showDatePicker(
+                //       context: context,
+                //       initialDate: fromDate ?? DateTime.now(),
+                //       firstDate: DateTime(2000),
+                //       lastDate: DateTime(2100),
+                //     );
+                //     if (picked != null) {
+                //       setState(() {
+                //         toDate = picked;
+                //         toDateController.text = "${picked.day.toString().padLeft(2, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.year}";
+                //       });
+                //     }
+                //   },
+                // ),
+                // To Date
                 TextField(
                   controller: toDateController,
                   readOnly: true,
@@ -705,20 +729,36 @@ void showVacationDialog(BuildContext context, String staffId) {
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   onTap: () async {
+                    if (fromDate == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text("Please select 'From Date' first"),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                      return;
+                    }
+
+                    // Only allow picking a date strictly after the From Date
+                    DateTime firstSelectableToDate = fromDate!.add(const Duration(days: 1));
+
                     DateTime? picked = await showDatePicker(
                       context: context,
-                      initialDate: fromDate ?? DateTime.now(),
-                      firstDate: DateTime(2000),
+                      initialDate: firstSelectableToDate,
+                      firstDate: firstSelectableToDate, // restrict to only dates after fromDate
                       lastDate: DateTime(2100),
                     );
+
                     if (picked != null) {
                       setState(() {
                         toDate = picked;
-                        toDateController.text = "${picked.day.toString().padLeft(2, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.year}";
+                        toDateController.text =
+                        "${picked.day.toString().padLeft(2, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.year}";
                       });
                     }
                   },
                 ),
+
                 const SizedBox(height: 24),
 
                 // Buttons

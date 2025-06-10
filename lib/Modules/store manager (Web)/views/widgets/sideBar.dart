@@ -48,7 +48,9 @@ class Sidebar extends StatelessWidget {
                 selectedicon: "assets/storeManager/selectedrout.png",
                 label: 'Route',
                 selected: sidebarProvider.selectedIndex == 0,
-                onTap: () {
+                onTap: ()async {
+                  await value.getStoreManagerApprovalPendingRoute();
+                  await value.getStoreManagerApprovalPendingExecutive();
                   sidebarProvider.setSelectedIndex(0);
                   sidebarProvider.routeVisible = true;
                 }),
@@ -57,8 +59,9 @@ class Sidebar extends StatelessWidget {
               selectedicon: "assets/storeManager/selectedstocktransfer.png",
               label: 'Stock Transfer',
               selected: sidebarProvider.selectedIndex == 1,
-              onTap: () {
-                value.getPendingTransfer();
+              onTap: () async{
+               await value.getPendingTransfer();
+               await value. getRegion();
                 sidebarProvider.setSelectedIndex(1);
                 sidebarProvider.routeVisible = false;
               },
@@ -88,9 +91,10 @@ class Sidebar extends StatelessWidget {
                 selectedicon: "assets/storeManager/selectedcurrentstatus.png",
                 label: 'Current Status',
                 selected: sidebarProvider.selectedIndex == 4,
-                onTap: () {
+                onTap: ()async {
                   sidebarProvider.setSelectedIndex(4);
-                  value.loadInventoryData();
+                  print("clikeddddddddddd");
+                  await value.fetchCurrentStockStatus();
                 }),
             SidebarItem(
                 unselectedicon:

@@ -602,87 +602,11 @@ class SubCategoryClass {
     required this.mainCategoryId,
     required this.mainCategoryName,
   });
-
-}
-
-class EnquiryModelFetchAdmin {
-  // String enquiryId;
-  // String customerCategory;
-  // String buildingName;
-  // String buildingId;
-  String customerName;
-  // String customerPhone;
-  // String customerId;
-  // String route;
-  // String buildingNumber;
-  // String dndStatus;
-  // String recentlyAdded;
-  // String vacationStatus;
-  // String enquiryStatus;
-  // String followUpStatus;
-  // String roomNumber;
-  // String region;
-  // String regionId;
-  // String floor;
-  // // int requiredBottles;
-  // // int dsrBottles;
-  // double customerPrice;
-  // DateTime enquiryDate;
-  // DateTime followUpDate;
-  // String whatsappNumber;
-  // String serviceDay;
-  // String email;
-  // String location;
-  // String street;
-  // String road;
-  // String salesman;
-  // String salesexecutive;
-  // double customerLat;
-  // double customerLong;
-  // String addedType;
-
-  EnquiryModelFetchAdmin(
-      // this.enquiryId,
-      // this.customerCategory,
-      // this.buildingName,
-      // this.buildingId,
-      this.customerName,
-      // this.customerPhone,
-      // this.customerId,
-      // this.route,
-      // this.buildingNumber,
-      // this.dndStatus,
-      // this.recentlyAdded,
-      // this.vacationStatus,
-      // this.enquiryStatus,
-      // this.followUpStatus,
-      // this.roomNumber,
-      // this.region,
-      // this.regionId,
-      // this.floor,
-      // // this.requiredBottles,
-      // // this.dsrBottles,
-      // this.customerPrice,
-      // this.enquiryDate,
-      // this.followUpDate,
-      // this.whatsappNumber,
-      // this.serviceDay,
-      // this.email,
-      // this.location,
-      // this.street,
-      // this.road,
-      // this.salesman,
-      // this.salesexecutive,
-      // // this.customerLat,
-      // // this.customerLong,
-      // this.addedType,
-
-      );
-  @override
-  String toString() {
-    return 'EnquiryModelFetchAdmin(customerName: $customerName)';
-  }
 }
 
 
-
+class ProductConstants {
+  static const String FILLED_FIVE_GALLON_NAME = "Filled Five Gallon Bottle";
+  static const String EMPTY_FIVE_GALLON_NAME = "Empty Five Gallon Bottle";
+  static const String FIVE_GALLON_CATEGORY = "Five Gallon Bottle";
+}
