@@ -97,31 +97,31 @@ class BottleInputWidget extends StatelessWidget {
                     ),
                     child: TextField(
                       controller: controller,
-                      onChanged: (value) async {
-                        // Check if quantity exceeds available stock
-                        if (value.isNotEmpty) {
-                          bool isValid = await provider.validateStockQuantity(
-                              productId??'',
-                              value,
-                              bottleText,
-                            context,
-                          );
-
-                          if (!isValid) {
-                            // Get available stock to show in the message
-                            int availableStock = await provider.getAvailableStockForProduct(productId??"");
-
-                            // Show out of stock message
-                            provider.showOutOfStockSnackBar(context, bottleText, availableStock);
-
-                          }
-                        }
-
-                        // Call the original onChanged if provided
-                        if (onChanged != null) {
-                          onChanged!(value);
-                        }
-                      },
+                      // onChanged: (value) async {
+                      //   // Check if quantity exceeds available stock
+                      //   if (value.isNotEmpty) {
+                      //     // bool isValid = await provider.validateStockQuantity(
+                      //     //     productId??'',
+                      //     //     value,
+                      //     //     bottleText,
+                      //     //   context,
+                      //     // );
+                      //
+                      //     if (!isValid) {
+                      //       // Get available stock to show in the message
+                      //       int availableStock = await provider.getAvailableStockForProduct(productId??"");
+                      //
+                      //       // Show out of stock message
+                      //       provider.showOutOfStockSnackBar(context, bottleText, availableStock);
+                      //
+                      //     }
+                      //   }
+                      //
+                      //   // Call the original onChanged if provided
+                      //   if (onChanged != null) {
+                      //     onChanged!(value);
+                      //   }
+                      // },
                       textAlign: TextAlign.left,
                       decoration: InputDecoration(
                         hintText: quantityHint,

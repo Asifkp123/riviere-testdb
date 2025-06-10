@@ -26,14 +26,6 @@ class TransferpreviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    List<String> PetBottlesImages = [
-      "assets/petBottles/petBottle.png",
-      "assets/petBottles/petBottle.png",
-      "assets/petBottles/petBottle.png",
-      "assets/petBottles/petBottle.png",
-      "assets/petBottles/petBottle.png",
-      "assets/petBottles/petBottle.png",
-    ];
 
     final stockProvider = Provider.of<DriverProvider>(context);
     final stockDetails = stockProvider.stockTransferData;
@@ -41,6 +33,8 @@ class TransferpreviewScreen extends StatelessWidget {
     List<Map<String, dynamic>> loadedAccessories = [];
     List<Map<String, dynamic>> unloadedPetBottles = [];
     List<Map<String, dynamic>> unloadedAccessories = [];
+    List<Map<String, dynamic>> loadedOthers = [];
+    List<Map<String, dynamic>> unloadedOthers = [];
 
     if (stockProvider.stockTransferData?.otherProducts != null) {
       // Convert to the correct type before use
@@ -58,6 +52,8 @@ class TransferpreviewScreen extends StatelessWidget {
               loadedPetBottles.add(Map<String, dynamic>.from(product));
             } else if (category == 'Accessories') {
               loadedAccessories.add(Map<String, dynamic>.from(product));
+            }else if (category == 'Others') {
+              loadedOthers.add(Map<String, dynamic>.from(product));
             }
           }
         }
@@ -74,6 +70,8 @@ class TransferpreviewScreen extends StatelessWidget {
               unloadedPetBottles.add(Map<String, dynamic>.from(product));
             } else if (category == 'Accessories') {
               unloadedAccessories.add(Map<String, dynamic>.from(product));
+            }else if (category == 'Others') {
+              unloadedOthers.add(Map<String, dynamic>.from(product));
             }
           }
         }
@@ -83,12 +81,14 @@ class TransferpreviewScreen extends StatelessWidget {
     bool hasLoadedItems = (stockDetails?.fiveGallonBottle ?? 0) > 0 ||
         (stockDetails?.emptyFiveGallonBottle ?? 0) > 0 ||
         loadedPetBottles.isNotEmpty ||
-        loadedAccessories.isNotEmpty;
+        loadedAccessories.isNotEmpty ||
+    loadedOthers.isNotEmpty;
 
     bool hasUnloadedItems = (stockDetails?.unloadedFiveGallonBottle ?? 0) > 0 ||
         (stockDetails?.unloadedEmptyFiveGallonBottle ?? 0) > 0 ||
         unloadedPetBottles.isNotEmpty ||
-        unloadedAccessories.isNotEmpty;
+        unloadedAccessories.isNotEmpty||
+    unloadedOthers.isNotEmpty;
 
 
     List<Map<String, dynamic>> petBottlesToShow = [];
@@ -452,7 +452,7 @@ class TransferpreviewScreen extends StatelessWidget {
                                             color: whiteFFFF,
                                           ),
                                           child: Image.asset(
-                                              PetBottlesImages[index],
+                                              "assets/petBottles/petBottle.png",
                                               scale: 3),
                                         ),
                                         Text_Widget(

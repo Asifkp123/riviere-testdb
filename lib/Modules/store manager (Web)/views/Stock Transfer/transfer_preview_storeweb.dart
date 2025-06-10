@@ -35,7 +35,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
       "assets/petBottles/petBottle.png",
     ];
     final stockProvider =
-        Provider.of<StoreManagerWebProvider>(context); // Fixed generic type
+        Provider.of<StoreManagerWebProvider>(context);
     final stockDetails = stockProvider.stockTransferData;
     List<Map<String, dynamic>> loadedPetBottles = [];
     List<Map<String, dynamic>> loadedAccessories = [];
@@ -89,15 +89,18 @@ class TransferPreviewStoreweb extends StatelessWidget {
     bool hasLoadedItems = (stockDetails?.fiveGallonBottle ?? 0) > 0 ||
         (stockDetails?.emptyFiveGallonBottle ?? 0) > 0 ||
         loadedPetBottles.isNotEmpty ||
-        loadedAccessories.isNotEmpty;
+        loadedAccessories.isNotEmpty||
+            loadedOthers.isNotEmpty;
 
     bool hasUnloadedItems = (stockDetails?.unloadedFiveGallonBottle ?? 0) > 0 ||
         (stockDetails?.unloadedEmptyFiveGallonBottle ?? 0) > 0 ||
         unloadedPetBottles.isNotEmpty ||
-        unloadedAccessories.isNotEmpty;
+        unloadedAccessories.isNotEmpty||
+      unloadedOthers.isNotEmpty;
 
     List<Map<String, dynamic>> petBottlesToShow = [];
     List<Map<String, dynamic>> accessoriesToShow = [];
+
 
     if (hasLoadedItems && !hasUnloadedItems) {
       petBottlesToShow = loadedPetBottles;
@@ -112,10 +115,15 @@ class TransferPreviewStoreweb extends StatelessWidget {
               loadedPetBottles,
               unloadedPetBottles,
               loadedAccessories,
-              unloadedAccessories);
+              unloadedAccessories,
+              loadedOthers,
+              unloadedOthers);
 
       petBottlesToShow = remainingInventory['remainingPetBottles'];
-      accessoriesToShow = remainingInventory['remainingAccessories'];
+      accessoriesToShow = [
+        ...remainingInventory['remainingAccessories'],
+        ...remainingInventory['remainingOthers'],
+      ];
       //
       // print("Loaded Pet Bottles: $loadedPetBottles");
       // print(" Unloaded Pet Bottles: $unloadedPetBottles");
@@ -213,6 +221,12 @@ class TransferPreviewStoreweb extends StatelessWidget {
                                   'count': (item['quantity'] ?? 0).toString(),
                                 })
                             .toList(),
+                        ...loadedOthers
+                            .map<Map<String, String>>((item) => {
+                          'label': (item['productName'] ?? 'Unknown').toString(),
+                          'count': (item['quantity'] ?? 0).toString(),
+                        })
+                            .toList(),
                       ],
                       icon: CupertinoIcons.arrow_up_circle_fill,
                       color: greenA140,
@@ -243,6 +257,12 @@ class TransferPreviewStoreweb extends StatelessWidget {
                                       .toString(),
                                   'count': (item['quantity'] ?? 0).toString(),
                                 })
+                            .toList(),
+                        ...unloadedOthers
+                            .map<Map<String, String>>((item) => {
+                          'label': (item['productName'] ?? 'Unknown').toString(),
+                          'count': (item['quantity'] ?? 0).toString(),
+                        })
                             .toList(),
                       ],
                       icon: CupertinoIcons.arrow_down_circle_fill,

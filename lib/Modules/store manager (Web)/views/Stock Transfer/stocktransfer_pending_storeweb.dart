@@ -27,6 +27,23 @@ class StockTransferPendingStoreWeb extends StatelessWidget {
         Provider.of<DashboardScreenProviderForStoreManager>(context);
     return Consumer<StoreManagerWebProvider>(
       builder: (context1,value,child) {
+        if (value.loadedOnlyPendingList.isEmpty &&
+            value.loadedAndUnloadedList.isEmpty &&
+            value.unloadedOnlyPendingList.isEmpty) {
+          return SizedBox(
+            height: 100,
+            child: Center(
+              child: Text(
+                'No Data',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.grey,
+                ),
+              ),
+            ),
+          );
+        }
         return Column(
           children: [
             sizedBoxHT20,

@@ -39,7 +39,8 @@ class StockTransferTabStoreweb extends StatelessWidget {
                   children: [
                     Expanded(
                       child: CustomTabBarForSmWeb(
-                        onCategorySelected: _handleCategorySelection,
+                        onCategorySelected: (category) =>
+                            _handleCategorySelection(category, context),
                       ),
                     ),
                     sizedBoxWT20,
@@ -66,22 +67,40 @@ class StockTransferTabStoreweb extends StatelessWidget {
     );
   }
 
-  void _handleCategorySelection(String category) {
-    // Handle category selection logic
+  void _handleCategorySelection(String category, BuildContext context) async {
+    final storeManagerProvider =
+    Provider.of<StoreManagerWebProvider>(context, listen: false);
+
+    if (category == "Approved") {
+      if (!storeManagerProvider.isLoadingForApproved) {
+        await storeManagerProvider.getApprovedTransfer();
+      }
+    } else if (category == "Pending") {
+      if (!storeManagerProvider.isLoadingForPending) {
+        await storeManagerProvider.getPendingTransfer();
+      }
+    }
   }
+
 
   void _navigateToTransferStore(BuildContext context) {
     callNext(const StockTransferPageStoreManagerWeb(), context);
   }
 
   Widget _buildCategoryContent(BuildContext context, String category) {
-    switch (category) {
-      case "Pending":
-        return const StockTransferPendingStoreWeb();
-      case "Approved":
-        return const StocktransferApprovedStoreweb();
-      default:
-        return const SizedBox.shrink();
+    final provider = Provider.of<StoreManagerWebProvider>(context);
+    if (category == "Pending") {
+      if (provider.isLoadingForPending) {
+        return const SizedBox(height:100,child: const Center(child: CircularProgressIndicator()));
+      }
+      return const StockTransferPendingStoreWeb();
+    } else if (category == "Approved") {
+      if (provider.isLoadingForApproved) {
+        return SizedBox(height:100,child: const Center(child: CircularProgressIndicator()));
+      }
+      return const StocktransferApprovedStoreweb();
+    } else {
+      return const SizedBox.shrink();
     }
   }
 }

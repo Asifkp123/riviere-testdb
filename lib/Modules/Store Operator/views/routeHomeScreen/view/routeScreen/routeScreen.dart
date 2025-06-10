@@ -23,10 +23,12 @@ class RoutePendingScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String regionId;
   RoutePendingScreen({
     required this.addedByPhone,
     required this.addedById,
     required this.addedByName,
+    required this.regionId,
     super.key,
   });
   @override
@@ -36,29 +38,13 @@ class RoutePendingScreen extends StatelessWidget {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
       if (!provider.dataInitializedForRoute) {
-        provider.getStockTransferForRouteStock(routeNumber);
+        provider.getStockTransferForRouteStockFromStocks(routeNumber,regionId);
         provider.setDataInitializedForRoute(true);
       }
     });
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    final List<Map<String, dynamic>> accessoriesData = [
-      {
-        "image": 'assets/hot&Cool Dispenser.png',
-
-      },
-      {"image": 'assets/bottleRak.png',  },
-      {
-        "image": 'assets/icons/miniwaterdispenser.png',
-
-      },
-      {"image": 'assets/manual pump.png', },
-      {
-        "image": 'assets/Tissue.png',
-
-      },
-    ];
 
 
     return Scaffold(
