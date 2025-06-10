@@ -384,6 +384,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                                                 },
                                                 errorBuilder: (context, error, stackTrace) {
                                                   print("Error loading image for staff ${staff.staffName}: $error");
+                                                  print("Stack trace: $stackTrace");
                                                   return Image.asset(
                                                     "assets/person.png",
                                                     fit: BoxFit.cover,

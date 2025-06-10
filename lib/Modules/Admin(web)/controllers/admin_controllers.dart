@@ -1977,7 +1977,7 @@ class AdminProvider with ChangeNotifier {
 
       var datas = await db
           .collection("STAFF_DETAILS")
-          .orderBy("STAFF_ID", descending: true).limit(20)
+          .orderBy("ADDED_TIME", descending: true)
           .get();
 
       if (datas.docs.isNotEmpty) {
@@ -2067,6 +2067,7 @@ class AdminProvider with ChangeNotifier {
 
         // Initialize filtered list with all staff
         _filteredStaffList = List.from(addStaffDetailsList);
+        print(_filteredStaffList.length.toString()+"filteredStaffList length");
       } else {
         print("No staff records found in Firebase");
       }
