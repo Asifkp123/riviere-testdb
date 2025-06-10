@@ -116,11 +116,12 @@ class CustomAutocomplete extends StatelessWidget {
                 decoration: InputDecoration(
                   contentPadding:
                   const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  border: const OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(8)),
-                    borderSide:
-                    BorderSide(width: 0.5, color: Colors.transparent),
-                  ),
+                  // border: const OutlineInputBorder(
+                  //   borderRadius: BorderRadius.all(Radius.circular(8)),
+                  //   borderSide:
+                  //   BorderSide(width: 0.5, color: Colors.transparent),
+                  // ),
+                  border: UnderlineInputBorder(borderSide: BorderSide.none),
                   hintText: hintText,
                   hintStyle: TextStyle(
                     color: hintTextColor ?? const Color(0xFF545454),

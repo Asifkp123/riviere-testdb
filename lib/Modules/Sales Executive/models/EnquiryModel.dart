@@ -42,6 +42,7 @@ class EnquiryModel {
   String addedType;
   String region;
   String landmark;
+  String addedBy;
 
 
 
@@ -80,6 +81,7 @@ class EnquiryModel {
       this.addedType,
       this.region,
       this.landmark,
+      this.addedBy,
       );
 
   // Dummy Data Constructor
@@ -116,7 +118,7 @@ class EnquiryModel {
       "testtt",
       "tesdd1",
         2.43333333,
-        3.555555,  "Salesman",'Dubai','Near Mosque'
+        3.555555,  "Salesman",'Dubai','Near Mosque',"Ssasddd",
 
     );
   }
@@ -167,7 +169,9 @@ class EnquiryModel {
         safeParseDouble(order.customerlong) ,
       order.salesexecutive,
       order.region,
-      order.location// Safely parse longitude
+      order.location,
+        order.salesexecutive
+        // Safely parse longitude
 
     );
   }
@@ -205,7 +209,8 @@ class EnquiryModel {
         double.tryParse(order.customerlat) ?? 0.0,
         double.tryParse(order.customerlong) ?? 0.0,
       order.salesexecutive,
-      order.region,order.location
+      order.region,order.location,
+      order.salesexecutive,
     );
   }
 
@@ -241,7 +246,7 @@ class EnquiryModel {
        '',
      0,// followUpDate
       0,
-      '','',''// followUpDate
+      '','','',''// followUpDate
     );
   }
 
@@ -277,7 +282,7 @@ class EnquiryModel {
         order.addedBy??"",
         order.addedBy??"",// followUpDate (default to 7 days later)
         order.customerLatitude??0, // followUpDate
-        order.customerLongitude??0,'',order.region??"",''
+        order.customerLongitude??0,'',order.region??"",'',''
     );
   }
   factory EnquiryModel.convertToEnquiry(SalesManagerPhoneOrderModel order) {
@@ -312,7 +317,7 @@ class EnquiryModel {
       order.addedBy??"",
       order.addedBy??"",// followUpDate (default to 7 days later)
       double.tryParse(order.customerlat ?? '') ?? 0.0,
-      double.tryParse(order.customerlong ?? '') ?? 0.0,'',order.region??'',''
+      double.tryParse(order.customerlong ?? '') ?? 0.0,'',order.region??'','',''
     );
   }
 
@@ -352,7 +357,7 @@ class EnquiryModel {
         _parseDouble(map["LATITUDE"]), // Parse as double
         _parseDouble(map["LONGITUDE"]), _parseString(map["ADDED_ADMIN_TYPE"]),
         _parseString(map["REGION"]),
-        _parseString(map["LAND_MARK"]),// Parse as double
+        _parseString(map["LAND_MARK"]),  _parseString(map["ADDED_BY_NAME"]),// Parse as double
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
@@ -360,7 +365,7 @@ class EnquiryModel {
       return EnquiryModel(
         "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
         0, 0, 0.0, DateTime.now(), DateTime.now(),
-        "", "", "", "", "", "", "", "", 0.0, 0.0,'','',''
+        "", "", "", "", "", "", "", "", 0.0, 0.0,'','','',''
       );
     }
   }

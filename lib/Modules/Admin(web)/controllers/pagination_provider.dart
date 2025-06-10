@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
+import 'dart:math' as math;
+import '../../Sales Executive/models/EnquiryModel.dart';
 
 class PaginationProvider extends ChangeNotifier {
   int _currentPage = 1;
@@ -8,6 +11,7 @@ class PaginationProvider extends ChangeNotifier {
   int get currentPage => _currentPage;
   int get itemsPerPage => _itemsPerPage;
   String get currentTableType => _currentTableType;
+
 
   void setTableType(String tableType) {
     if (_currentTableType != tableType) {
@@ -47,5 +51,10 @@ class PaginationProvider extends ChangeNotifier {
 
     return items.sublist(
         startIndex, endIndex > items.length ? items.length : endIndex);
+  }
+  List<EnquiryModel> getPaginatedEnquiries() {
+    final startIndex = (currentPage - 1) * itemsPerPage;
+    final endIndex = math.min(startIndex + itemsPerPage, AdminWebProvider().filterEnquiriesList.length);
+    return AdminWebProvider().filterEnquiriesList.sublist(startIndex, endIndex);
   }
 }

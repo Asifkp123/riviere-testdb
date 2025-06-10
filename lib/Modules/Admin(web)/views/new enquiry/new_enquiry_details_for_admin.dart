@@ -113,16 +113,16 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
           value: '14',
           valueColor: blue8ED0,
           valueWeight: wt700),
-      _buildInfoItem(label: 'Phone Number 2', value: '+054 839 2339'),
-      _buildInfoItem(label: 'WhatsApp Number', value: '+054 839 2339'),
+      _buildInfoItem(label: 'Phone Number 2', value: enquiry.customerPhone),
+      _buildInfoItem(label: 'WhatsApp Number', value: enquiry.whatsappNumber),
     ];
 
     final List<Widget> column2ExpandedItems = [
-      _buildInfoItem(label: 'Service Day', value: 'Monday'),
-      _buildInfoItem(label: 'Region', value: 'Dubai'),
-      _buildInfoItem(label: 'Main Road', value: 'Main Road'),
-      _buildInfoItem(label: 'Salesman', value: 'Salesman Name'),
-      _buildInfoItem(label: 'Floor', value: '12'),
+      _buildInfoItem(label: 'Service Day', value: enquiry.serviceDay),
+      _buildInfoItem(label: 'Region', value: enquiry.region),
+      _buildInfoItem(label: 'Main Road', value:enquiry.road),
+      _buildInfoItem(label: 'Salesman', value: enquiry.salesman),
+      _buildInfoItem(label: 'Floor', value: enquiry.floor),
       _buildInfoItem(label: 'Previous Weekly Consumption', value: '5'),
     ];
 
