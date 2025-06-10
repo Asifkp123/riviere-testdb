@@ -1,8 +1,15 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:universal_html/html.dart' as html;
+import 'package:excel/excel.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
+import 'package:universal_html/html.dart';
 
 import '../../../Constants/myColors.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
@@ -65,8 +72,8 @@ class AdminWebProvider with ChangeNotifier {
   // Trigger fetchEnquiries with the current status and date range
   fetchEnquiries(
   'SAVED', // Replace with the appropriate status or track it
-  fromDate ?? DateTime.now().subtract(Duration(days: 30)),
-  toDate ?? DateTime.now(),
+  fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+    toEnquiryDate ?? DateTime.now(),
 
   );
   fetchExecutivesByRegion(selectedCityRegion);
@@ -101,7 +108,18 @@ class AdminWebProvider with ChangeNotifier {
         .toList();
 
   }
+  void refresh(BuildContext context) {
+    selectedEnquiryBy = null;
+    selectedExecutiveName = null;
+    selectedRoute = null;
+    selectedCityRegion='All';
+    fromEnquiryDate = null;
+    toEnquiryDate = null;
+    print('Refreshing with selectedCityRegion: $selectedCityRegion');
+    notifyListeners();
 
+
+  }
   void performSearch({
     required BuildContext context,
     required DateTime fromDate,
@@ -138,7 +156,71 @@ class AdminWebProvider with ChangeNotifier {
     filterEnquiriesList = filteredList;
     notifyListeners();
   }
+  Future<void> downloadFilteredEnquiriesAsExcel() async {
+    final excel = Excel.createExcel(); // Create without default sheet
+    final customSheet = excel['Sheet1'];
 
+    // Title row
+    customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value = 'Credit Settlement Report';
+
+    // Date filter row
+    customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value =
+    'Date Range: ${fromEnquiryDate != null
+        ? '${DateFormat('dd/MM/yyyy').format(fromEnquiryDate!)} - ${DateFormat('dd/MM/yyyy').format(toEnquiryDate!)}'
+        : 'All Dates'}';
+
+    // Header row
+    final headers = [
+      'Date',
+      'Customer Name',
+      'Mobile Number',
+      'Region',
+      'Route',
+      'Enquiry Added By',
+      'Building Name',
+      'Building No',
+      'Floor No',
+      'Room No'
+    ];
+    for (var i = 0; i < headers.length; i++) {
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3)).value = headers[i];
+    }
+
+    // Data rows
+    var row = 4;
+    for (var settlement in filterEnquiriesList) {
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
+          DateFormat('dd/MM/yyyy').format(settlement.enquiryDate);
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = settlement.customerName;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = settlement.customerPhone;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = settlement.region;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = settlement.route;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = settlement.addedBy;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = settlement.buildingName;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = settlement.buildingNumber;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = settlement.floor;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = settlement.roomNumber;
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "enquiry_report.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else if (bytes != null) {
+        // Handle non-web platforms (e.g., save to local storage or share)
+        // Example: await File('enquiry_report.xlsx').writeAsBytes(bytes);
+      }
+    } catch (e) {
+      print('Error generating Excel: $e');
+      // Optionally notify user of the error (e.g., via a snackbar or dialog)
+    }
+  }
   Future<void> fetchEnquiries(String enquiryStatus, DateTime startDate, DateTime endDate) async {
   print('fetchEnquiries called with status: $enquiryStatus, startDate: $startDate, endDate: $endDate, selectedCity: $selectedCityRegion');
 
@@ -297,8 +379,8 @@ class AdminWebProvider with ChangeNotifier {
   notifyListeners();
   fetchEnquiries(
   'SAVED', // Replace with the appropriate status
-    fromDate!,
-  toDate ?? DateTime.now(),
+    fromEnquiryDate!,
+    toEnquiryDate ?? DateTime.now(),
   );
   }
   }
@@ -315,8 +397,8 @@ class AdminWebProvider with ChangeNotifier {
       notifyListeners();
       fetchEnquiries(
         'SAVED', // Replace with the appropriate status
-        fromDate ?? DateTime.now().subtract(Duration(days: 30)),
-        toDate!,
+        fromEnquiryDate ?? DateTime.now(),
+        toEnquiryDate!,
       );
     }
   }
