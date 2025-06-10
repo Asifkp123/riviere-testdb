@@ -17,11 +17,13 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/expandedModePe
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/modeSection.dart';
 import 'package:riviere/Widgets/PhoneOrdersHeaderSection_Widgets.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../controllers/salesManProvider.dart';
 
 class HomeScreenForSalesMan extends StatelessWidget {
-  String userName,route,userId,userPhone,userDesignation;
-   HomeScreenForSalesMan({super.key,required this.userName,required this.route,required this.userId,required this.userPhone,required this.userDesignation,});
+  String userName,route,userId,userPhone,userDesignation,regionId;
+   HomeScreenForSalesMan({super.key,required this.userName,required this.route,
+     required this.userId,required this.userPhone,required this.userDesignation,required this.regionId,});
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -33,7 +35,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
             return Column(
               children: [
                 StreamBuilder<int>(
-                    stream: salesManPro.getNotViewedPendingOrdersStream(route),
+                    stream: salesManPro.getNotViewedPendingOrdersStream(route,regionId),
                     initialData: 0,
                     builder: (context, snapshot) {
                       int notViewedCount = snapshot.data ?? 0;
@@ -118,8 +120,11 @@ class HomeScreenForSalesMan extends StatelessWidget {
 
                                       return InkWell(
                                         onTap: () async {
+                                          final prefs = await SharedPreferences.getInstance();
+                                          String? region =   prefs.getString('region');
+                                          String? regionId = prefs.getString('regionId');
                                           salesManPro.buildingSearchClear();
-                                          await salesManPro.fetchPhoneOrdersForSalesMan(route, "PENDING");
+                                          await salesManPro.fetchPhoneOrdersForSalesMan(regionId!,route, "PENDING");
                                           salesHomePro.selectCategoryPhoneOrder('Pending');
                                           callNext(PhoneOrderScreen(
                                             addedByName: userName,

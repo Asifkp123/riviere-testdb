@@ -48,7 +48,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
         route: route,
         userPhone: userPhone,
         userId: userId,
-        userDesignation: '',
+        userDesignation: 'Salesman', regionId: regionId,
       ),
       SalesReportScreen(
         userId: userId,
