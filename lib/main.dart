@@ -67,6 +67,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProvider
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
+import 'Modules/Admin(web)/views/new enquiry/new_enquires_for_admin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart';
@@ -468,6 +469,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForStoreOperator(),
             //  home: SplashScreenForStoreManager(),
             home: SplashScreenForAdmin(),
+            // home: NewEnquiresForAdmin(),
             // home: LoginScreenForCashier(),
             // home: LoopScreen(),
             // home: SplashScreenForCashier(),

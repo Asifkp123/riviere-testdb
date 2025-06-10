@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -15,6 +16,7 @@ Widget allContent(BuildContext context) {
     'Omar Khalid',
     'Zainab Ali',
   ];
+
   return Column(
     children: [
       Container(
@@ -29,143 +31,154 @@ Widget allContent(BuildContext context) {
         ),
       ),
       sizedBoxHT10,
-      ListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: customerNames.length,
-          itemBuilder: (context, index) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: InkWell(
-                onTap: () {
-                  provider.showEnquiryDetailScreen();
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: whiteEBEB)),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Image.asset('assets/icons/personWithCircle.png',
-                                    width: width / 67.36),
-                                sizedBoxWT10,
-                                Text(customerNames[index],
-                                    style: GoogleFonts.poppins(
-                                        textStyle: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w500,
-                                            color: black0000))),
-                              ],
-                            ),
-                            sizedBoxHT10,
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      Consumer<AdminProvider>(
+        builder: (context,value,child) {
+          print('Enquiries count: ${value.allEnquiriesList.length}');
+          if (value.allEnquiriesList.isEmpty) {
+            return const Text("No enquiries found.");
+          }
+
+
+          return ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: value.allEnquiriesList.length,
+              itemBuilder: (context, index) {
+                var items = value.allEnquiriesList[index];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: InkWell(
+                    onTap: () {
+                      provider.showEnquiryDetailScreen();
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: whiteEBEB)),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
                                   children: [
-                                    Image.asset(
-                                        'assets/icons/buildingblackicon.png',
+                                    Image.asset('assets/icons/personWithCircle.png',
                                         width: width / 67.36),
                                     sizedBoxWT10,
-                                    Text('Shadiya Building',
+                                    Text(items.customerName,
                                         style: GoogleFonts.poppins(
                                             textStyle: TextStyle(
                                                 fontSize: 16,
-                                                fontWeight: wt600,
-                                                color: black1111))),
+                                                fontWeight: FontWeight.w500,
+                                                color: black0000))),
                                   ],
                                 ),
+                                sizedBoxHT10,
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Image.asset(
+                                            'assets/icons/buildingblackicon.png',
+                                            width: width / 67.36),
+                                        sizedBoxWT10,
+                                        Text('Shadiya Building',
+                                            style: GoogleFonts.poppins(
+                                                textStyle: TextStyle(
+                                                    fontSize: 16,
+                                                    fontWeight: wt600,
+                                                    color: black1111))),
+                                      ],
+                                    ),
+                                    Row(
+                                      children: [
+                                        Image.asset(
+                                            'assets/icons/mage_building-b.png',
+                                            width: width / 67.36),
+                                        sizedBoxWT3,
+                                        Text('101',
+                                            style: GoogleFonts.poppins(
+                                                textStyle: TextStyle(
+                                                    fontSize: 16,
+                                                    color: black1111))),
+                                        sizedBoxWT10
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                                sizedBoxHT10,
+                                Row(
+                                  children: _buildDetailsRow(width),
+                                ),
+                                sizedBoxHT10,
                                 Row(
                                   children: [
-                                    Image.asset(
-                                        'assets/icons/mage_building-b.png',
-                                        width: width / 67.36),
-                                    sizedBoxWT3,
-                                    Text('101',
+                                    Text('Enquiry By',
                                         style: GoogleFonts.poppins(
                                             textStyle: TextStyle(
                                                 fontSize: 16,
-                                                color: black1111))),
-                                    sizedBoxWT10
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w400))),
+                                    sizedBoxWT3,
+                                    Text('Muhammed Irfan',
+                                        style: GoogleFonts.poppins(
+                                            textStyle: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w500))),
                                   ],
                                 ),
                               ],
                             ),
-                            sizedBoxHT10,
-                            Row(
-                              children: _buildDetailsRow(width),
-                            ),
-                            sizedBoxHT10,
-                            Row(
-                              children: [
-                                Text('Enquiry By',
-                                    style: GoogleFonts.poppins(
-                                        textStyle: TextStyle(
-                                            fontSize: 16,
-                                            color: grey5454,
-                                            fontWeight: FontWeight.w400))),
-                                sizedBoxWT3,
-                                Text('Muhammed Irfan',
-                                    style: GoogleFonts.poppins(
-                                        textStyle: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w500))),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text('20/06/2024 10:56 AM',
-                              style: GoogleFonts.poppins(
-                                  textStyle: TextStyle(
-                                      fontSize: 16, color: black1111))),
-                          sizedBoxHT5,
-                          Row(
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              Image.asset(
-                                'assets/mapButton.png',
-                                scale: 3,
+                              Text('20/06/2024 10:56 AM',
+                                  style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                          fontSize: 16, color: black1111))),
+                              sizedBoxHT5,
+                              Row(
+                                children: [
+                                  Image.asset(
+                                    'assets/mapButton.png',
+                                    scale: 3,
+                                  ),
+                                  sizedBoxWT8,
+                                  Image.asset(
+                                    'assets/whatsAppButton.png',
+                                    scale: 3,
+                                  ),
+                                  sizedBoxWT8,
+                                  Image.asset(
+                                    'assets/callButton.png',
+                                    scale: 3,
+                                  ),
+                                ],
                               ),
-                              sizedBoxWT8,
-                              Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 3,
+                              sizedBoxHT20,
+                              Text_Widget(
+                                text: 'Sales Executive',
+                                fontSize: 14,
+                                fontweight: wt400,
+                                color: black1111,
                               ),
-                              sizedBoxWT8,
-                              Image.asset(
-                                'assets/callButton.png',
-                                scale: 3,
-                              ),
+                              sizedBoxHT5,
                             ],
                           ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: 'Sales Executive',
-                            fontSize: 14,
-                            fontweight: wt400,
-                            color: black1111,
-                          ),
-                          sizedBoxHT5,
                         ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            );
-          })
+                );
+              });
+        }
+      )
     ],
   );
 }

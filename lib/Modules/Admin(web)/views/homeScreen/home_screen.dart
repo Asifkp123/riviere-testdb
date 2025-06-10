@@ -61,7 +61,11 @@ class HomeScreenForAdmin extends StatelessWidget {
   } );
 
   final List<Widget> sections = [
-    NewEnquiresForAdmin(),
+    Consumer<AdminProvider>(builder: (context, value, child) {
+      // value.fetchEnquiries();
+      return     NewEnquiresForAdmin();
+    }),
+    // NewEnquiresForAdmin(),
     PhoneOrdersHomeForAdmin(),
     RouteHomeScreenForAdmin(),
 
@@ -126,10 +130,18 @@ class HomeScreenForAdmin extends StatelessWidget {
     Widget getMainContent() {
       switch (sidebarProvider.selectedIndex) {
         case 0:
+          print("objecmkjmlkmlkt");
+          DateTime now = DateTime.now();
+          DateTime startDate = DateTime(now.year, now.month, now.day); // today 00:00
+          DateTime endDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+          // admin.fetchEnquiries(startDate,endDate);
+          admin.fetchEnquiries();
+
           if (sidebarProvider.showEnquiryDetail == true)
             return NewEnquiryDetailsForAdmin();
 
           return sections[0];
+
         case 2:
           if (sidebarProvider.showServiceAgreement == true)
             return const ServiceAgreementScreenForAdmin();
