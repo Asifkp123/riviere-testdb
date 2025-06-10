@@ -179,3 +179,20 @@ class InventoryReportClass {
     );
   }
 }
+
+class UnitModel {
+  final String id;
+  final String name;
+
+  UnitModel({
+    required this.id,
+    required this.name,
+  });
+
+  factory UnitModel.fromMap(Map<String, dynamic> map) {
+    return UnitModel(
+      id: map['PRODUCTION_UNIT_ID'] ?? '',
+      name: map['PRODUCTION_UNIT_NAME'] ?? '',
+    );
+  }
+}

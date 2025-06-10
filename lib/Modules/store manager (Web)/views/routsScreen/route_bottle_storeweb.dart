@@ -19,12 +19,20 @@ import '../../Controllers/store_manager_web_controller.dart';
 import '../Stock Transfer/stocktransfer_approved_storeweb.dart';
 import '../Stock Transfer/transfer_storeweb.dart';
 
-class RouteBottleStoreweb extends StatelessWidget {
+class RouteDetailsPageSM extends StatelessWidget {
   final String? routeNumber;
   final String? executiveName;
   bool executive = false;
 
-  RouteBottleStoreweb({super.key,  this.routeNumber, this.executive = false,this.executiveName});
+  RouteDetailsPageSM({
+    super.key,
+    this.routeNumber,
+    this.executive = false,
+    this.executiveName
+  }) {
+    print("RouteDetailsPageSM created with routeNumber: $routeNumber");
+    print("Executive: $executive, ExecutiveName: $executiveName");
+  }
 
   final List<Map<String, dynamic>> petBottlesData = [
 
@@ -79,6 +87,7 @@ class RouteBottleStoreweb extends StatelessWidget {
 
           List<Map<String, dynamic>> petBottlesList = [];
           List<Map<String, dynamic>> accessoriesList = [];
+          List<Map<String, dynamic>> othersList = [];
 
 
           if (value.selectedRoutee != null && value.selectedRoutee!.otherProducts != null) {
@@ -92,20 +101,17 @@ class RouteBottleStoreweb extends StatelessWidget {
                 if (product is Map) {
                   String category = product['productCategory']?.toString() ?? '';
 
-
                   if (category == 'Pet Bottles') {
                     petBottlesList.add(Map<String, dynamic>.from(product));
                   } else if (category == 'Accessories') {
                     accessoriesList.add(Map<String, dynamic>.from(product));
+                  } else if (category == 'Others') {
+                    othersList.add(Map<String, dynamic>.from(product));
                   }
                 }
               }
-            } else {
-
             }
           }
-
-
 
           return Scaffold(
             backgroundColor: whiteFFFF,
@@ -305,9 +311,14 @@ class RouteBottleStoreweb extends StatelessWidget {
                                       shrinkWrap: true,
                                       physics: const NeverScrollableScrollPhysics(),
                                       itemBuilder: (BuildContext context, int index) {
-                                        final  accessories = accessoriesList[index];
-                                        final accessoriesItems =
-                                        accessoriesData[index];
+                                        final accessories = accessoriesList[index];
+
+                                        String defaultImage ='assets/petBottles/petBottle.png';
+                                        String imageAsset = defaultImage;
+
+                                        if (index < accessoriesData.length) {
+                                          imageAsset = accessoriesData[index]['image'] ?? defaultImage;
+                                        }
                                         return Container(
                                             padding: const EdgeInsets.symmetric(
                                                 vertical: 10, horizontal: 10),
@@ -339,9 +350,10 @@ class RouteBottleStoreweb extends StatelessWidget {
                                                       color: whiteFFFF,
                                                     ),
                                                     child: Image.asset(
-                                                      accessoriesItems['image'],
+                                                      imageAsset,
                                                       fit: BoxFit.contain,
-                                                    )),
+                                                    )
+                                                ),
                                                 Text_Widget(
                                                   text: accessories['productName']??'',
                                                   fontSize: font14,
@@ -417,14 +429,20 @@ class RouteBottleStoreweb extends StatelessWidget {
                                     height: height / 16,
                                     onPressed: () {
                                       final providerrr = Provider.of<StoreManagerWebProvider>(context, listen: false);
-                                     executive == true? providerrr.selectStaffType("Sales Executive"):
+                                      print("Stock Transfer button clicked");
+                                      print("Route Number passed: $routeNumber");
+                                      print("Executive Name passed: $executiveName");
+                                      print("Executive flag: $executive");
+
+                                      executive == true? providerrr.selectStaffType("Sales Executive"):
                                      providerrr.selectStaffType("Route");
                                       executive == true?
                                       providerrr.setSelectedRouteee(StockTransferClass(id: routeNumber)):
                                       providerrr.setSelectedRouteee(StockTransferClass(id: executiveName));
                                       //callNext(TransferStoreWeb(routeVisible: true,), context);
                                        provider.showTransferStatusScreenForRoute(executive: true);
-                                    }),
+                                    }
+                                    ),
                               ),
                               sizedBoxWT15,
                               Expanded(

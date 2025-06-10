@@ -16,6 +16,7 @@ import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart'
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Store Operator/modals/class.dart';
+import '../../../store manager (Web)/Controllers/store_manager_web_controller.dart';
 
 class StockTransferPendingScreenForDriver extends StatelessWidget {
   const StockTransferPendingScreenForDriver(
@@ -610,6 +611,8 @@ void showDeactivationDialog(
     BuildContext context, StockTransferClass item) {
 
   final driverProvider = Provider.of<DriverProvider>(context, listen: false);
+  final storeManagerProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+
   showDialog(
     context: context,
     builder: (context) => AlertDialog(
@@ -625,37 +628,35 @@ void showDeactivationDialog(
         style: GoogleFonts.poppins(color: Colors.black),
       ),
       actions: [
-        SecondaryButton_Widget(
-          text: "Cancel",
-          onPressed: () {
-            back(context);
+        Consumer<StoreManagerWebProvider>(
+          builder: (context, storeManagerProvider, child) {
+            return storeManagerProvider.isCancellingDriver ||storeManagerProvider.isApprovingDriver
+                ? CircularProgressIndicator()
+                : SecondaryButton_Widget(
+              text: "Cancel",
+              onPressed: () async {
+              await storeManagerProvider.cancelRouteTransfer(item.transferId ?? '');
+                Navigator.pop(context);
+              },
+            );
           },
         ),
 
-        PrimaryButton_Widget(
-          text: "Ok",
-          onPressed: () async {
-
-            await driverProvider.approveTransfer(item);
-
-
-
-            Navigator.pop(context);
+        Consumer<StoreManagerWebProvider>(
+          builder: (context, storeManagerProvider, child) {
+            return storeManagerProvider.isApprovingDriver
+                ? CircularProgressIndicator()
+                : PrimaryButton_Widget(
+              text: "Ok",
+              onPressed: () async {
+                await driverProvider.approveTransfer(item);
+                await storeManagerProvider.updateDriverApproval(item.transferId ?? '');
+                Navigator.pop(context);
+              },
+            );
           },
-        ),
+        )
 
-        // TextButton(
-        //   onPressed: () async {
-        //     staffProvider.setTempDeactivation(!isCurrentlyDeactivated);
-        //
-        //     await staffProvider.updateDeactivationStatus(staffId);
-        //
-        //     staffProvider.notifyListeners();
-        //
-        //     Navigator.pop(context);
-        //   },
-        //   child: const Text("OK"),
-        // ),
       ],
     ),
   );

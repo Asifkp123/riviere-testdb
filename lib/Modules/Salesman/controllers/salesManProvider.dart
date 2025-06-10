@@ -643,7 +643,8 @@ updateHomeDate(String formattedDate,DateTime dateTime){
             map["MAIN_ROAD"]??"",
             map["ADDED_BY_NAME"]??"",
             "", map["LATITUDE"]??"",
-            map["LONGITUDE"]??"",
+            map["LONGITUDE"]??"", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
+            map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",
           ));
         }
         print("nfjnfienin : ${advancedSearchList.length}");

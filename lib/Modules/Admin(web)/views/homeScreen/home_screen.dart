@@ -41,6 +41,7 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 
+import '../../controllers/admin_web_controller.dart';
 import '../DSRclearanceForAdmin.dart';
 import '../LoginScreen/loginScreen.dart';
 import '../addStaffScreen/StaffListScreen.dart';
@@ -52,16 +53,23 @@ import '../manageNotificationScreen/manageNotificationsScreee.dart';
 import '../new enquiry/new_enquires_for_admin.dart';
 import '../routes/routeDetailScreen_for_admin.dart';
 
-class HomeScreenForAdmin extends StatelessWidget {
+class HomeScreenForAdmin extends StatefulWidget {
   String addedById, addedByName, addedByPhone;
+
   HomeScreenForAdmin({super.key,
     required this.addedById,
     required this.addedByName,
     required this.addedByPhone,
-  } );
+  });
 
+  @override
+  State<HomeScreenForAdmin> createState() => _HomeScreenForAdminState();
+}
+
+class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
   final List<Widget> sections = [
     NewEnquiresForAdmin(),
+
     PhoneOrdersHomeForAdmin(),
     RouteHomeScreenForAdmin(),
 
@@ -102,10 +110,10 @@ class HomeScreenForAdmin extends StatelessWidget {
     Consumer<AdminProvider>(builder: (context, regValue, child) {
       regValue.getJobRollForAdmin();
       return AddJobRollScreen(
-          // from: 'NEW',
-          // oldId: '',
+        // from: 'NEW',
+        // oldId: '',
 
-          );
+      );
     }),
     Consumer<AdminProvider>(builder: (context, sValue, child) {
       sValue.getSupplierForAdmin();
@@ -118,49 +126,71 @@ class HomeScreenForAdmin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider =
-        Provider.of<DashboardScreenProviderForAdmin>(context);
-    final dbProvider = Provider.of<AdminProvider>(context);
-    final admin = Provider.of<AdminProvider>(context);
+    final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(
+        context);
+    final adminWebProvider = Provider.of<AdminWebProvider>(
+        context, listen: false);
+    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+
+    // Call fetchEnquiries when the NewEnquiriesForAdmin tab is selected
+    if (sidebarProvider.selectedIndex == 0 &&
+        !adminWebProvider.isenquiryListLoading) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        adminWebProvider.fetchEnquiries(
+          'SAVED',
+          DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+          DateTime.now(),
+        );
+      });
+    }
 
     Widget getMainContent() {
       switch (sidebarProvider.selectedIndex) {
         case 0:
-          if (sidebarProvider.showEnquiryDetail == true)
-            return NewEnquiryDetailsForAdmin();
-
-          return sections[0];
+          if (sidebarProvider.showEnquiryDetail == true) {
+            return NewEnquiryDetailsForAdmin(enquiry:  sidebarProvider.selectedEnquirysss!,);
+          }
+          return sections[0]; // NewEnquiriesForAdmin
         case 2:
-          if (sidebarProvider.showServiceAgreement == true)
+          if (sidebarProvider.showServiceAgreement == true) {
             return const ServiceAgreementScreenForAdmin();
-          if (sidebarProvider.showMissingAdjustment == true)
+          }
+          if (sidebarProvider.showMissingAdjustment == true) {
             return MissingAdjustmentsForAdmin();
-
-          if (sidebarProvider.showProductSalesReport == true)
+          }
+          if (sidebarProvider.showProductSalesReport == true) {
             return ProductWiseSalesReportForAdmin();
-          if (sidebarProvider.showBuildSettings == true)
+          }
+          if (sidebarProvider.showBuildSettings == true) {
             return BuildingSettingsForAdmin();
-          if (sidebarProvider.showRouteDetail == true)
-             RouteDetailScreenForAdmin(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,addedRegion: '',);
-
-          return sections[2];
-        case 4:
-          if (sidebarProvider.showAddCoupon == true) return AddCouponScreen();
-
-          return sections[4];
-        case 5:
-          if (admin.showAddProduct == true) return AddProductScreen();
-
-          return sections[5];
-        case 11:
-          if (sidebarProvider.showCustomerDetails == true)
-            return CustomerDetailsForAdmin(
-              customer: dbProvider
-                  .filteredCustomers[sidebarProvider.showCustomerIndex],
+          }
+          if (sidebarProvider.showRouteDetail == true) {
+            return RouteDetailScreenForAdmin(
+              addedByName: widget.addedByName,
+              addedById: widget.addedById,
+              addedByPhone: widget.addedByPhone,
+              addedRegion: '',
             );
-
-          return sections[11];
-
+          }
+          return sections[2]; // RouteHomeScreenForAdmin
+        case 4:
+          if (sidebarProvider.showAddCoupon == true) {
+            return AddCouponScreen();
+          }
+          return sections[4]; // CouponsScreen
+        case 5:
+          if (adminProvider.showAddProduct == true) {
+            return AddProductScreen();
+          }
+          return sections[5]; // ProductScreen
+        case 11:
+          if (sidebarProvider.showCustomerDetails == true) {
+            return CustomerDetailsForAdmin(
+              customer: adminProvider.filteredCustomers[sidebarProvider
+                  .showCustomerIndex],
+            );
+          }
+          return sections[11]; // CustomerScreen
         default:
           return sections[sidebarProvider.selectedIndex];
       }
@@ -175,9 +205,8 @@ class HomeScreenForAdmin extends StatelessWidget {
           children: [
             sidebarProvider.selectedIndex == 10
                 ? IconSidebarForAdmin()
-                : SidebarForAdmin(adminName:addedByName),
+                : SidebarForAdmin(adminName: widget.addedByName),
             sizedBoxWT10,
-            // Main Content
             Expanded(
               child: getMainContent(),
             ),
@@ -187,4 +216,3 @@ class HomeScreenForAdmin extends StatelessWidget {
     );
   }
 }
-
