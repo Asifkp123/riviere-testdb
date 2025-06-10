@@ -108,7 +108,18 @@ class AdminWebProvider with ChangeNotifier {
         .toList();
 
   }
+  void refresh(BuildContext context) {
+    selectedEnquiryBy = null;
+    selectedExecutiveName = null;
+    selectedRoute = null;
+    selectedCityRegion='All';
+    fromEnquiryDate = null;
+    toEnquiryDate = null;
+    print('Refreshing with selectedCityRegion: $selectedCityRegion');
+    notifyListeners();
 
+
+  }
   void performSearch({
     required BuildContext context,
     required DateTime fromDate,

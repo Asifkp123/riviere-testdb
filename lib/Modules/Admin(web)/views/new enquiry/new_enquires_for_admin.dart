@@ -443,21 +443,27 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 15),
-                                Container(
-                                    height: 50,
-                                    width: 50,
-                                    padding: EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      border: Border.all(color: grey),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Center(
-                                      child: Icon(
-                                        Icons.replay,
-                                        size: 30,
-                                        color: black0000,
+                                InkWell(
+                                  onTap: (){
+                                    adminController.refresh(context);
+
+                                  },
+                                  child: Container(
+                                      height: 50,
+                                      width: 50,
+                                      padding: EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        border: Border.all(color: grey),
+                                        shape: BoxShape.circle,
                                       ),
-                                    )),
+                                      child: Center(
+                                        child: Icon(
+                                          Icons.replay,
+                                          size: 30,
+                                          color: black0000,
+                                        ),
+                                      )),
+                                ),
                                 const SizedBox(width: 15),
 
                                 // Download Button
