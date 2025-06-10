@@ -630,7 +630,7 @@ void showDeactivationDialog(
       actions: [
         Consumer<StoreManagerWebProvider>(
           builder: (context, storeManagerProvider, child) {
-            return storeManagerProvider.isCancellingDriver
+            return storeManagerProvider.isCancellingDriver ||storeManagerProvider.isApprovingDriver
                 ? CircularProgressIndicator()
                 : SecondaryButton_Widget(
               text: "Cancel",
@@ -657,18 +657,6 @@ void showDeactivationDialog(
           },
         )
 
-        // TextButton(
-        //   onPressed: () async {
-        //     staffProvider.setTempDeactivation(!isCurrentlyDeactivated);
-        //
-        //     await staffProvider.updateDeactivationStatus(staffId);
-        //
-        //     staffProvider.notifyListeners();
-        //
-        //     Navigator.pop(context);
-        //   },
-        //   child: const Text("OK"),
-        // ),
       ],
     ),
   );

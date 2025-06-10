@@ -2482,6 +2482,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .collection('STOCK_TRANSFER')
           .where("TRANSFER_STATUS", isEqualTo: "Pending")
           .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
+          .where("TYPE", isEqualTo: "wareHouse")
           .get();
 
 
@@ -6573,6 +6574,15 @@ class StoreManagerWebProvider with ChangeNotifier {
   bool isLoadingStock = false;
 
   Future<void> addStockTranferStoreManager() async {
+    print("Selected Route: $selectedRoute");
+    print("Selected Route ID: $selectedRouteId");
+    print("Staff Type: $staffType");
+
+    if(selectedRoute.isEmpty) {
+      print("ERROR: No route selected!");
+      return;
+    }
+
     try {
       isLoadingStock = true;
       notifyListeners();
@@ -6660,13 +6670,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       bool hasUnloadedItems = unloadedProductsWithQuantity.isNotEmpty ||
           hasFiveGallonUnloaded;
 
-      // Validate if any items to transfer
-      if (!hasLoadedItems && !hasUnloadedItems) {
-        print("No items to transfer. Please add quantities.");
-        isLoadingStock = false;
-        notifyListeners();
-        return;
-      }
+
 
       // Determine transfer ID
       String transferId = (hasLoadedItems && hasUnloadedItems)
@@ -6817,19 +6821,21 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       for (var doc in transferDocs.docs) {
         var data = doc.data() as Map<String, dynamic>;
+        String transferType = data["TRANSFER_TYPE"] ?? "";
 
-        await updateStoreManagerStock(data);
+        if (transferType == "LOADED") {
+          // LOADED: Manager decrement, Driver increment
+          await updateStoreManagerStock(data, isDecrement: true);  // Manager stock decrement
+          await updateDriverStock(data, isDecrement: false);        // Driver stock increment
+          print("LOADED transfer processed - Manager decreased, Driver increased");
 
+        } else if (transferType == "UNLOADED") {
+          // UNLOADED: Driver
+          await updateDriverStock(data, isDecrement: true);         // Driver stock decrement
+          await updateStoreManagerStock(data, isDecrement: false);  // Manager stock increment
+          print("UNLOADED transfer processed - Driver decreased, Manager increased");
+        }
 
-        await updateRouteStock(data);
-
-        // // Transfer status approve
-        await doc.reference.update({
-          "TRANSFER_STATUS": "Approved",
-          "APPROVED_BY": currentStaffDetails?.staffId,
-          "APPROVED_DATE": DateTime.now(),
-          "APPROVED_USER_TYPE": currentStaffDetails?.staffJobRole,
-        });
       }
 
 
@@ -6844,8 +6850,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-  Future<void> updateStoreManagerStock(
-      Map<String, dynamic> transferData) async {
+  Future<void> updateStoreManagerStock(Map<String, dynamic> transferData, {required bool isDecrement}) async {
     try {
       String regionId = transferData["REGION_ID"];
 
@@ -6862,13 +6867,17 @@ class StoreManagerWebProvider with ChangeNotifier {
         int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
 
         if (filledBottles > 0 || emptyBottles > 0) {
+
+          // Increment/Decrement based on operation type...
+
+          int filledIncrement = isDecrement ? -filledBottles : filledBottles;
+          int emptyIncrement = isDecrement ? -emptyBottles : emptyBottles;
+
           await FirebaseFirestore.instance.collection("STOCKS")
               .doc(stockId)
               .update({
-            "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(
-                -filledBottles),
-            "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(
-                -emptyBottles),
+            "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledIncrement),
+            "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyIncrement),
             "LAST_UPDATED": Timestamp.now()
           });
 
@@ -6890,10 +6899,11 @@ class StoreManagerWebProvider with ChangeNotifier {
 
               if (filledProductQuery.docs.isNotEmpty) {
                 await filledProductQuery.docs.first.reference.update({
-                  "STOCK": FieldValue.increment(-filledBottles),
+                  "STOCK": FieldValue.increment(filledIncrement),
                   "LAST_UPDATE": Timestamp.now()
                 });
-                print("Reduced $filledBottles filled bottles from Store Manager");
+                String operation = isDecrement ? "Reduced" : "Added";
+                print("$operation $filledBottles filled bottles ${isDecrement ? 'from' : 'to'} Store Manager");
               }
             }
           }
@@ -6914,10 +6924,11 @@ class StoreManagerWebProvider with ChangeNotifier {
 
               if (emptyProductQuery.docs.isNotEmpty) {
                 await emptyProductQuery.docs.first.reference.update({
-                  "STOCK": FieldValue.increment(-emptyBottles),
+                  "STOCK": FieldValue.increment(emptyIncrement),
                   "LAST_UPDATE": Timestamp.now()
                 });
-                print("Reduced $filledBottles filled bottles from Store Manager");
+                String operation = isDecrement ? "Reduced" : "Added";
+                print("$operation $emptyBottles empty bottles ${isDecrement ? 'from' : 'to'} Store Manager");
               }
             }
           }
@@ -6927,6 +6938,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         for (var product in otherProducts) {
           String productId = product["productId"];
           int quantity = product["quantity"];
+          int quantityIncrement = isDecrement ? -quantity : quantity;
 
           QuerySnapshot productQuery = await FirebaseFirestore.instance
               .collection("STOCKS")
@@ -6937,10 +6949,11 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           if (productQuery.docs.isNotEmpty) {
             await productQuery.docs.first.reference.update({
-              "STOCK": FieldValue.increment(-quantity),
+              "STOCK": FieldValue.increment(quantityIncrement),
               "LAST_UPDATE": Timestamp.now()
             });
-            print("Reduced $quantity of ${product["productName"]} from Store Manager");
+            String operation = isDecrement ? "Reduced" : "Added";
+            print("$operation $quantity of ${product["productName"]} ${isDecrement ? 'from' : 'to'} Store Manager");
           }
         }
       } else {
@@ -6951,37 +6964,40 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-  Future<void> updateRouteStock(Map<String, dynamic> transferData) async {
+  Future<void> updateDriverStock(Map<String, dynamic> transferData, {required bool isDecrement}) async {
     try {
       String regionId = transferData["REGION_ID"];
       String routeNumber = transferData["ROUTE_NUMBER"];
 
       QuerySnapshot routeStock = await FirebaseFirestore.instance
           .collection("STOCKS")
-          .where("TYPE", isEqualTo: "ROUTE")
+          .where("TYPE", isEqualTo: "Driver")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where("ROUTE", arrayContains: routeNumber)
           .get();
 
+      print("Driver stock query returned ${routeStock.docs.length} documents");
 
       if (routeStock.docs.isNotEmpty) {
         String stockId = routeStock.docs.first.id;
-
 
         int filledBottles = transferData["FILLED_FIVE_GALLON_BOTTLE"] ?? 0;
         int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
 
         if (filledBottles > 0 || emptyBottles > 0) {
+          // Increment/Decrement based on operation type
+          int filledIncrement = isDecrement ? -filledBottles : filledBottles;
+          int emptyIncrement = isDecrement ? -emptyBottles : emptyBottles;
+
           await FirebaseFirestore.instance.collection("STOCKS")
               .doc(stockId)
               .update({
-            "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(
-                filledBottles),
-            "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(
-                emptyBottles),
+            "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledIncrement),
+            "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyIncrement),
             "LAST_UPDATED": Timestamp.now()
           });
 
+          // Update filled bottles in PRODUCTS subcollection
           if (filledBottles > 0) {
             String? filledProductId = await getProductId(
                 stockId,
@@ -6990,8 +7006,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             );
 
             if (filledProductId != null) {
-              QuerySnapshot filledProductQuery = await FirebaseFirestore
-                  .instance
+              QuerySnapshot filledProductQuery = await FirebaseFirestore.instance
                   .collection("STOCKS")
                   .doc(stockId)
                   .collection("PRODUCTS")
@@ -7000,16 +7015,20 @@ class StoreManagerWebProvider with ChangeNotifier {
 
               if (filledProductQuery.docs.isNotEmpty) {
                 await filledProductQuery.docs.first.reference.update({
-                  "STOCK": FieldValue.increment(filledBottles),
+                  "STOCK": FieldValue.increment(filledIncrement),
                   "LAST_UPDATE": Timestamp.now()
                 });
-                print("Added $filledBottles filled bottles to Route stock");
+                String operation = isDecrement ? "Reduced" : "Added";
+                print("$operation $filledBottles filled bottles ${isDecrement ? 'from' : 'to'} Driver stock");
+              } else {
+                print("Filled bottle product not found in Driver stock - needs to be created");
               }
             } else {
-              print("Filled bottle product not found in Route stock - needs to be created");
+              print("Filled bottle product ID not found");
             }
           }
 
+          // Update empty bottles in PRODUCTS subcollection
           if (emptyBottles > 0) {
             String? emptyProductId = await getProductId(
                 stockId,
@@ -7027,21 +7046,26 @@ class StoreManagerWebProvider with ChangeNotifier {
 
               if (emptyProductQuery.docs.isNotEmpty) {
                 await emptyProductQuery.docs.first.reference.update({
-                  "STOCK": FieldValue.increment(emptyBottles),
+                  "STOCK": FieldValue.increment(emptyIncrement),
                   "LAST_UPDATE": Timestamp.now()
                 });
-                print("Added $emptyBottles empty bottles to Route stock");
+                String operation = isDecrement ? "Reduced" : "Added";
+                print("$operation $emptyBottles empty bottles ${isDecrement ? 'from' : 'to'} Driver stock");
+              } else {
+                print("Empty bottle product not found in Driver stock - needs to be created");
               }
             } else {
-              print("Empty bottle product not found in Route stock - needs to be created");
+              print("Empty bottle product ID not found");
             }
           }
         }
 
+        // Handle other products
         List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
         for (var product in otherProducts) {
           String productId = product["productId"];
           int quantity = product["quantity"];
+          int quantityIncrement = isDecrement ? -quantity : quantity;
 
           QuerySnapshot productQuery = await FirebaseFirestore.instance
               .collection("STOCKS")
@@ -7052,19 +7076,22 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           if (productQuery.docs.isNotEmpty) {
             await productQuery.docs.first.reference.update({
-              "STOCK": FieldValue.increment(quantity),
+              "STOCK": FieldValue.increment(quantityIncrement),
               "LAST_UPDATE": Timestamp.now()
             });
-            print("Added $quantity of ${product["productName"]} to Route stock");
+            String operation = isDecrement ? "Reduced" : "Added";
+            print("$operation $quantity of ${product["productName"]} ${isDecrement ? 'from' : 'to'} Driver stock");
           } else {
-            print("${product["productName"]} product not found in Route stock - needs to be created");
+            print("${product["productName"]} not found in Driver stock - needs to be created");
           }
         }
       } else {
-        print("Could not find Route stock");
+
+        print("Could not find Driver stock");
       }
     } catch (e) {
-      print("Route stock update error: $e");
+
+      print("Driver stock update error: $e");
     }
   }
 

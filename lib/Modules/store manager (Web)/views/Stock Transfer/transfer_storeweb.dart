@@ -1726,8 +1726,100 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                     );
                                   },
                                 ),
+                                ///Others .........
+                                sizedBoxHT10,
+                                Consumer<StoreManagerWebProvider>(
+                                  builder: (context, value, child) {
+                                    return GestureDetector(
+                                      onTap: () {
+                                        value.toggleItemExpansion("Other",sectionType: "unloaded");
+                                      },
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: Column(
+                                          children: [
+                                            Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text(
+                                                  "Other",
+                                                  style: TextStyle(
+                                                    fontSize: font17,
+                                                    fontWeight: wt400,
+                                                    color: black1111,
+                                                  ),
+                                                ),
+                                                Container(
+                                                  height: 28,
+                                                  padding: EdgeInsets.symmetric(horizontal: 3),
+                                                  decoration: BoxDecoration(
+                                                    color: whiteFFFF,
+                                                    borderRadius: BorderRadius.circular(15),
+                                                    border: Border.all(color: black1111),
+                                                  ),
+                                                  child: AnimatedSwitcher(
+                                                    duration: const Duration(milliseconds: 300),
+                                                    transitionBuilder: (child, animation) {
+                                                      return RotationTransition(
+                                                        turns: animation,
+                                                        child: child,
+                                                      );
+                                                    },
+                                                    child: Icon(
+                                                      value.isItemExpanded("Other",sectionType: "unloaded")
+                                                          ? Icons.keyboard_arrow_up
+                                                          : Icons.keyboard_arrow_down,
+                                                      key: ValueKey(value.isItemExpanded("Other",sectionType: "unloaded")),
+                                                      color: black1111,
+                                                      size: 20,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            if (value.isItemExpanded("Other",sectionType: "unloaded"))
+                                              Padding(
+                                                padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                                child: ListView.builder(
+                                                  shrinkWrap: true,
+                                                  physics: NeverScrollableScrollPhysics(),
+                                                  itemCount: value.unloadedList
+                                                      .where((item) => item.subCategoryName  == "Others")
+                                                      .length,
+                                                  itemBuilder: (context, index) {
+                                                    final petBottlesLoadingList = value.unloadedList
+                                                        .where((item) => item.subCategoryName  == "Others")
+                                                        .toList();
+                                                    final item = petBottlesLoadingList[index];
+                                                    return Padding(
+                                                      padding: EdgeInsets.only(bottom: 10),
+                                                      child: ProductsWidget(
+                                                        controller: item.controller,
+                                                        iconData: Icons.arrow_upward_outlined,
+                                                        productColor: redD0CA,
+                                                        backgroundColor: Colors.white,
+                                                        quantityBoxColor: whiteF7F7,
+                                                        bottleText: item.productName,
+                                                        packageImagePath: 'assets/icons/package-received.png',
+                                                        productId: item.productId,
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
 
                               ],
+
                             ),
                           sizedBoxHT5,
 
