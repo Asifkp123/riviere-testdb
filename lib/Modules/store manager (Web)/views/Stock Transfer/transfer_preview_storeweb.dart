@@ -16,6 +16,9 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../homeScreen/home_screen.dart';
 
 class TransferPreviewStoreweb extends StatelessWidget {
+
+
+
   TransferPreviewStoreweb({super.key});
 
   @override
@@ -36,8 +39,10 @@ class TransferPreviewStoreweb extends StatelessWidget {
     final stockDetails = stockProvider.stockTransferData;
     List<Map<String, dynamic>> loadedPetBottles = [];
     List<Map<String, dynamic>> loadedAccessories = [];
+    List<Map<String, dynamic>> loadedOthers = [];
     List<Map<String, dynamic>> unloadedPetBottles = [];
     List<Map<String, dynamic>> unloadedAccessories = [];
+    List<Map<String, dynamic>> unloadedOthers = [];
 
     if (stockProvider.stockTransferData?.otherProducts != null) {
       // Convert to the correct type before use
@@ -55,6 +60,8 @@ class TransferPreviewStoreweb extends StatelessWidget {
               loadedPetBottles.add(Map<String, dynamic>.from(product));
             } else if (category == 'Accessories') {
               loadedAccessories.add(Map<String, dynamic>.from(product));
+            } else if (category == 'Others') { // Handle Others category
+              loadedOthers.add(Map<String, dynamic>.from(product));
             }
           }
         }
@@ -62,8 +69,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
 
       // Safely access and cast the 'unloaded' list
       if (otherProducts.containsKey('UNLOADED')) {
-        List<dynamic> unloadedProducts =
-            otherProducts['UNLOADED'] as List<dynamic>;
+        List<dynamic> unloadedProducts = otherProducts['UNLOADED'] as List<dynamic>;
 
         for (var product in unloadedProducts) {
           if (product is Map) {
@@ -72,6 +78,8 @@ class TransferPreviewStoreweb extends StatelessWidget {
               unloadedPetBottles.add(Map<String, dynamic>.from(product));
             } else if (category == 'Accessories') {
               unloadedAccessories.add(Map<String, dynamic>.from(product));
+            } else if (category == 'Others') { // Handle Others category
+              unloadedOthers.add(Map<String, dynamic>.from(product));
             }
           }
         }
@@ -93,10 +101,10 @@ class TransferPreviewStoreweb extends StatelessWidget {
 
     if (hasLoadedItems && !hasUnloadedItems) {
       petBottlesToShow = loadedPetBottles;
-      accessoriesToShow = loadedAccessories;
+      accessoriesToShow = [...loadedAccessories, ...loadedOthers];
     } else if (!hasLoadedItems && hasUnloadedItems) {
       petBottlesToShow = unloadedPetBottles;
-      accessoriesToShow = unloadedAccessories;
+      accessoriesToShow = [...unloadedAccessories, ...unloadedOthers];
     } else if (hasLoadedItems && hasUnloadedItems) {
       Map<String, dynamic> remainingInventory =
           stockProvider.calculateRemainingInventory(
@@ -425,7 +433,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
                                             color: whiteFFFF,
                                           ),
                                           child: Image.asset(
-                                              PetBottlesImages[index],
+                                              'assets/petBottles/petBottle.png',
                                               scale: 3),
                                         ),
                                         Text_Widget(
@@ -500,7 +508,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
                                             color: whiteFFFF,
                                           ),
                                           child: Image.asset(
-                                              PetBottlesImages[index],
+                                              'assets/petBottles/petBottle.png',
                                               scale: 3),
                                         ),
                                         Text_Widget(

@@ -1746,45 +1746,127 @@ class AdminProvider with ChangeNotifier {
   }
 
   // Update Staff Image
+  // Future<void> updateStaffImage(String staffId) async {
+  //   try {
+  //     if (selectedStaffImage == null) {
+  //       print("No new image selected");
+  //       return;
+  //     }
+  //
+  //     DocumentSnapshot staffDoc =
+  //     await db.collection("STAFF_DETAILS").doc(staffId).get();
+  //     if (staffDoc.exists) {
+  //       String? oldImageUrl = staffDoc["STAFF_IMAGE"];
+  //       if (oldImageUrl != null && oldImageUrl.isNotEmpty) {
+  //         await FirebaseStorage.instance.refFromURL(oldImageUrl).delete();
+  //       }
+  //     }
+  //     print(staffImageUrl);
+  //     print("cwdeecfe");
+  //
+  //     String fileName = DateTime
+  //         .now()
+  //         .millisecondsSinceEpoch
+  //         .toString();
+  //     Reference ref =
+  //     FirebaseStorage.instance.ref().child("staff/$fileName.jpg");
+  //
+  //     UploadTask uploadTask = ref.putData(
+  //         selectedStaffImage!, SettableMetadata(contentType: 'image/jpeg'));
+  //     TaskSnapshot taskSnapshot = await uploadTask;
+  //     String newImageUrl = await taskSnapshot.ref.getDownloadURL();
+  //
+  //     await db.collection("STAFF_DETAILS").doc(staffId).update({
+  //       "STAFF_IMAGE": newImageUrl,
+  //     });
+  //
+  //     selectedStaffImage = null;
+  //     notifyListeners();
+  //
+  //     print("Staff image updated successfully!");
+  //   } catch (e) {
+  //     print("Error updating staff image: $e");
+  //   }
+  // }
+
+
+
   Future<void> updateStaffImage(String staffId) async {
     try {
-      if (selectedStaffImage == null) {
-        print("No new image selected");
+      // Get existing staff document first
+      DocumentSnapshot staffDoc =
+      await db.collection("STAFF_DETAILS").doc(staffId).get();
+
+      if (!staffDoc.exists) {
+        print("Staff document not found");
         return;
       }
 
-      DocumentSnapshot staffDoc =
-      await db.collection("STAFF_DETAILS").doc(staffId).get();
-      if (staffDoc.exists) {
-        String? oldImageUrl = staffDoc["STAFF_IMAGE"];
-        if (oldImageUrl != null && oldImageUrl.isNotEmpty) {
-          await FirebaseStorage.instance.refFromURL(oldImageUrl).delete();
+      String? existingImageUrl = staffDoc["STAFF_IMAGE"];
+
+      // If no new image is selected, preserve the existing image URL
+      if (selectedStaffImage == null) {
+        print("No new image selected, keeping existing image");
+        staffImageUrl = existingImageUrl; // Preserve existing image URL
+        notifyListeners();
+        return;
+      }
+
+      // If there's a new image selected, proceed with upload
+      // Delete old image if it exists
+      if (existingImageUrl != null && existingImageUrl.isNotEmpty) {
+        try {
+          await FirebaseStorage.instance.refFromURL(existingImageUrl).delete();
+          print("Old image deleted successfully");
+        } catch (e) {
+          print("Error deleting old image: $e");
+          // Continue with upload even if deletion fails
         }
       }
-      print("cwdeecfe");
 
-      String fileName = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
-      Reference ref =
-      FirebaseStorage.instance.ref().child("staff/$fileName.jpg");
+      print("Uploading new image...");
+
+      // Upload new image
+      String fileName = DateTime.now().millisecondsSinceEpoch.toString();
+      Reference ref = FirebaseStorage.instance.ref().child("staff/$fileName.jpg");
 
       UploadTask uploadTask = ref.putData(
-          selectedStaffImage!, SettableMetadata(contentType: 'image/jpeg'));
+          selectedStaffImage!,
+          SettableMetadata(contentType: 'image/jpeg')
+      );
+
       TaskSnapshot taskSnapshot = await uploadTask;
       String newImageUrl = await taskSnapshot.ref.getDownloadURL();
 
+      // Update Firestore with new image URL
       await db.collection("STAFF_DETAILS").doc(staffId).update({
         "STAFF_IMAGE": newImageUrl,
       });
 
+      // Update local variables
+      staffImageUrl = newImageUrl;
       selectedStaffImage = null;
       notifyListeners();
 
       print("Staff image updated successfully!");
+
     } catch (e) {
       print("Error updating staff image: $e");
+    }
+  }
+
+// Additional helper method to load existing image when editing
+  Future<void> loadExistingStaffImage(String staffId) async {
+    try {
+      DocumentSnapshot staffDoc =
+      await db.collection("STAFF_DETAILS").doc(staffId).get();
+
+      if (staffDoc.exists) {
+        staffImageUrl = staffDoc["STAFF_IMAGE"];
+        notifyListeners();
+      }
+    } catch (e) {
+      print("Error loading existing staff image: $e");
     }
   }
 
@@ -1895,7 +1977,7 @@ class AdminProvider with ChangeNotifier {
 
       var datas = await db
           .collection("STAFF_DETAILS")
-          .orderBy("STAFF_ID", descending: true)
+          .orderBy("STAFF_ID", descending: true).limit(20)
           .get();
 
       if (datas.docs.isNotEmpty) {
@@ -1935,7 +2017,18 @@ class AdminProvider with ChangeNotifier {
           if (map['VACATION_TO'] != null && map['VACATION_TO'] is Timestamp) {
             vacationTo = DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate());
           }
-// In SalesManagerMainProvider
+          String region = '';
+          if (map['STAFF_REGION'] != null && map['STAFF_REGION'].toString().isNotEmpty) {
+            region = map['STAFF_REGION'].toString();
+          } else {
+            region = "Al Ain"; // default value if null or empty
+          }
+          String regionId = '';
+          if (map['STAFF_REGION_ID'] != null && map['STAFF_REGION_ID'].toString().isNotEmpty) {
+            region = map['STAFF_REGION_ID'].toString();
+          } else {
+            region = "Al Ain"; // default value if null or empty
+          }
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
@@ -2267,65 +2360,186 @@ class AdminProvider with ChangeNotifier {
 
   // Edit StaffDetails...........
 
-  Future<void> editStaffDetails(BuildContext context, staffId) async {
-    String regionId = '';
-    for (RegionModel region in regionModelList) {
-      if (region.regionName == _selectedRegion) {
-        regionId = region.regionId;
-        break;
-      }
-    }
-
-    // Get route ID
-    List<String> selectedRouteIds = [];
-    for (String routeNo in _selectedRoutes) {
-      for (RouteDetails route in routeDetailsList) {
-        if (route.routeNo == routeNo) {
-          selectedRouteIds.add(route.routeId);
+  // Future<void> editStaffDetails(BuildContext context, staffId) async {
+  //   String regionId = '';
+  //   for (RegionModel region in regionModelList) {
+  //     if (region.regionName == _selectedRegion) {
+  //       regionId = region.regionId;
+  //       break;
+  //     }
+  //   }
+  //
+  //   // Get route ID
+  //   List<String> selectedRouteIds = [];
+  //   for (String routeNo in _selectedRoutes) {
+  //     for (RouteDetails route in routeDetailsList) {
+  //       if (route.routeNo == routeNo) {
+  //         selectedRouteIds.add(route.routeId);
+  //         break;
+  //       }
+  //     }
+  //   }
+  //   // staffImageUrl = await uploadStaffImageToFirebase();
+  //
+  //   Map<String, dynamic> editStaff = {
+  //     "STAFF_JOB_ROLE": _selectedJobRole,
+  //     "STAFF_ID": staffId,
+  //     "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text,
+  //     "STAFF_EMIRATES_ID": staffEmiratesIdController.text,
+  //     "STAFF_REGION_ID": regionId,
+  //     "STAFF_REGION": _selectedRegion,
+  //     "STAFF_NAME": staffNameController.text,
+  //     "STAFF_IMAGE": staffImageUrl,
+  //     "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
+  //     "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
+  //     "STAFF_ROUTE": _selectedRoutes,
+  //     "STAFF_ROUTE_ID": selectedRouteIds,
+  //     "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES",
+  //     "ADDED_BY": '',
+  //     "ADDED_TIME": DateTime.now(),
+  //   };
+  //
+  //   Future.microtask(() {
+  //     db
+  //         .collection("STAFF_DETAILS")
+  //         .doc(staffId)
+  //         .set(editStaff, SetOptions(merge: true));
+  //   });
+  //
+  //   // Log Collection,
+  //   String logId = DateTime.now().millisecondsSinceEpoch.toString();db
+  //       .collection("STAFF_DETAILS")
+  //       .doc(staffId)
+  //       .collection("LOGS")
+  //       .doc(logId)
+  //       .set({
+  //     "EDITED_BY": '',
+  //     "EDITED_TIME": DateTime.now(),
+  //   });
+  //   getStaffDetails();
+  //   notifyListeners();
+  // }
+  Future<void> editStaffDetails(BuildContext context, String staffId) async {
+    try {
+      String regionId = '';
+      for (RegionModel region in regionModelList) {
+        if (region.regionName == _selectedRegion) {
+          regionId = region.regionId;
           break;
         }
       }
-    }
-    // staffImageUrl = await uploadStaffImageToFirebase();
 
-    Map<String, dynamic> editStaff = {
-      "STAFF_JOB_ROLE": _selectedJobRole,
-      "STAFF_ID": staffId,
-      "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text,
-      "STAFF_EMIRATES_ID": staffEmiratesIdController.text,
-      "STAFF_REGION_ID": regionId,
-      "STAFF_REGION": _selectedRegion,
-      "STAFF_NAME": staffNameController.text,
-      "STAFF_IMAGE": staffImageUrl,
-      "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
-      "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
-      "STAFF_ROUTE": _selectedRoutes,
-      "STAFF_ROUTE_ID": selectedRouteIds,
-      "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES",
-      "ADDED_BY": '',
-      "ADDED_TIME": DateTime.now(),
-    };
+      // Get route ID
+      List<String> selectedRouteIds = [];
+      for (String routeNo in _selectedRoutes) {
+        for (RouteDetails route in routeDetailsList) {
+          if (route.routeNo == routeNo) {
+            selectedRouteIds.add(route.routeId);
+            break;
+          }
+        }
+      }
 
-    Future.microtask(() {
-      db
+      // Handle image update logic
+      String? finalImageUrl;
+
+      if (selectedStaffImage != null) {
+        // New image selected - upload it
+        finalImageUrl = await uploadStaffImageToFirebase();
+      } else {
+        // No new image selected - get existing image URL from database
+        DocumentSnapshot staffDoc = await db.collection("STAFF_DETAILS").doc(staffId).get();
+        if (staffDoc.exists) {
+          finalImageUrl = staffDoc["STAFF_IMAGE"];
+        }
+      }
+
+      Map<String, dynamic> editStaff = {
+        "STAFF_JOB_ROLE": _selectedJobRole,
+        "STAFF_ID": staffId,
+        "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text,
+        "STAFF_EMIRATES_ID": staffEmiratesIdController.text,
+        "STAFF_REGION_ID": regionId,
+        "STAFF_REGION": _selectedRegion,
+        "STAFF_NAME": staffNameController.text,
+        "STAFF_IMAGE": finalImageUrl, // Use the determined image URL
+        "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
+        "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
+        "STAFF_ROUTE": _selectedRoutes,
+        "STAFF_ROUTE_ID": selectedRouteIds,
+        "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES",
+        "ADDED_BY": '',
+        "ADDED_TIME": DateTime.now(),
+      };
+
+      await db
           .collection("STAFF_DETAILS")
           .doc(staffId)
           .set(editStaff, SetOptions(merge: true));
-    });
 
-    // Log Collection,
-    String logId = DateTime.now().millisecondsSinceEpoch.toString();db
-        .collection("STAFF_DETAILS")
-        .doc(staffId)
-        .collection("LOGS")
-        .doc(logId)
-        .set({
-      "EDITED_BY": '',
-      "EDITED_TIME": DateTime.now(),
-    });
-    getStaffDetails();
-    notifyListeners();
+      // Log Collection
+      String logId = DateTime.now().millisecondsSinceEpoch.toString();
+      await db
+          .collection("STAFF_DETAILS")
+          .doc(staffId)
+          .collection("LOGS")
+          .doc(logId)
+          .set({
+        "EDITED_BY": '',
+        "EDITED_TIME": DateTime.now(),
+      });
+
+      // Update local staffImageUrl for UI
+      staffImageUrl = finalImageUrl;
+
+      // Clear selected image after successful edit
+      selectedStaffImage = null;
+
+      await getStaffDetails();
+      notifyListeners();
+
+      print("Staff details edited successfully");
+
+    } catch (e) {
+      print("Error editing staff details: $e");
+    }
   }
+
+
+  // Call this function when you start editing a staff member
+  Future<void> loadStaffForEditing(String staffId) async {
+    try {
+      DocumentSnapshot staffDoc = await db.collection("STAFF_DETAILS").doc(staffId).get();
+
+      if (staffDoc.exists) {
+        Map<String, dynamic> data = staffDoc.data() as Map<String, dynamic>;
+
+        // Load existing data into controllers and variables
+        staffEmployeeIdController.text = data["STAFF_EMPLOYEE_ID"] ?? '';
+        staffEmiratesIdController.text = data["STAFF_EMIRATES_ID"] ?? '';
+        staffNameController.text = data["STAFF_NAME"] ?? '';
+        staffPhoneNumberController.text = data["STAFF_PHONE_NUMBER"] ?? '';
+        staffWhatsappController.text = data["STAFF_WHATSAPP_NUMBER"] ?? '';
+
+        _selectedRegion = data["STAFF_REGION"] ?? '';
+        _selectedJobRole = data["STAFF_JOB_ROLE"] ?? '';
+        _selectedRoutes = List<String>.from(data["STAFF_ROUTE"] ?? []);
+
+        // Load existing image URL
+        staffImageUrl = data["STAFF_IMAGE"];
+
+        // Clear any previously selected new image
+        selectedStaffImage = null;
+
+        _tempDeactivationStatus = data["ACTIVE_CUSTOMER"] == "NO";
+
+        notifyListeners();
+      }
+    } catch (e) {
+      print("Error loading staff for editing: $e");
+    }
+  }
+
 
   // Customer Deactive RadioButton........
 
@@ -3493,6 +3707,19 @@ class AdminProvider with ChangeNotifier {
   void backToPreviousPage() {
     showAddProduct = false;
     notifyListeners();
+  }
+
+
+  void searchStaff(String item) {
+    if (item != '') {
+      _filteredStaffList = addStaffDetailsList.where((element) =>
+          element.staffName.toLowerCase().contains(item.toLowerCase())
+      ).toList();
+      notifyListeners();
+    } else {
+      _filteredStaffList = addStaffDetailsList;
+      notifyListeners();
+    }
   }
 
   // Controllers................
