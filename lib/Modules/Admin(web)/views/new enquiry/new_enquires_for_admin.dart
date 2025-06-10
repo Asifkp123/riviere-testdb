@@ -53,7 +53,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
       body: Column(
         children: [
           SizedBox(
-            height: height/1.09,
+            height: height/1.13,
             child: Container(
               decoration: BoxDecoration(
                 color: whiteFFFF,
@@ -558,32 +558,33 @@ class NewEnquiresForAdmin extends StatelessWidget {
               ),
             ),
           ),
-          sizedBoxHT10,
+          sizedBoxHT3,
           Padding(
-            padding: const EdgeInsets.all(16),
-            child: _buildPagination(adminController.enquiriesList,context)
+            padding: const EdgeInsets.only(top: 10),
+            child: _buildPagination(context)
           ),
         ],
       ),
     );
   }
 
-  Widget getContentForSelectedCategory(BuildContext context, String category,
-      double width) {
-    final adminController = Provider.of<PaginationProvider>(context);
-    final paginatedEnquiries = adminController.getPaginatedEnquiries();
+  Widget getContentForSelectedCategory(BuildContext context, String category, double width) {
+    final adminController = Provider.of<AdminWebProvider>(context);
+    final paginationProvider = Provider.of<PaginationProvider>(context);
+    final paginatedEnquiries = paginationProvider.getPaginatedEnquiries(adminController.filterEnquiriesList);
     print('getContentForSelectedCategory called with category: $category');
+
     switch (category) {
       case "All":
-        return allContent(context, 'All',paginatedEnquiries);
+        return allContent(context, 'All', paginatedEnquiries);
       case "Abu Dhabi":
-        return allContent(context, 'Abu Dhabi',paginatedEnquiries);
+        return allContent(context, 'Abu Dhabi', paginatedEnquiries);
       case "Dubai":
-        return allContent(context, 'Dubai',paginatedEnquiries);
+        return allContent(context, 'Dubai', paginatedEnquiries);
       case "Ajman":
-        return allContent(context, 'Ajman',paginatedEnquiries);
+        return allContent(context, 'Ajman', paginatedEnquiries);
       case "Al Ain":
-        return allContent(context, 'Al Ain',paginatedEnquiries);
+        return allContent(context, 'Al Ain', paginatedEnquiries);
       default:
         return const Center(child: Text("No Orders Available"));
     }
@@ -591,53 +592,56 @@ class NewEnquiresForAdmin extends StatelessWidget {
 
 
 
-  Widget _buildPagination(List<dynamic> enquiriesList,BuildContext context) {
-    final int totalItems = enquiriesList.length;
-    final int itemsPerPage = 10; // Adjust as needed
+  Widget _buildPagination(BuildContext context) {
+    final paginationProvider = Provider.of<PaginationProvider>(context);
+    final adminController = Provider.of<AdminWebProvider>(context);
+    final int totalItems = adminController.filterEnquiriesList.length; // Use filterEnquiriesList
+    final int itemsPerPage = 10;
     final int totalPages = (totalItems / itemsPerPage).ceil();
-    final int currentPage = 1; // Replace with your state management for current page
+    final int currentPage = paginationProvider.currentPage;
+
+    print('Pagination: Total Items: $totalItems, Total Pages: $totalPages, Current Page: $currentPage');
 
     return Container(
       constraints: BoxConstraints(
-        maxWidth: MediaQuery.of(context).size.width - 32, // Account for padding
+        maxWidth: MediaQuery.of(context).size.width - 32,
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Previous Button
             _buildPageButton(
               icon: Icons.chevron_left,
               onPressed: currentPage > 1
                   ? () {
-                // Update current page logic
-                // e.g., adminController.setCurrentPage(currentPage - 1);
+                print('Previous button pressed, currentPage: $currentPage');
+                paginationProvider.previousPage();
               }
                   : null,
             ),
-            // Page Numbers (limited to avoid overflow)
             ...List.generate(
-              totalPages > 5 ? 5 : totalPages, // Show up to 5 pages
+              totalPages > 5 ? 5 : totalPages,
                   (index) {
-                final pageNumber = index + 1;
+                int startPage = currentPage > 3 ? currentPage - 2 : 1;
+                if (startPage + 4 > totalPages) startPage = (totalPages - 4).clamp(1, totalPages);
+                final pageNumber = startPage + index;
                 return _buildPageButton(
                   text: pageNumber.toString(),
                   isSelected: pageNumber == currentPage,
                   onPressed: () {
-                    // Update current page logic
-                    // e.g., adminController.setCurrentPage(pageNumber);
+                    print('Selecting page: $pageNumber');
+                    paginationProvider.setPage(pageNumber);
                   },
                 );
               },
             ),
-            // Next Button
             _buildPageButton(
               icon: Icons.chevron_right,
               onPressed: currentPage < totalPages
                   ? () {
-                // Update current page logic
-                // e.g., adminController.setCurrentPage(currentPage + 1);
+                print('Next button pressed, currentPage: $currentPage, totalPages: $totalPages');
+                paginationProvider.nextPage(totalPages);
               }
                   : null,
             ),
