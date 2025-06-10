@@ -15,16 +15,16 @@ import '../../controllers/pagination_provider.dart';
 import '../../widgets/custom_dropdown_widget.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
 import 'dart:math' as math;
-// ignore: must_be_immutable
+
 class NewEnquiresForAdmin extends StatelessWidget {
   NewEnquiresForAdmin({super.key});
-
 
   List<String> enquiryBy = [
     'Sales Executive',
     'Call Center',
     'Sales Man',
   ];
+
   final List<FilterItem> statusItems = [
     FilterItem(name: 'Enquiries', count: 100),
     FilterItem(name: 'Approved Enquiries', count: 40),
@@ -461,48 +461,53 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                 const SizedBox(width: 15),
 
                                 // Download Button
-                                Container(
-                                  height: 50,
-                                  width: 200,
-                                  padding: EdgeInsets.symmetric(
-                                      horizontal:
-                                      MediaQuery
-                                          .of(context)
-                                          .size
-                                          .width / 106.6),
-                                  decoration: BoxDecoration(
-                                    color: blue3F9D,
-                                    borderRadius: BorderRadius.circular(30),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                        color: Color(0xFF333333),
-                                        offset: Offset(0, 4),
-                                        blurRadius: 10,
-                                        spreadRadius: -2,
-                                      ),
-                                    ],
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Image.asset(
-                                        "assets/images/excel icon.png",
-                                        width: 35,
-                                        height: 35,
-                                      ),
-                                      SizedBox(
-                                          width: MediaQuery
-                                              .of(context)
-                                              .size
-                                              .width /
-                                              300),
-                                      Text_Widget(
-                                        text: "Download",
-                                        fontSize: 18,
-                                        fontweight: wt500,
-                                        color: whiteFFFF,
-                                      ),
-                                    ],
+                                InkWell(
+                                  onTap: (){
+                                    adminController.downloadFilteredEnquiriesAsExcel();
+                                  },
+                                  child: Container(
+                                    height: 50,
+                                    width: 200,
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal:
+                                        MediaQuery
+                                            .of(context)
+                                            .size
+                                            .width / 106.6),
+                                    decoration: BoxDecoration(
+                                      color: blue3F9D,
+                                      borderRadius: BorderRadius.circular(30),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: Color(0xFF333333),
+                                          offset: Offset(0, 4),
+                                          blurRadius: 10,
+                                          spreadRadius: -2,
+                                        ),
+                                      ],
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Image.asset(
+                                          "assets/images/excel icon.png",
+                                          width: 35,
+                                          height: 35,
+                                        ),
+                                        SizedBox(
+                                            width: MediaQuery
+                                                .of(context)
+                                                .size
+                                                .width /
+                                                300),
+                                        Text_Widget(
+                                          text: "Download",
+                                          fontSize: 18,
+                                          fontweight: wt500,
+                                          color: whiteFFFF,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ],
@@ -590,8 +595,6 @@ class NewEnquiresForAdmin extends StatelessWidget {
     }
   }
 
-
-
   Widget _buildPagination(BuildContext context) {
     return Consumer<PaginationProvider>(
       builder: (context, paginationProvider, child) {
@@ -619,9 +622,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
                     print('Previous button pressed, currentPage: $currentPage');
                     paginationProvider.previousPage(totalItems: totalItems);
                   }
-                      : () {
-                    print('Previous button disabled, currentPage: $currentPage');
-                  },
+                      : null,
                 ),
                 ...List.generate(
                   totalPages > 5 ? 5 : totalPages,
@@ -646,9 +647,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
                     print('Next button pressed, currentPage: $currentPage, totalPages: $totalPages');
                     paginationProvider.nextPage(totalItems);
                   }
-                      : () {
-                    print('Next button disabled, currentPage: $currentPage, totalPages: $totalPages');
-                  },
+                      : null,
                 ),
               ],
             ),
@@ -695,5 +694,4 @@ class NewEnquiresForAdmin extends StatelessWidget {
       ),
     );
   }
-
 }

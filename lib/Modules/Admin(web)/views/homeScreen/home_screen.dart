@@ -53,7 +53,7 @@ import '../manageNotificationScreen/manageNotificationsScreee.dart';
 import '../new enquiry/new_enquires_for_admin.dart';
 import '../routes/routeDetailScreen_for_admin.dart';
 
-class HomeScreenForAdmin extends StatelessWidget {
+class HomeScreenForAdmin extends StatefulWidget {
   String addedById, addedByName, addedByPhone;
 
   HomeScreenForAdmin({super.key,
@@ -62,8 +62,14 @@ class HomeScreenForAdmin extends StatelessWidget {
     required this.addedByPhone,
   });
 
+  @override
+  State<HomeScreenForAdmin> createState() => _HomeScreenForAdminState();
+}
+
+class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
   final List<Widget> sections = [
     NewEnquiresForAdmin(),
+
     PhoneOrdersHomeForAdmin(),
     RouteHomeScreenForAdmin(),
 
@@ -131,8 +137,8 @@ class HomeScreenForAdmin extends StatelessWidget {
         !adminWebProvider.isenquiryListLoading) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         adminWebProvider.fetchEnquiries(
-          "SAVED", // Adjust status as needed
-          DateTime.now().subtract(Duration(days: 30)),
+          'SAVED',
+          DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
           DateTime.now(),
         );
       });
@@ -160,9 +166,9 @@ class HomeScreenForAdmin extends StatelessWidget {
           }
           if (sidebarProvider.showRouteDetail == true) {
             return RouteDetailScreenForAdmin(
-              addedByName: addedByName,
-              addedById: addedById,
-              addedByPhone: addedByPhone,
+              addedByName: widget.addedByName,
+              addedById: widget.addedById,
+              addedByPhone: widget.addedByPhone,
               addedRegion: '',
             );
           }
@@ -199,7 +205,7 @@ class HomeScreenForAdmin extends StatelessWidget {
           children: [
             sidebarProvider.selectedIndex == 10
                 ? IconSidebarForAdmin()
-                : SidebarForAdmin(adminName: addedByName),
+                : SidebarForAdmin(adminName: widget.addedByName),
             sizedBoxWT10,
             Expanded(
               child: getMainContent(),
