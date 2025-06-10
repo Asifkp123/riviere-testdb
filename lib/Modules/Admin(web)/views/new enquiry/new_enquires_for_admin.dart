@@ -356,13 +356,16 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                           fontWeight: wt400,
                                           selectedValue: adminController
                                               .selectedEnquiryBy,
-                                          onChanged: (val) =>
-                                              adminController.setSelectedEnquiryBy(
-                                                  val),
+                                          onChanged: (val) async {
+                                            adminController.setSelectedEnquiryBy(val);
+                                            await adminController.fetchExecutivesByRegion(
+                                                adminController.selectedCityRegion,val!
+                                            );
+                                          },
                                           items: const [
                                             'Sales Executive',
-                                            'Call Center',
-                                            'SalesMan',
+                                            'Customer Care',
+                                            'Salesman',
                                           ],
                                           showShadow: true,
                                         ),

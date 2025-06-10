@@ -48,10 +48,10 @@ class AdminWebProvider with ChangeNotifier {
   String get selectedCity => selectedCityRegion;
   List<String> executiveList = [];
 
-  Future<void> fetchExecutivesByRegion(String region) async {
+  Future<void> fetchExecutivesByRegion(String region,String role) async {
     var query = FirebaseFirestore.instance
         .collection('STAFF_DETAILS')
-        .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive');
+        .where('STAFF_JOB_ROLE', isEqualTo: role);
 
     if (region.isNotEmpty && region.toLowerCase() != 'all') {
       query = query.where('STAFF_REGION', isEqualTo: region);
@@ -78,7 +78,7 @@ class AdminWebProvider with ChangeNotifier {
 
   );
   notifyListeners();
-  fetchExecutivesByRegion(selectedCityRegion);
+  // fetchExecutivesByRegion(selectedCityRegion);
 
   }
   String? selectedEnquiryBy;
@@ -170,7 +170,7 @@ class AdminWebProvider with ChangeNotifier {
     final customSheet = excel['Sheet1'];
 
     // Title row
-    customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value = 'Credit Settlement Report';
+    customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value = 'Enquiry Details Report';
 
     // Date filter row
     customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value =
