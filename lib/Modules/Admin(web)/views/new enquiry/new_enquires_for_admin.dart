@@ -3,25 +3,22 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/views/new%20enquiry/all_new_enquiry_for_admin.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/fontWeights.dart';
+import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../controllers/admin_controllers.dart';
+import '../../controllers/pagination_provider.dart';
 import '../../widgets/custom_dropdown_widget.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
-
+import 'dart:math' as math;
 // ignore: must_be_immutable
 class NewEnquiresForAdmin extends StatelessWidget {
   NewEnquiresForAdmin({super.key});
 
-  List<String> generateRoutes() {
-    return List.generate(
-      55,
-      (index) => 'Route-${101 + index}',
-    );
-  }
 
   List<String> enquiryBy = [
     'Sales Executive',
@@ -36,482 +33,655 @@ class NewEnquiresForAdmin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final selectedCategory = Provider.of<AdminProvider>(context);
+    final adminController = Provider.of<AdminWebProvider>(context);
+    final width = MediaQuery
+        .of(context)
+        .size
+        .width;
+    final height = MediaQuery
+        .of(context)
+        .size
+        .height;
+    final selectedCategory = Provider.of<AdminWebProvider>(context);
     final dateProvider = Provider.of<AdminProvider>(context);
+    final pagePro = Provider.of<PaginationProvider>(context);
+
+
 
     return Scaffold(
       backgroundColor: whiteFFFF,
-      body: Container(
-        decoration: BoxDecoration(
-          color: whiteFFFF,
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF000000).withOpacity(0.1),
-              offset: const Offset(0, 10),
-              blurRadius: 10,
-              spreadRadius: -10,
-            ),
-            BoxShadow(
-              color: const Color(0xFF000000).withOpacity(0.2),
-              offset: const Offset(0, 20),
-              blurRadius: 20,
-              spreadRadius: -20,
-            ),
-          ],
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text_Widget(
-                    text: 'New Enquires',
-                    fontSize: 22,
-                    fontweight: wt500,
-                    color: black1111,
+      body: Column(
+        children: [
+          SizedBox(
+            height: height/1.09,
+            child: Container(
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF000000).withOpacity(0.1),
+                    offset: const Offset(0, 10),
+                    blurRadius: 10,
+                    spreadRadius: -10,
                   ),
-                  Container(
-                    width: width / 8,
-                    height: 44,
-                    padding: const EdgeInsets.fromLTRB(15, 10, 18, 10),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      border: Border.all(color: grey9B9B),
-                      borderRadius: BorderRadius.circular(30),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x1A000000),
-                          offset: Offset(0, 4),
-                          blurRadius: 10,
-                          spreadRadius: -2,
-                        ),
-                        BoxShadow(
-                          color: Color(0x33000000),
-                          offset: Offset(0, 4),
-                          blurRadius: 10,
-                          spreadRadius: -2,
-                        ),
-                      ],
-                    ),
-                    child: const TextField(
-                      textAlign: TextAlign.start,
-                      textAlignVertical: TextAlignVertical.center,
-                      decoration: InputDecoration(
-                        contentPadding: EdgeInsets.symmetric(vertical: 10),
-                        hintText: "Search here",
-                        hintStyle: TextStyle(color: grey5454),
-                        border: InputBorder.none,
-                        prefixIcon: Icon(Icons.search, color: black1111),
-                      ),
-                    ),
+                  BoxShadow(
+                    color: const Color(0xFF000000).withOpacity(0.2),
+                    offset: const Offset(0, 20),
+                    blurRadius: 20,
+                    spreadRadius: -20,
                   ),
                 ],
+                borderRadius: BorderRadius.circular(10),
               ),
-              sizedBoxHT10,
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: const BoxDecoration(
-                  color: whiteFFFF,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Color(0x1A000000),
-                      offset: Offset(1, 4),
-                      blurRadius: 15,
-                      spreadRadius: 0,
-                    ),
-                  ],
-                ),
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
                 child: Column(
                   children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Expanded(
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: FilterButtonsForAdmin(
-                              unSelectedColor: whiteFFFF,
-                              borderColor: grey9B9B,
-                              unSelectedTextColor: grey5454,
-                              items: [
-                                FilterItem(name: 'All', count: 15),
-                                FilterItem(name: 'Abu Dhabi', count: 10),
-                                FilterItem(name: 'Sharjah', count: 5),
-                                FilterItem(name: 'Ajman', count: 5),
-                                FilterItem(name: 'Al Ain', count: 5),
-                              ],
-                              onItemSelected: (item) {
-                                selectedCategory.setSelectedCity(item.name);
-                              },
+                        Text_Widget(
+                          text: 'New Enquires',
+                          fontSize: 22,
+                          fontweight: wt500,
+                          color: black1111,
+                        ),
+                        Container(
+                          width: width / 8,
+                          height: 44,
+                          padding: const EdgeInsets.fromLTRB(15, 10, 18, 10),
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            border: Border.all(color: grey9B9B),
+                            borderRadius: BorderRadius.circular(30),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x1A000000),
+                                offset: Offset(0, 4),
+                                blurRadius: 10,
+                                spreadRadius: -2,
+                              ),
+                              BoxShadow(
+                                color: Color(0x33000000),
+                                offset: Offset(0, 4),
+                                blurRadius: 10,
+                                spreadRadius: -2,
+                              ),
+                            ],
+                          ),
+                          child: const TextField(
+                            textAlign: TextAlign.start,
+                            textAlignVertical: TextAlignVertical.center,
+                            decoration: InputDecoration(
+                              contentPadding: EdgeInsets.symmetric(vertical: 10),
+                              hintText: "Search here",
+                              hintStyle: TextStyle(color: grey5454),
+                              border: InputBorder.none,
+                              prefixIcon: Icon(Icons.search, color: black1111),
                             ),
                           ),
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            GestureDetector(
-                              onTap: () {
-                                dateProvider.selectFromDate(context);
-                              },
-                              child: Container(
-                                width: width / 6.90,
-                                padding: EdgeInsets.only(
-                                    top: width / 128,
-                                    bottom: width / 128,
-                                    left: width / 80,
-                                    right: width / 80),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(30),
-                                  border: Border.all(color: grey9B9B, width: 1),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: Color(0x1A000000),
-                                      offset: Offset(0, 4),
-                                      blurRadius: 10,
-                                      spreadRadius: -2,
-                                    ),
-                                    BoxShadow(
-                                      color: Color(0x33000000),
-                                      offset: Offset(0, 4),
-                                      blurRadius: 10,
-                                      spreadRadius: -2,
-                                    ),
-                                  ],
-                                  color: Colors.white,
-                                ),
-                                child: Center(
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    // mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text_Widget(
-                                        text: dateProvider.fromDate != null
-                                            ? DateFormat('dd/MM/yyyy')
-                                                .format(dateProvider.fromDate!)
-                                            : 'From Date',
-                                        fontSize: width / 91.83,
-                                        fontweight: wt400,
-                                        color: grey5454,
-                                      ),
-                                      sizedBoxWT10,
-                                      Icon(
-                                        Icons.calendar_month,
-                                        size: width / 53.33,
-                                        color: black1111,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                            sizedBoxWT10,
-                            GestureDetector(
-                              onTap: () {
-                                dateProvider.selectToDate(context);
-                              },
-                              child: Container(
-                                width: width / 6.90,
-                                padding: EdgeInsets.only(
-                                    top: width / 128,
-                                    bottom: width / 128,
-                                    left: width / 80,
-                                    right: width / 80),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(30),
-                                  border: Border.all(color: grey9B9B, width: 1),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: Color(0x1A000000),
-                                      offset: Offset(0, 4),
-                                      blurRadius: 10,
-                                      spreadRadius: -2,
-                                    ),
-                                    BoxShadow(
-                                      color: Color(0x33000000),
-                                      offset: Offset(0, 4),
-                                      blurRadius: 10,
-                                      spreadRadius: -2,
-                                    ),
-                                  ],
-                                  color: Colors.white,
-                                ),
-                                child: Center(
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    // mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text_Widget(
-                                        text: dateProvider.toDate != null
-                                            ? DateFormat('dd/MM/yyyy')
-                                                .format(dateProvider.toDate!)
-                                            : 'To Date',
-                                        fontSize: width / 91.83,
-                                        fontweight: wt400,
-                                        color: grey5454,
-                                      ),
-                                      sizedBoxWT10,
-                                      Icon(
-                                        Icons.calendar_month,
-                                        size: width / 53.33,
-                                        color: black1111,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
                         ),
                       ],
                     ),
                     sizedBoxHT10,
-                    SizedBox(
-                      height:
-                          60, // Set a definite height to avoid unbounded issues
-                      child: Row(
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: const BoxDecoration(
+                        color: whiteFFFF,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Color(0x1A000000),
+                            offset: Offset(1, 4),
+                            blurRadius: 15,
+                            spreadRadius: 0,
+                          ),
+                        ],
+                      ),
+                      child: Column(
                         children: [
-                          Padding(
-                            padding: const EdgeInsets.only(top: 5),
-                            child: Row(
-                              children: [
-                                // Select Routes
-                                SizedBox(
-                                  width: 210, // Adjust width as needed
-                                  child: CustomAutocomplete(
-                                    showTitle: false,
-                                    title: "",
-                                    hintText: "Select Routes",
-                                    hintTextSize: 16,
-                                    options: generateRoutes(),
-                                    onSelected: (String selection) {},
-                                    borderRadius: 30,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: FilterButtonsForAdmin(
+                                    unSelectedColor: whiteFFFF,
                                     borderColor: grey9B9B,
-                                    showShadow: true,
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-
-                                // Enquiry By Dropdown
-                                SizedBox(
-                                  width: 210,
-                                  child: CustomDropdownWidget(
-                                    title: '',
-                                    showTitle: false,
-                                    borderColor: grey9B9B,
-                                    borderRadius: 30,
-                                    width: 250,
-                                    label: 'Enquiry By',
-                                    textColor: grey5454,
-                                    fontSize: 16,
-                                    fontWeight: wt400,
-                                    items: const [
-                                      'Sales Executives',
-                                      'Call Center',
-                                      'SalesMan',
+                                    unSelectedTextColor: grey5454,
+                                    items: [
+                                      FilterItem(name: 'All',
+                                          count: adminController.enquiriesList
+                                              .length),
+                                      FilterItem(name: 'Abu Dhabi',
+                                          count: adminController.enquiriesList
+                                              .length),
+                                      FilterItem(name: 'Dubai',
+                                          count: adminController.enquiriesList
+                                              .length),
+                                      FilterItem(name: 'Ajman',
+                                          count: adminController.enquiriesList
+                                              .length),
+                                      FilterItem(name: 'Al Ain',
+                                          count: adminController.enquiriesList
+                                              .length),
                                     ],
-                                    showShadow: true,
+                                    onItemSelected: (item) {
+                                      selectedCategory.setSelectedCity(item.name);
+                                    },
                                   ),
                                 ),
-                                const SizedBox(width: 10),
-                              ],
-                            ),
-                          ),
-
-                          // Search Executive Name TextField
-                          Container(
-                            width: 210,
-                            height: 50,
-                            padding: const EdgeInsets.fromLTRB(15, 10, 18, 10),
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              border: Border.all(color: grey9B9B),
-                              borderRadius: BorderRadius.circular(30),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x1A000000),
-                                  offset: Offset(0, 4),
-                                  blurRadius: 10,
-                                  spreadRadius: -2,
-                                ),
-                                BoxShadow(
-                                  color: Color(0x33000000),
-                                  offset: Offset(0, 4),
-                                  blurRadius: 10,
-                                  spreadRadius: -2,
-                                ),
-                              ],
-                            ),
-                            child: const TextField(
-                              textAlign: TextAlign.start,
-                              textAlignVertical: TextAlignVertical.center,
-                              decoration: InputDecoration(
-                                contentPadding:
-                                    EdgeInsets.symmetric(vertical: 10),
-                                hintText: "Search Executive Name",
-                                hintStyle: TextStyle(color: grey5454),
-                                border: InputBorder.none,
                               ),
-                            ),
-                          ),
-                          // const SizedBox(width: 67),
-                          Spacer(),
-                          // Search Button
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                                vertical: 12, horizontal: 15),
-                            decoration: BoxDecoration(
-                                color: blue3F9D,
-                                borderRadius: BorderRadius.circular(27)),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.search,
-                                  color: whiteFFFF,
-                                ),
-                                sizedBoxWT5,
-                                Text_Widget(
-                                  text: 'Search',
-                                  fontSize: 15,
-                                  fontweight: FontWeight.w500,
-                                  color: whiteF4F4,
-                                )
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 15),
-                          Container(
-                              height: 50,
-                              width: 50,
-                              padding: EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                border: Border.all(color: grey),
-                                shape: BoxShape.circle,
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  GestureDetector(
+                                    onTap: () {
+                                      adminController.selectFromDate(context);
+                                    },
+                                    child: Container(
+                                      width: width / 6.90,
+                                      padding: EdgeInsets.only(
+                                          top: width / 128,
+                                          bottom: width / 128,
+                                          left: width / 80,
+                                          right: width / 80),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(30),
+                                        border: Border.all(color: grey9B9B, width: 1),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: Color(0x1A000000),
+                                            offset: Offset(0, 4),
+                                            blurRadius: 10,
+                                            spreadRadius: -2,
+                                          ),
+                                          BoxShadow(
+                                            color: Color(0x33000000),
+                                            offset: Offset(0, 4),
+                                            blurRadius: 10,
+                                            spreadRadius: -2,
+                                          ),
+                                        ],
+                                        color: Colors.white,
+                                      ),
+                                      child: Center(
+                                        child: Row(
+                                          mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                          // mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text_Widget(
+                                              text: adminController.fromEnquiryDate !=
+                                                  null
+                                                  ? DateFormat('dd/MM/yyyy').format(
+                                                  adminController.fromEnquiryDate!)
+                                                  : 'From Date',
+                                              fontSize: width / 91.83,
+                                              fontweight: wt400,
+                                              color: grey5454,
+                                            ),
+                                            sizedBoxWT10,
+                                            Icon(
+                                              Icons.calendar_month,
+                                              size: width / 53.33,
+                                              color: black1111,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  sizedBoxWT10,
+                                  GestureDetector(
+                                    onTap: () {
+                                      adminController.selectToDate(context);
+                                    },
+                                    child: Container(
+                                      width: width / 6.90,
+                                      padding: EdgeInsets.only(
+                                          top: width / 128,
+                                          bottom: width / 128,
+                                          left: width / 80,
+                                          right: width / 80),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(30),
+                                        border: Border.all(color: grey9B9B, width: 1),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: Color(0x1A000000),
+                                            offset: Offset(0, 4),
+                                            blurRadius: 10,
+                                            spreadRadius: -2,
+                                          ),
+                                          BoxShadow(
+                                            color: Color(0x33000000),
+                                            offset: Offset(0, 4),
+                                            blurRadius: 10,
+                                            spreadRadius: -2,
+                                          ),
+                                        ],
+                                        color: Colors.white,
+                                      ),
+                                      child: Center(
+                                        child: Row(
+                                          mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                          // mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text_Widget(
+                                              text: adminController.toEnquiryDate !=
+                                                  null
+                                                  ? DateFormat('dd/MM/yyyy')
+                                                  .format(
+                                                  adminController.toEnquiryDate!)
+                                                  : 'To Date',
+                                              fontSize: width / 91.83,
+                                              fontweight: wt400,
+                                              color: grey5454,
+                                            ),
+                                            sizedBoxWT10,
+                                            Icon(
+                                              Icons.calendar_month,
+                                              size: width / 53.33,
+                                              color: black1111,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                              child: Center(
-                                child: Icon(
-                                  Icons.replay,
-                                  size: 30,
-                                  color: black0000,
-                                ),
-                              )),
-                          const SizedBox(width: 15),
-
-                          // Download Button
-                          Container(
-                            height: 50,
-                            width: 200,
-                            padding: EdgeInsets.symmetric(
-                                horizontal:
-                                    MediaQuery.of(context).size.width / 106.6),
-                            decoration: BoxDecoration(
-                              color: blue3F9D,
-                              borderRadius: BorderRadius.circular(30),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0xFF333333),
-                                  offset: Offset(0, 4),
-                                  blurRadius: 10,
-                                  spreadRadius: -2,
-                                ),
-                              ],
-                            ),
+                            ],
+                          ),
+                          sizedBoxHT10,
+                          SizedBox(
+                            height:
+                            60, // Set a definite height to avoid unbounded issues
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Image.asset(
-                                  "assets/images/excel icon.png",
-                                  width: 35,
-                                  height: 35,
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 5),
+                                  child: Row(
+                                    children: [
+                                      // Select Routes
+                                      SizedBox(
+                                        width: 210, // Adjust width as needed
+                                        child: CustomAutocomplete(
+                                          key: ValueKey(
+                                              adminController.selectedCityRegion),
+                                          showTitle: false,
+                                          title: "",
+                                          hintText: "Select Routes",
+                                          hintTextSize: 16,
+                                          options: dateProvider.getRoutesByRegion(
+                                              context,
+                                              adminController.selectedCityRegion),
+                                          onSelected: (String? selection) {
+                                            if (selection != null) {
+                                              adminController.setSelectedRoute(
+                                                  selection);
+                                              print('Selected Route: $selection');
+                                            }
+                                          },
+                                          borderRadius: 30,
+                                          borderColor: grey9B9B,
+                                          showShadow: true,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+
+                                      // Enquiry By Dropdown
+                                      SizedBox(
+                                        width: 210,
+                                        child: CustomDropdownWidget(
+                                          title: '',
+                                          showTitle: false,
+                                          borderColor: grey9B9B,
+                                          borderRadius: 30,
+                                          width: 250,
+                                          label: 'Enquiry By',
+                                          textColor: grey5454,
+                                          fontSize: 16,
+                                          fontWeight: wt400,
+                                          selectedValue: adminController
+                                              .selectedEnquiryBy,
+                                          onChanged: (val) =>
+                                              adminController.setSelectedEnquiryBy(
+                                                  val),
+                                          items: const [
+                                            'Sales Executive',
+                                            'Call Center',
+                                            'SalesMan',
+                                          ],
+                                          showShadow: true,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      SizedBox(
+                                        width: 210,
+
+                                        child:
+
+                                        CustomDropdownWidget(
+                                          title: '',
+                                          showTitle: false,
+                                          borderColor: grey9B9B,
+                                          borderRadius: 30,
+                                          width: 250,
+                                          label: 'Search Executive Name',
+                                          textColor: grey5454,
+                                          fontSize: 16,
+                                          fontWeight: wt400,
+                                          selectedValue: adminController
+                                              .selectedExecutiveName,
+                                          onChanged: (val) =>
+                                              adminController
+                                                  .setSelectedExecutiveName(val),
+                                          items: adminController.executiveList.isEmpty
+                                              ? [
+                                            'No staff found'
+                                          ] // Pass a list with a placeholder string
+                                              : adminController.executiveList,
+                                          showShadow: true,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                SizedBox(
-                                    width: MediaQuery.of(context).size.width /
-                                        300),
-                                Text_Widget(
-                                  text: "Download",
-                                  fontSize: 18,
-                                  fontweight: wt500,
-                                  color: whiteFFFF,
+
+                                // Search Executive Name TextField
+
+                                // const SizedBox(width: 67),
+                                Spacer(),
+                                // Search Button
+                                // In the NewEnquiresForAdmin widget, update the Search button
+                                Container(
+                                  padding: EdgeInsets.symmetric(
+                                      vertical: 12, horizontal: 15),
+                                  decoration: BoxDecoration(
+                                    color: blue3F9D,
+                                    borderRadius: BorderRadius.circular(27),
+                                  ),
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      final fromDate = adminController
+                                          .fromEnquiryDate ??
+                                          DateTime.now().subtract(Duration(days: 30));
+                                      final toDate = adminController.toEnquiryDate ??
+                                          DateTime.now();
+                                      final selectedRoute = adminController
+                                          .selectedRoute;
+                                      final enquiryBy = adminController
+                                          .selectedEnquiryBy;
+                                      final executiveName = adminController
+                                          .selectedExecutiveName;
+                                      print(fromDate.toString() + toDate.toString());
+                                      adminController.performSearch(
+                                        context: context,
+                                        fromDate: fromDate,
+                                        toDate: toDate,
+                                        selectedRoute: selectedRoute,
+                                        enquiryBy: enquiryBy,
+                                        executiveName: executiveName,
+                                      );
+                                    },
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(Icons.search, color: whiteFFFF),
+                                        sizedBoxWT5,
+                                        Text_Widget(
+                                          text: 'Search',
+                                          fontSize: 15,
+                                          fontweight: FontWeight.w500,
+                                          color: whiteF4F4,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 15),
+                                Container(
+                                    height: 50,
+                                    width: 50,
+                                    padding: EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      border: Border.all(color: grey),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Center(
+                                      child: Icon(
+                                        Icons.replay,
+                                        size: 30,
+                                        color: black0000,
+                                      ),
+                                    )),
+                                const SizedBox(width: 15),
+
+                                // Download Button
+                                Container(
+                                  height: 50,
+                                  width: 200,
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal:
+                                      MediaQuery
+                                          .of(context)
+                                          .size
+                                          .width / 106.6),
+                                  decoration: BoxDecoration(
+                                    color: blue3F9D,
+                                    borderRadius: BorderRadius.circular(30),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: Color(0xFF333333),
+                                        offset: Offset(0, 4),
+                                        blurRadius: 10,
+                                        spreadRadius: -2,
+                                      ),
+                                    ],
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Image.asset(
+                                        "assets/images/excel icon.png",
+                                        width: 35,
+                                        height: 35,
+                                      ),
+                                      SizedBox(
+                                          width: MediaQuery
+                                              .of(context)
+                                              .size
+                                              .width /
+                                              300),
+                                      Text_Widget(
+                                        text: "Download",
+                                        fontSize: 18,
+                                        fontweight: wt500,
+                                        color: whiteFFFF,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
+                          ),
+                          sizedBoxHT10,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: FilterButtonsForAdminWithCount(
+                                        unSelectedTextColor: black0000,
+                                        unSelectedColor: whiteF3F3,
+                                        borderColor: Colors.transparent,
+                                        borderRadius: 8,
+                                        items: statusItems,
+                                        onItemSelected: (item) {
+                                          int index = statusItems.indexOf(item);
+                                          dateProvider.setSelectedIndex(index);
+                                        },
+                                        isStatusFilter: true,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
                     sizedBoxHT10,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: FilterButtonsForAdminWithCount(
-                                  unSelectedTextColor: black0000,
-                                  unSelectedColor: whiteF3F3,
-                                  borderColor: Colors.transparent,
-                                  borderRadius: 8,
-                                  items: statusItems,
-                                  onItemSelected: (item) {
-                                    int index = statusItems.indexOf(item);
-                                    dateProvider.setSelectedIndex(index);
-                                  },
-                                  isStatusFilter: true,
-                                ),
-                              ),
-                            ],
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: Center(
+                          child: getContentForSelectedCategory(
+                            context,
+                            selectedCategory.selectedCity,
+                            width,
                           ),
                         ),
-                      ],
+                      ),
                     ),
+
+
                   ],
                 ),
               ),
-              sizedBoxHT10,
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Center(
-                    child: getContentForSelectedCategory(
-                      context,
-                      selectedCategory.selectedCity,
-                      width,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
+          ),
+          sizedBoxHT10,
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: _buildPagination(adminController.enquiriesList,context)
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget getContentForSelectedCategory(BuildContext context, String category,
+      double width) {
+    final adminController = Provider.of<PaginationProvider>(context);
+    final paginatedEnquiries = adminController.getPaginatedEnquiries();
+    print('getContentForSelectedCategory called with category: $category');
+    switch (category) {
+      case "All":
+        return allContent(context, 'All',paginatedEnquiries);
+      case "Abu Dhabi":
+        return allContent(context, 'Abu Dhabi',paginatedEnquiries);
+      case "Dubai":
+        return allContent(context, 'Dubai',paginatedEnquiries);
+      case "Ajman":
+        return allContent(context, 'Ajman',paginatedEnquiries);
+      case "Al Ain":
+        return allContent(context, 'Al Ain',paginatedEnquiries);
+      default:
+        return const Center(child: Text("No Orders Available"));
+    }
+  }
+
+
+
+  Widget _buildPagination(List<dynamic> enquiriesList,BuildContext context) {
+    final int totalItems = enquiriesList.length;
+    final int itemsPerPage = 10; // Adjust as needed
+    final int totalPages = (totalItems / itemsPerPage).ceil();
+    final int currentPage = 1; // Replace with your state management for current page
+
+    return Container(
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.of(context).size.width - 32, // Account for padding
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Previous Button
+            _buildPageButton(
+              icon: Icons.chevron_left,
+              onPressed: currentPage > 1
+                  ? () {
+                // Update current page logic
+                // e.g., adminController.setCurrentPage(currentPage - 1);
+              }
+                  : null,
+            ),
+            // Page Numbers (limited to avoid overflow)
+            ...List.generate(
+              totalPages > 5 ? 5 : totalPages, // Show up to 5 pages
+                  (index) {
+                final pageNumber = index + 1;
+                return _buildPageButton(
+                  text: pageNumber.toString(),
+                  isSelected: pageNumber == currentPage,
+                  onPressed: () {
+                    // Update current page logic
+                    // e.g., adminController.setCurrentPage(pageNumber);
+                  },
+                );
+              },
+            ),
+            // Next Button
+            _buildPageButton(
+              icon: Icons.chevron_right,
+              onPressed: currentPage < totalPages
+                  ? () {
+                // Update current page logic
+                // e.g., adminController.setCurrentPage(currentPage + 1);
+              }
+                  : null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPageButton({
+    String? text,
+    IconData? icon,
+    bool isSelected = false,
+    VoidCallback? onPressed,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4.0),
+      child: GestureDetector(
+        onTap: onPressed,
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: isSelected ? blue3F9D : whiteFFFF,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: grey9B9B),
+          ),
+          child: Center(
+            child: text != null
+                ? Text_Widget(
+              text: text,
+              fontSize: 16,
+              fontweight: FontWeight.w500,
+              color: isSelected ? whiteFFFF : black1111,
+            )
+                : Icon(
+              icon,
+              color: isSelected ? whiteFFFF : black1111,
+              size: 24,
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget getContentForSelectedCategory(
-      BuildContext context, String category, double width) {
-    switch (category) {
-      case "All":
-        return allContent(context);
-      case "Abu Dhabi":
-        return const Text('Abu Dhabi');
-      case "Dubai":
-        return const Text('Dubai');
-      case "Sharjah":
-        return const Text('Sharjah');
-      case "Ajman":
-        return const Text('Ajman');
-      case "Al Ain":
-        return const Text('Al Ain');
-      default:
-        return const Center(child: Text("No Orders Available"));
-    }
-  }
 }
