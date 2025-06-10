@@ -593,61 +593,68 @@ class NewEnquiresForAdmin extends StatelessWidget {
 
 
   Widget _buildPagination(BuildContext context) {
-    final paginationProvider = Provider.of<PaginationProvider>(context);
-    final adminController = Provider.of<AdminWebProvider>(context);
-    final int totalItems = adminController.filterEnquiriesList.length; // Use filterEnquiriesList
-    final int itemsPerPage = 10;
-    final int totalPages = (totalItems / itemsPerPage).ceil();
-    final int currentPage = paginationProvider.currentPage;
+    return Consumer<PaginationProvider>(
+      builder: (context, paginationProvider, child) {
+        final adminController = Provider.of<AdminWebProvider>(context);
+        final int totalItems = adminController.filterEnquiriesList.length;
+        final int itemsPerPage = 10;
+        final int totalPages = (totalItems / itemsPerPage).ceil();
+        final int currentPage = paginationProvider.currentPage;
 
-    print('Pagination: Total Items: $totalItems, Total Pages: $totalPages, Current Page: $currentPage');
+        print('Pagination: Total Items: $totalItems, Total Pages: $totalPages, Current Page: $currentPage');
 
-    return Container(
-      constraints: BoxConstraints(
-        maxWidth: MediaQuery.of(context).size.width - 32,
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _buildPageButton(
-              icon: Icons.chevron_left,
-              onPressed: currentPage > 1
-                  ? () {
-                print('Previous button pressed, currentPage: $currentPage');
-                paginationProvider.previousPage();
-              }
-                  : null,
-            ),
-            ...List.generate(
-              totalPages > 5 ? 5 : totalPages,
-                  (index) {
-                int startPage = currentPage > 3 ? currentPage - 2 : 1;
-                if (startPage + 4 > totalPages) startPage = (totalPages - 4).clamp(1, totalPages);
-                final pageNumber = startPage + index;
-                return _buildPageButton(
-                  text: pageNumber.toString(),
-                  isSelected: pageNumber == currentPage,
-                  onPressed: () {
-                    print('Selecting page: $pageNumber');
-                    paginationProvider.setPage(pageNumber);
+        return Container(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width - 32,
+          ),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _buildPageButton(
+                  icon: Icons.chevron_left,
+                  onPressed: currentPage > 1
+                      ? () {
+                    print('Previous button pressed, currentPage: $currentPage');
+                    paginationProvider.previousPage(totalItems: totalItems);
+                  }
+                      : () {
+                    print('Previous button disabled, currentPage: $currentPage');
                   },
-                );
-              },
+                ),
+                ...List.generate(
+                  totalPages > 5 ? 5 : totalPages,
+                      (index) {
+                    int startPage = currentPage > 3 ? currentPage - 2 : 1;
+                    if (startPage + 4 > totalPages) startPage = (totalPages - 4).clamp(1, totalPages);
+                    final pageNumber = startPage + index;
+                    return _buildPageButton(
+                      text: pageNumber.toString(),
+                      isSelected: pageNumber == currentPage,
+                      onPressed: () {
+                        print('Selecting page: $pageNumber');
+                        paginationProvider.setPage(pageNumber, totalItems: totalItems);
+                      },
+                    );
+                  },
+                ),
+                _buildPageButton(
+                  icon: Icons.chevron_right,
+                  onPressed: currentPage < totalPages
+                      ? () {
+                    print('Next button pressed, currentPage: $currentPage, totalPages: $totalPages');
+                    paginationProvider.nextPage(totalItems);
+                  }
+                      : () {
+                    print('Next button disabled, currentPage: $currentPage, totalPages: $totalPages');
+                  },
+                ),
+              ],
             ),
-            _buildPageButton(
-              icon: Icons.chevron_right,
-              onPressed: currentPage < totalPages
-                  ? () {
-                print('Next button pressed, currentPage: $currentPage, totalPages: $totalPages');
-                paginationProvider.nextPage(totalPages);
-              }
-                  : null,
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -657,6 +664,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
     bool isSelected = false,
     VoidCallback? onPressed,
   }) {
+    print('Building page button: text=$text, isSelected=$isSelected');
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4.0),
       child: GestureDetector(
