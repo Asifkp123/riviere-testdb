@@ -645,7 +645,8 @@ class RoutePendingScreen extends StatelessWidget {
                         height: height / 16,
                         onPressed: () async {
                           final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-
+                          print("clickfunctionssss");
+                          provider.fetchDailyFinalClosingCounts(routeNumber: routeNumber, regionId:regionId);
                           List<Map<String, dynamic>> fiveGallonLoadingList = [];
                           if (loadedFiveGallon > 0) {
                             fiveGallonLoadingList.add({

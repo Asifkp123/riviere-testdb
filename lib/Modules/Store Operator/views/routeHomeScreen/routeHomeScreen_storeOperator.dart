@@ -736,8 +736,21 @@ class _RouteListWidgetState extends State<RouteListWidget> {
           provider.checkApprovedByStatus(routeName),
           provider.getDriverAndSalesmanByRoute(routeName),
         ]);
-      } else if (status == "Approval Pending" || status == "Closed") {
-        await provider.getStockTransferForRouteStockFromStocks(routeName, widget.regionId);
+      }
+      // else if (status == "Approval Pending" || status == "Closed") {
+      //   await provider.getStockTransferForRouteStockFromStocks(routeName, widget.regionId);
+      //
+      // }
+      else if (status == "Approval Pending" || status == "Closed") {
+        await Future.wait([
+          provider.getStockTransferForRouteStockFromStocks(routeName, widget.regionId),
+          provider.getOperatorSpecialOrders(routeName),
+          provider.fetchDamageDataForOperator(routeName),
+          provider.getExcessShortageData(routeName),
+          provider.checkApprovedByStatus(routeName),
+          provider.getDriverAndSalesmanByRoute(routeName),
+        ]);
+
       }
 
       Navigator.pop(context);
@@ -756,6 +769,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
           ),
         );
       } else if (status == "Approval Pending") {
+
         Navigator.push(
           context,
           MaterialPageRoute(
