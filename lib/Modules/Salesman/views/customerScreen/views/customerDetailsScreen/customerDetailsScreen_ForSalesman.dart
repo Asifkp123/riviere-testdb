@@ -626,7 +626,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                       ),
                       sizedBoxWT10,
                       Text_Widget(
-                        text: "Service Agreements",
+                        text: "Service Agreements 77",
                         fontSize: font14,
                       ),
                       const Spacer(),
@@ -866,7 +866,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                     const Spacer(),
                     IconButton(
                       onPressed: () {
-                        showShiftLocationDialog(context);
+                        showRegisterComplaintDialog(context);
                       },
                       icon: Icon(
                         Icons.navigate_next_outlined,

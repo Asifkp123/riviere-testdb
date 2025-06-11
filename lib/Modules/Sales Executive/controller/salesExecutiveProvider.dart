@@ -927,7 +927,19 @@ fetchCustomerCategory(){
     String enquiryId="";
     String recentlyAdded="NO";
     String customerId="";
-    final userData = await getUserData();
+    // final userData = await getUserData();
+
+    final prefs = await SharedPreferences.getInstance();
+
+    String? loginUserId = prefs.getString('userId');
+    String? loginUserName = prefs.getString('userName');
+    String?loginPhoneNumber = prefs.getString('phoneNumber');
+    // String? loginRoute =  prefs.getString('route');
+    // String? loginRouteId =  prefs.getString('routeId');
+    // String? loginRegion =   prefs.getString('region');
+    // String? loginRegionId = prefs.getString('regionId');
+    String? loginJobRole = prefs.getString('job_role');
+
     if(fromWhere=="NEW"){
       enquiryId=docId;
       String newCode = docId.replaceFirst("EN", "");
@@ -1007,10 +1019,10 @@ if(addedType=="Continue"){
       enquiryMap["ENQUIRY_ID"]=enquiryId;
       enquiryMap["CUSTOMER_ID"]=customerId;
       enquiryMap["ADDED_DATE"]=now;
-      enquiryMap["ADDED_BY_ID"]=userId;
-      enquiryMap["ADDED_BY_NAME"]=userName;
-      enquiryMap["ADDED_BY_PHONE"]=userPhone;
-      enquiryMap["ADDED_ADMIN_TYPE"]=userData["job_role"] ?? "".toLowerCase();
+      enquiryMap["ADDED_BY_ID"]=loginUserId!;
+      enquiryMap["ADDED_BY_NAME"]=loginUserName!;
+      enquiryMap["ADDED_BY_PHONE"]=loginPhoneNumber!;
+      enquiryMap["ADDED_ADMIN_TYPE"]=loginJobRole!.toLowerCase();
       enquiryMap["ADDED_BY_DATE"]=FieldValue.serverTimestamp();
       enquiryMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       Map<String, dynamic> newFollowUp = {
@@ -1024,10 +1036,10 @@ if(addedType=="Continue"){
     }
     else{
       enquiryMap["EDITED_DATE"]=DateTime.now();
-      enquiryMap["EDITED_BY_ID"]=userId;
-      enquiryMap["EDITED_BY_NAME"]=userName;
-      enquiryMap["EDITED_BY_PHONE"]=userPhone;
-      enquiryMap["EDITED_ADMIN_TYPE"]=userData["job_role"] ?? "".toLowerCase();
+      enquiryMap["EDITED_BY_ID"]=loginUserId!;
+      enquiryMap["EDITED_BY_NAME"]=loginUserName!;
+      enquiryMap["EDITED_BY_PHONE"]=loginPhoneNumber!;
+      enquiryMap["EDITED_ADMIN_TYPE"]=loginJobRole!.toLowerCase();
       enquiryMap["EDITED_BY_DATE"]=now;
       enquiryMap["EDITED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       //// customer details
@@ -1062,10 +1074,10 @@ if(addedType=="Continue"){
       customerMap["CUSTOMER_STATUS"]="ACTIVE";
       customerMap["CUSTOMER_ID"]=customerId;
       customerMap["ADDED_DATE"]=DateTime.now();
-      customerMap["ADDED_BY_ID"]=userId;
-      customerMap["ADDED_BY_NAME"]=userName;
-      customerMap["ADDED_BY_PHONE"]=userPhone;
-      customerMap["ADDED_ADMIN_TYPE"]=userData["job_role"] ?? "";
+      customerMap["ADDED_BY_ID"]=loginUserId!;
+      customerMap["ADDED_BY_NAME"]=loginUserName!;
+      customerMap["ADDED_BY_PHONE"]=loginPhoneNumber!;
+      customerMap["ADDED_ADMIN_TYPE"]=loginJobRole;
       customerMap["ADDED_BY_DATE"]=FieldValue.serverTimestamp();
       customerMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       customerMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
@@ -1121,11 +1133,11 @@ if(addedType=="Continue"){
       if(!floorExists){
         HashMap<String, Object> addMap = HashMap();
         String floorId=DateTime.now().microsecondsSinceEpoch.toString();
-        addMap["ADDED_BY"] =userName;
-        addMap["ADDED_BY_NAME"] =userName;
-        addMap["ADDED_BY_PHONE"] =userPhone;
-        addMap["ADDED_BY_ID"] =userId;
-        addMap["ADDED_BY_TYPE"] =userData["job_role"] ?? "";
+        addMap["ADDED_BY"] =loginUserName!;
+        addMap["ADDED_BY_NAME"] =loginUserName;
+        addMap["ADDED_BY_PHONE"] =loginPhoneNumber!;
+        addMap["ADDED_BY_ID"] =loginUserId!;
+        addMap["ADDED_BY_TYPE"] =loginJobRole;
         addMap["ADDED_DATE"] =DateTime.now();
         addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
         addMap["BUILDING_NAME"] =enquiryCustomerBuildingNameCt.text;
@@ -1145,11 +1157,11 @@ if(addedType=="Continue"){
       if(!roomExists){
         HashMap<String, Object> addMap = HashMap();
         String roomId=DateTime.now().microsecondsSinceEpoch.toString();
-        addMap["ADDED_BY"] =userName;
-        addMap["ADDED_BY_NAME"] =userName;
-        addMap["ADDED_BY_PHONE"] =userPhone;
-        addMap["ADDED_BY_ID"] =userId;
-        addMap["ADDED_BY_TYPE"] =userData["job_role"] ?? "";
+        addMap["ADDED_BY"] =loginUserName!;
+        addMap["ADDED_BY_NAME"] =loginUserName!;
+        addMap["ADDED_BY_PHONE"] =loginPhoneNumber!;
+        addMap["ADDED_BY_ID"] =loginUserId!;
+        addMap["ADDED_BY_TYPE"] =loginJobRole;
         addMap["ADDED_DATE"] =DateTime.now();
         addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
         addMap["BUILDING_NAME"] =enquiryCustomerBuildingNameCt.text;
@@ -1195,7 +1207,7 @@ if(addedType=="Continue"){
       enquiryCustomerStreetCt.text,
       enquiryCustomerMainRoadCt.text,
       '',
-      '',0,0,userData["job_role"] ?? "",region,enquiryCustomerLandmarkCt.text,''
+      '',0,0,loginJobRole!,region,enquiryCustomerLandmarkCt.text,''
     );
 if(fromWhere == "NEW"){
   if (filterEnquiriesList.isEmpty || filterEnquiriesList.any((enquiry) => enquiry.route == route)) {
@@ -2064,7 +2076,18 @@ if(fromWhere == "NEW"){
 
   Future<void> enquiryToBillsFromContinue(String key, CustomerDetailsModel customerData) async {
     final String documentId = key;
-    final userData = await getUserData();
+    // final userData = await getUserData();
+    final prefs = await SharedPreferences.getInstance();
+
+    String? loginUserId = prefs.getString('userId');
+    String? loginUserName = prefs.getString('userName');
+    String? loginPhoneNumber = prefs.getString('phoneNumber');
+    // String? route =  prefs.getString('route');
+    // String? routeId =  prefs.getString('routeId');
+    // String? region =   prefs.getString('region');
+    // String? regionId = prefs.getString('regionId');
+    String? loginJobRole = prefs.getString('job_role');
+
 
     Map<String, dynamic> salesMap = {};
     Map<String, dynamic> productsMap = {};
@@ -2158,11 +2181,11 @@ if(fromWhere == "NEW"){
     salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
     // Final sales map entries
     salesMap.addAll({
-      "ADDED_BY_ID": userData["userId"] ?? "",
-      "ADDED_BY_NAME": userData["userName"] ?? "",
-      "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-      "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
-      "ADDED_BY_DESIGNATION": (userData["job_role"] ?? "").toUpperCase(),
+      "ADDED_BY_ID": loginUserId!,
+      "ADDED_BY_NAME": loginUserName!,
+      "ADDED_BY_PHONE": loginPhoneNumber,
+      "ADDED_ADMIN_TYPE": loginJobRole!.toUpperCase(),
+      "ADDED_BY_DESIGNATION": (loginJobRole?? "n").toUpperCase(),
       "BILL_ID": "${customerData.route}_$documentId",
       "DSR_BOTTLES": depositQuantity + facilityQuantity,
       "LAST_SERVICE_QUANTITY": depositQuantity + facilityQuantity,
