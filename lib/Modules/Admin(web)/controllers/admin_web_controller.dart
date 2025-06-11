@@ -1,6 +1,6 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:universal_html/html.dart' as html;
+// import 'package:universal_html/html.dart' as html;
 import 'package:excel/excel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -214,17 +214,17 @@ class AdminWebProvider with ChangeNotifier {
 
     try {
       final bytes = excel.save();
-      if (kIsWeb && bytes != null) {
-        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "enquiry_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
-      } else if (bytes != null) {
-        // Handle non-web platforms (e.g., save to local storage or share)
-        // Example: await File('enquiry_report.xlsx').writeAsBytes(bytes);
-      }
+      // if (kIsWeb && bytes != null) {
+      //   final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //   final anchor = html.AnchorElement(href: url)
+      //     ..setAttribute("download", "enquiry_report.xlsx")
+      //     ..click();
+      //   html.Url.revokeObjectUrl(url);
+      // } else if (bytes != null) {
+      //   // Handle non-web platforms (e.g., save to local storage or share)
+      //   // Example: await File('enquiry_report.xlsx').writeAsBytes(bytes);
+      // }
     } catch (e) {
       print('Error generating Excel: $e');
       // Optionally notify user of the error (e.g., via a snackbar or dialog)
