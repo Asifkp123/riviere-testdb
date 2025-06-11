@@ -26,6 +26,7 @@ class BottomNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mainProvider = Provider.of<MainProvider>(context);
+    SalesExecutiveHomeScreenProvider salesExHomePro = Provider.of<SalesExecutiveHomeScreenProvider>(context);
     final List<Widget> pages = [
       HomeScreenForSalesExecutive(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId,),
       ReportScreen(userId:userId, fromWhere: 'SALES_EXECUTIVE',),
@@ -294,6 +295,7 @@ class BottomNavigation extends StatelessWidget {
                             DateTime day=DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            salesExHomePro.datePickerDashBoardController.text=DateFormat('dd-MM-yyyy').format(day);
                             saleExPro.fetchSalesReportForSalesExecutive(userId,firstDate,endDate);
                           break;
                           case 2:

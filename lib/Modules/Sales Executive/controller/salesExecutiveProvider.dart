@@ -927,7 +927,19 @@ fetchCustomerCategory(){
     String enquiryId="";
     String recentlyAdded="NO";
     String customerId="";
-    final userData = await getUserData();
+    // final userData = await getUserData();
+
+    final prefs = await SharedPreferences.getInstance();
+
+    String? loginUserId = prefs.getString('userId');
+    String? loginUserName = prefs.getString('userName');
+    String?loginPhoneNumber = prefs.getString('phoneNumber');
+    // String? loginRoute =  prefs.getString('route');
+    // String? loginRouteId =  prefs.getString('routeId');
+    // String? loginRegion =   prefs.getString('region');
+    // String? loginRegionId = prefs.getString('regionId');
+    String? loginJobRole = prefs.getString('job_role');
+
     if(fromWhere=="NEW"){
       enquiryId=docId;
       String newCode = docId.replaceFirst("EN", "");
@@ -1007,10 +1019,10 @@ if(addedType=="Continue"){
       enquiryMap["ENQUIRY_ID"]=enquiryId;
       enquiryMap["CUSTOMER_ID"]=customerId;
       enquiryMap["ADDED_DATE"]=now;
-      enquiryMap["ADDED_BY_ID"]=userId;
-      enquiryMap["ADDED_BY_NAME"]=userName;
-      enquiryMap["ADDED_BY_PHONE"]=userPhone;
-      enquiryMap["ADDED_ADMIN_TYPE"]=userData["job_role"] ?? "".toLowerCase();
+      enquiryMap["ADDED_BY_ID"]=loginUserId!;
+      enquiryMap["ADDED_BY_NAME"]=loginUserName!;
+      enquiryMap["ADDED_BY_PHONE"]=loginPhoneNumber!;
+      enquiryMap["ADDED_ADMIN_TYPE"]=loginJobRole!.toLowerCase();
       enquiryMap["ADDED_BY_DATE"]=FieldValue.serverTimestamp();
       enquiryMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       Map<String, dynamic> newFollowUp = {
@@ -1024,10 +1036,10 @@ if(addedType=="Continue"){
     }
     else{
       enquiryMap["EDITED_DATE"]=DateTime.now();
-      enquiryMap["EDITED_BY_ID"]=userId;
-      enquiryMap["EDITED_BY_NAME"]=userName;
-      enquiryMap["EDITED_BY_PHONE"]=userPhone;
-      enquiryMap["EDITED_ADMIN_TYPE"]=userData["job_role"] ?? "".toLowerCase();
+      enquiryMap["EDITED_BY_ID"]=loginUserId!;
+      enquiryMap["EDITED_BY_NAME"]=loginUserName!;
+      enquiryMap["EDITED_BY_PHONE"]=loginPhoneNumber!;
+      enquiryMap["EDITED_ADMIN_TYPE"]=loginJobRole!.toLowerCase();
       enquiryMap["EDITED_BY_DATE"]=now;
       enquiryMap["EDITED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       //// customer details
@@ -1062,10 +1074,10 @@ if(addedType=="Continue"){
       customerMap["CUSTOMER_STATUS"]="ACTIVE";
       customerMap["CUSTOMER_ID"]=customerId;
       customerMap["ADDED_DATE"]=DateTime.now();
-      customerMap["ADDED_BY_ID"]=userId;
-      customerMap["ADDED_BY_NAME"]=userName;
-      customerMap["ADDED_BY_PHONE"]=userPhone;
-      customerMap["ADDED_ADMIN_TYPE"]=userData["job_role"] ?? "";
+      customerMap["ADDED_BY_ID"]=loginUserId!;
+      customerMap["ADDED_BY_NAME"]=loginUserName!;
+      customerMap["ADDED_BY_PHONE"]=loginPhoneNumber!;
+      customerMap["ADDED_ADMIN_TYPE"]=loginJobRole;
       customerMap["ADDED_BY_DATE"]=FieldValue.serverTimestamp();
       customerMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       customerMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
@@ -1121,11 +1133,11 @@ if(addedType=="Continue"){
       if(!floorExists){
         HashMap<String, Object> addMap = HashMap();
         String floorId=DateTime.now().microsecondsSinceEpoch.toString();
-        addMap["ADDED_BY"] =userName;
-        addMap["ADDED_BY_NAME"] =userName;
-        addMap["ADDED_BY_PHONE"] =userPhone;
-        addMap["ADDED_BY_ID"] =userId;
-        addMap["ADDED_BY_TYPE"] =userData["job_role"] ?? "";
+        addMap["ADDED_BY"] =loginUserName!;
+        addMap["ADDED_BY_NAME"] =loginUserName;
+        addMap["ADDED_BY_PHONE"] =loginPhoneNumber!;
+        addMap["ADDED_BY_ID"] =loginUserId!;
+        addMap["ADDED_BY_TYPE"] =loginJobRole;
         addMap["ADDED_DATE"] =DateTime.now();
         addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
         addMap["BUILDING_NAME"] =enquiryCustomerBuildingNameCt.text;
@@ -1145,11 +1157,11 @@ if(addedType=="Continue"){
       if(!roomExists){
         HashMap<String, Object> addMap = HashMap();
         String roomId=DateTime.now().microsecondsSinceEpoch.toString();
-        addMap["ADDED_BY"] =userName;
-        addMap["ADDED_BY_NAME"] =userName;
-        addMap["ADDED_BY_PHONE"] =userPhone;
-        addMap["ADDED_BY_ID"] =userId;
-        addMap["ADDED_BY_TYPE"] =userData["job_role"] ?? "";
+        addMap["ADDED_BY"] =loginUserName!;
+        addMap["ADDED_BY_NAME"] =loginUserName!;
+        addMap["ADDED_BY_PHONE"] =loginPhoneNumber!;
+        addMap["ADDED_BY_ID"] =loginUserId!;
+        addMap["ADDED_BY_TYPE"] =loginJobRole;
         addMap["ADDED_DATE"] =DateTime.now();
         addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
         addMap["BUILDING_NAME"] =enquiryCustomerBuildingNameCt.text;
@@ -1195,7 +1207,7 @@ if(addedType=="Continue"){
       enquiryCustomerStreetCt.text,
       enquiryCustomerMainRoadCt.text,
       '',
-      '',0,0,userData["job_role"] ?? "",region,enquiryCustomerLandmarkCt.text,''
+      '',0,0,loginJobRole!,region,enquiryCustomerLandmarkCt.text,''
     );
 if(fromWhere == "NEW"){
   if (filterEnquiriesList.isEmpty || filterEnquiriesList.any((enquiry) => enquiry.route == route)) {
@@ -1975,18 +1987,18 @@ if(fromWhere == "NEW"){
           'CATEGORY': accessories.productCategory,
         };
       }
-    for (var coupon in manualCouponList.where((product) => product.isSelected!).toSet().toList()) {
-      couponMap[coupon.name] = {
-        'COUPON_ID': coupon.couponId,
-        'NAME': coupon.name,
-        'PRICE': coupon.price,
-        'OFFER_PRICE': coupon.offerPrice,
-        'REGION': coupon.region,
-        'SYMBOL': coupon.symbol,
-        'OFFER': coupon.offer,
-        'OFFER_PERCENTAGE': coupon.offerPercentage,
-      };
-    }
+    // for (var coupon in manualCouponList.where((product) => product.isSelected!).toSet().toList()) {
+    //   couponMap[coupon.name] = {
+    //     'COUPON_ID': coupon.couponId,
+    //     'NAME': coupon.name,
+    //     'PRICE': coupon.price,
+    //     'OFFER_PRICE': coupon.offerPrice,
+    //     'REGION': coupon.region,
+    //     'SYMBOL': coupon.symbol,
+    //     'OFFER': coupon.offer,
+    //     'OFFER_PERCENTAGE': coupon.offerPercentage,
+    //   };
+    // }
     double couponsTotal = manualCouponList.where((coupon) => coupon.isSelected!).map((item) =>item.price ).fold(0.0, (total, price) => total+price);
       enquiryMap["COUPON_PURCHASED"]=manualCouponList.where((product) => product.isSelected!).isNotEmpty?"YES":"NO";
       enquiryMap["COUPON_AMOUNT"]=couponsTotal;
@@ -2064,7 +2076,17 @@ if(fromWhere == "NEW"){
 
   Future<void> enquiryToBillsFromContinue(String key, CustomerDetailsModel customerData) async {
     final String documentId = key;
-    final userData = await getUserData();
+    // final userData = await getUserData();
+    final prefs = await SharedPreferences.getInstance();
+    String? loginUserId = prefs.getString('userId');
+    String? loginUserName = prefs.getString('userName');
+    String? loginPhoneNumber = prefs.getString('phoneNumber');
+    // String? route =  prefs.getString('route');
+    // String? routeId =  prefs.getString('routeId');
+    // String? region =   prefs.getString('region');
+    // String? regionId = prefs.getString('regionId');
+    String? loginJobRole = prefs.getString('job_role');
+
 
     Map<String, dynamic> salesMap = {};
     Map<String, dynamic> productsMap = {};
@@ -2107,18 +2129,18 @@ if(fromWhere == "NEW"){
     }
 
     // Add manual coupons
-    for (var coupon in manualCouponList.where((coupon) => coupon.isSelected == true).toList()) {
-      couponMap[coupon.name] = {
-        'COUPON_ID': coupon.couponId,
-        'NAME': coupon.name,
-        'PRICE': coupon.price,
-        'OFFER_PRICE': coupon.offerPrice,
-        'REGION': coupon.region,
-        'SYMBOL': coupon.symbol,
-        'OFFER': coupon.offer,
-        'OFFER_PERCENTAGE': coupon.offerPercentage,
-      };
-    }
+    // for (var coupon in manualCouponList.where((coupon) => coupon.isSelected == true).toList()) {
+    //   couponMap[coupon.name] = {
+    //     'COUPON_ID': coupon.couponId,
+    //     'NAME': coupon.name,
+    //     'PRICE': coupon.price,
+    //     'OFFER_PRICE': coupon.offerPrice,
+    //     'REGION': coupon.region,
+    //     'SYMBOL': coupon.symbol,
+    //     'OFFER': coupon.offer,
+    //     'OFFER_PERCENTAGE': coupon.offerPercentage,
+    //   };
+    // }
 
     // Add product and payment defaults
     salesMap["PRODUCTS"] = productsMap;
@@ -2158,11 +2180,11 @@ if(fromWhere == "NEW"){
     salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
     // Final sales map entries
     salesMap.addAll({
-      "ADDED_BY_ID": userData["userId"] ?? "",
-      "ADDED_BY_NAME": userData["userName"] ?? "",
-      "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-      "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
-      "ADDED_BY_DESIGNATION": (userData["job_role"] ?? "").toUpperCase(),
+      "ADDED_BY_ID": loginUserId!,
+      "ADDED_BY_NAME": loginUserName!,
+      "ADDED_BY_PHONE": loginPhoneNumber,
+      "ADDED_ADMIN_TYPE": loginJobRole!.toUpperCase(),
+      "ADDED_BY_DESIGNATION": (loginJobRole?? "n").toUpperCase(),
       "BILL_ID": "${customerData.route}_$documentId",
       "DSR_BOTTLES": depositQuantity + facilityQuantity,
       "LAST_SERVICE_QUANTITY": depositQuantity + facilityQuantity,
@@ -2202,7 +2224,6 @@ if(fromWhere == "NEW"){
     serviceAgreementMap.remove("STATUS");
 
     // Save to Firestore...
-
     await db.collection("BILLS").doc("${customerData.route}_$documentId").set(salesMap);
     await db.collection("SERVICE_AGREEMENTS").doc("Nw$documentId").set(serviceAgreementMap);
 
@@ -3292,6 +3313,8 @@ int totalCountByCard=0;
   double totalCouponBookSaleAmount=0;
   int totalCouponBookSaleCount=0;
 
+  double totalSalesByCorporateAmount=0;
+  int totalCountByCorporate=0;
   bool isFetchingSalesReport = false;
 
   Future<void> fetchSalesReportForSalesExecutive(String userId,var startDate,var endDate) async {
@@ -3303,6 +3326,8 @@ int totalCountByCard=0;
       isFetchingSalesReport = true;
       // Initialize variables
       totalSalesAmount = 0;
+      totalCountByCorporate=0;
+      totalSalesByCorporateAmount=0;
       totalSalesByCardAmount = 0;
       totalSalesByCashAmount = 0;
       totalCouponBookSaleAmount = 0;
@@ -3352,6 +3377,22 @@ int totalCountByCard=0;
             .count()
             .get(),
 
+        db.collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .aggregate(sum('CREDIT'))
+            .get(),
+        db.collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .where("CREDIT", isGreaterThan: 0)
+            .count()
+            .get(),
+
         // Get coupon book sales amount
         // db.collection("ENQUIRIES")
         //     .where("ADDED_BY_ID", isEqualTo: userId)
@@ -3377,6 +3418,8 @@ int totalCountByCard=0;
       totalCountByCard = results[2].count ?? 0;
       totalSalesByCashAmount = results[3].getSum('CASH') ?? 0;
       totalCountByCash = results[4].count ?? 0;
+      totalSalesByCorporateAmount = results[5].getSum('CREDIT') ?? 0;
+      totalCountByCorporate = results[6].count ?? 0;
       // totalCouponBookSaleAmount = results[5].getSum('COUPON_AMOUNT') ?? 0;
       // totalCouponBookSaleCount = (results[6].getSum('COUPON_COUNT') ?? 0).toInt();
 
@@ -3416,11 +3459,11 @@ loadSalesReport(bool value){
   List<SalesReportModelForSe>salesReportListForSe=[];
   List<SalesReportModelForSe>filterSalesReportListForSe=[];
   bool isLoadSalesReport=false;
-  fetchSalesReportForSe(String userId,var startDate,var endDate) {
+  fetchSalesReportForSe(String userId,var startDate,var endDate) async {
     loadSalesReport(true);
     filterSalesReportListForSe.clear();
     salesReportListForSe.clear();
-    db.collection("BILLS")
+    await db.collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
         .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
         .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate).orderBy('ADDED_BY_DATE',descending: true).get().then((value) {
@@ -3521,7 +3564,7 @@ loadSalesReport(bool value){
         .where("ADDED_BY_ID", isEqualTo: userId)
         .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
         .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
-        .where(fromWhere, isGreaterThan: 0)
+        .where(fromWhere, isGreaterThan: 0).orderBy('ADDED_BY_DATE',descending: true)
         .get();
 
     if (snapshot.docs.isNotEmpty) {

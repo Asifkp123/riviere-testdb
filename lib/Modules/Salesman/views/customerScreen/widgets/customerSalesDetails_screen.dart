@@ -1160,7 +1160,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                           Row(
                             children: [
                               Text_Widget(
-                                text: 'Payment Type',
+                                text: 'Payment Type' ,
                                 fontSize: font16,
                                 fontweight: wt500,
                                 color: blue3F9D,
