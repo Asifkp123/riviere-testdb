@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontSize.dart';
@@ -11,6 +12,12 @@ import '../../../Constants/my_functions.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Salesman/Dialogs/markVacation.dart';
+import '../../Salesman/Dialogs/shiftCustomerLocation.dart';
+import '../../Salesman/controllers/customerDetailScreenController.dart';
+import '../../Salesman/views/customerScreen/views/customerDetailsScreen/in_hand_product_for_salesman.dart';
+import '../../Salesman/views/customerScreen/views/customerDetailsScreen/phoneOrdersScreen_ForSalesman.dart';
+import '../../Salesman/views/customerScreen/views/customerDetailsScreen/salesScreen_ForSalesman.dart';
 import '../Dialogs/showMarkVacationDialog.dart';
 import '../Dialogs/showShiftLocationDialog.dart';
 import '../activity_Screen.dart';
@@ -40,7 +47,7 @@ class InActiveCustomerDetailScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Consumer<MainProvider>(builder: (context, value, child) {
+            Consumer<MainProvider>(builder: (context58, value, child) {
               return AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
                 padding:
@@ -569,42 +576,44 @@ class InActiveCustomerDetailScreen extends StatelessWidget {
                   ),
                   sizedBoxWT5,
                   Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => SalesScreen()),
+                    child: Consumer<CustomerDetailsProvider>(
+                        builder: (context25,customerPro,child) {
+                        return InkWell(
+                          onTap: () {
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                            customerPro.setSalesFromDate(day);
+                            customerPro.setSalesToDate(day);
+                            customerPro.fetchSalesForCustomer(data!.customerId??"",firstDate,endDate);
+                           callNext(SalesScreenForSalesman(customerId:data!.customerId??"",), context);
+
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.only(left: 15),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color: whiteFFFF,
+                            ),
+                            child: Row(
+                              children: [
+                                Text_Widget(
+                                  text: "Sales",
+                                  fontSize: font14,
+                                ),
+                                const Spacer(),
+                                IconButton(
+                                  onPressed: () {
+                                  },
+                                  icon: const Icon(
+                                    Icons.navigate_next_outlined,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         );
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.only(left: 15),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: whiteFFFF,
-                        ),
-                        child: Row(
-                          children: [
-                            Text_Widget(
-                              text: "Sales",
-                              fontSize: font14,
-                            ),
-                            const Spacer(),
-                            IconButton(
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) => SalesScreen()),
-                                );
-                              },
-                              icon: Icon(
-                                Icons.navigate_next_outlined,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      }
                     ),
                   ),
                 ],
@@ -660,85 +669,119 @@ class InActiveCustomerDetailScreen extends StatelessWidget {
                 );
               }
             ),
-            InkWell(
-              // onTap: () => Navigator.push(
-              //     context,
-              //     MaterialPageRoute(
-              //       builder: (context) => PhoneOrderScreen(),
-              //     )),
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: blueF0FF,
-                      child: ImageIcon(AssetImage('assets/icons/order.png'),
-                          color: blue66FF, size: 23),
+            Consumer<CustomerDetailsProvider>(
+                builder: (context25,customerPro,child) {
+                return InkWell(
+                  onTap: (){
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                    customerPro.fetchPhoneOrdersForCustomer(data!.customerId,firstDate,endDate);
+                    customerPro.defaultPhoneOrderDate(day);
+                    // customerPro.fetchPhoneOrdersForCustomer("CT1745991290047",firstDate,endDate);
+                    callNext(PhoneOrderScreenForSalesman(customerId:data!.customerId,), context);
+                  },
+                  // onTap: () => Navigator.push(
+                  //     context,
+                  //     MaterialPageRoute(
+                  //       builder: (context) => PhoneOrderScreen(),
+                  //     )),
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: whiteFFFF,
                     ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: "Phone Order",
-                      fontSize: font14,
+                    child: Row(
+                      children: [
+                        const CircleAvatar(
+                          backgroundColor: blueF0FF,
+                          child: ImageIcon(AssetImage('assets/icons/order.png'),
+                              color: blue66FF, size: 23),
+                        ),
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text: "Phone Order",
+                          fontSize: font14,
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          onPressed: () {
+                            // Navigator.push(
+                            //   context,
+                            //   MaterialPageRoute(
+                            //       builder: (context) => PhoneOrderScreen()),
+                            // );
+                          },
+                          icon: Icon(
+                            Icons.navigate_next_outlined,
+                          ),
+                        ),
+                      ],
                     ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () {
-                        // Navigator.push(
-                        //   context,
-                        //   MaterialPageRoute(
-                        //       builder: (context) => PhoneOrderScreen()),
-                        // );
-                      },
-                      icon: Icon(
-                        Icons.navigate_next_outlined,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              }
             ),
-            InkWell(
-              onTap: () {
-                showShiftLocationDialog(context);
-              },
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: blueFAFC,
-                      child: ImageIcon(
-                          AssetImage('assets/icons/shiftCustomer_Icon.png'),
-                          color: blueC6E1,
-                          size: 20),
+            Consumer<CustomerDetailsProvider>(
+            builder: (context21,customerPro,child) {
+    return InkWell(
+    onTap: () async {
+    customerPro.clearLocationFormFields(context);
+    final prefs = await SharedPreferences.getInstance();
+    String? loginUserId = prefs.getString('userId');
+    String? loginUserName = prefs.getString('userName');
+    String?loginPhoneNumber = prefs.getString('phoneNumber');
+    callNext(
+    ShiftLocationForSalesMan(
+    customerId: data!.customerId,
+    regionId: data!.regionId,
+    addedById: loginUserId!,
+    addedByName: loginUserName!,
+    addedByPhone:loginPhoneNumber!,
+    addedByType: "SALES_EXECUTIVE",
+    ),
+    context);
+    // showShiftLocationDialog(context);
+    // showShiftLocationDialog(context);
+
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: whiteFFFF,
                     ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: "Shift Customer",
-                      fontSize: font14,
+                    child: Row(
+                      children: [
+                        const CircleAvatar(
+                          backgroundColor: blueFAFC,
+                          child: ImageIcon(
+                              AssetImage('assets/icons/shiftCustomer_Icon.png'),
+                              color: blueC6E1,
+                              size: 20),
+                        ),
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text: "Shift Customer",
+                          fontSize: font14,
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          onPressed: () {
+                            // showShiftLocationDialog(context);
+                          },
+                          icon: Icon(
+                            Icons.navigate_next_outlined,
+                          ),
+                        ),
+                      ],
                     ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () {
-                        showShiftLocationDialog(context);
-                      },
-                      icon: Icon(
-                        Icons.navigate_next_outlined,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              }
             ),
             // InkWell(
             //   onTap: () {
@@ -780,7 +823,7 @@ class InActiveCustomerDetailScreen extends StatelessWidget {
             ///mark vacations
             InkWell(
               onTap: () {
-                showMarkVacationDialog(context);
+                showMarkVacationForSMDialog(context, data!);
               },
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -805,7 +848,7 @@ class InActiveCustomerDetailScreen extends StatelessWidget {
                     ),
                     const Spacer(),
                     IconButton(
-                      onPressed: () => showMarkVacationDialog(context),
+                      onPressed: () {},
                       icon: const Icon(
                         Icons.navigate_next_outlined,
                       ),
@@ -865,44 +908,50 @@ class InActiveCustomerDetailScreen extends StatelessWidget {
                 );
               }
             ),
-            InkWell(
-              onTap: () {
-                callNext(const InhandProductsForExecutive(), context);
-              },
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor:violet00DA,
-                      child: ImageIcon(
-                          AssetImage('assets/icons/inHandIcon.png',),
-                          color: violet100DA,
-                          size: 20),
+            Consumer<CustomerDetailsProvider>(
+                builder: (context25,customerPro,child) {
+          return InkWell(
+            onTap: () {
+              customerPro.loadInHandProductData(data!.customerId);
+              callNext(const InHandProductForSalesman(), context);
+                    // callNext(const InhandProductsForExecutive(), context);
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: whiteFFFF,
                     ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: "In Hand Products",
-                      fontSize: font14,
+                    child: Row(
+                      children: [
+                        const CircleAvatar(
+                          backgroundColor:violet00DA,
+                          child: ImageIcon(
+                              AssetImage('assets/icons/inHandIcon.png',),
+                              color: violet100DA,
+                              size: 20),
+                        ),
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text: "In Hand Products",
+                          fontSize: font14,
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          onPressed: () {
+                            // showShiftLocationDialog(context);
+                          },
+                          icon: Icon(
+                            Icons.navigate_next_outlined,
+                          ),
+                        ),
+                      ],
                     ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () {
-                        showShiftLocationDialog(context);
-                      },
-                      icon: Icon(
-                        Icons.navigate_next_outlined,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+                  ),
+                );
+        }
+      ),
             sizedBoxHT10,
           ],
         ),

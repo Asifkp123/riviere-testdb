@@ -1000,6 +1000,7 @@ const SizedBox(height: 10,),
                 }
               ) : Consumer3<SalesExecutiveProvider,MainProvider,SalesManProvider>(
                   builder: (context523,value3,mainPro,salesmanPro,child) {
+                    // value3.isEnquiryLoading=false;
                     return value3.isEnquiryLoading?
                     const SizedBox(
                         height: 28,
