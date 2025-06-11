@@ -4172,5 +4172,76 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
+  List<ProductSummary> dailyProductSummaryList = [];
+
+  Future<void> fetchDailyFinalProductsDetails({
+    required String routeNumber,
+    required String regionId,
+  }) async {
+    dailyProductSummaryList.clear(); // Clear previous data
+
+    final now = DateTime.now();
+    final startOfDay = DateTime(now.year, now.month, now.day);
+    final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+    Map<String, int> productLoadedCountMap = {};
+    Map<String, int> productUnloadedCountMap = {};
+
+    final snapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .get();
+
+    for (var doc in snapshot.docs) {
+      final data = doc.data();
+
+      if (data.containsKey('OTHER_PRODUCTS')) {
+        final List<dynamic> products = data['OTHER_PRODUCTS'];
+
+        for (var item in products) {
+          final productName = item['productName']?.toString().trim().toUpperCase() ?? 'UNKNOWN';
+          final transferType = item['transferType']?.toString().trim().toUpperCase() ?? '';
+          final quantityStr = item['quantity']?.toString() ?? '0';
+          final quantity = int.tryParse(quantityStr) ?? 0;
+
+          if (quantity == 0) {
+            debugPrint("⚠️ Invalid or zero quantity: $quantityStr for product $productName");
+          }
+
+          if (transferType == 'LOADED') {
+            productLoadedCountMap[productName] =
+                (productLoadedCountMap[productName] ?? 0) + quantity;
+          } else if (transferType == 'UNLOADED') {
+            productUnloadedCountMap[productName] =
+                (productUnloadedCountMap[productName] ?? 0) + quantity;
+          }
+        }
+      }
+    }
+
+    final allProductNames = {
+      ...productLoadedCountMap.keys,
+      ...productUnloadedCountMap.keys,
+    };
+
+    for (var name in allProductNames) {
+      final loaded = productLoadedCountMap[name] ?? 0;
+      final unloaded = productUnloadedCountMap[name] ?? 0;
+      dailyProductSummaryList.add(
+        ProductSummary(name: name, loaded: loaded, unloaded: unloaded),
+      );
+    }
+
+    notifyListeners();
+  }
+
+
+
+
+
+
 
 }

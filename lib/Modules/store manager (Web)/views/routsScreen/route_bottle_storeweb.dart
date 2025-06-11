@@ -527,6 +527,7 @@ class RouteDetailsPageSM extends StatelessWidget {
                                     onPressed: () {
                                      provider. showDailyClosingPage(executive: provider.isExecutive);
                                      provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: routeNumber!);
+                                     provider.fetchDailyFinalProductsDetailsStoreManager(routeNumber: routeNumber!);
                                       // showDialog(
                                       //   context: context,
                                       //   builder: (BuildContext context) {
