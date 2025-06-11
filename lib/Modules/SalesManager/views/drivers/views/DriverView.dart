@@ -446,41 +446,26 @@ class Driverview extends StatelessWidget {
                     sizedBoxHT15,
                     Consumer<DriverProvider>(
                         builder: (context2, value, child) {
-                          return FutureBuilder<
-                              Map<String, List<StockTransferClass>>>(
-                              future:
-                              value.getStoreOperatorAddedStockTransfer(),
+                          return  FutureBuilder<DriverStock?>(
+                              future: value.getDriverStock(),
                               builder: (context, snapshot) {
-                                if (snapshot.connectionState ==
-                                    ConnectionState.waiting) {
-                                  return Center(
-                                      child: CircularProgressIndicator());
+                                if (snapshot.connectionState == ConnectionState.waiting) {
+                                  return Center(child: CircularProgressIndicator());
                                 }
 
                                 if (snapshot.hasError) {
                                   return Center(child: Text("Error: ${snapshot.error}"));
                                 }
 
-                                List<StockTransferClass> allTransfers = [];
-
-                                if (snapshot.hasData) {
-                                  allTransfers = [
-                                    ...snapshot.data!['loadedOnly'] ?? [],
-                                    ...snapshot.data!['unloadedOnly'] ?? [],
-                                    ...snapshot.data!['loadedAndUnloaded'] ?? []
-                                  ];
+                                if (!snapshot.hasData || snapshot.data == null) {
+                                  return Center(
+                                    child: Text_Widget(
+                                      text: "No stock data found",
+                                      fontSize: font16,
+                                    ),
+                                  );
                                 }
-
-                                Map<String, dynamic> netInventory =
-                                value.calculateNetInventory(allTransfers);
-
-                                Map<String, int> petBottlesMap = netInventory['petBottles'];
-                                Map<String, int> accessoriesMap = netInventory['accessories'];
-
-                                List<MapEntry<String, int>> petBottlesList =
-                                petBottlesMap.entries.toList();
-                                List<MapEntry<String, int>> accessoriesList =
-                                accessoriesMap.entries.toList();
+                                DriverStock? driverStock = snapshot.data;
                                 return  Column(
                                   children: [
                                     Container(
@@ -532,8 +517,7 @@ class Driverview extends StatelessWidget {
                                                           children: [
                                                             FittedBox(
                                                               child: Text_Widget(
-                                                                text:
-                                                                '${netInventory["filledBottles"].abs()}',
+                                                                text: '${driverStock?.filledFiveGallonStock}',
                                                                 fontSize: font14,
                                                                 fontweight: wt600,
                                                                 color: whiteFFFF,
@@ -570,8 +554,7 @@ class Driverview extends StatelessWidget {
                                                           children: [
                                                             FittedBox(
                                                               child: Text_Widget(
-                                                                text:
-                                                                '${netInventory["emptyBottles"].abs()}',
+                                                                text: '${driverStock?.emptyFiveGallonStock}',
                                                                 fontSize: font14,
                                                                 fontweight: wt600,
                                                                 color: whiteFFFF,
@@ -645,14 +628,14 @@ class Driverview extends StatelessWidget {
                                         fontweight: wt600,
                                       ),
                                     ),
-                                    petBottlesList.isNotEmpty?
+                                    driverStock!.petBottles.isNotEmpty?
 
                                     ListView.builder(
                                       physics: const NeverScrollableScrollPhysics(),
-                                      itemCount: petBottlesList.length,
+                                      itemCount: driverStock?.petBottles.length,
                                       shrinkWrap: true,
                                       itemBuilder: (BuildContext context, int index) {
-                                        final petBottle = petBottlesList[index];
+                                        final petBottle = driverStock.petBottles[index];
                                         return Container(
                                           padding: const EdgeInsets.symmetric(
                                               vertical: 10, horizontal: 10),
@@ -685,12 +668,12 @@ class Driverview extends StatelessWidget {
                                                     scale: scales[index]),
                                               ),
                                               Text_Widget(
-                                                text: petBottle.key,
+                                                text: petBottle.name,
                                                 fontSize: font14,
                                               ),
                                               const Spacer(),
                                               Text_Widget(
-                                                text: '${petBottle.value.abs()}',
+                                                text: '${petBottle.stock}',
                                                 fontSize: font16,
                                                 fontweight: wt600,
                                               ),
@@ -711,13 +694,13 @@ class Driverview extends StatelessWidget {
                                     SizedBox(
                                       height: 13,
                                     ),
-                                    accessoriesList.isNotEmpty?
+                                    driverStock.accessories.isNotEmpty?
                                     ListView.builder(
                                       physics: NeverScrollableScrollPhysics(),
-                                      itemCount: accessoriesList.length,
+                                      itemCount: driverStock.accessories.length,
                                       shrinkWrap: true,
                                       itemBuilder: (BuildContext context, int index) {
-                                        final accessory = accessoriesList[index];
+                                        final accessory = driverStock.accessories[index];
                                         return Container(
                                           padding: const EdgeInsets.symmetric(
                                               vertical: 10, horizontal: 10),
@@ -752,12 +735,12 @@ class Driverview extends StatelessWidget {
                                                 ),
                                               ),
                                               Text_Widget(
-                                                text: accessory.key,
+                                                text: accessory.name,
                                                 fontSize: font14,
                                               ),
                                               const Spacer(),
                                               Text_Widget(
-                                                text: '${accessory.value.abs()}',
+                                                text: '${accessory.stock}',
                                                 fontSize: font16,
                                                 fontweight: wt600,
                                               ),

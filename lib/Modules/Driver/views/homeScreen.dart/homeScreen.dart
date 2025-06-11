@@ -94,37 +94,32 @@ class HomeScreen_Driver extends StatelessWidget {
     return Consumer<DriverProvider>(builder: (context2, value, child) {
       return Scaffold(
         backgroundColor: whiteF7F7,
-        body: FutureBuilder<Map<String, List<StockTransferClass>>>(
-            future: value.getStoreOperatorAddedStockTransfer(),
+        body: FutureBuilder<DriverStock?>(
+            future: value.getDriverStock(),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return Center(child: CircularProgressIndicator());
+                return Center(
+                  child: Image.asset(
+                    'assets/loading.gif',
+                    scale: 5,
+                  ),
+                );
               }
 
               if (snapshot.hasError) {
                 return Center(child: Text("Error: ${snapshot.error}"));
               }
 
-              List<StockTransferClass> allTransfers = [];
-
-              if (snapshot.hasData) {
-                allTransfers = [
-                  ...snapshot.data!['loadedOnly'] ?? [],
-                  ...snapshot.data!['unloadedOnly'] ?? [],
-                  ...snapshot.data!['loadedAndUnloaded'] ?? []
-                ];
+              if (!snapshot.hasData || snapshot.data == null) {
+                return Center(
+                  child: Text_Widget(
+                    text: "No stock data found",
+                    fontSize: font16,
+                  ),
+                );
               }
 
-              Map<String, dynamic> netInventory =
-                  value.calculateNetInventory(allTransfers);
-
-              Map<String, int> petBottlesMap = netInventory['petBottles'];
-              Map<String, int> accessoriesMap = netInventory['accessories'];
-
-              List<MapEntry<String, int>> petBottlesList =
-                  petBottlesMap.entries.toList();
-              List<MapEntry<String, int>> accessoriesList =
-                  accessoriesMap.entries.toList();
+              DriverStock driverStock = snapshot.data!;
 
               return Consumer<DriverProvider>(
                   builder: (context2, driver, child) {
@@ -334,8 +329,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                               children: [
                                                 FittedBox(
                                                   child: Text_Widget(
-                                                    text:
-                                                        '${netInventory["filledBottles"].abs()}',
+                                                    text: '${driverStock.filledFiveGallonStock}',
                                                     fontSize: font14,
                                                     fontweight: wt600,
                                                     color: whiteFFFF,
@@ -372,8 +366,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                               children: [
                                                 FittedBox(
                                                   child: Text_Widget(
-                                                    text:
-                                                        '${netInventory["emptyBottles"].abs()}',
+                                                    text: '${driverStock.emptyFiveGallonStock}',
                                                     fontSize: font14,
                                                     fontweight: wt600,
                                                     color: whiteFFFF,
@@ -451,10 +444,10 @@ class HomeScreen_Driver extends StatelessWidget {
                         ),
                         ListView.builder(
                           physics: const NeverScrollableScrollPhysics(),
-                          itemCount: petBottlesList.length,
+                          itemCount: driverStock.petBottles.length,
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context, int index) {
-                            final petBottle = petBottlesList[index];
+                            final petBottle = driverStock.petBottles[index];
                             return Container(
                               padding: const EdgeInsets.symmetric(
                                   vertical: 10, horizontal: 10),
@@ -487,12 +480,12 @@ class HomeScreen_Driver extends StatelessWidget {
                                         scale: scales[index]),
                                   ),
                                   Text_Widget(
-                                    text: petBottle.key,
+                                    text: petBottle.name,
                                     fontSize: font14,
                                   ),
                                   const Spacer(),
                                   Text_Widget(
-                                    text: '${petBottle.value.abs()}',
+                                    text: '${petBottle.stock}',
                                     fontSize: font16,
                                     fontweight: wt600,
                                   ),
@@ -511,10 +504,10 @@ class HomeScreen_Driver extends StatelessWidget {
                         ),
                         ListView.builder(
                           physics: NeverScrollableScrollPhysics(),
-                          itemCount: accessoriesList.length,
+                          itemCount: driverStock.accessories.length,
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context, int index) {
-                            final accessory = accessoriesList[index];
+                            final accessory = driverStock.accessories[index];
                             return Container(
                               padding: const EdgeInsets.symmetric(
                                   vertical: 10, horizontal: 10),
@@ -545,16 +538,81 @@ class HomeScreen_Driver extends StatelessWidget {
                                     ),
                                     child: Image(
                                       image:
-                                          AssetImage(PetBottlesImages[index]),
+                                          AssetImage("assets/petBottles/petBottle.png",),
                                     ),
                                   ),
                                   Text_Widget(
-                                    text: accessory.key,
+                                    text: accessory.name,
                                     fontSize: font14,
                                   ),
                                   const Spacer(),
                                   Text_Widget(
-                                    text: '${accessory.value.abs()}',
+                                    text: '${accessory.stock}',
+                                    fontSize: font16,
+                                    fontweight: wt600,
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                        SizedBox(
+                          height: 20,
+                        ),
+                        Text_Widget(
+                          text: 'Others',
+                          fontSize: font14,
+                          fontweight: wt600,
+                        ),
+                        SizedBox(
+                          height: 13,
+                        ),
+                        ListView.builder(
+                          physics: NeverScrollableScrollPhysics(),
+                          itemCount: driverStock.others.length,
+                          shrinkWrap: true,
+                          itemBuilder: (BuildContext context, int index) {
+                            final otherItem = driverStock.others[index];
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 10, horizontal: 10),
+                              margin: EdgeInsets.symmetric(
+                                  horizontal: 3, vertical: 8),
+                              width: width / 1.1,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(15),
+                                color: whiteFFFF,
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    height: height / 19,
+                                    width: 50,
+                                    margin: EdgeInsets.only(right: 10),
+                                    padding: EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(10),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: grey0D0D,
+                                          blurRadius: 1,
+                                          spreadRadius: 1,
+                                        ),
+                                      ],
+                                      color: whiteFFFF,
+                                    ),
+                                    child: Image(
+                                      image:
+                                      AssetImage("assets/petBottles/petBottle.png",),
+                                    ),
+                                  ),
+                                  Text_Widget(
+                                    text: otherItem.name,
+                                    fontSize: font14,
+                                  ),
+                                  Spacer(),
+                                  Text_Widget(
+                                    text: '${otherItem.stock}',
                                     fontSize: font16,
                                     fontweight: wt600,
                                   ),

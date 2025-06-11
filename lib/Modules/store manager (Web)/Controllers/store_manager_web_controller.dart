@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Constants/myColors.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Driver/Provider/Driver_provider.dart';
 import '../../SalesManager/modalClass/deliveryOrdelModel.dart';
 import '../../Store Operator/modals/class.dart';
 import '../modal/modalClass.dart';
@@ -5809,9 +5810,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
 // Bottle stock checking function
-  Future<void> checkBottleStockRealTime(String bottleType,
-      String enteredQuantity,
-      BuildContext context) async {
+  Future<void> checkBottleStockRealTime(String bottleType, String enteredQuantity, BuildContext context) async {
     try {
       String warningKey = "${bottleType}_${enteredQuantity}";
 
@@ -6913,11 +6912,11 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   /// incremet and decrement.......
-  bool isApprovingDriver = false;
-  bool isCancellingDriver = false;
-  Future<void> updateDriverApproval(String transferId) async {
+  bool isApprovingDriverStoreManager = false;
+  bool isCancellingDriverStoreManager = false;
+  Future<void> updateDriverApproval(String transferId,BuildContext context) async {
     try {
-      isApprovingDriver = true;
+      isApprovingDriverStoreManager = true;
       notifyListeners();
       QuerySnapshot transferDocs = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
@@ -6940,17 +6939,18 @@ class StoreManagerWebProvider with ChangeNotifier {
           await updateStoreManagerStock(data, isDecrement: false);  // Manager stock increment
           print("UNLOADED transfer processed - Driver decreased, Manager increased");
         }
-
+        final driverProvider = Provider.of<DriverProvider>(context, listen: false);
+        await driverProvider.getStockTransferPending();
       }
 
 
-      isApprovingDriver = false;
+      isApprovingDriverStoreManager = false;
       notifyListeners();
 
       print("Driver approval successfully completed");
     } catch (e) {
       print("Driver approval error: $e");
-      isApprovingDriver = false;
+      isApprovingDriverStoreManager = false;
       notifyListeners();
     }
   }
@@ -7202,7 +7202,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> cancelRouteTransfer(String transferId) async {
     try {
-      isCancellingDriver = true;
+      isCancellingDriverStoreManager = true;
       notifyListeners();
 
 
@@ -7220,13 +7220,13 @@ class StoreManagerWebProvider with ChangeNotifier {
       await batch.commit();
       ////////////////////////////////////
 
-      isCancellingDriver = false;
+      isCancellingDriverStoreManager = false;
       notifyListeners();
 
       print("Route transfer successfully cancelled");
     } catch (e) {
       print("Route transfer cancel error: $e");
-      isCancellingDriver = false;
+      isCancellingDriverStoreManager = false;
       notifyListeners();
     }
   }

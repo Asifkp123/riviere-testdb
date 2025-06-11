@@ -116,7 +116,66 @@ class StockTransferClass {
   });
 }
 
+class StockItem {
+  final String name;
+  final String productId;
+  final String categoryId;
+  final String categoryName;
+  final int stock;
+  final DateTime lastUpdated;
 
+  StockItem({
+    required this.name,
+    required this.productId,
+    required this.categoryId,
+    required this.categoryName,
+    required this.stock,
+    required this.lastUpdated,
+  });
+
+  factory StockItem.fromMap(Map<String, dynamic> map) {
+    return StockItem(
+      name: map['NAME'] ?? '',
+      productId: map['PRODUCT_ID'] ?? '',
+      categoryId: map['PRODUCT_CATEGORY_ID'] ?? '',
+      categoryName: map['PRODUCT_CATEGORY_NAME'] ?? '',
+      stock: map['STOCK'] ?? 0,
+      lastUpdated: map['LAST_UPDATE'] is Timestamp
+          ? (map['LAST_UPDATE'] as Timestamp).toDate()
+          : DateTime.now(),
+    );
+  }
+}
+
+class DriverStock {
+  final String driverId;
+  final String driverName;
+  final String regionId;
+  final String regionName;
+  final List<String> routes;
+  final List<String> routeIds;
+  final int filledFiveGallonStock;
+  final int emptyFiveGallonStock;
+  final List<StockItem> petBottles;
+  final List<StockItem> accessories;
+  final List<StockItem> others;
+  final DateTime lastUpdated;
+
+  DriverStock({
+    required this.driverId,
+    required this.driverName,
+    required this.regionId,
+    required this.regionName,
+    required this.routes,
+    required this.routeIds,
+    required this.filledFiveGallonStock,
+    required this.emptyFiveGallonStock,
+    required this.petBottles,
+    required this.accessories,
+    required this.others,
+    required this.lastUpdated,
+  });
+}
 
 
 

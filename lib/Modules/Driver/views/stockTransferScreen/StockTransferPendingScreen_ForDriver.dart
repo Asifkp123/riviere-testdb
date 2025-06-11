@@ -235,21 +235,9 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                         backgroundColor: warehouseinnerCardBackground ?? greenFFCC,
                       ),
                       sizedBoxHT10,
-                      value1.isItemLoading(item.id??'')
-                  ? Center(
-                  child: SizedBox(
-                  height: 30,
-                  width: 30,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: blue8ED0,
-                  ),
-                ),
-                ):
-
                       (isReceivingDriver || isStoreOperatorOrManager) && isPendingTransfer
                           ?  PrimaryButton_Widget(
-                        text: isApproving ? 'Approved' : 'Approve',
+                        text:'Approve',
                         backgroundColor: blue8ED0,
                         width: width / 1,
                         height: height / 18,
@@ -607,13 +595,87 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
 }
 
 
+// void showDeactivationDialog(BuildContext context, StockTransferClass item) {
+//   final driverProvider = Provider.of<DriverProvider>(context, listen: false);
+//   final storeManagerProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+//
+//   showDialog(
+//     context: context,
+//     builder: (context) => AlertDialog(
+//       backgroundColor: whiteFFFF,
+//       title: Text(
+//         "Confirm Transfer",
+//         style: GoogleFonts.poppins(fontWeight: wt400),
+//       ),
+//       content: Text(
+//         "Do you want to confirm this transfer?",
+//         style: GoogleFonts.poppins(color: Colors.black),
+//       ),
+//       actions: [
+//         Consumer<StoreManagerWebProvider>(
+//           builder: (context, storeManagerProvider, child) {
+//             // Condition check for loading state
+//             bool isLoading = item.addedByType == "Driver"
+//                 ? (driverProvider.isCancellingDriverApp || driverProvider.isApprovingDriverApp)
+//                 : storeManagerProvider.isCancelling; // warehouse cancel loading
+//
+//             return isLoading
+//                 ? CircularProgressIndicator()
+//                 : SecondaryButton_Widget(
+//               text: "Cancel",
+//               onPressed: () async {
+//                 // Check transfer type for cancel operation
+//                 if (item.addedByType == "Driver") {
+//                   await driverProvider.cancelRouteTransfer(item.transferId ?? '');
+//                 } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+//                   await storeManagerProvider.cancelRouteTransfer(item.transferId ?? '');
+//                 }
+//                 Navigator.pop(context);
+//               },
+//             );
+//           },
+//         ),
+//         Consumer<StoreManagerWebProvider>(
+//           builder: (context, storeManagerProvider, child) {
+//             // Condition check for loading state
+//             bool isLoading = item.addedByType == "Driver"
+//                 ? driverProvider.isApprovingDriverApp
+//                 : storeManagerProvider.isApproving; // warehouse approve loading
+//
+//             return isLoading
+//                 ? CircularProgressIndicator()
+//                 : PrimaryButton_Widget(
+//               text: "Ok",
+//               onPressed: () async {
+//                 await driverProvider.approveTransfer(item);
+//
+//                 // Condition check for transfer type
+//                 if (item.addedByType == "Driver") {
+//                   // Driver-to-Driver transfer
+//                   await driverProvider.updateDriverApproval(item.transferId ?? '');
+//                   print("Driver-to-Driver transfer approved");
+//                 } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+//                   // Warehouse-to-Warehouse transfer
+//                   await storeManagerProvider.updateDriverApproval(item.transferId ?? '');
+//                   print("Warehouse-to-route transfer approved");
+//                 }
+//
+//                 Navigator.pop(context);
+//               },
+//             );
+//           },
+//         )
+//       ],
+//     ),
+//   );
+// }
 void showDeactivationDialog(BuildContext context, StockTransferClass item) {
-  final driverProvider = Provider.of<DriverProvider>(context, listen: false);
-  final storeManagerProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-
   showDialog(
     context: context,
-    builder: (context) => AlertDialog(
+    barrierDismissible: true,
+      builder: (context) => WillPopScope(
+    onWillPop: () async => false,
+    child: AlertDialog(
       backgroundColor: whiteFFFF,
       title: Text(
         "Confirm Transfer",
@@ -624,64 +686,81 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
         style: GoogleFonts.poppins(color: Colors.black),
       ),
       actions: [
-        Consumer<StoreManagerWebProvider>(
-          builder: (context, storeManagerProvider, child) {
-            // Condition check for loading state
-            bool isLoading = item.transferTo == "Route"
-                ? (driverProvider.isCancellingDriver || driverProvider.isApprovingDriver)
-                : storeManagerProvider.isCancelling; // warehouse cancel loading
+        Consumer2<DriverProvider, StoreManagerWebProvider>(
+          builder: (context, driverProv, storeManagerProv, child) {
+            bool isOkLoading = driverProv.isItemLoading(item.id ?? '') ||
+                (item.addedByType == "Driver" ? driverProv.isApprovingDriverApp : storeManagerProv.isApproving);
 
-            return isLoading
-                ? CircularProgressIndicator()
-                : SecondaryButton_Widget(
-              text: "Cancel",
-              onPressed: () async {
-                // Check transfer type for cancel operation
-                if (item.transferTo == "Route") {
-                  await driverProvider.cancelRouteTransfer(item.transferId ?? '');
-                } else {
-                  await storeManagerProvider.cancelTransfer(item.transferId ?? '');
-                }
-                Navigator.pop(context);
-              },
+            bool isCancelLoading = item.addedByType == "Driver"
+                ? driverProv.isCancellingDriverApp
+                : storeManagerProv.isCancelling;
+
+            if (isOkLoading) {
+              if (driverProv.isItemLoading(item.id ?? '')) {
+                return Center(
+                  child: Image.asset(
+                    'assets/loading.gif',
+                    scale: 5,
+                  ),
+                );
+              }
+
+              return Center(
+                child: Image.asset(
+                  'assets/loading.gif',
+                  scale: 5,
+                ),
+              );
+            }
+
+            return Row(
+              children: [
+                Expanded(
+                  child: isCancelLoading
+                      ? Center(
+                    child: Image.asset(
+                      'assets/loading.gif',
+                      scale: 5,
+                    ),
+                  )
+                      : SecondaryButton_Widget(
+                    text: "Cancel",
+                    onPressed: () async {
+                      if (item.addedByType == "Driver") {
+                        await driverProv.cancelRouteTransfer(item.transferId ?? '');
+                      } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                        await storeManagerProv.cancelRouteTransfer(item.transferId ?? '');
+                      }
+                      Navigator.pop(context);
+                    },
+                  ),
+                ),
+                sizedBoxWT10,
+                Expanded(
+                  child: PrimaryButton_Widget(
+                    text: "Ok",
+                    onPressed: () async {
+                      await driverProv.approveTransfer(item);
+                      if (item.addedByType == "Driver") {
+
+                        await driverProv.updateDriverApproval(item.transferId ?? '');
+                      } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                        await storeManagerProv.updateDriverApproval(item.transferId ?? '',context);
+                      }
+                      // await driverProv.getStockTransferPending();
+                      Navigator.pop(context);
+                    },
+                  ),
+                ),
+              ],
             );
           },
         ),
-        Consumer<StoreManagerWebProvider>(
-          builder: (context, storeManagerProvider, child) {
-            // Condition check for loading state
-            bool isLoading = item.transferTo == "Route"
-                ? driverProvider.isApprovingDriver
-                : storeManagerProvider.isApproving; // warehouse approve loading
-
-            return isLoading
-                ? CircularProgressIndicator()
-                : PrimaryButton_Widget(
-              text: "Ok",
-              onPressed: () async {
-                await driverProvider.approveTransfer(item);
-
-                // Condition check for transfer type
-                if (item.transferTo == "Route") {
-                  // Driver-to-Driver transfer
-                  await driverProvider.updateDriverApproval(item.transferId ?? '');
-                  print("Driver-to-Driver transfer approved");
-                } else {
-                  // Warehouse-to-Warehouse transfer
-                  await storeManagerProvider.updateWareHouseApproval(item.transferId ?? '');
-                  print("Warehouse-to-Warehouse transfer approved");
-                }
-
-                Navigator.pop(context);
-              },
-            );
-          },
-        )
       ],
     ),
+      )
   );
 }
-
 
 class DropDownButton_Widget extends StatefulWidget {
   final List<String> items;
