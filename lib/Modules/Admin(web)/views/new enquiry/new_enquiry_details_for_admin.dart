@@ -102,7 +102,7 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
       _buildInfoItem(label: 'Customer ID', value: enquiry.customerId),
       _buildInfoItem(label: 'Email', value: enquiry.email),
       _buildInfoItem(label: 'Street Name', value: enquiry.street),
-      _buildInfoItem(label: 'Sales Executive', value: enquiry.salesexecutive),
+      _buildInfoItem(label: 'Sales Executive', value: enquiry.salesexecutive??"-"),
       _buildInfoItem(label: 'Building Number', value: enquiry.buildingNumber),
       _buildInfoItem(label: 'Previous Supplier', value: 'Rainbow Water LLC'),
     ];
@@ -121,7 +121,7 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
       _buildInfoItem(label: 'Service Day', value: enquiry.serviceDay),
       _buildInfoItem(label: 'Region', value: enquiry.region),
       _buildInfoItem(label: 'Main Road', value:enquiry.road),
-      _buildInfoItem(label: 'Salesman', value: enquiry.salesman),
+      _buildInfoItem(label: 'Salesman', value: enquiry.salesman??"-"),
       _buildInfoItem(label: 'Floor', value: enquiry.floor),
       _buildInfoItem(label: 'Previous Weekly Consumption', value: '5'),
     ];

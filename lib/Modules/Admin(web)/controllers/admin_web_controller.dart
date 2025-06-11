@@ -1,10 +1,15 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:universal_html/html.dart' as html;
+import 'package:excel/excel.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
+import 'package:universal_html/html.dart';
 
 import '../../../Constants/myColors.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
@@ -43,10 +48,10 @@ class AdminWebProvider with ChangeNotifier {
   String get selectedCity => selectedCityRegion;
   List<String> executiveList = [];
 
-  Future<void> fetchExecutivesByRegion(String region) async {
+  Future<void> fetchExecutivesByRegion(String region,String role) async {
     var query = FirebaseFirestore.instance
         .collection('STAFF_DETAILS')
-        .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive');
+        .where('STAFF_JOB_ROLE', isEqualTo: role);
 
     if (region.isNotEmpty && region.toLowerCase() != 'all') {
       query = query.where('STAFF_REGION', isEqualTo: region);
@@ -62,16 +67,19 @@ class AdminWebProvider with ChangeNotifier {
   }
 
   void setSelectedCity(String city) {
+
   print('Selected city: $city');
   selectedCityRegion = city;
-  // Trigger fetchEnquiries with the current status and date range
+
   fetchEnquiries(
-  'SAVED', // Replace with the appropriate status or track it
-  fromDate ?? DateTime.now().subtract(Duration(days: 30)),
-  toDate ?? DateTime.now(),
+  'SAVED',
+   fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+    toEnquiryDate ?? DateTime.now(),
 
   );
-  fetchExecutivesByRegion(selectedCityRegion);
+  notifyListeners();
+  // fetchExecutivesByRegion(selectedCityRegion);
+
   }
   String? selectedEnquiryBy;
   String? selectedExecutiveName;
@@ -103,7 +111,24 @@ class AdminWebProvider with ChangeNotifier {
         .toList();
 
   }
+  void refresh(BuildContext context) {
+    selectedEnquiryBy = null;
+    selectedExecutiveName = null;
+    selectedRoute = null;
+    selectedCityRegion='All';
+    fromEnquiryDate = null;
+    toEnquiryDate = null;
+    searchController.clear();
+    fetchEnquiries(
+      'SAVED',
+      DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+      DateTime.now(),
+    );
+    print('Refreshing with selectedCityRegion: $selectedCityRegion');
+    notifyListeners();
 
+
+  }
   void performSearch({
     required BuildContext context,
     required DateTime fromDate,
@@ -140,7 +165,94 @@ class AdminWebProvider with ChangeNotifier {
     filterEnquiriesList = filteredList;
     notifyListeners();
   }
+  Future<void> downloadFilteredEnquiriesAsExcel() async {
+    final excel = Excel.createExcel(); // Create without default sheet
+    final customSheet = excel['Sheet1'];
 
+    // Title row
+    customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value = 'Enquiry Details Report';
+
+    // Date filter row
+    customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value =
+    'Date Range: ${fromEnquiryDate != null
+        ? '${DateFormat('dd/MM/yyyy').format(fromEnquiryDate!)} - ${DateFormat('dd/MM/yyyy').format(toEnquiryDate!)}'
+        : 'All Dates'}';
+
+    // Header row
+    final headers = [
+      'Date',
+      'Customer Name',
+      'Mobile Number',
+      'Region',
+      'Route',
+      'Enquiry Added By',
+      'Building Name',
+      'Building No',
+      'Floor No',
+      'Room No'
+    ];
+    for (var i = 0; i < headers.length; i++) {
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3)).value = headers[i];
+    }
+
+    // Data rows
+    var row = 4;
+    for (var settlement in filterEnquiriesList) {
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
+          DateFormat('dd/MM/yyyy').format(settlement.enquiryDate);
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = settlement.customerName;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = settlement.customerPhone;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = settlement.region;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = settlement.route;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = settlement.addedBy;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = settlement.buildingName;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = settlement.buildingNumber;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = settlement.floor;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = settlement.roomNumber;
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "enquiry_report.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else if (bytes != null) {
+        // Handle non-web platforms (e.g., save to local storage or share)
+        // Example: await File('enquiry_report.xlsx').writeAsBytes(bytes);
+      }
+    } catch (e) {
+      print('Error generating Excel: $e');
+      // Optionally notify user of the error (e.g., via a snackbar or dialog)
+    }
+  }
+  TextEditingController searchController = TextEditingController();
+  void searchEnquiries(String query) {
+    print('Searching for: $query');
+    if (query.isEmpty) {
+      // If search query is empty, restore the original list
+      filterEnquiriesList = List<EnquiryModel>.from(enquiriesList);
+      print('Restored original list with ${filterEnquiriesList.length} items');
+    } else {
+      // Filter the list based on the query
+      filterEnquiriesList = enquiriesList.where((enquiry) {
+        final customerName = enquiry.customerName?.toLowerCase() ?? '';
+        final customerPhone = enquiry.customerPhone?.toLowerCase() ?? '';
+        final buildingName = enquiry.buildingName?.toLowerCase() ?? '';
+        final queryLower = query.toLowerCase();
+
+        return customerName.contains(queryLower) ||
+            customerPhone.contains(queryLower) ||
+            buildingName.contains(queryLower);
+      }).toList();
+      print('Filtered list to ${filterEnquiriesList.length} items for query: $query');
+    }
+    notifyListeners(); // Update the UI
+  }
   Future<void> fetchEnquiries(String enquiryStatus, DateTime startDate, DateTime endDate) async {
   print('fetchEnquiries called with status: $enquiryStatus, startDate: $startDate, endDate: $endDate, selectedCity: $selectedCityRegion');
 
@@ -288,37 +400,53 @@ class AdminWebProvider with ChangeNotifier {
 
   // Add methods to manage fromDate and toDate
   void selectFromDate(BuildContext context) async {
-  DateTime? picked = await showDatePicker(
-  context: context,
-  initialDate: fromDate ?? DateTime.now(),
-  firstDate: DateTime(2000),
-  lastDate: DateTime.now(),
-  );
-  if (picked != null) {
-    fromEnquiryDate = picked;
-  notifyListeners();
-  fetchEnquiries(
-  'SAVED', // Replace with the appropriate status
-    fromDate!,
-  toDate ?? DateTime.now(),
-  );
-  }
+    DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: fromEnquiryDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      // Normalize picked date to start of day
+      picked = DateTime(picked.year, picked.month, picked.day);
+      if (toEnquiryDate != null && picked.isAfter(toEnquiryDate!)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('From date cannot be after To date')),
+        );
+        return;
+      }
+      fromEnquiryDate = picked;
+      notifyListeners();
+      fetchEnquiries(
+        'SAVED',
+        fromEnquiryDate!,
+        toEnquiryDate ?? DateTime.now(),
+      );
+    }
   }
 
   void selectToDate(BuildContext context) async {
     DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: toDate ?? DateTime.now(),
+      initialDate: toEnquiryDate ?? DateTime.now(),
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
     );
     if (picked != null) {
+      // Normalize picked date to end of day
+      picked = DateTime(picked.year, picked.month, picked.day, 23, 59, 59);
+      if (fromEnquiryDate != null && picked.isBefore(fromEnquiryDate!)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('To date cannot be before From date')),
+        );
+        return;
+      }
       toEnquiryDate = picked;
       notifyListeners();
       fetchEnquiries(
-        'SAVED', // Replace with the appropriate status
-        fromDate ?? DateTime.now().subtract(Duration(days: 30)),
-        toDate!,
+        'SAVED',
+        fromEnquiryDate ?? DateTime.now(),
+        toEnquiryDate!,
       );
     }
   }

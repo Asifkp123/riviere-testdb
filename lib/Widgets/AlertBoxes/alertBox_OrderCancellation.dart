@@ -6,9 +6,11 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import '../../Modules/Sales Executive/models/customerDetailsModel.dart';
+import '../../Modules/Sales Executive/views/navBar/bottomNavigation_Widget.dart';
 import '../../Modules/Salesman/controllers/salesManProvider.dart';
 import '../../Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import '../buttonWidgets/primaryButton_Widget.dart';
@@ -103,17 +105,29 @@ class OrderCancellationConfirmation extends StatelessWidget {
                   return PrimaryButton_Widget(
                     text: 'Yes',
                     onPressed: () async {
+                      final prefs = await SharedPreferences.getInstance();
                       salesmanPro.cancelCustomerOrder(customerData,fromWhere,phoneOrderId);
-                      final userData = await salesmanPro.getUserData();
+                      String? userId = prefs.getString('userId');
+                      String? userName = prefs.getString('userName');
+                      String? phoneNumber = prefs.getString('phoneNumber');
+                      String? route =  prefs.getString('route');
+                      String? region =   prefs.getString('region');
+                      String? regionId = prefs.getString('regionId');
+                      String? jobRole = prefs.getString('job_role');
+
                       if(fromWhere=="DRIVER"||(userDesignation=="Driver"&&fromWhere=="PHONE_ORDER")){
                         DateTime day = DateTime.now();
                         DateTime firstDate = DateTime(day.year, day.month, day.day);
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                        driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,userData["route"]??"");
-                        pushAndRemoveUntil(NavBarScreen_Driver(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", userRouteNumber: userData["route"]??"", userRegionId: userData["regionId"]??"", userRegion: userData["region"]??"", userDesignation: userData["job_role"]??"",), context);
-                      }else{
-                        pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??"", userDesignation: userData["job_role"]??"",), context);
+                        driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,route!);
+                        pushAndRemoveUntil(NavBarScreen_Driver(userId: userId!, userName: userName!, userPhone: phoneNumber!, userRouteNumber: route, userRegionId: regionId!, userRegion: region!, userDesignation:jobRole!,), context);
+                      }else if(fromWhere=="SALES_EXECUTIVE"||(userDesignation=="Sales Executive"&&fromWhere=="PHONE_ORDER")){
+                        pushAndRemoveUntil(BottomNavigation(userId: userId!, userName: userName!, userPhone: phoneNumber!, region: region!, regionId: regionId!,), context);
+                      } else{
+                        pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userId!, userName: userName!, userPhone: phoneNumber!, region:region!, regionId: regionId!, route: route!, userDesignation: jobRole!,), context);
                       }
+
+
 
                       // showDialog(
                       //   barrierDismissible:true,

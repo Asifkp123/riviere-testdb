@@ -64,7 +64,7 @@ class PaginationProvider extends ChangeNotifier {
     }
   }
 
-  // New method to adjust page based on enquiries list
+
   void adjustPageForEnquiries(List<EnquiryModel> enquiries) {
     print('Adjusting page for enquiries: length=${enquiries.length}, currentPage: $_currentPage');
     if (enquiries.isEmpty && _currentPage != 1) {

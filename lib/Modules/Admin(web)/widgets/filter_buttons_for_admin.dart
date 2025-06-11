@@ -162,7 +162,8 @@ class FilterButtonsForAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final adminController = Provider.of<AdminProvider>(context);
-    final selectedCity = adminController.selectedCity;
+    final adminController2 = Provider.of<AdminWebProvider>(context);
+    final selectedCity = adminController2.selectedCity;
     final selectedIndex = adminController.selectedIndex;
     var width = MediaQuery.of(context).size.width;
 
@@ -184,8 +185,8 @@ class FilterButtonsForAdmin extends StatelessWidget {
                     Provider.of<AdminProvider>(context, listen: false)
                         .setSelectedIndex(items.indexOf(item));
                   } else {
-                    Provider.of<AdminProvider>(context, listen: false)
-                        .setSelectedCity(item.name);
+                    // Provider.of<AdminWebProvider>(context, listen: false)
+                    //     .setSelectedCity(item.name);
                   }
                   onItemSelected(item);
                 },
