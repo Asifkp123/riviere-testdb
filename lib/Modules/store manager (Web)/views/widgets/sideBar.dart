@@ -61,6 +61,7 @@ class Sidebar extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 1,
               onTap: () async{
                await value.getPendingTransfer();
+               // await value.getApprovedTransfer();
                await value. getRegion();
                 sidebarProvider.setSelectedIndex(1);
                 sidebarProvider.routeVisible = false;

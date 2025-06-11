@@ -20,6 +20,7 @@ import '../../../Store Operator/views/navBar_StoreOperator/navBar_storeOperator.
 import '../../../Store Operator/views/routeHomeScreen/Widget/LoadedAndUnLoadedList_Approved.dart';
 import '../../Controllers/store_manager_web_controller.dart';
 import '../homeScreen/home_screen.dart';
+import 'bottleTrackerStoreManager.dart';
 
 
 class DailyClosingPageStoreManagerWeb extends StatelessWidget {
@@ -186,7 +187,7 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
               SizedBox(
                 height: 20,
               ),
-              BottleTrackerTable(),
+              BottleTrackerTableStoreManager(),
           //             Expanded(
           //               child: Container(
           //                 padding: EdgeInsets.symmetric(horizontal: 12),

@@ -22,11 +22,13 @@ import '../Stock Transfer/transfer_storeweb.dart';
 class RouteDetailsPageSM extends StatelessWidget {
   final String? routeNumber;
   final String? executiveName;
+
   bool executive = false;
 
   RouteDetailsPageSM({
     super.key,
     this.routeNumber,
+
     this.executive = false,
     this.executiveName
   }) {
@@ -68,50 +70,51 @@ class RouteDetailsPageSM extends StatelessWidget {
     {
       "image": 'assets/Tissue.png',
 
-    },
-  ];
+      },
+    ];
 
-    @override
-    Widget build(BuildContext context) {
-      final provider = Provider.of<DashboardScreenProviderForStoreManager>(context);
-      final value4 = Provider.of<DriverProvider>(context);
-      // WidgetsBinding.instance.addPostFrameCallback((_) {
-      //
-      //   Provider.of<DbProviderForStoreOperator>(context, listen: false)
-      //       .getOperatorSpecialOrders(routeNumber!);
-      // });
-      var height = MediaQuery.of(context).size.height;
-      var width = MediaQuery.of(context).size.width;
-      return Consumer<StoreManagerWebProvider>(
-        builder: (context1,value,child) {
+      @override
+      Widget build(BuildContext context) {
+        final provider = Provider.of<DashboardScreenProviderForStoreManager>(context);
+        final value4 = Provider.of<DriverProvider>(context);
+        // WidgetsBinding.instance.addPostFrameCallback((_) {
+        //
+        //   Provider.of<DbProviderForStoreOperator>(context, listen: false)
+        //       .getOperatorSpecialOrders(routeNumber!);
+        // });
+        var height = MediaQuery.of(context).size.height;
+        var width = MediaQuery.of(context).size.width;
+        return Consumer<StoreManagerWebProvider>(
+          builder: (context1,value,child) {
 
-          List<Map<String, dynamic>> petBottlesList = [];
-          List<Map<String, dynamic>> accessoriesList = [];
-          List<Map<String, dynamic>> othersList = [];
+            List<Map<String, dynamic>> petBottlesList = [];
+            List<Map<String, dynamic>> accessoriesList = [];
+            List<Map<String, dynamic>> othersList = [];
 
 
-          if (value.selectedRoutee != null && value.selectedRoutee!.otherProducts != null) {
+            if (value.selectedRoutee != null && value.selectedRoutee!.otherProducts != null) {
 
-            if (value.selectedRoutee!.otherProducts!.containsKey('items') &&
-                value.selectedRoutee!.otherProducts!['items'] is List) {
+              if (value.selectedRoutee!.otherProducts!.containsKey('items') &&
+                  value.selectedRoutee!.otherProducts!['items'] is List) {
 
-              List items = value.selectedRoutee!.otherProducts!['items'];
+                List items = value.selectedRoutee!.otherProducts!['items'];
 
-              for (var product in items) {
-                if (product is Map) {
-                  String category = product['productCategory']?.toString() ?? '';
+                for (var product in items) {
+                  if (product is Map) {
+                    String category = product['productCategory']?.toString() ?? '';
 
-                  if (category == 'Pet Bottles') {
-                    petBottlesList.add(Map<String, dynamic>.from(product));
-                  } else if (category == 'Accessories') {
-                    accessoriesList.add(Map<String, dynamic>.from(product));
-                  } else if (category == 'Others') {
-                    othersList.add(Map<String, dynamic>.from(product));
+                    if (category == 'Pet Bottles') {
+                      petBottlesList.add(Map<String, dynamic>.from(product));
+                    } else if (category == 'Accessories') {
+                      accessoriesList.add(Map<String, dynamic>.from(product));
+                    } else if (category == 'Others') {
+                      accessoriesList.add(Map<String, dynamic>.from(product));
+                      othersList.add(Map<String, dynamic>.from(product));
+                    }
                   }
                 }
               }
             }
-          }
 
           return Scaffold(
             backgroundColor: whiteFFFF,
@@ -372,6 +375,78 @@ class RouteDetailsPageSM extends StatelessWidget {
                               ],
                             ),
                           ),
+                          if (othersList.isNotEmpty) ...[
+                            Padding(
+                              padding: const EdgeInsets.all(5),
+                              child: Text_Widget(
+                                text: 'Others',
+                                color: black1111,
+                                fontweight: FontWeight.w600,
+                                fontSize: font14,
+                              ),
+                            ),
+                            ListView.builder(
+                                itemCount: othersList.length,
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemBuilder: (BuildContext context, int index) {
+                                  final others = othersList[index];
+
+                                  String defaultImage ='assets/petBottles/petBottle.png';
+                                  String imageAsset = defaultImage;
+
+                                  if (index < accessoriesData.length) {
+                                    imageAsset = accessoriesData[index]['image'] ?? defaultImage;
+                                  }
+                                  return Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 10, horizontal: 10),
+                                      margin: const EdgeInsets.symmetric(
+                                          vertical: 5),
+                                      width: width,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(15),
+                                        color: whiteFFFF,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                              height: height / 19,
+                                              width: 50,
+                                              margin: const EdgeInsets.only(
+                                                  right: 10),
+                                              padding: const EdgeInsets.all(6),
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                BorderRadius.circular(10),
+                                                boxShadow: const [
+                                                  BoxShadow(
+                                                    color: grey0D0D,
+                                                    blurRadius: 1,
+                                                    spreadRadius: 1,
+                                                  ),
+                                                ],
+                                                color: whiteFFFF,
+                                              ),
+                                            child: Image.asset(
+                                                'assets/petBottles/petBottle.png'),
+                                          ),
+                                          Text_Widget(
+                                            text: others['productName']??'',
+                                            fontSize: font14,
+                                          ),
+                                          const Spacer(),
+                                          Text_Widget(
+                                            text: others["quantity"] != null
+                                                ? others["quantity"].toString()
+                                                : "",
+                                            fontSize: font16,
+                                            fontweight: wt600,
+                                          )
+                                        ],
+                                      ));
+                                }),
+                          ],
                           SizedBox(
                             height: 15,
                           ),
@@ -451,6 +526,7 @@ class RouteDetailsPageSM extends StatelessWidget {
                                     height: height / 16,
                                     onPressed: () {
                                      provider. showDailyClosingPage(executive: provider.isExecutive);
+                                     provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: routeNumber!);
                                       // showDialog(
                                       //   context: context,
                                       //   builder: (BuildContext context) {

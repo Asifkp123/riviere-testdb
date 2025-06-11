@@ -606,7 +606,7 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                             builder: (context) =>
                                 AlertBox_ProcessCompletedForStoreOperator(
                                   onCancel: () {
-                                    callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
+                                    callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,regionId: '',), context);
                                   },
                                   onConfirm: () async {
                                     // Show loading indicator
@@ -631,7 +631,7 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
 
                                       // Navigate back to main screen
                                       Future.delayed(Duration(milliseconds: 500), () {
-                                        callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
+                                        callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: '',), context);
                                       });
                                     } catch (e) {
                                       // Close loading dialog
