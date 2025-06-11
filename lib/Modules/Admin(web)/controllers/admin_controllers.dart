@@ -28,7 +28,7 @@ class AdminProvider with ChangeNotifier {
     getBuildingDetails();
     getRegionsForAdmin();
     getCustomerType();
-    getStaffDetails();
+    // getStaffDetails();
     getProductCategories();
     getProductsPriceByCategory();
     getComplaintCategory();
@@ -1689,6 +1689,21 @@ class AdminProvider with ChangeNotifier {
       return null;
     }
   }
+ Future<String?> checkPhoneExists(String phoneNumber) async {
+    final firestore = db.collection('STAFF_DETAILS');
+
+    final result = await firestore
+        .where('STAFF_PHONE_NUMBER', isEqualTo: phoneNumber)
+        .get();
+
+    final bool phoneExists = result.docs.isNotEmpty;
+
+    if (phoneExists) {
+      return "Phone number already exists";
+    } else {
+      return null;
+    }
+  }
 
 
   // image picker for staff.........
@@ -1977,7 +1992,7 @@ class AdminProvider with ChangeNotifier {
 
       var datas = await db
           .collection("STAFF_DETAILS")
-          .orderBy("STAFF_ID", descending: true).limit(20)
+          .orderBy("ADDED_TIME", descending: true)
           .get();
 
       if (datas.docs.isNotEmpty) {
@@ -2067,6 +2082,7 @@ class AdminProvider with ChangeNotifier {
 
         // Initialize filtered list with all staff
         _filteredStaffList = List.from(addStaffDetailsList);
+        print(_filteredStaffList.length.toString()+"filteredStaffList length");
       } else {
         print("No staff records found in Firebase");
       }
@@ -2122,6 +2138,12 @@ class AdminProvider with ChangeNotifier {
   }
 
   List<StaffDetailsClass> get filteredStaffList => _filteredStaffList;
+  void resetFilters() {
+    _filteredStaffList = List.from(addStaffDetailsList);
+    _selectedIndex = -1; // Reset selected index
+    notifyListeners();
+  }
+
 
   void filterStaffList(String? region, BuildContext context) {
     if (region == null) return;
@@ -2520,6 +2542,11 @@ class AdminProvider with ChangeNotifier {
         staffNameController.text = data["STAFF_NAME"] ?? '';
         staffPhoneNumberController.text = data["STAFF_PHONE_NUMBER"] ?? '';
         staffWhatsappController.text = data["STAFF_WHATSAPP_NUMBER"] ?? '';
+        mobileNumber = staffPhoneNumberController.text;
+        whatsappNumber = staffWhatsappController.text;
+
+        // Check if WhatsApp number is same as mobile number
+        isSameAsMobileTwo = whatsappNumber == mobileNumber;
 
         _selectedRegion = data["STAFF_REGION"] ?? '';
         _selectedJobRole = data["STAFF_JOB_ROLE"] ?? '';
@@ -6211,5 +6238,8 @@ class AdminProvider with ChangeNotifier {
       return false;
     }
   }
+
+
+
 
 }

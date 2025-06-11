@@ -558,7 +558,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
          try {
            final data = phoneSnapshot.docs.first.data();
            final id = phoneSnapshot.docs.first.id;
-           debugPrint('Document data: $data'); // Log the document data for debugging
+           // debugPrint('Document data: $data'); // Log the document data for debugging
            return CustomerDetailsModel.fromMap(data, id);
          } catch (e, stackTrace) {
            debugPrint('Error parsing customer data: $e, StackTrace: $stackTrace');
