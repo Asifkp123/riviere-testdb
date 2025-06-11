@@ -196,3 +196,10 @@ class UnitModel {
     );
   }
 }
+class ProductSummaryForSM {
+  final String name;
+  final int loaded;
+  final int unloaded;
+
+  ProductSummaryForSM({required this.name, required this.loaded, required this.unloaded});
+}

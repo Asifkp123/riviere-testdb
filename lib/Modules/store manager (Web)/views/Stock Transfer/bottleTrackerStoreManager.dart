@@ -59,7 +59,7 @@ class BottleTrackerTableStoreManager extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
                     child: Text(
-                      'Accessory',
+                      'Accessories',
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -98,11 +98,16 @@ class BottleTrackerTableStoreManager extends StatelessWidget {
             ),
           ),
 
-          // Accessory rows
-          _buildAccessoryRow('Hot & Cool Dispenser', '5', '2'),
-          _buildAccessoryRow('Mini Water Dispenser', '5', '2'),
-          _buildAccessoryRow('Manual Dispenser', '5', '2'),
-          _buildAccessoryRow('Bottle Rack', '5', '2'),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: dbprovider.dailyProductSummaryList.map((item) {
+              return _buildAccessoryRow(
+                item.name,
+                item.loaded.toString(),
+                item.unloaded.toString(),
+              );
+            }).toList(),
+          )
         ],
       ),
     );

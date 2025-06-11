@@ -9,3 +9,10 @@ class StaffMember {
     required this.role,
   });
 }
+class ProductSummary {
+  final String name;
+  final int loaded;
+  final int unloaded;
+
+  ProductSummary({required this.name, required this.loaded, required this.unloaded});
+}
