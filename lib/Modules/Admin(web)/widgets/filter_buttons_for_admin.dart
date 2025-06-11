@@ -185,8 +185,8 @@ class FilterButtonsForAdmin extends StatelessWidget {
                     Provider.of<AdminProvider>(context, listen: false)
                         .setSelectedIndex(items.indexOf(item));
                   } else {
-                    Provider.of<AdminWebProvider>(context, listen: false)
-                        .setSelectedCity(item.name);
+                    // Provider.of<AdminWebProvider>(context, listen: false)
+                    //     .setSelectedCity(item.name);
                   }
                   onItemSelected(item);
                 },
