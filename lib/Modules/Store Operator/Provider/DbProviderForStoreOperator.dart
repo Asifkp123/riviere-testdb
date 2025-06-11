@@ -677,7 +677,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       if (stockTransferData?.otherProducts != null) {
         Map<String, dynamic> otherProducts = stockTransferData!.otherProducts as Map<String, dynamic>;
 
-        // Get LOADED others products
         if (otherProducts.containsKey('LOADED')) {
           List<dynamic> loadedOthersFromUI = otherProducts['LOADED'] as List<dynamic>;
           for (var product in loadedOthersFromUI) {
@@ -688,13 +687,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 'productId': product['productId'] ?? '',
                 'quantity': product['quantity'],
                 'transferType': 'LOADED',
-                'transferId': '',  // Will be set later
+                'transferId': '',
               });
             }
           }
         }
 
-        // Get UNLOADED others products
+
         if (otherProducts.containsKey('UNLOADED')) {
           List<dynamic> unloadedOthersFromUI = otherProducts['UNLOADED'] as List<dynamic>;
           for (var product in unloadedOthersFromUI) {
@@ -705,7 +704,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 'productId': product['productId'] ?? '',
                 'quantity': product['quantity'],
                 'transferType': 'UNLOADED',
-                'transferId': '',  // Will be set later
+                'transferId': '',
               });
             }
           }
@@ -758,7 +757,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       }
 
 
-      // Check five gallon bottles
       bool hasFiveGallonLoaded = (loadingFiveGallonBottleController.text.isNotEmpty &&
           int.tryParse(loadingFiveGallonBottleController.text) != null &&
           int.parse(loadingFiveGallonBottleController.text) > 0) ||
@@ -776,7 +774,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       bool hasLoadedItems = loadedProducts.isNotEmpty || hasFiveGallonLoaded;
       bool hasUnloadedItems = unloadedProducts.isNotEmpty || hasFiveGallonUnloaded;
 
-      // Determine transfer ID
+
       String transferId = (hasLoadedItems && hasUnloadedItems)
           ? commonId
           : (hasLoadedItems ? loadedTransferId : unloadedTransferId);
@@ -802,7 +800,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "ID": LdocumentId,
           "FILLED_FIVE_GALLON_BOTTLE": int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
           "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
-          "OTHER_PRODUCTS": loadedProducts, // Now includes Others from UI
+          "OTHER_PRODUCTS": loadedProducts,
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
           "ADDED_DATE": DateTime.now(),
@@ -843,7 +841,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "ID": UdocumentId,
           "FILLED_FIVE_GALLON_BOTTLE": int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
           "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
-          "OTHER_PRODUCTS": unloadedProducts, // This includes Others category
+          "OTHER_PRODUCTS": unloadedProducts,
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
           "ADDED_DATE": DateTime.now(),

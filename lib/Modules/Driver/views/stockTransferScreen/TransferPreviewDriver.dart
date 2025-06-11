@@ -97,12 +97,12 @@ class TransferpreviewScreen extends StatelessWidget {
 
     if (hasLoadedItems && !hasUnloadedItems) {
       petBottlesToShow = loadedPetBottles;
-      accessoriesToShow = loadedAccessories;
+      accessoriesToShow = [...loadedAccessories, ...loadedOthers];
     }
 
     else if (!hasLoadedItems && hasUnloadedItems) {
       petBottlesToShow = unloadedPetBottles;
-      accessoriesToShow = unloadedAccessories;
+      accessoriesToShow = [...unloadedAccessories, ...unloadedOthers];
     }
 
     else if (hasLoadedItems && hasUnloadedItems) {
@@ -111,12 +111,14 @@ class TransferpreviewScreen extends StatelessWidget {
           loadedPetBottles,
           unloadedPetBottles,
           loadedAccessories,
-          unloadedAccessories
+          unloadedAccessories,
+          loadedOthers,
+          unloadedOthers
       );
 
 
       petBottlesToShow = remainingInventory['remainingPetBottles'] as List<Map<String, dynamic>>;
-      accessoriesToShow = remainingInventory['remainingAccessories'] as List<Map<String, dynamic>>;
+      accessoriesToShow = [...remainingInventory['remainingAccessories'], ...remainingInventory['remainingOthers']];
 
     }
 
@@ -164,6 +166,12 @@ class TransferpreviewScreen extends StatelessWidget {
                                 'count': (item['quantity'] ?? 0).toString(),
                               })
                                   .toList(),
+                              ...loadedOthers
+                                  .map<Map<String, String>>((item) => {
+                                'label': (item['productName'] ?? 'Unknown').toString(),
+                                'count': (item['quantity'] ?? 0).toString(),
+                              })
+                                  .toList(),
                             ],
                             icon: CupertinoIcons.arrow_up_circle_fill,
                             color: greenA140,
@@ -191,6 +199,12 @@ class TransferpreviewScreen extends StatelessWidget {
                                   .map<Map<String, String>>((item) => {
                                 'label': (item['productName'] ?? 'Unknown')
                                     .toString(),
+                                'count': (item['quantity'] ?? 0).toString(),
+                              })
+                                  .toList(),
+                              ...unloadedOthers
+                                  .map<Map<String, String>>((item) => {
+                                'label': (item['productName'] ?? 'Unknown').toString(),
                                 'count': (item['quantity'] ?? 0).toString(),
                               })
                                   .toList(),
@@ -323,7 +337,8 @@ class TransferpreviewScreen extends StatelessWidget {
                         ),
                       ),
 
-
+                      petBottlesToShow.isNotEmpty
+                          ?
                       Row(
                         children: [
                           Padding(
@@ -337,7 +352,7 @@ class TransferpreviewScreen extends StatelessWidget {
                             ),
                           ),
                         ],
-                      ),
+                      ):SizedBox(),
                       Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 14.0),
                           child: Container(
@@ -398,6 +413,8 @@ class TransferpreviewScreen extends StatelessWidget {
                                 },
                               )
                                   : Container())),
+                      accessoriesToShow.isNotEmpty
+                          ?
                       Row(
                         children: [
                           Padding(
@@ -411,7 +428,7 @@ class TransferpreviewScreen extends StatelessWidget {
                             ),
                           ),
                         ],
-                      ),
+                      ):SizedBox(),
                       Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 14.0),
                           child: Container(
@@ -994,7 +1011,7 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                             );
 
                             // Wait for stock transfer to complete
-                            await value.addStockTransfer();
+                            await value.addStockTransferDriver();
 
                             // Close loading dialog
                             Navigator.of(context).pop();

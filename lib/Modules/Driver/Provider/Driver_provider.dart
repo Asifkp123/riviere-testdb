@@ -989,229 +989,489 @@ class DriverProvider with ChangeNotifier {
   bool isLoadingStock = false;
 
 
-  Future<void> addStockTransfer() async {
-  print("Selected Target Route: $selectedRoute");
-  print("Source Driver Route: ${currentStaffDetails?.staffRoute}");
-  print("Transfer To: $staffType");
+//   Future<void> addStockTransferDriver() async {
+//   print("Selected Target Route: $selectedRoute");
+//   print("Source Driver Route: ${currentStaffDetails?.staffRoute}");
+//   print("Transfer To: $staffType");
+//
+//   if(selectedRoute.isEmpty) {
+//     print("ERROR: Target routenot select ");
+//     return;
+//   }
+//
+//   try {
+//     isLoadingStock = true;
+//     notifyListeners();
+//     String targetRoute = this.selectedRoute;
+//     String LdocumentId = DateTime
+//         .now()
+//         .add(Duration(milliseconds: 5))
+//         .millisecondsSinceEpoch
+//         .toString();
+//     String UdocumentId = DateTime
+//         .now()
+//         .add(Duration(milliseconds: 6))
+//         .millisecondsSinceEpoch
+//         .toString();
+//     String loadedTransferId = DateTime
+//         .now()
+//         .add(Duration(milliseconds: 1))
+//         .millisecondsSinceEpoch
+//         .toString();
+//     String unloadedTransferId = DateTime
+//         .now()
+//         .add(Duration(milliseconds: 2))
+//         .millisecondsSinceEpoch
+//         .toString();
+//     String commonId = DateTime
+//         .now()
+//         .add(Duration(milliseconds: 3))
+//         .millisecondsSinceEpoch
+//         .toString();
+//
+//     List<Map<String, dynamic>> loadedProducts = [];
+//     List<Map<String, dynamic>> unloadedProducts = [];
+//     List<LoadedClass> loadedProductsWithQuantity = loadingList
+//         .where((product) =>
+//     product.controller.text.isNotEmpty &&
+//         int.parse(product.controller.text) > 0)
+//         .toList();
+//
+//     List<UnloadedClass> unloadedProductsWithQuantity = unloadedList
+//         .where((product) =>
+//     product.controller.text.isNotEmpty &&
+//         int.parse(product.controller.text) > 0)
+//         .toList();
+//     bool hasFiveGallonLoaded = (loadingFiveGallonBottleController.text
+//         .isNotEmpty &&
+//         int.tryParse(loadingFiveGallonBottleController.text) != null &&
+//         int.parse(loadingFiveGallonBottleController.text) > 0) ||
+//         (loadedEmptyFiveGallonBottleController.text.isNotEmpty &&
+//             int.tryParse(loadedEmptyFiveGallonBottleController.text) !=
+//                 null &&
+//             int.parse(loadedEmptyFiveGallonBottleController.text) > 0);
+//
+//     bool hasFiveGallonUnloaded = (unloadedFiveGallonBottleController.text
+//         .isNotEmpty &&
+//         int.tryParse(unloadedFiveGallonBottleController.text) != null &&
+//         int.parse(unloadedFiveGallonBottleController.text) > 0) ||
+//         (unloadedEmptyFiveGallonBottleController.text.isNotEmpty &&
+//             int.tryParse(unloadedEmptyFiveGallonBottleController.text) !=
+//                 null &&
+//             int.parse(unloadedEmptyFiveGallonBottleController.text) > 0);
+//
+//     bool hasLoadedItems = loadedProductsWithQuantity.isNotEmpty ||
+//         hasFiveGallonLoaded;
+//     bool hasUnloadedItems = unloadedProductsWithQuantity.isNotEmpty ||
+//         hasFiveGallonUnloaded;
+//
+//     String transferId = (hasLoadedItems && hasUnloadedItems)
+//         ? commonId
+//         : (hasLoadedItems ? loadedTransferId : unloadedTransferId);
+//
+//     if (hasLoadedItems) {
+//       for (var product in loadedProductsWithQuantity) {
+//         loadedProducts.add({
+//           'productName': product.productName,
+//           'productCategory': product.productCategory,
+//           'productId': product.productId,
+//           'quantity': int.parse(product.controller.text),
+//           'transferType': 'LOADED',
+//           'transferId': transferId,
+//         });
+//       }
+//     }
+//
+//     if (hasUnloadedItems) {
+//       for (var product in unloadedProductsWithQuantity) {
+//         unloadedProducts.add({
+//           'productName': product.productName,
+//           'productCategory': product.productCategory,
+//           'productId': product.productId,
+//           'quantity': int.parse(product.controller.text),
+//           'transferType': 'UNLOADED',
+//           'transferId': transferId,
+//         });
+//       }
+//     }
+//
+//     WriteBatch batch = db.batch();
+//
+//     if (hasLoadedItems) {
+//       DocumentReference loadedTransferRef = db.collection("STOCK_TRANSFER")
+//           .doc(LdocumentId);
+//
+//       batch.set(loadedTransferRef, {
+//         "ROUTE_NUMBER": currentStaffDetails?.staffRoute,
+//         "TRANSFER_TO_ROUTE_NUMBER": selectedRoute,
+//         "REGION_NAME": currentStaffDetails?.staffRegion,
+//         "REGION_ID": currentStaffDetails?.staffRegionId,
+//         "TRANSFER_TYPE": "LOADED",
+//         "TRANSFER_ID": (unloadedProductsWithQuantity.isNotEmpty ||
+//             (int.tryParse(unloadedFiveGallonBottleController.text) ?? 0) >
+//                 0 ||
+//             (int.tryParse(unloadedEmptyFiveGallonBottleController.text) ??
+//                 0) >
+//                 0)
+//             ? commonId
+//             : loadedTransferId,
+//         "ID": LdocumentId,
+//         "FILLED_FIVE_GALLON_BOTTLE":
+//         int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
+//         "EMPTY_FIVE_GALLON_BOTTLE":
+//         int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
+//         "OTHER_PRODUCTS": loadedProducts,
+//         "ADDED_BY": currentStaffDetails?.staffId,
+//         "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+//         "ADDED_DATE": DateTime.now(),
+//         "TRANSFER_TO": staffType,
+//         "TRANSFER_STATUS": "Pending",
+//         "APPROVED_DATE": '',
+//         "APPROVED_BY": '',
+//         "APPROVED_USER_TYPE": '',
+//         "DAILY_CLOSING_STATUS": "Pending",
+//         "DAILY_CLOSING_UPDATED_BY_DATE": "",
+//         "DAILY_CLOSING_UPDATED_BY_TYPE": "",
+//         if (staffType == 'Sales Executive')
+//           "SALES_EXECUTIVE_NAME": selectedExecutive,
+//       });
+//     }
+//
+//     if (hasUnloadedItems) {
+//       DocumentReference unloadedTransferRef = db.collection("STOCK_TRANSFER")
+//           .doc(UdocumentId);
+//
+//       batch.set(unloadedTransferRef, {
+//         "ROUTE_NUMBER": currentStaffDetails?.staffRoute,
+//         "TRANSFER_TO_ROUTE_NUMBER": selectedRoute,
+//         "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
+//         "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
+//         "TRANSFER_TYPE": "UNLOADED",
+//         "TRANSFER_ID": (loadedProductsWithQuantity.isNotEmpty ||
+//             (int.tryParse(loadingFiveGallonBottleController.text) ?? 0) >
+//                 0 ||
+//             (int.tryParse(loadedEmptyFiveGallonBottleController.text) ??
+//                 0) >
+//                 0)
+//             ? commonId
+//             : unloadedTransferId,
+//         "ID": UdocumentId,
+//         "FILLED_FIVE_GALLON_BOTTLE":
+//         int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
+//         "EMPTY_FIVE_GALLON_BOTTLE":
+//         int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
+//         "OTHER_PRODUCTS": unloadedProducts,
+//         "ADDED_BY": currentStaffDetails?.staffId,
+//         "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+//         "ADDED_DATE": DateTime.now(),
+//         "TRANSFER_TO": staffType,
+//         "TRANSFER_STATUS": "Pending",
+//         "APPROVED_DATE": '',
+//         "APPROVED_BY": '',
+//         "APPROVED_USER_TYPE": '',
+//         "DAILY_CLOSING_STATUS": "Pending",
+//         "DAILY_CLOSING_UPDATED_BY_DATE": "",
+//         "DAILY_CLOSING_UPDATED_BY_TYPE": "",
+//         if (staffType == 'Sales Executive')
+//           "SALES_EXECUTIVE_NAME": selectedExecutive,
+//       });
+//     }
+//
+//     try {
+//       await batch.commit();
+//
+//
+//       _clearControllers();
+//
+//       isLoadingStock = false;
+//       notifyListeners();
+//
+//       print("Driver-to-Driver stock transfer successfully initiated");
+//     } catch (e) {
+//       print("Batch write error: $e");
+//       isLoadingStock = false;
+//       notifyListeners();
+//     }
+//   } catch (e) {
+//     print("Driver-to-Driver stock transfer unexpected error: $e");
+//     isLoadingStock = false;
+//     notifyListeners();
+//   }
+// }
 
-  if(selectedRoute.isEmpty) {
-    print("ERROR: Target routenot select ");
-    return;
-  }
+  Future<void> addStockTransferDriver() async {
+    print("Selected Target Route: $selectedRoute");
+    print("Source Driver Route: ${currentStaffDetails?.staffRoute}");
+    print("Transfer To: $staffType");
 
-  try {
-    isLoadingStock = true;
-    notifyListeners();
-
-    // Current driver details load ചെയ്യുക
-    // bool staffLoaded = await loadCurrentStaffDetails();
-
-    // String sourceRoute = currentStaffDetails?.staffRoute ?? "";
-    String targetRoute = this.selectedRoute;
-    String LdocumentId = DateTime
-        .now()
-        .add(Duration(milliseconds: 5))
-        .millisecondsSinceEpoch
-        .toString();
-    String UdocumentId = DateTime
-        .now()
-        .add(Duration(milliseconds: 6))
-        .millisecondsSinceEpoch
-        .toString();
-    String loadedTransferId = DateTime
-        .now()
-        .add(Duration(milliseconds: 1))
-        .millisecondsSinceEpoch
-        .toString();
-    String unloadedTransferId = DateTime
-        .now()
-        .add(Duration(milliseconds: 2))
-        .millisecondsSinceEpoch
-        .toString();
-    String commonId = DateTime
-        .now()
-        .add(Duration(milliseconds: 3))
-        .millisecondsSinceEpoch
-        .toString();
-
-    List<Map<String, dynamic>> loadedProducts = [];
-    List<Map<String, dynamic>> unloadedProducts = [];
-
-    // Valid quantity ഉള്ള products മാത്രം filter ചെയ്യുക
-    List<LoadedClass> loadedProductsWithQuantity = loadingList
-        .where((product) =>
-    product.controller.text.isNotEmpty &&
-        int.parse(product.controller.text) > 0)
-        .toList();
-
-    List<UnloadedClass> unloadedProductsWithQuantity = unloadedList
-        .where((product) =>
-    product.controller.text.isNotEmpty &&
-        int.parse(product.controller.text) > 0)
-        .toList();
-
-    // Five gallon bottles check ചെയ്യുക
-    bool hasFiveGallonLoaded = (loadingFiveGallonBottleController.text
-        .isNotEmpty &&
-        int.tryParse(loadingFiveGallonBottleController.text) != null &&
-        int.parse(loadingFiveGallonBottleController.text) > 0) ||
-        (loadedEmptyFiveGallonBottleController.text.isNotEmpty &&
-            int.tryParse(loadedEmptyFiveGallonBottleController.text) !=
-                null &&
-            int.parse(loadedEmptyFiveGallonBottleController.text) > 0);
-
-    bool hasFiveGallonUnloaded = (unloadedFiveGallonBottleController.text
-        .isNotEmpty &&
-        int.tryParse(unloadedFiveGallonBottleController.text) != null &&
-        int.parse(unloadedFiveGallonBottleController.text) > 0) ||
-        (unloadedEmptyFiveGallonBottleController.text.isNotEmpty &&
-            int.tryParse(unloadedEmptyFiveGallonBottleController.text) !=
-                null &&
-            int.parse(unloadedEmptyFiveGallonBottleController.text) > 0);
-
-    bool hasLoadedItems = loadedProductsWithQuantity.isNotEmpty ||
-        hasFiveGallonLoaded;
-    bool hasUnloadedItems = unloadedProductsWithQuantity.isNotEmpty ||
-        hasFiveGallonUnloaded;
-
-    // Transfer ID determine ചെയ്യുക
-    String transferId = (hasLoadedItems && hasUnloadedItems)
-        ? commonId
-        : (hasLoadedItems ? loadedTransferId : unloadedTransferId);
-
-    // Loaded products ഡാറ്റ prepare ചെയ്യുക
-    if (hasLoadedItems) {
-      for (var product in loadedProductsWithQuantity) {
-        loadedProducts.add({
-          'productName': product.productName,
-          'productCategory': product.productCategory,
-          'productId': product.productId,
-          'quantity': int.parse(product.controller.text),
-          'transferType': 'LOADED',
-          'transferId': transferId,
-        });
-      }
-    }
-
-    // Unloaded products ഡാറ്റ prepare ചെയ്യുക
-    if (hasUnloadedItems) {
-      for (var product in unloadedProductsWithQuantity) {
-        unloadedProducts.add({
-          'productName': product.productName,
-          'productCategory': product.productCategory,
-          'productId': product.productId,
-          'quantity': int.parse(product.controller.text),
-          'transferType': 'UNLOADED',
-          'transferId': transferId,
-        });
-      }
-    }
-
-    WriteBatch batch = db.batch();
-
-    // LOADED document create ചെയ്യുക
-    if (hasLoadedItems) {
-      DocumentReference loadedTransferRef = db.collection("STOCK_TRANSFER")
-          .doc(LdocumentId);
-
-      batch.set(loadedTransferRef, {
-        "ROUTE_NUMBER": currentStaffDetails?.staffRoute,
-        "TRANSFER_TO_ROUTE_NUMBER": selectedRoute,
-        "REGION_NAME": currentStaffDetails?.staffRegion,
-        "REGION_ID": currentStaffDetails?.staffRegionId,
-        "TRANSFER_TYPE": "LOADED",
-        "TRANSFER_ID": (unloadedProductsWithQuantity.isNotEmpty ||
-            (int.tryParse(unloadedFiveGallonBottleController.text) ?? 0) >
-                0 ||
-            (int.tryParse(unloadedEmptyFiveGallonBottleController.text) ??
-                0) >
-                0)
-            ? commonId
-            : loadedTransferId,
-        "ID": LdocumentId,
-        "FILLED_FIVE_GALLON_BOTTLE":
-        int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
-        "EMPTY_FIVE_GALLON_BOTTLE":
-        int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
-        "OTHER_PRODUCTS": loadedProducts,
-        "ADDED_BY": currentStaffDetails?.staffId,
-        "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
-        "ADDED_DATE": DateTime.now(),
-        "TRANSFER_TO": staffType,
-        "TRANSFER_STATUS": "Pending",
-        "APPROVED_DATE": '',
-        "APPROVED_BY": '',
-        "APPROVED_USER_TYPE": '',
-        "DAILY_CLOSING_STATUS": "Pending",
-        "DAILY_CLOSING_UPDATED_BY_DATE": "",
-        "DAILY_CLOSING_UPDATED_BY_TYPE": "",
-        if (staffType == 'Sales Executive')
-          "SALES_EXECUTIVE_NAME": selectedExecutive,
-      });
-    }
-
-    // UNLOADED document create ചെയ്യുക
-    if (hasUnloadedItems) {
-      DocumentReference unloadedTransferRef = db.collection("STOCK_TRANSFER")
-          .doc(UdocumentId);
-
-      batch.set(unloadedTransferRef, {
-        "ROUTE_NUMBER": currentStaffDetails?.staffRoute,
-        "TRANSFER_TO_ROUTE_NUMBER": selectedRoute,
-        "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
-        "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
-        "TRANSFER_TYPE": "UNLOADED",
-        "TRANSFER_ID": (loadedProductsWithQuantity.isNotEmpty ||
-            (int.tryParse(loadingFiveGallonBottleController.text) ?? 0) >
-                0 ||
-            (int.tryParse(loadedEmptyFiveGallonBottleController.text) ??
-                0) >
-                0)
-            ? commonId
-            : unloadedTransferId,
-        "ID": UdocumentId,
-        "FILLED_FIVE_GALLON_BOTTLE":
-        int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
-        "EMPTY_FIVE_GALLON_BOTTLE":
-        int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
-        "OTHER_PRODUCTS": unloadedProducts,
-        "ADDED_BY": currentStaffDetails?.staffId,
-        "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
-        "ADDED_DATE": DateTime.now(),
-        "TRANSFER_TO": staffType,
-        "TRANSFER_STATUS": "Pending",
-        "APPROVED_DATE": '',
-        "APPROVED_BY": '',
-        "APPROVED_USER_TYPE": '',
-        "DAILY_CLOSING_STATUS": "Pending",
-        "DAILY_CLOSING_UPDATED_BY_DATE": "",
-        "DAILY_CLOSING_UPDATED_BY_TYPE": "",
-        if (staffType == 'Sales Executive')
-          "SALES_EXECUTIVE_NAME": selectedExecutive,
-      });
+    if(selectedRoute.isEmpty) {
+      print("ERROR: Target route not select ");
+      return;
     }
 
     try {
-      await batch.commit();
-
-
-      _clearControllers();
-
-      isLoadingStock = false;
+      isLoadingStock = true;
       notifyListeners();
 
-      print("Driver-to-Driver stock transfer successfully initiated");
+      String targetRoute = this.selectedRoute;
+      String LdocumentId = DateTime
+          .now()
+          .add(Duration(milliseconds: 5))
+          .millisecondsSinceEpoch
+          .toString();
+      String UdocumentId = DateTime
+          .now()
+          .add(Duration(milliseconds: 6))
+          .millisecondsSinceEpoch
+          .toString();
+      String loadedTransferId = DateTime
+          .now()
+          .add(Duration(milliseconds: 1))
+          .millisecondsSinceEpoch
+          .toString();
+      String unloadedTransferId = DateTime
+          .now()
+          .add(Duration(milliseconds: 2))
+          .millisecondsSinceEpoch
+          .toString();
+      String commonId = DateTime
+          .now()
+          .add(Duration(milliseconds: 3))
+          .millisecondsSinceEpoch
+          .toString();
+
+      List<Map<String, dynamic>> loadedProducts = [];
+      List<Map<String, dynamic>> unloadedProducts = [];
+
+      // ========== ഇത് Store Operator code നിന്നും എടുത്തത് - Others products handle ചെയ്യാൻ ==========
+      if (stockTransferData?.otherProducts != null) {
+        Map<String, dynamic> otherProducts = stockTransferData!.otherProducts as Map<String, dynamic>;
+
+        if (otherProducts.containsKey('LOADED')) {
+          List<dynamic> loadedOthersFromUI = otherProducts['LOADED'] as List<dynamic>;
+          for (var product in loadedOthersFromUI) {
+            if (product is Map && product['productCategory'] == 'Others') {
+              loadedProducts.add({
+                'productName': product['productName'],
+                'productCategory': 'Others',
+                'productId': product['productId'] ?? product['productName'], // productId ഇല്ലെങ്കിൽ productName use ചെയ്യുക
+                'quantity': product['quantity'],
+                'transferType': 'LOADED',
+                'transferId': '',
+              });
+            }
+          }
+        }
+
+        if (otherProducts.containsKey('UNLOADED')) {
+          List<dynamic> unloadedOthersFromUI = otherProducts['UNLOADED'] as List<dynamic>;
+          for (var product in unloadedOthersFromUI) {
+            if (product is Map && product['productCategory'] == 'Others') {
+              unloadedProducts.add({
+                'productName': product['productName'],
+                'productCategory': 'Others',
+                'productId': product['productId'] ?? product['productName'], // productId ഇല്ലെങ്കിൽ productName use ചെയ്യുക
+                'quantity': product['quantity'],
+                'transferType': 'UNLOADED',
+                'transferId': '',
+              });
+            }
+          }
+        }
+      }
+      // ========== Others products handling കഴിഞ്ഞു ==========
+
+      // Regular products (Pet Bottles, Accessories) filter ചെയ്യുക - Others exclude ചെയ്യുക
+      List<LoadedClass> loadedProductsWithQuantity = loadingList
+          .where((product) =>
+      product.controller.text.isNotEmpty &&
+          int.parse(product.controller.text) > 0 &&
+          !(product.productCategory?.toLowerCase() == "others" ||
+              product.subCategoryName?.toLowerCase() == "others" ||
+              (product.productCategory?.toLowerCase() == "accessories" &&
+                  product.subCategoryName?.toLowerCase() == "others")))
+          .toList();
+
+      List<UnloadedClass> unloadedProductsWithQuantity = unloadedList
+          .where((product) =>
+      product.controller.text.isNotEmpty &&
+          int.parse(product.controller.text) > 0 &&
+          !(product.productCategory?.toLowerCase() == "others" ||
+              product.subCategoryName?.toLowerCase() == "others" ||
+              (product.productCategory?.toLowerCase() == "accessories" &&
+                  product.subCategoryName?.toLowerCase() == "others")))
+          .toList();
+
+      // Regular products loadedProducts list-ൽ add ചെയ്യുക
+      for (var product in loadedProductsWithQuantity) {
+        var productData = {
+          'productName': product.productName,
+          'productCategory': product.productCategory ?? '',
+          'productId': product.productId,
+          'quantity': int.parse(product.controller.text),
+          'transferType': 'LOADED',
+          'transferId': '',
+        };
+        loadedProducts.add(productData);
+      }
+
+      for (var product in unloadedProductsWithQuantity) {
+        var productData = {
+          'productName': product.productName,
+          'productCategory': product.productCategory ?? '',
+          'productId': product.productId,
+          'quantity': int.parse(product.controller.text),
+          'transferType': 'UNLOADED',
+          'transferId': '',
+        };
+        unloadedProducts.add(productData);
+      }
+
+      // Five gallon bottles check ചെയ്യുക
+      bool hasFiveGallonLoaded = (loadingFiveGallonBottleController.text
+          .isNotEmpty &&
+          int.tryParse(loadingFiveGallonBottleController.text) != null &&
+          int.parse(loadingFiveGallonBottleController.text) > 0) ||
+          (loadedEmptyFiveGallonBottleController.text.isNotEmpty &&
+              int.tryParse(loadedEmptyFiveGallonBottleController.text) !=
+                  null &&
+              int.parse(loadedEmptyFiveGallonBottleController.text) > 0);
+
+      bool hasFiveGallonUnloaded = (unloadedFiveGallonBottleController.text
+          .isNotEmpty &&
+          int.tryParse(unloadedFiveGallonBottleController.text) != null &&
+          int.parse(unloadedFiveGallonBottleController.text) > 0) ||
+          (unloadedEmptyFiveGallonBottleController.text.isNotEmpty &&
+              int.tryParse(unloadedEmptyFiveGallonBottleController.text) !=
+                  null &&
+              int.parse(unloadedEmptyFiveGallonBottleController.text) > 0);
+
+      bool hasLoadedItems = loadedProducts.isNotEmpty || hasFiveGallonLoaded;
+      bool hasUnloadedItems = unloadedProducts.isNotEmpty || hasFiveGallonUnloaded;
+
+      // Transfer ID determine ചെയ്യുക
+      String transferId = (hasLoadedItems && hasUnloadedItems)
+          ? commonId
+          : (hasLoadedItems ? loadedTransferId : unloadedTransferId);
+
+      // All products-ന് transferId set ചെയ്യുക
+      for (var product in loadedProducts) {
+        product['transferId'] = transferId;
+      }
+      for (var product in unloadedProducts) {
+        product['transferId'] = transferId;
+      }
+
+      WriteBatch batch = db.batch();
+
+      // LOADED document create ചെയ്യുക
+      if (hasLoadedItems) {
+        DocumentReference loadedTransferRef = db.collection("STOCK_TRANSFER")
+            .doc(LdocumentId);
+
+        var loadedData = {
+          "ROUTE_NUMBER": currentStaffDetails?.staffRoute,
+          "TRANSFER_TO_ROUTE_NUMBER": selectedRoute,
+          "REGION_NAME": currentStaffDetails?.staffRegion,
+          "REGION_ID": currentStaffDetails?.staffRegionId,
+          "TRANSFER_TYPE": "LOADED",
+          "TRANSFER_ID": transferId,
+          "ID": LdocumentId,
+          "FILLED_FIVE_GALLON_BOTTLE":
+          int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
+          "EMPTY_FIVE_GALLON_BOTTLE":
+          int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
+          "OTHER_PRODUCTS": loadedProducts,
+          "ADDED_BY": currentStaffDetails?.staffId,
+          "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+          "ADDED_DATE": DateTime.now(),
+          "TRANSFER_TO": staffType,
+          "TRANSFER_STATUS": "Pending",
+          "APPROVED_DATE": '',
+          "APPROVED_BY": '',
+          "APPROVED_USER_TYPE": '',
+          "DAILY_CLOSING_STATUS": "Pending",
+          "DAILY_CLOSING_UPDATED_BY_DATE": "",
+          "DAILY_CLOSING_UPDATED_BY_TYPE": "",
+        };
+
+        if (staffType == 'Sales Executive') {
+          loadedData["SALES_EXECUTIVE_NAME"] = selectedExecutive;
+        }
+
+        // Debug: Print loaded products including Others
+        print("LOADED Products being sent to Firebase:");
+        for (int i = 0; i < loadedProducts.length; i++) {
+          var product = loadedProducts[i];
+          print("  [$i] ${product['productName']} (${product['productCategory']}): ${product['quantity']}");
+        }
+
+        batch.set(loadedTransferRef, loadedData);
+      }
+
+      // UNLOADED document create ചെയ്യുക
+      if (hasUnloadedItems) {
+        DocumentReference unloadedTransferRef = db.collection("STOCK_TRANSFER")
+            .doc(UdocumentId);
+
+        var unloadedData = {
+          "ROUTE_NUMBER": currentStaffDetails?.staffRoute,
+          "TRANSFER_TO_ROUTE_NUMBER": selectedRoute,
+          "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
+          "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
+          "TRANSFER_TYPE": "UNLOADED",
+          "TRANSFER_ID": transferId,
+          "ID": UdocumentId,
+          "FILLED_FIVE_GALLON_BOTTLE":
+          int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
+          "EMPTY_FIVE_GALLON_BOTTLE":
+          int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
+          "OTHER_PRODUCTS": unloadedProducts,
+          "ADDED_BY": currentStaffDetails?.staffId,
+          "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+          "ADDED_DATE": DateTime.now(),
+          "TRANSFER_TO": staffType,
+          "TRANSFER_STATUS": "Pending",
+          "APPROVED_DATE": '',
+          "APPROVED_BY": '',
+          "APPROVED_USER_TYPE": '',
+          "DAILY_CLOSING_STATUS": "Pending",
+          "DAILY_CLOSING_UPDATED_BY_DATE": "",
+          "DAILY_CLOSING_UPDATED_BY_TYPE": "",
+        };
+
+        if (staffType == 'Sales Executive') {
+          unloadedData["SALES_EXECUTIVE_NAME"] = selectedExecutive;
+        }
+
+        // Debug: Print unloaded products including Others
+        print("UNLOADED Products being sent to Firebase:");
+        for (var product in unloadedProducts) {
+          print("  - ${product['productName']} (${product['productCategory']}): ${product['quantity']}");
+        }
+
+        batch.set(unloadedTransferRef, unloadedData);
+      }
+
+      try {
+        await batch.commit();
+        _clearControllers();
+
+        isLoadingStock = false;
+        notifyListeners();
+
+        print("Driver-to-Driver stock transfer successfully initiated");
+      } catch (e) {
+        print("Batch write error: $e");
+        isLoadingStock = false;
+        notifyListeners();
+      }
     } catch (e) {
-      print("Batch write error: $e");
+      print("Driver-to-Driver stock transfer unexpected error: $e");
       isLoadingStock = false;
       notifyListeners();
     }
-  } catch (e) {
-    print("Driver-to-Driver stock transfer unexpected error: $e");
-    isLoadingStock = false;
-    notifyListeners();
   }
-}
   Future<String?> getProductId(String warehouseId, String productName,
       String categoryName) async {
     try {
@@ -1757,9 +2017,9 @@ class DriverProvider with ChangeNotifier {
       filteredUnloadedOnlyList = List.from(unloadedOnlyList);
       filteredLoadedAndUnloadedList = List.from(loadedAndUnloadedList);
 
-      print("Loaded only list: ${loadedOnlyList.length}");
-      print("Unloaded only list: ${unloadedOnlyList.length}");
-      print("Loaded and unloaded list: ${loadedAndUnloadedList.length}");
+      // print("Loaded only list: ${loadedOnlyList.length}");
+      // print("Unloaded only list: ${unloadedOnlyList.length}");
+      // print("Loaded and unloaded list: ${loadedAndUnloadedList.length}");
 
       notifyListeners();
     } catch (e, stackTrace) {
@@ -1771,177 +2031,6 @@ class DriverProvider with ChangeNotifier {
 
 
 
-  // Future<void> getStockTransferPending() async {
-  //   try {
-  //     if (currentStaffDetails == null || currentStaffDetails!.staffName == null) {
-  //       await loadSavedData();
-  //     }
-  //
-  //     if (currentStaffDetails?.staffRoute == null || currentStaffDetails!.staffRoute.isEmpty) {
-  //       print("No staff route found");
-  //       return;
-  //     }
-  //
-  //     if (currentStaffDetails?.staffRegionId == null || currentStaffDetails!.staffRegionId.isEmpty) {
-  //       print("No staff region ID found");
-  //       return;
-  //     }
-  //     print("Staff Route array: ${currentStaffDetails?.staffRoute}");
-  //
-  //
-  //     String routeNumber = "";
-  //     try {
-  //       routeNumber = currentStaffDetails!.staffRoute[0].toString().trim();
-  //     } catch (e) {
-  //       print("Error extracting route number: $e");
-  //       return;
-  //     }
-  //
-  //
-  //
-  //     loadedOnlyList.clear();
-  //     unloadedOnlyList.clear();
-  //     loadedAndUnloadedList.clear();
-  //
-  //
-  //     DateTime day = DateTime.now();
-  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
-  //     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-  //
-  //
-  //     QuerySnapshot allPendingSnapshot = await db
-  //         .collection("STOCK_TRANSFER")
-  //         .where('TRANSFER_STATUS', isEqualTo: "Pending")
-  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-  //         .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
-  //         .where('ADDED_BY_TYPE', whereIn:["Driver","Store Operator","Store Manager"])
-  //         .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
-  //         .get();
-  //
-  //
-  //     print("Total pending transfers: ${allPendingSnapshot.docs.length}");
-  //
-  //     List<QueryDocumentSnapshot> filteredDocs = [];
-  //
-  //
-  //     for (var doc in allPendingSnapshot.docs) {
-  //       Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
-  //
-  //       if (data == null) continue;
-  //
-  //       String addedByType = data['ADDED_BY_TYPE'] ?? '';
-  //       String transferTo = data['TRANSFER_TO'] ?? '';
-  //
-  //       // Only include transfers where the driver added them to a sales executive
-  //       if (addedByType == "Driver" && transferTo == "Sales Executive") {
-  //         filteredDocs.add(doc);
-  //       }
-  //     }
-  //
-  //     Map<String, List<StockTransferClass>> groupedByTransferId = {};
-  //
-  //     for (var doc in filteredDocs) {
-  //       Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
-  //
-  //       if (data == null || !data.containsKey('TRANSFER_ID')) {
-  //         continue;
-  //       }
-  //
-  //       String transferId = data['TRANSFER_ID'];
-  //       String transferType = data['TRANSFER_TYPE'] ?? '';
-  //
-  //       Map<String, dynamic> otherProductsMap = {};
-  //       if (data['OTHER_PRODUCTS'] != null) {
-  //         if (data['OTHER_PRODUCTS'] is List) {
-  //           List<dynamic> productsList = List<dynamic>.from(data['OTHER_PRODUCTS']);
-  //           for (int i = 0; i < productsList.length; i++) {
-  //             otherProductsMap[i.toString()] = productsList[i];
-  //           }
-  //         } else if (data['OTHER_PRODUCTS'] is Map) {
-  //           otherProductsMap = Map<String, dynamic>.from(data['OTHER_PRODUCTS']);
-  //         }
-  //       }
-  //
-  //       dynamic routeNumberData = data['ROUTE_NUMBER'];
-  //       String routeNumberValue;
-  //
-  //       if (routeNumberData is List && routeNumberData.isNotEmpty) {
-  //         routeNumberValue = routeNumberData[0].toString();
-  //       } else if (routeNumberData is String) {
-  //         routeNumberValue = routeNumberData;
-  //       } else {
-  //         routeNumberValue = '';
-  //       }
-  //
-  //       // Create StockTransferClass object
-  //       StockTransferClass stockTransfer = StockTransferClass(
-  //         transferToRouteNumber:data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
-  //         routeNumber: routeNumberValue,
-  //         regionName: data['REGION_NAME'] ?? '',
-  //         regionId: data['REGION_ID'] ?? '',
-  //         transferType: transferType,
-  //         transferId: transferId,
-  //         id: data['ID'] ?? '',
-  //         fiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0,
-  //         emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
-  //         otherProducts: otherProductsMap,
-  //         addedBy: data['ADDED_BY'] ?? '',
-  //         addedByType: data['ADDED_BY_TYPE'] ?? data['ADDED_BY TYPE'] ?? '',
-  //         addedDate: getStringValue(data['ADDED_DATE']),
-  //         transferTo: data['TRANSFER_TO'] ?? '',
-  //         transferStatus: data['TRANSFER_STATUS'] ?? '',
-  //         approvedDate: getStringValue(data['APPROVED_DATE']),
-  //         approvedBy: data['APPROVED_BY'] ?? '',
-  //         approvedUserType: data['APPROVED_USER_TYPE'] ?? data['APPROVED_USER TYPE'] ?? '',
-  //         unloadedFiveGallonBottle: data['UNLOADED_FIVE_GALLON_BOTTLE'] ?? 0,
-  //         unloadedEmptyFiveGallonBottle: data['UNLOADED_EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
-  //         executiveName: data['SALES_EXECUTIVE_NAME'] ?? '',
-  //       );
-  //
-  //       // Add to grouped map
-  //       if (!groupedByTransferId.containsKey(transferId)) {
-  //         groupedByTransferId[transferId] = [];
-  //       }
-  //       groupedByTransferId[transferId]!.add(stockTransfer);
-  //     }
-  //
-  //     for (var transferId in groupedByTransferId.keys) {
-  //       var transferItems = groupedByTransferId[transferId]!;
-  //
-  //       bool hasLoaded = transferItems.any((item) => item.transferType == "LOADED");
-  //       bool hasUnloaded = transferItems.any((item) => item.transferType == "UNLOADED");
-  //
-  //       if (hasLoaded && hasUnloaded) {
-  //         loadedAndUnloadedList.addAll(transferItems);
-  //       } else if (hasLoaded) {
-  //         var loadedItems = transferItems
-  //             .where((item) => item.transferType == "LOADED")
-  //             .toList();
-  //         loadedOnlyList.addAll(loadedItems);
-  //       } else if (hasUnloaded) {
-  //         var unloadedItems = transferItems
-  //             .where((item) => item.transferType == "UNLOADED")
-  //             .toList();
-  //         unloadedOnlyList.addAll(unloadedItems);
-  //       }
-  //     }
-  //
-  //     filteredLoadedOnlyList = List.from(loadedOnlyList);
-  //     filteredUnloadedOnlyList = List.from(unloadedOnlyList);
-  //     filteredLoadedAndUnloadedList = List.from(loadedAndUnloadedList);
-  //
-  //     print("Loaded only list: ${loadedOnlyList.length}");
-  //     print("Unloaded only list: ${unloadedOnlyList.length}");
-  //     print("Loaded and unloaded list: ${loadedAndUnloadedList.length}");
-  //
-  //     notifyListeners();
-  //   } catch (e, stackTrace) {
-  //     print("Error getting stock transfers for pending: $e");
-  //     print(stackTrace);
-  //   }
-  // }
-
-  //search  filtter pending and Approve data ....
 
   List<StockTransferClass> filteredLoadedOnlyList = [];
   List<StockTransferClass> filteredUnloadedOnlyList = [];
@@ -2856,7 +2945,10 @@ class DriverProvider with ChangeNotifier {
       List<Map<String, dynamic>> loadedPetBottles,
       List<Map<String, dynamic>> unloadedPetBottles,
       List<Map<String, dynamic>> loadedAccessories,
-      List<Map<String, dynamic>> unloadedAccessories) {
+      List<Map<String, dynamic>> unloadedAccessories,
+  List<Map<String, dynamic>> loadedOthers,
+  List<Map<String, dynamic>> unloadedOthers,
+      ) {
     // 1. Calculate 5-gallon bottle remaining quantities
     int filledBottlesRemaining = (stockDetails.fiveGallonBottle ?? 0) -
         (stockDetails.unloadedFiveGallonBottle ?? 0);
@@ -2871,6 +2963,8 @@ class DriverProvider with ChangeNotifier {
     // 3. Calculate accessories remaining quantities
     List<Map<String, dynamic>> remainingAccessories =
     calculateProductRemaining(loadedAccessories, unloadedAccessories);
+    List<Map<String, dynamic>> remainingOthers =
+    calculateProductRemaining(loadedOthers, unloadedOthers);
 
     // Return all calculated values in a structured format
     return {

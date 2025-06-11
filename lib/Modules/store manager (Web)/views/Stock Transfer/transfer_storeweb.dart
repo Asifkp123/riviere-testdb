@@ -2008,7 +2008,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                           .toList(),
                                       ...loadedPetBottleData,
                                       ...loadedAccessoriesData,
-                                      ...loadedOthersData,
+                                        ...loadedOthersData,
                                     ];
 
                                     // Update the UNLOADED list in otherProducts

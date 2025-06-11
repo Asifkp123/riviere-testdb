@@ -1,6 +1,6 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:universal_html/html.dart' as html;
+// import 'package:universal_html/html.dart' as html;
 import 'package:excel/excel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -215,12 +215,12 @@ class AdminWebProvider with ChangeNotifier {
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "enquiry_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "enquiry_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {
         // Handle non-web platforms (e.g., save to local storage or share)
         // Example: await File('enquiry_report.xlsx').writeAsBytes(bytes);
@@ -410,9 +410,9 @@ class AdminWebProvider with ChangeNotifier {
       // Normalize picked date to start of day
       picked = DateTime(picked.year, picked.month, picked.day);
       if (toEnquiryDate != null && picked.isAfter(toEnquiryDate!)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('From date cannot be after To date')),
-        );
+        // ScaffoldMessenger.of(context).showSnackBar(
+        //   const SnackBar(content: Text('From date cannot be after To date')),
+        // );
         return;
       }
       fromEnquiryDate = picked;
@@ -436,9 +436,9 @@ class AdminWebProvider with ChangeNotifier {
       // Normalize picked date to end of day
       picked = DateTime(picked.year, picked.month, picked.day, 23, 59, 59);
       if (fromEnquiryDate != null && picked.isBefore(fromEnquiryDate!)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('To date cannot be before From date')),
-        );
+        // ScaffoldMessenger.of(context).showSnackBar(
+        //   const SnackBar(content: Text('To date cannot be before From date')),
+        // );
         return;
       }
       toEnquiryDate = picked;

@@ -617,6 +617,27 @@ class Transfer extends StatelessWidget {
                       'productCategory': 'Accessories',
                     })
                         .toList();
+                    List<Map<String, dynamic>> loadedOthersData = value.loadingList
+                        .where((item) =>
+                    item.productCategory == "Others" &&
+                        (int.tryParse(item.controller.text) ?? 0) > 0)
+                        .map((item) => {
+                      'productName': item.productName,
+                      'quantity': int.tryParse(item.controller.text) ?? 0,
+                      'productCategory': 'Others',
+                    })
+                        .toList();
+
+                    List<Map<String, dynamic>> unloadedOthersData = value.unloadedList
+                        .where((item) =>
+                    item.productCategory == "Others" &&
+                        (int.tryParse(item.controller.text) ?? 0) > 0)
+                        .map((item) => {
+                      'productName': item.productName,
+                      'quantity': int.tryParse(item.controller.text) ?? 0,
+                      'productCategory': 'Others',
+                    })
+                        .toList();
 
                     // Create or update the otherProducts map
                     Map<String, dynamic> otherProducts =
@@ -638,6 +659,7 @@ class Transfer extends StatelessWidget {
                           .toList(),
                       ...loadedPetBottleData,
                       ...loadedAccessoriesData,
+                      ...loadedOthersData,
                     ];
 
 
@@ -652,6 +674,7 @@ class Transfer extends StatelessWidget {
                           .toList(),
                       ...unloadedPetBottleData,
                       ...unloadedAccessoriesData,
+                      ...unloadedOthersData,
                     ];
 
 
