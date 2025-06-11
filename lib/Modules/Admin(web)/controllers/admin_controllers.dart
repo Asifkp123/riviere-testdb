@@ -955,17 +955,27 @@ class AdminProvider with ChangeNotifier {
 
 // Add function to get routes for a specific region
   List<String> getRoutesByRegion(BuildContext context, String region) {
+    print('Region: $region');
+    if (region== 'All') {
+      return routeDetailsList
+          .map((route) => route.routeNo)
+          .toList();
+    }
     if (region.isEmpty) {
       // If no region is selected, return an empty list
       return [];
     } else {
-      // Filter routes by the selected region
-      return routeDetailsList
-          .where((route) => route.region == region)
-          .map((route) => route.routeNo)
-          .toList();
+
+    final routes= routeDetailsList
+        .where((route) => route.region == region)
+        .map((route) => route.routeNo)
+        .toList(); // Filter routes by the selected region
+
+      print('Filtered Routes: $routeDetailsList');
+    return routes;
     }
   }
+
 
   List<String> getLocationByRoute(BuildContext context, String route) {
     // Print for debugging

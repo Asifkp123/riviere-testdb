@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 
 import '../controllers/admin_controllers.dart';
 
@@ -131,6 +132,7 @@ import '../controllers/admin_controllers.dart';
 // }
 
 class FilterItem {
+
   final String name;
   final int count;
 
@@ -160,7 +162,8 @@ class FilterButtonsForAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final adminController = Provider.of<AdminProvider>(context);
-    final selectedCity = adminController.selectedCity;
+    final adminController2 = Provider.of<AdminWebProvider>(context);
+    final selectedCity = adminController2.selectedCity;
     final selectedIndex = adminController.selectedIndex;
     var width = MediaQuery.of(context).size.width;
 
@@ -182,8 +185,8 @@ class FilterButtonsForAdmin extends StatelessWidget {
                     Provider.of<AdminProvider>(context, listen: false)
                         .setSelectedIndex(items.indexOf(item));
                   } else {
-                    Provider.of<AdminProvider>(context, listen: false)
-                        .setSelectedCity(item.name);
+                    // Provider.of<AdminWebProvider>(context, listen: false)
+                    //     .setSelectedCity(item.name);
                   }
                   onItemSelected(item);
                 },

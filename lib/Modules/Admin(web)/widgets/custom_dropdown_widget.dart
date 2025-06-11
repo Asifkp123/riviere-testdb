@@ -25,6 +25,8 @@ class CustomDropdownWidget extends StatelessWidget {
   final double borderRadius;
   final bool showShadow;
   final bool showTitle;
+  final String? selectedValue;
+
 
   const CustomDropdownWidget({
     super.key,
@@ -45,6 +47,7 @@ class CustomDropdownWidget extends StatelessWidget {
     this.borderRadius = 8.0,
     this.showShadow = false,
     this.showTitle = true,
+    this.selectedValue,
   });
 
   @override
@@ -127,7 +130,7 @@ class CustomDropdownWidget extends StatelessWidget {
                 ),
               ),
             ),
-            value: dropDownProvider.selectedValue ?? initialValue,
+
             isExpanded: true,
             icon: const Icon(
               Icons.keyboard_arrow_down_outlined,
@@ -138,8 +141,8 @@ class CustomDropdownWidget extends StatelessWidget {
                 GoogleFonts.poppins(
                   textStyle: TextStyle(color: black0000, fontSize: font12),
                 ),
+            value: selectedValue != null && items.contains(selectedValue) ? selectedValue : null,
             onChanged: (String? newValue) {
-              dropDownProvider.selectedValue = newValue;
               if (onChanged != null) {
                 onChanged!(newValue);
               }
@@ -148,6 +151,7 @@ class CustomDropdownWidget extends StatelessWidget {
               return DropdownMenuItem<String>(
                 value: value,
                 child: Text(value),
+                enabled: value != '',  // disable selection
               );
             }).toList(),
             dropdownColor: whiteFFFF,

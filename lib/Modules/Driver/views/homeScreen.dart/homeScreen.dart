@@ -216,7 +216,7 @@ class HomeScreen_Driver extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 10),
                             child: InkWell(
                               onTap: () async {
-                                await salesManPro.fetchPhoneOrdersForSalesMan(userRoute, "PENDING");
+                                await salesManPro.fetchPhoneOrdersForSalesMan(userRegionId,userRoute, "PENDING");
                                 salesHomePro.selectCategoryPhoneOrder('Pending');
                                 callNext(
                                     PhoneOrderScreen(
@@ -258,7 +258,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                       width: 5,
                                     ),
                                     StreamBuilder<int>(
-                                        stream: salesManPro.getNotViewedPendingOrdersStream(userRoute),
+                                        stream: salesManPro.getNotViewedPendingOrdersStream(userRoute,userRegionId),
                                         initialData: 0,
                                         builder: (context, snapshot) {
                                           int notViewedCount =

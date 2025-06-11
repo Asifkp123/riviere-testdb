@@ -1195,7 +1195,7 @@ if(addedType=="Continue"){
       enquiryCustomerStreetCt.text,
       enquiryCustomerMainRoadCt.text,
       '',
-      '',0,0,userData["job_role"] ?? "",region,enquiryCustomerLandmarkCt.text
+      '',0,0,userData["job_role"] ?? "",region,enquiryCustomerLandmarkCt.text,''
     );
 if(fromWhere == "NEW"){
   if (filterEnquiriesList.isEmpty || filterEnquiriesList.any((enquiry) => enquiry.route == route)) {
@@ -1662,7 +1662,7 @@ if(fromWhere == "NEW"){
       enquiryCustomerStreetCt.text,
       enquiryCustomerMainRoadCt.text,
       '',
-          '',0,0,userData["job_role"] ?? "",region,enquiryCustomerLandmarkCt.text
+          '',0,0,userData["job_role"] ?? "",region,enquiryCustomerLandmarkCt.text,''
 
     );
     if(fromWhere == "NEW"){
@@ -2775,7 +2775,7 @@ homeListLoaderOn(){
           "",
           map["LATITUDE"]??"",
           map["LONGITUDE"]??"", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
-          map["LAND_MARK"]??"",
+          map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",
         ));
       }
 
@@ -3034,7 +3034,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
           map["ADDED_BY_NAME"]??"",
           "", map["LATITUDE"]??"",
           map["LONGITUDE"]??"", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
-          map["LAND_MARK"]??"",
+          map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",
         ));
       }
       filterCustomersList = List<EnquiryModel>.from(customersList);
@@ -3193,7 +3193,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
         map["ADDED_BY_NAME"]??"",
         "", map["LATITUDE"]??"",
         map["LONGITUDE"]??"", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
-        map["LAND_MARK"]??"",
+        map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",
       ));
     }
 
