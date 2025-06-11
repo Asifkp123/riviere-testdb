@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../../Sales Executive/models/EnquiryModel.dart';
+import '../models/adminModels.dart';
 
 class PaginationProvider extends ChangeNotifier {
 
   int _currentPage = 1;
-  int _itemsPerPage = 10;
+  int _itemsPerPage = 20;
   String _currentTableType = 'Sales';
 
   int get currentPage => _currentPage;
@@ -38,6 +39,16 @@ class PaginationProvider extends ChangeNotifier {
     if (_currentPage < totalPages) {
       _currentPage++;
       notifyListeners();
+    }
+  }
+  void nextPages(int totalPages) {
+    print('NextPage called: currentPage=$_currentPage, totalPages=$totalPages');
+    if (_currentPage < totalPages) {
+      _currentPage++;
+      print('Moving to page: $_currentPage');
+      notifyListeners();
+    } else {
+      print('Already at last page');
     }
   }
 
@@ -128,4 +139,39 @@ class PaginationProvider extends ChangeNotifier {
     _currentPage = 1;
     notifyListeners();
   }
+  int getTotalPages(int totalItems) {
+    return (totalItems / _itemsPerPage).ceil();
+  }
+
+  List<StaffDetailsClass> getPaginatedStaffLists(List<StaffDetailsClass> staffList) {
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+    final endIndex = startIndex + _itemsPerPage;
+
+    if (startIndex >= staffList.length) {
+      _currentPage = 1;
+      return staffList.take(_itemsPerPage).toList();
+    }
+
+    return staffList.sublist(
+        startIndex, endIndex > staffList.length ? staffList.length : endIndex);
+  }
+  List<T> getPaginatedStaffList<T>(List<T> fullList) {
+    if (fullList.isEmpty) return [];
+
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+    final endIndex = (_currentPage * _itemsPerPage).clamp(0, fullList.length);
+
+    if (startIndex >= fullList.length) {
+      // If current page is beyond available data, reset to last valid page
+      final totalPages = getTotalPages(fullList.length);
+      _currentPage = totalPages > 0 ? totalPages : 1;
+      final newStartIndex = (_currentPage - 1) * _itemsPerPage;
+      final newEndIndex = (_currentPage * _itemsPerPage).clamp(0, fullList.length);
+      return fullList.sublist(newStartIndex, newEndIndex);
+    }
+
+    return fullList.sublist(startIndex, endIndex);
+  }
+
+
 }
