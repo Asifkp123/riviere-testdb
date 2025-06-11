@@ -567,11 +567,12 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
   String addedById;
   String addedByPhone;
   String addedByName;
+  String regionId;
   routeHomeScreen_storeOperator(
       {super.key,
       required this.addedById,
       required this.addedByName,
-      required this.addedByPhone});
+      required this.addedByPhone,required this.regionId});
 
   @override
   Widget build(BuildContext context) {
@@ -625,11 +626,13 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                       addedByName: addedByName,
                       addedByPhone: addedByPhone,
                       currentStaffDetails: value.currentStaffDetails,
+                      regionId: regionId,
                     ),
                     SalesExecutiveList(
                       addedByName: addedByName,
                       addedById: addedById,
                       addedByPhone: addedByPhone,
+                      regionId: addedByPhone,
                     ),
                   ],
                 ),
@@ -648,6 +651,7 @@ class RouteListWidget extends StatefulWidget {
   final String addedById;
   final String addedByName;
   final String addedByPhone;
+  final String regionId;
 
   RouteListWidget({
     this.currentStaffDetails,
@@ -655,6 +659,7 @@ class RouteListWidget extends StatefulWidget {
     required this.addedById,
     required this.addedByName,
     required this.addedByPhone,
+    required this.regionId,
   });
 
   @override
@@ -724,7 +729,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
     try {
       if (status == "Pending" || status == '') {
         await Future.wait([
-          provider.getStockTransferForRouteStock(routeName),
+          provider.getStockTransferForRouteStockFromStocks(routeName, widget.regionId),
           provider.getOperatorSpecialOrders(routeName),
           provider.fetchDamageDataForOperator(routeName),
           provider.getExcessShortageData(routeName),
@@ -732,7 +737,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
           provider.getDriverAndSalesmanByRoute(routeName),
         ]);
       } else if (status == "Approval Pending" || status == "Closed") {
-        await provider.getStockTransferForRouteStock(routeName);
+        await provider.getStockTransferForRouteStockFromStocks(routeName, widget.regionId);
       }
 
       Navigator.pop(context);
@@ -745,6 +750,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
               addedById: widget.addedById,
               addedByName: widget.addedByName,
               addedByPhone: widget.addedByPhone,
+              regionId: widget.regionId,
             ),
             settings: RouteSettings(arguments: routeName),
           ),
@@ -1035,12 +1041,14 @@ class SalesExecutiveList extends StatefulWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String regionId;
 
   SalesExecutiveList({
     Key? key,
     required this.addedById,
     required this.addedByPhone,
     required this.addedByName,
+    required this.regionId,
   }) : super(key: key);
 
   @override
