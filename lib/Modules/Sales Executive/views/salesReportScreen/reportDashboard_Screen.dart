@@ -19,6 +19,8 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/containerWidgets/dashBoardDatePicker.dart';
+import '../../../Salesman/controllers/saleReportScreenController.dart';
+import '../../../Salesman/views/salesReportScreen.dart/corporateCustomersScreen.dart';
 import '../../controller/salesExecutiveHomeScreenProvider.dart';
 import '../../coupon_book_for_executive.dart';
 
@@ -298,12 +300,14 @@ class ReportDashboard_Screen extends StatelessWidget {
             builder: (context58,salesExPro,homePro,child) {
             return InkWell(
               onTap: () {
-                String dateText = homePro.datePickerDashBoardController.text;
-                DateTime day = DateFormat('dd-MM-yyyy').parse(dateText);
+                // String dateText = homePro.datePickerDashBoardController.text;
+                // DateTime day = DateFormat('dd-MM-yyyy').parse(dateText);
+                DateTime day=DateTime.now();
                 print('${day}Ffffffffffffffffffffffff');
                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                 salesExPro.fetchSalesByCashOrCard(userId,"CASH",firstDate,endDate);
+                homePro.datePickerDashBoardController.text=DateFormat('dd-MM-yyyy').format(day);
                 callNext(SalesByCashScreen(userId: userId,from: 'SE',), context);
               },
               child:  Container_Widget(
@@ -334,6 +338,32 @@ class ReportDashboard_Screen extends StatelessWidget {
         //     );
         //   }
         // ),
+
+        Consumer<SaleReportScreenProvider>(
+            builder: (context22,reportPro,child) {
+              return InkWell(
+                onTap:(){
+                  DateTime day = DateTime.now();
+                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  reportPro.setSalesCorporateDateDefault(day);
+                  reportPro.paymentCorporateCollapse();
+                  reportPro.fetchCorporateReportForSalesman(userId,firstDate,endDate);
+                  callNext(CorporateCustomersScreenSM(userId: userId,), context);
+                },
+                child: Consumer<SalesExecutiveProvider>(
+                    builder: (context22,saleExPro,child) {
+                      return Container_Widget(
+                          backgroundColor:violetCCF0,
+                          title: 'Corporate Customers',
+                          paymentData:"${reportPro.amountFormat(saleExPro.totalSalesByCorporateAmount)}AED",
+                          countData: saleExPro.totalCountByCorporate.toString(),
+                          textColor: violet2E9E);
+                    }
+                ),
+              );
+            }
+        ),
 
         Container(
           padding: const EdgeInsets.symmetric(vertical: 12),

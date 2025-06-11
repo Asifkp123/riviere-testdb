@@ -1987,18 +1987,18 @@ if(fromWhere == "NEW"){
           'CATEGORY': accessories.productCategory,
         };
       }
-    for (var coupon in manualCouponList.where((product) => product.isSelected!).toSet().toList()) {
-      couponMap[coupon.name] = {
-        'COUPON_ID': coupon.couponId,
-        'NAME': coupon.name,
-        'PRICE': coupon.price,
-        'OFFER_PRICE': coupon.offerPrice,
-        'REGION': coupon.region,
-        'SYMBOL': coupon.symbol,
-        'OFFER': coupon.offer,
-        'OFFER_PERCENTAGE': coupon.offerPercentage,
-      };
-    }
+    // for (var coupon in manualCouponList.where((product) => product.isSelected!).toSet().toList()) {
+    //   couponMap[coupon.name] = {
+    //     'COUPON_ID': coupon.couponId,
+    //     'NAME': coupon.name,
+    //     'PRICE': coupon.price,
+    //     'OFFER_PRICE': coupon.offerPrice,
+    //     'REGION': coupon.region,
+    //     'SYMBOL': coupon.symbol,
+    //     'OFFER': coupon.offer,
+    //     'OFFER_PERCENTAGE': coupon.offerPercentage,
+    //   };
+    // }
     double couponsTotal = manualCouponList.where((coupon) => coupon.isSelected!).map((item) =>item.price ).fold(0.0, (total, price) => total+price);
       enquiryMap["COUPON_PURCHASED"]=manualCouponList.where((product) => product.isSelected!).isNotEmpty?"YES":"NO";
       enquiryMap["COUPON_AMOUNT"]=couponsTotal;
@@ -2078,7 +2078,6 @@ if(fromWhere == "NEW"){
     final String documentId = key;
     // final userData = await getUserData();
     final prefs = await SharedPreferences.getInstance();
-
     String? loginUserId = prefs.getString('userId');
     String? loginUserName = prefs.getString('userName');
     String? loginPhoneNumber = prefs.getString('phoneNumber');
@@ -2130,18 +2129,18 @@ if(fromWhere == "NEW"){
     }
 
     // Add manual coupons
-    for (var coupon in manualCouponList.where((coupon) => coupon.isSelected == true).toList()) {
-      couponMap[coupon.name] = {
-        'COUPON_ID': coupon.couponId,
-        'NAME': coupon.name,
-        'PRICE': coupon.price,
-        'OFFER_PRICE': coupon.offerPrice,
-        'REGION': coupon.region,
-        'SYMBOL': coupon.symbol,
-        'OFFER': coupon.offer,
-        'OFFER_PERCENTAGE': coupon.offerPercentage,
-      };
-    }
+    // for (var coupon in manualCouponList.where((coupon) => coupon.isSelected == true).toList()) {
+    //   couponMap[coupon.name] = {
+    //     'COUPON_ID': coupon.couponId,
+    //     'NAME': coupon.name,
+    //     'PRICE': coupon.price,
+    //     'OFFER_PRICE': coupon.offerPrice,
+    //     'REGION': coupon.region,
+    //     'SYMBOL': coupon.symbol,
+    //     'OFFER': coupon.offer,
+    //     'OFFER_PERCENTAGE': coupon.offerPercentage,
+    //   };
+    // }
 
     // Add product and payment defaults
     salesMap["PRODUCTS"] = productsMap;
@@ -2225,7 +2224,6 @@ if(fromWhere == "NEW"){
     serviceAgreementMap.remove("STATUS");
 
     // Save to Firestore...
-
     await db.collection("BILLS").doc("${customerData.route}_$documentId").set(salesMap);
     await db.collection("SERVICE_AGREEMENTS").doc("Nw$documentId").set(serviceAgreementMap);
 
@@ -3315,6 +3313,8 @@ int totalCountByCard=0;
   double totalCouponBookSaleAmount=0;
   int totalCouponBookSaleCount=0;
 
+  double totalSalesByCorporateAmount=0;
+  int totalCountByCorporate=0;
   bool isFetchingSalesReport = false;
 
   Future<void> fetchSalesReportForSalesExecutive(String userId,var startDate,var endDate) async {
@@ -3326,6 +3326,8 @@ int totalCountByCard=0;
       isFetchingSalesReport = true;
       // Initialize variables
       totalSalesAmount = 0;
+      totalCountByCorporate=0;
+      totalSalesByCorporateAmount=0;
       totalSalesByCardAmount = 0;
       totalSalesByCashAmount = 0;
       totalCouponBookSaleAmount = 0;
@@ -3375,6 +3377,22 @@ int totalCountByCard=0;
             .count()
             .get(),
 
+        db.collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .aggregate(sum('CREDIT'))
+            .get(),
+        db.collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .where("CREDIT", isGreaterThan: 0)
+            .count()
+            .get(),
+
         // Get coupon book sales amount
         // db.collection("ENQUIRIES")
         //     .where("ADDED_BY_ID", isEqualTo: userId)
@@ -3400,6 +3418,8 @@ int totalCountByCard=0;
       totalCountByCard = results[2].count ?? 0;
       totalSalesByCashAmount = results[3].getSum('CASH') ?? 0;
       totalCountByCash = results[4].count ?? 0;
+      totalSalesByCorporateAmount = results[5].getSum('CREDIT') ?? 0;
+      totalCountByCorporate = results[6].count ?? 0;
       // totalCouponBookSaleAmount = results[5].getSum('COUPON_AMOUNT') ?? 0;
       // totalCouponBookSaleCount = (results[6].getSum('COUPON_COUNT') ?? 0).toInt();
 
@@ -3439,11 +3459,11 @@ loadSalesReport(bool value){
   List<SalesReportModelForSe>salesReportListForSe=[];
   List<SalesReportModelForSe>filterSalesReportListForSe=[];
   bool isLoadSalesReport=false;
-  fetchSalesReportForSe(String userId,var startDate,var endDate) {
+  fetchSalesReportForSe(String userId,var startDate,var endDate) async {
     loadSalesReport(true);
     filterSalesReportListForSe.clear();
     salesReportListForSe.clear();
-    db.collection("BILLS")
+    await db.collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
         .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
         .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate).orderBy('ADDED_BY_DATE',descending: true).get().then((value) {
@@ -3544,7 +3564,7 @@ loadSalesReport(bool value){
         .where("ADDED_BY_ID", isEqualTo: userId)
         .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
         .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
-        .where(fromWhere, isGreaterThan: 0)
+        .where(fromWhere, isGreaterThan: 0).orderBy('ADDED_BY_DATE',descending: true)
         .get();
 
     if (snapshot.docs.isNotEmpty) {
