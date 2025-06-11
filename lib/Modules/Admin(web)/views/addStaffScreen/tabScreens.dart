@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/tabbars.dart';
 
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../controllers/pagination_provider.dart';
 import '../../models/adminModels.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
 import 'StaffDetailsScreen.dart';
@@ -229,10 +230,10 @@ class EmployeeDetailScreen extends StatelessWidget {
                     // Handle filter selection
                     if (item.toString().contains('Active') || item.name == 'Active') {
                       print('active clicked');
-                      adminController.getFilteredStaffList(adminController.filteredStaffList, true, index);
+                      adminController.getFilteredStaffList(adminController.addStaffDetailsList, true, index);
                     } else if (item.toString().contains('Vacation') || item.name == 'Vacation') {
                       print('vacationclicked0');
-                      adminController.getFilteredStaffList(adminController.filteredStaffList, false, index);
+                      adminController.getFilteredStaffList(adminController.addStaffDetailsList, false, index);
                     } else {
                       print('Unexpected item name: $item');
                     }
@@ -286,348 +287,407 @@ class EmployeeDetailScreen extends StatelessWidget {
         SizedBox(height: 10,),
         LayoutBuilder(
             builder: (BuildContext context, BoxConstraints constraints) {
-          return Consumer<AdminProvider>(builder: (context1, staffDetails, child) {
-            return staffDetails.filteredStaffList.isNotEmpty
-                ? GridView.builder(
-                    itemCount: staffDetails.filteredStaffList.length,
-                    shrinkWrap: true,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 1,
-                        mainAxisExtent: 180,
-                        mainAxisSpacing: 16,
-                        crossAxisSpacing: 16),
-                    itemBuilder: (context, index) {
-                      var staff = staffDetails.filteredStaffList[index];
-                      Color backgroundColor = staffDetails.hoveredIndex == index
-                          ? Colors.grey[200]!
-                          : Colors.white;
+          return Consumer2<AdminProvider, PaginationProvider>(builder: (context1, adminPro,paginationPro, child) {
+            final paginatedList = paginationPro.getPaginatedStaffList(
+              adminPro.filteredStaffList,
+            );
+            final totalPages = paginationPro.getTotalPages(adminPro.filteredStaffList.length);
+            return paginatedList.isNotEmpty
+                ? Column(
+                  children: [
+                    GridView.builder(
+                        itemCount: paginatedList.length,
+                        shrinkWrap: true,
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 1,
+                            mainAxisExtent: 180,
+                            mainAxisSpacing: 16,
+                            crossAxisSpacing: 16),
+                        itemBuilder: (context, index) {
+                          var staff = paginatedList[index];
+                          Color backgroundColor = adminPro.hoveredIndex == index
+                              ? Colors.grey[200]!
+                              : Colors.white;
 
-                      return MouseRegion(
-                        onEnter: (_) {
-                          staffDetails.setHoveredIndex(index);
-                        },
-                        onExit: (_) {
-                          staffDetails.resetHoveredIndex();
-                        },
-                        child: InkWell(
-                          onTap: () {
-                            Future.microtask(() {
-                              staffDetails.updateRoutes(staff.staffRoute);
-                              staffDetails.setSelectedJobRole(staff.staffJobRole);
-                              staffDetails.setSelectedRegion(staff.staffRegion);
-                              staffDetails.setDetailsPageRegion(staff.staffRegion);
-                              staffDetails.staffEmployeeIdController.text =
-                                  staff.staffEmployeeId;
-                              staffDetails.staffRoteController.text =
-                                  staff.staffRoute.join(", ");
-                              staffDetails.staffNameController.text =
-                                  staff.staffName;
-                              staffDetails.staffPhoneNumberController.text =
-                                  staff.staffPhoneNumber;
-                              staffDetails.staffWhatsappController.text =
-                                  staff.staffWhatsappNumber;
-                              staffDetails.staffEmiratesIdController.text =
-                                  staff.staffEmiratesId;
-                            });
+                          return MouseRegion(
+                            onEnter: (_) {
+                              adminPro.setHoveredIndex(index);
+                            },
+                            onExit: (_) {
+                              adminPro.resetHoveredIndex();
+                            },
+                            child: InkWell(
+                              onTap: () {
+                                Future.microtask(() {
+                                  adminPro.updateRoutes(staff.staffRoute);
+                                  adminPro.setSelectedJobRole(staff.staffJobRole);
+                                  adminPro.setSelectedRegion(staff.staffRegion);
+                                  adminPro.setDetailsPageRegion(staff.staffRegion);
+                                  adminPro.staffEmployeeIdController.text =
+                                      staff.staffEmployeeId;
+                                  adminPro.staffRoteController.text =
+                                      staff.staffRoute.join(", ");
+                                  adminPro.staffNameController.text =
+                                      staff.staffName;
+                                  adminPro.staffPhoneNumberController.text =
+                                      staff.staffPhoneNumber;
+                                  adminPro.staffWhatsappController.text =
+                                      staff.staffWhatsappNumber;
+                                  adminPro.staffEmiratesIdController.text =
+                                      staff.staffEmiratesId;
+                                });
 
-                            Future.delayed(Duration(milliseconds: 100), () {
-                              callNext(
-                                  StaffDetailsPage(
-                                    staffId: staff.staffId,
-                                    staffJobRole: staff.staffJobRole,
-                                    staffRegion: staffDetails.detailsPageRegion,
-                                    staffRoute: staff.staffRoute.join(", "),
-                                    staffImage: staff.staffImage,
-                                  ),
-                                  context);
-                            });
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            //margin: EdgeInsets.only(bottom: 10),
-                            decoration: BoxDecoration(
-                              color: backgroundColor,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Column(
-                              children: [
-                                Row(
+                                Future.delayed(Duration(milliseconds: 100), () {
+                                  callNext(
+                                      StaffDetailsPage(
+                                        staffId: staff.staffId,
+                                        staffJobRole: staff.staffJobRole,
+                                        staffRegion: adminPro.detailsPageRegion,
+                                        staffRoute: staff.staffRoute.join(", "),
+                                        staffImage: staff.staffImage,
+                                      ),
+                                      context);
+                                });
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8),
+                                //margin: EdgeInsets.only(bottom: 10),
+                                decoration: BoxDecoration(
+                                  color: backgroundColor,
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Column(
                                   children: [
-                                    Container(
-                                      margin: EdgeInsets.only(top: 5),
-                                      height: 100,
-                                      width: 100,
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(17),
-                                        child: staff.staffImage != null &&
-                                                staff.staffImage.isNotEmpty
-                                            ? Image.network(
-                                                "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${staff.staffImage}",
-                                                fit: BoxFit.contain,
-                                                loadingBuilder: (context, child,
-                                                    loadingProgress) {
-                                                  if (loadingProgress == null)
-                                                    return child;
-                                                  return Center(
-                                                    child:
-                                                        CircularProgressIndicator(
-                                                      value: loadingProgress
-                                                                  .expectedTotalBytes !=
-                                                              null
-                                                          ? loadingProgress
-                                                                  .cumulativeBytesLoaded /
-                                                              loadingProgress
-                                                                  .expectedTotalBytes!
-                                                          : null,
-                                                    ),
-                                                  );
-                                                },
-                                                errorBuilder: (context, error, stackTrace) {
-                                                  print("Error loading image for staff ${staff.staffName}: $error");
-                                                  return Image.asset(
+                                    Row(
+                                      children: [
+                                        Container(
+                                          margin: EdgeInsets.only(top: 5),
+                                          height: 100,
+                                          width: 100,
+                                          child: ClipRRect(
+                                            borderRadius: BorderRadius.circular(17),
+                                            child: staff.staffImage != null &&
+                                                    staff.staffImage.isNotEmpty
+                                                ? Image.network(
+                                                    "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${staff.staffImage}",
+                                                    fit: BoxFit.contain,
+                                                    loadingBuilder: (context, child,
+                                                        loadingProgress) {
+                                                      if (loadingProgress == null)
+                                                        return child;
+                                                      return Center(
+                                                        child:
+                                                            CircularProgressIndicator(
+                                                          value: loadingProgress
+                                                                      .expectedTotalBytes !=
+                                                                  null
+                                                              ? loadingProgress
+                                                                      .cumulativeBytesLoaded /
+                                                                  loadingProgress
+                                                                      .expectedTotalBytes!
+                                                              : null,
+                                                        ),
+                                                      );
+                                                    },
+                                                    errorBuilder: (context, error, stackTrace) {
+                                                      // print("Error loading image for staff ${staff.staffName}: $error");
+                                                      // print("Stack trace: $stackTrace");
+                                                      return Image.asset(
+                                                        "assets/person.png",
+                                                        fit: BoxFit.cover,
+                                                      );
+                                                    },
+                                                  )
+                                                : Image.asset(
                                                     "assets/person.png",
                                                     fit: BoxFit.cover,
-                                                  );
-                                                },
-                                              )
-                                            : Image.asset(
-                                                "assets/person.png",
-                                                fit: BoxFit.cover,
-                                              ),
-                                      ),
-                                    ),
-                                    sizedBoxWT5,
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Text_Widget(
-                                                text: staff.staffName,
-                                                fontSize: 14,
-                                                fontweight: FontWeight.w500,
-                                                color: black1111,
-                                              ),
-                                              Text_Widget(
-                                                text: staff.staffJobRole,
-                                                fontSize: 14,
-                                                fontweight: wt400,
-                                              )
-                                            ],
+                                                  ),
                                           ),
-                                          Row(
-                                            // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        ),
+                                        sizedBoxWT5,
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    RichText(
-                                                      text: TextSpan(
-                                                        children: [
-                                                          TextSpan(
-                                                            text: "EMP ID ",
-                                                            style:
-                                                                GoogleFonts.poppins(
-                                                              fontSize: 10,
-                                                              color: grey5454,
-                                                              fontWeight:
-                                                                  FontWeight.w400,
-                                                            ),
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Text_Widget(
+                                                    text: staff.staffName,
+                                                    fontSize: 14,
+                                                    fontweight: FontWeight.w500,
+                                                    color: black1111,
+                                                  ),
+                                                  Text_Widget(
+                                                    text: staff.staffJobRole,
+                                                    fontSize: 14,
+                                                    fontweight: wt400,
+                                                  )
+                                                ],
+                                              ),
+                                              Row(
+                                                // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Expanded(
+                                                    child: Column(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment.start,
+                                                      children: [
+                                                        RichText(
+                                                          text: TextSpan(
+                                                            children: [
+                                                              TextSpan(
+                                                                text: "EMP ID ",
+                                                                style:
+                                                                    GoogleFonts.poppins(
+                                                                  fontSize: 10,
+                                                                  color: grey5454,
+                                                                  fontWeight:
+                                                                      FontWeight.w400,
+                                                                ),
+                                                              ),
+                                                              TextSpan(
+                                                                text: staff
+                                                                    .staffEmployeeId,
+                                                                style:
+                                                                    GoogleFonts.poppins(
+                                                                  fontSize: 12,
+                                                                  color: blue008E,
+                                                                  fontWeight:
+                                                                      FontWeight.w600,
+                                                                ),
+                                                              ),
+                                                            ],
                                                           ),
-                                                          TextSpan(
-                                                            text: staff
-                                                                .staffEmployeeId,
-                                                            style:
-                                                                GoogleFonts.poppins(
-                                                              fontSize: 12,
-                                                              color: blue008E,
-                                                              fontWeight:
-                                                                  FontWeight.w600,
-                                                            ),
-                                                          ),
-                                                        ],
+                                                        ),
+                                                        sizedBoxWT3,
+                                                        Text_Widget(
+                                                          text: staff.staffPhoneNumber,
+                                                          fontSize: 10,
+                                                          fontweight: FontWeight.w400,
+                                                          color: grey5454,
+                                                        ),
+                                                        sizedBoxWT3,
+                                                        Text_Widget(
+                                                          text:
+                                                              "EID ${staff.staffEmiratesId}",
+                                                          fontSize: 10,
+                                                          fontweight: FontWeight.w400,
+                                                          color: grey5454,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  sizedBoxHT20,
+                                                  InkWell(
+                                                    onTap: (){
+                                                      showVacationDialog(context,staff.staffId);
+                                                    },
+                                                    child: Container(
+                                                      height: 36,
+                                                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                                                      decoration: BoxDecoration(
+                                                        borderRadius: BorderRadius.circular(26),
+                                                        color: blue8ED0,
+                                                      ),
+                                                      child: Center(
+                                                        child: Text_Widget(
+                                                          text: "Mark Vacation",
+                                                          fontSize: 12,
+                                                          fontweight: FontWeight.w500,
+                                                          color: Colors.white,
+                                                        ),
                                                       ),
                                                     ),
-                                                    sizedBoxWT3,
-                                                    Text_Widget(
-                                                      text: staff.staffPhoneNumber,
-                                                      fontSize: 10,
-                                                      fontweight: FontWeight.w400,
-                                                      color: grey5454,
-                                                    ),
-                                                    sizedBoxWT3,
-                                                    Text_Widget(
-                                                      text:
-                                                          "EID ${staff.staffEmiratesId}",
-                                                      fontSize: 10,
-                                                      fontweight: FontWeight.w400,
-                                                      color: grey5454,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              sizedBoxHT20,
-                                              InkWell(
-                                                onTap: (){
-                                                  showVacationDialog(context,staff.staffId);
-                                                },
-                                                child: Container(
-                                                  height: 36,
-                                                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                                                  decoration: BoxDecoration(
-                                                    borderRadius: BorderRadius.circular(26),
-                                                    color: blue8ED0,
                                                   ),
-                                                  child: Center(
-                                                    child: Text_Widget(
-                                                      text: "Mark Vacation",
-                                                      fontSize: 12,
-                                                      fontweight: FontWeight.w500,
-                                                      color: Colors.white,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
 
+                                                ],
+                                              ),
                                             ],
                                           ),
-                                        ],
-                                      ),
+                                        ),
+                                      ],
                                     ),
+                                    sizedBoxHT10,
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.only(
+                                              top: 1, left: 6, right: 6, bottom: 1),
+                                          decoration: const BoxDecoration(
+                                            borderRadius: BorderRadius.only(
+                                              topRight: Radius.circular(26),
+                                              bottomRight: Radius.circular(26),
+                                            ),
+                                            color: blueDBF3,
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              const Text_Widget(
+                                                text: "In charge Route",
+                                                fontSize: 10,
+                                                fontweight: FontWeight.w400,
+                                                color: blue2C3F,
+                                              ),
+                                              sizedBoxWT5,
+                                              SizedBox(
+                                                height: 30,
+                                                child: Consumer<AdminProvider>(builder:
+                                                    (context2, adminProvider, child) {
+                                                  return Consumer<AdminProvider>(
+                                                      builder: (context1, routeProvider,
+                                                          child) {
+                                                    List<RouteDetails> filteredRoutes =
+                                                        routeProvider.routeDetailsList
+                                                            .where((route) => staff
+                                                                .staffRouteId
+                                                                .contains(
+                                                                    route.routeId))
+                                                            .toList();
+                                                    return ListView.builder(
+                                                      scrollDirection: Axis.horizontal,
+                                                      itemCount: filteredRoutes.length,
+                                                      shrinkWrap: true,
+                                                      itemBuilder: (context, index) {
+                                                        final route =
+                                                            filteredRoutes[index];
+                                                        return Padding(
+                                                          padding:
+                                                              const EdgeInsets.only(
+                                                                  left: 5),
+                                                          child: Container(
+                                                            padding: const EdgeInsets
+                                                                .symmetric(
+                                                                horizontal: 10,
+                                                                vertical: 4),
+                                                            decoration: BoxDecoration(
+                                                              color: whiteFFFF,
+                                                              borderRadius:
+                                                                  BorderRadius.circular(
+                                                                      18),
+                                                            ),
+                                                            child: Center(
+                                                              child: Text_Widget(
+                                                                text: route.routeNo,
+                                                                fontSize: 12,
+                                                                fontweight:
+                                                                    FontWeight.w400,
+                                                                color: Colors.black,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        );
+                                                      },
+                                                    );
+                                                  });
+                                                }),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.end,
+                                            children: [
+                                              if (staff.isDeactivated)
+                                                Container(
+                                                  padding: EdgeInsets.symmetric(
+                                                      horizontal: 10, vertical: 5),
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.red, // Red Background
+                                                    borderRadius:
+                                                        BorderRadius.circular(20),
+                                                  ),
+                                                  child: Text(
+                                                    'Deactivated Customer',
+                                                    style: TextStyle(
+                                                      color: Colors.white, // White Text
+                                                      fontWeight: FontWeight.bold,
+                                                      fontSize: 12,
+                                                    ),
+                                                  ),
+                                                ),
+                                              sizedBoxWT10,
+                                              Image.asset(
+                                                'assets/mapButton.png',
+                                                scale: 2.1,
+                                              ),
+                                              sizedBoxWT15,
+                                              Image.asset(
+                                                'assets/whatsAppButton.png',
+                                                scale: 2.3,
+                                              ),
+                                              sizedBoxWT15,
+                                              Image.asset(
+                                                'assets/callButton.png',
+                                                scale: 2.1,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    )
                                   ],
                                 ),
-                                sizedBoxHT10,
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.only(
-                                          top: 1, left: 6, right: 6, bottom: 1),
-                                      decoration: const BoxDecoration(
-                                        borderRadius: BorderRadius.only(
-                                          topRight: Radius.circular(26),
-                                          bottomRight: Radius.circular(26),
-                                        ),
-                                        color: blueDBF3,
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          const Text_Widget(
-                                            text: "In charge Route",
-                                            fontSize: 10,
-                                            fontweight: FontWeight.w400,
-                                            color: blue2C3F,
-                                          ),
-                                          sizedBoxWT5,
-                                          SizedBox(
-                                            height: 30,
-                                            child: Consumer<AdminProvider>(builder:
-                                                (context2, adminProvider, child) {
-                                              return Consumer<AdminProvider>(
-                                                  builder: (context1, routeProvider,
-                                                      child) {
-                                                List<RouteDetails> filteredRoutes =
-                                                    routeProvider.routeDetailsList
-                                                        .where((route) => staff
-                                                            .staffRouteId
-                                                            .contains(
-                                                                route.routeId))
-                                                        .toList();
-                                                return ListView.builder(
-                                                  scrollDirection: Axis.horizontal,
-                                                  itemCount: filteredRoutes.length,
-                                                  shrinkWrap: true,
-                                                  itemBuilder: (context, index) {
-                                                    final route =
-                                                        filteredRoutes[index];
-                                                    return Padding(
-                                                      padding:
-                                                          const EdgeInsets.only(
-                                                              left: 5),
-                                                      child: Container(
-                                                        padding: const EdgeInsets
-                                                            .symmetric(
-                                                            horizontal: 10,
-                                                            vertical: 4),
-                                                        decoration: BoxDecoration(
-                                                          color: whiteFFFF,
-                                                          borderRadius:
-                                                              BorderRadius.circular(
-                                                                  18),
-                                                        ),
-                                                        child: Center(
-                                                          child: Text_Widget(
-                                                            text: route.routeNo,
-                                                            fontSize: 12,
-                                                            fontweight:
-                                                                FontWeight.w400,
-                                                            color: Colors.black,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    );
-                                                  },
-                                                );
-                                              });
-                                            }),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.end,
-                                        children: [
-                                          if (staff.isDeactivated)
-                                            Container(
-                                              padding: EdgeInsets.symmetric(
-                                                  horizontal: 10, vertical: 5),
-                                              decoration: BoxDecoration(
-                                                color: Colors.red, // Red Background
-                                                borderRadius:
-                                                    BorderRadius.circular(20),
-                                              ),
-                                              child: Text(
-                                                'Deactivated Customer',
-                                                style: TextStyle(
-                                                  color: Colors.white, // White Text
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                            ),
-                                          sizedBoxWT10,
-                                          Image.asset(
-                                            'assets/mapButton.png',
-                                            scale: 2.1,
-                                          ),
-                                          sizedBoxWT15,
-                                          Image.asset(
-                                            'assets/whatsAppButton.png',
-                                            scale: 2.3,
-                                          ),
-                                          sizedBoxWT15,
-                                          Image.asset(
-                                            'assets/callButton.png',
-                                            scale: 2.1,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              ],
+                              ),
                             ),
+                          );
+                        }),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        // First Page Button
+                        IconButton(
+                          icon: Icon(Icons.first_page),
+                          onPressed: paginationPro.currentPage > 1
+                              ? () => paginationPro.setPage(1, totalItems: adminPro.filteredStaffList.length)
+                              : null,
+                        ),
+
+                        // Previous Page Button
+                        IconButton(
+                          icon: Icon(Icons.arrow_back),
+                          onPressed: paginationPro.currentPage > 1
+                              ? () => paginationPro.previousPage()
+                              : null,
+                        ),
+
+                        // Page Info
+                        Container(
+                          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.grey),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            "Page ${paginationPro.currentPage} of $totalPages",
+                            style: TextStyle(fontWeight: FontWeight.w500),
                           ),
                         ),
-                      );
-                    })
+
+                        // Next Page Button
+                        IconButton(
+                          icon: Icon(Icons.arrow_forward),
+                          onPressed: paginationPro.currentPage < totalPages
+                              ? () => paginationPro.nextPages(totalPages)
+                              : null,
+                        ),
+
+                        // Last Page Button
+                        IconButton(
+                          icon: Icon(Icons.last_page),
+                          onPressed: paginationPro.currentPage < totalPages
+                              ? () => paginationPro.setPage(totalPages, totalItems: adminPro.filteredStaffList.length)
+                              : null,
+                        ),
+                      ],
+                    ),
+
+                  ],
+                )
                 : Center(
                     child: Text(
                       "No Data",

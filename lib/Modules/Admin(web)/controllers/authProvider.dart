@@ -209,6 +209,7 @@ class AuthProviderForAdmin with ChangeNotifier {
       final Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
+      prefs.setString("PHONE_NUMBER", phoneNumber);
       String staffName = map["NAME"] ?? "";
       String staffPhone = map["PHONE_NUMBER"] ?? "";
       String adminDocId = doc.id;

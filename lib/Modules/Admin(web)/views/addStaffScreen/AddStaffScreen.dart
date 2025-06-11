@@ -775,33 +775,55 @@ class AddStaffPage extends StatelessWidget {
                                           backgroundColor: Colors.red,
                                         ),
                                       );
-                                    } else {
-                                      String? isAvailable;
-                                      print("Checking EMP_ID in database...");
-                                      isAvailable = await staffValue.checkEmpIdExists(
+                                    }
+                                    else {
+                                      String? empIdCheck;
+                                      String? phoneCheck;
+
+                                      print("Checking EMP_ID and PHONE_NUMBER in database...");
+
+                                      // Check EMP_ID
+                                      empIdCheck = await staffValue.checkEmpIdExists(
                                         staffValue.staffEmployeeIdController.text,
                                       );
-                                      if (isAvailable == null) {
-                                        await staffValue.addStaffDetails(context);
-                                        staffValue.clearStaffField();
 
+                                      // Check PHONE_NUMBER
+                                      phoneCheck = await staffValue.checkPhoneExists(
+                                        staffValue.staffPhoneNumberController.text,
+                                      );
+
+                                      if (empIdCheck != null) {
                                         ScaffoldMessenger.of(context).showSnackBar(
                                           SnackBar(
-                                            content: Text('Staff details added successfully!'),
-                                            backgroundColor: Colors.green,
-                                          ),
-                                        );
-                                      } else {
-                                        // EMP_ID already exists, show error
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text(isAvailable),
+                                            content: Text(empIdCheck), // "EMP ID already exists"
                                             backgroundColor: Colors.red,
                                           ),
                                         );
+                                        return; // Stop further execution
                                       }
 
+                                      if (phoneCheck != null) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text(phoneCheck), // "Phone number already exists"
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                        return; // Stop further execution
+                                      }
+
+                                      // If both checks passed
+                                      await staffValue.addStaffDetails(context);
+                                      staffValue.clearStaffField();
+
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text('Staff details added successfully!'),
+                                          backgroundColor: Colors.green,
+                                        ),
+                                      );
                                     }
+
 
                                   },
                                   style: ElevatedButton.styleFrom(
