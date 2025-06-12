@@ -9,7 +9,9 @@ import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/myColors.dart';
@@ -1936,7 +1938,8 @@ if(fromWhere == "NEW"){
     }
   }
 
-  addEnquiryFromContinue(String key,String customerId,) async {
+  addEnquiryFromContinue(String key,String customerId,BuildContext context) async {
+    SalesManProvider salesmanPro=Provider.of<SalesManProvider>(context,listen: false);
     HashMap<String, Object> enquiryMap = HashMap();
      Map<String, dynamic> productsMap = {};
      Map<String, dynamic> couponMap = {};
@@ -2011,6 +2014,7 @@ if(fromWhere == "NEW"){
     // await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     filterEnquiriesList.removeWhere((element)=>element.enquiryId==key);
+    salesmanPro.categorySelection("Sales");
 
     notifyListeners();
   }

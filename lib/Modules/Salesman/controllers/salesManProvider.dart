@@ -663,20 +663,60 @@ updateHomeDate(String formattedDate,DateTime dateTime){
 
   int showDSRSaleCount=0;
   int dsrSaleCount=0;
-  void incrementSale() {
-    if(showDSRSaleCount>dsrSaleCount){
-      dsrSaleCount++;
-    }
-    selectedPaymentTypes.clear();
-    notifyListeners();
-  }
-  void decrementSale() {
-    if (dsrSaleCount > 0) {
+  int dsrReturnCount=0;
+   void incrementSale(int activeDsr) {
+
+     int netReturnQty = 0;
+     if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
+       netReturnQty = lostDepositQuantity;
+     } else {
+       netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
+     }
+
+     int salesDsr = activeDsr+extraFiveGallonDepositQty+extraFiveGallonFacilityQty-netReturnQty;
+     int returnDsr = activeDsr-netReturnQty;
+     if(dsrSaleCount<salesDsr){
+       dsrSaleCount++;
+     }
+     if(dsrReturnCount<returnDsr){
+       dsrReturnCount++;
+     }
+     selectedPaymentTypes.clear();
+     notifyListeners();
+   }
+
+  void decrementSale(int activeDsr) {
+    // int salesDsr = activeDsr+extraFiveGallonDepositQty+extraFiveGallonFacilityQty-(fiveGallonReturnQuantity-lostDepositQuantity);
+    // int returnDsr = activeDsr-(fiveGallonReturnQuantity-lostDepositQuantity);
+    if (dsrReturnCount > 0) {
       dsrSaleCount--;
+      dsrReturnCount--;
       selectedPaymentTypes.clear();
       notifyListeners();
     }
   }
+
+   void setSalesAndReturnCount(int activeDsr) {
+     int netReturnQty = 0;
+
+     if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
+       netReturnQty = lostDepositQuantity;
+     } else {
+       netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
+     }
+
+     int salesDsr = activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
+     int returnDsr = activeDsr - netReturnQty;
+
+     print("salesDsr: $salesDsr");
+     print("netReturnQty: $netReturnQty");
+
+     dsrSaleCount = salesDsr.clamp(0, double.infinity).toInt();
+     dsrReturnCount = returnDsr.clamp(0, double.infinity).toInt();
+
+     notifyListeners();
+   }
+
 
    int phoneOrderDsrSaleCount=0;
    void incrementPhoneOrderSale() {
@@ -1276,7 +1316,12 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
   returnAgreementGrandTotal=0;
   lostAgreementGrandTotal=0;
   cancelAgreementGrandTotal=0;
+  extraFiveGallonDepositQty=0;
+  extraFiveGallonFacilityQty=0;
+  fiveGallonReturnQuantity=0;
+  lostDepositQuantity=0;
   dsrSaleCount=0;
+  dsrReturnCount=0;
   isAgreementGenerated=false;
   checkGrandAmountEqual=false;
   for(var element in petBottlesWithTissueList){
@@ -2342,7 +2387,6 @@ clearExtraAgreementControllers(){
      notifyListeners();
    }
    verifyAgreementFixedOtp(BuildContext context,String agreementType,CustomerDetailsModel customerData,String fromWhere,String phoneOrderId, ){
-     dsrSaleCount=0;
      notifyAgreementPdf(true);
      salesDetailsGrandTotalSum(customerData);
      print("entered to verifyAgreementFixedOtp");
@@ -2354,7 +2398,6 @@ clearExtraAgreementControllers(){
          cancelGrandTotal(customerData);
          break;
        case "Extra":
-         dsrSaleCount=extraFiveGallonDepositQty+extraFiveGallonFacilityQty;
         extraGrandTotal();
          break;
        case "Return":

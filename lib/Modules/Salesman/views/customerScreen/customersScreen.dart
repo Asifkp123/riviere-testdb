@@ -27,12 +27,13 @@ class CustomersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print("user"+userId);
+    print("user $userId");
     return Scaffold(
       backgroundColor: whiteF7F7,
-      floatingActionButton: Consumer<SalesExecutiveProvider>(
-          builder: (context2,provider,child) {
-          return FloatingActionButton(
+      floatingActionButton: Consumer2<SalesExecutiveProvider,SalesManProvider>(
+          builder: (context2,provider,salesManPro,child) {
+          return salesManPro.selectedCategory=="Enquiries"?
+            FloatingActionButton(
             onPressed: () {
               // String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
               provider.clearAddEnquiryControllers();
@@ -51,7 +52,7 @@ class CustomersScreen extends StatelessWidget {
               color: whiteFFFF,
               size: 20,
             ),
-          );
+          ):const SizedBox.shrink();
         }
       ),
       body: Padding(
