@@ -561,14 +561,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                             ),
                             const Spacer(),
                             IconButton(
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) => ActivityScreen()),
-                                );
-                              },
-                              icon: Icon(
+                              onPressed: () {},
+                              icon: const Icon(
                                 Icons.navigate_next_outlined,
                               ),
                             ),
