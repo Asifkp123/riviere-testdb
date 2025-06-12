@@ -27,6 +27,7 @@ class DriverProvider with ChangeNotifier {
 
     });
     getAllProducts();
+    getStockTransferPending();
     // productsForShortageAndExcess();
     // getStockTransferPending();
     getStockTransferApproved();
@@ -1482,6 +1483,7 @@ class DriverProvider with ChangeNotifier {
         String addedByType = data["ADDED_BY_TYPE"] ?? "";
 
         if (transferTo == "Route" && addedByType == "Driver") {
+
           await updateSenderDriverStock(data);
           await updateReceiverDriverStock(data);
 
@@ -1891,9 +1893,12 @@ class DriverProvider with ChangeNotifier {
   }
 
   // get penidng .......
+  int _currentTabIndex = 0;
+  bool isFetching = false;
 
   Future<void> getStockTransferPending() async {
-
+    // isFetching = true;
+    // notifyListeners();
     print("Fetching pending stock transfers...");
     try {
       if (currentStaffDetails == null || currentStaffDetails!.staffName == null) {
@@ -2072,11 +2077,11 @@ class DriverProvider with ChangeNotifier {
       filteredUnloadedOnlyList = List.from(unloadedOnlyList);
       filteredLoadedAndUnloadedList = List.from(loadedAndUnloadedList);
 
-      // print("Loaded only list: ${loadedOnlyList.length}");
-      // print("Unloaded only list: ${unloadedOnlyList.length}");
-      // print("Loaded and unloaded list: ${loadedAndUnloadedList.length}");
-
-      notifyListeners();
+      print("Loaded only list: ${loadedOnlyList.length}");
+      print("Unloaded only list: ${unloadedOnlyList.length}");
+      print("Loaded and unloaded list: ${loadedAndUnloadedList.length}");
+      // isFetching = false;
+      // notifyListeners();
     } catch (e, stackTrace) {
       print("Error getting stock transfers for pending: $e");
       print(stackTrace);
@@ -2820,6 +2825,7 @@ class DriverProvider with ChangeNotifier {
 
         await getStockTransferPending();
         await getStockTransferApproved();
+        notifyListeners();
       }
     } catch (e) {
       print("Error in approveTransfer: $e");
