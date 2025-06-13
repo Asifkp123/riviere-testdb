@@ -155,10 +155,8 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                               }
                               await value.updateExecutiveStatus(routeName??'',regionId);
 
-                              // Close loading dialog
                               Navigator.of(context).pop();
 
-                              // Navigate back to main screen
                               Future.delayed(Duration(milliseconds: 500), () {
                                 callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: '',), context);
                               });

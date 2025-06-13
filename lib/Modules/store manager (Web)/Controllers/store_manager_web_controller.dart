@@ -3311,68 +3311,54 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   // update Closed Status ..........
 
-  Future<void> closedStockTranfer(String? transferId) async {
-    if (transferId == null || transferId.isEmpty) {
-      print("Error: transferId is null or empty");
-      return;
-    }
-
+  Future<void> closedStockTranfer(String routeNumber, String regionId) async {
     try {
-      QuerySnapshot transferSnapshot = await db.collection('STOCK_TRANSFER')
-          .where('TRANSFER_ID', isEqualTo: transferId)
+      print("Starting update for route: $routeNumber, region: $regionId");
+      WriteBatch batch = FirebaseFirestore.instance.batch();
+      int documentsFound = 0;
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("STOCK_TRANSFER")
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
-      if (transferSnapshot.docs.isEmpty) {
-        print("No document found with TRANSFER_ID: $transferId");
-        return;
-      }
+      print("Found ${querySnapshot.docs.length} documents for route: $routeNumber, region: $regionId");
 
-      DocumentSnapshot transferDoc = transferSnapshot.docs.first;
-      String routeNumber = transferDoc['ROUTE_NUMBER'];
-
-      // DateTime today = DateTime.now();
-      // DateTime startOfDay = DateTime(today.year, today.month, today.day);
-
-      QuerySnapshot routeTransfers = await db.collection('STOCK_TRANSFER')
-          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('TRANSFER_STATUS', isEqualTo: 'Approved',)
-          .get();
-
-      WriteBatch batch = db.batch();
-      getStoreManagerApprovalPendingRoute();
-      List<String> updatedTransferIds = [];
-
-      DateTime updateTimestamp = DateTime.now();
-
-
-      for (var doc in routeTransfers.docs) {
-        batch.set(
-          doc.reference,
-          {
-            "DAILY_CLOSING_STATUS": 'Closed',
-            "DAILY_CLOSING_UPDATED_BY_DATE": updateTimestamp,
-            "DAILY_CLOSING_UPDATED_BY_TYPE": currentStaffDetails?.staffJobRole,
-          },
-          SetOptions(merge: true),
-        );
-        updatedTransferIds.add(doc['TRANSFER_ID']);
-        print("Updating document with ID: ${doc['TRANSFER_ID']}");
-      }
-
-
-      await batch.commit();
-
-      for (var item in storeManagerAprovePendingListRoute) {
-        if (updatedTransferIds.contains(item.transferId)) {
-          item.transferStatus = "Closed";
+      if (querySnapshot.docs.isNotEmpty) {
+        for (DocumentSnapshot doc in querySnapshot.docs) {
+          print("Updating document with TRANSFER_ID: ${doc['TRANSFER_ID']}");
+          batch.update(
+            doc.reference,
+            {
+              "DAILY_CLOSING_STATUS": "Closed",
+              "DAILY_CLOSING_UPDATED_BY_DATE": Timestamp.now(),
+              "DAILY_CLOSING_UPDATED_BY_TYPE": currentStaffDetails?.staffJobRole ?? '',
+            },
+          );
+          documentsFound++;
         }
+      } else {
+        print("No documents found for route: $routeNumber, region: $regionId");
+      }
+
+      if (documentsFound > 0) {
+        await batch.commit();
+        print("Batch update completed successfully for $documentsFound documents");
+      } else {
+        print("ℹNo documents to update, skipping batch commit");
       }
 
       notifyListeners();
-      print("Updated ${routeTransfers.docs
-          .length} documents for route $routeNumber");
     } catch (e) {
-      print("Firestore Error: $e");
+      print("Error updating executive status: $e");
+      throw e;
     }
   }
 

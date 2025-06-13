@@ -715,7 +715,12 @@ class _RouteListWidgetState extends State<RouteListWidget> {
   void _navigateToScreen(BuildContext context, String routeName, String status) async {
     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
     final value3 = Provider.of<DriverProvider>(context, listen: false);
-
+    if (routeName.isEmpty || widget.regionId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Error: Route or Region ID is missing")),
+      );
+      return;
+    }
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -730,7 +735,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
       if (status == "Pending" || status == '') {
         await Future.wait([
 
-          provider.fetchDriverStock(routeName, widget.regionId),
+          provider.fetchRouteStocks(routeName, widget.regionId),
           provider.getOperatorSpecialOrders(routeName),
           provider.fetchDamageDataForOperator(routeName),
           provider.getExcessShortageData(routeName),
@@ -744,7 +749,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
       // }
       else if (status == "Approval Pending" || status == "Closed") {
         await Future.wait([
-          provider.fetchDriverStock(routeName, widget.regionId),
+          provider.fetchRouteStocks(routeName, widget.regionId),
           provider.getOperatorSpecialOrders(routeName),
           provider.fetchDamageDataForOperator(routeName),
           provider.getExcessShortageData(routeName),
@@ -1075,7 +1080,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
   final ValueNotifier<List<StaffDetailsClass>> filteredExecutivesNotifier = ValueNotifier([]);
   Map<String, String> executiveStatusMap = {};
 
-  void _navigateToScreen(BuildContext context, String status, String executiveName) async {
+  void _navigateToScreen(BuildContext context, String status, String executiveName,String staffId,String staffRegion) async {
     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
 
     showDialog(
@@ -1089,7 +1094,8 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
     try {
       if (status == "Pending" || status == "") {
         await Future.wait([
-          provider.getStockTransferForExecutive(executiveName),
+          // provider.getStockTransferForExecutive(executiveName),
+          provider.fetchExecutiveStocks(staffRegion,staffId),
           provider.checkApprovedByStatus(executiveName, isExecutive: true),
           provider.getDriverAndSalesmanByExecutiveName(executiveName),
         ]);
@@ -1106,7 +1112,8 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
           ),
         );
       } else if (status == "Approval Pending") {
-        await provider.getStockTransferForExecutive(executiveName);
+        // await provider.getStockTransferForExecutive(executiveName);
+        await provider.fetchExecutiveStocks(widget.regionId, widget.addedById);
         Navigator.pop(context);
         Navigator.push(
           context,
@@ -1116,7 +1123,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
           ),
         );
       } else if (status == "Closed") {
-        await provider.getStockTransferForExecutive(executiveName);
+        // await provider.getStockTransferForExecutive(executiveName);
         Navigator.pop(context);
         Navigator.push(
           context,
@@ -1317,7 +1324,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                                 padding: const EdgeInsets.only(bottom: 10),
                                 child: InkWell(
                                   onTap: () {
-                                    _navigateToScreen(context, status, executive.staffName);
+                                    _navigateToScreen(context, status, executive.staffName,executive.staffId,executive.staffRegionId);
                                   },
                                   child: Container(
                                     margin: EdgeInsets.symmetric(horizontal: 12),

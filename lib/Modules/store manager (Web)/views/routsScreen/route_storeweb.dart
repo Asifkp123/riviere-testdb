@@ -18,7 +18,8 @@ import '../../Controllers/store_manager_web_controller.dart';
 
 
 class RouteStoreweb extends StatelessWidget {
-  RouteStoreweb({super.key});
+  String? regionId;
+  RouteStoreweb({super.key,required this.regionId,});
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +74,7 @@ class RouteStoreweb extends StatelessWidget {
               Expanded(
                 child: TabBarView(
                   children: [
-                    RouteListManager(),
+                    RouteListManager(regionId: regionId,),
                     ExecutiveListManager(),
                   ],
                 ),
@@ -91,7 +92,8 @@ class RouteStoreweb extends StatelessWidget {
 // RouteList..................
 
 class RouteListManager extends StatelessWidget {
-  const RouteListManager({Key? key}) : super(key: key);
+  String? regionId;
+   RouteListManager({Key? key, this.regionId}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -580,13 +582,11 @@ class RouteListManager extends StatelessWidget {
                                     value4.getExcessShortageData(routeNumber);
 
                                   } else {
-
-                                  }
-
-                                  if (status == "Closed") {
-                                    value2.showDailyClosingPage();
-                                  } else {
-                                    value2.showRouteBottleStoreWebScreen();
+                                    if (status == "Closed") {
+                                      value2.showDailyClosingPage(regionId: regionId,route: item.routeNumber ?? "");
+                                    } else {
+                                      value2.showRouteBottleStoreWebScreen();
+                                    }
                                   }
                                 },
                                 child: Container(
@@ -654,7 +654,8 @@ class RouteListManager extends StatelessWidget {
 
 // Executive list .....
 class ExecutiveListManager extends StatelessWidget {
-  const ExecutiveListManager({Key? key}) : super(key: key);
+  String? regionId;
+   ExecutiveListManager({Key? key,this.regionId}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -1132,7 +1133,7 @@ class ExecutiveListManager extends StatelessWidget {
                                 value3.setSelectedExecutiveName(item);
 
                                 if (status == "Closed") {
-                                  value2.showDailyClosingPage();
+                                  value2.showDailyClosingPage(executive,regionId: regionId);
                                 } else {
                                   value2.showRouteBottleStoreWebScreen(executive: true);
                                 }

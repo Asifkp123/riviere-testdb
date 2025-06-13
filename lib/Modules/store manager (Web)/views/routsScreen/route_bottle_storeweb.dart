@@ -22,16 +22,11 @@ import '../Stock Transfer/transfer_storeweb.dart';
 class RouteDetailsPageSM extends StatelessWidget {
   final String? routeNumber;
   final String? executiveName;
+  final String? regionId;
 
   bool executive = false;
 
-  RouteDetailsPageSM({
-    super.key,
-    this.routeNumber,
-
-    this.executive = false,
-    this.executiveName
-  }) {
+  RouteDetailsPageSM({super.key, this.routeNumber, this.executive = false, this.executiveName,this.regionId}) {
     print("RouteDetailsPageSM created with routeNumber: $routeNumber");
     print("Executive: $executive, ExecutiveName: $executiveName");
   }
@@ -525,7 +520,7 @@ class RouteDetailsPageSM extends StatelessWidget {
                                     text: 'Daily Closing',
                                     height: height / 16,
                                     onPressed: () {
-                                     provider. showDailyClosingPage(executive: provider.isExecutive);
+                                     provider. showDailyClosingPage(executive: provider.isExecutive,regionId: regionId);
                                      provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: routeNumber!);
                                      provider.fetchDailyFinalProductsDetailsStoreManager(routeNumber: routeNumber!);
                                       // showDialog(

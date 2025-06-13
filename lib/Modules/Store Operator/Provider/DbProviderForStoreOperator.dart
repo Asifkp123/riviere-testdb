@@ -87,25 +87,90 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<StaffMember> staffListByExecutiveroute = [];
 
 
+  // Future<void> getDriverAndSalesmanByExecutiveName(String execName) async {
+  //   print(' Fetching data for executive: $execName');
+  //
+  //   try {
+  //     staffListByExecutiveroute.clear();
+  //     final execSnap = await FirebaseFirestore.instance
+  //         .collection('STAFF_DETAILS')
+  //         .where('STAFF_NAME', isEqualTo:execName)
+  //         .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+  //         .get();
+  //
+  //     print(' Executive docs found: ${execSnap.docs.length}');
+  //
+  //     if (execSnap.docs.isEmpty) {
+  //       // staffListByExecutiveroute.clear();
+  //       print('️ No executive found with name: $execName');
+  //       return;
+  //     }
+  //
+  //
+  //     final Set<String> execRoutes = {};
+  //     for (final doc in execSnap.docs) {
+  //       final routeField = doc['STAFF_ROUTE'];
+  //       if (routeField is String && routeField.trim().isNotEmpty) {
+  //         execRoutes.add(routeField.trim());
+  //       } else if (routeField is List) {
+  //         execRoutes.addAll(routeField.map((e) => e.toString().trim()));
+  //       }
+  //     }
+  //
+  //     print('Extracted routes: $execRoutes');
+  //
+  //     if (execRoutes.isEmpty) {
+  //       // staffListByExecutiveroute.clear();
+  //       print(' Executive has no assigned routes.');
+  //       return;
+  //     }
+  //
+  //
+  //     final qs = await FirebaseFirestore.instance
+  //         .collection('STAFF_DETAILS')
+  //         .where('STAFF_ROUTE', arrayContainsAny: execRoutes.toList())
+  //         .where('STAFF_JOB_ROLE', whereIn: ['Driver', 'Salesman'])
+  //         .get();
+  //
+  //     print('Matching staff found: ${qs.docs.length}');
+  //
+  //
+  //     staffListByExecutiveroute.clear();
+  //     for (final doc in qs.docs) {
+  //       staffListByExecutiveroute.add(StaffMember(
+  //         name: doc['STAFF_NAME'] ?? '',
+  //         phone: doc['STAFF_PHONE_NUMBER'] ?? '',
+  //         role: doc['STAFF_JOB_ROLE'] ?? '',
+  //       ));
+  //     }
+  //
+  //     print('Saved ${staffListByExecutiveroute.length} staff for executive: $execName');
+  //   } on FirebaseException catch (e, s) {
+  //     print('FirebaseException [${e.code}]: ${e.message}');
+  //     print(s);
+  //   } catch (e, s) {
+  //     print('Unexpected error: $e');
+  //     print(s);
+  //   }
+  // }
+
   Future<void> getDriverAndSalesmanByExecutiveName(String execName) async {
     print(' Fetching data for executive: $execName');
 
     try {
-
+      staffListByExecutiveroute.clear();
       final execSnap = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
-          .where('STAFF_NAME', isEqualTo:execName)
+          .where('STAFF_NAME', isEqualTo: execName)
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
           .get();
 
       print(' Executive docs found: ${execSnap.docs.length}');
 
       if (execSnap.docs.isEmpty) {
-        staffListByExecutiveroute.clear();
         print('️ No executive found with name: $execName');
         return;
       }
-
 
       final Set<String> execRoutes = {};
       for (final doc in execSnap.docs) {
@@ -120,11 +185,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print('Extracted routes: $execRoutes');
 
       if (execRoutes.isEmpty) {
-        staffListByExecutiveroute.clear();
         print(' Executive has no assigned routes.');
         return;
       }
-
 
       final qs = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
@@ -132,19 +195,27 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .where('STAFF_JOB_ROLE', whereIn: ['Driver', 'Salesman'])
           .get();
 
-      print('Matching staff found: ${qs.docs.length}');
-
-
+      // print('Matching staff found: ${qs.docs.length}');
+      final Set<String> uniqueStaffIdentifiers = {};
       staffListByExecutiveroute.clear();
+
       for (final doc in qs.docs) {
-        staffListByExecutiveroute.add(StaffMember(
-          name: doc['STAFF_NAME'] ?? '',
-          phone: doc['STAFF_PHONE_NUMBER'] ?? '',
-          role: doc['STAFF_JOB_ROLE'] ?? '',
-        ));
+        final staffName = doc['STAFF_NAME'] ?? '';
+        final staffRole = doc['STAFF_JOB_ROLE'] ?? '';
+        final staffPhone = doc['STAFF_PHONE_NUMBER'] ?? '';
+
+        final staffIdentifier = '$staffName-$staffRole';
+
+        if (uniqueStaffIdentifiers.add(staffIdentifier)) {
+          staffListByExecutiveroute.add(StaffMember(
+            name: staffName,
+            phone: staffPhone,
+            role: staffRole,
+          ));
+        }
       }
 
-      print('Saved ${staffListByExecutiveroute.length} staff for executive: $execName');
+      // print('Saved ${staffListByExecutiveroute.length} staff for executive: $execName');
     } on FirebaseException catch (e, s) {
       print('FirebaseException [${e.code}]: ${e.message}');
       print(s);
@@ -153,7 +224,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print(s);
     }
   }
-
 
 
 
@@ -653,7 +723,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     print("Selected Route: $selectedRoute");
     print("Staff Type: $staffType");
 
-    if (selectedRoute.isEmpty) {
+    if (selectedRoute.isEmpty && selectedExecutive.isEmpty) {
       print("ERROR: No route selected!");
       return;
     }
@@ -4256,7 +4326,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<ProductStock> otherStockList = [];
   int totalFilledCount = 0;
   int totalEmptyCountt = 0;
-  Future<bool> fetchDriverStock(String routeNumber, String regionId) async {
+  Future<bool> fetchRouteStocks(String routeNumber, String regionId) async {
 
     petBottleStockList.clear();
     accessoryStockList.clear();
@@ -4373,6 +4443,111 @@ class DbProviderForStoreOperator with ChangeNotifier {
       notifyListeners();
       return true;
 
+    } catch (e, stackTrace) {
+      print("Fetch error: $e");
+      print("StackTrace: $stackTrace");
+      return false;
+    }
+  }
+
+
+  List<ProductStock> petBottleStockListExe = [];
+  List<ProductStock> accessoryStockListExe = [];
+  List<ProductStock> otherStockListExe = [];
+  int totalFilledCountExe = 0;
+  int totalEmptyCountExe = 0;
+  Future<bool> fetchExecutiveStocks(String regionId, String staffId) async {
+    petBottleStockListExe.clear();
+    accessoryStockListExe.clear();
+    otherStockListExe.clear();
+    totalFilledCountExe = 0;
+    totalEmptyCountExe = 0;
+
+    if (staffId.isEmpty || regionId.isEmpty) {
+      print("Error: Staff ID or Region ID is empty");
+      return false;
+    }
+
+    print("Fetching Executive stock...");
+    print("Staff ID: $staffId, Region ID: $regionId");
+
+    try {
+      // Query STOCKS collection for Sales Executive with matching REGION_ID and TYPE_ID
+      QuerySnapshot stockSnapshot = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .where('TYPE', isEqualTo: "Sales Executive")
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('TYPE_ID', isEqualTo: staffId)
+          .get();
+
+      print("Total documents found: ${stockSnapshot.docs.length}");
+
+      if (stockSnapshot.docs.isEmpty) {
+        print("No Sales Executive found for REGION_ID: $regionId and TYPE_ID: $staffId");
+        return false;
+      }
+
+      // Get the first matching document (assuming TYPE_ID is unique)
+      DocumentSnapshot executiveDoc = stockSnapshot.docs.first;
+      Map<String, dynamic> data = executiveDoc.data() as Map<String, dynamic>;
+
+      // Fetch Five Gallon Bottle stock directly from the document
+      totalFilledCountExe = data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+      totalEmptyCountExe = data['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+      print("Filled Five Gallon Bottles: $totalFilledCountExe");
+      print("Empty Five Gallon Bottles: $totalEmptyCountExe");
+
+      // Fetch products from the PRODUCTS subcollection
+      QuerySnapshot productsSnapshot = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .doc(executiveDoc.id)
+          .collection("PRODUCTS")
+          .get();
+
+      print("Total products found: ${productsSnapshot.docs.length}");
+
+      for (var productDoc in productsSnapshot.docs) {
+        try {
+          Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+
+          String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
+          String productName = productData['NAME'] ?? '';
+          int stock = productData['STOCK'] ?? 0;
+
+          print("Product: $productName | Category: $categoryName | Stock: $stock");
+          ProductStock product = ProductStock.fromMap(productData);
+
+          switch (categoryName) {
+            case "Pet Bottles":
+              petBottleStockListExe.add(product);
+              print("Added to Pet Bottles list");
+              break;
+            case "Accessories":
+              accessoryStockListExe.add(product);
+              print("Added to Accessories list");
+              break;
+            case "Others":
+              otherStockListExe.add(product);
+              print("Added to Others list");
+              break;
+            default:
+              // otherStockListExe.add(product);
+              print("Unknown category '$categoryName' - Added to Others list");
+              break;
+          }
+        } catch (e) {
+          print("Product processing error: $e");
+          continue;
+        }
+      }
+
+      print("Final Counts:");
+      print("Pet Bottles: ${petBottleStockList.length}");
+      print("Accessories: ${accessoryStockList.length}");
+      print("Others: ${otherStockList.length}");
+
+      notifyListeners();
+      return true;
     } catch (e, stackTrace) {
       print("Fetch error: $e");
       print("StackTrace: $stackTrace");

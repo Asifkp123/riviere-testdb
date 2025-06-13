@@ -82,10 +82,13 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     isExecutive = executive;
     notifyListeners();
   }
-
-  void showDailyClosingPage({bool executive = false}) {
+  String? regionId;
+  String? route;
+  void showDailyClosingPage({bool executive = false, String? regionId,String? route}) {
     showDailyClosing = true;
     isExecutiveClosing = executive;
+    this.regionId = regionId;
+    this.route = regionId;
     notifyListeners();
   }
 

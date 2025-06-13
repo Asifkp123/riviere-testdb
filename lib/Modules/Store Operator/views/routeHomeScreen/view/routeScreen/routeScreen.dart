@@ -37,15 +37,14 @@ class RoutePendingScreen extends StatelessWidget {
     final routeNumber =
         ModalRoute.of(context)?.settings.arguments as String? ?? "";
 
-    WidgetsBinding.instance.addPostFrameCallback((_)async {
-      final provider =
-          Provider.of<DbProviderForStoreOperator>(context, listen: false);
-      if (!provider.dataInitializedForRoute) {
-        // await  provider.fetchDriverStock(routeNumber, regionId);
-        provider.setDataInitializedForRoute(true);
-        provider.notifyListeners();
-      }
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_)async {
+    //   final provider =
+    //       Provider.of<DbProviderForStoreOperator>(context, listen: false);
+    //   if (!provider.dataInitializedForRoute) {
+    //     provider.setDataInitializedForRoute(true);
+    //     provider.notifyListeners();
+    //   }
+    // });
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;

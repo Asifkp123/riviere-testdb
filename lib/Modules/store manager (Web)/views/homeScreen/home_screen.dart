@@ -24,15 +24,28 @@ import '../DeliveryOrderReport/deliveryOrderReportScreen.dart';
 import '../Stock Transfer/dailyClosingPageForStoreManager.dart';
 
 class HomeScreenForStoreManagerWeb extends StatelessWidget {
-  final List<Widget> sections = [
-    RouteStoreweb(),
-    StockTransferTabStoreweb(),
-    InventoryTransferHomeForSMWeb(),
-    InventoryReportForSMWeb(),
-    CurrentStatusStoremanager(),
-    StoreOperatorsScreen(),
-    DeliveryOrderReportScreen(),
-  ];
+  String? regionId;
+  HomeScreenForStoreManagerWeb({Key? key, this.regionId}) : super(key: key);
+  // final List<Widget> sections = [
+  //   RouteStoreweb(),
+  //   StockTransferTabStoreweb(),
+  //   InventoryTransferHomeForSMWeb(),
+  //   InventoryReportForSMWeb(),
+  //   CurrentStatusStoremanager(),
+  //   StoreOperatorsScreen(),
+  //   DeliveryOrderReportScreen(),
+  // ];
+  List<Widget> get sections {
+    return [
+      RouteStoreweb(regionId: regionId),
+      StockTransferTabStoreweb(),
+      InventoryTransferHomeForSMWeb(),
+      InventoryReportForSMWeb(),
+      CurrentStatusStoremanager(),
+      StoreOperatorsScreen(),
+      DeliveryOrderReportScreen(),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,13 +81,14 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
           return StockTransferPageStoreManagerWeb();
         } else if (sidebarProvider.showDailyClosing == true) {
           return DailyClosingPageStoreManagerWeb(
-              executive: sidebarProvider.isExecutiveClosing);
+              executive: sidebarProvider.isExecutiveClosing,regionId: regionId,);
         } else if (sidebarProvider.showRouteBottleStoreWeb == true) {
           print("otherProvider.selectedRoute: '${otherProvider.selectedRoute}'");
           return RouteDetailsPageSM(
             routeNumber: otherProvider.selectedRoute,
             executiveName: otherProvider.selectedExecutiveName?.executiveName,
             executive: sidebarProvider.isExecutive,
+            regionId: otherProvider.currentStaffDetails?.staffRegionId,
 
           );
 
