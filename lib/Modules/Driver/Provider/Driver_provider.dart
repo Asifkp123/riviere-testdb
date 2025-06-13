@@ -1367,8 +1367,7 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
-  Future<void> checkProductStockRealTime(String productId, String productName,
-      String enteredQuantity, BuildContext context) async {
+  Future<void> checkProductStockRealTime(String productId, String productName, String enteredQuantity, BuildContext context) async {
     try {
       String warningKey = "${productId}_${enteredQuantity}";
       if (hasShownStockWarning[warningKey] == true) {
@@ -1443,8 +1442,7 @@ class DriverProvider with ChangeNotifier {
   }
 
   Future<String?> getProductId(String warehouseId, String productName,
-      String categoryName) async {
-    try {
+      String categoryName) async {try {
       QuerySnapshot productQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
           .doc(warehouseId)
@@ -1893,13 +1891,10 @@ class DriverProvider with ChangeNotifier {
   }
 
   // get penidng .......
-  int _currentTabIndex = 0;
   bool isFetching = false;
 
   Future<void> getStockTransferPending() async {
-    // isFetching = true;
-    // notifyListeners();
-    print("Fetching pending stock transfers...");
+    // print("Fetching pending stock transfers...");
     try {
       if (currentStaffDetails == null || currentStaffDetails!.staffName == null) {
         await loadSavedData();
@@ -1914,7 +1909,8 @@ class DriverProvider with ChangeNotifier {
         print("No staff region ID found");
         return;
       }
-      print("Staff Route array: ${currentStaffDetails?.staffRoute}");
+
+      // print("Staff Route array: ${currentStaffDetails?.staffRoute}");
 
 
       String routeNumber = "";

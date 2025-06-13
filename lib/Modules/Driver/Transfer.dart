@@ -560,7 +560,6 @@ class Transfer extends StatelessWidget {
                     }
                   }
 
-                  // Check unloaded pet bottles and accessories
                   if (!hasAtLeastOneCount) {
                     for (var item in value.unloadedList) {
                       if ((int.tryParse(item.controller.text) ?? 0) > 0) {
@@ -571,7 +570,6 @@ class Transfer extends StatelessWidget {
                   }
 
                   if (hasAtLeastOneCount) {
-                    // Process loaded pet bottles
                     List<Map<String, dynamic>> loadedPetBottleData = value
                         .loadingList
                         .where((item) =>
@@ -585,7 +583,6 @@ class Transfer extends StatelessWidget {
                     })
                         .toList();
 
-                    // Process loaded accessories - only if they have quantity > 0
                     List<Map<String, dynamic>> loadedAccessoriesData = value
                         .loadingList
                         .where((item) =>
@@ -599,7 +596,6 @@ class Transfer extends StatelessWidget {
                     })
                         .toList();
 
-                    // Process unloaded pet bottles - only if they have quantity > 0
                     List<Map<String, dynamic>> unloadedPetBottleData = value
                         .unloadedList
                         .where((item) =>
@@ -649,7 +645,6 @@ class Transfer extends StatelessWidget {
                     })
                         .toList();
 
-                    // Create or update the otherProducts map
                     Map<String, dynamic> otherProducts =
                     provider.stockTransferData?.otherProducts != null
                         ? Map<String, dynamic>.from(provider

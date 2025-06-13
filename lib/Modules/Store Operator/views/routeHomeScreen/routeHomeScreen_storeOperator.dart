@@ -729,7 +729,8 @@ class _RouteListWidgetState extends State<RouteListWidget> {
     try {
       if (status == "Pending" || status == '') {
         await Future.wait([
-          provider.getStockTransferForRouteStockFromStocks(routeName, widget.regionId),
+
+          provider.fetchDriverStock(routeName, widget.regionId),
           provider.getOperatorSpecialOrders(routeName),
           provider.fetchDamageDataForOperator(routeName),
           provider.getExcessShortageData(routeName),
@@ -743,7 +744,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
       // }
       else if (status == "Approval Pending" || status == "Closed") {
         await Future.wait([
-          provider.getStockTransferForRouteStockFromStocks(routeName, widget.regionId),
+          provider.fetchDriverStock(routeName, widget.regionId),
           provider.getOperatorSpecialOrders(routeName),
           provider.fetchDamageDataForOperator(routeName),
           provider.getExcessShortageData(routeName),
@@ -779,6 +780,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
               addedById: widget.addedById,
               addedByName: widget.addedByName,
               isApprovalPending: true,
+              regionId: widget.regionId,
             ),
             settings: RouteSettings(arguments: routeName),
           ),

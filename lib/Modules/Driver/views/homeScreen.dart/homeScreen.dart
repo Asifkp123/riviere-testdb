@@ -432,11 +432,6 @@ class HomeScreen_Driver extends StatelessWidget {
                         SizedBox(
                           height: 20,
                         ),
-                        // Image.asset("assets/gif/truck.gif"),
-                        // // TruckAnimationWidget(),
-                        // SizedBox(
-                        //   height: 10,
-                        // ),
                         Text_Widget(
                           text: 'Pet Bottles',
                           fontSize: font14,
@@ -676,7 +671,8 @@ class HomeScreen_Driver extends StatelessWidget {
               });
             }),
       );
-    });
+    }
+    );
   }
 
   // void SpecialOrderDialog(BuildContext context) {

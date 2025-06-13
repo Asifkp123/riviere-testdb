@@ -1324,44 +1324,52 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
   // update status ...........
-  Future<void> updateExecutiveStatus(List<String> transferIds) async {
+  Future<void> updateExecutiveStatus(String routeNumber, String regionId) async {
     try {
-      print("Starting update for ${transferIds.length} documents");
+      print("🔄 Starting update for route: $routeNumber, region: $regionId");
       WriteBatch batch = FirebaseFirestore.instance.batch();
       int documentsFound = 0;
 
-      for (String transferId in transferIds) {
-        print("Checking documents with TRANSFER_ID: $transferId");
+      // Fetch documents matching routeNumber and regionId
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("STOCK_TRANSFER")
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where("REGION_ID", isEqualTo: regionId)
+          .get();
 
-        QuerySnapshot querySnapshot = await FirebaseFirestore.instance
-            .collection("STOCK_TRANSFER")
-            .where("TRANSFER_ID", isEqualTo: transferId)
-            .get();
+      print("📊 Found ${querySnapshot.docs.length} documents for route: $routeNumber, region: $regionId");
 
-        if (querySnapshot.docs.isNotEmpty) {
-          for (DocumentSnapshot doc in querySnapshot.docs) {
-            batch.update(
-                doc.reference, {"DAILY_CLOSING_STATUS": "Approval Pending"});
-            documentsFound++;
-          }
-        } else {
-          print("No documents found with TRANSFER_ID: $transferId");
+      if (querySnapshot.docs.isNotEmpty) {
+        for (DocumentSnapshot doc in querySnapshot.docs) {
+          print("📄 Updating document with TRANSFER_ID: ${doc['TRANSFER_ID']}");
+          batch.update(
+            doc.reference,
+            {
+              "DAILY_CLOSING_STATUS": "Approval Pending",
+              "DAILY_CLOSING_UPDATED_BY_DATE": Timestamp.now(),
+              "DAILY_CLOSING_UPDATED_BY_TYPE": currentStaffDetails?.staffJobRole ?? '',
+            },
+          );
+          documentsFound++;
         }
+      } else {
+        print("❌ No documents found for route: $routeNumber, region: $regionId");
       }
-      notifyListeners();
-      print("Found $documentsFound documents to update");
+
       if (documentsFound > 0) {
         await batch.commit();
-        print("Batch update completed successfully");
+        print("✅ Batch update completed successfully for $documentsFound documents");
       } else {
-        print("No documents to update, skipping batch commit");
+        print("ℹ️ No documents to update, skipping batch commit");
       }
-      return;
+
+      notifyListeners();
     } catch (e) {
-      print("Error updating executive status: $e");
+      print("❌ Error updating executive status: $e");
       throw e;
     }
   }
+
 
   // update Route status ...
   Future<void> updateRouteStatus(String routeNumber) async {
@@ -1534,8 +1542,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<UnloadedClass> routeUnloadedList = [];
 
 
-
-
   Future<void> getStockTransferForRouteStockFromStocks(String routeNumber, String regionId) async {
     try {
       _stockTransferDataForRoute = StockTransferClass(
@@ -1645,7 +1651,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               var alternativeSnapshot = await db
                   .collection("STOCKS")
                   .doc(doc.id)
-                  .collection("products") // lowercase
+                  .collection("PRODUCTS") // lowercase
                   .get();
 
               // print("Method 2 - Alternative products collection has ${alternativeSnapshot.docs.length} products");
@@ -4239,7 +4245,137 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
+  DriverStock? _currentDriverStock;
+  DriverStock? get currentDriverStock => _currentDriverStock;
 
+  List<ProductStock> petBottleStockList = [];
+  List<ProductStock> accessoryStockList = [];
+  List<ProductStock> otherStockList = [];
+  int totalFilledCount = 0;
+  int totalEmptyCountt = 0;
+  Future<bool> fetchDriverStock(String routeNumber, String regionId) async {
+
+    petBottleStockList.clear();
+    accessoryStockList.clear();
+    otherStockList.clear();
+    totalFilledCount = 0;
+    totalEmptyCountt = 0;
+
+    if (routeNumber.isEmpty || regionId.isEmpty) {
+      print(" Error: Route number  region ID empty ");
+      return false;
+    }
+
+    print(" Driver stock fetch ...");
+    print(" Route: $routeNumber, Region: $regionId");
+
+    try {
+      QuerySnapshot stockSnapshot = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .where('TYPE', isEqualTo: "Driver")
+          .where('ROUTE', arrayContains: routeNumber)
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+
+      // print("Total drivers found: ${stockSnapshot.docs.length}");
+
+      if (stockSnapshot.docs.isEmpty) {
+        print(" drivers not in the region ");
+        return false;
+      }
+
+      DocumentSnapshot? correctDriverDoc;
+
+      for (var doc in stockSnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        List<dynamic> routes = data["ROUTE"] ?? [];
+        bool routeExists = routes.any((route) => route.toString() == routeNumber);
+
+        // print(" Driver: ${data['TYPE_NAME']} - Routes: $routes");
+        // print("  Route $routeNumber match: $routeExists");
+
+        if (routeExists) {
+          correctDriverDoc = doc;
+          // print(" Driver got: ${data['TYPE_NAME']}");
+          break;
+        }
+      }
+
+      if (correctDriverDoc == null) {
+        print(" Route $routeNumber no driver");
+        return false;
+      }
+
+      // print(" Products fetch ...");
+
+      QuerySnapshot productsSnapshot = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .doc(correctDriverDoc.id)
+          .collection("PRODUCTS")
+          .get();
+
+      // print(" Total products: ${productsSnapshot.docs.length}");
+
+      for (var productDoc in productsSnapshot.docs) {
+        try {
+          Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+
+          String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
+          String productName = productData['NAME'] ?? '';
+          int stock = productData['STOCK'] ?? 0;
+
+          // print("🏷 Product: $productName | Category: $categoryName | Stock: $stock");
+          ProductStock product = ProductStock.fromMap(productData);
+
+          switch (categoryName) {
+            case "Pet Bottles":
+              petBottleStockList.add(product);
+              print("  Pet Bottles list  add ");
+              break;
+            case "Accessories":
+              accessoryStockList.add(product);
+              print(" Accessories list  add ");
+              break;
+            case "Others":
+              otherStockList.add(product);
+              print(" Others list  add ");
+              break;
+            case "Five Gallon Bottle":
+              if (productName.contains("Filled")) {
+                totalFilledCount += stock;
+                print(" Added to totalFilledCount: $totalFilledCount");
+              } else if (productName.contains("Empty")) {
+                totalEmptyCountt += stock;
+                print("Added to totalEmptyCount: $totalEmptyCount");
+              }
+              break;
+            default:
+              otherStockList.add(product);
+              print("Unknown category '$categoryName' - Others  add ");
+              break;
+          }
+        } catch (e) {
+          print(" Product processing error: $e");
+          continue;
+        }
+      }
+
+      // print("Lists Final Count:");
+      // print("Pet Bottles: ${petBottleStockList.length}");
+      // print("Accessories: ${accessoryStockList.length}");
+      // print("Others: ${otherStockList.length}");
+      petBottleStockList = petBottleStockList;
+      accessoryStockList = accessoryStockList;
+      otherStockList = otherStockList;
+      notifyListeners();
+      return true;
+
+    } catch (e, stackTrace) {
+      print("Fetch error: $e");
+      print("StackTrace: $stackTrace");
+      return false;
+    }
+  }
 
 
 
