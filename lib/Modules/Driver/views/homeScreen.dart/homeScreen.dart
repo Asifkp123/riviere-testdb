@@ -95,7 +95,7 @@ class HomeScreen_Driver extends StatelessWidget {
       return Scaffold(
         backgroundColor: whiteF7F7,
         body: FutureBuilder<DriverStock?>(
-            future: value.getDriverStock(),
+            future: value.getDriverStock(userRoute),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return Center(

@@ -447,10 +447,10 @@ class Driverview extends StatelessWidget {
                     Consumer<DriverProvider>(
                         builder: (context2, value, child) {
                           return  FutureBuilder<DriverStock?>(
-                              future: value.getDriverStock(),
+                              future: value.getDriverStock(staffRoute),
                               builder: (context, snapshot) {
                                 if (snapshot.connectionState == ConnectionState.waiting) {
-                                  return Center(child: CircularProgressIndicator());
+                                  return const Center(child: CircularProgressIndicator());
                                 }
 
                                 if (snapshot.hasError) {

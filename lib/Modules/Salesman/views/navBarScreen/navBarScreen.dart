@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
@@ -43,6 +44,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
   Widget build(BuildContext context) {
     print(userId);
     final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
+    DriverProvider driverProvider = Provider.of<DriverProvider>(context);
     final List<Widget> pages = [
       HomeScreenForSalesMan(
         userName: userName,
@@ -352,6 +354,8 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                       salesReportPro.selectCategory('Dashboard');
                       break;
                     case 2:
+                      driverProvider.getDamageData(route);
+                      driverProvider.fetchDriverStatus(route);
                       break;
                     case 3:
                       DateTime day = DateTime.now();

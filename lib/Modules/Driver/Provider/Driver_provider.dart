@@ -34,7 +34,7 @@ class DriverProvider with ChangeNotifier {
     // fetchStockTransferData();
     getAllProductsNameForReport();
     reloadStockTransferDataLists();
-    getDamageData();
+    // getDamageData();
     getSpecialOrders();
     // getExcessShortageData();
 
@@ -3267,32 +3267,39 @@ class DriverProvider with ChangeNotifier {
   //     };
   //   }
   // }
-  
-  Future<DriverStock?> getDriverStock() async {
-    String? staffId = currentStaffDetails?.staffId;
-    var staffRouteId = currentStaffDetails?.staffRouteId;
+  DriverStock? driverCurrentStatus;
+  fetchDriverStatus(String routeNumber) async {
+    driverCurrentStatus=await getDriverStock(routeNumber);
+    notifyListeners();
+}
 
-    if (staffId == null || staffRouteId == null) {
-      print("Error: staffId or staffRouteId is null");
-      return null;
-    }
+  Future<DriverStock?> getDriverStock(String routeNumber) async {
+    // String? staffId = currentStaffDetails?.staffId;
+    // var staffRouteId = currentStaffDetails?.staffRouteId;
+
+    // if (staffId == null || staffRouteId == null) {
+    //   print("Error: staffId or staffRouteId is null");
+    //   return null;
+    // }
 
     try {
 
       QuerySnapshot stockSnapshot = await db
           .collection("STOCKS")
           .where("TYPE", isEqualTo: "Driver")
-          .where("TYPE_ID", isEqualTo: staffId)
+          // .where("TYPE_ID", isEqualTo: staffId)
+          .where("ROUTE", arrayContains: routeNumber)
           .get();
 
       if (stockSnapshot.docs.isEmpty) {
-        print("No driver stock found for staffId: $staffId");
+        // print("No driver stock found for staffId: $staffId");
+
         return null;
       }
 
       var driverDoc = stockSnapshot.docs.first;
       Map<String, dynamic> driverData = driverDoc.data() as Map<String, dynamic>;
-
+      print(" driver stock found for staffId: $driverDoc");
       String driverId = driverData["TYPE_ID"] ?? "";
       String driverName = driverData["TYPE_NAME"] ?? "";
       String regionId = driverData["REGION_ID"] ?? "";
@@ -4764,7 +4771,7 @@ class DriverProvider with ChangeNotifier {
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
       // await getDamageData();
       print("Before fetch: $_totalDamagedCount");
-      await getDamageData();
+      await getDamageData(currentStaffDetails!.staffRoute.first);
       print("After fetch: $_totalDamagedCount");
 
       loadingFiveGallonBottleController.clear();
@@ -4778,7 +4785,7 @@ class DriverProvider with ChangeNotifier {
   // add Shortege ....................
 
 
-  Future<void> getDamageData() async {
+  Future<void> getDamageData(String route) async {
     try {
       int totalFilledDamage = 0;
       int totalEmptyDamage = 0;
@@ -4792,7 +4799,7 @@ class DriverProvider with ChangeNotifier {
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
           // .where("ROUTE_NUMBER", arrayContains: currentStaffDetails?.staffRoute)
-          .where("ROUTE_NUMBER", isEqualTo: currentStaffDetails?.staffRoute)
+          .where("ROUTE_NUMBER", isEqualTo: route)
           .get();
 
       for (var doc in querySnapshot.docs) {

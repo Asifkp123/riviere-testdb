@@ -35,6 +35,7 @@ class CustomersScreen extends StatelessWidget {
           return salesManPro.selectedCategory=="Enquiries"?
             FloatingActionButton(
             onPressed: () {
+              salesManPro.checkStockAvailable(route);
               // String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
               provider.clearAddEnquiryControllers();
               provider.fetchPetBottlesAndAccessories(region);
