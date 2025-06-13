@@ -20,8 +20,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     getAllProducts();
     getProductsForInventory();
     getRegion();
-    // getStoreManagerApprovalPendingRoute();
-    // getStoreManagerApprovalPendingExecutive();
+
+
     // fetchSalesExecutives();
     // getPendingTransfer();
     getRouteTransferReports();
@@ -1083,8 +1083,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
                 if (productId.isNotEmpty) {
                   productMap[productId] = product;
-                  print(
-                      "Existing product in map: $productId with quantity: ${product['quantity']}");
+                  print("Existing product in map: $productId with quantity: ${product['quantity']}");
                 }
               }
 
@@ -3311,7 +3310,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   // update Closed Status ..........
 
-  Future<void> closedStockTranfer(String routeNumber, String regionId) async {
+  Future<void> closedStockTranferRoute(String routeNumber, String regionId) async {
     try {
       print("Starting update for route: $routeNumber, region: $regionId");
       WriteBatch batch = FirebaseFirestore.instance.batch();
@@ -3626,62 +3625,100 @@ class StoreManagerWebProvider with ChangeNotifier {
   // lode previus current user.......
   Future<void> loadSavedStaffDetails() async {
     try {
+      // print("Starting loadSavedStaffDetails function...");
       SharedPreferences prefs = await SharedPreferences.getInstance();
+      // print("SharedPreferences initialized");
+
       String? savedPhone = prefs.getString('staffPhoneNumber');
       String? savedRegionId = prefs.getString('staffRegionId');
       String? staffRegion = prefs.getString('staffRegionName');
+      String? staffName = prefs.getString('staffName');
+      String? staffImage = prefs.getString('staffImage');
+      String? staffId = prefs.getString('staffId');
 
-      print("Saved Phone: $savedPhone");
-      print("Saved Region ID: $savedRegionId");
+      // print("Raw staffRoute value: ${prefs.get('staffRoute')}");
+      // print("Raw staffRouteId value: ${prefs.get('staffRouteId')}");
+
+      List<String>? savedStaffRoute;
+      try {
+        savedStaffRoute = prefs.getStringList('staffRoute') ?? [];
+        // print("Successfully loaded staffRoute as List<String>: $savedStaffRoute");
+      } catch (e) {
+        print("Error loading staffRoute: $e");
+        savedStaffRoute = [];
+        String? routeString = prefs.getString('staffRoute');
+        // print("Fallback: staffRoute as String: $routeString");
+        if (routeString != null && routeString.isNotEmpty) {
+          savedStaffRoute = [routeString];
+          // print("Converted staffRoute to List<String>: $savedStaffRoute");
+        }
+      }
+
+      List<String>? savedStaffRouteId;
+      try {
+        savedStaffRouteId = prefs.getStringList('staffRouteId') ?? [];
+        // print("Successfully loaded staffRouteId as List<String>: $savedStaffRouteId");
+      } catch (e) {
+        print("Error loading staffRouteId: $e");
+        savedStaffRouteId = [];
+        String? routeIdString = prefs.getString('staffRouteId');
+        // print("Fallback: staffRouteId as String: $routeIdString");
+        if (routeIdString != null && routeIdString.isNotEmpty) {
+          savedStaffRouteId = [routeIdString];
+          // print("Converted staffRouteId to List<String>: $savedStaffRouteId");
+        }
+      }
+
+      // print("Saved Phone: $savedPhone");
+      // print("Saved Region ID: $savedRegionId");
+      // print("Saved Region Name: $staffRegion");
+      // print("Saved Staff Name: $staffName");
+      // print("Saved Staff Image: $staffImage");
+      // print("Saved Staff ID: $staffId");
 
       if (savedPhone != null && savedPhone.isNotEmpty) {
         if (savedRegionId != null && savedRegionId.isNotEmpty) {
+          // print("Creating StaffDetailsClass with regionId: $savedRegionId");
           currentStaffDetails = StaffDetailsClass(
-              "",
-              "",
-              "",
-              'Store Manager',
-              '',
-              // id
-              staffRegion ?? '',
-              savedRegionId,
-              '',
-              // staffEmployeeId
-              '',
-              // staffEmiratesId
-              '',
-              // staffName
-              '',
-              // staffImage
-              savedPhone,
-              // staffPhoneNumber
-              '',
-              '',
-              '',
-              // staffWhatsappNumber
-              [],
-              // staffRoute
-              [],
-              // staffRouteId
-              '',
-              '',
-              '',
-              '',
-              '',
-              // activeCustomer
-              isDeactivated: false,
-              0
+            "",
+            "",
+            "",
+            'Store Operator',
+            staffId ?? '',
+            staffRegion ?? '',
+            savedRegionId,
+            '',
+            '',
+            staffName ?? '',
+            staffImage ?? '',
+            savedPhone,
+            '',
+            '',
+            '',
+            savedStaffRoute,
+            savedStaffRouteId,
+            'YES',
+            '',
+            '',
+            '',
+            '',
+            0,
           );
-          notifyListeners();
+          // print("StaffDetailsClass created: ${currentStaffDetails?.staffRegionId}");
 
-          await getWarehousePending();
-          await getStoreManagerApprovalPendingRoute();
-          await getStoreManagerApprovalPendingExecutive();
           await fetchSalesExecutives();
+          await  getStoreManagerApprovalPendingRoute();
+          await   getStoreManagerApprovalPendingExecutive();
+          // print("fetchSalesExecutives called");
+        } else {
+          // print("Region ID is null or empty, skipping StaffDetailsClass creation");
         }
+      } else {
+        // print("Phone number is null or empty, skipping StaffDetailsClass creation");
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       print('Error loading saved staff details: $e');
+      print('Stack trace: $stackTrace');
     }
   }
 

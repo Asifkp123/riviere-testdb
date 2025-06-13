@@ -582,11 +582,13 @@ class RouteListManager extends StatelessWidget {
                                     value4.getExcessShortageData(routeNumber);
 
                                   } else {
-                                    if (status == "Closed") {
-                                      value2.showDailyClosingPage(regionId: regionId,route: item.routeNumber ?? "");
-                                    } else {
-                                      value2.showRouteBottleStoreWebScreen();
-                                    }
+
+                                  }
+
+                                  if (status == "Closed") {
+                                    value2.showDailyClosingPage(regionId: regionId,route: item.routeNumber ?? "");
+                                  } else {
+                                    value2.showRouteBottleStoreWebScreen();
                                   }
                                 },
                                 child: Container(
@@ -1131,9 +1133,10 @@ class ExecutiveListManager extends StatelessWidget {
                               onTap: () {
                                 // value3.getStoreManagerApprovalPendingExecutive();
                                 value3.setSelectedExecutiveName(item);
+                                final String executiveName = item.executiveName ?? "";
 
                                 if (status == "Closed") {
-                                  value2.showDailyClosingPage(executive,regionId: regionId);
+                                  value2.showDailyClosingPage(executiveName:executiveName ,regionId: regionId);
                                 } else {
                                   value2.showRouteBottleStoreWebScreen(executive: true);
                                 }

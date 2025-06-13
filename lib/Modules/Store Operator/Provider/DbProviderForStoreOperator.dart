@@ -2664,6 +2664,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
       String? staffName = prefs.getString('staffName');
       String? staffImage = prefs.getString('staffImage');
       String? staffId = prefs.getString('staffId');
+      List<String>? savedStaffRoute = prefs.getStringList('staffRoute') ?? [];
+      List<String>? savedStaffRouteId = prefs.getStringList('staffRouteId') ?? [];
 
       print("Saved Phone: $savedPhone");
       print("Saved Region ID: $savedRegionId");
@@ -2673,34 +2675,29 @@ class DbProviderForStoreOperator with ChangeNotifier {
       if (savedPhone != null && savedPhone.isNotEmpty) {
         if (savedRegionId != null && savedRegionId.isNotEmpty) {
           currentStaffDetails = StaffDetailsClass(
-              "",
-              "",
-              "",
-              'Store Operator',
-              staffId ?? '',
-              staffRegion ?? '',
-              savedRegionId,
-              '',
-              // staffEmployeeId
-              '',
-              // staffEmiratesId
-              staffName ?? '',
-              staffImage ?? '',
-              savedPhone,
-              '',
-              '',
-              '',
-              // staffWhatsappNumber
-              [],
-              // staffRoute
-              [],
-              '',
-              // staffRouteId
-              'YES',
-              '',
-              '',
-              '',
-              0 // activeCustomer
+            "",
+            "",
+            "",
+            'Store Operator',
+            staffId ?? '',
+            staffRegion ?? '',
+            savedRegionId,
+            '',
+            '',
+            staffName ?? '',
+            staffImage ?? '',
+            savedPhone,
+            '',
+            '',
+            '',
+            savedStaffRoute,
+            savedStaffRouteId,
+            'YES',
+            '',
+            '',
+            '',
+            '',
+            0,
           );
 
           await fetchSalesExecutives();

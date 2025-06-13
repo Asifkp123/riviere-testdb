@@ -25,8 +25,12 @@ import 'bottleTrackerStoreManager.dart';
 
 class DailyClosingPageStoreManagerWeb extends StatelessWidget {
   final bool executive;
-  String?  regionId;
-   DailyClosingPageStoreManagerWeb({super.key,this.executive = false,required this.regionId});
+  String? regionId;
+  String? routeID;
+  String? executiveName;
+  String? routenumber;
+   DailyClosingPageStoreManagerWeb({super.key,this.executive = false,required this.regionId,required
+   this.routeID,required this.executiveName,required this.routenumber});
 
   @override
   Widget build(BuildContext context) {
@@ -213,7 +217,7 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                           onConfirm: ()async {
                             executive == true?
                             storeProvider.closedExecutiveStockTranfer(selectedRoute!.transferId):
-                            storeProvider.closedStockTranfer(regionId??'',r);
+                            storeProvider.closedStockTranferRoute(routenumber!,regionId!);
                                provider.selectedIndex == 0
                               ? {
                                   back(context),

@@ -37,6 +37,7 @@ class _SplashScreenForStoreManagerState
     // Check if user is logged in by looking for saved phone number
     String? savedPhone = prefs.getString('staffPhoneNumber');
     String? savedRegionId = prefs.getString('staffRegionId');
+    String? routeId = prefs.getString('staffRouteId');
 
     if (savedPhone != null &&
         savedPhone.isNotEmpty &&
@@ -48,7 +49,7 @@ class _SplashScreenForStoreManagerState
       await storeManagerProvider.loadSavedStaffDetails();
 
       // Navigate to home screen
-      pushAndRemoveUntil(HomeScreenForStoreManagerWeb(), context);
+      pushAndRemoveUntil(HomeScreenForStoreManagerWeb(regionId: savedRegionId,routeId: routeId,), context);
     } else {
       // User is not logged in, navigate to login screen
       pushAndRemoveUntil(LoginScreenForStoreManager(), context);

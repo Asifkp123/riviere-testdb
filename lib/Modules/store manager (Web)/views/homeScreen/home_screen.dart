@@ -25,7 +25,8 @@ import '../Stock Transfer/dailyClosingPageForStoreManager.dart';
 
 class HomeScreenForStoreManagerWeb extends StatelessWidget {
   String? regionId;
-  HomeScreenForStoreManagerWeb({Key? key, this.regionId}) : super(key: key);
+  String? routeId;
+  HomeScreenForStoreManagerWeb({Key? key, this.regionId,this.routeId}) : super(key: key);
   // final List<Widget> sections = [
   //   RouteStoreweb(),
   //   StockTransferTabStoreweb(),
@@ -81,7 +82,8 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
           return StockTransferPageStoreManagerWeb();
         } else if (sidebarProvider.showDailyClosing == true) {
           return DailyClosingPageStoreManagerWeb(
-              executive: sidebarProvider.isExecutiveClosing,regionId: regionId,);
+              executive: sidebarProvider.isExecutiveClosing,regionId: regionId,routeID:
+          routeId,executiveName:sidebarProvider.executiveName,routenumber: sidebarProvider.route,);
         } else if (sidebarProvider.showRouteBottleStoreWeb == true) {
           print("otherProvider.selectedRoute: '${otherProvider.selectedRoute}'");
           return RouteDetailsPageSM(
