@@ -1637,7 +1637,7 @@ class AdminProvider with ChangeNotifier {
         "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
       };
 
-      db.collection("STOCKS").doc(stockId).set(stockData);
+      db.collection("STOCKS").doc(staffId).set(stockData);
       await db.collection("STAFF_DETAILS").doc(staffId).set(
           staffDetails, SetOptions(merge: true));
 
@@ -1648,9 +1648,9 @@ class AdminProvider with ChangeNotifier {
           final productMap = element.data();
           await db
               .collection("STOCKS")
-              .doc(stockId)
+              .doc(staffId)
               .collection("PRODUCTS")
-              .doc(element.id)
+              .doc(productMap["PRODUCT_ID"])
               .set({
             "PRODUCT_ID": productMap["PRODUCT_ID"],
             "LAST_UPDATE": DateTime.now(),

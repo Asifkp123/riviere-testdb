@@ -1326,22 +1326,27 @@ class DbProviderForStoreOperator with ChangeNotifier {
   // update status ...........
   Future<void> updateExecutiveStatus(String routeNumber, String regionId) async {
     try {
-      print("🔄 Starting update for route: $routeNumber, region: $regionId");
+      print("Starting update for route: $routeNumber, region: $regionId");
       WriteBatch batch = FirebaseFirestore.instance.batch();
       int documentsFound = 0;
 
-      // Fetch documents matching routeNumber and regionId
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .where("REGION_ID", isEqualTo: regionId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
-      print("📊 Found ${querySnapshot.docs.length} documents for route: $routeNumber, region: $regionId");
+      print("Found ${querySnapshot.docs.length} documents for route: $routeNumber, region: $regionId");
 
       if (querySnapshot.docs.isNotEmpty) {
         for (DocumentSnapshot doc in querySnapshot.docs) {
-          print("📄 Updating document with TRANSFER_ID: ${doc['TRANSFER_ID']}");
+          print("Updating document with TRANSFER_ID: ${doc['TRANSFER_ID']}");
           batch.update(
             doc.reference,
             {
@@ -1353,19 +1358,19 @@ class DbProviderForStoreOperator with ChangeNotifier {
           documentsFound++;
         }
       } else {
-        print("❌ No documents found for route: $routeNumber, region: $regionId");
+        print("No documents found for route: $routeNumber, region: $regionId");
       }
 
       if (documentsFound > 0) {
         await batch.commit();
-        print("✅ Batch update completed successfully for $documentsFound documents");
+        print("Batch update completed successfully for $documentsFound documents");
       } else {
-        print("ℹ️ No documents to update, skipping batch commit");
+        print("ℹNo documents to update, skipping batch commit");
       }
 
       notifyListeners();
     } catch (e) {
-      print("❌ Error updating executive status: $e");
+      print("Error updating executive status: $e");
       throw e;
     }
   }
@@ -3032,8 +3037,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate = firstDate.add(
-        const Duration(hours: 23, seconds: 59, minutes: 59));
+    DateTime endDate = firstDate.add( Duration(hours: 23, seconds: 59, minutes: 59));
 
     QuerySnapshot snapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
@@ -3439,8 +3443,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(
-          const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
 
       QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")

@@ -5392,7 +5392,6 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       List<Map<String, dynamic>> productList = [];
 
-      // Step 1: Collect all products with quantities
       for (var product in inventoryProducts) {
         String productId = product.productId;
         String quantity = quantityControllers[productId]?.text ?? "";
@@ -5423,7 +5422,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       int emptyFiveGallonCount = int.tryParse(
           unloadedEmptyFiveGallonBottleController.text) ?? 0;
 
-      // Step 2: Validation - Check if any items to process
       if (productList.isEmpty && filledFiveGallonCount == 0 &&
           emptyFiveGallonCount == 0) {
         if (context.mounted) {
@@ -5437,7 +5435,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         return;
       }
 
-      // Step 3: Get warehouse for current staff region
       QuerySnapshot warehouseQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
           .where("TYPE", isEqualTo: "WAREHOUSE")
@@ -5456,13 +5453,10 @@ class StoreManagerWebProvider with ChangeNotifier {
           "Processing warehouse: $warehouseId for region: ${currentStaffDetails
               ?.staffRegionId}");
 
-      // Step 4: CRITICAL VALIDATION - Check if selected unit belongs to staff region
       bool isUnitValid = false;
       List<String> validUnits = ["Production Unit AUH", "Production Unit DXB"];
 
       if (validUnits.contains(selectedUnit)) {
-        // You can add more specific validation here if needed
-        // For now, assuming both units are valid for all regions
         isUnitValid = true;
       }
 
@@ -5479,7 +5473,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         return;
       }
 
-      // Step 5: Check stock availability before processing
       for (var product in productList) {
         String productId = product["productId"];
         int quantityToReduce = product["quantity"];
