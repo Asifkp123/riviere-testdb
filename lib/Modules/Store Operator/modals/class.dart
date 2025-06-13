@@ -143,6 +143,7 @@ class StockItem {
       lastUpdated: map['LAST_UPDATE'] is Timestamp
           ? (map['LAST_UPDATE'] as Timestamp).toDate()
           : DateTime.now(),
+
     );
   }
 }
@@ -495,3 +496,30 @@ class OtherProduct {
 }
 
   /// Report section.................
+class ProductStock {
+  final String productId;
+  final String name;
+  final String categoryName;
+  final int stock;
+  final DateTime lastUpdated;
+
+  ProductStock({
+    required this.productId,
+    required this.name,
+    required this.categoryName,
+    required this.stock,
+    required this.lastUpdated,
+  });
+
+  factory ProductStock.fromMap(Map<String, dynamic> map) {
+    return ProductStock(
+      productId: map['PRODUCT_ID'] ?? '',
+      name: map['NAME'] ?? '',
+      categoryName: map['PRODUCT_CATEGORY_NAME'] ?? '',
+      stock: map['STOCK'] ?? 0,
+      lastUpdated: map['LAST_UPDATE'] is Timestamp
+          ? (map['LAST_UPDATE'] as Timestamp).toDate()
+          : DateTime.now(),
+    );
+  }
+}

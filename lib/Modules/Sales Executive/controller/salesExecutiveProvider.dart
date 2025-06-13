@@ -5250,7 +5250,34 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
 
   List<ProductClass> petBottlesList = [];
   List<ProductClass> fiveGallonList = [];
+  List<ProductClass> emptyFiveGallonList = [];
+  Future<void> fetchFiveGallonBottles() async {
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('PRODUCTS')
+          .get();
 
+      final allProducts = snapshot.docs.map((doc) {
+        return ProductClass.fromFirestore(doc.data());
+      }).toList();
+
+      fiveGallonList = allProducts
+          .where((product) =>
+      product.productName.toLowerCase().contains("filled") &&
+          product.productCategoryName.toLowerCase().contains("five gallon"))
+          .toList();
+
+      emptyFiveGallonList = allProducts
+          .where((product) =>
+      product.productName.toLowerCase().contains("empty") &&
+          product.productCategoryName.toLowerCase().contains("five gallon"))
+          .toList();
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching bottles: $e");
+    }
+  }
 
 
 
@@ -5453,6 +5480,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
             productId: productMap['PRODUCT_ID'] ?? '',
             productName: productMap['PRODUCT_NAME'] ?? '',
             productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+            subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
             quantity: 0,
             // regionalPrices: regionalPrices,
           );
@@ -5461,6 +5489,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
             productId: productMap['PRODUCT_ID'] ?? '',
             productName: productMap['PRODUCT_NAME'] ?? '',
             productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+            subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
             quantity: 0,
             // regionalPrices: regionalPrices,
           );
@@ -5470,6 +5499,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
 
           switch (productMap['PRODUCT_CATEGORY_NAME']) {
             case 'Accessories':
+              case 'Others':
               ProductClass accessoryProduct = ProductClass(
                 productMap['PRODUCT_ID'] ?? '',
                 productMap['PRODUCT_NAME'] ?? '',
@@ -5529,7 +5559,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
               unloadedList.add(unloadedProduct);
               break;
           }
-        }
+        }fetchFiveGallonBottles();
         notifyListeners();
       }
     } catch (error) {
