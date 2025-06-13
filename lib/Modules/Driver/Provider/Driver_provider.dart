@@ -3271,6 +3271,7 @@ class DriverProvider with ChangeNotifier {
   //     };
   //   }
   // }
+  
   Future<DriverStock?> getDriverStock() async {
     String? staffId = currentStaffDetails?.staffId;
     var staffRouteId = currentStaffDetails?.staffRouteId;
@@ -3337,7 +3338,7 @@ class DriverProvider with ChangeNotifier {
             break;
         }
       }
-
+      notifyListeners();
       return DriverStock(
         driverId: driverId,
         driverName: driverName,
