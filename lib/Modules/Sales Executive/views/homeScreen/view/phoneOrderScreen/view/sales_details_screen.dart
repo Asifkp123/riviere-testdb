@@ -153,7 +153,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                     children: [
                                       InkWell(
                                         onTap: (){
-                                          salesManPro.decrementSale();
+                                          salesManPro.decrementSale(customerData.dsrBottles);
                                           salesManPro.salesDetailsGrandTotalSum(customerData);
                                         },
                                         child: const CircleAvatar(
@@ -167,13 +167,13 @@ class SalesDetailsScreen extends StatelessWidget {
                                         ),
                                       ),
                                       Text_Widget(
-                                        text: '${salesManPro.dsrSaleCount}',
+                                        text: '${salesManPro.dsrReturnCount}',
                                         fontSize: font22,
                                         fontweight: wt500,
                                       ),
                                       InkWell(
                                         onTap: (){
-                                          salesManPro.incrementSale();
+                                          salesManPro.incrementSale(customerData.dsrBottles);
                                           salesManPro.salesDetailsGrandTotalSum(customerData);
                                         },
                                         child: const CircleAvatar(

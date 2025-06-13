@@ -207,6 +207,8 @@ class ServiceAgreementSubscreen extends StatelessWidget {
 
   Widget getContentForSelectedCategory(String category,CustomerDetailsModel customerData,BuildContext context) {
     switch (category) {
+      case "Extra":
+        return SubserviceAgreementExtra(customerData: customerData,);
       case "Return":
         return SubServiceAgreementReturn(customerData: customerData,);
       case "Lost":
@@ -242,6 +244,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                 String key = DateTime.now().microsecondsSinceEpoch.toString();
                 break;
             }
+
             provider.onCategorySelected(category);
           },
           child: Container(

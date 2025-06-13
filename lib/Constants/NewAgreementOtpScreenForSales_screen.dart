@@ -163,7 +163,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                         );
                         await provider.addEnquiryFromContinue(
                           docId,
-                          customerId,
+                          customerId,context
                         );
                         print("docId: $docId");
                       } else {
@@ -183,7 +183,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                         );
                         await provider.addEnquiryFromContinue(
                           docId,
-                          customerId,
+                          customerId,context
                         );
                         if(provider.localSerialNumbers.isNotEmpty){
                           await provider.allSerialNumbersAdd(

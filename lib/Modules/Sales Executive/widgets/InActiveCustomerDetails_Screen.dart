@@ -12,6 +12,7 @@ import '../../../Constants/my_functions.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../SalesManager/views/Customers/views/Customer HomeScreen/Customer Details/CustomerDetails_Activity.dart';
 import '../../Salesman/Dialogs/markVacation.dart';
 import '../../Salesman/Dialogs/shiftCustomerLocation.dart';
 import '../../Salesman/controllers/customerDetailScreenController.dart';
@@ -536,42 +537,50 @@ class InActiveCustomerDetailScreen extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => ActivityScreen()),
+                    child: Consumer<CustomerDetailsProvider>(
+                        builder: (context25,customerPro,child) {
+                          return InkWell(
+                            onTap: () {
+                              print("testttt");
+                              customerPro.fetchCustomerActivities(data!.customerId);
+                              callNext( const CustomerDetailsActivity(), context);
+
+                            // Navigator.push(
+                            //   context,
+                            //   MaterialPageRoute(
+                            //       builder: (context) => ActivityScreen()),
+                            // );
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.only(left: 15),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color: whiteFFFF,
+                            ),
+                            child: Row(
+                              children: [
+                                Text_Widget(
+                                  text: "Activity",
+                                  fontSize: font14,
+                                ),
+                                const Spacer(),
+                                IconButton(
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (context) => ActivityScreen()),
+                                    );
+                                  },
+                                  icon: Icon(
+                                    Icons.navigate_next_outlined,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         );
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.only(left: 15),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: whiteFFFF,
-                        ),
-                        child: Row(
-                          children: [
-                            Text_Widget(
-                              text: "Activity",
-                              fontSize: font14,
-                            ),
-                            const Spacer(),
-                            IconButton(
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) => ActivityScreen()),
-                                );
-                              },
-                              icon: Icon(
-                                Icons.navigate_next_outlined,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      }
                     ),
                   ),
                   sizedBoxWT5,
