@@ -13,6 +13,7 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/salesDetailsFo
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/updateDeliveryTimeButton.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Widgets/AlertBoxes/alertBox_Approved.dart';
 import '../../../../Sales Executive/models/EnquiryModel.dart';
@@ -52,6 +53,9 @@ class PendingOrderDetailCard extends StatelessWidget {
             try {
               switch (salesmanHomePro.selectedStatusCategory) {
                 case "Pending":
+                  final prefs = await SharedPreferences.getInstance();
+                  String? route =  prefs.getString('route');
+                  salesmanPro.checkStockAvailable(route!);
                   salesmanPro.toggleDismiss();
                   salesmanPro.clearExtraAgreementControllers();
                   salesmanPro.clearReturnControllers();

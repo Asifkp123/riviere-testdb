@@ -577,7 +577,9 @@ class AuthProviderForDriver with ChangeNotifier {
 
       SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
       SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
+      DriverProvider driverProvider=Provider.of<DriverProvider>(context,listen: false);
 print("jcnjnusuvbsuhvbshub ");
+      driverProvider.getDamageData(driverRouteNumber);
       salesExecutiveProvider.fetchFiveGallonBottlePrice(driverRegion);
       await salesExecutiveProvider.fetchPetBottlesAndAccessories(driverRegion);
       salesManProvider.fetchBuildingsRouteWise(driverRegionId,driverRouteNumber);

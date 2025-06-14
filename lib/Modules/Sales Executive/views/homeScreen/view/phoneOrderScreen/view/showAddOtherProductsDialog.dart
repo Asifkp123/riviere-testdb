@@ -50,7 +50,6 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
               ),
               Consumer<SalesManProvider>(
                   builder: (context3,salesmanPro,child) {
-                    print("sjjjjdjjjdjjdjdj : ${salesmanPro.petBottlesWithTissueList.length}");
                     return ListView.builder(
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: salesmanPro.petBottlesWithTissueList.length,
@@ -263,106 +262,108 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
               color: whiteF7F7,
               borderRadius: BorderRadius.circular(20.0),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                sizedBoxHT8,
-                Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text_Widget(
-                      text: 'Accessories',
-                      fontSize: font12,
-                      color: grey5454,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  sizedBoxHT8,
+                  Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text_Widget(
+                        text: 'Accessories',
+                        fontSize: font12,
+                        color: grey5454,
+                      ),
                     ),
                   ),
-                ),
-                Consumer2<SalesExecutiveProvider,SalesManProvider>(
-                  builder: (context33,salesExPro,salesmanPro,child) {
-                    return ListView.builder(
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: salesExPro.extraAgreementAccessoriesList.length,
-                        shrinkWrap: true,
-                        itemBuilder: (BuildContext context25, int index) {
-                          var item =salesExPro.extraAgreementAccessoriesList[index];
-                          return InkWell(
-                            onTap: () {
-                              if(item.isSelected){
-                                salesExPro.unselectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
-                              }else{
-                                salesExPro.selectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
-                                Navigator.pop(context);
-                              }
-                              salesmanPro.extraGrandTotal();
-                            },
-                            child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: 10, horizontal: 10),
-                                margin: const EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 5),
-                                width: width / 1.1,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(15),
-                                  color: item.isSelected ? blueF3FF : whiteFFFF,
-                                  border: item.isSelected
-                                      ? Border.all(color: blue3F9D, width: 1)
-                                      : null,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                        height: height / 19,
-                                        width: width / 8,
-                                        margin: const EdgeInsets.only(right: 10),
-                                        padding: const EdgeInsets.all(6),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(10),
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color: grey0D0D,
-                                              blurRadius: 1,
-                                              spreadRadius: 1,
-                                            ),
-                                          ],
-                                          color: whiteFFFF,
-                                        ),
-                                        child: Image.network(item.productImage)),
-                                    Text_Widget(
-                                      text: item.productName,
-                                      fontSize: font12,
-                                    ),
-                                    Spacer(),
-                                    Text_Widget(
-                                      text: '${item.price} AED',
-                                      fontSize: font12,
-                                    )
-                                  ],
-                                )),
-                          );
-                        });
-                  }
-                ),
-                sizedBoxHT15,
-                // Consumer<SalesExecutiveProvider>(
-                //     builder: (context33, salesExPro, child) {
-                //   return Padding(
-                //     padding: const EdgeInsets.symmetric(
-                //         horizontal: 16.0, vertical: 10),
-                //     child: PrimaryButton_Widget(
-                //       width: double.maxFinite,
-                //       text: "Continue",
-                //       onPressed: (salesExPro.accessoriesList.any((e)=>e.isSelected))
-                //           ? () {
-                //               // saleValue.clearSelections();
-                //               Navigator.pop(context);
-                //             }
-                //           : () {}, // Disable button if nothing is selected
-                //     ),
-                //   );
-                // }),
-              ],
+                  Consumer2<SalesExecutiveProvider,SalesManProvider>(
+                    builder: (context33,salesExPro,salesmanPro,child) {
+                      return ListView.builder(
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: salesExPro.extraAgreementAccessoriesList.length,
+                          shrinkWrap: true,
+                          itemBuilder: (BuildContext context25, int index) {
+                            var item =salesExPro.extraAgreementAccessoriesList[index];
+                            return InkWell(
+                              onTap: () {
+                                if(item.isSelected){
+                                  salesExPro.unselectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
+                                }else{
+                                  salesExPro.selectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
+                                  Navigator.pop(context);
+                                }
+                                salesmanPro.extraGrandTotal();
+                              },
+                              child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 10, horizontal: 10),
+                                  margin: const EdgeInsets.symmetric(
+                                      horizontal: 16, vertical: 5),
+                                  width: width / 1.1,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(15),
+                                    color: item.isSelected ? blueF3FF : whiteFFFF,
+                                    border: item.isSelected
+                                        ? Border.all(color: blue3F9D, width: 1)
+                                        : null,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                          height: height / 19,
+                                          width: width / 8,
+                                          margin: const EdgeInsets.only(right: 10),
+                                          padding: const EdgeInsets.all(6),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(10),
+                                            boxShadow: const [
+                                              BoxShadow(
+                                                color: grey0D0D,
+                                                blurRadius: 1,
+                                                spreadRadius: 1,
+                                              ),
+                                            ],
+                                            color: whiteFFFF,
+                                          ),
+                                          child: Image.network(item.productImage)),
+                                      Text_Widget(
+                                        text: item.productName,
+                                        fontSize: font12,
+                                      ),
+                                      Spacer(),
+                                      Text_Widget(
+                                        text: '${item.price} AED',
+                                        fontSize: font12,
+                                      )
+                                    ],
+                                  )),
+                            );
+                          });
+                    }
+                  ),
+                  sizedBoxHT15,
+                  // Consumer<SalesExecutiveProvider>(
+                  //     builder: (context33, salesExPro, child) {
+                  //   return Padding(
+                  //     padding: const EdgeInsets.symmetric(
+                  //         horizontal: 16.0, vertical: 10),
+                  //     child: PrimaryButton_Widget(
+                  //       width: double.maxFinite,
+                  //       text: "Continue",
+                  //       onPressed: (salesExPro.accessoriesList.any((e)=>e.isSelected))
+                  //           ? () {
+                  //               // saleValue.clearSelections();
+                  //               Navigator.pop(context);
+                  //             }
+                  //           : () {}, // Disable button if nothing is selected
+                  //     ),
+                  //   );
+                  // }),
+                ],
+              ),
             ),
           );
         }),

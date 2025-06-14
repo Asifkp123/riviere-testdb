@@ -24,6 +24,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/coupenRedeemedContainer_widget.dart';
 import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../../../Salesman/controllers/serviceAgreementController.dart';
@@ -424,6 +425,7 @@ class SalesDetailsScreen extends StatelessWidget {
                               fontweight: wt400,
                               fontSize: font13,
                               onPressed: () {
+
                                 showDialog(
                                     context: context,
                                     barrierDismissible: false,
@@ -1352,7 +1354,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           return PrimaryButton_Widget(
                               text: 'Submit',
                               width: width / 2.2,
-                              onPressed: () {
+                              onPressed: () async {
                                 agreementPro.updateIndexforinvoice(1);
                                 if(salesmanPro.fiveGallonLostDeposit!=0||
                                     salesmanPro.fiveGallonLostFacility!=0
@@ -1375,13 +1377,21 @@ class SalesDetailsScreen extends StatelessWidget {
 
                                 if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.classification=="Corporate Customer"){
                                 // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
-                                  String key = DateTime.now().microsecondsSinceEpoch.toString();
-                                  salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
-                                  showConfirmationDialog(context);
-                                  Future.delayed(const Duration(seconds:2), () {
-                                    back(context);
-                                    callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
-                                  });
+
+                                  bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
+                                  if (isStockSufficient) {
+                                    final prefs = await SharedPreferences.getInstance();
+                                    String? route =  prefs.getString('route');
+                                    salesManProvider.decrementInStocks(route!);
+                                    String key = DateTime.now().microsecondsSinceEpoch.toString();
+                                    salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
+                                    showConfirmationDialog(context);
+                                    Future.delayed(const Duration(seconds:2), () {
+                                      back(context);
+                                      callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+                                    });
+                                  }
+
                                 }else{
                                   salesExPro.showSnackbar(context, "Please select payment type");
                                 }

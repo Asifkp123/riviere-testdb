@@ -132,3 +132,19 @@ class SerialNumberModel {
     };
   }
 }
+
+class ProductStockModel {
+  String productId;
+  String productName;
+  String categoryId;
+  String categoryName;
+  int stockCount;
+
+  ProductStockModel(
+      this.productId,
+      this.productName,
+      this.categoryId,
+      this.categoryName,
+      this.stockCount,
+      );
+}

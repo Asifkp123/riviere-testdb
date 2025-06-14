@@ -42,8 +42,7 @@ class Servicerequestlistscreen extends StatelessWidget {
                 children: [
                   Servicerequesttabbar(
                     onCategorySelected: (category) {
-                      Provider.of<Servicerequestcontrollers>(context, listen: false)
-                          .setCategory(category);
+                      Provider.of<Servicerequestcontrollers>(context, listen: false).setCategory(category);
                     },
                   ),
                   sizedBoxHT10,

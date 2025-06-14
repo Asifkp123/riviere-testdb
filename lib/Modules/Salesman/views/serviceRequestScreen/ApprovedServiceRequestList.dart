@@ -118,7 +118,10 @@ class IssueListScreen extends StatelessWidget {
         }
 
         if (controller.approvedserviceRequests.isEmpty) {
-          return const Center(child: Text('No Approved Service Requests'));
+          return const Center(child: Padding(
+            padding: EdgeInsets.only(top: 20),
+            child: Text('No Approved Service Requests'),
+          ));
         }
 
         return ListView.builder(
