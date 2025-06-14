@@ -72,11 +72,6 @@ class RouteDetailsPageSM extends StatelessWidget {
       Widget build(BuildContext context) {
         final provider = Provider.of<DashboardScreenProviderForStoreManager>(context);
         final value4 = Provider.of<DriverProvider>(context);
-        // WidgetsBinding.instance.addPostFrameCallback((_) {
-        //
-        //   Provider.of<DbProviderForStoreOperator>(context, listen: false)
-        //       .getOperatorSpecialOrders(routeNumber!);
-        // });
         var height = MediaQuery.of(context).size.height;
         var width = MediaQuery.of(context).size.width;
         return Consumer<StoreManagerWebProvider>(
@@ -204,8 +199,8 @@ class RouteDetailsPageSM extends StatelessWidget {
                           Bottlestatus_Web(
                             showDamagedSection: true,
                             title: '5 Gallon Bottles',
-                            filledCount: value.selectedRoutee?.fiveGallonBottle?.abs().toString() ?? '0',
-                            emptyCount: value.selectedRoutee?.emptyFiveGallonBottle?.abs().toString() ?? '0',
+                            filledCount: value.totalFilledCount.toString(),
+                            emptyCount: value.totalEmptyCountt.toString(),
                             damagedCount: '${value4.totalDamagedCount}',
                           ),
                           sizedBoxHT15,
@@ -229,60 +224,58 @@ class RouteDetailsPageSM extends StatelessWidget {
                                   ),
                                 ),
                                 ListView.builder(
-                                    itemCount: petBottlesList.length,
-                                    shrinkWrap: true,
-                                    physics: const NeverScrollableScrollPhysics(),
-                                    itemBuilder: (BuildContext context, int index) {
-                                      final petBottleItem = petBottlesList[index];
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: value.petBottleStockList.length,
+                                  shrinkWrap: true,
+                                  itemBuilder: (BuildContext context, int index) {
 
-                                      return Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: 10, horizontal: 10),
-                                          margin: const EdgeInsets.symmetric(
-                                              vertical: 5),
-                                          width: width,
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(15),
-                                            color: whiteFFFF,
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Container(
-                                                height: height / 19,
-                                                width: 50,
-                                                margin: const EdgeInsets.only(
-                                                    right: 10),
-                                                padding: const EdgeInsets.all(6),
-                                                decoration: BoxDecoration(
-                                                  borderRadius:
-                                                      BorderRadius.circular(10),
-                                                  boxShadow: const [
-                                                    BoxShadow(
-                                                      color: grey0D0D,
-                                                      blurRadius: 1,
-                                                      spreadRadius: 1,
-                                                    ),
-                                                  ],
-                                                  color: whiteFFFF,
+                                    return Container(
+                                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                                      margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                      width: width / 1.1,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(15),
+                                        color: whiteFFFF,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            height: 50,
+                                            width: 50,
+                                            margin: EdgeInsets.only(right: 10),
+                                            padding: EdgeInsets.all(3),
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(10),
+                                              boxShadow: const [
+                                                BoxShadow(
+                                                  color: grey0D0D,
+                                                  blurRadius: 1,
+                                                  spreadRadius: 1,
                                                 ),
-                                                child: Image.asset(
-                                                    'assets/petBottles/petBottle.png'),
-                                              ),
-                                              Text_Widget(
-                                                text: petBottleItem["productName"] ?? "",
-                                                fontSize: font14,
-                                              ),
-                                              const Spacer(),
-                                              Text_Widget(
-                                                text: petBottleItem["quantity"] != null
-                                                    ? petBottleItem["quantity"].toString()
-                                                    : "",
-                                                fontSize: font16,
-                                                fontweight: wt600,
-                                              )
-                                            ],
-                                          ));
-                                    }),
+                                              ],
+                                              color: whiteFFFF,
+                                            ),
+                                            child: Image.asset(
+                                              "assets/petBottles/petBottle.png",
+                                            ),
+                                          ),
+
+                                          Text_Widget(
+                                            text:'${ value.petBottleStockList[index].name}',
+                                            fontSize: font15,
+                                            fontweight: wt600,
+                                          ),
+                                          const Spacer(),
+                                          Text_Widget(
+                                            text:'${ value.petBottleStockList[index].stock}',
+                                            fontSize: font15,
+                                            fontweight: wt600,
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                ),
                               ],
                             ),
                           ),
@@ -304,101 +297,16 @@ class RouteDetailsPageSM extends StatelessWidget {
                                     fontSize: font14,
                                   ),
                                 ),
-                                  ListView.builder(
-                                      itemCount: accessoriesList.length,
-                                      shrinkWrap: true,
-                                      physics: const NeverScrollableScrollPhysics(),
-                                      itemBuilder: (BuildContext context, int index) {
-                                        final accessories = accessoriesList[index];
+                                ListView.builder(
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: value.accessoryStockList.length,
+                                  shrinkWrap: true,
+                                  itemBuilder: (BuildContext context, int index) {
 
-                                        String defaultImage ='assets/petBottles/petBottle.png';
-                                        String imageAsset = defaultImage;
-
-                                        if (index < accessoriesData.length) {
-                                          imageAsset = accessoriesData[index]['image'] ?? defaultImage;
-                                        }
-                                        return Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                vertical: 10, horizontal: 10),
-                                            margin: const EdgeInsets.symmetric(
-                                                vertical: 5),
-                                            width: width,
-                                            decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(15),
-                                              color: whiteFFFF,
-                                            ),
-                                            child: Row(
-                                              children: [
-                                                Container(
-                                                    height: height / 19,
-                                                    width: 50,
-                                                    margin: const EdgeInsets.only(
-                                                        right: 10),
-                                                    padding: const EdgeInsets.all(6),
-                                                    decoration: BoxDecoration(
-                                                      borderRadius:
-                                                          BorderRadius.circular(10),
-                                                      boxShadow: const [
-                                                        BoxShadow(
-                                                          color: grey0D0D,
-                                                          blurRadius: 1,
-                                                          spreadRadius: 1,
-                                                        ),
-                                                      ],
-                                                      color: whiteFFFF,
-                                                    ),
-                                                    child: Image.asset(
-                                                      imageAsset,
-                                                      fit: BoxFit.contain,
-                                                    )
-                                                ),
-                                                Text_Widget(
-                                                  text: accessories['productName']??'',
-                                                  fontSize: font14,
-                                                ),
-                                                const Spacer(),
-                                                Text_Widget(
-                                                  text: accessories["quantity"] != null
-                                                      ? accessories["quantity"].toString()
-                                                      : "",
-                                                  fontSize: font16,
-                                                  fontweight: wt600,
-                                                )
-                                              ],
-                                            ));
-                                      }),
-                              ],
-                            ),
-                          ),
-                          if (othersList.isNotEmpty) ...[
-                            Padding(
-                              padding: const EdgeInsets.all(5),
-                              child: Text_Widget(
-                                text: 'Others',
-                                color: black1111,
-                                fontweight: FontWeight.w600,
-                                fontSize: font14,
-                              ),
-                            ),
-                            ListView.builder(
-                                itemCount: othersList.length,
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemBuilder: (BuildContext context, int index) {
-                                  final others = othersList[index];
-
-                                  String defaultImage ='assets/petBottles/petBottle.png';
-                                  String imageAsset = defaultImage;
-
-                                  if (index < accessoriesData.length) {
-                                    imageAsset = accessoriesData[index]['image'] ?? defaultImage;
-                                  }
-                                  return Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 10, horizontal: 10),
-                                      margin: const EdgeInsets.symmetric(
-                                          vertical: 5),
-                                      width: width,
+                                    return Container(
+                                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                                      margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                      width: width / 1.1,
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(15),
                                         color: whiteFFFF,
@@ -406,45 +314,123 @@ class RouteDetailsPageSM extends StatelessWidget {
                                       child: Row(
                                         children: [
                                           Container(
-                                              height: height / 19,
-                                              width: 50,
-                                              margin: const EdgeInsets.only(
-                                                  right: 10),
-                                              padding: const EdgeInsets.all(6),
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                BorderRadius.circular(10),
-                                                boxShadow: const [
-                                                  BoxShadow(
-                                                    color: grey0D0D,
-                                                    blurRadius: 1,
-                                                    spreadRadius: 1,
-                                                  ),
-                                                ],
-                                                color: whiteFFFF,
-                                              ),
+                                            height: 50,
+                                            width: 50,
+                                            margin: EdgeInsets.only(right: 10),
+                                            padding: EdgeInsets.all(3),
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(10),
+                                              boxShadow: const [
+                                                BoxShadow(
+                                                  color: grey0D0D,
+                                                  blurRadius: 1,
+                                                  spreadRadius: 1,
+                                                ),
+                                              ],
+                                              color: whiteFFFF,
+                                            ),
                                             child: Image.asset(
-                                                'assets/petBottles/petBottle.png'),
+                                              "assets/petBottles/petBottle.png",
+                                            ),
                                           ),
                                           Text_Widget(
-                                            text: others['productName']??'',
-                                            fontSize: font14,
+                                            text:'${ value.accessoryStockList[index].name}',
+                                            fontSize: font15,
+                                            fontweight: wt600,
                                           ),
                                           const Spacer(),
                                           Text_Widget(
-                                            text: others["quantity"] != null
-                                                ? others["quantity"].toString()
-                                                : "",
-                                            fontSize: font16,
+                                            text:'${ value.accessoryStockList[index].stock}',
+                                            fontSize: font15,
                                             fontweight: wt600,
-                                          )
+                                          ),
                                         ],
-                                      ));
-                                }),
-                          ],
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+
+
                           SizedBox(
                             height: 15,
                           ),
+                    Container(
+                      decoration:
+                      BoxDecoration(border: Border.all(color: greyEBEB)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Text_Widget(
+                              text: 'Others',
+                              color: black1111,
+                              fontweight: FontWeight.w600,
+                              fontSize: font14,
+                            ),
+                          ),
+                          ListView.builder(
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: value.otherStockList.length,
+                            shrinkWrap: true,
+                            itemBuilder: (BuildContext context, int index) {
+
+                              return Container(
+                                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                                margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                width: width / 1.1,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(15),
+                                  color: whiteFFFF,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      height: 50,
+                                      width: 50,
+                                      margin: EdgeInsets.only(right: 10),
+                                      padding: EdgeInsets.all(3),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: grey0D0D,
+                                            blurRadius: 1,
+                                            spreadRadius: 1,
+                                          ),
+                                        ],
+                                        color: whiteFFFF,
+                                      ),
+                                      child: Image.asset(
+                                        "assets/petBottles/petBottle.png",
+                                      ),
+                                    ),
+                                    Text_Widget(
+                                      text: value.otherStockList[index].name,
+                                      fontSize: font15,
+                                      fontweight: wt600,
+                                    ),
+                                    const Spacer(),
+                                    Text_Widget(
+                                      text:'${ value.otherStockList[index].stock}',
+                                      fontSize: font15,
+                                      fontweight: wt600,
+                                    ),
+
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+
+
+                          sizedBoxHT10,
                           Row(
                             children: [
                               Image.asset("assets/icons/shortege_Icon.png", scale: 2),
@@ -534,7 +520,7 @@ class RouteDetailsPageSM extends StatelessWidget {
                               ),
                             ],
                           ),
-                        ],
+                    ]
                       ),
                     ),
                   ),

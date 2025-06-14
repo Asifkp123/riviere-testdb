@@ -25,11 +25,13 @@ class RoutePendingScreen extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String regionId;
+  String routeid;
   RoutePendingScreen({
     required this.addedByPhone,
     required this.addedById,
     required this.addedByName,
     required this.regionId,
+    required this.routeid,
     super.key,
   });
   @override
@@ -305,7 +307,8 @@ class RoutePendingScreen extends StatelessWidget {
                 ),
 
                 sizedBoxHT10,
-                value.petBottleStockList.isEmpty? Text_Widget(
+                value.petBottleStockList.isEmpty?
+                Text_Widget(
                   text: 'no' 'Pet Bottles',
                   fontSize: font13,
                   fontweight: wt500,
@@ -578,8 +581,7 @@ class RoutePendingScreen extends StatelessWidget {
                                 Provider.of<DbProviderForStoreOperator>(context,
                                     listen: false);
                             print("clickfunctionssss");
-                            provider.fetchDailyFinalClosingCounts(
-                                routeNumber: routeNumber, regionId: regionId);
+                            provider.fetchDailyFinalClosingCounts(routeNumber: routeNumber,);
                             provider.fetchDailyFinalProductsDetails(
                                 routeNumber: routeNumber, regionId: regionId);
                             List<Map<String, dynamic>> fiveGallonLoadingList =
@@ -666,6 +668,7 @@ class RoutePendingScreen extends StatelessWidget {
                                     addedByName: addedByName,
                                     routeName: routeNumber,
                                         regionId: regionId,
+                                        routeid: routeid,
                                   ),
                                 ));
                           },

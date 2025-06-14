@@ -217,7 +217,9 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                           onConfirm: ()async {
                             executive == true?
                             storeProvider.closedExecutiveStockTranfer(selectedRoute!.transferId):
+
                             storeProvider.closedStockTranferRoute(routenumber!,regionId!);
+
                                provider.selectedIndex == 0
                               ? {
                                   back(context),
@@ -233,8 +235,6 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                                   provider.backToTransferStatusScreen(),
                                   provider.backToPreviousScreen(),
                                 };
-                            opera.getStockTransferForExecutive("");
-                            opera.getStockTransferForRoute("");
                           },
                         ),
                   ));
@@ -292,7 +292,10 @@ class AlertBox_ProcessCompletedForStoreOperator extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               InkWell(
-                onTap: onCancel,
+                onTap: () {
+                  onCancel();
+                  Navigator.pop(context);
+                },
                 child: Container(
                   height: height / 23,
                   width: width / 5,

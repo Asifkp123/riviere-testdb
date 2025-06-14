@@ -570,6 +570,7 @@ class RouteListManager extends StatelessWidget {
                             builder: (context2,value4,child) {
                               return InkWell(
                                 onTap: () {
+
                                   value3.setSelectedRouteee(item);
                                   print("Route selected in ListView: ${item.routeNumber}");
                                   print("Route ID: ${item.id}");
@@ -577,6 +578,7 @@ class RouteListManager extends StatelessWidget {
                                   if (item.routeNumber != null) {
                                     String routeNumber = item.routeNumber ?? "";
                                     // print("Passing Route Number: $routeNumber");
+                                    value3.fetchRouteStocks(routeNumber);
                                     value4. fetchDamageDataForOperator(routeNumber);
                                     value4.getOperatorSpecialOrders(routeNumber);
                                     value4.getExcessShortageData(routeNumber);

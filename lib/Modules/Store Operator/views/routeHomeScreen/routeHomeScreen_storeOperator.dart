@@ -537,6 +537,8 @@
 
 // RouteScreen_StoreOperator(),   ClosedScreen(),
 //routeHomeScreen_storeOperator
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -561,6 +563,7 @@ import '../../AprovalForPendingScreenExecutive.dart';
 import '../../Provider/DbProviderForStoreOperator.dart';
 import '../../Widgets/dailyFinalClosingScreen.dart';
 import '../../closedScreenSalesExecutive.dart';
+import '../../modals/staffDetails.dart';
 import '../../pendingScreenSalesExecutive.dart';
 
 class routeHomeScreen_storeOperator extends StatelessWidget {
@@ -668,37 +671,71 @@ class RouteListWidget extends StatefulWidget {
 
 
 class _RouteListWidgetState extends State<RouteListWidget> {
-  final ValueNotifier<List<String>> filteredRoutesNotifier = ValueNotifier([]);
-  List<String> allRoutes = [];
+  final ValueNotifier<List<RouteModel>> filteredRoutesNotifier = ValueNotifier([]);
+  List<RouteModel> allRoutes = [];
   bool isLoading = true;
   Map<String, int> statusCounts = {};
   bool isStatusLoading = true;
   Map<String, String> routeStatusMap = {};
-
+  StreamSubscription<QuerySnapshot>? _routeStatusSubscription;
+  @override
+  void didUpdateWidget(RouteListWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.regionId != widget.regionId ||
+        oldWidget.currentStaffDetails != widget.currentStaffDetails) {
+      _loadData();
+    }
+  }
   @override
   void initState() {
     super.initState();
     _loadData();
   }
-
+  @override
+  void dispose() {
+    _routeStatusSubscription?.cancel();
+    filteredRoutesNotifier.dispose();
+    super.dispose();
+  }
   Future<void> _loadData() async {
     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
     String? userRegion = widget.currentStaffDetails?.staffRegion;
 
+    // if (userRegion != null) {
+    //   final routes = await provider.getRouteNumbersByRegion(userRegion);
+    //   Map<String, int> counts = {'Pending': 0, 'Approval Pending': 0, 'Closed': 0};
+    //
+    //   final statusFutures = routes.map((route) async {
+    //     String status = await provider.getRouteStatus(route.routeNo);
+    //     status = status.isEmpty ? "" : status;
+    //     routeStatusMap[route.routeNo] = status;
+    //     if (counts.containsKey(status)) {
+    //       counts[status] = (counts[status] ?? 0) + 1;
+    //     }
+    //   });
     if (userRegion != null) {
       final routes = await provider.getRouteNumbersByRegion(userRegion);
       Map<String, int> counts = {'Pending': 0, 'Approval Pending': 0, 'Closed': 0};
+      List<StreamSubscription> subscriptions = [];
 
-      final statusFutures = routes.map((route) async {
-        String status = await provider.getRouteStatus(route);
-        status = status.isEmpty ? "" : status;
-        routeStatusMap[route] = status;
-        if (counts.containsKey(status)) {
-          counts[status] = (counts[status] ?? 0) + 1;
-        }
-      });
+      for (var route in routes) {
+        var subscription = provider.getRouteStatus(route.routeNo).listen((status) {
+          if (mounted) {
+            setState(() {
+              routeStatusMap[route.routeNo] = status;
+              counts = {'Pending': 0, 'Approval Pending': 0, 'Closed': 0};
+              routeStatusMap.forEach((_, s) {
+                if (counts.containsKey(s)) counts[s] = (counts[s] ?? 0) + 1;
+              });
+              statusCounts = counts;
+              isStatusLoading = false;
+            });
+          }
+        });
+        subscriptions.add(subscription);
+      }
 
-      await Future.wait(statusFutures);
+      // await Future.wait(statusFutures);
 
       if (mounted) {
         setState(() {
@@ -712,10 +749,10 @@ class _RouteListWidgetState extends State<RouteListWidget> {
     }
   }
 
-  void _navigateToScreen(BuildContext context, String routeName, String status) async {
+  void _navigateToScreen(BuildContext context, String routeName, String status,String routeId) async {
     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
     final value3 = Provider.of<DriverProvider>(context, listen: false);
-    if (routeName.isEmpty || widget.regionId.isEmpty) {
+    if (routeId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Error: Route or Region ID is missing")),
       );
@@ -735,7 +772,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
       if (status == "Pending" || status == '') {
         await Future.wait([
 
-          provider.fetchRouteStocks(routeName, widget.regionId),
+          provider.fetchRouteStocks(routeId),
           provider.getOperatorSpecialOrders(routeName),
           provider.fetchDamageDataForOperator(routeName),
           provider.getExcessShortageData(routeName),
@@ -749,7 +786,8 @@ class _RouteListWidgetState extends State<RouteListWidget> {
       // }
       else if (status == "Approval Pending" || status == "Closed") {
         await Future.wait([
-          provider.fetchRouteStocks(routeName, widget.regionId),
+           provider.fetchDailyFinalClosingCounts(routeNumber: routeName),
+          provider.fetchRouteStocks(routeId),
           provider.getOperatorSpecialOrders(routeName),
           provider.fetchDamageDataForOperator(routeName),
           provider.getExcessShortageData(routeName),
@@ -770,6 +808,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
               addedByName: widget.addedByName,
               addedByPhone: widget.addedByPhone,
               regionId: widget.regionId,
+              routeid: routeId,
             ),
             settings: RouteSettings(arguments: routeName),
           ),
@@ -786,6 +825,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
               addedByName: widget.addedByName,
               isApprovalPending: true,
               regionId: widget.regionId,
+              routeid: routeId,
             ),
             settings: RouteSettings(arguments: routeName),
           ),
@@ -794,7 +834,13 @@ class _RouteListWidgetState extends State<RouteListWidget> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => ClosedScreen(),
+            builder: (context) => DailyfinalclosingscreenForRoute(  routeName: routeName,
+              addedByPhone: widget.addedByPhone,
+              addedById: widget.addedById,
+              addedByName: widget.addedByName,
+              isApprovalPending: true,
+              regionId: widget.regionId,
+              routeid: routeId,),
             settings: RouteSettings(arguments: routeName),
           ),
         );
@@ -954,14 +1000,15 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                       filteredRoutesNotifier.value = searchText.isEmpty
                           ? allRoutes
                           : allRoutes
-                          .where((route) => route.toLowerCase().contains(searchText.toLowerCase()))
+                          .where((route) =>
+                          route.routeNo.toLowerCase().contains(searchText.toLowerCase()))
                           .toList();
                     },
                   ),
                 ),
               ),
               sizedBoxHT10,
-              ValueListenableBuilder<List<String>>(
+              ValueListenableBuilder<List<RouteModel>>(
                 valueListenable: filteredRoutesNotifier,
                 builder: (context, filteredRoutes, _) {
                 return  filteredRoutes.isEmpty
@@ -972,8 +1019,8 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                     itemCount: filteredRoutes.length,
                     padding: EdgeInsets.zero,
                     itemBuilder: (context, index) {
-                      final routeName = filteredRoutes[index];
-                      String status = routeStatusMap[routeName] ?? '';
+                      final route = filteredRoutes[index];
+                      String status = routeStatusMap[route.routeNo] ?? '';
                       if (status.isEmpty) status = "";
 
                       Color statusColor = Colors.red;
@@ -987,7 +1034,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                         padding: EdgeInsets.only(bottom: 10),
                         child: InkWell(
                           onTap: () {
-                            _navigateToScreen(context, routeName, status);
+                            _navigateToScreen(context, route.routeNo, status, route.routeId);
                           },
                           child: Container(
                             margin: EdgeInsets.symmetric(horizontal: 12),
@@ -1022,7 +1069,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                                     SizedBox(width: 8),
                                     FittedBox(
                                       child: Text_Widget(
-                                        text: routeName,
+                                        text: route.routeNo,
                                         fontSize: font14,
                                         fontweight: FontWeight.w500,
                                       ),
@@ -1298,6 +1345,93 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                       ),
                     ),
                   ),
+                  // ValueListenableBuilder<List<StaffDetailsClass>>(
+                  //   valueListenable: filteredExecutivesNotifier,
+                  //   builder: (context, filteredExecutives, _) {
+                  //     return filteredExecutives.isEmpty
+                  //         ? Center(child: Text("No executives found"))
+                  //         : ListView.builder(
+                  //       shrinkWrap: true,
+                  //       physics: NeverScrollableScrollPhysics(),
+                  //       itemCount: filteredExecutives.length,
+                  //       padding: EdgeInsets.zero,
+                  //       itemBuilder: (context, index) {
+                  //         final executive = filteredExecutives[index];
+                  //         return FutureBuilder<String>(
+                  //           future: value.getRouteStatus(executive.staffName, isExecutive: true),
+                  //           builder: (context, snapshot) {
+                  //             String status = snapshot.data ?? "";
+                  //             Color statusColor = status == "Approval Pending"
+                  //                 ? Colors.orange
+                  //                 : status == "Closed"
+                  //                 ? Colors.green
+                  //                 : Colors.red;
+                  //
+                  //             return Padding(
+                  //               padding: const EdgeInsets.only(bottom: 10),
+                  //               child: InkWell(
+                  //                 onTap: () {
+                  //                   _navigateToScreen(context, status, executive.staffName,executive.staffId,executive.staffRegionId);
+                  //                 },
+                  //                 child: Container(
+                  //                   margin: EdgeInsets.symmetric(horizontal: 12),
+                  //                   width: double.infinity,
+                  //                   height: 53,
+                  //                   padding: const EdgeInsets.symmetric(horizontal: 16),
+                  //                   decoration: BoxDecoration(
+                  //                     color: Colors.white,
+                  //                     borderRadius: BorderRadius.circular(12),
+                  //                     boxShadow: [
+                  //                       BoxShadow(
+                  //                         color: Colors.grey.withOpacity(0.10),
+                  //                         blurRadius: 2,
+                  //                         offset: Offset(2, 4),
+                  //                       ),
+                  //                     ],
+                  //                   ),
+                  //                   child: Row(
+                  //                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //                     children: [
+                  //                       Row(
+                  //                         children: [
+                  //                           CircleAvatar(
+                  //                             radius: 14,
+                  //                             backgroundColor: const Color(0x26008ED0),
+                  //                             child: Image.asset(
+                  //                               "assets/images/salesExecutiveIcon.png",
+                  //                               scale: 4,
+                  //                               color: Colors.black,
+                  //                             ),
+                  //                           ),
+                  //                           SizedBox(width: 8),
+                  //                           FittedBox(
+                  //                             child: Text_Widget(
+                  //                               text: executive.staffName,
+                  //                               fontSize: font14,
+                  //                               fontweight: FontWeight.w500,
+                  //                             ),
+                  //                           ),
+                  //                         ],
+                  //                       ),
+                  //                       FittedBox(
+                  //                         child: Text_Widget(
+                  //                           text: status,
+                  //                           fontSize: font14,
+                  //                           fontweight: FontWeight.w600,
+                  //                           color: statusColor,
+                  //                         ),
+                  //                       ),
+                  //                     ],
+                  //                   ),
+                  //                 ),
+                  //               ),
+                  //             );
+                  //           },
+                  //         );
+                  //       },
+                  //     );
+                  //   },
+                  // ),
                   ValueListenableBuilder<List<StaffDetailsClass>>(
                     valueListenable: filteredExecutivesNotifier,
                     builder: (context, filteredExecutives, _) {
@@ -1310,10 +1444,10 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                         padding: EdgeInsets.zero,
                         itemBuilder: (context, index) {
                           final executive = filteredExecutives[index];
-                          return FutureBuilder<String>(
-                            future: value.getRouteStatus(executive.staffName, isExecutive: true),
+                          return StreamBuilder<String>(
+                            stream: value.getRouteStatus(executive.staffName, isExecutive: true),
                             builder: (context, snapshot) {
-                              String status = snapshot.data ?? "";
+                              String status = snapshot.hasData ? snapshot.data! : "";
                               Color statusColor = status == "Approval Pending"
                                   ? Colors.orange
                                   : status == "Closed"
@@ -1324,7 +1458,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                                 padding: const EdgeInsets.only(bottom: 10),
                                 child: InkWell(
                                   onTap: () {
-                                    _navigateToScreen(context, status, executive.staffName,executive.staffId,executive.staffRegionId);
+                                    _navigateToScreen(context, status, executive.staffName, executive.staffId, executive.staffRegionId);
                                   },
                                   child: Container(
                                     margin: EdgeInsets.symmetric(horizontal: 12),
@@ -1384,7 +1518,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                         },
                       );
                     },
-                  ),
+                  )
                 ],
               ),
             );

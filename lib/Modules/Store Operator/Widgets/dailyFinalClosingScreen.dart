@@ -24,6 +24,7 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
   final String? routeName;
   final bool isApprovalPending;
   String regionId;
+  String routeid;
   DailyfinalclosingscreenForRoute({
     super.key,
     required this.addedByPhone,
@@ -32,6 +33,7 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
     this.routeName,
     this.isApprovalPending = false,
     required this.regionId,
+    required this.routeid,
 
   });
 
@@ -153,7 +155,7 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                               for (String id in allTransferIds) {
                                 print("ID: $id");
                               }
-                              await value.updateExecutiveStatus(routeName??'',regionId);
+                              await value.updateExecutiveStatus(routeName??'');
 
                               Navigator.of(context).pop();
 
