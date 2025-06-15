@@ -1719,7 +1719,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
               if (value.staffType.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text("Please select a type"),
+                    content: Text("Please select Route or Executive"),
                     duration: Duration(seconds: 3),
                     backgroundColor: Colors.red,
                   ),

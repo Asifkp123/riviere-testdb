@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class StaffMember {
   final String name;
   final String phone;
@@ -15,4 +17,38 @@ class ProductSummary {
   final int unloaded;
 
   ProductSummary({required this.name, required this.loaded, required this.unloaded});
+}
+
+
+class RouteModel {
+  final String addedBy;
+  final DateTime addedDate;
+  final String regionId;
+  final String regionName;
+  final String routeId;
+  final String routeName;
+  final String routeNo;
+
+  RouteModel({
+    required this.addedBy,
+    required this.addedDate,
+    required this.regionId,
+    required this.regionName,
+    required this.routeId,
+    required this.routeName,
+    required this.routeNo,
+  });
+
+
+  factory RouteModel.fromFirestore(Map<String, dynamic> data) {
+    return RouteModel(
+      addedBy: data['ADDED_BY'] ?? '',
+      addedDate: (data['ADDED_DATE'] as Timestamp).toDate(),
+      regionId: data['REGION_ID'] ?? '',
+      regionName: data['REGION_NAME'] ?? '',
+      routeId: data['ROUTE_ID'] ?? '',
+      routeName: data['ROUTE_NAME'] ?? '',
+      routeNo: data['ROUTE_NO'] ?? '',
+    );
+  }
 }

@@ -3356,7 +3356,8 @@ class DriverProvider with ChangeNotifier {
         others: others,
         lastUpdated: lastUpdated,
       );
-
+      getDamageData();
+      notifyListeners();
     } catch (e, stackTrace) {
       print("Error fetching driver stock: $e");
       print("StackTrace: $stackTrace");
@@ -4601,7 +4602,12 @@ class DriverProvider with ChangeNotifier {
         product.controller.text.isNotEmpty &&
         int.parse(product.controller.text) > 0)
         .toList();
-
+    List<LoadedClass> othersWithQuantity = productList
+        .where((product) =>
+    product.productCategory == "Others" &&
+        product.controller.text.isNotEmpty &&
+        int.parse(product.controller.text) > 0)
+        .toList();
     List<Map<String, dynamic>> loadedProducts = [];
 
     for (var product in petBottlesWithQuantity) {
@@ -4617,6 +4623,17 @@ class DriverProvider with ChangeNotifier {
 
     // Add accessories
     for (var product in accessoriesWithQuantity) {
+      int quantityToTransfer = int.parse(product.controller.text);
+      loadedProducts.add({
+        'productName': product.productName,
+        'productCategory': product.productCategory,
+        'productId': product.productId,
+        'quantity': quantityToTransfer,
+        'transferId': transferId,
+      });
+    }
+
+    for (var product in othersWithQuantity) {
       int quantityToTransfer = int.parse(product.controller.text);
       loadedProducts.add({
         'productName': product.productName,
@@ -4983,7 +5000,7 @@ class DriverProvider with ChangeNotifier {
       isLoadingExcessShortage = true;
       notifyListeners();
 
-      shortageItems = [];
+      shortageItems.clear();
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
