@@ -37,6 +37,7 @@ class AuthProviderForDriver with ChangeNotifier {
   String driverRegionId = "";
   String driverRouteNumber = "";
   String staffDesignation = "";
+  String userRoute = "";
 
   // Authentication state
   String _mobileNumber = '';
@@ -492,84 +493,94 @@ class AuthProviderForDriver with ChangeNotifier {
   }
 
   // Authorize driver and load their data
-  Future<void> userAuthorizedForDriver(
-      String? phoneNumber, BuildContext context) async {
-    driverId = "";
-    driverName = "";
-    driverPhone = "";
-    driverEmployeeId = "";
-    driverRegion = "";
-    driverRegionId = "";
-    driverRouteNumber = "";
-    staffDesignation = "";
+    Future<void> userAuthorizedForDriver(
+        String? phoneNumber, BuildContext context) async {
+      driverId = "";
+      driverName = "";
+      driverPhone = "";
+      driverEmployeeId = "";
+      driverRegion = "";
+      driverRegionId = "";
+      driverRouteNumber = "";
+      staffDesignation = "";
+      userRoute = "";
 
-    debugPrint("Authorizing driver with phone: $phoneNumber");
-    final driverProvider = Provider.of<DriverProvider>(context, listen: false);
+      debugPrint("Authorizing driver with phone: $phoneNumber");
+      final driverProvider = Provider.of<DriverProvider>(context, listen: false);
 
-    final QuerySnapshot driverSnapshot = await db
-        .collection("STAFF_DETAILS")
-        .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
-        .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
-        .get();
+      final QuerySnapshot driverSnapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+          .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
+          .get();
 
-    if (driverSnapshot.docs.isNotEmpty) {
-      print("Found driver record");
-      Map<dynamic, dynamic> map = driverSnapshot.docs.first.data() as Map;
-      SharedPreferences prefs = await SharedPreferences.getInstance();
+      if (driverSnapshot.docs.isNotEmpty) {
+        print("Found driver record");
+        Map<dynamic, dynamic> map = driverSnapshot.docs.first.data() as Map;
+        SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      driverId = map["STAFF_ID"] ?? "";
-      driverName = map["STAFF_NAME"] ?? "";
-      driverPhone = map["STAFF_PHONE_NUMBER"] ?? "";
-      driverRegion = map["STAFF_REGION"] ?? "";
-      driverRegionId = map["STAFF_REGION_ID"] ?? "";
-      driverEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
-      staffDesignation =  map["STAFF_JOB_ROLE"]??"";
-
-      print("Loaded driver data:");
-      print("ID: $driverId");
-      print("Name: $driverName");
-      print("Phone: $driverPhone");
-      print("Region: $driverRegion");
-      print("Region ID: $driverRegionId");
-      print("Employee ID: $driverEmployeeId");
-
-      // Save all relevant driver data to SharedPreferences
-      await prefs.setBool('isLoggedIn', true);
-      prefs.setString('driverEmployeeId', driverEmployeeId);
-      prefs.setString('phoneNumber', phoneNumber!);
-      prefs.setString('region', driverRegion);
-      prefs.setString('regionId', driverRegionId);
-      prefs.setString('userId', driverId);
-      prefs.setString('userName', driverName);
-      prefs.setString('staff_phone', driverPhone);
-      prefs.setString('job_role', map["STAFF_JOB_ROLE"]??"");
-
-      if (map.containsKey('STAFF_ROUTE')) {
-        List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
-        if (staffRouteList.isNotEmpty) {
-          driverRouteNumber = staffRouteList.first.toString();
-        }
-      }
-      prefs.setString('route', driverRouteNumber);
-      Position? position;
-      try {
-        bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-        LocationPermission permission = await Geolocator.checkPermission();
-
-        if (permission == LocationPermission.denied) {
-          permission = await Geolocator.requestPermission();
+        driverId = map["STAFF_ID"] ?? "";
+        driverName = map["STAFF_NAME"] ?? "";
+        driverPhone = map["STAFF_PHONE_NUMBER"] ?? "";
+        driverRegion = map["STAFF_REGION"] ?? "";
+        driverRegionId = map["STAFF_REGION_ID"] ?? "";
+        driverEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
+        staffDesignation =  map["STAFF_JOB_ROLE"]??"";
+        userRoute = (map["STAFF_ROUTE_ID"] is List && map["STAFF_ROUTE_ID"].isNotEmpty)
+            ? map["STAFF_ROUTE_ID"].first.toString()
+            : "";
+        driverRouteNumber = "";
+        if (map.containsKey('STAFF_ROUTE') && map['STAFF_ROUTE'] is List && map['STAFF_ROUTE'].isNotEmpty) {
+          driverRouteNumber = map['STAFF_ROUTE'].first.toString();
         }
 
-        if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
-          position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+        print("Loaded driver data:");
+        print("ID: $driverId");
+        print("Name: $driverName");
+        print("Phone: $driverPhone");
+        print("Region: $driverRegion");
+        print("Region ID: $driverRegionId");
+        print("Employee ID: $driverEmployeeId");
 
-          // 🔁 Update Firestore with lat/lng
-          await db.collection("STAFF_DETAILS").doc(driverId).update({
-            "STAFF_LATITUDE": position.latitude,
-            "STAFF_LONGITUDE": position.longitude,
-          });
-        } else {
-          debugPrint("Location permission not granted");
+        // Save all relevant driver data to SharedPreferences
+        await prefs.setBool('isLoggedIn', true);
+        prefs.setString('driverEmployeeId', driverEmployeeId);
+        prefs.setString('phoneNumber', phoneNumber!);
+        prefs.setString('region', driverRegion);
+        prefs.setString('regionId', driverRegionId);
+        prefs.setString('userId', driverId);
+        prefs.setString('userName', driverName);
+        prefs.setString('staff_phone', driverPhone);
+        prefs.setString('routeId', userRoute);
+        prefs.setString('job_role', map["STAFF_JOB_ROLE"]??"");
+        await prefs.setString('route', driverRouteNumber);
+
+        if (map.containsKey('STAFF_ROUTE')) {
+          List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
+          if (staffRouteList.isNotEmpty) {
+            driverRouteNumber = staffRouteList.first.toString();
+          }
+        }
+        prefs.setString('route', driverRouteNumber);
+        Position? position;
+        try {
+          bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+          LocationPermission permission = await Geolocator.checkPermission();
+
+          if (permission == LocationPermission.denied) {
+            permission = await Geolocator.requestPermission();
+          }
+
+          if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
+            position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+
+            // 🔁 Update Firestore with lat/lng
+            await db.collection("STAFF_DETAILS").doc(driverId).update({
+              "STAFF_LATITUDE": position.latitude,
+              "STAFF_LONGITUDE": position.longitude,
+            });
+          } else {
+            debugPrint("Location permission not granted");
         }
       } catch (e) {
         debugPrint("Error getting location: $e");
