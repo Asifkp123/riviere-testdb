@@ -684,7 +684,7 @@ void showDayBottomSheetSalesManager(BuildContext context) {
             builder: (context1, provider, child) {
               return Container(
                 width: MediaQuery.of(context).size.width,
-                height: MediaQuery.of(context).size.height * 0.75,
+                height: MediaQuery.of(context).size.height * 0.79,
                 decoration: const BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -719,13 +719,13 @@ void showDayBottomSheetSalesManager(BuildContext context) {
                               'Tuesday',
                               'Wednesday',
                               'Thursday',
-
                               'Saturday',
                               'Sunday',
                             ];
 
                             return ListView.separated(
                               itemCount: defaultDays.length,
+                              padding: EdgeInsets.only(bottom: 20),
                               separatorBuilder: (_, index) =>
                                   const Divider(height: 7, thickness: 0.33),
                               itemBuilder: (_, index) {

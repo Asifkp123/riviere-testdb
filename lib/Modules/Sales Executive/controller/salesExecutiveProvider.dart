@@ -1941,6 +1941,8 @@ if(fromWhere == "NEW"){
   addEnquiryFromContinue(String key,String customerId,BuildContext context) async {
     SalesManProvider salesmanPro=Provider.of<SalesManProvider>(context,listen: false);
     HashMap<String, Object> enquiryMap = HashMap();
+    final prefs = await SharedPreferences.getInstance();
+    String? loginUserId = prefs.getString('userId');
      Map<String, dynamic> productsMap = {};
      Map<String, dynamic> couponMap = {};
     String newCode = key.replaceFirst("EN", "");
@@ -1963,6 +1965,9 @@ if(fromWhere == "NEW"){
         "FACILITY_PRICE":waterPrice,
       };
 
+    db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
+        .doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
+
       // enquiryMap["PRODUCTS"]={
       //   "DEPOSIT":depositQuantity,
       //   "FACILITY":facilityQuantity,
@@ -1978,7 +1983,8 @@ if(fromWhere == "NEW"){
           'PLAN': petBottle.plans,
           'CATEGORY': petBottle.productCategory,
         };
-
+       await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
+            .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
       }
       for (var accessories in accessoriesList.where((product) => product.isSelected).toSet().toList()) {
         productsMap[accessories.productName] = {
@@ -1989,6 +1995,9 @@ if(fromWhere == "NEW"){
           'PLAN': accessories.plans,
           'CATEGORY': accessories.productCategory,
         };
+        await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
+            .doc(accessories.productId).
+        set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
       }
     // for (var coupon in manualCouponList.where((product) => product.isSelected!).toSet().toList()) {
     //   couponMap[coupon.name] = {
@@ -6474,7 +6483,6 @@ notifyListeners();
   Future<DriverStock?> getExecutiveStock(String executiveId) async {
 
     try {
-
       QuerySnapshot stockSnapshot = await db
           .collection("STOCKS")
           .where("TYPE", isEqualTo: "Sales Executive")
@@ -6594,6 +6602,112 @@ notifyListeners();
       print("Error fetching damage data $e");
     }
   }
+
+  /// slesExecutive stock functions
+  List<ProductStockModel> productStockList = [];
+  Future<void> checkStockAvailable(String staffId,String regionId) async {
+    productStockList.clear();
+    try {
+      final query = await db
+          .collection("STAFF_DETAILS")
+          .where("STATUS", isEqualTo: "ACTIVE")
+          .where("STAFF_ID", isEqualTo:staffId)
+          .where("STAFF_REGION_ID", arrayContains: regionId)
+          .get();
+
+      if (query.docs.isNotEmpty) {
+        productStockList.clear();
+        final driverDoc = query.docs.first;
+        final driverId = driverDoc.id;
+        print("Driver ID: $driverId");
+
+        final subCollectionQuery = await db
+            .collection("STOCKS")
+            .doc(driverId)
+            .collection("PRODUCTS")
+            .get();
+
+        if (subCollectionQuery.docs.isNotEmpty) {
+
+          for (var doc in subCollectionQuery.docs) {
+            final productMap = doc.data();
+
+            productStockList.add(ProductStockModel(
+              productMap["PRODUCT_ID"] ?? "",
+              productMap["NAME"] ?? "",
+              productMap["PRODUCT_CATEGORY_ID"] ?? "",
+              productMap["PRODUCT_CATEGORY_NAME"] ?? "",
+              (productMap["STOCK"] ?? 0) as int,
+            ));
+          }
+
+          notifyListeners();
+        } else {
+          print("No products found for driver.");
+        }
+      } else {
+        print("No active driver found for this route.");
+      }
+    } catch (e) {
+      print("Error checking stock availability: $e");
+    }
+  }
+
+  Future<bool> checkStockAndShowAlert(BuildContext context) async {
+    List<ProductModel> selectedProductList =
+        petBottleList.where((e) => e.isSelected).toSet().toList() +
+            accessoriesList.where((e) => e.isSelected).toSet().toList();
+
+    if (!selectedProductList.any((p) => p.productId == '1747818474929')) {
+      selectedProductList.add(
+        ProductModel(
+          '1747818474929',
+          '',
+          'Filled Five Gallon Bottle',
+          20.0,
+          depositQuantity+facilityQuantity,
+          true,
+          '',
+          '',
+          0,
+          0,
+          '',
+        ),
+      );
+    }
+    List<String> insufficientMessages = [];
+    for (var product in selectedProductList) {
+      final stock = productStockList.firstWhere(
+            (s) => s.productId == product.productId,
+        orElse: () => ProductStockModel("", "", "", "", 0),
+      );
+
+      int remainingStock = stock.stockCount - product.salesCount;
+
+      if (remainingStock < 0) {
+        insufficientMessages.add(
+          "${product.productName} - Available: ${stock.stockCount}, Required: ${product.salesCount}",
+        );
+      }
+    }
+
+    if (insufficientMessages.isNotEmpty) {
+      final message = "Insufficient stock:\n${insufficientMessages.join('\n')}";
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 4),
+        ),
+      );
+      return false;
+    }
+
+    return true;
+  }
+
+
 }
   class UpdateButtonState {
     static bool isProcessing = false;
