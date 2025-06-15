@@ -6464,6 +6464,136 @@ notifyListeners();
       overlay.insert(_skipTooltipOverlay!);
     }
   }
+
+
+  DriverStock? driverCurrentStatus;
+  fetchVehicleStatus(String executiveId) async {
+    driverCurrentStatus=await getExecutiveStock(executiveId);
+    notifyListeners();
+  }
+  Future<DriverStock?> getExecutiveStock(String executiveId) async {
+
+    try {
+
+      QuerySnapshot stockSnapshot = await db
+          .collection("STOCKS")
+          .where("TYPE", isEqualTo: "Sales Executive")
+      .where("TYPE_ID", isEqualTo: executiveId)
+          // .where("ROUTE", arrayContains: routeNumber)
+          .get();
+
+      if (stockSnapshot.docs.isEmpty) {
+        // print("No driver stock found for staffId: $staffId");
+
+        return null;
+      }
+
+      var driverDoc = stockSnapshot.docs.first;
+      Map<String, dynamic> driverData = driverDoc.data() as Map<String, dynamic>;
+      print(" driver stock found for staffId: $driverDoc");
+      String driverId = driverData["TYPE_ID"] ?? "";
+      String driverName = driverData["TYPE_NAME"] ?? "";
+      String regionId = driverData["REGION_ID"] ?? "";
+      String regionName = driverData["REGION_NAME"] ?? "";
+      List<String> routes = List<String>.from(driverData["ROUTE"] ?? []);
+      List<String> routeIds = List<String>.from(driverData["ROUTE_ID"] ?? []);
+      int filledStock = driverData["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+      int emptyStock = driverData["EMPTY_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+      DateTime lastUpdated = driverData["LAST_UPDATED"] is Timestamp
+          ? (driverData["LAST_UPDATED"] as Timestamp).toDate()
+          : DateTime.now();
+
+      QuerySnapshot productsSnapshot = await db
+          .collection("STOCKS")
+          .doc(driverDoc.id)
+          .collection("PRODUCTS")
+          .get();
+
+      List<StockItem> petBottles = [];
+      List<StockItem> accessories = [];
+      List<StockItem> others = [];
+
+      for (var productDoc in productsSnapshot.docs) {
+        Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+        StockItem item = StockItem.fromMap(productData);
+
+        switch (item.categoryName) {
+          case "Pet Bottles":
+            petBottles.add(item);
+            break;
+          case "Accessories":
+            accessories.add(item);
+            break;
+          case "Others":
+            others.add(item);
+            break;
+          default:
+          // others.add(item);
+            break;
+        }
+      }
+      notifyListeners();
+      return DriverStock(
+        driverId: driverId,
+        driverName: driverName,
+        regionId: regionId,
+        regionName: regionName,
+        routes: routes,
+        routeIds: routeIds,
+        filledFiveGallonStock: filledStock,
+        emptyFiveGallonStock: emptyStock,
+        petBottles: petBottles,
+        accessories: accessories,
+        others: others,
+        lastUpdated: lastUpdated,
+      );
+
+    } catch (e, stackTrace) {
+      print("Error fetching driver stock: $e");
+      print("StackTrace: $stackTrace");
+      return null;
+    }
+  }
+  int totalDamagedCount = 0;
+  Future<void> getDamageData(String route) async {
+    try {
+      int totalFilledDamage = 0;
+      int totalEmptyDamage = 0;
+      totalDamagedCount=0;
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+
+      QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
+      // .where("ROUTE_NUMBER", arrayContains: currentStaffDetails?.staffRoute)
+          .where("ROUTE_NUMBER", isEqualTo: route)
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+
+        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+          totalFilledDamage += (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
+        }
+
+        if (data['EMPTY_FIVE_GALLON_BOTTLE'] != null) {
+          totalEmptyDamage += (data['EMPTY_FIVE_GALLON_BOTTLE'] as num).toInt();
+        }
+      }
+
+      int totalDamagedBottles = totalFilledDamage + totalEmptyDamage;
+
+    totalDamagedCount = totalDamagedBottles;
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching damage data $e");
+    }
+  }
 }
   class UpdateButtonState {
     static bool isProcessing = false;
