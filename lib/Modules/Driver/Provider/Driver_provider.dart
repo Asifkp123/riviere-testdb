@@ -3356,8 +3356,8 @@ class DriverProvider with ChangeNotifier {
         others: others,
         lastUpdated: lastUpdated,
       );
-      getDamageData();
-      notifyListeners();
+      // getDamageData();
+      // notifyListeners();
     } catch (e, stackTrace) {
       print("Error fetching driver stock: $e");
       print("StackTrace: $stackTrace");
