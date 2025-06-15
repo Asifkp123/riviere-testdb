@@ -17,6 +17,7 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/containerWidgets/fileed_emptyGallonBottles_Widget.dart';
 import 'package:riviere/Widgets/containerWidgets/petbottlesDropdownContainerTransfer.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../Admin(web)/models/adminModels.dart';
@@ -880,7 +881,7 @@ class SalesExecutiveDropdown extends StatelessWidget {
 
 class RouteSelectionWidget extends StatefulWidget {
   final double width;
-  final String routeNumber;  // Add parameter to receive driver's route
+  final String routeNumber;
 
   const RouteSelectionWidget({
     Key? key,
@@ -894,12 +895,13 @@ class RouteSelectionWidget extends StatefulWidget {
 
 class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
   bool _routesLoaded = false;
+  String? _savedRoute;
 
   @override
   void initState() {
     super.initState();
+    _loadSavedRoute();
 
-    // Load routes only once when the widget initializes
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_routesLoaded) {
         final provider = Provider.of<DriverProvider>(context, listen: false);
@@ -911,7 +913,12 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
       }
     });
   }
-
+  _loadSavedRoute() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _savedRoute = prefs.getString('route') ?? '';
+    });
+  }
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -921,9 +928,9 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
       ),
       child: Consumer<DriverProvider>(
         builder: (context, provider, child) {
-          // Filter out the driver's own route from the assigned routes
+
           List<String> filteredRoutes = provider.assignedRoutes
-              .where((route) => route != widget.routeNumber)
+              .where((route) => route != (_savedRoute ?? ''))
               .toList();
 
           return Autocomplete<String>(

@@ -97,7 +97,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                     value.setSelectedIndex(index);
                     switch(index){
                       case 1:
-                        // value. getApprovedStockTransfers();
+                        value.setTabIndex(0);
                         break;
                       case 2:
                         DateTime day = DateTime.now();

@@ -2986,6 +2986,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> getWarehousePending() async {
     try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? staffRegionId = prefs.getString('staffRegionId');
       loadedOnlyPendingListForInventory.clear();
       unloadedOnlyPendingListForInventory.clear();
       loadedAndUnloadedListForInventory.clear();
@@ -2994,6 +2996,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .collection('STOCK_TRANSFER')
           .where("TRANSFER_STATUS", isEqualTo: "Pending")
           .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
+          .where("TRANSFER_TO_ID", isEqualTo: staffRegionId)
           .where("TYPE", isEqualTo: "wareHouse")
           .snapshots()
           .listen((QuerySnapshot snapshot) {

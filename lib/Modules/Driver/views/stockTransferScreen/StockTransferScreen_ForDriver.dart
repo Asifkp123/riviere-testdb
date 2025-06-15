@@ -109,13 +109,13 @@ class stockTransferScreenForDriver extends StatelessWidget {
                             width: 250,
                             alignment: Alignment.topLeft,
                             child: TabBar(
-                              onTap: (index) {
+                              onTap: (index) async{
                                 provider.setTabIndex(index);
 
                                 if (index == 0) {
-                                  provider.getStockTransferPending();
+                               // await   provider.getStockTransferPending();
                                 } else if (index == 1) {
-                                  provider.getStockTransferApproved();
+                                  await provider.getStockTransferApproved();
                                 }
                               },
                               isScrollable: false,
