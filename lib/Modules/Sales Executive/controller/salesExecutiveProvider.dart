@@ -6490,7 +6490,7 @@ notifyListeners();
 
       var driverDoc = stockSnapshot.docs.first;
       Map<String, dynamic> driverData = driverDoc.data() as Map<String, dynamic>;
-      print(" driver stock found for staffId: $driverDoc");
+      print(" driver stock found for staffId: ${driverDoc.id}");
       String driverId = driverData["TYPE_ID"] ?? "";
       String driverName = driverData["TYPE_NAME"] ?? "";
       String regionId = driverData["REGION_ID"] ?? "";

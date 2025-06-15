@@ -309,7 +309,7 @@ class BottomNavigation extends StatelessWidget {
                           case 4:
 
                           saleExPro.getDamageData(saleExPro.selectedRoute);
-                          saleExPro.getExecutiveStock(userId);
+                          saleExPro. fetchVehicleStatus(userId);
                           break;
                         default:
                           break;
