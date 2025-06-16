@@ -626,7 +626,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                       ),
                       sizedBoxWT10,
                       Text_Widget(
-                        text: "Service Agreements 77",
+                        text: "Service Agreements ",
                         fontSize: font14,
                       ),
                       const Spacer(),

@@ -2180,6 +2180,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
               ),
               bottomNavigationBar: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                /// details page stock transfer
                 child:  PrimaryButton_Widget(
                   text: 'Continue',
                   onPressed: () {
@@ -2191,7 +2192,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                     if (value.staffType.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text("Please select a type"),
+                          content: Text("Please select Route or Executive"),
                           duration: Duration(seconds: 3),
                           backgroundColor: Colors.red,
                         ),

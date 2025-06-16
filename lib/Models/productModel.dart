@@ -48,6 +48,14 @@ class ProductModel {
       this.offPrice,
       this.region,
       );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+          other is ProductModel && runtimeType == other.runtimeType && productId == other.productId;
+
+  @override
+  int get hashCode => productId.hashCode;
 }
 
 class ExistingProductModel {
@@ -131,4 +139,20 @@ class SerialNumberModel {
 
     };
   }
+}
+
+class ProductStockModel {
+  String productId;
+  String productName;
+  String categoryId;
+  String categoryName;
+  int stockCount;
+
+  ProductStockModel(
+      this.productId,
+      this.productName,
+      this.categoryId,
+      this.categoryName,
+      this.stockCount,
+      );
 }

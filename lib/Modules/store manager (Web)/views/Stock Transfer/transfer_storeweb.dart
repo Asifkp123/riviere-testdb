@@ -2097,7 +2097,6 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 }
                               }
 
-                              // Check unloaded pet bottles and accessories
                               if (!hasAtLeastOneCount) {
                                 for (var item in provider.unloadedList) {
                                   if ((int.tryParse(item.controller.text) ?? 0) > 0) {
@@ -2108,7 +2107,6 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                               }
 
                               if (hasAtLeastOneCount) {
-                                // *** MISSING PART - Others category products process ചെയ്യുക ***
                                 List<Map<String, dynamic>> loadedOthersData = provider.loadingList
                                     .where((item) =>
                                 item.productCategory == "Others" &&
@@ -2131,7 +2129,6 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 })
                                     .toList();
 
-                                // Process loaded pet bottles
                                 List<Map<String, dynamic>> loadedPetBottleData = provider.loadingList
                                     .where((item) =>
                                 item.productCategory == "Pet Bottles" &&
@@ -2143,7 +2140,6 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 })
                                     .toList();
 
-                                // Process loaded accessories - only if they have quantity > 0
                                 List<Map<String, dynamic>> loadedAccessoriesData = provider.loadingList
                                     .where((item) =>
                                 item.productCategory == "Accessories" &&
@@ -2155,7 +2151,6 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 })
                                     .toList();
 
-                                // Process unloaded pet bottles - only if they have quantity > 0
                                 List<Map<String, dynamic>> unloadedPetBottleData = provider.unloadedList
                                     .where((item) =>
                                 item.productCategory == "Pet Bottles" &&
@@ -2166,8 +2161,6 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   'productCategory': 'Pet Bottles',
                                 })
                                     .toList();
-
-                                // Process unloaded accessories - only if they have quantity > 0
                                 List<Map<String, dynamic>> unloadedAccessoriesData = provider.unloadedList
                                     .where((item) =>
                                 item.productCategory == "Accessories" &&
@@ -2179,37 +2172,34 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 })
                                     .toList();
 
-                                // Create or update the otherProducts map
                                 Map<String, dynamic> otherProducts = provider.stockTransferData?.otherProducts != null
                                     ? Map<String, dynamic>.from(provider.stockTransferData!.otherProducts as Map<String, dynamic>)
                                     : {};
 
-                                // Update the LOADED list in otherProducts - INCLUDING Others category
                                 otherProducts['LOADED'] = [
                                   ...(otherProducts['LOADED'] as List<dynamic>? ?? [])
                                       .where((product) =>
                                   product is Map &&
                                       product['productCategory']?.toString() != 'Pet Bottles' &&
                                       product['productCategory']?.toString() != 'Accessories' &&
-                                      product['productCategory']?.toString() != 'Others') // *** Others ഉം filter ചെയ്യുക ***
+                                      product['productCategory']?.toString() != 'Others')
                                       .toList(),
                                   ...loadedPetBottleData,
                                   ...loadedAccessoriesData,
-                                  ...loadedOthersData, // *** Others data add ചെയ്യുക ***
+                                  ...loadedOthersData,
                                 ];
 
-                                // Update the UNLOADED list in otherProducts - INCLUDING Others category
                                 otherProducts['UNLOADED'] = [
                                   ...(otherProducts['UNLOADED'] as List<dynamic>? ?? [])
                                       .where((product) =>
                                   product is Map &&
                                       product['productCategory']?.toString() != 'Pet Bottles' &&
                                       product['productCategory']?.toString() != 'Accessories' &&
-                                      product['productCategory']?.toString() != 'Others') // *** Others ഉം filter ചെയ്യുക ***
+                                      product['productCategory']?.toString() != 'Others')
                                       .toList(),
                                   ...unloadedPetBottleData,
                                   ...unloadedAccessoriesData,
-                                  ...unloadedOthersData, // *** Others data add ചെയ്യുക ***
+                                  ...unloadedOthersData,
                                 ];
 
                                 // Update the stock transfer data

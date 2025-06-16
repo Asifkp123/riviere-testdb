@@ -81,53 +81,53 @@ class IssueListScreen extends StatelessWidget {
         }
 
         if (controller.pendingserviceRequests.isEmpty) {
-          return const Center(child: Text("No Pending Service Requests"));
+          return const Center(child: Padding(
+            padding: EdgeInsets.only(top: 20),
+            child: Text("No Pending Service Requests"),
+          ));
         }
 
-        return Expanded(
+        return ListView.builder(
+          physics: const ScrollPhysics(),
+          shrinkWrap: true,
+          itemCount: controller.pendingserviceRequests.length,
+          itemBuilder: (context, index) {
+            final request = controller.pendingserviceRequests[index];
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+              child: InkWell(
+                onTap: () {
+                  if (request.requestStatus == 'PENDING') {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) =>
+                              ServiceScreenForPhoneOrders(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request ,)),
+                    );
+                  }
+                  else if (request.requestStatus  == 'SERVICED') {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) =>  ServicedForServicedList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request)),
+                    );
+                  }
+                  else if (request.requestStatus == 'RETURNED FROM STORE') {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) =>
+                              ServiceAgreementForStandBySecond(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:request.serviceRequestId)),
+                    );
+                  }
 
-          child: ListView.builder(
-            physics: const NeverScrollableScrollPhysics(),
-            shrinkWrap: true,
-            itemCount: controller.pendingserviceRequests.length,
-            itemBuilder: (context, index) {
-              final request = controller.pendingserviceRequests[index];
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                child: InkWell(
-                  onTap: () {
-                    if (request.requestStatus == 'PENDING') {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) =>
-                                ServiceScreenForPhoneOrders(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request ,)),
-                      );
-                    }
-                    else if (request.requestStatus  == 'SERVICED') {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) =>  ServicedForServicedList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request)),
-                      );
-                    }
-                    else if (request.requestStatus == 'RETURNED FROM STORE') {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) =>
-                                ServiceAgreementForStandBySecond(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:request.serviceRequestId)),
-                      );
-                    }
-
-                  },
-                  child: IssueCard(
-                    request: request,
-                  ),
+                },
+                child: IssueCard(
+                  request: request,
                 ),
-              );
-            },
-          ),
+              ),
+            );
+          },
         );
       },
     );

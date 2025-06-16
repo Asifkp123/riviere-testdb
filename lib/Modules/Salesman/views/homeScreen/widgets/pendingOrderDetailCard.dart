@@ -7,12 +7,14 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/sale%20Cancel%20Page.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/salesDetailsForShareToDriver.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/updateDeliveryTimeButton.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Widgets/AlertBoxes/alertBox_Approved.dart';
 import '../../../../Sales Executive/models/EnquiryModel.dart';
@@ -37,7 +39,7 @@ class PendingOrderDetailCard extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
+    SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
     return Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
       builder: (context12,salesmanPro,salesmanHomePro,child) {
         return InkWell(
@@ -52,6 +54,9 @@ class PendingOrderDetailCard extends StatelessWidget {
             try {
               switch (salesmanHomePro.selectedStatusCategory) {
                 case "Pending":
+                  final prefs = await SharedPreferences.getInstance();
+                  String? route =  prefs.getString('route');
+                  salesmanPro.checkStockAvailable(route!);
                   salesmanPro.toggleDismiss();
                   salesmanPro.clearExtraAgreementControllers();
                   salesmanPro.clearReturnControllers();
@@ -61,6 +66,10 @@ class PendingOrderDetailCard extends StatelessWidget {
                   salesmanPro.notifyAgreementPdf(false);
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                   if (customerDetailsModel != null) {
+                    final prefs = await SharedPreferences.getInstance();
+                    var regionId = prefs.getString("regionId");
+                    salesExecutivePro.clearQrControllers();
+                    salesExecutivePro.checkStockAvailable(addedById,regionId!);
                     salesmanPro.showOtherProducts(customerDetailsModel);
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                     salesmanPro.notifySalesShowCount(customerDetailsModel);
@@ -225,7 +234,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
+    SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
     return Consumer3<SalesManProvider,SalesmenHomescreenProvider,DriverProvider>(
       builder: (context12,salesmanPro,salesmanHomePro,driverPro,child) {
         return InkWell(
@@ -249,6 +258,10 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   salesmanPro.notifyAgreementPdf(false);
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                   if (customerDetailsModel != null) {
+                    final prefs = await SharedPreferences.getInstance();
+                    var regionId = prefs.getString("regionId");
+                    salesExecutivePro.clearQrControllers();
+                    salesExecutivePro.checkStockAvailable(addedById,regionId!);
                     salesmanPro.showOtherProducts(customerDetailsModel);
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                     salesmanPro.notifySalesShowCount(customerDetailsModel);
@@ -423,6 +436,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
     return Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
         builder: (context12,salesmanPro,salesmanHomePro,child) {
         return InkWell(
@@ -440,6 +454,10 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             salesmanPro.notifyAgreementPdf(false);
             var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId);
             if (customerDetailsModel != null) {
+              final prefs = await SharedPreferences.getInstance();
+              var regionId = prefs.getString("regionId");
+              salesExecutivePro.clearQrControllers();
+              salesExecutivePro.checkStockAvailable(addedById,regionId!);
               salesmanPro.showOtherProducts(customerDetailsModel);
               salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
               salesmanPro.notifySalesShowCount(customerDetailsModel);

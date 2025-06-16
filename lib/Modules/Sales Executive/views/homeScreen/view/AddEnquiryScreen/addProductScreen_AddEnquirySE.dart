@@ -77,11 +77,11 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                       print('   - ${product.productName}');
                     }
 
-                    bool hasQRProducts = saleValue.checkForQRRequiredProducts();
+                    bool hasQRProducts = saleValue.checkForQRRequiredProducts(saleValue.accessoriesList);
                     if (hasQRProducts) {
-                      saleValue.startQRScanningProcess();
+                      saleValue.startQRScanningProcess(saleValue.accessoriesList);
                       Future.delayed(Duration(milliseconds: 100), () {
-                        saleValue.showQRDialog(context).then((_) {
+                        saleValue.showQRDialog(context,saleValue.accessoriesList).then((_) {
                         });
                       });
                     } else {

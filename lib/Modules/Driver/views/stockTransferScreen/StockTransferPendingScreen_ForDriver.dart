@@ -32,10 +32,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-//
-// WidgetsBinding.instance.addPostFrameCallback((_) {
-//       Provider.of<DriverProvider>(context, listen: false).getStockTransferDriver();
-//     });
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<DriverProvider>(
@@ -120,150 +117,143 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
             // loaded list..........
 
               sizedBoxHT15,
-            value1.loadedOnlyList.isEmpty && value1.unloadedOnlyList.isEmpty && value1.loadedAndUnloadedList.isEmpty
-                ? Center(child: Text("Pending list empty"))
-                :
-            ListView.separated(
-              physics: NeverScrollableScrollPhysics(),
-              shrinkWrap: true,
-              itemCount: value1.filteredLoadedOnlyList.length,
-              itemBuilder: (context, index) {
-                var item = value1.filteredLoadedOnlyList[index];
-                final bool isApproving = value1.isItemBeingApproved(item.id??"");
 
-                bool isReceivingDriver = value1.currentStaffDetails?.
-                staffRoute.contains(item.transferToRouteNumber) ?? false;
-                bool isStoreOperatorOrManager = (item.addedByType == "Store Operator"||
-                    item.addedByType == "Store Manager");
-                bool isPendingTransfer = item.transferStatus == "Pending";
+            Consumer<DriverProvider>(
+                builder: (context1,value1,child) {
+                return  value1.loadedOnlyList.isEmpty && value1.unloadedOnlyList.isEmpty && value1.loadedAndUnloadedList.isEmpty
+                    ? Center(child: Text("Pending list empty"))
+                    :
+                  ListView.separated(
+                  physics: NeverScrollableScrollPhysics(),
+                  shrinkWrap: true,
+                  itemCount: value1.filteredLoadedOnlyList.length,
+                  itemBuilder: (context, index) {
+                    var item = value1.filteredLoadedOnlyList[index];
+                    final bool isApproving = value1.isItemBeingApproved(item.id??"");
+
+                    bool isReceivingDriver = value1.currentStaffDetails?.
+                    staffRoute.contains(item.transferToRouteNumber) ?? false;
+                    bool isStoreOperatorOrManager = (item.addedByType == "Store Operator"||
+                        item.addedByType == "Store Manager");
+                    bool isPendingTransfer = item.transferStatus == "Pending";
 
 
-                DateTime addedDate = value1.getFormattedDateTime(item.addedDate);
-                String formattedDate = value1.formatDateForUI(addedDate);
-                String formattedTime = value1.formatTimeForUI(addedDate);
+                    DateTime addedDate = value1.getFormattedDateTime(item.addedDate);
+                    String formattedDate = value1.formatDateForUI(addedDate);
+                    String formattedTime = value1.formatTimeForUI(addedDate);
 
-                return Container(
-                  margin: EdgeInsets.symmetric(vertical: 12 ),
-                  padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: item.addedByType == "Store Operator"
-                        ? yellowFFEB
-                        : const Color(0xFFDBF3FF),
+                    return Container(
+                      margin: EdgeInsets.symmetric(vertical: 12 ),
+                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+                      decoration: BoxDecoration(
+                        color: item.addedByType == "Store Operator"
+                            ? yellowFFEB
+                            : const Color(0xFFDBF3FF),
 
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: grey.withOpacity(0.1),
-                        spreadRadius: 0.8,
-                        blurRadius: 1.8,
-                        offset: const Offset(0, 1),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: grey.withOpacity(0.1),
+                            spreadRadius: 0.8,
+                            blurRadius: 1.8,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      child: Column(
                         children: [
-                          SizedBox(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              SizedBox(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Icon( CupertinoIcons.arrow_up_circle_fill,color: Colors.green,size: 20,),
-                                    sizedBoxWT5,
+                                    Row(
+                                      children: [
+                                        Icon( CupertinoIcons.arrow_up_circle_fill,color: Colors.green,size: 20,),
+                                        sizedBoxWT5,
+                                        Text_Widget(
+                                          text: item.addedByType == "Driver"
+                                              ? (isReceivingDriver
+                                              ? "Transfer From: Route ${item.routeNumber ?? ''}"
+                                              : (item.transferTo == "Sales Executive"
+                                              ? "Transfer To: ${item.executiveName ?? 'Executive'}"
+                                              : "Transfer To: Route ${item.transferToRouteNumber ?? ''}"))
+                                              : (item.transferTo == "Sales Executive"
+                                              ? "Transfer To: ${item.executiveName ?? 'Executive'}"
+                                              : "Transfer To: Route ${item.routeNumber ?? ''}"),
+                                          fontSize: font15,
+                                          fontweight: wt500,
+                                        ),
+                                      ],
+                                    ),
                                     Text_Widget(
-                                      text: item.addedByType == "Driver"
-                                          ? (isReceivingDriver
-                                          ? "Transfer From: Route ${item.routeNumber ?? ''}"
-                                          : (item.transferTo == "Sales Executive"
-                                          ? "Transfer To: ${item.executiveName ?? 'Executive'}"
-                                          : "Transfer To: Route ${item.transferToRouteNumber ?? ''}"))
-                                          : (item.transferTo == "Sales Executive"
-                                          ? "Transfer To: ${item.executiveName ?? 'Executive'}"
-                                          : "Transfer To: Route ${item.routeNumber ?? ''}"),
-                                      fontSize: font15,
+                                      text: formattedDate,
+                                      fontSize: font14,
                                       fontweight: wt500,
                                     ),
                                   ],
                                 ),
-                                Text_Widget(
-                                  text: formattedDate,
-                                  fontSize: font14,
-                                  fontweight: wt500,
+                              ),
+                              SizedBox(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text_Widget(
+                                      text: item.transferStatus??'no status',
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                      color: red30000,
+                                    ),
+                                    Text_Widget(
+                                      text: formattedTime,
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                      color: grey5454,
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                          SizedBox(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text_Widget(
-                                  text: item.transferStatus??'no status',
-                                  fontSize: font14,
-                                  fontweight: wt500,
-                                  color: red30000,
-                                ),
-                                Text_Widget(
-                                  text: formattedTime,
-                                  fontSize: font14,
-                                  fontweight: wt500,
-                                  color: grey5454,
-                                ),
-                              ],
-                            ),
+                          StockTransferContainer_Widget(
+                            title: 'Loaded',
+                            filledCount: item.fiveGallonBottle?? 0,
+                            emptyCount: item.emptyFiveGallonBottle ?? 0,
+                            items: item.otherProducts != null
+                                ? item.otherProducts!.entries.map<Map<String, String>>((entry) {
+                              var product = entry.value;
+                              return {
+                                'label': product['productName'] ?? "Unknown",
+                                'count': product['quantity'].toString(),
+                              };
+                            }).toList()
+                                : [],
+                            icon: CupertinoIcons.arrow_up_circle_fill,
+                            color: greenA140,
+                            backgroundColor: warehouseinnerCardBackground ?? greenFFCC,
                           ),
+                          sizedBoxHT10,
+                          (isReceivingDriver || isStoreOperatorOrManager) && isPendingTransfer
+                              ?  PrimaryButton_Widget(
+                            text:'Approve',
+                            backgroundColor: blue8ED0,
+                            width: width / 1,
+                            height: height / 18,
+                            onPressed: () {
+                              showDeactivationDialog(context,item);
+                            },
+                          ):SizedBox()
                         ],
                       ),
-                      StockTransferContainer_Widget(
-                        title: 'Loaded',
-                        filledCount: item.fiveGallonBottle?? 0,
-                        emptyCount: item.emptyFiveGallonBottle ?? 0,
-                        items: item.otherProducts != null
-                            ? item.otherProducts!.entries.map<Map<String, String>>((entry) {
-                          var product = entry.value;
-                          return {
-                            'label': product['productName'] ?? "Unknown",
-                            'count': product['quantity'].toString(),
-                          };
-                        }).toList()
-                            : [],
-                        icon: CupertinoIcons.arrow_up_circle_fill,
-                        color: greenA140,
-                        backgroundColor: warehouseinnerCardBackground ?? greenFFCC,
-                      ),
-                      sizedBoxHT10,
-                      value1.isItemLoading(item.id??'')
-                  ? Center(
-                  child: SizedBox(
-                  height: 30,
-                  width: 30,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: blue8ED0,
-                  ),
-                ),
-                ):
-
-                      (isReceivingDriver || isStoreOperatorOrManager) && isPendingTransfer
-                          ?  PrimaryButton_Widget(
-                        text: isApproving ? 'Approved' : 'Approve',
-                        backgroundColor: blue8ED0,
-                        width: width / 1,
-                        height: height / 18,
-                        onPressed: () {
-                          showDeactivationDialog(context,item);
-                        },
-                      ):SizedBox()
-                    ],
-                  ),
+                    );
+                  },
+                  separatorBuilder: (context, index) {
+                    return sizedBoxHT10;
+                  },
                 );
-              },
-              separatorBuilder: (context, index) {
-                return sizedBoxHT10;
-              },
+              }
             ),
 
 
@@ -607,13 +597,87 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
 }
 
 
+// void showDeactivationDialog(BuildContext context, StockTransferClass item) {
+//   final driverProvider = Provider.of<DriverProvider>(context, listen: false);
+//   final storeManagerProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+//
+//   showDialog(
+//     context: context,
+//     builder: (context) => AlertDialog(
+//       backgroundColor: whiteFFFF,
+//       title: Text(
+//         "Confirm Transfer",
+//         style: GoogleFonts.poppins(fontWeight: wt400),
+//       ),
+//       content: Text(
+//         "Do you want to confirm this transfer?",
+//         style: GoogleFonts.poppins(color: Colors.black),
+//       ),
+//       actions: [
+//         Consumer<StoreManagerWebProvider>(
+//           builder: (context, storeManagerProvider, child) {
+//             // Condition check for loading state
+//             bool isLoading = item.addedByType == "Driver"
+//                 ? (driverProvider.isCancellingDriverApp || driverProvider.isApprovingDriverApp)
+//                 : storeManagerProvider.isCancelling; // warehouse cancel loading
+//
+//             return isLoading
+//                 ? CircularProgressIndicator()
+//                 : SecondaryButton_Widget(
+//               text: "Cancel",
+//               onPressed: () async {
+//                 // Check transfer type for cancel operation
+//                 if (item.addedByType == "Driver") {
+//                   await driverProvider.cancelRouteTransfer(item.transferId ?? '');
+//                 } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+//                   await storeManagerProvider.cancelRouteTransfer(item.transferId ?? '');
+//                 }
+//                 Navigator.pop(context);
+//               },
+//             );
+//           },
+//         ),
+//         Consumer<StoreManagerWebProvider>(
+//           builder: (context, storeManagerProvider, child) {
+//             // Condition check for loading state
+//             bool isLoading = item.addedByType == "Driver"
+//                 ? driverProvider.isApprovingDriverApp
+//                 : storeManagerProvider.isApproving; // warehouse approve loading
+//
+//             return isLoading
+//                 ? CircularProgressIndicator()
+//                 : PrimaryButton_Widget(
+//               text: "Ok",
+//               onPressed: () async {
+//                 await driverProvider.approveTransfer(item);
+//
+//                 // Condition check for transfer type
+//                 if (item.addedByType == "Driver") {
+//                   // Driver-to-Driver transfer
+//                   await driverProvider.updateDriverApproval(item.transferId ?? '');
+//                   print("Driver-to-Driver transfer approved");
+//                 } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+//                   // Warehouse-to-Warehouse transfer
+//                   await storeManagerProvider.updateDriverApproval(item.transferId ?? '');
+//                   print("Warehouse-to-route transfer approved");
+//                 }
+//
+//                 Navigator.pop(context);
+//               },
+//             );
+//           },
+//         )
+//       ],
+//     ),
+//   );
+// }
 void showDeactivationDialog(BuildContext context, StockTransferClass item) {
-  final driverProvider = Provider.of<DriverProvider>(context, listen: false);
-  final storeManagerProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-
   showDialog(
     context: context,
-    builder: (context) => AlertDialog(
+    barrierDismissible: true,
+      builder: (context) => WillPopScope(
+    onWillPop: () async => false,
+    child: AlertDialog(
       backgroundColor: whiteFFFF,
       title: Text(
         "Confirm Transfer",
@@ -624,64 +688,83 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
         style: GoogleFonts.poppins(color: Colors.black),
       ),
       actions: [
-        Consumer<StoreManagerWebProvider>(
-          builder: (context, storeManagerProvider, child) {
-            // Condition check for loading state
-            bool isLoading = item.transferTo == "Route"
-                ? (driverProvider.isCancellingDriver || driverProvider.isApprovingDriver)
-                : storeManagerProvider.isCancelling; // warehouse cancel loading
+        Consumer2<DriverProvider, StoreManagerWebProvider>(
+          builder: (context, driverProv, storeManagerProv, child) {
+            bool isOkLoading = driverProv.isItemLoading(item.id ?? '') ||
+                (item.addedByType == "Driver"
+                    ? driverProv.isApprovingDriverApp
+                    : (storeManagerProv.isApproving || storeManagerProv.isApprovingDriverStoreManager));
 
-            return isLoading
-                ? CircularProgressIndicator()
-                : SecondaryButton_Widget(
-              text: "Cancel",
-              onPressed: () async {
-                // Check transfer type for cancel operation
-                if (item.transferTo == "Route") {
-                  await driverProvider.cancelRouteTransfer(item.transferId ?? '');
-                } else {
-                  await storeManagerProvider.cancelTransfer(item.transferId ?? '');
-                }
-                Navigator.pop(context);
-              },
+            bool isCancelLoading = item.addedByType == "Driver"
+                ? driverProv.isCancellingDriverApp
+                : storeManagerProv.isCancelling;
+
+            if (isOkLoading) {
+              if (driverProv.isItemLoading(item.id ?? '')) {
+                return Center(
+                  child: Image.asset(
+                    'assets/loading.gif',
+                    scale: 5,
+                  ),
+                );
+              }
+
+              return Center(
+                child: Image.asset(
+                  'assets/loading.gif',
+                  scale: 5,
+                ),
+              );
+            }
+
+            return Row(
+              children: [
+                Expanded(
+                  child: isCancelLoading
+                      ? Center(
+                    child: Image.asset(
+                      'assets/loading.gif',
+                      scale: 5,
+                    ),
+                  )
+                      : SecondaryButton_Widget(
+                    text: "Cancel",
+                    onPressed: () async {
+                      if (item.addedByType == "Driver") {
+                        await driverProv.cancelRouteTransfer(item.transferId ?? '');
+                      } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                        await storeManagerProv.cancelRouteTransfer(item.transferId ?? '');
+                      }
+                      Navigator.pop(context);
+                    },
+                  ),
+                ),
+                sizedBoxWT10,
+                Expanded(
+                  child: PrimaryButton_Widget(
+                    text: "Ok",
+                    onPressed: () async {
+                      await driverProv.approveTransfer(item);
+                      if (item.addedByType == "Driver") {
+
+                        await driverProv.updateDriverApproval(item.transferId ?? '');
+                      } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                        await storeManagerProv.updateDriverApproval(item.transferId ?? '',context);
+                      }
+
+                      Navigator.pop(context);
+                    },
+                  ),
+                ),
+              ],
             );
           },
         ),
-        Consumer<StoreManagerWebProvider>(
-          builder: (context, storeManagerProvider, child) {
-            // Condition check for loading state
-            bool isLoading = item.transferTo == "Route"
-                ? driverProvider.isApprovingDriver
-                : storeManagerProvider.isApproving; // warehouse approve loading
-
-            return isLoading
-                ? CircularProgressIndicator()
-                : PrimaryButton_Widget(
-              text: "Ok",
-              onPressed: () async {
-                await driverProvider.approveTransfer(item);
-
-                // Condition check for transfer type
-                if (item.transferTo == "Route") {
-                  // Driver-to-Driver transfer
-                  await driverProvider.updateDriverApproval(item.transferId ?? '');
-                  print("Driver-to-Driver transfer approved");
-                } else {
-                  // Warehouse-to-Warehouse transfer
-                  await storeManagerProvider.updateWareHouseApproval(item.transferId ?? '');
-                  print("Warehouse-to-Warehouse transfer approved");
-                }
-
-                Navigator.pop(context);
-              },
-            );
-          },
-        )
       ],
     ),
+      )
   );
 }
-
 
 class DropDownButton_Widget extends StatefulWidget {
   final List<String> items;
