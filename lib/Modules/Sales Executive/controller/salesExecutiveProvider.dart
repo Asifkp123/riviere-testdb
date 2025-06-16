@@ -1968,6 +1968,12 @@ if(fromWhere == "NEW"){
     db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
         .doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
 
+    await db
+        .collection("STOCKS")
+        .doc(loginUserId).set({
+      "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-(facilityQuantity+depositQuantity)),
+    }, SetOptions(merge: true));
+
       // enquiryMap["PRODUCTS"]={
       //   "DEPOSIT":depositQuantity,
       //   "FACILITY":facilityQuantity,

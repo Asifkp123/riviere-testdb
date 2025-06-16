@@ -2982,6 +2982,11 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
                .set({
              "STOCK": FieldValue.increment(-dsrSaleCount),
            }, SetOptions(merge: true));
+           await db
+               .collection("STOCKS")
+               .doc(driverId).set({
+             "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-dsrSaleCount),
+           }, SetOptions(merge: true));
          }
 
          for (var product in selectedProducts) {
