@@ -16,7 +16,8 @@ import '../../Inventory_Screen.dart';
 import '../../controller/salesExecutiveProvider.dart';
 
 class VehicleStatusScreen extends StatelessWidget {
-  VehicleStatusScreen({super.key});
+  String userId,region,regionId;
+  VehicleStatusScreen({super.key,required this.userId,required this.region,required this.regionId});
   List<String> PetBottlesImages = [
     "assets/petBottles/petBottle.png",
     "assets/petBottles/petBottle.png",
@@ -483,11 +484,9 @@ class VehicleStatusScreen extends StatelessWidget {
                       );
                     }
                 ),
-                sizedBoxHT10,
+                sizedBoxHT15,
 
-                const SizedBox(
-                  height: 20,
-                ),
+
 
                 // Image.asset("assets/gif/truck.gif"),
                 // // TruckAnimationWidget(),
@@ -614,133 +613,136 @@ class VehicleStatusScreen extends StatelessWidget {
                 //   },
                 // ),
 
-                SizedBox(
-                  height: 13,
+                Consumer<SalesExecutiveProvider>(
+                    builder: (context34,salesExPro,child) {
+                    return InkWell(
+                      onTap: () {
+                        DateTime day=DateTime.now();
+                        DateTime firstDate = DateTime(day.year, day.month, day.day);
+                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                        salesExPro.fetchStockTransferReport(regionId,firstDate,endDate);
+                     callNext(InventoryScreen(), context);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.only(left: 15),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: blue8ED0,
+                        ),
+                        child: Row(
+                          children: [
+                            Image.asset(
+                              'assets/icons/inventory_Icon.png',
+                              scale: 2.5,
+                            ),
+                            sizedBoxWT10,
+                            Text_Widget(
+                              // text: 'Inventory',
+                              text: 'Transfer Report',
+                              fontSize: font14,
+                              fontweight: wt500,
+                              color: whiteFFFF,
+                            ),
+                            const Spacer(),
+                            IconButton(
+                              onPressed: () {
+                              },
+                              icon: Icon(Icons.navigate_next_outlined,
+                                  color: whiteFFFF, size: 17),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
                 ),
-                // InkWell(
-                //   onTap: () {
-                //     Navigator.push(
-                //       context,
-                //       MaterialPageRoute(builder: (context) => InventoryScreen()),
-                //     );
-                //   },
-                //   child: Container(
-                //     padding: const EdgeInsets.only(left: 15),
-                //     decoration: BoxDecoration(
-                //       borderRadius: BorderRadius.circular(8),
-                //       color: blue8ED0,
-                //     ),
-                //     child: Row(
-                //       children: [
-                //         Image.asset(
-                //           'assets/icons/inventory_Icon.png',
-                //           scale: 2.5,
-                //         ),
-                //         sizedBoxWT10,
-                //         Text_Widget(
-                //           text: 'Inventory',
-                //           fontSize: font14,
-                //           fontweight: wt500,
-                //           color: whiteFFFF,
-                //         ),
-                //         const Spacer(),
-                //         IconButton(
-                //           onPressed: () {
-                //             callNext(InventoryScreen(), context);
-                //           },
-                //           icon: Icon(Icons.navigate_next_outlined,
-                //               color: whiteFFFF, size: 17),
-                //         ),
-                //       ],
-                //     ),
-                //   ),
-                // ),
-                // sizedBoxHT15,
-                // InkWell(
-                //   onTap: () {
-                //     Navigator.push(
-                //       context,
-                //       MaterialPageRoute(
-                //           builder: (context) => ProductDistributionScreen()),
-                //     );
-                //   },
-                //   child: Container(
-                //     padding: const EdgeInsets.only(left: 15),
-                //     decoration: BoxDecoration(
-                //         borderRadius: BorderRadius.circular(8),
-                //         color: blueF3FF,
-                //         border: Border.all(
-                //           color: blue3F9D,
-                //         )),
-                //     child: Row(
-                //       children: [
-                //         Image.asset(
-                //           'assets/icons/production_distribution.png',
-                //           scale: 4.5,
-                //           color: blue3F9D,
-                //         ),
-                //         sizedBoxWT10,
-                //         Text_Widget(
-                //           text: 'Product Distribution',
-                //           fontSize: font14,
-                //           fontweight: wt500,
-                //           color: blue3F9D,
-                //         ),
-                //         const Spacer(),
-                //         IconButton(
-                //           onPressed: () {
-                //             callNext(ProductDistributionScreen(), context);
-                //           },
-                //           icon: Icon(Icons.navigate_next_outlined,
-                //               color: blue3F9D, size: 17),
-                //         ),
-                //       ],
-                //     ),
-                //   ),
-                // ),
-                // sizedBoxHT15,
-                // InkWell(
-                //   onTap: () {
-                //     Navigator.push(
-                //       context,
-                //       MaterialPageRoute(
-                //           builder: (context) => ProductionDistributionReport()),
-                //     );
-                //   },
-                //   child: Container(
-                //     padding: const EdgeInsets.only(left: 15),
-                //     decoration: BoxDecoration(
-                //         borderRadius: BorderRadius.circular(8),
-                //         color: blueF3FF,
-                //         border: Border.all(
-                //           color: blue3F9D,
-                //         )),
-                //     child: Row(
-                //       children: [
-                //         Image.asset(
-                //           'assets/icons/production_distribution_report.png',
-                //           scale: 4.5,
-                //           color: blue3F9D,
-                //         ),
-                //         sizedBoxWT10,
-                //         Text_Widget(
-                //           text: 'Product Distribution Report',
-                //           fontSize: font14,
-                //           fontweight: wt500,
-                //           color: blue3F9D,
-                //         ),
-                //         const Spacer(),
-                //         IconButton(
-                //           onPressed: () {
-                //             callNext(ProductionDistributionReport(), context);
-                //           },
-                //           icon: Icon(Icons.navigate_next_outlined,
-                //               color: blue3F9D, size: 17),
-                //         ),
-                //       ],
-                //     ),
-                //   ),
-                // ),
+                sizedBoxHT15,
+                Consumer<SalesExecutiveProvider>(
+                    builder: (context23,saleExPro,child) {
+                    return InkWell(
+                      onTap: () {
+                        saleExPro.clearDistributionControllers();
+                    callNext(const ProductDistributionScreen(), context);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.only(left: 15),
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8),
+                            color: blueF3FF,
+                            border: Border.all(
+                              color: blue3F9D,
+                            )),
+                        child: Row(
+                          children: [
+                            Image.asset(
+                              'assets/icons/production_distribution.png',
+                              scale: 4.5,
+                              color: blue3F9D,
+                            ),
+                            sizedBoxWT10,
+                            Text_Widget(
+                              text: 'Product Distribution',
+                              fontSize: font14,
+                              fontweight: wt500,
+                              color: blue3F9D,
+                            ),
+                            const Spacer(),
+                            IconButton(
+                              onPressed: () {
+                                // callNext(ProductDistributionScreen(), context);
+                              },
+                              icon: Icon(Icons.navigate_next_outlined,
+                                  color: blue3F9D, size: 17),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+                ),
+                sizedBoxHT15,
+                InkWell(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => ProductionDistributionReport()),
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.only(left: 15),
+                    decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: blueF3FF,
+                        border: Border.all(
+                          color: blue3F9D,
+                        )),
+                    child: Row(
+                      children: [
+                        Image.asset(
+                          'assets/icons/production_distribution_report.png',
+                          scale: 4.5,
+                          color: blue3F9D,
+                        ),
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text: 'Product Distribution Report',
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: blue3F9D,
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          onPressed: () {
+                            callNext(ProductionDistributionReport(), context);
+                          },
+                          icon: Icon(Icons.navigate_next_outlined,
+                              color: blue3F9D, size: 17),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
 
 
 

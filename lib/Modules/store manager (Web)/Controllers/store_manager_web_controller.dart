@@ -6537,6 +6537,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         throw Exception("Staff region ID not found");
       }
 
+      print("fjdfnnduvineru : ${currentStaffDetails?.staffRegionId }");
       QuerySnapshot warehouseQuery = await db.collection("STOCKS")
           .where("TYPE", isEqualTo: "WAREHOUSE")
           .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)

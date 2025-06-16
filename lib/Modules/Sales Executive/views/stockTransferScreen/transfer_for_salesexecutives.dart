@@ -106,7 +106,8 @@ class TransferForSalesExecutives extends StatelessWidget {
                       bottleText: value.fiveGallonList.isNotEmpty
                           ? value.fiveGallonList.first.productName
                           : 'loading.....',
-                      packageImagePath: 'assets/icons/package-received.png',
+                      packageImagePath:
+                      'assets/icons/package-received.png',
                       // bottleType: "FILLED",
                     ),
 

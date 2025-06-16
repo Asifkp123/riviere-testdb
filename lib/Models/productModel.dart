@@ -156,3 +156,16 @@ class ProductStockModel {
       this.stockCount,
       );
 }
+
+
+class SalesExecutiveDetailModel {
+  String staffId;
+  String staffName;
+  String staffPhone;
+
+  SalesExecutiveDetailModel(
+      this.staffId,
+      this.staffName,
+      this.staffPhone,
+      );
+}
