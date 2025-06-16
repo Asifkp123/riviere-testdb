@@ -5842,7 +5842,16 @@ notifyListeners();
   int get totalSelectedProductsCount => _selectedProductsForQR.length;
   int get remainingQRCount => _selectedProductsForQR.length - _currentQRIndex;
 
-  void startQRScanningProcess() {
+  clearQrControllers(){
+    serialNumberController.clear();
+    localSerialNumbers.clear();
+    _selectedProductsForQR.clear();
+    _localSerialNumbers.clear();
+    _currentQRIndex=0;
+    _isShowingQRDialog=false;
+   notifyListeners();
+  }
+  void startQRScanningProcess(List<ProductModel>productsList) {
     _selectedProductsForQR.clear();
     List<String> qrRequiredProducts = [
       " Used Hot & Cool Dispenser",
@@ -5850,7 +5859,7 @@ notifyListeners();
     ];
 
 
-    for (var product in accessoriesList) {
+    for (var product in productsList) {
       print("Product: '${product.productName}' - Selected: ${product.isSelected}");
       if (product.isSelected && qrRequiredProducts.contains(product.productName)) {
         bool alreadyScanned = _localSerialNumbers.any((serial) =>
@@ -5911,12 +5920,12 @@ notifyListeners();
     notifyListeners();
   }
 
-  bool checkForQRRequiredProducts() {
+  bool checkForQRRequiredProducts(List<ProductModel>productsList) {
     List<String> qrRequiredProducts = [
       " Used Hot & Cool Dispenser",
       " Fresh Hot & Cool Dispenser"
     ];
-    for (var product in accessoriesList) {
+    for (var product in productsList) {
       if (product.isSelected && qrRequiredProducts.contains(product.productName)) {
         return true;
       }
@@ -5924,15 +5933,15 @@ notifyListeners();
     return false;
   }
 
-  void checkAndTriggerQRProcess() {
-    if (checkForQRRequiredProducts()) {
-      startQRScanningProcess();
+  void checkAndTriggerQRProcess(List<ProductModel>productsList) {
+    if (checkForQRRequiredProducts(productsList)) {
+      startQRScanningProcess(productsList);
     }
   }
 
-  Future<void> showQRDialog(BuildContext context) async {
+  Future<void> showQRDialog(BuildContext context,List<ProductModel>productsList) async {
     if (_isShowingQRDialog && currentProductForQR != null) {
-      showQRScannerDialog(context);
+      showQRScannerDialog(context,productsList);
     } else {
       if (_isShowingQRDialog && currentProductForQR == null) {
         finishQRProcess(context: context);
@@ -6042,7 +6051,7 @@ notifyListeners();
     }
   }
 
-  void showQRScannerDialog(BuildContext context) {
+  void showQRScannerDialog(BuildContext context,List<ProductModel>productsList) {
     final currentProduct = currentProductForQR;
     serialNumberController.clear();
 
@@ -6186,7 +6195,7 @@ notifyListeners();
                       Expanded(
                         child: TextButton(
                           onPressed: () {
-                            _showCancelConfirmationDialog(context);
+                            _showCancelConfirmationDialog(context,productsList);
                           },
                           style: TextButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 12),
@@ -6210,7 +6219,7 @@ notifyListeners();
                         Expanded(
                           child: GestureDetector(
                             onTap: () {
-                              _skipCurrentProduct(context);
+                              _skipCurrentProduct(context,productsList);
                             },
                             onLongPressStart: (details) {
                               _showSkipTooltip(context, details.globalPosition);
@@ -6263,7 +6272,7 @@ notifyListeners();
                                 notifyListeners();
               
                                 if (context.mounted) {
-                                  showQRScannerDialog(context);
+                                  showQRScannerDialog(context,productsList);
                                 } else {
                                 }
                               } else {
@@ -6302,7 +6311,7 @@ notifyListeners();
       },
     );
   }
-  void _showCancelConfirmationDialog(BuildContext context) {
+  void _showCancelConfirmationDialog(BuildContext context,List<ProductModel>productsList) {
     int processedCount = _currentQRIndex;
     int remainingCount = _selectedProductsForQR.length - _currentQRIndex;
 
@@ -6311,7 +6320,7 @@ notifyListeners();
       builder: (BuildContext context) {
         return AlertDialog(
           backgroundColor: Colors.white,
-          title: const Text('Cancel QR Process'),
+          title: const Text('Cancel QR Process',),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -6345,7 +6354,7 @@ notifyListeners();
               onPressed: () {
                 Navigator.of(context).pop();
                 Navigator.of(context).pop();
-                _cancelAllQRProcess();
+                _cancelAllQRProcess(productsList);
               },
               child: const Text(
                 'Cancel All',
@@ -6357,19 +6366,23 @@ notifyListeners();
       },
     );
   }
-  void _cancelAllQRProcess() {
+  void _cancelAllQRProcess(List<ProductModel>productsList) {
     for (var product in _selectedProductsForQR) {
-      int index = accessoriesList.indexWhere((element) =>
-      element.productId == product.productId);
+      // int index = productsList.indexWhere((element) =>
+      // element.productId == product.productId);
 
-      if (index != -1) {
-        accessoriesList[index].isSelected = false;
-        accessoriesList[index].plans = 'Sale';
-        accessoriesList[index].salesCount = 0;
+        product.isSelected = false;
+        product.plans = 'Sale';
+        product.salesCount = 0;
         print("Unselected product: ${product.productName}");
-      }
+
     }
 
+    for(var product in productsList){
+      product.isSelected = false;
+      product.plans = 'Sale';
+      product.salesCount = 0;
+    }
     for (var product in _selectedProductsForQR) {
       _localSerialNumbers.removeWhere((serial) =>
       serial.productId == product.productId);
@@ -6383,15 +6396,15 @@ notifyListeners();
 
     notifyListeners();
   }
-  void _skipCurrentProduct(BuildContext context) {
+  void _skipCurrentProduct(BuildContext context,List<ProductModel>productsList) {
     if (currentProductForQR != null) {
-      int index = accessoriesList.indexWhere((element) =>
+      int index = productsList.indexWhere((element) =>
       element.productId == currentProductForQR!.productId);
 
       if (index != -1) {
-        accessoriesList[index].isSelected = false;
-        accessoriesList[index].plans = 'Sale';
-        accessoriesList[index].salesCount = 0;
+        productsList[index].isSelected = false;
+        productsList[index].plans = 'Sale';
+        productsList[index].salesCount = 0;
       }
 
       _selectedProductsForQR.removeAt(_currentQRIndex);
@@ -6405,7 +6418,7 @@ notifyListeners();
     if (hasMoreProducts) {
       notifyListeners();
       if (context.mounted) {
-        showQRScannerDialog(context);
+        showQRScannerDialog(context,productsList);
       }
     } else {
       finishQRProcess(context: context);
@@ -6444,10 +6457,10 @@ notifyListeners();
                 ],
               ),
               constraints: const BoxConstraints(maxWidth: 200),
-              child: Column(
+              child: const Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
+                  Text(
                     'Skip Current Product',
                     style: TextStyle(
                       color: Colors.white,
@@ -6455,10 +6468,10 @@ notifyListeners();
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
                   Text(
                     '• Product will be unselected\n• Skip QR scanning for this item',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white70,
                       fontSize: 10,
                     ),
@@ -6473,7 +6486,56 @@ notifyListeners();
       overlay.insert(_skipTooltipOverlay!);
     }
   }
+  Future<bool> checkExtraAgreementStockAndShowAlert(BuildContext context) async {
+    SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
+    if (!extraAgreementAccessoriesList.any((p) => p.productId == '1747818474929')) {
+      extraAgreementAccessoriesList.add(
+        ProductModel(
+          '1747818474929',
+          '',
+          'Filled Five Gallon Bottle',
+          20.0,
+          salesManProvider.extraFiveGallonFacilityQty+salesManProvider.extraFiveGallonDepositQty,
+          true,
+          '',
+          '',
+          0,
+          0,
+          '',
+        ),
+      );
+    }
+    List<String> insufficientMessages = [];
+    for (var product in extraAgreementAccessoriesList) {
+      final stock = productStockList.firstWhere(
+            (s) => s.productId == product.productId,
+        orElse: () => ProductStockModel("", "", "", "", 0),
+      );
 
+      int remainingStock = stock.stockCount - product.salesCount;
+
+      if (remainingStock < 0) {
+        insufficientMessages.add(
+          "${product.productName} - Available: ${stock.stockCount}, Required: ${product.salesCount}",
+        );
+      }
+    }
+
+    if (insufficientMessages.isNotEmpty) {
+      final message = "Insufficient stock:\n${insufficientMessages.join('\n')}";
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 4),
+        ),
+      );
+      return false;
+    }
+
+    return true;
+  }
 
   DriverStock? driverCurrentStatus;
   fetchVehicleStatus(String executiveId) async {

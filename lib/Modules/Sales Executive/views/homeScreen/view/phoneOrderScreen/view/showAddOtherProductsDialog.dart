@@ -293,7 +293,19 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                                   salesExPro.unselectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
                                 }else{
                                   salesExPro.selectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
-                                  Navigator.pop(context);
+                                  bool hasQRProducts = salesExPro.checkForQRRequiredProducts(salesExPro.extraAgreementAccessoriesList);
+                                  if (hasQRProducts) {
+                                    print("inserrted to .......... ");
+                                    salesExPro.startQRScanningProcess(salesExPro.extraAgreementAccessoriesList);
+                                    Future.delayed(Duration(milliseconds: 100), () {
+                                      salesExPro.showQRDialog(context,salesExPro.extraAgreementAccessoriesList).then((_) {
+                                      });
+                                    });
+                                    Navigator.pop(context);
+                                  } else {
+                                    Navigator.pop(context);
+                                  }
+
                                 }
                                 salesmanPro.extraGrandTotal();
                               },

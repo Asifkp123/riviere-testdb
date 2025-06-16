@@ -45,6 +45,7 @@ class SalesDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -447,6 +448,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             builder: (context23,salesmanPro,agreementPro,child) {
                               return InkWell(
                                 onTap: () {
+                                  salesExecutivePro.clearQrControllers();
                                   agreementPro.onCategorySelected("Extra");
                                   salesmanPro.clearExtraAgreementControllers();
                                   callNext(ServiceAgreementSubscreen(customerData: customerData,fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
@@ -1385,6 +1387,20 @@ class SalesDetailsScreen extends StatelessWidget {
                                     salesManProvider.decrementInStocks(route!);
                                     String key = DateTime.now().microsecondsSinceEpoch.toString();
                                     salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
+
+                                    if(salesExPro.localSerialNumbers.isNotEmpty){
+                                      await salesExPro.allSerialNumbersAdd(
+                                        customerId: customerData.customerId,
+                                        customerName: customerData.customerName,
+                                        customerPhone: customerData.customerPhone,
+                                        route: route,
+                                        routeId: route,
+                                        region: customerData.region,
+                                        regionId:  customerData.regionId,
+                                        saleDate: DateTime.now().toString(),
+                                        saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+                                      );
+                                    }
                                     showConfirmationDialog(context);
                                     Future.delayed(const Duration(seconds:2), () {
                                       back(context);

@@ -747,7 +747,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                               await Future.delayed(Duration(milliseconds: 100));
                                                               if (value.isShowingQRDialog && context.mounted) {
                                                                 // Show QR dialog immediately after increment
-                                                                value.showQRScannerDialog(context5);
+                                                                value.showQRScannerDialog(context5,provider.accessoriesList);
                                                               }
 
                                                             },

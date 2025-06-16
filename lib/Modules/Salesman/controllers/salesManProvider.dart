@@ -11,6 +11,7 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Constants/NewAgreementOtpScreenForSales_screen.dart';
+import '../../../Constants/myColors.dart';
 import '../../../Models/productModel.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
@@ -2954,8 +2955,6 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
 
      return true;
    }
-
-
    Future<void> decrementInStocks(String routeNumber) async {
      print("routeNumber 2222  : $routeNumber");
      try {
@@ -3000,7 +2999,6 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        print("Error while decrementing stock: $e");
      }
    }
-
 
 
 
