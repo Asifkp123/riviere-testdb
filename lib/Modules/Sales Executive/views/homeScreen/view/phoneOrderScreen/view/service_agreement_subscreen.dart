@@ -121,7 +121,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                             text: 'Get OTP',
                             fontSize: font14,
                             onPressed: salesmanPro.isOtpLoading
-                          ? null :() {
+                          ? null :() async {
                               switch(provider.serviceAgreementCategory){
                                 case "Extra":
                                   bool hasValidationErrors = false;
@@ -132,11 +132,14 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                   if(salesmanPro.extraFiveGallonDepositQty!=0|| salesmanPro.extraFiveGallonFacilityQty!=0||
                                  salesmanPro.getSelectedExtraAgreementItems().any((e) => e.isSelected&&e.salesCount!=0)){
                                     if (!hasValidationErrors) {
-                                      if (authPro.fixedOtpList.contains("9048521267")){
-                                        callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267", customerDetailsModel: customerData, fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
-                                      }else{
-                                        salesmanPro.sendOTPForAgreement(context,customerData.customerPhone,'New',customerData,fromWhere,phoneOrderId);
-                                      }
+                      bool isStockSufficient = await salesExPro.checkExtraAgreementStockAndShowAlert(context);
+                                         if (isStockSufficient) {
+                                           if (authPro.fixedOtpList.contains("9048521267")){
+                                             callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267", customerDetailsModel: customerData, fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
+                                           }else{
+                                             salesmanPro.sendOTPForAgreement(context,customerData.customerPhone,'New',customerData,fromWhere,phoneOrderId);
+                                           }
+                                         }
                                     }
                                   }else{
                                     salesExPro.showSnackbar(context, "Please add the extra agreement count");
