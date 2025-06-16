@@ -180,23 +180,29 @@ class _CustomerScreenState extends State<CustomerScreen> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: CustomAutocomplete(
-                          showTitle: false,
-                          title: "",
-                          hintText: "Select Routes",
-                          hintTextSize: 16,
-                          // Show all routes regardless of selected region
-                          options: dbProvider.getRouteNumbersForRegion(
-                              dbProvider.selectedRegion),
-                          onSelected: (String selection) {
-                            dbProvider.updateRoute(selection);
+                        child: Consumer<AdminProvider>(
+                          builder: (context, dbProvider, child) {
+                            final options = dbProvider.getRouteNumbersForRegion(dbProvider.selectedCity);
+                            print("CustomAutocomplete options for region ${dbProvider.selectedCity}: $options");
+                            return CustomAutocomplete(
+                              key: ValueKey(dbProvider.selectedCity), // Force rebuild
+                              showTitle: false,
+                              title: "",
+                              hintText: "Select Routes",
+                              hintTextSize: 16,
+                              options: options,
+                              onSelected: (String selection) {
+                                dbProvider.updateRoute(selection);
+                                dbProvider.filterCustomersByRoute(selection);
+                              },
+                              borderRadius: 30,
+                              borderColor: dbProvider.selectedCity == 'All'
+                                  ? Colors.grey.withOpacity(0.5)
+                                  : grey9B9B,
+                              showShadow: true,
+                              // enabled: dbProvider.selectedRegion != 'All',
+                            );
                           },
-                          // Disable when 'All' is selected
-                          borderRadius: 30,
-                          borderColor: dbProvider.selectedRegion == 'All'
-                              ? Colors.grey.withOpacity(0.5)
-                              : grey9B9B,
-                          showShadow: true,
                         ),
                       ),
                       sizedBoxWT10,

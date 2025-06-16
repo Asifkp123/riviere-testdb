@@ -1909,6 +1909,19 @@ class AdminProvider with ChangeNotifier {
     _selectedRouteNo = newRoute;
     notifyListeners();
   }
+  String? selectedNewRouteforCustomerlist;
+  void filterCustomersByRoute(String? newRoute) {
+    selectedNewRouteforCustomerlist = newRoute;
+    if (newRoute == null || newRoute.isEmpty) {
+      _filteredCustomers = _customersList;
+    } else {
+      _filteredCustomers = _customersList
+          .where((customer) => customer.routeNumber == newRoute)
+          .toList();
+    }
+
+    notifyListeners();
+  }
 
   void setSelectedRoute(String route) {
     _selectedRouteNo = route;
@@ -4947,17 +4960,20 @@ class AdminProvider with ChangeNotifier {
   }
 
   List<String> getRouteNumbersForRegion(String region) {
-    print(region+"hhhhhhy");
-    if (region.isEmpty) return [];
-
+    print("Region: $region");
+    print("Route Details List: $routeDetailsList");
+    if (region.isEmpty || region == null) {
+      print("Returning empty list due to empty or null region");
+      return [];
+    }
     if (region == 'All') {
       return routeDetailsList.map((route) => route.routeNo).toList();
     }
-
     return routeDetailsList
         .where((route) => route.region == region)
         .map((route) => route.routeNo)
         .toList();
+    notifyListeners();
   }
 
   List<RegionModel> regionList = [];
