@@ -7013,6 +7013,7 @@ notifyListeners();
 
 
   /// Increment and decrement funcitons STOCKS............
+
   Map<String, bool> approvingItems = {};
   bool isItemBeingApproved(String itemId) {
     return approvingItems[itemId] == true;
@@ -7028,9 +7029,6 @@ notifyListeners();
     _itemLoadingStatus[itemId] = isLoading;
     notifyListeners();
   }
-
-
-  /// Driver to executive Stck senting .....................
 
   bool isApprovingDriverToExecutive = false;
   bool isCancellingDriverToExecutive = false;
