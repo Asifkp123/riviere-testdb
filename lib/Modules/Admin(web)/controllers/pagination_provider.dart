@@ -98,6 +98,21 @@ class PaginationProvider extends ChangeNotifier {
     final endIndex = math.min(startIndex + _itemsPerPage, enquiries.length);
     return enquiries.sublist(startIndex, endIndex);
   }
+  List<CustomerDetails> getPaginatedCustomers(List<CustomerDetails> customers) {
+    print('getPaginatedEnquiries: Current Page: $_currentPage, Items per Page: $_itemsPerPage, Enquiries Length: ${customers.length}');
+
+    if (customers.isEmpty) {
+      return [];
+    }
+
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+    if (startIndex >= customers.length) {
+      return customers.take(_itemsPerPage).toList();
+    }
+
+    final endIndex = math.min(startIndex + _itemsPerPage, customers.length);
+    return customers.sublist(startIndex, endIndex);
+  }
 
   List<T> getPaginatedData<T>(List<T> items) {
     final startIndex = (_currentPage - 1) * _itemsPerPage;
