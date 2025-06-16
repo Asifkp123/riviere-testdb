@@ -2245,15 +2245,12 @@ class DriverProvider with ChangeNotifier {
       String routeNumber = staffRoute.trim();
       // print("Using route number: $routeNumber");
 
-      // Cancel existing subscription if any
       await stockTransferPendingSubscription?.cancel();
 
-      // Clear lists
       loadedOnlyList.clear();
       unloadedOnlyList.clear();
       loadedAndUnloadedList.clear();
 
-      // Date range for today
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
@@ -2261,7 +2258,6 @@ class DriverProvider with ChangeNotifier {
       // print("Date range: $firstDate to $endDate");
       // print("Setting up real-time listener...");
 
-      // Real-time listener setup
       stockTransferPendingSubscription = db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: "Pending")
@@ -2271,9 +2267,6 @@ class DriverProvider with ChangeNotifier {
           .where('REGION_ID', isEqualTo: staffRegionId)
           .snapshots()
           .listen((QuerySnapshot allPendingSnapshot) {
-
-        // print("=== LISTENER TRIGGERED ===");
-        // print("Total pending transfers: ${allPendingSnapshot.docs.length}");
 
         loadedOnlyList.clear();
         unloadedOnlyList.clear();
