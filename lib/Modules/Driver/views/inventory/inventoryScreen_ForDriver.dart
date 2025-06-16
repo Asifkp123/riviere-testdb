@@ -148,7 +148,7 @@ class InventoryReport_driver extends StatelessWidget {
                     rowData = [...routeRows, ...executiveRows];
 
                     if (rowData.isEmpty) {
-                      return Center(child: Text('No data available'));
+                      return const Center(child: Text('No data available'));
                     }
 
                     return Column(
