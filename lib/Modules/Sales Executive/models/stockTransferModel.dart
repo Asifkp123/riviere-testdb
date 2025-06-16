@@ -43,3 +43,10 @@ class OtherProductModel{
   String transferType;
   OtherProductModel(this.productId,this.productName,this.productCategory,this.quantity,this.transferId,this.transferType);
 }
+
+
+class ProductConstants {
+  static const String FILLED_FIVE_GALLON_NAME = "Filled Five Gallon Bottle";
+  static const String EMPTY_FIVE_GALLON_NAME = "Empty Five Gallon Bottle";
+  static const String FIVE_GALLON_CATEGORY = "Five Gallon Bottle";
+}
