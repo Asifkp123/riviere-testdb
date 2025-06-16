@@ -5501,7 +5501,13 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
   List<ProductClass> petBottlesList = [];
   List<ProductClass> fiveGallonList = [];
   List<ProductClass> emptyFiveGallonList = [];
+  List<LoadedClass> returnAccessoriesListForSe = [];
+  List<LoadedClass> returnPetBottlesListForSe = [];
+  List<ProductClass> returnFiveGallonListForSe = [];
+  List<ProductClass> returnEmptyFiveGallonListForSe = [];
   Future<void> fetchFiveGallonBottles() async {
+    returnFiveGallonListForSe.clear();
+    returnEmptyFiveGallonListForSe.clear();
     try {
       final snapshot = await FirebaseFirestore.instance
           .collection('PRODUCTS')
@@ -5516,20 +5522,170 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
       product.productName.toLowerCase().contains("filled") &&
           product.productCategoryName.toLowerCase().contains("five gallon"))
           .toList();
+      returnFiveGallonListForSe=fiveGallonList;
 
       emptyFiveGallonList = allProducts
           .where((product) =>
       product.productName.toLowerCase().contains("empty") &&
           product.productCategoryName.toLowerCase().contains("five gallon"))
           .toList();
-
+      returnEmptyFiveGallonListForSe=emptyFiveGallonList;
       notifyListeners();
     } catch (e) {
       print("Error fetching bottles: $e");
     }
   }
 
+  TextEditingController providedFilledFiveGallonCt=TextEditingController();
+  TextEditingController providedEmptyFiveGallonCt=TextEditingController();
+  TextEditingController returnedFilledFiveGallonCt=TextEditingController();
+  TextEditingController returnedEmptyFiveGallonCt=TextEditingController();
 
+  addProductDistribution() async {
+    List<Map<String, dynamic>> providedList = [];
+    List<Map<String, dynamic>> returnedList = [];
+    String docId=DateTime.now().millisecondsSinceEpoch.toString();
+    final prefs = await SharedPreferences.getInstance();
+    String? userId = prefs.getString('userId');
+    String? userName = prefs.getString('userName');
+    String? region = prefs.getString('region');
+    String? phoneNumber = prefs.getString('phoneNumber');
+    String? regionId = prefs.getString('regionId');
+    HashMap<String, Object> map = HashMap();
+    num filledReturnBottle = num.tryParse(returnedFilledFiveGallonCt.text) ?? 0;
+    if (filledReturnBottle > 0) {
+      returnedList.add({
+        'productName': 'FILLED FIVE GALLON BOTTLE',
+        'productCategory': 'FIVE GALLON BOTTLE',
+        'quantity': filledReturnBottle,
+      });
+    }
+    num emptyReturnBottle = num.tryParse(returnedEmptyFiveGallonCt.text) ?? 0;
+    if (emptyReturnBottle > 0) {
+      returnedList.add({
+        'productName': 'EMPTY FIVE GALLON BOTTLE',
+        'productCategory': 'FIVE GALLON BOTTLE',
+        'quantity': emptyReturnBottle,
+      });
+    }
+
+    for (var petBottle in returnPetBottlesListForSe) {
+      num quantity = num.tryParse(petBottle.controller.text) ?? 0;
+      if (quantity > 0) {
+        returnedList.add({
+          'productName': petBottle.productName,
+          'productCategory': petBottle.productCategory,
+          'quantity': quantity,
+        });
+      }
+    }
+    for (var petBottle in returnAccessoriesListForSe) {
+      num quantity = num.tryParse(petBottle.controller.text) ?? 0;
+      if (quantity > 0) {
+        returnedList.add({
+          'productName': petBottle.productName,
+          'productCategory': petBottle.productCategory,
+          'quantity': quantity,
+        });
+      }
+    }
+    map["DATE"]=DateTime.now();
+    map["REGION_ID"]=regionId!;
+    map["REGION"]=region!;
+    map["ADDED_BY_NAME"]=userName!;
+    map["ADDED_BY_ID"]=userId!;
+    map["ADDED_BY_PHONE"]=phoneNumber!;
+    if(selectedExecutive!=null){
+      map["SALES_EXECUTIVE_NAME"]=selectedExecutive!.staffName;
+      map["SALES_EXECUTIVE_ID"]=selectedExecutive!.staffId;
+      map["SALES_EXECUTIVE_PHONE"]=selectedExecutive!.staffPhone;
+    }
+    num filledFiveGallonBottle = num.tryParse(providedFilledFiveGallonCt.text) ?? 0;
+    if (filledFiveGallonBottle > 0) {
+      providedList.add({
+        'productName': 'FILLED FIVE GALLON BOTTLE',
+        'productCategory': 'FIVE GALLON BOTTLE',
+        'quantity': filledFiveGallonBottle,
+      });
+    }
+
+    num emptyFiveGallonBottle = num.tryParse(providedEmptyFiveGallonCt.text) ?? 0;
+    if (emptyFiveGallonBottle > 0) {
+      providedList.add({
+        'productName': 'EMPTY FIVE GALLON BOTTLE',
+        'productCategory': 'FIVE GALLON BOTTLE',
+        'quantity': emptyFiveGallonBottle,
+      });
+    }
+
+    for (var petBottle in loadingList.where((item) => item.productCategory == "Pet Bottles").toList()) {
+      num quantity = num.tryParse(petBottle.controller.text) ?? 0;
+      if (quantity > 0) {
+        providedList.add({
+          'productName': petBottle.productName,
+          'productCategory': petBottle.productCategory,
+          'quantity': quantity,
+        });
+      }
+    }
+    for (var petBottle in loadingList.where((item) => item.productCategory == "Accessories" || item.productCategory == "Others")
+        .toList()) {
+      num quantity = num.tryParse(petBottle.controller.text) ?? 0;
+      if (quantity > 0) {
+        providedList.add({
+          'productName': petBottle.productName,
+          'productCategory': petBottle.productCategory,
+          'quantity': quantity,
+        });
+      }
+    }
+    map["provided"]=providedList;
+    map["returned"]=returnedList;
+await db.collection("PRODUCT_DISTRIBUTION").doc(docId).set(map);
+
+  }
+
+  bool isAnyItemSelected() {
+    num total = 0;
+
+    total += num.tryParse(providedFilledFiveGallonCt.text) ?? 0;
+    total += num.tryParse(providedEmptyFiveGallonCt.text) ?? 0;
+    total += num.tryParse(returnedFilledFiveGallonCt.text) ?? 0;
+    total += num.tryParse(returnedEmptyFiveGallonCt.text) ?? 0;
+
+    for (var item in loadingList) {
+      total += num.tryParse(item.controller.text) ?? 0;
+    }
+
+    for (var item in returnPetBottlesListForSe) {
+      total += num.tryParse(item.controller.text) ?? 0;
+    }
+
+    for (var item in returnAccessoriesListForSe) {
+      total += num.tryParse(item.controller.text) ?? 0;
+    }
+
+    return total > 0;
+  }
+clearDistributionControllers(){
+  selectedExecutive=null;
+  providedFilledFiveGallonCt.clear();
+  providedEmptyFiveGallonCt.clear();
+  returnedFilledFiveGallonCt.clear();
+  returnedEmptyFiveGallonCt.clear();
+
+  for (var item in loadingList) {
+    item.controller.clear();
+  }
+  for (var item in returnPetBottlesListForSe) {
+    item.controller.clear();
+  }
+
+  for (var item in returnAccessoriesListForSe) {
+    item.controller.clear();
+  }
+  notifyListeners();
+}
 
 // for route ..
   String _selected = '';
@@ -5716,6 +5872,8 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
       accessoriesList.clear();
       petBottlesList.clear();
       fiveGallonList.clear();
+      returnAccessoriesListForSe.clear();
+      returnPetBottlesListForSe.clear();
 
       var productData = await db.collection("PRODUCTS").get();
 
@@ -5766,6 +5924,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
               );
               accessoriesListForRoute.add(accessoryProduct);
               loadingList.add(loadedProduct);
+              returnAccessoriesListForSe.add(loadedProduct);
               unloadedList.add(unloadedProduct);
               break;
 
@@ -5785,6 +5944,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
                 regionalPrices,
               );
               petBottlesListForRoute.add(petBottleProduct);
+              returnPetBottlesListForSe.add(loadedProduct);
               loadingList.add(loadedProduct);
               unloadedList.add(unloadedProduct);
               break;
@@ -6866,7 +7026,7 @@ notifyListeners();
     }
   }
   int totalDamagedCount = 0;
-  Future<void> getDamageData(String route) async {
+  Future<void> getDamageData() async {
     try {
       int totalFilledDamage = 0;
       int totalEmptyDamage = 0;
@@ -6875,12 +7035,12 @@ notifyListeners();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-
       QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
       // .where("ROUTE_NUMBER", arrayContains: currentStaffDetails?.staffRoute)
-          .where("ROUTE_NUMBER", isEqualTo: route)
+      //     .where("ROUTE_NUMBER", isEqualTo: route)
+          .where("ROUTE_NUMBER", arrayContainsAny: salesExecutiveRouteList)
           .get();
 
       for (var doc in querySnapshot.docs) {
@@ -7358,6 +7518,92 @@ notifyListeners();
     }
   }
 
+  /// stock transfer report
+  List<StockTransferClass> transfersReportList =[];
+  List<StockTransferClass> filterTransfersReportList =[];
+fetchStockTransferReport(String regionId,DateTime startDate,DateTime endDate) async {
+  transfersReportList.clear();
+  filterTransfersReportList.clear();
+  final query = await db
+      .collection('STOCK_TRANSFER')
+      .where('REGION_ID', isEqualTo: regionId)
+      .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+      .where('ADDED_BY_TYPE', whereIn: ["Store Manager","Driver","Store Operator"])
+      .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+      .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();
+  if(query.docs.isNotEmpty){
+    transfersReportList.clear();
+    filterTransfersReportList.clear();
+    for (var element in query.docs){
+      final data = element.data() as Map<String, dynamic>;
+      StockTransferClass transfer = createStockTransferFromData(data);
+      transfersReportList.add(transfer);
+    }
+    filterTransfersReportList=transfersReportList;
+    notifyListeners();
+  }
+
+}
+  StockTransferClass createStockTransferFromData(Map<String, dynamic> data) {
+    return StockTransferClass(
+      transferToRouteNumber: data['TRANSFER_TO_ROUTE_NUMBER'],
+      executiveName: data['SALES_EXECUTIVE_NAME'],
+      routeNumber: data['ROUTE_NUMBER'] != null ?
+      (data['ROUTE_NUMBER'] is List ?
+      (data['ROUTE_NUMBER'] as List).join(', ') :
+      data['ROUTE_NUMBER'].toString()) : '',
+      regionName: data['REGION_NAME'],
+      regionId: data['REGION_ID'],
+      transferType: data['TRANSFER_TYPE'],
+      transferId: data['TRANSFER_ID'],
+      id: data['ID'],
+      fiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'],
+      emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'],
+      otherProducts: data['OTHER_PRODUCTS'] is List
+          ? {'OTHER_PRODUCTS': data['OTHER_PRODUCTS']}
+          : data['OTHER_PRODUCTS'],
+      addedBy: data['ADDED_BY'],
+      addedByType: data['ADDED_BY_TYPE'],
+      addedDate: data['ADDED_DATE'] is Timestamp
+          ? (data['ADDED_DATE'] as Timestamp).toDate().toString()
+          : data['ADDED_DATE'],
+      transferTo: data['TRANSFER_TO'],
+      transferStatus: data['TRANSFER_STATUS'],
+      approvedDate: data['APPROVED_DATE'] is Timestamp
+          ? (data['APPROVED_DATE'] as Timestamp).toDate().toString()
+          : data['APPROVED_DATE'],
+      approvedBy: data['APPROVED_BY'],
+      approvedUserType: data['APPROVED_USER_TYPE'],
+    );
+  }
+List<dynamic>underSalesExecutiveIdList=[];
+List<SalesExecutiveDetailModel>underSalesExecutivesList=[];
+
+  SalesExecutiveDetailModel? selectedExecutive;
+  setSelectedExecutive(SalesExecutiveDetailModel value){
+    selectedExecutive=value;
+    notifyListeners();
+  }
+
+
+  Future<void> fetchUnderExecutives() async {
+    underSalesExecutivesList.clear();
+    if (underSalesExecutiveIdList.isEmpty) return;
+    final snapshot = await db
+        .collection("STAFF_DETAILS")
+        .where("STAFF_ID", whereIn: underSalesExecutiveIdList)
+        .get();
+    underSalesExecutivesList.clear();
+    for (var doc in snapshot.docs) {
+      Map<dynamic,dynamic>map=doc.data();
+      underSalesExecutivesList.add(SalesExecutiveDetailModel(
+          map["STAFF_ID"]??"",
+          map["STAFF_NAME"]??"",
+          map["STAFF_PHONE_NUMBER"]??"",
+      ));
+    }
+    notifyListeners();
+  }
 
 }
   class UpdateButtonState {
