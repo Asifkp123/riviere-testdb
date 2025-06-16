@@ -448,6 +448,15 @@ class RouteDetailsPageSM extends StatelessWidget {
                           SizedBox(
                             height: 16,
                           ),
+                          Provider.of<DbProviderForStoreOperator>(context).shortageItems.isEmpty?
+                          SizedBox():
+                          Text_Widget(
+                            text: "Shortage Items ",
+                            fontSize: 15,
+                            color: Colors.black,
+                            fontweight: FontWeight.w500,
+                          ),
+                          sizedBoxHT10,
                           Provider.of<DbProviderForStoreOperator>(context).shortageItems.isEmpty
                               ? Text_Widget(
                             text: "No shortage items available",
@@ -458,9 +467,12 @@ class RouteDetailsPageSM extends StatelessWidget {
                               : Wrap(
                             spacing: 5,
                             runSpacing: 5,
-                            children: Provider.of<DriverProvider>(context).shortageItems.map((item) {
+                            children: Provider.of<DbProviderForStoreOperator>(context)
+                                .shortageItems
+                                .map((item) {
                               return Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 5),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(8),
                                   color: Color.fromARGB(255, 255, 232, 229),

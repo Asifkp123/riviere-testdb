@@ -626,6 +626,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
           switch (productMap['PRODUCT_CATEGORY_NAME']) {
             case 'Accessories':
+            case 'Others':
               ProductClass accessoryProduct = ProductClass(
                 productMap['PRODUCT_ID'] ?? '',
                 productMap['PRODUCT_NAME'] ?? '',
@@ -1060,6 +1061,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     loadedEmptyFiveGallonBottleController.clear();
     unloadedFiveGallonBottleController.clear();
     unloadedEmptyFiveGallonBottleController.clear();
+
   }
   String formatDateClose(dynamic timestamp) {
     if (timestamp is Timestamp) {
@@ -2926,6 +2928,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     List<Map<String, dynamic>> unloadedPetBottles = [];
     List<Map<String, dynamic>> unloadedAccessories = [];
 
+
     if (stockTransferData?.otherProducts != null) {
       Map<String, dynamic> otherProducts =
       stockTransferData!.otherProducts as Map<String, dynamic>;
@@ -3344,14 +3347,15 @@ class DbProviderForStoreOperator with ChangeNotifier {
     loadingFiveGallonBottleController.clear();
     loadedEmptyFiveGallonBottleController.clear();
     unloadedFiveGallonBottleController.clear();
+    unloadedFiveGallonBottleController.clear();
     unloadedEmptyFiveGallonBottleController.clear();
+    // loadingList.clear();
+    // unloadedList.clear();
 
     // Clear controllers in loadingList
     for (var item in loadingList) {
       item.controller.clear();
     }
-
-    // Clear controllers in unloadedList
     for (var item in unloadedList) {
       item.controller.clear();
     }
@@ -3651,6 +3655,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   Future<void> getExcessShortageData(String route) async {
     try {
+
+      print("route........"+route);
       isLoadingExcessShortage = true;
       notifyListeners();
 
@@ -3677,8 +3683,22 @@ class DbProviderForStoreOperator with ChangeNotifier {
         int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
         if (filledBottles > 0) {
           Map<String, dynamic> item = {
-            'name': '5 Gallon Bottle',
+            'name': 'Five Gallon Bottle',
             'count': filledBottles
+          };
+
+          if (type == "Shortage") {
+            shortageItems.add(item);
+          } else {
+            excessItems.add(item);
+          }
+        }
+        int emptyBottles = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
+        if (emptyBottles > 0) {
+          Map<String, dynamic> item = {
+            'name': 'Empty Five Gallon',
+            'count': emptyBottles,
+            'type': type
           };
 
           if (type == "Shortage") {
@@ -3702,7 +3722,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           }
         }
       }
-
+      shortageItems.addAll(excessItems);
       isLoadingExcessShortage = false;
       notifyListeners();
     } catch (error) {

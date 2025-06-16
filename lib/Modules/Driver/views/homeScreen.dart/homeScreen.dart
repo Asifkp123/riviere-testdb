@@ -404,7 +404,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                               FittedBox(
                                                 child: Text_Widget(
                                                   text:
-                                                      '${driverProvider.totalDamagedCount}',
+                                                      '${driverProvider.totalDamagedCountHome}',
                                                   fontSize: font14,
                                                   fontweight: wt600,
                                                   color: whiteFFFF,

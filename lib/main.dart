@@ -471,7 +471,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForDriver(),
             //  home: SplashScreenForStoreManager(),
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
-            // home: LoginScreenForCashier(),/
+            // home: LoginScreenForCashier(),
             // home: LoopScreen(),
             // home: SplashScreenForCashier(),
             // home: SplashScreenForSE(),

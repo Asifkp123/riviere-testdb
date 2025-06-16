@@ -508,10 +508,16 @@ class RoutePendingScreen extends StatelessWidget {
 
 
                 SpecialOrderRequestForStoreOperator(),
-
-                Provider.of<DbProviderForStoreOperator>(context)
-                        .shortageItems
-                        .isEmpty
+                value.shortageItems.isEmpty?
+                    SizedBox():
+                Text_Widget(
+                  text: "Shortage Items ",
+                  fontSize: 15,
+                  color: Colors.black,
+                  fontweight: FontWeight.w500,
+                ),
+               sizedBoxHT10,
+                Provider.of<DbProviderForStoreOperator>(context).shortageItems.isEmpty
                     ? Text_Widget(
                         text: "No shortage items available",
                         fontSize: 14,
@@ -521,7 +527,7 @@ class RoutePendingScreen extends StatelessWidget {
                     : Wrap(
                         spacing: 5,
                         runSpacing: 5,
-                        children: Provider.of<DriverProvider>(context)
+                        children: Provider.of<DbProviderForStoreOperator>(context)
                             .shortageItems
                             .map((item) {
                           return Container(
