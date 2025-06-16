@@ -701,18 +701,8 @@ class _RouteListWidgetState extends State<RouteListWidget> {
     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
     String? userRegion = widget.currentStaffDetails?.staffRegion;
 
-    // if (userRegion != null) {
-    //   final routes = await provider.getRouteNumbersByRegion(userRegion);
-    //   Map<String, int> counts = {'Pending': 0, 'Approval Pending': 0, 'Closed': 0};
-    //
-    //   final statusFutures = routes.map((route) async {
-    //     String status = await provider.getRouteStatus(route.routeNo);
-    //     status = status.isEmpty ? "" : status;
-    //     routeStatusMap[route.routeNo] = status;
-    //     if (counts.containsKey(status)) {
-    //       counts[status] = (counts[status] ?? 0) + 1;
-    //     }
-    //   });
+
+
     if (userRegion != null) {
       final routes = await provider.getRouteNumbersByRegion(userRegion);
       Map<String, int> counts = {'Pending': 0, 'Approval Pending': 0, 'Closed': 0};
@@ -1154,6 +1144,8 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
               addedByPhone: widget.addedByPhone,
               addedById: widget.addedById,
               addedByName: widget.addedByName,
+              exeId: staffId,
+              exename: executiveName,
             ),
             settings: RouteSettings(arguments: executiveName),
           ),
@@ -1345,93 +1337,6 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                       ),
                     ),
                   ),
-                  // ValueListenableBuilder<List<StaffDetailsClass>>(
-                  //   valueListenable: filteredExecutivesNotifier,
-                  //   builder: (context, filteredExecutives, _) {
-                  //     return filteredExecutives.isEmpty
-                  //         ? Center(child: Text("No executives found"))
-                  //         : ListView.builder(
-                  //       shrinkWrap: true,
-                  //       physics: NeverScrollableScrollPhysics(),
-                  //       itemCount: filteredExecutives.length,
-                  //       padding: EdgeInsets.zero,
-                  //       itemBuilder: (context, index) {
-                  //         final executive = filteredExecutives[index];
-                  //         return FutureBuilder<String>(
-                  //           future: value.getRouteStatus(executive.staffName, isExecutive: true),
-                  //           builder: (context, snapshot) {
-                  //             String status = snapshot.data ?? "";
-                  //             Color statusColor = status == "Approval Pending"
-                  //                 ? Colors.orange
-                  //                 : status == "Closed"
-                  //                 ? Colors.green
-                  //                 : Colors.red;
-                  //
-                  //             return Padding(
-                  //               padding: const EdgeInsets.only(bottom: 10),
-                  //               child: InkWell(
-                  //                 onTap: () {
-                  //                   _navigateToScreen(context, status, executive.staffName,executive.staffId,executive.staffRegionId);
-                  //                 },
-                  //                 child: Container(
-                  //                   margin: EdgeInsets.symmetric(horizontal: 12),
-                  //                   width: double.infinity,
-                  //                   height: 53,
-                  //                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  //                   decoration: BoxDecoration(
-                  //                     color: Colors.white,
-                  //                     borderRadius: BorderRadius.circular(12),
-                  //                     boxShadow: [
-                  //                       BoxShadow(
-                  //                         color: Colors.grey.withOpacity(0.10),
-                  //                         blurRadius: 2,
-                  //                         offset: Offset(2, 4),
-                  //                       ),
-                  //                     ],
-                  //                   ),
-                  //                   child: Row(
-                  //                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //                     children: [
-                  //                       Row(
-                  //                         children: [
-                  //                           CircleAvatar(
-                  //                             radius: 14,
-                  //                             backgroundColor: const Color(0x26008ED0),
-                  //                             child: Image.asset(
-                  //                               "assets/images/salesExecutiveIcon.png",
-                  //                               scale: 4,
-                  //                               color: Colors.black,
-                  //                             ),
-                  //                           ),
-                  //                           SizedBox(width: 8),
-                  //                           FittedBox(
-                  //                             child: Text_Widget(
-                  //                               text: executive.staffName,
-                  //                               fontSize: font14,
-                  //                               fontweight: FontWeight.w500,
-                  //                             ),
-                  //                           ),
-                  //                         ],
-                  //                       ),
-                  //                       FittedBox(
-                  //                         child: Text_Widget(
-                  //                           text: status,
-                  //                           fontSize: font14,
-                  //                           fontweight: FontWeight.w600,
-                  //                           color: statusColor,
-                  //                         ),
-                  //                       ),
-                  //                     ],
-                  //                   ),
-                  //                 ),
-                  //               ),
-                  //             );
-                  //           },
-                  //         );
-                  //       },
-                  //     );
-                  //   },
-                  // ),
                   ValueListenableBuilder<List<StaffDetailsClass>>(
                     valueListenable: filteredExecutivesNotifier,
                     builder: (context, filteredExecutives, _) {
@@ -1448,6 +1353,13 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                             stream: value.getRouteStatus(executive.staffName, isExecutive: true),
                             builder: (context, snapshot) {
                               String status = snapshot.hasData ? snapshot.data! : "";
+                              print("=== DEBUG INFO ===");
+                              print("Executive Name: ${executive.staffName}");
+                              print("Raw Status from DB: ${snapshot.data}");
+                              print("Final Status: $status");
+                              print("Has Data: ${snapshot.hasData}");
+                              print("==================");
+
                               Color statusColor = status == "Approval Pending"
                                   ? Colors.orange
                                   : status == "Closed"

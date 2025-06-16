@@ -5,6 +5,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -214,28 +215,87 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                           onCancel: () {
                             provider.backToPreviusDailyClosing();
                           },
-                          onConfirm: ()async {
-                            executive == true?
-                            storeProvider.closedExecutiveStockTranfer(selectedRoute!.transferId):
+                          onConfirm: () async {
+                            print("cliked.......");
+                            print("executive nameeeeeeeeeeeeee.......$executiveName");
+                            print("Debug: executive value = $executive");
+                            SharedPreferences prefs = await SharedPreferences.getInstance();
+                            String? routeNumber = prefs.getString('staffRouteForPass');
+                            String? executiveId = prefs.getString('executiveId');
+                            print("Debug: routeNumber = $routeNumber, executiveId = $executiveId");
 
-                            storeProvider.closedStockTranferRoute(routenumber!,regionId!);
+                            if (executive) {
+                              if (executiveName != null && regionId != null) {
+                                await storeProvider.closedStockTranferExecutive(executiveName!, regionId!);
+                                await storeProvider.dailyClosingExecutive(executiveId: executiveId ?? '');
+                                print("Executive closed for ID: $executiveId");
+                              } else {
+                                print("Error: executiveName or regionId is null");
+                              }
+                            } else {
+                              if (routeNumber != null && regionId != null) {
+                                await storeProvider.closedStockTranferRoute(routeNumber, regionId!);
+                                await storeProvider.dailyClosingRoute(routeId: routeNumber);
+                                print("Route closed for number: $routeNumber");
+                              } else {
+                                print("Error: routeNumber or regionId is null, skipping route closing");
+                              }
+                            }
 
-                               provider.selectedIndex == 0
-                              ? {
-                                  back(context),
-                                  provider.backToPreviusDailyClosing(),
-                                  provider.backToTransferStatusScreenForRoute(),
-                                  provider
-                                      .backToPreviousrouteBottleStoreWebScreen(),
-                                  provider.backToPreviousScreen(),
-                                }
-                              : {
-                                  back(context),
-                                  provider.backToPreviusDailyClosing(),
-                                  provider.backToTransferStatusScreen(),
-                                  provider.backToPreviousScreen(),
-                                };
+                            await prefs.remove('staffRouteForPass');
+                            print("Cleared staffRouteForPass from SharedPreferences");
+
+                            provider.selectedIndex == 0
+                                ? {
+                              Navigator.pop(context), // Use Navigator.pop instead of back
+                              provider.backToPreviusDailyClosing(),
+                              provider.backToTransferStatusScreenForRoute(),
+                              provider.backToPreviousrouteBottleStoreWebScreen(),
+                              provider.backToPreviousScreen(),
+                            }
+                                : {
+                              Navigator.pop(context),
+                              provider.backToPreviusDailyClosing(),
+                              provider.backToTransferStatusScreen(),
+                              provider.backToPreviousScreen(),
+                            };
                           },
+
+
+                          // onConfirm: () async {
+                          //   SharedPreferences prefs = await SharedPreferences.getInstance();
+                          //   String? routeNumber = prefs.getString('staffRouteForPass');
+                          //   String? executiveId = prefs.getString('executiveId');
+                          //
+                          //   if (executive == true) {
+                          //     await storeProvider.closedStockTranferExecutive(executiveName!, regionId!);
+                          //     await storeProvider.dailyClosingExecutive(executiveId: executiveName ?? '');
+                          //     print("Executive closed for ID: $executiveId");
+                          //     print("Executive name: $executiveName");
+                          //   } else {
+                          //     await storeProvider.closedStockTranferRoute(routeNumber!, regionId!);
+                          //     await storeProvider.dailyClosingRoute(routeId: routeNumber ?? '');
+                          //     print("Route closed for number: $routeNumber");
+                          //   }
+                          //
+                          //   await prefs.remove('staffRouteForPass');
+                          //   print("Cleared staffRouteForPass from SharedPreferences");
+                          //
+                          //   provider.selectedIndex == 0
+                          //       ? {
+                          //     back(context),
+                          //     provider.backToPreviusDailyClosing(),
+                          //     provider.backToTransferStatusScreenForRoute(),
+                          //     provider.backToPreviousrouteBottleStoreWebScreen(),
+                          //     provider.backToPreviousScreen(),
+                          //   }
+                          //       : {
+                          //     back(context),
+                          //     provider.backToPreviusDailyClosing(),
+                          //     provider.backToTransferStatusScreen(),
+                          //     provider.backToPreviousScreen(),
+                          //   };
+                          // },
                         ),
                   ));
             }

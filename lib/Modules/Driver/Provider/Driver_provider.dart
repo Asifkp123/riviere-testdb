@@ -903,6 +903,21 @@ class DriverProvider with ChangeNotifier {
     }
 
     try {
+      // Current logged-in driver's details എടുക്കുന്നു
+      final currentDriver = currentStaffDetails;
+      if (currentDriver == null) {
+        print("Current driver details not found");
+        return;
+      }
+
+      List<String> driverRoutes = currentDriver.staffRoute;
+      List<String> driverRouteIds = currentDriver.staffRouteId;
+      String driverRegionId = currentDriver.staffRegionId;
+
+      // print("Driver Routes: $driverRoutes");
+      // print("Driver Route IDs: $driverRouteIds");
+      // print("Driver Region ID: $driverRegionId");
+
       final data = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
           .where('STAFF_REGION', isEqualTo: region)
@@ -910,97 +925,130 @@ class DriverProvider with ChangeNotifier {
           .get();
 
       List<StaffDetailsClass> executives = [];
+
       for (var doc in data.docs) {
         Map<String, dynamic> staffData = doc.data();
 
-        List<String> staffRoutes = [];
+
+        List<String> executiveRoutes = [];
         if (staffData['STAFF_ROUTE'] != null) {
           if (staffData['STAFF_ROUTE'] is List) {
-            staffRoutes = List<String>.from(staffData['STAFF_ROUTE']);
+            executiveRoutes = List<String>.from(staffData['STAFF_ROUTE']);
           } else if (staffData['STAFF_ROUTE'] is String) {
             try {
-              staffRoutes = List<String>.from(jsonDecode(staffData['STAFF_ROUTE']));
+              executiveRoutes = List<String>.from(jsonDecode(staffData['STAFF_ROUTE']));
             } catch (e) {
-              staffRoutes = [staffData['STAFF_ROUTE']];
-              print("Error parsing staffRoutes, treating as single string: $e");
+              executiveRoutes = [staffData['STAFF_ROUTE']];
             }
           }
         }
 
-        List<String> staffRouteIds = [];
+        List<String> executiveRouteIds = [];
         if (staffData['STAFF_ROUTE_ID'] != null) {
           if (staffData['STAFF_ROUTE_ID'] is List) {
-            staffRouteIds = List<String>.from(staffData['STAFF_ROUTE_ID']);
+            executiveRouteIds = List<String>.from(staffData['STAFF_ROUTE_ID']);
           } else if (staffData['STAFF_ROUTE_ID'] is String) {
             try {
-              staffRouteIds = List<String>.from(jsonDecode(staffData['STAFF_ROUTE_ID']));
+              executiveRouteIds = List<String>.from(jsonDecode(staffData['STAFF_ROUTE_ID']));
             } catch (e) {
-              staffRouteIds = [staffData['STAFF_ROUTE_ID']];
-              print("Error parsing staffRouteIds, treating as single string: $e");
+              executiveRouteIds = [staffData['STAFF_ROUTE_ID']];
             }
           }
         }
 
-        String addedDate = '';
-        if (staffData['ADDED_TIME'] != null) {
-          if (staffData['ADDED_TIME'] is Timestamp) {
-            addedDate = DateFormat('dd-MM-yyyy').format((staffData['ADDED_TIME'] as Timestamp).toDate());
-          } else if (staffData['ADDED_TIME'] is String) {
-            addedDate = staffData['ADDED_TIME'];
+        String executiveRegionId = staffData['STAFF_REGION_ID'] ?? '';
+
+        // MAIN FILTERING LOGIC - ഇവിടെയാണ് പ്രധാന ലോജിക്
+        bool shouldIncludeExecutive = false;
+
+        // 1. Region ID match ചെയ്യുന്നുണ്ടോ പരിശോധിക്കുന്നു
+        if (executiveRegionId == driverRegionId) {
+
+          // 2. Driver's route എന്തെങ്കിലും Executive's route-ൽ ഉണ്ടോ എന്ന് പരിശോധിക്കുന്നു
+          for (String driverRoute in driverRoutes) {
+            if (executiveRoutes.contains(driverRoute)) {
+              shouldIncludeExecutive = true;
+              print("Route match found: $driverRoute");
+              break;
+            }
+          }
+
+          // 3. Route ID വഴിയും പരിശോധിക്കുന്നു
+          if (!shouldIncludeExecutive) {
+            for (String driverRouteId in driverRouteIds) {
+              if (executiveRouteIds.contains(driverRouteId)) {
+                shouldIncludeExecutive = true;
+                print("Route ID match found: $driverRouteId");
+                break;
+              }
+            }
           }
         }
 
-        String latitude = '';
-        if (staffData['STAFF_LATITUDE'] != null) {
-          latitude = staffData['STAFF_LATITUDE'].toString();
+
+        if (shouldIncludeExecutive) {
+          String addedDate = '';
+          if (staffData['ADDED_TIME'] != null) {
+            if (staffData['ADDED_TIME'] is Timestamp) {
+              addedDate = DateFormat('dd-MM-yyyy').format((staffData['ADDED_TIME'] as Timestamp).toDate());
+            } else if (staffData['ADDED_TIME'] is String) {
+              addedDate = staffData['ADDED_TIME'];
+            }
+          }
+
+          String latitude = '';
+          if (staffData['STAFF_LATITUDE'] != null) {
+            latitude = staffData['STAFF_LATITUDE'].toString();
+          }
+
+          String longitude = '';
+          if (staffData['STAFF_LONGITUDE'] != null) {
+            longitude = staffData['STAFF_LONGITUDE'].toString();
+          }
+
+          String vacationFrom = '';
+          String vacationTo = '';
+
+          if (staffData['VACATION_FROM'] != null && staffData['VACATION_FROM'] is Timestamp) {
+            vacationFrom = DateFormat('dd-MM-yyyy').format((staffData['VACATION_FROM'] as Timestamp).toDate());
+          }
+
+          if (staffData['VACATION_TO'] != null && staffData['VACATION_TO'] is Timestamp) {
+            vacationTo = DateFormat('dd-MM-yyyy').format((staffData['VACATION_TO'] as Timestamp).toDate());
+          }
+
+          StaffDetailsClass staff = StaffDetailsClass(
+            staffData['transferToRouteNumber'] ?? "",
+            '',
+            staffData['transferToRouteId'] ?? "",
+            staffData['STAFF_JOB_ROLE'] ?? "",
+            staffData['STAFF_ID'] ?? "",
+            staffData['STAFF_REGION'] ?? "",
+            staffData['STAFF_REGION_ID'] ?? "",
+            staffData['STAFF_EMPLOYEE_ID'] ?? "",
+            staffData['STAFF_EMIRATES_ID'] ?? "",
+            staffData['STAFF_NAME'] ?? "",
+            staffData['STAFF_IMAGE'] ?? "",
+            staffData['STAFF_PHONE_NUMBER'] ?? "",
+            staffData['STAFF_WHATSAPP_NUMBER'] ?? "",
+            latitude,
+            longitude,
+            executiveRoutes,
+            executiveRouteIds,
+            staffData['ACTIVE_CUSTOMER'] ?? "",
+            staffData['VACATION_STATUS'] ?? '',
+            addedDate,
+            vacationFrom,
+            vacationTo,
+            (staffData['CREDIT_LIMIT'] ?? 0.0).toDouble(),
+            isDeactivated: staffData['isDeactivated'] ?? false,
+          );
+
+          executives.add(staff);
+          print("Added executive: ${staff.staffName} with matching routes");
+        } else {
+          print("Executive ${staffData['STAFF_NAME']} excluded - no matching routes or region");
         }
-
-        String longitude = '';
-        if (staffData['STAFF_LONGITUDE'] != null) {
-          longitude = staffData['STAFF_LONGITUDE'].toString();
-        }
-
-        String vacationFrom = '';
-        String vacationTo = '';
-
-        if (staffData['VACATION_FROM'] != null && staffData['VACATION_FROM'] is Timestamp) {
-          vacationFrom = DateFormat('dd-MM-yyyy').format((staffData['VACATION_FROM'] as Timestamp).toDate());
-        }
-
-        if (staffData['VACATION_TO'] != null && staffData['VACATION_TO'] is Timestamp) {
-          vacationTo = DateFormat('dd-MM-yyyy').format((staffData['VACATION_TO'] as Timestamp).toDate());
-        }
-
-
-        StaffDetailsClass staff = StaffDetailsClass(
-          staffData['transferToRouteNumber'] ?? "",
-          '',
-          staffData['transferToRouteId'] ?? "",
-          staffData['STAFF_JOB_ROLE'] ?? "",
-          staffData['STAFF_ID'] ?? "",
-          staffData['STAFF_REGION'] ?? "",
-          staffData['STAFF_REGION_ID'] ?? "",
-          staffData['STAFF_EMPLOYEE_ID'] ?? "",
-          staffData['STAFF_EMIRATES_ID'] ?? "",
-          staffData['STAFF_NAME'] ?? "",
-          staffData['STAFF_IMAGE'] ?? "",
-          staffData['STAFF_PHONE_NUMBER'] ?? "",
-          staffData['STAFF_WHATSAPP_NUMBER'] ?? "",
-          latitude,
-          longitude,
-          staffRoutes,
-          staffRouteIds,
-          staffData['ACTIVE_CUSTOMER'] ?? "",
-          staffData['VACATION_STATUS'] ?? '',
-          addedDate,
-          vacationFrom,
-          vacationTo,
-          (staffData['CREDIT_LIMIT'] ?? 0.0).toDouble(),
-          isDeactivated: staffData['isDeactivated'] ?? false,
-        );
-
-        executives.add(staff);
-        print("Added executive: ${staff.staffName}");
       }
 
       if (regionSalesExecutives == null) {
@@ -1008,11 +1056,14 @@ class DriverProvider with ChangeNotifier {
       }
 
       regionSalesExecutives[region] = executives;
-      // print("Region sales executives updated for $region with ${executives.length} executives");
+      print("Filtered executives for region $region: ${executives.length} executives");
+
+      for (var exec in executives) {
+        print("Executive: ${exec.staffName}, Routes: ${exec.staffRoute}");
+      }
 
     } catch (e) {
       print("Error loading sales executives: $e");
-      print("Error stack trace: ${e.toString()}");
     }
   }
 

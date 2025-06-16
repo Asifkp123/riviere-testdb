@@ -7049,7 +7049,7 @@ notifyListeners();
         String transferTo = data["TRANSFER_TO"] ?? "";
         String addedByType = data["ADDED_BY_TYPE"] ?? "";
 
-        if (transferTo == "Executive" && addedByType == "Driver") {
+        if (transferTo == "Sales Executive" && addedByType == "Driver") {
 
           await updateSenderDriverStockForExecutive(data);
           await updateReceiverExecutiveStock(data);
@@ -7202,7 +7202,7 @@ notifyListeners();
           .collection("STOCKS")
           .where("TYPE", isEqualTo: "Sales Executive")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE", arrayContains: routeNumber)
+          .where("TYPE_ID", isEqualTo: receiverExecutiveId)
           .get();
 
       if (receiverExecutiveStock.docs.isNotEmpty) {
@@ -7221,7 +7221,7 @@ notifyListeners();
             "LAST_UPDATED": Timestamp.now()
           });
 
-          // print("Receiver Executive - Filled: +$filledBottles, Empty: +$emptyBottles");
+          print("Receiver Executive - Filled: +$filledBottles, Empty: +$emptyBottles");
         }
 
         if (filledBottles > 0) {
@@ -7244,7 +7244,7 @@ notifyListeners();
                 "STOCK": FieldValue.increment(filledBottles),
                 "LAST_UPDATE": Timestamp.now()
               });
-              // print("Receiver Executive - Filled bottles subcollection incremented by $filledBottles");
+              print("Receiver Executive - Filled bottles subcollection incremented by $filledBottles");
             }
           }
         }
@@ -7270,7 +7270,7 @@ notifyListeners();
                 "STOCK": FieldValue.increment(emptyBottles),
                 "LAST_UPDATE": Timestamp.now()
               });
-              // print("Receiver Executive - Empty bottles subcollection incremented by $emptyBottles");
+              print("Receiver Executive - Empty bottles subcollection incremented by $emptyBottles");
             }
           }
         }
@@ -7294,14 +7294,14 @@ notifyListeners();
                 "STOCK": FieldValue.increment(quantity),
                 "LAST_UPDATE": Timestamp.now()
               });
-              // print("Receiver Executive - Product $productId incremented by $quantity");
+              print("Receiver Executive - Product $productId incremented by $quantity");
             } else {
-              // print("Product $productId not found in receiver executive stock - needs to be created");
+              print("Product $productId not found in receiver executive stock - needs to be created");
             }
           }
         }
       } else {
-        // print("Receiver executive stock document not found for region $regionId, route $routeNumber");
+        print("Receiver executive stock document not found for region $regionId, route $routeNumber");
       }
     } catch (e) {
       print("Error updating receiver executive stock: $e");

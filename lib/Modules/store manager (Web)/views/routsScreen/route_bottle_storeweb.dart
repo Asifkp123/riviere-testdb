@@ -23,8 +23,7 @@ class RouteDetailsPageSM extends StatelessWidget {
   final String? routeNumber;
   final String? executiveName;
   final String? regionId;
-
-  bool executive = false;
+  final bool executive;
 
   RouteDetailsPageSM({super.key, this.routeNumber, this.executive = false, this.executiveName,this.regionId}) {
     print("RouteDetailsPageSM created with routeNumber: $routeNumber");
@@ -195,7 +194,7 @@ class RouteDetailsPageSM extends StatelessWidget {
                             ),
                           ),
                           sizedBoxHT15,
-                          SpecialOrderRequestForStoreOperator(),
+                          if (!executive) SpecialOrderRequestForStoreOperator(),
                           Bottlestatus_Web(
                             showDamagedSection: true,
                             title: '5 Gallon Bottles',

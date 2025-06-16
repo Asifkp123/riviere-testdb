@@ -3693,9 +3693,17 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> closedStockTranferRoute(String routeNumber, String regionId) async {
     try {
+      await loadSavedStaffDetails();
       print("Starting update for route: $routeNumber, region: $regionId");
       WriteBatch batch = FirebaseFirestore.instance.batch();
       int documentsFound = 0;
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+
+      String? staffId = prefs.getString('staffId');
+      String? staffName = prefs.getString('staffName');
+      String? staffPhoneNumber = prefs.getString('staffPhoneNumber');
+      String? staffRegion = prefs.getString('staffRegionName');
+      String? staffRegionId = prefs.getString('staffRegionId');
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -3709,11 +3717,11 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
-      print("Found ${querySnapshot.docs.length} documents for route: $routeNumber, region: $regionId");
+      // print("Found ${querySnapshot.docs.length} documents for route: $routeNumber, region: $regionId");
 
       if (querySnapshot.docs.isNotEmpty) {
         for (DocumentSnapshot doc in querySnapshot.docs) {
-          print("Updating document with TRANSFER_ID: ${doc['TRANSFER_ID']}");
+          // print("Updating document with TRANSFER_ID: ${doc['TRANSFER_ID']}");
           batch.update(
             doc.reference,
             {
@@ -3730,7 +3738,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       if (documentsFound > 0) {
         await batch.commit();
-        print("Batch update completed successfully for $documentsFound documents");
+        // print("Batch update completed successfully for $documentsFound documents");
       } else {
         print("ℹNo documents to update, skipping batch commit");
       }
@@ -3743,76 +3751,64 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   // executive closing function ...
+  Future<void> closedStockTranferExecutive(String executiveId, String regionId) async {
 
-  Future<void> closedExecutiveStockTranfer(String? transferId) async {
-    if (transferId == null || transferId.isEmpty) {
-      print("Error: transferId is null or empty");
-      return;
-    }
-
+    print('clikedddddddddddddddddddddddddddddddddddddd');
     try {
-      QuerySnapshot transferSnapshot = await db.collection('STOCK_TRANSFER')
-          .where('TRANSFER_ID', isEqualTo: transferId)
+      await loadSavedStaffDetails();
+      print("Starting update for executive: $executiveId, region: $regionId");
+      WriteBatch batch = FirebaseFirestore.instance.batch();
+      int documentsFound = 0;
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+
+      String? staffId = prefs.getString('staffId');
+      String? staffName = prefs.getString('staffName');
+      String? staffPhoneNumber = prefs.getString('staffPhoneNumber');
+      String? staffRegion = prefs.getString('staffRegionName');
+      String? staffRegionId = prefs.getString('staffRegionId');
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("STOCK_TRANSFER")
+          .where("SALES_EXECUTIVE_NAME", isEqualTo: executiveId)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
-      if (transferSnapshot.docs.isEmpty) {
-        print("No document found with TRANSFER_ID: $transferId");
-        return;
-      }
+      // print("Found ${querySnapshot.docs.length} documents for route: $routeNumber, region: $regionId");
 
-
-      DocumentSnapshot transferDoc = transferSnapshot.docs.first;
-      String executiveName = transferDoc['SALES_EXECUTIVE_NAME'];
-
-
-      DateTime today = DateTime.now();
-      DateTime startOfDay = DateTime(today.year, today.month, today.day);
-
-
-      QuerySnapshot executiveTransfers = await db.collection('STOCK_TRANSFER')
-          .where('SALES_EXECUTIVE_NAME', isEqualTo: executiveName)
-          .where('TRANSFER_STATUS', whereIn: ['Pending', 'Approval Pending'])
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
-          .get();
-
-      WriteBatch batch = db.batch();
-      getStoreManagerApprovalPendingExecutive();
-
-
-      List<String> updatedTransferIds = [];
-
-      DateTime updateTimestamp = DateTime.now();
-
-
-      for (var doc in transferSnapshot.docs) {
-        batch.set(
-          doc.reference,
-          {
-            "DAILY_CLOSING_STATUS": 'Closed',
-            "DAILY_CLOSING_UPDATED_BY_DATE": updateTimestamp,
-            "DAILY_CLOSING_UPDATED_BY_TYPE": currentStaffDetails?.staffJobRole,
-          },
-          SetOptions(merge: true),
-        );
-        updatedTransferIds.add(doc['TRANSFER_ID']);
-        print("Updating document with ID: ${doc['TRANSFER_ID']}");
-      }
-
-      // Commit the batch update
-      await batch.commit();
-
-      // Update local UI list
-      for (var item in storeManagerAprovePendingListExecutive) {
-        if (updatedTransferIds.contains(item.transferId)) {
-          item.transferStatus = "Closed";
+      if (querySnapshot.docs.isNotEmpty) {
+        for (DocumentSnapshot doc in querySnapshot.docs) {
+          // print("Updating document with TRANSFER_ID: ${doc['TRANSFER_ID']}");
+          batch.update(
+            doc.reference,
+            {
+              "DAILY_CLOSING_STATUS": "Closed",
+              "DAILY_CLOSING_UPDATED_BY_DATE": Timestamp.now(),
+              "DAILY_CLOSING_UPDATED_BY_TYPE": currentStaffDetails?.staffJobRole ?? '',
+            },
+          );
+          documentsFound++;
         }
+      } else {
+        print("No documents found for executive: $executiveId, region: $regionId");
+      }
+
+      if (documentsFound > 0) {
+        await batch.commit();
+        // print("Batch update completed successfully for $documentsFound documents");
+      } else {
+        print("ℹNo documents to update, skipping batch commit");
       }
 
       notifyListeners();
-      print("Updated ${executiveTransfers.docs
-          .length} documents for executive $executiveName");
     } catch (e) {
-      print("Firestore Error: $e");
+      print("Error updating executive status: $e");
+      throw e;
     }
   }
 
@@ -4006,96 +4002,123 @@ class StoreManagerWebProvider with ChangeNotifier {
   // lode previus current user.......
   Future<void> loadSavedStaffDetails() async {
     try {
-      // print("Starting loadSavedStaffDetails function...");
+      print("Starting loadSavedStaffDetails function...");
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      // print("SharedPreferences initialized");
+      print("SharedPreferences initialized");
 
       String? savedPhone = prefs.getString('staffPhoneNumber');
       String? savedRegionId = prefs.getString('staffRegionId');
-      String? staffRegion = prefs.getString('staffRegionName');
-      String? staffName = prefs.getString('staffName');
-      String? staffImage = prefs.getString('staffImage');
-      String? staffId = prefs.getString('staffId');
 
-      // print("Raw staffRoute value: ${prefs.get('staffRoute')}");
-      // print("Raw staffRouteId value: ${prefs.get('staffRouteId')}");
-
-      List<String>? savedStaffRoute;
-      try {
-        savedStaffRoute = prefs.getStringList('staffRoute') ?? [];
-        // print("Successfully loaded staffRoute as List<String>: $savedStaffRoute");
-      } catch (e) {
-        print("Error loading staffRoute: $e");
-        savedStaffRoute = [];
-        String? routeString = prefs.getString('staffRoute');
-        // print("Fallback: staffRoute as String: $routeString");
-        if (routeString != null && routeString.isNotEmpty) {
-          savedStaffRoute = [routeString];
-          // print("Converted staffRoute to List<String>: $savedStaffRoute");
-        }
-      }
-
-      List<String>? savedStaffRouteId;
-      try {
-        savedStaffRouteId = prefs.getStringList('staffRouteId') ?? [];
-        // print("Successfully loaded staffRouteId as List<String>: $savedStaffRouteId");
-      } catch (e) {
-        print("Error loading staffRouteId: $e");
-        savedStaffRouteId = [];
-        String? routeIdString = prefs.getString('staffRouteId');
-        // print("Fallback: staffRouteId as String: $routeIdString");
-        if (routeIdString != null && routeIdString.isNotEmpty) {
-          savedStaffRouteId = [routeIdString];
-          // print("Converted staffRouteId to List<String>: $savedStaffRouteId");
-        }
-      }
-
-      // print("Saved Phone: $savedPhone");
-      // print("Saved Region ID: $savedRegionId");
-      // print("Saved Region Name: $staffRegion");
-      // print("Saved Staff Name: $staffName");
-      // print("Saved Staff Image: $staffImage");
-      // print("Saved Staff ID: $staffId");
+      print("Saved Phone: $savedPhone");
+      print("Saved Region ID: $savedRegionId");
 
       if (savedPhone != null && savedPhone.isNotEmpty) {
-        if (savedRegionId != null && savedRegionId.isNotEmpty) {
-          // print("Creating StaffDetailsClass with regionId: $savedRegionId");
-          currentStaffDetails = StaffDetailsClass(
-            "",
-            "",
-            "",
-            'Store Operator',
-            staffId ?? '',
-            staffRegion ?? '',
-            savedRegionId,
-            '',
-            '',
-            staffName ?? '',
-            staffImage ?? '',
-            savedPhone,
-            '',
-            '',
-            '',
-            savedStaffRoute,
-            savedStaffRouteId,
-            'YES',
-            '',
-            '',
-            '',
-            '',
-            0,
-          );
-          // print("StaffDetailsClass created: ${currentStaffDetails?.staffRegionId}");
+        print("Fetching fresh staff details from database...");
 
+        QuerySnapshot staffSnapshot = await db
+            .collection('STAFF_DETAILS')
+            .where('STAFF_PHONE_NUMBER', isEqualTo: savedPhone)
+            .where('STAFF_JOB_ROLE', isEqualTo: "Store Manager")
+            .get();
+
+        if (staffSnapshot.docs.isNotEmpty) {
+          Map<String, dynamic> staffData =
+          staffSnapshot.docs.first.data() as Map<String, dynamic>;
+
+          // if (staffData['isDeactivated'] == true) {
+          //   print("ERROR: Store manager account is deactivated");
+          //   // Logout the user
+          //   // await logout(context);
+          //   return;
+          // }
+
+          // Date formatting
+          String addedDate = '';
+          if (staffData['ADDED_TIME'] != null) {
+            if (staffData['ADDED_TIME'] is Timestamp) {
+              addedDate = DateFormat('dd-MM-yyyy').format(
+                  (staffData['ADDED_TIME'] as Timestamp).toDate());
+            } else if (staffData['ADDED_TIME'] is String) {
+              addedDate = staffData['ADDED_TIME'];
+            }
+          }
+
+          String vacationFrom = '';
+          String vacationTo = '';
+
+          if (staffData['VACATION_FROM'] != null &&
+              staffData['VACATION_FROM'] is Timestamp) {
+            vacationFrom = DateFormat('dd-MM-yyyy').format(
+                (staffData['VACATION_FROM'] as Timestamp).toDate());
+          }
+
+          if (staffData['VACATION_TO'] != null &&
+              staffData['VACATION_TO'] is Timestamp) {
+            vacationTo = DateFormat('dd-MM-yyyy').format(
+                (staffData['VACATION_TO'] as Timestamp).toDate());
+          }
+
+          StaffDetailsClass staffDetails = StaffDetailsClass(
+            staffData['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+            staffData['SECTION'] ?? '',
+            staffData['TRANSFER_TO_ROUTE_ID'] ?? '',
+            staffData['STAFF_JOB_ROLE'] ?? '',
+            staffSnapshot.docs.first.id,
+            staffData['STAFF_REGION'] ?? '',
+            staffData['STAFF_REGION_ID'] ?? '',
+            staffData['STAFF_EMPLOYEE_ID'] ?? '',
+            staffData['STAFF_EMIRATES_ID'] ?? '',
+            staffData['STAFF_NAME'] ?? '',
+            staffData['STAFF_IMAGE'] ?? '',
+            staffData['STAFF_PHONE_NUMBER'] ?? '',
+            staffData['STAFF_WHATSAPP_NUMBER'] ?? '',
+            staffData['STAFF_LATITUDE']?.toString() ?? '',
+            staffData['STAFF_LONGITUDE']?.toString() ?? '',
+            List<String>.from(staffData['STAFF_ROUTE'] ?? []),
+            List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
+            staffData['ACTIVE_CUSTOMER'] ?? '',
+            staffData['VACATION_STATUS'] ?? '',
+            addedDate,
+            vacationFrom,
+            vacationTo,
+            staffData['CREDIT_LIMIT'] ?? 0,
+            isDeactivated: staffData['isDeactivated'] ?? false,
+          );
+
+          // Set the current staff details to global variable
+          currentStaffDetails = staffDetails;
+
+          // Update SharedPreferences with fresh data
+          await prefs.setString('staffPhoneNumber', staffDetails.staffPhoneNumber);
+          await prefs.setString('staffRegionId', staffDetails.staffRegionId);
+          await prefs.setString('staffRegionName', staffDetails.staffRegion);
+          await prefs.setString('staffName', staffDetails.staffName);
+          await prefs.setString('staffImage', staffDetails.staffImage);
+          await prefs.setString('staffId', staffDetails.staffId);
+          await prefs.setStringList('staffRoute', staffDetails.staffRoute);
+          await prefs.setStringList('staffRouteId', staffDetails.staffRouteId);
+
+          print("Fresh staff details loaded successfully:");
+          print("Phone Number: ${staffDetails.staffPhoneNumber}");
+          print("Name: ${staffDetails.staffName}");
+          print("Job Role: ${staffDetails.staffJobRole}");
+          print("Region ID: ${staffDetails.staffRegionId}");
+          print("Staff ID: ${staffDetails.staffId}");
+
+          // Call other necessary functions
           await fetchSalesExecutives();
-          await  getStoreManagerApprovalPendingRoute();
-          await   getStoreManagerApprovalPendingExecutive();
-          // print("fetchSalesExecutives called");
+          await getStoreManagerApprovalPendingRoute();
+          await getStoreManagerApprovalPendingExecutive();
+          getWarehousePending();
+          notifyListeners();
+
         } else {
-          // print("Region ID is null or empty, skipping StaffDetailsClass creation");
+          print("ERROR: No staff found with this mobile number in database");
+          // Logout the user as their data is not found
+          // await logout(context);
         }
       } else {
-        // print("Phone number is null or empty, skipping StaffDetailsClass creation");
+        print("Phone number is null or empty, user not logged in");
       }
     } catch (e, stackTrace) {
       print('Error loading saved staff details: $e');
@@ -7635,7 +7658,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   bool isCancellingExecutiveStoreManager = false;
   Future<void> updateExecutiveApproval(String transferId, BuildContext context) async {
     try {
-      isApprovingExecutiveStoreManager = true; // നിങ്ങളുടെ provider ൽ ഈ variable ഉണ്ടാക്കണം
+      isApprovingExecutiveStoreManager = true;
       notifyListeners();
 
       QuerySnapshot transferDocs = await FirebaseFirestore.instance
@@ -7648,15 +7671,15 @@ class StoreManagerWebProvider with ChangeNotifier {
         String transferType = data["TRANSFER_TYPE"] ?? "";
 
         if (transferType == "LOADED") {
-          // LOADED: Manager decrement, Executive increment
-          await updateStoreManagerStock(data, isDecrement: true);  // Manager stock കുറയും
-          await updateExecutiveStock(data, isDecrement: false);    // Executive stock കൂടും
+
+          await updateStoreManagerStock(data, isDecrement: true);  // Manager stock
+          await updateExecutiveStock(data, isDecrement: false);    // Executive stock
           print("LOADED transfer processed - Manager decreased, Executive increased");
 
         } else if (transferType == "UNLOADED") {
           // UNLOADED: Executive decrement, Manager increment
-          await updateExecutiveStock(data, isDecrement: true);     // Executive stock കുറയും
-          await updateStoreManagerStock(data, isDecrement: false); // Manager stock കൂടും
+          await updateExecutiveStock(data, isDecrement: true);     // Executive stock
+          await updateStoreManagerStock(data, isDecrement: false); // Manager stock
           print("UNLOADED transfer processed - Executive decreased, Manager increased");
         }
 
@@ -7948,6 +7971,240 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Fetch error: $e");
       print("StackTrace: $stackTrace");
       return false;
+    }
+  }
+
+
+  Future<bool> fetchExecutiveStocks(String executivId) async {
+    petBottleStockList.clear();
+    accessoryStockList.clear();
+    otherStockList.clear();
+    totalFilledCount = 0;
+    totalEmptyCountt = 0;
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? staffRegionId = prefs.getString('staffRegionId');
+    if (executivId.isEmpty) {
+      print("Error: executive empty");
+      return false;
+    }
+
+    print("ecutive stock fetch ...");
+    print("executive: $executivId");
+
+    try {
+      QuerySnapshot stockSnapshot = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .where('TYPE', isEqualTo:"Sales Executive")
+          .where('TYPE_NAME', isEqualTo: executivId)
+          .where('REGION_ID', isEqualTo: staffRegionId)
+          .get();
+
+      print("Total drivers found: ${stockSnapshot.docs.length}");
+
+      if (stockSnapshot.docs.isEmpty) {
+        print("No executive found for  $executivId");
+        return false;
+      }
+
+      DocumentSnapshot? correctDriverDoc = stockSnapshot.docs.first;
+
+      print("executive found: ${(correctDriverDoc.data() as Map<String, dynamic>)['TYPE_NAME']}");
+
+      print("Products fetch ...");
+
+      QuerySnapshot productsSnapshot = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .doc(correctDriverDoc.id)
+          .collection("PRODUCTS")
+          .get();
+
+      print("Total products: ${productsSnapshot.docs.length}");
+
+      for (var productDoc in productsSnapshot.docs) {
+        try {
+          Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+
+          String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
+          String productName = productData['NAME'] ?? '';
+          int stock = productData['STOCK'] ?? 0;
+
+          print("Product: $productName | Category: $categoryName | Stock: $stock");
+          ProductStock product = ProductStock.fromMap(productData);
+
+          switch (categoryName) {
+            case "Pet Bottles":
+              petBottleStockList.add(product);
+              // print("Pet Bottles list add");
+              break;
+            case "Accessories":
+              accessoryStockList.add(product);
+              print("Accessories list add");
+              break;
+            case "Others":
+              otherStockList.add(product);
+              print("Others list add");
+              break;
+            case "Five Gallon Bottle":
+              if (productName.contains("Filled")) {
+                totalFilledCount += stock;
+                print("Added to totalFilledCount: $totalFilledCount");
+              } else if (productName.contains("Empty")) {
+                totalEmptyCountt += stock;
+                print("Added to totalEmptyCountt: $totalEmptyCountt");
+              }
+              break;
+            default:
+            // otherStockList.add(product);
+              print("Unknown category '$categoryName' - Others add");
+              break;
+          }
+        } catch (e) {
+          print("Product processing error: $e");
+          continue;
+        }
+      }
+
+      print("Lists Final Count:");
+      print("Pet Bottles: ${petBottleStockList.length}");
+      print("Accessories: ${accessoryStockList.length}");
+      print("Others: ${otherStockList.length}");
+      petBottleStockList = petBottleStockList;
+      accessoryStockList = accessoryStockList;
+      otherStockList = otherStockList;
+      notifyListeners();
+      return true;
+
+    } catch (e, stackTrace) {
+      print("Fetch error: $e");
+      print("StackTrace: $stackTrace");
+      return false;
+    }
+  }
+
+  Future<void> dailyClosingRoute({required String routeId}) async {
+    try {
+
+      if (currentStaffDetails == null) {
+        print("ERROR: currentStaffDetails is null. Loading staff details... for route");
+        await loadSavedStaffDetails();
+
+        // Check again after loading
+        if (currentStaffDetails == null) {
+          print("ERROR: Still unable to load staff details");
+          return;
+        }
+      }
+
+      // Debug print to check currentStaffDetails
+      // print("Current Staff Details:");
+      // print("Staff ID: ${currentStaffDetails?.staffId}");
+      // print("Staff Name: ${currentStaffDetails?.staffName}");
+      // print("Staff Phone: ${currentStaffDetails?.staffPhoneNumber}");
+      // print("Staff Region: ${currentStaffDetails?.staffRegion}");
+      // print("Staff Region ID: ${currentStaffDetails?.staffRegionId}");
+
+      // Validate required fields
+      if (currentStaffDetails?.staffId == null ||
+          currentStaffDetails?.staffId == '' ||
+          currentStaffDetails?.staffRegionId == null ||
+          currentStaffDetails?.staffRegionId == '') {
+        print("ERROR: Required staff details are missing");
+        return;
+      }
+
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('DAILY_CLOSING')
+          .where('APPROVED_ROUTE_NUMBER', isEqualTo: routeId)
+          .where('APPROVED_BY_REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
+          .get();
+
+      if (querySnapshot.docs.isEmpty) {
+        print("Error: No document found with APPROVED_ROUTE_NUMBER: $routeId and "
+            "REGION_ID: ${currentStaffDetails!.staffRegionId}");
+        return;
+      }
+
+      final docSnapshot = querySnapshot.docs.first;
+      final docRef = docSnapshot.reference;
+
+      // Prepare update data
+      Map<String, dynamic> updateData = {
+        'CLOSED_BY_ID': currentStaffDetails!.staffId,
+        'CLOSED_BY_NAME': currentStaffDetails!.staffName,
+        'CLOSED_BY_PHONE': currentStaffDetails!.staffPhoneNumber,
+        'CLOSED_BY_REGION': currentStaffDetails!.staffRegion,
+        'CLOSED_BY_REGION_ID': currentStaffDetails!.staffRegionId,
+        'CLOSED_BY_TIME': FieldValue.serverTimestamp(),
+        'STATUS': 'CLOSED',
+      };
+
+      // print("Updating document with data: $updateData");
+
+      await docRef.update(updateData);
+
+      // print("Route Daily Closing updated successfully for route ID: $routeId");
+
+      // Refresh the data after update
+      notifyListeners();
+
+    } catch (e, stackTrace) {
+      print("Error updating Route Daily Closing: $e");
+      print("Stack trace: $stackTrace");
+    }
+  }
+
+  Future<void> dailyClosingExecutive({required String executiveId,})async {
+    try {
+      if (currentStaffDetails == null) {
+        print("ERROR: currentStaffDetails is null. Loading staff details...For executive");
+        await loadSavedStaffDetails();
+
+        // Check again after loading
+        if (currentStaffDetails == null) {
+          print("ERROR: Still unable to load staff details");
+          return;
+        }
+      }
+      if (currentStaffDetails?.staffId == null ||
+          currentStaffDetails?.staffId == '' ||
+          currentStaffDetails?.staffRegionId == null ||
+          currentStaffDetails?.staffRegionId == '') {
+        print("ERROR: Required staff details are missing");
+        return;
+      }
+
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('DAILY_CLOSING')
+          .where('APPROVED_EXECUTIVE_NAME', isEqualTo: executiveId)
+          .get();
+
+      if (querySnapshot.docs.isEmpty) {
+        print("Error: No document found with APPROVED_EXECUTIVE_ID: $executiveId");
+        return;
+      }
+
+
+      final docSnapshot = querySnapshot.docs.first;
+      final docRef = docSnapshot.reference;
+
+
+      final data = docSnapshot.data();
+      if (data.containsKey('DAILY_CLOSING')) {
+        await docRef.update({
+          'CLOSED_BY_ID': currentStaffDetails!.staffId,
+          'CLOSED_BY_NAME': currentStaffDetails!.staffName,
+          'CLOSED_BY_PHONE': currentStaffDetails!.staffPhoneNumber,
+          'CLOSED_BY_REGION': currentStaffDetails!.staffRegion,
+          'CLOSED_BY_REGION_ID': currentStaffDetails!.staffRegionId,
+          'CLOSED_BY_TIME': FieldValue.serverTimestamp(),
+          'STATUS': 'CLOSED',
+        });
+        print("Executive Daily Closing updated successfully for executive ID: $executiveId");
+      } else {
+        print("Error: DAILY_CLOSING field not found in document for executive ID: $executiveId");
+      }
+    } catch (e) {
+      print("Error updating Executive Daily Closing: $e");
     }
   }
 
