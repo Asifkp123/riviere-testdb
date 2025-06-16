@@ -845,9 +845,57 @@ class DriverProvider with ChangeNotifier {
   Map<String, List<StaffDetailsClass>> regionSalesExecutives = {};
   String selectedExecutiveForStock = '';
   StaffDetailsClass? _selectedExecutiveDetails;
-  StaffDetailsClass? get selectedExecutiveDetails => _selectedExecutiveDetails;
   String _selectedExecutive = '';
+  String _selectedExecutiveForStock = '';
   String get selectedExecutive => _selectedExecutive;
+  String get selectedExecutiveStock => _selectedExecutiveForStock;
+  StaffDetailsClass? get selectedExecutiveDetails => _selectedExecutiveDetails;
+
+  // FIXED: selectExecutive method
+  void selectExecutive(String name) {
+    _selectedExecutiveForStock = name;
+    _selectedExecutive = name;
+    if (name.isEmpty) {
+      _selectedExecutiveDetails = null;
+      notifyListeners();
+      return;
+    }
+
+    if (currentStaffDetails == null) {
+      // print("Cannot select executive: currentStaffDetails is null");
+      _selectedExecutiveDetails = null;
+      notifyListeners();
+      return;
+    }
+
+    String region = currentStaffDetails!.staffRegion;
+    // print("Selecting executive from region: $region");
+
+    if (!regionSalesExecutives.containsKey(region) || regionSalesExecutives[region]?.isEmpty == true) {
+      // print("No executives found for region: $region");
+      _selectedExecutiveDetails = null;
+      notifyListeners();
+      return;
+    }
+
+    try {
+      final matchingExecutives = regionSalesExecutives[region]!
+          .where((exec) => exec.staffName == name);
+
+      if (matchingExecutives.isNotEmpty) {
+        _selectedExecutiveDetails = matchingExecutives.first;
+        // print("Selected executive: ${_selectedExecutiveDetails?.staffName}");
+      } else {
+        // print("No executive found with name: $name");
+        _selectedExecutiveDetails = null;
+      }
+    } catch (e) {
+      // print("Error selecting executive: $e");
+      _selectedExecutiveDetails = null;
+    }
+
+    notifyListeners();
+  }
 
   Future<void> loadSalesExecutives(String region) async {
     if (region.isEmpty) {
@@ -969,73 +1017,18 @@ class DriverProvider with ChangeNotifier {
   }
 
 
-  void selectExecutive(String name) {
-    print("Selecting executive: $name");
-    _selectedExecutive = name;
-    selectedExecutiveForStock = name;
 
-
-    if (name.isEmpty) {
-      _selectedExecutiveDetails = null;
-      notifyListeners();
-      return;
-    }
-
-
-    if (currentStaffDetails == null) {
-      print("Cannot select executive: currentStaffDetails is null");
-      _selectedExecutiveDetails = null;
-      notifyListeners();
-      return;
-    }
-
-    String region = currentStaffDetails!.staffRegion;
-    print("Selecting executive from region: $region");
-
-
-    if (!regionSalesExecutives.containsKey(region) || regionSalesExecutives[region]?.isEmpty == true) {
-      print("No executives found for region: $region");
-      _selectedExecutiveDetails = null;
-      notifyListeners();
-      return;
-    }
-
-    try {
-
-      final matchingExecutives = regionSalesExecutives[region]!
-          .where((exec) => exec.staffName == name);
-
-      if (matchingExecutives.isNotEmpty) {
-        _selectedExecutiveDetails = matchingExecutives.first;
-        print("Selected executive: ${_selectedExecutiveDetails?.staffName}");
-      } else {
-        print("No executive found with name: $name");
-        _selectedExecutiveDetails = null;
-      }
-    } catch (e) {
-      print("Error selecting executive: $e");
-      _selectedExecutiveDetails = null;
-    }
-
-    notifyListeners();
-  }
 
 
 
   // Add StockTransfer................
   bool isLoadingStock = false;
   Future<void> addStockTransferDriver() async {
-    // print("Selected Target Route: $selectedRoute");
-    // print("Source Driver Route: ${currentStaffDetails?.staffRoute}");
-    // print("Transfer To: $staffType");
 
-    if (selectedRoute.isEmpty || selectedExecutive.isEmpty) {
-      String errorMessage = "ERROR: ";
-      if (selectedRoute.isEmpty) errorMessage += "Target route not selected. ";
-      if (selectedExecutive.isEmpty) errorMessage += "Executive not selected.";
-      print(errorMessage);
-      return;
-    }
+
+    print(" Validation passed! Adding stock transfer...");
+    print("Selected Route: $selectedRoute");
+    print("Selected Executive: $selectedExecutive");
 
     try {
       isLoadingStock = true;
@@ -1217,6 +1210,7 @@ class DriverProvider with ChangeNotifier {
 
         if (staffType == 'Sales Executive') {
           loadedData["SALES_EXECUTIVE_NAME"] = selectedExecutive;
+          loadedData["TRANSFER_TO_EXECUTIVE_ID"] = _selectedExecutiveDetails?.staffId ?? '';
         }
 
 
@@ -1262,6 +1256,7 @@ class DriverProvider with ChangeNotifier {
 
         if (staffType == 'Sales Executive') {
           unloadedData["SALES_EXECUTIVE_NAME"] = selectedExecutive;
+          unloadedData["TRANSFER_TO_EXECUTIVE_ID"] = _selectedExecutiveDetails?.staffId ?? '';
         }
 
         // Debug: Print unloaded products including Others

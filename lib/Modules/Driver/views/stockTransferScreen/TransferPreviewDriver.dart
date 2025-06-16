@@ -777,25 +777,6 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                             context: context,
                             barrierDismissible: false,
                             builder: (BuildContext context) {
-                              // Future.delayed(Duration(seconds: 1), () {
-                              //   if (fromStoreManagerInventory == true ||
-                              //       fromStoreManagerStockTransfer == true) {
-                              //     callNext(NavBarStoreManager(), context);
-                              //   } else if (stockTransferScreenForDriver == true) {
-                              //     callNext(NavBarScreen_Driver(), context);
-                              //   } else if (stockTransfer3ForStoreOperator == true) {
-                              //     callNext(NavBar_storeOparator(), context);
-                              //   }else if (stockTransferScreenForSalesExecutive == true) {
-                              //     callNext(BottomNavigation(userId: '', userName: '', userPhone: '', region: '', regionId: '',), context);
-                              //   }else if (stockTransferScreenForStoreManagerWeb == true) {
-                              //     callNext(StockTransferTabStoreweb(), context);
-                              //   }else if (stockInventoryTransferScreenForStoreManagerWeb == true) {
-                              //     callNext(const InventoryTransferHomeForSMWeb(), context);
-                              //   }
-                              //   else {
-                              //     back(context);
-                              //   }
-                              // });
 
                               return AlertDialog(
                                 backgroundColor: Colors.green,
@@ -841,13 +822,10 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                               },
                             );
 
-                            // Wait for stock transfer to complete
                             await value.addStockTransferDriver();
 
-                            // Close loading dialog
                             Navigator.of(context).pop();
 
-                            // Navigate to next screen
                             callNextReplacement(
                                 NavBarScreen_Driver(
                                  userPhone: '',
