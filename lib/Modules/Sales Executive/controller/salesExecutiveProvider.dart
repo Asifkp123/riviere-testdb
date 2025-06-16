@@ -21,6 +21,7 @@ import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../Store Operator/modals/class.dart';
 import '../models/EnquiryModel.dart';
+import '../models/ProductDistributionReportModel.dart';
 import '../models/buildingModel.dart';
 import '../models/customerDetailsModel.dart';
 import '../models/locationModel.dart';
@@ -7604,7 +7605,73 @@ List<SalesExecutiveDetailModel>underSalesExecutivesList=[];
     }
     notifyListeners();
   }
+  List<DistributionReportModel>distributionReportList=[];
+  List<DistributionReportModel>filterDistributionReportList=[];
+fetchProductDistributionReport(String userId,DateTime startDate,DateTime endDate) async {
+  distributionReportList.clear();
+  filterDistributionReportList.clear();
+  final querySnapShot=await db.collection("PRODUCT_DISTRIBUTION")
+    .where("ADDED_BY_ID",isEqualTo:userId)
+    .where('DATE', isGreaterThanOrEqualTo: startDate)
+    .where('DATE', isLessThanOrEqualTo:endDate).get();
+  if(querySnapShot.docs.isNotEmpty){
+    distributionReportList.clear();
+    filterDistributionReportList.clear();
+    for(var element in querySnapShot.docs){
+      Map<dynamic,dynamic>map=element.data();
+      DateTime addedDate = DateTime.now();
+      if (map['ADDED_DATE'] != null) {
+        Timestamp timestamp = map['ADDED_DATE'];
+        addedDate = timestamp.toDate();
+      }
+      List<DistributionProductModel> providedProductList = [];
+      List<DistributionProductModel> returnedProductList = [];
+      if (map.containsKey('provided') && map['provided'] != null) {
+        final List<dynamic> providedList = map['provided'];
 
+        for (var item in providedList) {
+          final productName = item['productName'] ?? '';
+          final quantity = item['quantity'] ?? 0;
+          final productCategory = item['productCategory'] ?? '';
+          // final productId = productName.toString().toLowerCase().replaceAll(' ', '_');
+          providedProductList.add(DistributionProductModel(
+            productCategory: productCategory,
+            productName: productName,
+            quantity: quantity,
+          ));
+        }
+      }
+      if (map.containsKey('returned') && map['returned'] != null) {
+        final List<dynamic> returnedList = map['returned'];
+
+        for (var item in returnedList) {
+          final productName = item['productName'] ?? '';
+          final quantity = item['quantity'] ?? 0;
+          final productCategory = item['productCategory'] ?? '';
+          // final productId = productName.toString().toLowerCase().replaceAll(' ', '_');
+          returnedProductList.add(DistributionProductModel(
+            productCategory: productCategory,
+            productName: productName,
+            quantity: quantity,
+          ));
+        }
+      }
+      distributionReportList.add(DistributionReportModel(
+          element.id,
+        outputDateTimeFormat.format(addedDate),
+          map["SALES_EXECUTIVE_ID"]??"",
+          map["SALES_EXECUTIVE_NAME"]??"",
+          map["SALES_EXECUTIVE_PHONE"]??"",
+          providedProductList,returnedProductList
+      ));
+  }
+
+   filterDistributionReportList = distributionReportList
+        .where((report) => report.providedProductList.any((product) => product.productName == 'FILLED FIVE GALLON BOTTLE')).toList();
+    notifyListeners();
+}
+
+}
 }
   class UpdateButtonState {
     static bool isProcessing = false;
