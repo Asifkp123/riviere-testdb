@@ -306,6 +306,11 @@ class BottomNavigation extends StatelessWidget {
                           mainPro.updateStockTransferTab('Pending');
                           saleExPro.fetchStockTransfer(regionId);
                           break;
+                          case 4:
+
+                          saleExPro.getDamageData(saleExPro.selectedRoute);
+                          saleExPro. fetchVehicleStatus(userId);
+                          break;
                         default:
                           break;
                       }

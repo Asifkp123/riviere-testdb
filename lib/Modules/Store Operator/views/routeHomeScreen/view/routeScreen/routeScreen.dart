@@ -25,11 +25,13 @@ class RoutePendingScreen extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String regionId;
+  String routeid;
   RoutePendingScreen({
     required this.addedByPhone,
     required this.addedById,
     required this.addedByName,
     required this.regionId,
+    required this.routeid,
     super.key,
   });
   @override
@@ -37,15 +39,14 @@ class RoutePendingScreen extends StatelessWidget {
     final routeNumber =
         ModalRoute.of(context)?.settings.arguments as String? ?? "";
 
-    WidgetsBinding.instance.addPostFrameCallback((_)async {
-      final provider =
-          Provider.of<DbProviderForStoreOperator>(context, listen: false);
-      if (!provider.dataInitializedForRoute) {
-        // await  provider.fetchDriverStock(routeNumber, regionId);
-        provider.setDataInitializedForRoute(true);
-        provider.notifyListeners();
-      }
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_)async {
+    //   final provider =
+    //       Provider.of<DbProviderForStoreOperator>(context, listen: false);
+    //   if (!provider.dataInitializedForRoute) {
+    //     provider.setDataInitializedForRoute(true);
+    //     provider.notifyListeners();
+    //   }
+    // });
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -306,7 +307,8 @@ class RoutePendingScreen extends StatelessWidget {
                 ),
 
                 sizedBoxHT10,
-                value.petBottleStockList.isEmpty? Text_Widget(
+                value.petBottleStockList.isEmpty?
+                Text_Widget(
                   text: 'no' 'Pet Bottles',
                   fontSize: font13,
                   fontweight: wt500,
@@ -506,10 +508,16 @@ class RoutePendingScreen extends StatelessWidget {
 
 
                 SpecialOrderRequestForStoreOperator(),
-
-                Provider.of<DbProviderForStoreOperator>(context)
-                        .shortageItems
-                        .isEmpty
+                value.shortageItems.isEmpty?
+                    SizedBox():
+                Text_Widget(
+                  text: "Shortage Items ",
+                  fontSize: 15,
+                  color: Colors.black,
+                  fontweight: FontWeight.w500,
+                ),
+               sizedBoxHT10,
+                Provider.of<DbProviderForStoreOperator>(context).shortageItems.isEmpty
                     ? Text_Widget(
                         text: "No shortage items available",
                         fontSize: 14,
@@ -519,7 +527,7 @@ class RoutePendingScreen extends StatelessWidget {
                     : Wrap(
                         spacing: 5,
                         runSpacing: 5,
-                        children: Provider.of<DriverProvider>(context)
+                        children: Provider.of<DbProviderForStoreOperator>(context)
                             .shortageItems
                             .map((item) {
                           return Container(
@@ -579,8 +587,7 @@ class RoutePendingScreen extends StatelessWidget {
                                 Provider.of<DbProviderForStoreOperator>(context,
                                     listen: false);
                             print("clickfunctionssss");
-                            provider.fetchDailyFinalClosingCounts(
-                                routeNumber: routeNumber, regionId: regionId);
+                            provider.fetchDailyFinalClosingCounts(routeNumber: routeNumber,);
                             provider.fetchDailyFinalProductsDetails(
                                 routeNumber: routeNumber, regionId: regionId);
                             List<Map<String, dynamic>> fiveGallonLoadingList =
@@ -667,6 +674,7 @@ class RoutePendingScreen extends StatelessWidget {
                                     addedByName: addedByName,
                                     routeName: routeNumber,
                                         regionId: regionId,
+                                        routeid: routeid,
                                   ),
                                 ));
                           },

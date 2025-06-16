@@ -690,9 +690,12 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
       actions: [
         Consumer2<DriverProvider, StoreManagerWebProvider>(
           builder: (context, driverProv, storeManagerProv, child) {
+
             bool isOkLoading = driverProv.isItemLoading(item.id ?? '') ||
                 (item.addedByType == "Driver"
                     ? driverProv.isApprovingDriverApp
+                    : item.addedByType == "Sales Executive"
+                    ? driverProv.isApprovingDriverApp   
                     : (storeManagerProv.isApproving || storeManagerProv.isApprovingDriverStoreManager));
 
             bool isCancelLoading = item.addedByType == "Driver"
@@ -746,16 +749,32 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                     onPressed: () async {
                       await driverProv.approveTransfer(item);
                       if (item.addedByType == "Driver") {
-
                         await driverProv.updateDriverApproval(item.transferId ?? '');
                       } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
                         await storeManagerProv.updateDriverApproval(item.transferId ?? '',context);
+                      } else if (item.addedByType == "Sales Executive") {
+                        await driverProv.updateDriverApproval(item.transferId ?? '');
                       }
-
                       Navigator.pop(context);
                     },
                   ),
                 ),
+                // Expanded(
+                //   child: PrimaryButton_Widget(
+                //     text: "Ok",
+                //     onPressed: () async {
+                //       await driverProv.approveTransfer(item);
+                //       if (item.addedByType == "Driver") {
+                //
+                //         await driverProv.updateDriverApproval(item.transferId ?? '');
+                //       } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                //         await storeManagerProv.updateDriverApproval(item.transferId ?? '',context);
+                //       }
+                //
+                //       Navigator.pop(context);
+                //     },
+                //   ),
+                // ),
               ],
             );
           },

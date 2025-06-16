@@ -17,6 +17,7 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/containerWidgets/fileed_emptyGallonBottles_Widget.dart';
 import 'package:riviere/Widgets/containerWidgets/petbottlesDropdownContainerTransfer.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../Admin(web)/models/adminModels.dart';
@@ -328,149 +329,149 @@ class Transfer extends StatelessWidget {
                     SizedBox(
                       height: 25,
                     ),
-                    Row(
-                      children: [
-                        Icon(
-                          CupertinoIcons.arrow_down_circle_fill,
-                        ),
-                        sizedBoxWT10,
-                        Text_Widget(
-                          text: 'Unloading',
-                          fontSize: font22,
-                          fontweight: wt500,
-                          color: black1111,
-                        ),
-                      ],
-                    ),
+                    // Row(
+                    //   children: [
+                    //     Icon(
+                    //       CupertinoIcons.arrow_down_circle_fill,
+                    //     ),
+                    //     sizedBoxWT10,
+                    //     Text_Widget(
+                    //       text: 'Unloading',
+                    //       fontSize: font22,
+                    //       fontweight: wt500,
+                    //       color: black1111,
+                    //     ),
+                    //   ],
+                    // ),
                     sizedBoxHT15,
-                    BottleInputWidget(
-                      controller: value.unloadedFiveGallonBottleController,
-                      backgroundColor: redD0CA,
-                      bottleImagePath: 'assets/bottleFilled_Img.png',
-                      quantityBoxColor: redDFDB,
-                      bottleText: value.fiveGallonList.isNotEmpty
-                          ? value.fiveGallonList.first.productName
-                          : 'loading.....',
-                      packageImagePath: 'assets/icons/package-received.png',
-                      bottleType: "FILLED",
-                      // productId: value.fiveGallonList.first.productId,
-                    ),
-                    sizedBoxHT10,
-                    BottleInputWidget(
-                      controller: value.unloadedEmptyFiveGallonBottleController,
-                      backgroundColor: redD0CA,
-                      bottleImagePath: 'assets/bottleEmpty_Img.png',
-                      quantityBoxColor: redDFDB,
-                      bottleText: value.emptyFiveGallonList.isNotEmpty
-                          ? value.emptyFiveGallonList.first.productName
-                          : 'Loading...',
-                      packageImagePath: 'assets/icons/package-received.png',
-                      bottleType: "EMPTY",
-                      // productId: '',
-                    ),
-                    sizedBoxHT10,
-                    InkWell(
-                      onTap: value.toggleDropdown2,
-                      child: Container(
-                        padding: EdgeInsets.only(bottom: 10),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text_Widget(
-                              text: "Other Products",
-                              fontSize: font20,
-                              fontweight: wt400,
-                              color: black1111,
-                            ),
-                            InkWell(
-                              onTap: value.toggleDropdown2,
-                              child: CircleAvatar(
-                                backgroundColor: whiteFFFF,
-                                radius: 15,
-                                child: Center(
-                                  child: Icon(
-                                    value.isDropdownVisible2
-                                        ? Icons.keyboard_arrow_up
-                                        : Icons.keyboard_arrow_down,
-                                    color: black1111,
-                                    weight: 2,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    if (value.isDropdownVisible2)
-                      Column(
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text_Widget(
-                              text: "Pet Bottles",
-                              fontSize: font16,
-                              fontweight: wt400,
-                              color: black1111,
-                            ),
-                          ),
-                          sizedBoxHT10,
-                          ListView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: petBottlesUnloadedList.length,
-                            itemBuilder: (context, index) {
-                              final item = petBottlesUnloadedList[index];
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 10),
-                                child: ProductsWidget(
-                                  controller: item.controller,
-                                  iconData: Icons.arrow_downward_sharp,
-                                  productColor: redD0CA,
-                                  backgroundColor: Colors.white,
-                                  quantityBoxColor: whiteF7F7,
-                                  bottleText: item.productName,
-                                  packageImagePath:
-                                  'assets/icons/package-received.png',
-                                  productId: item.productId,
-                                ),
-                              );
-                            },
-                          ),
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text_Widget(
-                              text: "Accessories",
-                              fontSize: font16,
-                              fontweight: wt400,
-                              color: black1111,
-                            ),
-                          ),
-                          sizedBoxHT10,
-                          ListView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: accessoriesUnloadedList.length,
-                            itemBuilder: (context, index) {
-                              final item = accessoriesUnloadedList[index];
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 10),
-                                child: ProductsWidget(
-                                  controller: item.controller,
-                                  iconData: Icons.arrow_downward_sharp,
-                                  productColor: redD0CA,
-                                  backgroundColor: Colors.white,
-                                  quantityBoxColor: whiteF7F7,
-                                  bottleText: item.productName,
-                                  packageImagePath:
-                                  'assets/icons/package-received.png',
-                                  productId: item.productId,
-                                ),
-                              );
-                            },
-                          ),
-                        ],
-                      ),
+                    // BottleInputWidget(
+                    //   controller: value.unloadedFiveGallonBottleController,
+                    //   backgroundColor: redD0CA,
+                    //   bottleImagePath: 'assets/bottleFilled_Img.png',
+                    //   quantityBoxColor: redDFDB,
+                    //   bottleText: value.fiveGallonList.isNotEmpty
+                    //       ? value.fiveGallonList.first.productName
+                    //       : 'loading.....',
+                    //   packageImagePath: 'assets/icons/package-received.png',
+                    //   bottleType: "FILLED",
+                    //   // productId: value.fiveGallonList.first.productId,
+                    // ),
+                    // sizedBoxHT10,
+                    // BottleInputWidget(
+                    //   controller: value.unloadedEmptyFiveGallonBottleController,
+                    //   backgroundColor: redD0CA,
+                    //   bottleImagePath: 'assets/bottleEmpty_Img.png',
+                    //   quantityBoxColor: redDFDB,
+                    //   bottleText: value.emptyFiveGallonList.isNotEmpty
+                    //       ? value.emptyFiveGallonList.first.productName
+                    //       : 'Loading...',
+                    //   packageImagePath: 'assets/icons/package-received.png',
+                    //   bottleType: "EMPTY",
+                    //   // productId: '',
+                    // ),
+                    // sizedBoxHT10,
+                    // InkWell(
+                    //   onTap: value.toggleDropdown2,
+                    //   child: Container(
+                    //     padding: EdgeInsets.only(bottom: 10),
+                    //     child: Row(
+                    //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    //       children: [
+                    //         Text_Widget(
+                    //           text: "Other Products",
+                    //           fontSize: font20,
+                    //           fontweight: wt400,
+                    //           color: black1111,
+                    //         ),
+                    //         InkWell(
+                    //           onTap: value.toggleDropdown2,
+                    //           child: CircleAvatar(
+                    //             backgroundColor: whiteFFFF,
+                    //             radius: 15,
+                    //             child: Center(
+                    //               child: Icon(
+                    //                 value.isDropdownVisible2
+                    //                     ? Icons.keyboard_arrow_up
+                    //                     : Icons.keyboard_arrow_down,
+                    //                 color: black1111,
+                    //                 weight: 2,
+                    //               ),
+                    //             ),
+                    //           ),
+                    //         ),
+                    //       ],
+                    //     ),
+                    //   ),
+                    // ),
+                    // if (value.isDropdownVisible2)
+                    //   Column(
+                    //     children: [
+                    //       Align(
+                    //         alignment: Alignment.centerLeft,
+                    //         child: Text_Widget(
+                    //           text: "Pet Bottles",
+                    //           fontSize: font16,
+                    //           fontweight: wt400,
+                    //           color: black1111,
+                    //         ),
+                    //       ),
+                    //       sizedBoxHT10,
+                    //       ListView.builder(
+                    //         shrinkWrap: true,
+                    //         physics: const NeverScrollableScrollPhysics(),
+                    //         itemCount: petBottlesUnloadedList.length,
+                    //         itemBuilder: (context, index) {
+                    //           final item = petBottlesUnloadedList[index];
+                    //           return Padding(
+                    //             padding: const EdgeInsets.only(bottom: 10),
+                    //             child: ProductsWidget(
+                    //               controller: item.controller,
+                    //               iconData: Icons.arrow_downward_sharp,
+                    //               productColor: redD0CA,
+                    //               backgroundColor: Colors.white,
+                    //               quantityBoxColor: whiteF7F7,
+                    //               bottleText: item.productName,
+                    //               packageImagePath:
+                    //               'assets/icons/package-received.png',
+                    //               productId: item.productId,
+                    //             ),
+                    //           );
+                    //         },
+                    //       ),
+                    //       Align(
+                    //         alignment: Alignment.centerLeft,
+                    //         child: Text_Widget(
+                    //           text: "Accessories",
+                    //           fontSize: font16,
+                    //           fontweight: wt400,
+                    //           color: black1111,
+                    //         ),
+                    //       ),
+                    //       sizedBoxHT10,
+                    //       ListView.builder(
+                    //         shrinkWrap: true,
+                    //         physics: const NeverScrollableScrollPhysics(),
+                    //         itemCount: accessoriesUnloadedList.length,
+                    //         itemBuilder: (context, index) {
+                    //           final item = accessoriesUnloadedList[index];
+                    //           return Padding(
+                    //             padding: const EdgeInsets.only(bottom: 10),
+                    //             child: ProductsWidget(
+                    //               controller: item.controller,
+                    //               iconData: Icons.arrow_downward_sharp,
+                    //               productColor: redD0CA,
+                    //               backgroundColor: Colors.white,
+                    //               quantityBoxColor: whiteF7F7,
+                    //               bottleText: item.productName,
+                    //               packageImagePath:
+                    //               'assets/icons/package-received.png',
+                    //               productId: item.productId,
+                    //             ),
+                    //           );
+                    //         },
+                    //       ),
+                    //     ],
+                    //   ),
                     sizedBoxHT40
                   ],
                 ]),
@@ -492,7 +493,7 @@ class Transfer extends StatelessWidget {
                   if (value.staffType.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text("Please select a type"),
+                        content: Text("Please select Route or Executive"),
                         duration: Duration(seconds: 3),
                         backgroundColor: Colors.red,
                       ),
@@ -880,7 +881,7 @@ class SalesExecutiveDropdown extends StatelessWidget {
 
 class RouteSelectionWidget extends StatefulWidget {
   final double width;
-  final String routeNumber;  // Add parameter to receive driver's route
+  final String routeNumber;
 
   const RouteSelectionWidget({
     Key? key,
@@ -894,12 +895,13 @@ class RouteSelectionWidget extends StatefulWidget {
 
 class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
   bool _routesLoaded = false;
+  String? _savedRoute;
 
   @override
   void initState() {
     super.initState();
+    _loadSavedRoute();
 
-    // Load routes only once when the widget initializes
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_routesLoaded) {
         final provider = Provider.of<DriverProvider>(context, listen: false);
@@ -911,7 +913,12 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
       }
     });
   }
-
+  _loadSavedRoute() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _savedRoute = prefs.getString('route') ?? '';
+    });
+  }
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -921,9 +928,9 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
       ),
       child: Consumer<DriverProvider>(
         builder: (context, provider, child) {
-          // Filter out the driver's own route from the assigned routes
+
           List<String> filteredRoutes = provider.assignedRoutes
-              .where((route) => route != widget.routeNumber)
+              .where((route) => route != (_savedRoute ?? ''))
               .toList();
 
           return Autocomplete<String>(

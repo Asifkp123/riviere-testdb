@@ -107,7 +107,7 @@ class TransferForSalesExecutives extends StatelessWidget {
                           ? value.fiveGallonList.first.productName
                           : 'loading.....',
                       packageImagePath: 'assets/icons/package-received.png',
-                      bottleType: "FILLED",
+                      // bottleType: "FILLED",
                     ),
 
                     sizedBoxHT10,
@@ -120,7 +120,7 @@ class TransferForSalesExecutives extends StatelessWidget {
                         ? value.emptyFiveGallonList.first.productName
                         : 'Loading...',
                     packageImagePath: 'assets/icons/package-received.png',
-                    bottleType: "EMPTY",
+                    // bottleType: "EMPTY",
                     // productId: '',
                   ),
                     sizedBoxHT20,
@@ -193,7 +193,7 @@ class TransferForSalesExecutives extends StatelessWidget {
                                   bottleText: item.productName,
                                   packageImagePath:
                                   'assets/icons/package-received.png',
-                                  productId: item.productId,
+                                  // productId: item.productId,
                                   // productId: item.productId,
                                 ),
                               );
@@ -227,7 +227,7 @@ class TransferForSalesExecutives extends StatelessWidget {
                                   bottleText: item.productName,
                                   packageImagePath:
                                   'assets/icons/package-received.png',
-                                  productId: item.productId,
+                                  // productId: item.productId,
                                   // productId: item.productId,
                                 ),
                               );

@@ -520,7 +520,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                         context: context,
                         builder: (BuildContext context58) {
                           return Dialog(
-                              insetPadding: const EdgeInsets.symmetric(horizontal: 15),
+                              insetPadding: const EdgeInsets.symmetric(horizontal: 15,vertical: 15),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(20.0),
                               ),

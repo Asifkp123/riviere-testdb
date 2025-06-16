@@ -18,7 +18,8 @@ import '../../Controllers/store_manager_web_controller.dart';
 
 
 class RouteStoreweb extends StatelessWidget {
-  RouteStoreweb({super.key});
+  String? regionId;
+  RouteStoreweb({super.key,required this.regionId,});
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +74,7 @@ class RouteStoreweb extends StatelessWidget {
               Expanded(
                 child: TabBarView(
                   children: [
-                    RouteListManager(),
+                    RouteListManager(regionId: regionId,),
                     ExecutiveListManager(),
                   ],
                 ),
@@ -91,7 +92,8 @@ class RouteStoreweb extends StatelessWidget {
 // RouteList..................
 
 class RouteListManager extends StatelessWidget {
-  const RouteListManager({Key? key}) : super(key: key);
+  String? regionId;
+   RouteListManager({Key? key, this.regionId}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -568,6 +570,7 @@ class RouteListManager extends StatelessWidget {
                             builder: (context2,value4,child) {
                               return InkWell(
                                 onTap: () {
+
                                   value3.setSelectedRouteee(item);
                                   print("Route selected in ListView: ${item.routeNumber}");
                                   print("Route ID: ${item.id}");
@@ -575,6 +578,7 @@ class RouteListManager extends StatelessWidget {
                                   if (item.routeNumber != null) {
                                     String routeNumber = item.routeNumber ?? "";
                                     // print("Passing Route Number: $routeNumber");
+                                    value3.fetchRouteStocks(routeNumber);
                                     value4. fetchDamageDataForOperator(routeNumber);
                                     value4.getOperatorSpecialOrders(routeNumber);
                                     value4.getExcessShortageData(routeNumber);
@@ -584,7 +588,7 @@ class RouteListManager extends StatelessWidget {
                                   }
 
                                   if (status == "Closed") {
-                                    value2.showDailyClosingPage();
+                                    value2.showDailyClosingPage(regionId: regionId,route: item.routeNumber ?? "");
                                   } else {
                                     value2.showRouteBottleStoreWebScreen();
                                   }
@@ -654,7 +658,8 @@ class RouteListManager extends StatelessWidget {
 
 // Executive list .....
 class ExecutiveListManager extends StatelessWidget {
-  const ExecutiveListManager({Key? key}) : super(key: key);
+  String? regionId;
+   ExecutiveListManager({Key? key,this.regionId}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -1130,9 +1135,10 @@ class ExecutiveListManager extends StatelessWidget {
                               onTap: () {
                                 // value3.getStoreManagerApprovalPendingExecutive();
                                 value3.setSelectedExecutiveName(item);
+                                final String executiveName = item.executiveName ?? "";
 
                                 if (status == "Closed") {
-                                  value2.showDailyClosingPage();
+                                  value2.showDailyClosingPage(executiveName:executiveName ,regionId: regionId);
                                 } else {
                                   value2.showRouteBottleStoreWebScreen(executive: true);
                                 }

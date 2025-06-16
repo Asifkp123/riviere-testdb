@@ -1620,6 +1620,7 @@ class AdminProvider with ChangeNotifier {
         "ACTIVE_CUSTOMER": "YES",
         "ADDED_BY": '',
         "ADDED_TIME": DateTime.now(),
+        "STATUS":"ACTIVE",
       };
       if (_selectedJobRole == "Salesman") {
         staffDetails["SECTION"] = selectedSection;
