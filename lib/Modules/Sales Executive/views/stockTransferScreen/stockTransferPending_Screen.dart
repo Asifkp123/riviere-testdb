@@ -227,7 +227,7 @@ class StockTransferPending_Screen extends StatelessWidget {
                             backgroundColor: blue8ED0,
                             width: MediaQuery.of(context).size.width / 1.25,
                             onPressed: () {
-                              showDeactivationDialoggg(context,item);
+                              showDeactivationDialoggg(context,item,regionId);
                             }
                         ),
                       ],
@@ -312,7 +312,7 @@ class StockTransferPending_Screen extends StatelessWidget {
                             backgroundColor: blue8ED0,
                             width: MediaQuery.of(context).size.width / 1.25,
                             onPressed: () {
-                                   showDeactivationDialog(context,item);
+                                   showDeactivationDialog(context,item,regionId);
                             }
                         ),
                       ],
@@ -329,7 +329,7 @@ class StockTransferPending_Screen extends StatelessWidget {
   }
 }
 
-void showDeactivationDialog(BuildContext context, StockTransferModel item) {
+void showDeactivationDialog(BuildContext context, StockTransferModel item,String regionId) {
   showDialog(
       context: context,
       barrierDismissible: true,
@@ -393,6 +393,7 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item) {
                           } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
                             await storeManagerProv.cancelRouteTransferExecutive(item.transferId ?? '');
                           }
+                          await exeProv.fetchStockTransfer(regionId);
                           Navigator.pop(context);
                         },
                       ),
@@ -422,7 +423,7 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item) {
       )
   );
 }
-void showDeactivationDialoggg(BuildContext context, StockTransferModel item) {
+void showDeactivationDialoggg(BuildContext context, StockTransferModel item,String regionId) {
   showDialog(
       context: context,
       barrierDismissible: true,
@@ -486,6 +487,7 @@ void showDeactivationDialoggg(BuildContext context, StockTransferModel item) {
                           } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
                             await storeManagerProv.cancelRouteTransferExecutive(item.transferId ?? '');
                           }
+                          await exeProv.fetchStockTransfer(regionId);
                           Navigator.pop(context);
                         },
                       ),

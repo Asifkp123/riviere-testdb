@@ -134,6 +134,7 @@ class TransferpreviewScreen extends StatelessWidget {
             appBar: Appbar_Widget(
               title: 'Stock Transfer',
               onBackPressed: () {
+                store.clearControllers();
                 callNextReplacement(NavBarScreen_Driver(userName: '',userId: '',userPhone: '',userRouteNumber: '', userRegionId: '', userRegion: '', userDesignation: '',), context);
               },
               height: height / 12.7,
