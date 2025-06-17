@@ -260,6 +260,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
       builder: (context, storeProvider, child) {
         int currentPage = storeProvider.currentPage;
         int totalPageStoremanager = storeProvider.totalPageStoremanager;
+        print(storeProvider.totalPageStoremanager.toString()+' FKERJ FERJF ');
         if (totalPageStoremanager == 0) {
           return const SizedBox(); // or show a loading indicator
         }
@@ -320,17 +321,22 @@ class InventoryReportForSMWeb extends StatelessWidget {
             children: [
               IconButton(
                 icon: const Icon(Icons.chevron_left),
-                onPressed: storeProvider.currentPage > 1
-                    ? () => storeProvider.goToPreviousPage()
-                    : null,
+                onPressed:(){
+                if(storeProvider.currentPage > 1){
+                  storeProvider.goToPreviousPage();
+                }
+                },
+
                 color: storeProvider.currentPage > 1 ? Colors.black : Colors.grey,
               ),
               ...pageButtons,
               IconButton(
                 icon: const Icon(Icons.chevron_right),
-                onPressed: storeProvider.currentPage < storeProvider.totalPageStoremanager
-                    ? () => storeProvider.goToNextPage()
-                    : null,
+                onPressed: (){
+                  if(storeProvider.currentPage < storeProvider.totalPageStoremanager){
+                    storeProvider.goToNextPage();
+                    }
+                },
                 color: storeProvider.currentPage < storeProvider.totalPageStoremanager
                     ? Colors.black
                     : Colors.grey,
@@ -509,6 +515,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                   productProvider.getRouteTransferReports();
                                   productProvider.getExecutiveTransferReports();
                                   productProvider.getWareHouseTransferReports();
+                                  productProvider. allStoreTransferList.clear();
+                                  productProvider. allRows.clear();
                                   productProvider. calculateTotalPages();
                                   productProvider.fetchAllStoreTransferReport();
 
@@ -956,7 +964,6 @@ class InventoryReportForSMWeb extends StatelessWidget {
                     productProvider.setSelectedWarehouseProduct(value!);
                     productProvider.getWareHouseTransferReports(productId: value);
                     break;
-                  case 'All':
                   case 'All':
                     final selectedProduct = productProvider.allProducts.firstWhere(
                           (product) => product.productId == value,

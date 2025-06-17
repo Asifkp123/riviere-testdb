@@ -80,7 +80,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       StaffListPage(),
 
       CouponsScreen(),
-      ProductScreen(),
+      ProductScreen(addedBy: widget.addedByName,addedByid: widget.addedById,addedBynum: widget.addedByPhone,),
       CompanyAdjustmentsForAdmin(),
       FOCRequestScreen(),
       ManageNotificationsScreen(),
@@ -185,7 +185,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
           return sections[4]; // CouponsScreen
         case 5:
           if (adminProvider.showAddProduct == true) {
-            return AddProductScreen();
+            return AddProductScreen(addedBy: widget.addedByName,addedbyNum: widget.addedByPhone,addedById: widget.addedById,);
           }
           return sections[5]; // ProductScreen
         case 11:
