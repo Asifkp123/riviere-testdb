@@ -968,7 +968,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   //     DateTime day = DateTime.now();
   //     DateTime firstDate = DateTime(day.year, day.month, day.day);
   //     DateTime endDate = firstDate.add(
-  //         const Duration(hours: 23, seconds: 59, minutes: 59));
+  // const Duration(hours: 23, seconds: 59, minutes: 59));
   //
   //     QuerySnapshot stockTransferSnapshot = await FirebaseFirestore.instance
   //         .collection('STOCK_TRANSFER')
@@ -8118,6 +8118,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           .collection('DAILY_CLOSING')
           .where('APPROVED_ROUTE_NUMBER', isEqualTo: routeId)
           .where('APPROVED_BY_REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
+          .where('APPROVED_BY_TIME', isGreaterThanOrEqualTo: firstDate)
+          .where('APPROVED_BY_TIME', isLessThanOrEqualTo: endDate)
           .get();
 
       if (querySnapshot.docs.isEmpty) {
@@ -8177,9 +8179,16 @@ class StoreManagerWebProvider with ChangeNotifier {
         return;
       }
 
+           DateTime day = DateTime.now();
+          DateTime firstDate = DateTime(day.year, day.month, day.day);
+          DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
+
       final querySnapshot = await db
           .collection('DAILY_CLOSING')
           .where('APPROVED_EXECUTIVE_NAME', isEqualTo: executiveId)
+          .where('APPROVED_BY_TIME', isGreaterThanOrEqualTo: firstDate)
+          .where('APPROVED_BY_TIME', isLessThanOrEqualTo: endDate)
           .get();
 
       print("Debug: Found ${querySnapshot.docs.length} documents for executiveId: $executiveId");
