@@ -357,8 +357,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
         'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
-          'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
-          'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+        'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+        'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '-',
         'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
@@ -9342,21 +9342,30 @@ print(item.phoneOrderDeliveryDate);
 
   bool isLoadingAgents = false;
   List<Callbackmodel> agentsList = [];
-  Callbackmodel? selectedAgent; // Add this
+  bool selectedAll = false;
+  Callbackmodel? selectedAgent;
 // Fetch agents using the new function
   void setSelectedAgent(Callbackmodel? agent) {
     selectedAgent = agent;
     notifyListeners();
   }
 
+
+  void clearSelectedAgentsList(){
+    selectedAgent=null;
+
+  }
+
   Future<void> fetchAgentsData(String query, BuildContext context) async {
     try {
       CollectionReference users = db.collection('STAFF_DETAILS');
       QuerySnapshot querySnapshot = await users
-          .where('STAFF_NAME', isGreaterThanOrEqualTo: query)
-          .where('STAFF_NAME', isLessThanOrEqualTo: '$query\uf8ff')
+          // .where('STAFF_NAME', isGreaterThanOrEqualTo: query)
+          // .where('STAFF_NAME', isLessThanOrEqualTo: '$query\uf8ff')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Customer Care')
           .get();
+      print("lkenbwrknbtrb");
+      isLoadingAgents = true;
 
       agentsList.clear();
       if (querySnapshot.docs.isNotEmpty) {
@@ -9388,7 +9397,7 @@ print(item.phoneOrderDeliveryDate);
     String? selectedAgentID,
     required BuildContext context,
   }) async {
-    print("1111111");
+    print("1111111"+from!);
 
 
     String key = DateTime
