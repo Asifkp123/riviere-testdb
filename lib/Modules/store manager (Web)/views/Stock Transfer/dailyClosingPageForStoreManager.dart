@@ -192,7 +192,7 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
             builder: (context3,opera,child) {
               return PrimaryButton_Widget(
                   text: "Approve",
-                  onPressed: () => showDialog(
+                  onPressed: storeProvider.isUpdating ? null : () => showDialog(
                     context: context,
                     builder: (context) =>
                         AlertBox_ProcessCompletedForStoreOperator(
@@ -200,6 +200,24 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                             provider.backToPreviusDailyClosing();
                           },
                           onConfirm: () async {
+                            showDialog(
+                              context: context,
+                              barrierDismissible: false,
+                              builder: (BuildContext context) {
+                                return WillPopScope(
+                                  onWillPop: () async => false,
+                                  child: AlertDialog(
+                                    content: Row(
+                                      children: [
+                                        CircularProgressIndicator(),
+                                        SizedBox(width: 20),
+                                        Text("Processing..."),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
                             print("cliked.......");
                             print("Debug: executive value = $executive");
                             SharedPreferences prefs = await SharedPreferences.getInstance();

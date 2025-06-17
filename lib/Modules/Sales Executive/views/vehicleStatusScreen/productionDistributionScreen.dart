@@ -47,7 +47,8 @@ class ProductDistributionScreen extends StatelessWidget {
                 child: Consumer<SalesExecutiveProvider>(
                   builder: (context2, salesExPro, child) {
                     return PopupMenuButton<SalesExecutiveDetailModel>(
-                      color: whiteFFFF,
+                      position: PopupMenuPosition.under,
+                      color: Colors.white,
                       onSelected: (value1) {
                         salesExPro.setSelectedExecutive(value1);
                       },
