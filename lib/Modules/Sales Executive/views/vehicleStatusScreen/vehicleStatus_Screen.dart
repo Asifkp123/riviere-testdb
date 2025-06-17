@@ -711,8 +711,8 @@ class VehicleStatusScreen extends StatelessWidget {
                         DateTime day=DateTime.now();
                         DateTime firstDate = DateTime(day.year, day.month, day.day);
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                        saleExPro.setDistributionDatesDefault();
                         saleExPro.fetchProductDistributionReport(userId,firstDate,endDate);
+                        saleExPro.setDistributionDatesDefault();
                       callNext(ProductionDistributionReport(userId: userId,), context);
                       },
                       child: Container(

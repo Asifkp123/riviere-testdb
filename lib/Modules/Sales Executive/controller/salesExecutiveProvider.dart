@@ -7799,8 +7799,7 @@ fetchProductDistributionReport(String userId,DateTime startDate,DateTime endDate
       ));
   }
 
-   filterDistributionReportList = distributionReportList
-        .where((report) => report.providedProductList.any((product) => product.productName == 'FILLED FIVE GALLON BOTTLE')).toList();
+   filterDistributionReportList = distributionReportList;
     notifyListeners();
 }
 
@@ -7916,9 +7915,11 @@ List<AllProductDetailsModel>allProductDetailsList=[];
 
   setDistributionDatesDefault(){
     DateTime date=DateTime.now();
+    selectedProductStatus="All";
     distributionFromDateTime=date;
     distributionFromDate=DateFormat('dd-MM-yyyy').format(date);
     distributionToDate=DateFormat('dd-MM-yyyy').format(date);
+    filterDistributionReportList = distributionReportList;
     selectedProduct=AllProductDetailsModel(
         'Filled Five Gallon Bottle','1747818474929','1739006942247','Five Gallon Bottle','','');
     notifyListeners();
@@ -7927,6 +7928,7 @@ List<AllProductDetailsModel>allProductDetailsList=[];
   /// product distribution report
   String selectedProductStatus = 'All';
   void setSelectedSalesFilter(String filter) {
+    selectedExecutive=null;
     selectedProductStatus = filter;
     filterStatusWise(filter);
     notifyListeners();
@@ -7944,6 +7946,10 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     } else {
       filterDistributionReportList = List.from(distributionReportList);
     }
+    notifyListeners();
+  }
+  void filterExecutivesWise(String executiveId) {
+    filterDistributionReportList = distributionReportList.where((e)=>e.salesExecutiveId==executiveId).toSet().toList();
     notifyListeners();
   }
 

@@ -476,6 +476,7 @@ import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
+import '../../../../Models/productModel.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
@@ -560,7 +561,7 @@ class ProductionDistributionReport extends StatelessWidget {
       final returnedQty = transfer.returnedProductList
           .where((item) => item.productId == selectItem.productId)
           .fold(0, (sum, item) => sum + item.quantity);
-    
+
       if(statusType=="All"){
         return DataRow(cells: [
           DataCell(Text('${index + 1}')), // SL NO
@@ -877,22 +878,58 @@ class ProductionDistributionReport extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Container(
-                            //height: height / 20.4,
-                            width: width / 2.5,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(6),
-                              color: whiteFFFF,
-                            ),
-                            child: const DropDownButton_Widget(
-                              label: "Sales Executive", fontSize: 14,
-                              textColor: black0000,
-                              fontWeight: FontWeight.w500,
-                              items: ['Executive 1', 'Executive 2', 'Executive 3'],
-                              // hint:'Rainbow Water LLC' ,
+                          Expanded(
+                            child: Consumer<SalesExecutiveProvider>(
+                              builder: (context2, salesExPro, child) {
+                                return Container(
+                                  height: 45,
+                                  // width: width / 2.5,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(6),
+                                    color: whiteFFFF,
+                                  ),
+                                  child: PopupMenuButton<SalesExecutiveDetailModel>(
+                                    position: PopupMenuPosition.under,
+                                    color: Colors.white,
+                                    onSelected: (value1) {
+                                      salesExPro.setSelectedExecutive(value1);
+                                      salesExPro.filterExecutivesWise(value1.staffId);
+                                    },
+                                    itemBuilder: (context) => salesExPro.underSalesExecutivesList.map((executive) {
+                                      return PopupMenuItem<SalesExecutiveDetailModel>(
+                                        value: executive,
+                                        child: Text(executive.staffName), // Use actual property
+                                      );
+                                    }).toList(),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          SizedBox(
+                                            width: width / 3.3,
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: Text(
+                                                salesExPro.selectedExecutive?.staffName?? 'Select Executive',
+                                                style:  TextStyle(
+                                                  fontSize: 14,
+                                                  color:salesExPro.selectedExecutive!=null? black0000:Colors.grey,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          const Icon(Icons.arrow_drop_down, color: black0000),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                           ),
-                          SizedBox(
+                          const SizedBox(
                             width: 8,
                           ),
                           Expanded(
@@ -900,7 +937,7 @@ class ProductionDistributionReport extends StatelessWidget {
                               builder: (context34, salesExPro, child) {
                                 return  Container(
                                   height: 45,
-                                  width: width / 2.2,
+                                  // width: width / 2.2,
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(6),
                                     color: whiteFFFF,
@@ -960,7 +997,7 @@ class ProductionDistributionReport extends StatelessWidget {
                                         Padding(
                                           padding: const EdgeInsets.only(left: 8.0),
                                           child: SizedBox(
-                                            width: width / 2.5,
+                                            width: width / 2.7,
                                             child: FittedBox(
                                               fit: BoxFit.scaleDown,
                                               child: Text(
