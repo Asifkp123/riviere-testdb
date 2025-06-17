@@ -3751,20 +3751,16 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   // executive closing function ...
-  Future<void> closedStockTranferExecutive(String executiveId, String regionId) async {
+  Future<void> closedStockTranferExecutive(String executiveId,) async {
 
     print('clikedddddddddddddddddddddddddddddddddddddd');
     try {
       await loadSavedStaffDetails();
-      print("Starting update for executive: $executiveId, region: $regionId");
+      // print("Starting update for executive: $executiveId);
       WriteBatch batch = FirebaseFirestore.instance.batch();
       int documentsFound = 0;
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      String? staffId = prefs.getString('staffId');
-      String? staffName = prefs.getString('staffName');
-      String? staffPhoneNumber = prefs.getString('staffPhoneNumber');
-      String? staffRegion = prefs.getString('staffRegionName');
       String? staffRegionId = prefs.getString('staffRegionId');
 
       DateTime day = DateTime.now();
@@ -3774,7 +3770,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
           .where("SALES_EXECUTIVE_NAME", isEqualTo: executiveId)
-          .where("REGION_ID", isEqualTo: regionId)
+          .where("REGION_ID", isEqualTo: staffRegionId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
@@ -3795,7 +3791,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           documentsFound++;
         }
       } else {
-        print("No documents found for executive: $executiveId, region: $regionId");
+        print("No documents found for executive: $executiveId, region: $staffRegionId");
       }
 
       if (documentsFound > 0) {
@@ -4085,10 +4081,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             isDeactivated: staffData['isDeactivated'] ?? false,
           );
 
-          // Set the current staff details to global variable
           currentStaffDetails = staffDetails;
 
-          // Update SharedPreferences with fresh data
           await prefs.setString('staffPhoneNumber', staffDetails.staffPhoneNumber);
           await prefs.setString('staffRegionId', staffDetails.staffRegionId);
           await prefs.setString('staffRegionName', staffDetails.staffRegion);
@@ -4105,7 +4099,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           print("Region ID: ${staffDetails.staffRegionId}");
           print("Staff ID: ${staffDetails.staffId}");
 
-          // Call other necessary functions
           await fetchSalesExecutives();
           await getStoreManagerApprovalPendingRoute();
           await getStoreManagerApprovalPendingExecutive();
@@ -5342,6 +5335,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   DateTime? fromDateCurrentReportRoute;
   DateTime? toDateCurrentReportWareHouse;
   DateTime? toDateCurrentReportRoute;
+  DateTime? transferAlReporFromDate;
+  DateTime? transferAlReporToDate;
 
   // route....
   void setFromDateCurrentReportRoute(DateTime date) {
@@ -5351,6 +5346,15 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   void setToDateCurrentReportRoute(DateTime date) {
     toDateCurrentReportRoute = date;
+    notifyListeners();
+  }
+  void setAllTransferFromDate(DateTime date) {
+    transferAlReporFromDate = date;
+    notifyListeners();
+  }
+
+  void setAllTransferToDate(DateTime date) {
+    transferAlReporToDate = date;
     notifyListeners();
   }
 
@@ -5414,6 +5418,12 @@ class StoreManagerWebProvider with ChangeNotifier {
   void clearDateFiltersCurrentReportWareHouse() {
     fromDateCurrentReportWareHouse = null;
     toDateCurrentReportWareHouse = null;
+    notifyListeners();
+  }
+
+  void clearAllTransferDateFilters() {
+    transferAlReporFromDate= null;
+    transferAlReporToDate= null;
     notifyListeners();
   }
 
@@ -8096,15 +8106,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // Debug print to check currentStaffDetails
-      // print("Current Staff Details:");
-      // print("Staff ID: ${currentStaffDetails?.staffId}");
-      // print("Staff Name: ${currentStaffDetails?.staffName}");
-      // print("Staff Phone: ${currentStaffDetails?.staffPhoneNumber}");
-      // print("Staff Region: ${currentStaffDetails?.staffRegion}");
-      // print("Staff Region ID: ${currentStaffDetails?.staffRegionId}");
 
-      // Validate required fields
       if (currentStaffDetails?.staffId == null ||
           currentStaffDetails?.staffId == '' ||
           currentStaffDetails?.staffRegionId == null ||

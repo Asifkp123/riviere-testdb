@@ -430,6 +430,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                   dateProvider.clearDateFiltersCurrentReportInventoryOut();
                                   dateProvider.clearDateFiltersCurrentReportRoute();
                                   dateProvider.clearDateFiltersCurrentReportWareHouse();
+                                  dateProvider.clearAllTransferDateFilters();
                                   dateProvider.clearDateFiltersExecutiveReport();
 
                                   // Clear dropdown selections
@@ -551,9 +552,11 @@ class InventoryReportForSMWeb extends StatelessWidget {
         final productProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
 
         DateTime initialDate;
+        DateTime finalDate;
         DateTime firstDate = DateTime(2000);
         DateTime lastDate = DateTime.now(); // Restrict to today or earlier
 
+        print(productProvider.selectedFilter+' KFJERFERKF ');
         // Handle initialDate based on the currently selected filter
         if (productProvider.selectedFilter == "SalesExecutive") {
           if (isFromDate) {
@@ -561,31 +564,36 @@ class InventoryReportForSMWeb extends StatelessWidget {
           } else {
             initialDate = dateProvider.toDateExecutiveReport ?? DateTime.now();
           }
-        } else if (productProvider.selectedFilter == "Warehouse") {
+        }
+        else if (productProvider.selectedFilter == "Warehouse") {
           if (isFromDate) {
             initialDate = dateProvider.fromDateCurrentReportWareHouse ?? DateTime.now();
           } else {
             initialDate = dateProvider.toDateCurrentReportWareHouse ?? DateTime.now();
           }
-        } else if (productProvider.selectedFilter == "Route") {
+        }
+        else if (productProvider.selectedFilter == "Route") {
           if (isFromDate) {
             initialDate = dateProvider.fromDateCurrentReportRoute ?? DateTime.now();
           } else {
             initialDate = dateProvider.toDateCurrentReportRoute ?? DateTime.now();
           }
-        } else if (productProvider.selectedFilter == "Inventory In") {
+        }
+        else if (productProvider.selectedFilter == "Inventory In") {
           if (isFromDate) {
             initialDate = dateProvider.fromDateCurrentReportInventoryIn ?? DateTime.now();
           } else {
             initialDate = dateProvider.toDateCurrentReportInventoryIn ?? DateTime.now();
           }
-        } else if (productProvider.selectedFilter == "Inventory Out") {
+        }
+        else if (productProvider.selectedFilter == "Inventory Out") {
           if (isFromDate) {
             initialDate = dateProvider.fromDateCurrentReportInventoryOut ?? DateTime.now();
           } else {
             initialDate = dateProvider.toDateCurrentReportInventoryOut ?? DateTime.now();
           }
-        } else {
+        }
+        else {
           initialDate = DateTime.now();
         }
 
@@ -656,8 +664,16 @@ class InventoryReportForSMWeb extends StatelessWidget {
             } else {
               dateProvider.setToDateCurrentReportInventoryOut(selectedDate);
             }
+          } else if (productProvider.selectedFilter == "All") {
+            if (isFromDate) {
+              dateProvider.setAllTransferFromDate(selectedDate);
+            } else {
+              dateProvider.setAllTransferToDate(selectedDate);
+            }
           }
 
+          print(dateProvider.transferAlReporFromDate.toString()+' NFFJERKFRF ');
+          print(dateProvider.transferAlReporToDate.toString()+' NFFJERKFRF ');
           // Apply filters based on the selected category
           if (productProvider.selectedFilter == "SalesExecutive") {
             if (dateProvider.fromDateExecutiveReport != null && dateProvider.toDateExecutiveReport != null) {
@@ -708,6 +724,12 @@ class InventoryReportForSMWeb extends StatelessWidget {
               displayText = dateFormatter.format(dateProvider.fromDateCurrentReportInventoryOut!);
             } else if (!isFromDate && dateProvider.toDateCurrentReportInventoryOut != null) {
               displayText = dateFormatter.format(dateProvider.toDateCurrentReportInventoryOut!);
+            }
+          } else if (productProvider.selectedFilter == "All") {
+            if (isFromDate && dateProvider.transferAlReporFromDate != null) {
+              displayText = dateFormatter.format(dateProvider.transferAlReporFromDate!);
+            } else if (!isFromDate && dateProvider.transferAlReporToDate != null) {
+              displayText = dateFormatter.format(dateProvider.transferAlReporToDate!);
             }
           }
 
