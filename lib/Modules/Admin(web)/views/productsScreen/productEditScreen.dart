@@ -386,17 +386,7 @@ class ProductEditPage extends StatelessWidget {
                                 );
                                 return;
                               }
-                              if (functionProvider.productImageUrl == null) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Please upload a image!'),
-                                    backgroundColor: Colors.red,
-                                    behavior: SnackBarBehavior.floating,
-                                    duration: Duration(seconds: 2),
-                                  ),
-                                );
-                                return;
-                              }
+
 
                               value.updateProductImage(productId);
                               value.editProductDetails(productId,context1);

@@ -22,7 +22,7 @@ import 'Widget/AlAlinTextfieldGroup.dart';
 import 'Widget/DubaiTextFieldFroup.dart';
 import 'Widget/SharjaTextFieldGroup.dart';
 
-class ProductDetailsScreen extends StatefulWidget {
+class ProductDetailsScreen extends StatelessWidget {
   final String productId;
   final String productImage;
   final String productName;
@@ -39,26 +39,19 @@ class ProductDetailsScreen extends StatefulWidget {
   });
 
   @override
-  State<ProductDetailsScreen> createState() => _ProductDetailsScreenState();
-}
-
-class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
-
-  @override
   Widget build(BuildContext context) {
 
-   print(widget.productCategoryName+widget.productPrice.toString()+"sssssssssssssssssssssssssssssss");
+   print(productCategoryName+productPrice.toString()+"sssssssssssssssssssssssssssssss");
     final functionProvider = Provider.of<AdminProvider>(context, listen: false);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      functionProvider.selectedCategoryForProducts = widget.productCategoryName;
-      functionProvider.setSelectedCategory(widget.productCategoryName);
+      functionProvider.selectedCategoryForProducts = productCategoryName;
+      functionProvider.setSelectedCategory(productCategoryName);
 
-      if (widget.productPrice.isNotEmpty && widget.productPrice['PRODUCT_PRICE'] != null) {
-        Map<String, dynamic> regionPriceMap = widget.productPrice['PRODUCT_PRICE'];
+      if (productPrice.isNotEmpty && productPrice['PRODUCT_PRICE'] != null) {
+        Map<String, dynamic> regionPriceMap = productPrice['PRODUCT_PRICE'];
 
         regionPriceMap.forEach((regionName, priceData) {
           String regionId = functionProvider.getRegionIdByName(regionName);
-          print(regionId+"ddddddddddddddddddddddasaaaa");
           if (regionId.isEmpty) regionId = regionName;
 
           functionProvider.getDiscountController(regionId).text =
@@ -105,9 +98,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                               color: whiteF4F4,
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: widget.productImage.isNotEmpty
+                            child: productImage.isNotEmpty
                                 ? Image.network(
-                              "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${widget.productImage}",
+                              "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$productImage",
                               fit: BoxFit.contain,
                               errorBuilder: (context, error, stackTrace) {
                                 return Icon(
@@ -178,11 +171,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                               InkWell(
                                 onTap: () {
                                   callNext(ProductEditPage(
-                                    productPrice: widget.productPrice,
-                                    productImage: widget.productImage,
-                                    productName: widget.productName,
-                                    productId: widget.productId,
-                                    productCategoryName: widget.productCategoryName,
+                                    productPrice: productPrice,
+                                    productImage: productImage,
+                                    productName: productName,
+                                    productId: productId,
+                                    productCategoryName: productCategoryName,
 
                                   ), context);
                                 },
@@ -220,8 +213,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                     cancelText: "Cancel",
                                     okText: "Delete",
                                     onOkPressed: () {
-                                      value.deletedProducts(widget.productId,context);
-                                     finish(context);
+                                      value.deletedProducts(productId,context);
+
                                     },
                                   );
 
@@ -433,6 +426,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       }
     );
   }
+
 }
 
 // Widget buildTextFieldGroup(String location) {
