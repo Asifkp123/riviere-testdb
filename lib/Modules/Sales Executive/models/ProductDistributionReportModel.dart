@@ -19,14 +19,17 @@ class DistributionReportModel {
       );
 
 }
+
 class DistributionProductModel {
   final String productCategory;
   final String productName;
+  final String productId;
   final int quantity;
 
   DistributionProductModel({
     required this.productCategory,
     required this.productName,
+    required this.productId,
     required this.quantity,
   });
 }

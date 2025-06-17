@@ -493,6 +493,17 @@ class ProductionDistributionReport extends StatelessWidget {
     'Returned',
     // 'Balance'
   ];
+  List<String> provideColumns = [
+    'Date Time',
+    'Sales Executive',
+    'Provided',
+    // 'Balance'
+  ];  List<String> returnColumns = [
+    'Date Time',
+    'Sales Executive',
+    'Returned',
+    // 'Balance'
+  ];
 
   List<List<String>> getDataRowsFromReports(List<DistributionReportModel> reports) {
     return reports.map((report) {
@@ -537,26 +548,46 @@ class ProductionDistributionReport extends StatelessWidget {
     ];
   }
 
-  List<DataRow> buildDataRows(List<DistributionReportModel> transfers) {
+  List<DataRow> buildDataRows(List<DistributionReportModel> transfers,String statusType,AllProductDetailsModel selectedProduct) {
+    var selectItem=selectedProduct;
     return transfers.asMap().entries.map((entry) {
       final index = entry.key;
       final transfer = entry.value;
       final providedQty = transfer.providedProductList
-          .where((item) => item.productName == 'FILLED FIVE GALLON BOTTLE')
+          .where((item) => item.productId == selectItem.productId)
           .fold(0, (sum, item) => sum + item.quantity);
 
       final returnedQty = transfer.returnedProductList
-          .where((item) => item.productName == 'FILLED FIVE GALLON BOTTLE')
+          .where((item) => item.productId == selectItem.productId)
           .fold(0, (sum, item) => sum + item.quantity);
-      return DataRow(cells: [
-        DataCell(Text('${index + 1}')), // SL NO
-        DataCell(Text(transfer.dateTime)),
-        DataCell(Text(transfer.salesExecutiveName)),
-        DataCell(Text(providedQty.toString())),
-        DataCell(Text(returnedQty.toString())),
-        // DataCell(Text(returnedQty.toString())),
+    
+      if(statusType=="All"){
+        return DataRow(cells: [
+          DataCell(Text('${index + 1}')), // SL NO
+          DataCell(Text(transfer.dateTime)),
+          DataCell(Text(transfer.salesExecutiveName)),
+          DataCell(Text(providedQty.toString())),
+          DataCell(Text(returnedQty.toString())),
+          // DataCell(Text(returnedQty.toString())),
+        ]);
+      }else if(statusType=="Provide"){
+        return DataRow(cells: [
+          DataCell(Text('${index + 1}')), // SL NO
+          DataCell(Text(transfer.dateTime)),
+          DataCell(Text(transfer.salesExecutiveName)),
+          DataCell(Text(providedQty.toString())),
+          // DataCell(Text(returnedQty.toString())),
+        ]);
+      }else{
+        return DataRow(cells: [
+          DataCell(Text('${index + 1}')), // SL NO
+          DataCell(Text(transfer.dateTime)),
+          DataCell(Text(transfer.salesExecutiveName)),
+          DataCell(Text(returnedQty.toString())),
+          // DataCell(Text(returnedQty.toString())),
+        ]);
+      }
 
-      ]);
     }).toList();
   }
 
@@ -567,13 +598,12 @@ class ProductionDistributionReport extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: Consumer<SalesExecutiveProvider>(
         builder: (context21,salesExPro,child) {
-print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
           return salesExPro.filterDistributionReportList.isNotEmpty?
             DataTable(
             dividerThickness: 0,
             border: TableBorder.all(color: whiteF7F7),
             columns: buildDataColumns(columns),
-            rows: buildDataRows(salesExPro.filterDistributionReportList),
+            rows: buildDataRows(salesExPro.filterDistributionReportList,salesExPro.selectedProductStatus,salesExPro.selectedProduct!),
             headingRowColor: WidgetStateProperty.resolveWith((states) => blue8ED0),
             dataRowColor: WidgetStateProperty.resolveWith((states) => whiteFFFF),
           ) :Padding(
@@ -607,14 +637,14 @@ print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
         return Column(children: [
 
           sizedBoxHT10,
-          _buildDataTable(allColumns,),
+          _buildDataTable(provideColumns,),
           //   _buildDataTable(provideColumns, provideRows, adjustColumnCount: true)
         ]);
       case 'Return':
         return Column(children: [
 
           sizedBoxHT10,
-          _buildDataTable(allColumns,),
+          _buildDataTable(returnColumns,),
           // _buildDataTable(returnColumns, returnRows, adjustColumnCount: true)
         ]);
       default:
@@ -747,7 +777,7 @@ print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
                 ),
               ),
               sizedBoxHT10,
-              Consumer<MainProvider>(builder: (context, filterProvider, child) {
+              Consumer<SalesExecutiveProvider>(builder: (context, filterProvider, child) {
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: ['All', 'Provide', 'Return'].map((filter) {
@@ -758,28 +788,24 @@ print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
                           padding: const EdgeInsets.only(right: 5),
                           child: Container(
                             decoration: BoxDecoration(
-                              color: filterProvider.selectedSalesFilter == filter
+                              color: filterProvider.selectedProductStatus == filter
                                   ? blue8ED0
                                   : whiteFFFF,
                               border: Border.all(
-                                color: filterProvider.selectedSalesFilter == filter
+                                color: filterProvider.selectedProductStatus == filter
                                     ? blue8ED0
                                     : Colors.transparent,
                               ),
                               borderRadius: BorderRadius.circular(
                                   8.0), // Adjust the radius as needed
                             ),
-                            padding: EdgeInsets.symmetric(
+                            padding: const EdgeInsets.symmetric(
                               vertical: 8.0,
                               horizontal: 16.0, // Adjust padding as needed
                             ),
                             child: InkWell(
                               onTap: () {
-                                filterProvider.setSelectedSalesFilter(
-                                  filterProvider.selectedSalesFilter == filter
-                                      ? 'All'
-                                      : filter,
-                                );
+                                filterProvider.setSelectedSalesFilter(filter);
                               },
                               child:
                               Center(
@@ -789,7 +815,7 @@ print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
                                     fontSize: font12,
                                     fontWeight: FontWeight.w500,
 
-                                    color: filterProvider.selectedSalesFilter == filter
+                                    color: filterProvider.selectedProductStatus == filter
                                         ? whiteFFFF
                                         : grey5454,
                                   ),
@@ -805,28 +831,24 @@ print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
                         padding: const EdgeInsets.only(right: 5),
                         child: Container(
                           decoration: BoxDecoration(
-                            color: filterProvider.selectedSalesFilter == filter
+                            color: filterProvider.selectedProductStatus == filter
                                 ? blue8ED0
                                 : whiteFFFF,
                             border: Border.all(
-                              color: filterProvider.selectedSalesFilter == filter
+                              color: filterProvider.selectedProductStatus == filter
                                   ? blue8ED0
                                   : Colors.transparent,
                             ),
                             borderRadius: BorderRadius.circular(
                                 8.0), // Adjust the radius as needed
                           ),
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                             vertical: 8.0,
                             horizontal: 16.0, // Adjust padding as needed
                           ),
                           child: InkWell(
                             onTap: () {
-                              filterProvider.setSelectedSalesFilter(
-                                filterProvider.selectedSalesFilter == filter
-                                    ? 'All'
-                                    : filter,
-                              );
+                              filterProvider.setSelectedSalesFilter(filter,);
                             },
                             child: Center(
                               child: Text(
@@ -834,7 +856,7 @@ print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
                                 style: TextStyle(
                                   fontSize: font12,
                                   fontWeight: FontWeight.w500,
-                                  color: filterProvider.selectedSalesFilter == filter
+                                  color: filterProvider.selectedProductStatus == filter
                                       ? whiteFFFF
                                       : grey5454,
                                 ),
@@ -848,10 +870,10 @@ print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
                 );
               }),
               sizedBoxHT10,
-              Consumer<MainProvider>(builder: (context, filterProvider, child) {
+              Consumer<SalesExecutiveProvider>(builder: (context, filterProvider, child) {
                 return Column(
                   children: [
-                    if (filterProvider.selectedSalesFilter == 'All')
+                    if (filterProvider.selectedProductStatus == 'All')
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -1079,7 +1101,7 @@ print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
                     //   ),
                     // ),
                     sizedBoxHT10,
-                    _buildSection(filterProvider.selectedSalesFilter),
+                    _buildSection(filterProvider.selectedProductStatus),
                   ],
                 );
               }),

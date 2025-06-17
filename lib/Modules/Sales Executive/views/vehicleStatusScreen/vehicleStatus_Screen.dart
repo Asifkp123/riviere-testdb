@@ -332,8 +332,10 @@ class VehicleStatusScreen extends StatelessWidget {
                                         ],
                                         color: whiteFFFF,
                                       ),
-                                      child: Image.asset(PetBottlesImages[index],
-                                          scale: scales[index]),
+                                      child:
+                                      Image.asset('assets/petBottles/petBottle.png',scale: 3,
+                                          // scale: scales[index]
+                                      ),
                                     ),
                                     Text_Widget(
                                       text: petBottle.name,
