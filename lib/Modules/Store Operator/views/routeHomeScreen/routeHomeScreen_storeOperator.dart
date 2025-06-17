@@ -1116,6 +1116,56 @@ class SalesExecutiveList extends StatefulWidget {
 class _SalesExecutiveListState extends State<SalesExecutiveList> {
   final ValueNotifier<List<StaffDetailsClass>> filteredExecutivesNotifier = ValueNotifier([]);
   Map<String, String> executiveStatusMap = {};
+  Map<String, int> statusCounts = {'Total': 0, 'Closed': 0, 'Pending': 0, 'Approval Pending': 0};
+
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+    String currentRegion = provider.currentStaffDetails?.staffRegion ?? '';
+    List<StaffDetailsClass> regionExecutives = provider.regionSalesExecutives[currentRegion] ?? [];
+
+    if (regionExecutives.isNotEmpty) {
+      for (var executive in regionExecutives) {
+        provider.getRouteStatus(executive.staffName, isExecutive: true).listen((status) {
+          if (mounted) {
+            setState(() {
+              executiveStatusMap[executive.staffName] = status;
+              statusCounts = _getFilteredStatusCounts(filteredExecutivesNotifier.value);
+            });
+          }
+        });
+      }
+      filteredExecutivesNotifier.value = regionExecutives;
+    }
+  }
+
+  Map<String, int> _getFilteredStatusCounts(List<StaffDetailsClass> executives) {
+    Map<String, int> statusCounts = {
+      'Total': executives.length,
+      'Closed': 0,
+      'Pending': 0,
+      'Approval Pending': 0,
+    };
+
+    for (var executive in executives) {
+      String status = executiveStatusMap[executive.staffName] ?? "Pending";
+      if (status == "Closed") {
+        statusCounts['Closed'] = (statusCounts['Closed'] ?? 0) + 1;
+      } else if (status == "Pending" || status == "") {
+        statusCounts['Pending'] = (statusCounts['Pending'] ?? 0) + 1;
+      } else if (status == "Approval Pending") {
+        statusCounts['Approval Pending'] = (statusCounts['Approval Pending'] ?? 0) + 1;
+      }
+    }
+
+    return statusCounts;
+  }
 
   void _navigateToScreen(BuildContext context, String status, String executiveName,String staffId,String staffRegion) async {
     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
@@ -1187,19 +1237,18 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
         String currentRegion = value.currentStaffDetails?.staffRegion ?? '';
         List<StaffDetailsClass> regionExecutives = value.regionSalesExecutives[currentRegion] ?? [];
 
-        // Reset filtered executives when tab changes
         if (pro.selectedTabIndex == 1 && pro.execsearchController.text.isEmpty) {
           filteredExecutivesNotifier.value = regionExecutives;
         }
 
         return FutureBuilder<Map<String, int>>(
           future: value.getStatusCounts(isExecutiveView: true),
-          builder: (context, statusSnapshot) {
-            if (!statusSnapshot.hasData) {
+          builder: (context, filteredExecutives) {
+            if (!filteredExecutives.hasData) {
               return Center(child: Image.asset('assets/loading.gif', scale: 5));
             }
 
-            Map<String, int> statusCounts = statusSnapshot.data!;
+            Map<String, int> statusCounts = _getFilteredStatusCounts(filteredExecutivesNotifier.value);
 
             return regionExecutives.isEmpty
                 ? Center(child: Text('No sales executives found for this region'))
