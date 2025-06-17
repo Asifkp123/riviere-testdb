@@ -672,8 +672,6 @@ class InventoryReportForSMWeb extends StatelessWidget {
             }
           }
 
-          print(dateProvider.transferAlReporFromDate.toString()+' NFFJERKFRF ');
-          print(dateProvider.transferAlReporToDate.toString()+' NFFJERKFRF ');
           // Apply filters based on the selected category
           if (productProvider.selectedFilter == "SalesExecutive") {
             if (dateProvider.fromDateExecutiveReport != null && dateProvider.toDateExecutiveReport != null) {
@@ -691,7 +689,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
       child: Consumer<StoreManagerWebProvider>(
         builder: (context, dateProvider, child) {
           String displayText = label;
-          final dateFormatter = DateFormat('MM/dd/yyyy');
+          final dateFormatter = DateFormat('dd/MM/yyyy');
           final productProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
 
           // Display the appropriate date based on the selected filter
