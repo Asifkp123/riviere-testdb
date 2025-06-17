@@ -40,7 +40,7 @@ class DriverProvider with ChangeNotifier {
     // getExcessShortageData();
     fetchDriverDailyClosingStatus();
     getDamageDataHome();
-
+    fetchNotifications();
   }
 
 
@@ -707,6 +707,8 @@ class DriverProvider with ChangeNotifier {
                     : DateTime.now(),
                 regionalPrices,
               );
+
+
               petBottlesList.add(petBottleProduct);
               loadingList.add(loadedProduct);
               unloadedList.add(unloadedProduct);
@@ -5853,75 +5855,52 @@ bool isShortageLoading = false;
 
   List<NotificationModel> notificationList = [];
 
-  Future<void> getNotification() async {
+
+  Future<void> fetchNotifications() async {
     try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? routeNumber = prefs.getString('route');
+      String? regionId = prefs.getString('regionId');
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection('NOTIFICATIONS')
+          .where('NOTIFICATION_ROUTES', arrayContains: routeNumber)
+          .where('NOTIFICATION_JOB_ROLE', isEqualTo: "Driver")
+          .get();
+
+
       notificationList.clear();
-      //  get login user routes.........
-      List<String> currentUserRoutes = [];
-      if (currentStaffDetails != null &&
-          currentStaffDetails!.staffRoute != null) {
-        currentUserRoutes = List<String>.from(currentStaffDetails!.staffRoute!);
-      }
-
-      var notificationsQuery = db
-          .collection("NOTIFICATIONS")
-          .where("NOTIFICATION_JOB_ROLE", whereIn: ["Driver", "All"]);
-
-      var querySnapshot = await notificationsQuery.get();
 
       for (var doc in querySnapshot.docs) {
-        var data = doc.data();
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
+        List<String> regionIds = List<String>.from(data['NOTIFICATION_REGION_ID'] ?? []);
 
-        List<String> notificationRoutes = [];
-        if (data["NOTIFICATION_ROUTES"] != null) {
-          notificationRoutes = List<String>.from(data["NOTIFICATION_ROUTES"]);
-        }
-
-
-        bool routeMatches = false;
-        for (String route in notificationRoutes) {
-          if (currentUserRoutes.contains(route)) {
-            routeMatches = true;
-            break;
-          }
-        }
-
-        if (routeMatches) {
-          DateTime notificationTime;
-          if (data["NOTIFICATION_TIME"] != null) {
-            notificationTime =
-                (data["NOTIFICATION_TIME"] as Timestamp).toDate();
-          } else {
-            notificationTime = DateTime.now();
-          }
-
+        if (regionIds.contains(regionId)) {
           NotificationModel notification = NotificationModel(
-            doc.id,
-            data["NOTIFICATION_TITLE"] ?? "",
-            data["NOTIFICATION_DESCRIPTION"] ?? "",
-            notificationTime,
-            notificationRoutes,
+            data['NOTIFICATION_ID'] ?? '',
+            data['NOTIFICATION_TITLE'] ?? '',
+            data['NOTIFICATION_DESCRIPTION'] ?? '',
+            (data['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ?? DateTime.now(),
+            List<String>.from(data['NOTIFICATION_ROUTES'] ?? []),
           );
-
           notificationList.add(notification);
+
         }
       }
 
-      notificationList.sort((a, b) => b.time!.compareTo(a.time!));
-      notificationList = notificationList;
-
-      print("Found ${notificationList.length} notifications for the operator");
       notifyListeners();
+
     } catch (e) {
-      print("Error fetching notifications: $e");
+      print('Error fetching notifications: $e');
     }
   }
+
 
   void clearShortageAndExcessValue(){
     loadingFiveGallonBottleController.clear();
     loadedEmptyFiveGallonBottleController.clear();
 
   }
+
   }
 

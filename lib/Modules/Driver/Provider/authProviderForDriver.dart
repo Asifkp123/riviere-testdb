@@ -600,6 +600,7 @@ class AuthProviderForDriver with ChangeNotifier {
 print("jcnjnusuvbsuhvbshub ");
       driverProvider.getDamageData(driverRouteNumber);
         driverProvider.loadSalesExecutives(driverRouteId);
+        driverProvider. fetchNotifications();
       salesExecutiveProvider.fetchFiveGallonBottlePrice(driverRegion);
       await salesExecutiveProvider.fetchPetBottlesAndAccessories(driverRegion);
       salesManProvider.fetchBuildingsRouteWise(driverRegionId,driverRouteNumber);
