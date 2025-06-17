@@ -413,10 +413,13 @@ class AddProductScreen extends StatelessWidget {
                       // Call addProduct and wait for completion
                       addValue.addProduct(
                           context, addedBy, addedById);
+                      _formKey.currentState!.reset();
+
                     } catch (e) {
                       // Error SnackBar is handled in addProduct, but log for debugging
                       print("Error in onPressed: $e");
                     }
+
                   }
                 })),
 

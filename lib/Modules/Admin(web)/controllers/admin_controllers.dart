@@ -3059,7 +3059,19 @@ class AdminProvider with ChangeNotifier {
   //   isAddProductLoading = false;
   //   notifyListeners();
   // }
-
+  void clearForm() {
+    productNameController.clear();
+    productDescriptionController.clear();
+    selectedProductImage = null;
+    selectedCategoryForProducts = 'Select Category';
+    // Clear region-specific controllers
+    for (var region in regionsList) {
+      getDiscountController(region.regionId).clear();
+      getPriceController(region.regionId).clear();
+      getOfferPriceController(region.regionId).clear();
+    }
+    notifyListeners();
+  }
   void addProduct(BuildContext context, String addedBy, String addedById) async {
     try {
       isAddProductLoading = true;
@@ -3198,6 +3210,7 @@ class AdminProvider with ChangeNotifier {
 
       // Refresh UI data
       await Future.wait([
+
         getAllProducts(),
         getProductCategories(),
         getProductsPriceByCategory(),
@@ -3212,7 +3225,9 @@ class AdminProvider with ChangeNotifier {
       if (context.mounted) {
         await Future.delayed(const Duration(seconds: 1)); // Match SnackBar duration
         if (context.mounted) {
-          finish(context); // Or Navigator.pop(context)
+
+          finish(context);
+          clearForm();// Or Navigator.pop(context)
         }
       }
     } catch (e) {
@@ -3508,9 +3523,13 @@ class AdminProvider with ChangeNotifier {
     }
     return '';
   }
-
+  bool _isUpdating = false;
+  bool get isUpdating => _isUpdating;
   // edit products........
   Future<void> editProductDetails(String productId,BuildContext context) async {
+    if (_isUpdating) return; // Prevent multiple calls
+    _isUpdating = true;
+    notifyListeners();
     try {
       // Step 1: Get category ID from selected category name
       String selectedCategoryId = '';
@@ -3575,13 +3594,14 @@ class AdminProvider with ChangeNotifier {
         await Future.delayed(const Duration(seconds: 1)); // Match SnackBar duration
         if (context.mounted) {
           finish(context); // Or Navigator.pop(context)
+          finish(context); // Or Navigator.pop(context)
         }
       }
 
     } catch (e) {
       print('Error updating product: $e');
     }
-
+    _isUpdating = false;
     notifyListeners();
   }
 
@@ -3797,15 +3817,22 @@ class AdminProvider with ChangeNotifier {
       Future.microtask(() {
         db.collection("PRODUCTS").doc(productId).delete();
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Product deleted successfully!'),
-          backgroundColor: Colors.red,
-          behavior: SnackBarBehavior.floating,
-          duration: Duration(seconds: 2),
-        ),
+      await Future.wait([
 
-      );
+        getAllProducts(),
+        getProductCategories(),
+        getProductsPriceByCategory(),
+      ]);
+      // Delay navigation to allow SnackBar to display
+      if (context.mounted) {
+        await Future.delayed(const Duration(seconds: 1)); // Match SnackBar duration
+        if (context.mounted) {
+          finish(context);
+          finish(context);// Or Navigator.pop(context)
+        }
+      }
+
+
       notifyListeners();
     }
   }

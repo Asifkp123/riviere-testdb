@@ -370,7 +370,16 @@ class ProductEditPage extends StatelessWidget {
                         Expanded(
                           child: PrimaryButton_Widget(
                             text: 'Update',
-                            onPressed: () {
+                            child:   value.isUpdating
+                            ? const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                              : null,
+                          onPressed: value.isUpdating
+                              ? null // Disable button during loading
+                              : ()  {
                               if (!_formKey.currentState!.validate()) {
                                 return;
                               }
@@ -386,17 +395,7 @@ class ProductEditPage extends StatelessWidget {
                                 );
                                 return;
                               }
-                              if (functionProvider.productImageUrl == null) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Please upload a image!'),
-                                    backgroundColor: Colors.red,
-                                    behavior: SnackBarBehavior.floating,
-                                    duration: Duration(seconds: 2),
-                                  ),
-                                );
-                                return;
-                              }
+
 
                               value.updateProductImage(productId);
                               value.editProductDetails(productId,context1);
