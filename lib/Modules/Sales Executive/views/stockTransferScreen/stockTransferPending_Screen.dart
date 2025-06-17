@@ -175,7 +175,7 @@ class StockTransferPending_Screen extends StatelessWidget {
                                         fontweight: wt500,
                                       ),
                                       Text_Widget(
-                                        text:item.transferRoute, // Change this dynamically if needed
+                                        text:item.routeNumber.first,
                                         fontSize: font16,
                                         fontweight: wt500,
                                       ),
@@ -222,19 +222,14 @@ class StockTransferPending_Screen extends StatelessWidget {
                           }).toList(),
                         ),
                         sizedBoxHT5,
-                        // PrimaryButton_Widget(
-                        //   text: 'Approve',
-                        //   backgroundColor: blue8ED0,
-                        //   width: width / 1.25,
-                        //   onPressed: () {
-                        //     showDialog(
-                        //       context: context,
-                        //       builder: (context) {
-                        //         return AlertBoxApproveForSalesExecutive(stockTransferId: item.docId,);
-                        //       },
-                        //     );
-                        //   },
-                        // ),
+                        PrimaryButton_Widget(
+                            text: 'Approve',
+                            backgroundColor: blue8ED0,
+                            width: MediaQuery.of(context).size.width / 1.25,
+                            onPressed: () {
+                              showDeactivationDialoggg(context,item);
+                            }
+                        ),
                       ],
                     ),
                   ):
@@ -264,7 +259,7 @@ class StockTransferPending_Screen extends StatelessWidget {
                                 children: [
                                   Text_Widget(
                                     // text:item.unitName,
-                                    text:"Warehouse AUH",
+                                    text:"Warehouse",
                                     fontSize: font16,
                                     fontweight: wt500,
                                   ),
@@ -413,6 +408,99 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item) {
                           } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
                             await storeManagerProv.updateExecutiveApproval(item.transferId ?? '',context);
                           }
+
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      )
+  );
+}
+void showDeactivationDialoggg(BuildContext context, StockTransferModel item) {
+  showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => WillPopScope(
+        onWillPop: () async => false,
+        child: AlertDialog(
+          backgroundColor: whiteFFFF,
+          title: Text(
+            "Confirm Transfer",
+            style: GoogleFonts.poppins(fontWeight: wt400),
+          ),
+          content: Text(
+            "Do you want to confirm this transfer?",
+            style: GoogleFonts.poppins(color: Colors.black),
+          ),
+          actions: [
+            Consumer2<SalesExecutiveProvider, StoreManagerWebProvider>(
+              builder: (context, exeProv, storeManagerProv, child) {
+                bool isOkLoading = exeProv.isItemLoading(item.docId ?? '') ||
+                    (item.addedByType == "Driver"
+                        ? exeProv.isApprovingDriverToExecutive
+                        : (storeManagerProv.isApproving || storeManagerProv.isApprovingExecutiveStoreManager));
+
+                bool isCancelLoading = item.addedByType == "Driver"
+                    ? exeProv.isCancellingDriverToExecutive
+                    : storeManagerProv.isCancelling;
+
+                if (isOkLoading) {
+                  if (exeProv.isItemLoading(item.docId ?? '')) {
+                    return Center(
+                      child: Image.asset(
+                        'assets/loading.gif',
+                        scale: 5,
+                      ),
+                    );
+                  }
+
+                  return Center(
+                    child: Image.asset(
+                      'assets/loading.gif',
+                      scale: 5,
+                    ),
+                  );
+                }
+
+                return Row(
+                  children: [
+                    Expanded(
+                      child: isCancelLoading
+                          ? Center(
+                        child: Image.asset(
+                          'assets/loading.gif',
+                          scale: 5,
+                        ),
+                      )
+                          : SecondaryButton_Widget(
+                        text: "Cancel",
+                        onPressed: () async {
+                          if (item.addedByType == "Driver") {
+                            await exeProv.cancelDriverToExecutiveTransfer(item.transferId ?? '');
+                          } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                            await storeManagerProv.cancelRouteTransferExecutive(item.transferId ?? '');
+                          }
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ),
+                    sizedBoxWT10,
+                      Expanded(
+                        child: PrimaryButton_Widget(
+                          text: "Ok",
+                          onPressed: () async {
+                            exeProv.stockTransferApprove(item.docId);
+                            if (item.addedByType == "Driver") {
+                              await exeProv.updateDriverToExecutiveApproval(item.transferId ?? '');
+                            } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                              await storeManagerProv.updateExecutiveApproval(item.transferId ?? '',context);
+                            }
 
                           Navigator.pop(context);
                         },

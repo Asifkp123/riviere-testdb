@@ -23,7 +23,6 @@ class RouteDetailsPageSM extends StatelessWidget {
   final String? routeNumber;
   final String? executiveName;
   final String? regionId;
-
   bool executive = false;
 
   RouteDetailsPageSM({super.key, this.routeNumber, this.executive = false, this.executiveName,this.regionId}) {
@@ -195,7 +194,7 @@ class RouteDetailsPageSM extends StatelessWidget {
                             ),
                           ),
                           sizedBoxHT15,
-                          SpecialOrderRequestForStoreOperator(),
+                          if (!executive) SpecialOrderRequestForStoreOperator(),
                           Bottlestatus_Web(
                             showDamagedSection: true,
                             title: '5 Gallon Bottles',

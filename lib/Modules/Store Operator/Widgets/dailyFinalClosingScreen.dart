@@ -155,7 +155,8 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                               for (String id in allTransferIds) {
                                 print("ID: $id");
                               }
-                              await value.updateExecutiveStatus(routeName??'');
+                              await value.updateRouteStatus(routeName??'');
+                              await value.addApprovalStatusForRoute(routeid,routeName??'',);
 
                               Navigator.of(context).pop();
 

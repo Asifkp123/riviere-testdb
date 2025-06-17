@@ -25,10 +25,14 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String exename;
+  String exeId;
    pendingScreenSaleseExecutive({
     required this.addedByPhone,
     required this.addedById,
     required this.addedByName,
+    required this.exename,
+    required this.exeId,
     super.key,
   });
   @override
@@ -629,6 +633,7 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                         addedById: addedById,
                                         addedByName: addedByName,
                                         salesExecutiveName: executiveName,
+                                        salesExecutiveid: exeId,
                                       ),
                                     )
                                 );

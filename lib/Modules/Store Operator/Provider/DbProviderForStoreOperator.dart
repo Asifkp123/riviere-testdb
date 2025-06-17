@@ -355,6 +355,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .where("ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
+            .orderBy('ADDED_DATE', descending: true)
             .snapshots();
       } else {
         querySnapshotStream = FirebaseFirestore.instance
@@ -363,6 +364,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .where("ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
+            .orderBy('ADDED_DATE', descending: true)
             .snapshots();
       }
 
@@ -380,6 +382,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
               .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
               .where("ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
+              .orderBy('ADDED_DATE', descending: true)
               .get();
 
           if (arraySnapshot.docs.isNotEmpty) {
@@ -982,6 +985,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
         if (staffType == 'Sales Executive') {
           loadedData["SALES_EXECUTIVE_NAME"] = selectedExecutive;
+          loadedData["TRANSFER_TO_EXECUTIVE_ID"] = _selectedExecutiveDetails?.staffId ?? '';
         }
 
         for (int i = 0; i < loadedProducts.length; i++) {
@@ -1023,6 +1027,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
         if (staffType == 'Sales Executive') {
           unloadedData["SALES_EXECUTIVE_NAME"] = selectedExecutive;
+          unloadedData["TRANSFER_TO_EXECUTIVE_ID"] = _selectedExecutiveDetails?.staffId ?? '';
         }
 
         // Debug: Print unloaded products including Others
@@ -1491,7 +1496,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
   // update status ...........
-  Future<void> updateExecutiveStatus(String routeNumber) async {
+  Future<void> updateRouteStatus(String routeNumber) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? operatorRegionId = prefs.getString('operatorRegionId');
@@ -1545,45 +1550,60 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
-  // update Route status ...
-  Future<void> updateRouteStatus(String routeNumber) async {
+  Future<void> updateExecutiveStatus(String executiverid,) async {
     try {
-      print("Updating status for route: $routeNumber");
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? operatorRegionId = prefs.getString('operatorRegionId');
+      print("Starting update for route: $executiverid, region: $operatorRegionId");
+      WriteBatch batch = FirebaseFirestore.instance.batch();
+      int documentsFound = 0;
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
-          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where("TRANSFER_TO_EXECUTIVE_ID", isEqualTo: executiverid)
+          .where("REGION_ID", isEqualTo: operatorRegionId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
-      if (querySnapshot.docs.isEmpty) {
-        print("No documents found for route: $routeNumber");
-        return;
+      print("Found ${querySnapshot.docs.length} documents for executive: $executiverid, region: $operatorRegionId");
+
+      if (querySnapshot.docs.isNotEmpty) {
+        for (DocumentSnapshot doc in querySnapshot.docs) {
+          print("Updating document with TRANSFER_ID: ${doc['TRANSFER_ID']}");
+          batch.update(
+            doc.reference,
+            {
+              "DAILY_CLOSING_STATUS": "Approval Pending",
+              "DAILY_CLOSING_UPDATED_BY_DATE": Timestamp.now(),
+              "DAILY_CLOSING_UPDATED_BY_TYPE": currentStaffDetails?.staffJobRole ?? '',
+            },
+          );
+          documentsFound++;
+        }
+      } else {
+        print("No documents found for executive: $executiverid, region: $operatorRegionId");
       }
 
-      print(
-          "Found ${querySnapshot.docs
-              .length} documents for route: $routeNumber");
-
-      WriteBatch batch = FirebaseFirestore.instance.batch();
-
-      for (DocumentSnapshot doc in querySnapshot.docs) {
-        print("Updating document ID: ${doc.id} for route: $routeNumber");
-        batch.update(
-            doc.reference, {"DAILY_CLOSING_STATUS": "Approval Pending"});
+      if (documentsFound > 0) {
+        await batch.commit();
+        print("Batch update completed successfully for $documentsFound documents");
+      } else {
+        print("ℹNo documents to update, skipping batch commit");
       }
-
-      await batch.commit();
-      print("Batch update completed successfully for route: $routeNumber");
 
       notifyListeners();
-      return;
     } catch (e) {
-      print("Error updating route status: $e");
+      print("Error updating executive status: $e");
       throw e;
     }
   }
 
-  // for passing the salesExecutive loaded and unloaded to dailyClosing page....
+
 
   List<Map<String, dynamic>> fiveGallonLoadingListt = [];
   List<Map<String, dynamic>> fiveGallonUnloadingListt = [];
@@ -2436,20 +2456,23 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   // home screen route salseExecutive status count fetch.....
 
-  Future<Map<String, int>> getStatusCounts(
-      {bool isExecutiveView = false}) async {
+  Future<Map<String, int>> getStatusCounts({bool isExecutiveView = false}) async {
     try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? operatorRegionId = prefs.getString('operatorRegionId');
       QuerySnapshot querySnapshot;
 
       if (isExecutiveView) {
         querySnapshot = await FirebaseFirestore.instance
             .collection("STOCK_TRANSFER")
             .where("TRANSFER_TO", isEqualTo: "Sales Executive")
+            .where("REGION_ID", isEqualTo: operatorRegionId)
             .get();
       } else {
         querySnapshot = await FirebaseFirestore.instance
             .collection("STOCK_TRANSFER")
             .where("TRANSFER_TO", isEqualTo: "Route")
+            .where("REGION_ID", isEqualTo: operatorRegionId)
             .get();
       }
 
@@ -4660,7 +4683,87 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
+/// Approvel pending update funciton ..
 
+
+    Future<void> addApprovalStatusForRoute(String routeId,String route) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? operatorRegionId = prefs.getString('operatorRegionId');
+      String? operatorRegion = prefs.getString('operatorRegion');
+      String? operadtorId = prefs.getString('operatorId');
+      String? operatorName = prefs.getString('operatorName');
+      String? operatorPhone = prefs.getString('operatorPhoneNumber');
+
+
+      String id = DateTime.now().millisecondsSinceEpoch.toString();
+
+
+      final db = FirebaseFirestore.instance;
+      final docRef = db.collection("DAILY_CLOSING").doc(id);
+
+
+      final data = {
+        "ID": id,
+        "APPROVED_BY_REGION_ID": operatorRegionId,
+        "APPROVED_BY_REGION": operatorRegion,
+        "APPROVED_BY_ID": operadtorId,
+        "APPROVED_BY_NAME": operatorName,
+        "APPROVED_BY_PHONE": operatorPhone,
+        "APPROVED_BY_TIME": Timestamp.now(),
+        "STATUS": "Approval Pending",
+        "APPROVED_ROUTE_ID": routeId,
+        "APPROVED_ROUTE_NUMBER": route,
+      };
+
+
+      await docRef.set(data, SetOptions(merge: true));
+
+      // print("Approval status added successfully for TRANSFER_ID: $transferId");
+    } catch (e) {
+      print("Error adding approval status: $e");
+    }
+  }
+
+
+  Future<void> addApprovalStatusForExe(String exeId,String exeName) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? operatorRegionId = prefs.getString('operatorRegionId');
+      String? operatorRegion = prefs.getString('operatorRegion');
+      String? operadtorId = prefs.getString('operatorId');
+      String? operatorName = prefs.getString('operatorName');
+      String? operatorPhone = prefs.getString('operatorPhoneNumber');
+
+
+      String id = DateTime.now().millisecondsSinceEpoch.toString();
+
+
+      final db = FirebaseFirestore.instance;
+      final docRef = db.collection("DAILY_CLOSING").doc(id);
+
+
+      final data = {
+        "ID": id,
+        "APPROVED_BY_REGION_ID": operatorRegionId,
+        "APPROVED_BY_REGION": operatorRegion,
+        "APPROVED_BY_ID": operadtorId,
+        "APPROVED_BY_PHONE": operatorPhone,
+        "APPROVED_BY_NAME": operatorName,
+        "APPROVED_BY_TIME": Timestamp.now(),
+        "STATUS": "Approval Pending",
+        "APPROVED_EXECUTIVE_ID": exeId,
+        "APPROVED_EXECUTIVE_NAME": exeName,
+      };
+
+
+      await docRef.set(data, SetOptions(merge: true));
+
+      // print("Approval status added successfully for TRANSFER_ID: $transferId");
+    } catch (e) {
+      print("Error adding approval status: $e");
+    }
+  }
 
 
 }

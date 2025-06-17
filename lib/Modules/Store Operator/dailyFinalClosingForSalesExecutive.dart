@@ -23,12 +23,14 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   final String? salesExecutiveName;
+  final String? salesExecutiveid;
    DailyfinalclosingscreenForSalesExecutive({
     super.key,
     required this.addedByPhone,
      required this.addedById,
      required this.addedByName,
     this.salesExecutiveName,
+    this.salesExecutiveid,
 
   });
 
@@ -150,7 +152,8 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                                       for (String id in allTransferIds) {
                                         print("ID: $id");
                                       }
-                                      // await value.updateExecutiveStatus(allTransferIds);
+                                      await value.updateExecutiveStatus(salesExecutiveid??'');
+                                      await value.addApprovalStatusForExe(salesExecutiveid??'',salesExecutiveName??'');
 
                                       // Close loading dialog
                                       Navigator.of(context).pop();

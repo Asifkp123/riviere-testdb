@@ -341,6 +341,7 @@ class CustomerDetails {
   final String customerType;
   final String status;
   final String addedAdminType; // Add this property
+  final String serviceDay; // Add this property
 
   CustomerDetails({
     required this.customerId,
@@ -372,6 +373,7 @@ class CustomerDetails {
     required this.customerType,
     required this.status,
     required this.addedAdminType,
+    required this.serviceDay,
   });
 }
 class DriverAssignmentDetails {

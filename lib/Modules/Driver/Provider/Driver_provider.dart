@@ -29,7 +29,7 @@ class DriverProvider with ChangeNotifier {
     getAllProducts();
     getStockTransferPending();
     // productsForShortageAndExcess();
-    // getStockTransferPending();
+    getStockTransferPending();
     getStockTransferApproved();
     // fetchStockTransferData();
     getAllProductsNameForReport();
@@ -845,50 +845,95 @@ class DriverProvider with ChangeNotifier {
   Map<String, List<StaffDetailsClass>> regionSalesExecutives = {};
   String selectedExecutiveForStock = '';
   StaffDetailsClass? _selectedExecutiveDetails;
-  StaffDetailsClass? get selectedExecutiveDetails => _selectedExecutiveDetails;
   String _selectedExecutive = '';
+  String _selectedExecutiveForStock = '';
   String get selectedExecutive => _selectedExecutive;
+  String get selectedExecutiveStock => _selectedExecutiveForStock;
+  StaffDetailsClass? get selectedExecutiveDetails => _selectedExecutiveDetails;
 
-  Future<void> loadSalesExecutives(String region) async {
-    if (region.isEmpty) {
+  // FIXED: selectExecutive method
+  void selectExecutive(String name) {
+    _selectedExecutiveForStock = name;
+    _selectedExecutive = name;
+    if (name.isEmpty) {
+      _selectedExecutiveDetails = null;
+      notifyListeners();
+      return;
+    }
+
+    if (currentStaffDetails == null) {
+      // print("Cannot select executive: currentStaffDetails is null");
+      _selectedExecutiveDetails = null;
+      notifyListeners();
+      return;
+    }
+
+    String region = currentStaffDetails!.staffRegion;
+    // print("Selecting executive from region: $region");
+
+    if (!regionSalesExecutives.containsKey(region) || regionSalesExecutives[region]?.isEmpty == true) {
+      // print("No executives found for region: $region");
+      _selectedExecutiveDetails = null;
+      notifyListeners();
       return;
     }
 
     try {
+      final matchingExecutives = regionSalesExecutives[region]!
+          .where((exec) => exec.staffName == name);
+
+      if (matchingExecutives.isNotEmpty) {
+        _selectedExecutiveDetails = matchingExecutives.first;
+        // print("Selected executive: ${_selectedExecutiveDetails?.staffName}");
+      } else {
+        // print("No executive found with name: $name");
+        _selectedExecutiveDetails = null;
+      }
+    } catch (e) {
+      // print("Error selecting executive: $e");
+      _selectedExecutiveDetails = null;
+    }
+
+    notifyListeners();
+  }
+
+
+  Future<void> loadSalesExecutives(String routeId) async {
+    try {
+   print("fetchingn starting............executive");
       final data = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
-          .where('STAFF_REGION', isEqualTo: region)
+          .where('STAFF_ROUTE_ID', arrayContains: routeId)
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
           .get();
 
       List<StaffDetailsClass> executives = [];
+
       for (var doc in data.docs) {
         Map<String, dynamic> staffData = doc.data();
 
-        List<String> staffRoutes = [];
+        List<String> executiveRoutes = [];
         if (staffData['STAFF_ROUTE'] != null) {
           if (staffData['STAFF_ROUTE'] is List) {
-            staffRoutes = List<String>.from(staffData['STAFF_ROUTE']);
+            executiveRoutes = List<String>.from(staffData['STAFF_ROUTE']);
           } else if (staffData['STAFF_ROUTE'] is String) {
             try {
-              staffRoutes = List<String>.from(jsonDecode(staffData['STAFF_ROUTE']));
+              executiveRoutes = List<String>.from(jsonDecode(staffData['STAFF_ROUTE']));
             } catch (e) {
-              staffRoutes = [staffData['STAFF_ROUTE']];
-              print("Error parsing staffRoutes, treating as single string: $e");
+              executiveRoutes = [staffData['STAFF_ROUTE']];
             }
           }
         }
 
-        List<String> staffRouteIds = [];
+        List<String> executiveRouteIds = [];
         if (staffData['STAFF_ROUTE_ID'] != null) {
           if (staffData['STAFF_ROUTE_ID'] is List) {
-            staffRouteIds = List<String>.from(staffData['STAFF_ROUTE_ID']);
+            executiveRouteIds = List<String>.from(staffData['STAFF_ROUTE_ID']);
           } else if (staffData['STAFF_ROUTE_ID'] is String) {
             try {
-              staffRouteIds = List<String>.from(jsonDecode(staffData['STAFF_ROUTE_ID']));
+              executiveRouteIds = List<String>.from(jsonDecode(staffData['STAFF_ROUTE_ID']));
             } catch (e) {
-              staffRouteIds = [staffData['STAFF_ROUTE_ID']];
-              print("Error parsing staffRouteIds, treating as single string: $e");
+              executiveRouteIds = [staffData['STAFF_ROUTE_ID']];
             }
           }
         }
@@ -902,27 +947,14 @@ class DriverProvider with ChangeNotifier {
           }
         }
 
-        String latitude = '';
-        if (staffData['STAFF_LATITUDE'] != null) {
-          latitude = staffData['STAFF_LATITUDE'].toString();
-        }
-
-        String longitude = '';
-        if (staffData['STAFF_LONGITUDE'] != null) {
-          longitude = staffData['STAFF_LONGITUDE'].toString();
-        }
-
-        String vacationFrom = '';
-        String vacationTo = '';
-
-        if (staffData['VACATION_FROM'] != null && staffData['VACATION_FROM'] is Timestamp) {
-          vacationFrom = DateFormat('dd-MM-yyyy').format((staffData['VACATION_FROM'] as Timestamp).toDate());
-        }
-
-        if (staffData['VACATION_TO'] != null && staffData['VACATION_TO'] is Timestamp) {
-          vacationTo = DateFormat('dd-MM-yyyy').format((staffData['VACATION_TO'] as Timestamp).toDate());
-        }
-
+        String latitude = staffData['STAFF_LATITUDE']?.toString() ?? '';
+        String longitude = staffData['STAFF_LONGITUDE']?.toString() ?? '';
+        String vacationFrom = staffData['VACATION_FROM'] is Timestamp
+            ? DateFormat('dd-MM-yyyy').format((staffData['VACATION_FROM'] as Timestamp).toDate())
+            : '';
+        String vacationTo = staffData['VACATION_TO'] is Timestamp
+            ? DateFormat('dd-MM-yyyy').format((staffData['VACATION_TO'] as Timestamp).toDate())
+            : '';
 
         StaffDetailsClass staff = StaffDetailsClass(
           staffData['transferToRouteNumber'] ?? "",
@@ -940,8 +972,8 @@ class DriverProvider with ChangeNotifier {
           staffData['STAFF_WHATSAPP_NUMBER'] ?? "",
           latitude,
           longitude,
-          staffRoutes,
-          staffRouteIds,
+          executiveRoutes,
+          executiveRouteIds,
           staffData['ACTIVE_CUSTOMER'] ?? "",
           staffData['VACATION_STATUS'] ?? '',
           addedDate,
@@ -952,90 +984,39 @@ class DriverProvider with ChangeNotifier {
         );
 
         executives.add(staff);
-        print("Added executive: ${staff.staffName}");
+        // print("Added executive: ${staff.staffName} with route ID: $routeId");
       }
 
-      if (regionSalesExecutives == null) {
-        regionSalesExecutives = {};
+      // Store in regionSalesExecutives with routeId as key
+      regionSalesExecutives[routeId] = executives;
+      // print("Filtered executives for route ID $routeId: ${executives.length} executives");
+
+      for (var exec in executives) {
+        // print("Executive: ${exec.staffName}, Routes: ${exec.staffRoute}");
       }
 
-      regionSalesExecutives[region] = executives;
-      // print("Region sales executives updated for $region with ${executives.length} executives");
-
+      notifyListeners();
     } catch (e) {
       print("Error loading sales executives: $e");
-      print("Error stack trace: ${e.toString()}");
+      regionSalesExecutives[routeId] = [];
+      notifyListeners();
     }
   }
 
 
-  void selectExecutive(String name) {
-    print("Selecting executive: $name");
-    _selectedExecutive = name;
-    selectedExecutiveForStock = name;
 
 
-    if (name.isEmpty) {
-      _selectedExecutiveDetails = null;
-      notifyListeners();
-      return;
-    }
-
-
-    if (currentStaffDetails == null) {
-      print("Cannot select executive: currentStaffDetails is null");
-      _selectedExecutiveDetails = null;
-      notifyListeners();
-      return;
-    }
-
-    String region = currentStaffDetails!.staffRegion;
-    print("Selecting executive from region: $region");
-
-
-    if (!regionSalesExecutives.containsKey(region) || regionSalesExecutives[region]?.isEmpty == true) {
-      print("No executives found for region: $region");
-      _selectedExecutiveDetails = null;
-      notifyListeners();
-      return;
-    }
-
-    try {
-
-      final matchingExecutives = regionSalesExecutives[region]!
-          .where((exec) => exec.staffName == name);
-
-      if (matchingExecutives.isNotEmpty) {
-        _selectedExecutiveDetails = matchingExecutives.first;
-        print("Selected executive: ${_selectedExecutiveDetails?.staffName}");
-      } else {
-        print("No executive found with name: $name");
-        _selectedExecutiveDetails = null;
-      }
-    } catch (e) {
-      print("Error selecting executive: $e");
-      _selectedExecutiveDetails = null;
-    }
-
-    notifyListeners();
-  }
 
 
 
   // Add StockTransfer................
   bool isLoadingStock = false;
   Future<void> addStockTransferDriver() async {
-    // print("Selected Target Route: $selectedRoute");
-    // print("Source Driver Route: ${currentStaffDetails?.staffRoute}");
-    // print("Transfer To: $staffType");
 
-    if (selectedRoute.isEmpty || selectedExecutive.isEmpty) {
-      String errorMessage = "ERROR: ";
-      if (selectedRoute.isEmpty) errorMessage += "Target route not selected. ";
-      if (selectedExecutive.isEmpty) errorMessage += "Executive not selected.";
-      print(errorMessage);
-      return;
-    }
+
+    print(" Validation passed! Adding stock transfer...");
+    print("Selected Route: $selectedRoute");
+    print("Selected Executive: $selectedExecutive");
 
     try {
       isLoadingStock = true;
@@ -1217,6 +1198,7 @@ class DriverProvider with ChangeNotifier {
 
         if (staffType == 'Sales Executive') {
           loadedData["SALES_EXECUTIVE_NAME"] = selectedExecutive;
+          loadedData["TRANSFER_TO_EXECUTIVE_ID"] = _selectedExecutiveDetails?.staffId ?? '';
         }
 
 
@@ -1262,6 +1244,7 @@ class DriverProvider with ChangeNotifier {
 
         if (staffType == 'Sales Executive') {
           unloadedData["SALES_EXECUTIVE_NAME"] = selectedExecutive;
+          unloadedData["TRANSFER_TO_EXECUTIVE_ID"] = _selectedExecutiveDetails?.staffId ?? '';
         }
 
         // Debug: Print unloaded products including Others
@@ -2250,15 +2233,12 @@ class DriverProvider with ChangeNotifier {
       String routeNumber = staffRoute.trim();
       // print("Using route number: $routeNumber");
 
-      // Cancel existing subscription if any
       await stockTransferPendingSubscription?.cancel();
 
-      // Clear lists
       loadedOnlyList.clear();
       unloadedOnlyList.clear();
       loadedAndUnloadedList.clear();
 
-      // Date range for today
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
@@ -2266,7 +2246,6 @@ class DriverProvider with ChangeNotifier {
       // print("Date range: $firstDate to $endDate");
       // print("Setting up real-time listener...");
 
-      // Real-time listener setup
       stockTransferPendingSubscription = db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: "Pending")
@@ -2276,9 +2255,6 @@ class DriverProvider with ChangeNotifier {
           .where('REGION_ID', isEqualTo: staffRegionId)
           .snapshots()
           .listen((QuerySnapshot allPendingSnapshot) {
-
-        // print("=== LISTENER TRIGGERED ===");
-        // print("Total pending transfers: ${allPendingSnapshot.docs.length}");
 
         loadedOnlyList.clear();
         unloadedOnlyList.clear();
@@ -3442,7 +3418,7 @@ class DriverProvider with ChangeNotifier {
         '','' ,'','','',// activeCustomer
         isDeactivated: false,0
       );
-      await loadSalesExecutives(staffRegion ?? '');
+      // await loadSalesExecutives(staffRegion ?? '');
      await getStockTransferPending();
      await getExcessShortageData();
 
