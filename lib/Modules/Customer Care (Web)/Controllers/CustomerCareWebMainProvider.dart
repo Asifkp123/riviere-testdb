@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 // import 'dart:html' as html;
 
@@ -357,8 +356,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
         'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
-          'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
-          'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+        'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+        'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '-',
         'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
@@ -5551,7 +5550,8 @@ String mainIssue = "";
           print("Error updating totals: $e");
         }
 
-
+        double shiftLocLat =(map["SHIFTED_STREET_LAT"]) ??0;
+        double shiftLocLong =(map["SHIFTED_STREET_LONG"]) ??0;
 
 
         // Add to activity list
@@ -5629,6 +5629,8 @@ String mainIssue = "";
           map["CUSTOMER_PHONE"],
           map["SHIFTING_LOCATION"]?.toString()??"No Location selected",
           map["CANCELLATION_REASON"]??"",
+          shiftLocLat,
+          shiftLocLong,
 
 
 
@@ -8487,6 +8489,11 @@ print("pro.selectedCustomerID");
         ticketData['SHIFTED_STREET_NAME'] =
             streetNameForShiftCustomerController.text;
       }
+      if (mapPro.selectedLocation!.latitude   != 0.0 && mapPro.selectedLocation!.longitude != 0.0) {
+        ticketData['SHIFTED_STREET_LAT'] = mapPro.selectedLocation!.latitude ;
+      }  if (mapPro.selectedLocation!.latitude   != 0.0 && mapPro.selectedLocation!.longitude != 0.0) {
+        ticketData['SHIFTED_STREET_LONG'] =mapPro.selectedLocation!.longitude ;
+      }
       if (mapPro.address.isNotEmpty) {
         ticketData['SHIFTING_LOCATION'] = mapPro.address;
       }
@@ -9342,21 +9349,30 @@ print(item.phoneOrderDeliveryDate);
 
   bool isLoadingAgents = false;
   List<Callbackmodel> agentsList = [];
-  Callbackmodel? selectedAgent; // Add this
+  bool selectedAll = false;
+  Callbackmodel? selectedAgent;
 // Fetch agents using the new function
   void setSelectedAgent(Callbackmodel? agent) {
     selectedAgent = agent;
     notifyListeners();
   }
 
+
+  void clearSelectedAgentsList(){
+    selectedAgent=null;
+
+  }
+
   Future<void> fetchAgentsData(String query, BuildContext context) async {
     try {
       CollectionReference users = db.collection('STAFF_DETAILS');
       QuerySnapshot querySnapshot = await users
-          .where('STAFF_NAME', isGreaterThanOrEqualTo: query)
-          .where('STAFF_NAME', isLessThanOrEqualTo: '$query\uf8ff')
+          // .where('STAFF_NAME', isGreaterThanOrEqualTo: query)
+          // .where('STAFF_NAME', isLessThanOrEqualTo: '$query\uf8ff')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Customer Care')
           .get();
+      print("lkenbwrknbtrb");
+      isLoadingAgents = true;
 
       agentsList.clear();
       if (querySnapshot.docs.isNotEmpty) {
@@ -9388,7 +9404,7 @@ print(item.phoneOrderDeliveryDate);
     String? selectedAgentID,
     required BuildContext context,
   }) async {
-    print("1111111");
+    print("1111111"+from!);
 
 
     String key = DateTime

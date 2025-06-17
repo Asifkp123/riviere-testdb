@@ -3157,8 +3157,10 @@ class AdminProvider with ChangeNotifier {
         final regionProductData = {
           "NAME": productNameController.text,
           "PRODUCT_ID": productId,
+          "PRODUCT_CATEGORY_ID": selectedCategoryId,
+          "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
           "STOCK": 0,
-          "LAST_UPDATE": "",
+          "LAST_UPDATE": DateTime.now(),
         };
 
         // Batch update stock documents
