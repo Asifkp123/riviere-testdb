@@ -7903,6 +7903,14 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     notifyListeners();
   }
 
+  setDistributionDatesDefault(){
+    DateTime date=DateTime.now();
+    distributionFromDateTime=date;
+    distributionFromDate=DateFormat('dd-MM-yyyy').format(date);
+    distributionToDate=DateFormat('dd-MM-yyyy').format(date);
+
+    notifyListeners();
+  }
 }
   class UpdateButtonState {
     static bool isProcessing = false;
