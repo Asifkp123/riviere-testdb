@@ -5342,6 +5342,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   DateTime? fromDateCurrentReportRoute;
   DateTime? toDateCurrentReportWareHouse;
   DateTime? toDateCurrentReportRoute;
+  DateTime? transferAlReporFromDate;
+  DateTime? transferAlReporToDate;
 
   // route....
   void setFromDateCurrentReportRoute(DateTime date) {
@@ -5351,6 +5353,15 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   void setToDateCurrentReportRoute(DateTime date) {
     toDateCurrentReportRoute = date;
+    notifyListeners();
+  }
+  void setAllTransferFromDate(DateTime date) {
+    transferAlReporFromDate = date;
+    notifyListeners();
+  }
+
+  void setAllTransferToDate(DateTime date) {
+    transferAlReporToDate = date;
     notifyListeners();
   }
 
@@ -5414,6 +5425,12 @@ class StoreManagerWebProvider with ChangeNotifier {
   void clearDateFiltersCurrentReportWareHouse() {
     fromDateCurrentReportWareHouse = null;
     toDateCurrentReportWareHouse = null;
+    notifyListeners();
+  }
+
+  void clearAllTransferDateFilters() {
+    transferAlReporFromDate= null;
+    transferAlReporToDate= null;
     notifyListeners();
   }
 
