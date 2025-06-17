@@ -3751,20 +3751,16 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   // executive closing function ...
-  Future<void> closedStockTranferExecutive(String executiveId, String regionId) async {
+  Future<void> closedStockTranferExecutive(String executiveId,) async {
 
     print('clikedddddddddddddddddddddddddddddddddddddd');
     try {
       await loadSavedStaffDetails();
-      print("Starting update for executive: $executiveId, region: $regionId");
+      // print("Starting update for executive: $executiveId);
       WriteBatch batch = FirebaseFirestore.instance.batch();
       int documentsFound = 0;
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      String? staffId = prefs.getString('staffId');
-      String? staffName = prefs.getString('staffName');
-      String? staffPhoneNumber = prefs.getString('staffPhoneNumber');
-      String? staffRegion = prefs.getString('staffRegionName');
       String? staffRegionId = prefs.getString('staffRegionId');
 
       DateTime day = DateTime.now();
@@ -3774,7 +3770,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
           .where("SALES_EXECUTIVE_NAME", isEqualTo: executiveId)
-          .where("REGION_ID", isEqualTo: regionId)
+          .where("REGION_ID", isEqualTo: staffRegionId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
@@ -3795,7 +3791,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           documentsFound++;
         }
       } else {
-        print("No documents found for executive: $executiveId, region: $regionId");
+        print("No documents found for executive: $executiveId, region: $staffRegionId");
       }
 
       if (documentsFound > 0) {

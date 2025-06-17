@@ -208,8 +208,8 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                             print("Debug: routeNumber = $routeNumber, executiveId = $executiveId");
 
                             if (executive) {
-                              if (executiveId != null && regionId != null) {
-                                await storeProvider.closedStockTranferExecutive(executiveId!, regionId!);
+                              if (executiveId != null) {
+                                await storeProvider.closedStockTranferExecutive(executiveId!);
                                 await storeProvider.dailyClosingExecutive(executiveId: executiveId ?? '');
                                 print("Executive closed for ID: $executiveId");
                               } else {
