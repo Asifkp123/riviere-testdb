@@ -8244,80 +8244,130 @@ class StoreManagerWebProvider with ChangeNotifier {
   var outputTimeFormate = DateFormat("h:mm a");
   List<List<String>> allRows = [];
   List<AllStoreDetailModel> allStoreTransferList=[];
-  Future<void> fetchAllStoreTransferReport() async {
-    print('Fetching Store Transfer Reports...');
-    allStoreTransferList.clear();
-    allRows.clear();
+  DocumentSnapshot? lastDocument;
+  bool hasMore = true;
+  bool loaderBool=false;
+  List<DocumentSnapshot> pageSnapshots = [];
+
+  Future<void> fetchAllStoreTransferReport({bool isNextPage = false, bool isJump = false}) async {
+    if (loaderBool || !hasMore) return;
+
+    loaderBool = true;
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
 
-    print(staffRegionId.toString()+' JKFERKFERF ');
-
-    db.collection('STOCK_TRANSFER')
-        .where('REGION_ID',isEqualTo: staffRegionId)
+    Query query = db
+        .collection('STOCK_TRANSFER')
+        .where('REGION_ID', isEqualTo: staffRegionId)
         .orderBy('ADDED_DATE', descending: true)
-        .limit(20)
-        .get()
-        .then((value) {
-      if (value.docs.isNotEmpty) {
-        for (var element in value.docs) {
-          Map<String, dynamic> dataMap = element.data() as Map<String, dynamic>;
+        .limit(20); // 🔁 You may increase this from 1 to 10 or 20 for real pagination
 
-          String noOfItemsIn = '0';
-          String noOfItemsOut = '0';
+    // 🔁 Decide the query start point
+    if ((isNextPage || isJump) && lastDocument != null) {
+      query = query.startAfterDocument(lastDocument!);
+    }
 
-          final inventoryStatus = dataMap['INVENTORY_STATUS']?.toString().toUpperCase() ?? '';
-          if (inventoryStatus == 'INVENTORY IN') {
-            noOfItemsIn = dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
-          } else if (inventoryStatus == 'OUT') {
-            noOfItemsOut = dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
-          }
+    try {
+      final snapshot = await query.get();
+      final docs = snapshot.docs;
+      print(docs.length.toString()+' FKERKFERF ');
 
-          final int inCount = int.tryParse(noOfItemsIn) ?? 0;
-          final int outCount = int.tryParse(noOfItemsOut) ?? 0;
-             String balance ='0';
-          if(inCount>0&&outCount>0){
-             balance = (inCount - outCount).toString();
-          }
+      // 🔁 Update pagination state
+      if (docs.isNotEmpty) {
+        lastDocument = docs.last;
 
-
-          allStoreTransferList.add(
-            AllStoreDetailModel(
-              element.id,
-              dataMap['ADDED_DATE'] != null
-                  ? (dataMap['ADDED_DATE'] as Timestamp).toDate()
-                  : DateTime.now(),
-              dataMap['ADDED_BY_TYPE'] ?? '',
-              dataMap['TRANSFER_TYPE'] ?? '',
-              noOfItemsIn,
-              noOfItemsOut,
-              balance,
-            ),
-          );
-
-          print('Loaded Store Transfer Entry: ${allStoreTransferList.length}');
+        // Only add to snapshots if it's a next page (not jump or first)
+        if (isNextPage) {
+          pageSnapshots.add(lastDocument!);
         }
-        for (var item in allStoreTransferList) {
-          allRows.add([
-            '${item.date.day.toString().padLeft(2, '0')}/${item.date.month.toString().padLeft(2, '0')}/${item.date.year}',
-            outputTimeFormate.format(item.date).toString(),
-            item.particulars,
-            item.inventryIn,
-            item.inventryOut,
-            item.balance,
-          ]);
-        }
-
-        print(allRows.length.toString()+' MFKRFRKFMRKFRKN ');
-
-        notifyListeners();
       } else {
-        print('No store transfer records found.');
+        hasMore = false;
       }
-    }).catchError((error) {
-      print('Error fetching store transfers: $error');
-    });
+
+      // 🔁 Clear current data when jumping or loading a new page
+      if (isNextPage || isJump || allStoreTransferList.isEmpty) {
+        allStoreTransferList.clear();
+        allRows.clear();
+      }
+
+      for (var element in docs) {
+        Map<String, dynamic> dataMap = element.data() as Map<String, dynamic>;
+
+        String noOfItemsIn = '0';
+        String noOfItemsOut = '0';
+        final inventoryStatus = dataMap['INVENTORY_STATUS']?.toString().toUpperCase() ?? '';
+
+        if (inventoryStatus == 'INVENTORY IN') {
+          noOfItemsIn = dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
+        } else if (inventoryStatus == 'OUT') {
+          noOfItemsOut = dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
+        }
+
+        int inCount = int.tryParse(noOfItemsIn) ?? 0;
+        int outCount = int.tryParse(noOfItemsOut) ?? 0;
+        String balance = '0';
+        if (inCount > 0 && outCount > 0) {
+          balance = (inCount - outCount).toString();
+        }
+
+        final model = AllStoreDetailModel(
+          element.id,
+          dataMap['ADDED_DATE'] != null ? (dataMap['ADDED_DATE'] as Timestamp).toDate() : DateTime.now(),
+          dataMap['ADDED_BY_TYPE'] ?? '',
+          dataMap['TRANSFER_TYPE'] ?? '',
+          noOfItemsIn,
+          noOfItemsOut,
+          balance,
+        );
+
+        allStoreTransferList.add(model);
+
+        allRows.add([
+          '${model.date.day.toString().padLeft(2, '0')}/${model.date.month.toString().padLeft(2, '0')}/${model.date.year}',
+          outputTimeFormate.format(model.date),
+          model.particulars,
+          model.inventryIn,
+          model.inventryOut,
+          model.balance,
+        ]);
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching store transfers: $e');
+    } finally {
+      loaderBool = false;
+    }
+  }
+
+  void goToNextPage() {
+    print(currentPage);
+    print(totalPageStoremanager);
+    print('DEKDMRF FRFKRFRF ');
+    if (currentPage < totalPageStoremanager) {
+      currentPage++;
+      fetchAllStoreTransferReport(isNextPage: true);
+      notifyListeners();
+    }
+  }
+
+  void goToPreviousPage() {
+    if (currentPage > 1) {
+      currentPage--;
+      lastDocument = currentPage == 1 ? null : pageSnapshots[currentPage - 2];
+      fetchAllStoreTransferReport(isNextPage: true);
+      notifyListeners();
+    }
+  }
+
+  void jumpToPage(int page) {
+    if (page >= 1 && page <= totalPageStoremanager) {
+      currentPage = page;
+      lastDocument = page == 1 ? null : pageSnapshots[page - 2];
+      fetchAllStoreTransferReport(isNextPage: true);
+      notifyListeners();
+    }
   }
 
   Future<void> allStoretransferWithDateFilter() async {
@@ -8437,7 +8487,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .collection('STOCK_TRANSFER')
           .where('REGION_ID', isEqualTo: staffRegionId)
           .orderBy('ADDED_DATE', descending: true)
-      .limit(15)
+      .limit(20)
           .get();
 
       for (var doc in snapshot.docs) {
@@ -8585,6 +8635,30 @@ class StoreManagerWebProvider with ChangeNotifier {
       print('Error fetching store transfers: $error');
     });
   }
+
+  int totalPageStoremanager=0;
+  int perPageLimit=20;
+  Future<void> calculateTotalPages() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? staffRegionId = prefs.getString('staffRegionId');
+
+    try {
+      final countSnapshot = await db
+          .collection('STOCK_TRANSFER')
+          .where('REGION_ID', isEqualTo: staffRegionId)
+          .count()
+          .get();
+
+      int? totalDocs = countSnapshot.count;
+      totalPageStoremanager = (totalDocs! / perPageLimit).ceil();
+
+      print('📄 Total documents: $totalDocs → Total pages: $totalPageStoremanager');
+      notifyListeners();
+    } catch (e) {
+      print('❌ Error getting document count: $e');
+    }
+  }
+
 
 
 

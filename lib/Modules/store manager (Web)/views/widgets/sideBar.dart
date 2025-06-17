@@ -87,6 +87,7 @@ class Sidebar extends StatelessWidget {
               label: 'Transfer Report',
               selected: sidebarProvider.selectedIndex == 3,
               onTap: () {
+                value. calculateTotalPages();
                 value.fetchAllStoreTransferReport();
                 sidebarProvider.setSelectedIndex(3);
               }
