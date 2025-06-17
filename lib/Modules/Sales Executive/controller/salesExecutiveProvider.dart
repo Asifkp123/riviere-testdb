@@ -7777,6 +7777,21 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     }
   }
 
+  /// product distribution report
+
+  String distributionFromDate="";
+  DateTime distributionFromDateTime=DateTime.now();
+  setDistributionFromDate(DateTime date){
+    distributionToDate="";
+    distributionFromDateTime=date;
+    distributionFromDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  String  distributionToDate="";
+  setDistributionToDate(DateTime date){
+    distributionToDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
 
 }
   class UpdateButtonState {

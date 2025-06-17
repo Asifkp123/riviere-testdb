@@ -692,7 +692,7 @@ class VehicleStatusScreen extends StatelessWidget {
                               onPressed: () {
                                 // callNext(ProductDistributionScreen(), context);
                               },
-                              icon: Icon(Icons.navigate_next_outlined,
+                              icon: const Icon(Icons.navigate_next_outlined,
                                   color: blue3F9D, size: 17),
                             ),
                           ],
@@ -710,7 +710,7 @@ class VehicleStatusScreen extends StatelessWidget {
                         DateTime firstDate = DateTime(day.year, day.month, day.day);
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                         saleExPro.fetchProductDistributionReport(userId,firstDate,endDate);
-                      callNext(ProductionDistributionReport(), context);
+                      callNext(ProductionDistributionReport(userId: userId,), context);
                       },
                       child: Container(
                         padding: const EdgeInsets.only(left: 15),
@@ -737,7 +737,7 @@ class VehicleStatusScreen extends StatelessWidget {
                             const Spacer(),
                             IconButton(
                               onPressed: () {
-                                callNext(ProductionDistributionReport(), context);
+                                // callNext(ProductionDistributionReport(), context);
                               },
                               icon: Icon(Icons.navigate_next_outlined,
                                   color: blue3F9D, size: 17),
