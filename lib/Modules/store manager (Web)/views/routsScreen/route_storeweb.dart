@@ -1135,18 +1135,21 @@ class ExecutiveListManager extends StatelessWidget {
                             padding: const EdgeInsets.only(bottom: 10),
                             child: InkWell(
                               onTap: () async{
-                                SharedPreferences prefs = await SharedPreferences.getInstance();
-                                // await prefs.setString('executiveId', item.transferToExecutiveId ?? "");
+
                                 // print("Selected Executive ID: ${item.transferToExecutiveId}");
                                 // value3.getStoreManagerApprovalPendingExecutive();
                                 value3.setSelectedExecutiveName(item);
                                 final String executiveName = item.executiveName ?? "";
                                 await value3.fetchExecutiveStocks(item.executiveName??'');
+
+                                SharedPreferences prefs = await SharedPreferences.getInstance();
+                                await prefs.setString('executiveId', executiveName);
                                 print("Selected Executive Name: $executiveName");
+
                                 if (status == "Closed") {
                                   value2.showDailyClosingPage(executiveName:executiveName ,regionId: regionId);
                                 } else {
-                                  value2.showRouteBottleStoreWebScreen(executive: true);
+                                  value2.showRouteBottleStoreWebScreen(executive: true,executiveName: executiveName);
                                 }
                               },
                               child: Container(

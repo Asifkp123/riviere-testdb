@@ -29,7 +29,7 @@ class DriverProvider with ChangeNotifier {
     getAllProducts();
     getStockTransferPending();
     // productsForShortageAndExcess();
-    // getStockTransferPending();
+    getStockTransferPending();
     getStockTransferApproved();
     // fetchStockTransferData();
     getAllProductsNameForReport();
@@ -897,30 +897,13 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> loadSalesExecutives(String region) async {
-    if (region.isEmpty) {
-      return;
-    }
 
+  Future<void> loadSalesExecutives(String routeId) async {
     try {
-      // Current logged-in driver's details എടുക്കുന്നു
-      final currentDriver = currentStaffDetails;
-      if (currentDriver == null) {
-        print("Current driver details not found");
-        return;
-      }
-
-      List<String> driverRoutes = currentDriver.staffRoute;
-      List<String> driverRouteIds = currentDriver.staffRouteId;
-      String driverRegionId = currentDriver.staffRegionId;
-
-      // print("Driver Routes: $driverRoutes");
-      // print("Driver Route IDs: $driverRouteIds");
-      // print("Driver Region ID: $driverRegionId");
-
+   print("fetchingn starting............executive");
       final data = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
-          .where('STAFF_REGION', isEqualTo: region)
+          .where('STAFF_ROUTE_ID', arrayContains: routeId)
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
           .get();
 
@@ -928,7 +911,6 @@ class DriverProvider with ChangeNotifier {
 
       for (var doc in data.docs) {
         Map<String, dynamic> staffData = doc.data();
-
 
         List<String> executiveRoutes = [];
         if (staffData['STAFF_ROUTE'] != null) {
@@ -956,116 +938,71 @@ class DriverProvider with ChangeNotifier {
           }
         }
 
-        String executiveRegionId = staffData['STAFF_REGION_ID'] ?? '';
-
-        // MAIN FILTERING LOGIC - ഇവിടെയാണ് പ്രധാന ലോജിക്
-        bool shouldIncludeExecutive = false;
-
-        // 1. Region ID match ചെയ്യുന്നുണ്ടോ പരിശോധിക്കുന്നു
-        if (executiveRegionId == driverRegionId) {
-
-          // 2. Driver's route എന്തെങ്കിലും Executive's route-ൽ ഉണ്ടോ എന്ന് പരിശോധിക്കുന്നു
-          for (String driverRoute in driverRoutes) {
-            if (executiveRoutes.contains(driverRoute)) {
-              shouldIncludeExecutive = true;
-              print("Route match found: $driverRoute");
-              break;
-            }
-          }
-
-          // 3. Route ID വഴിയും പരിശോധിക്കുന്നു
-          if (!shouldIncludeExecutive) {
-            for (String driverRouteId in driverRouteIds) {
-              if (executiveRouteIds.contains(driverRouteId)) {
-                shouldIncludeExecutive = true;
-                print("Route ID match found: $driverRouteId");
-                break;
-              }
-            }
+        String addedDate = '';
+        if (staffData['ADDED_TIME'] != null) {
+          if (staffData['ADDED_TIME'] is Timestamp) {
+            addedDate = DateFormat('dd-MM-yyyy').format((staffData['ADDED_TIME'] as Timestamp).toDate());
+          } else if (staffData['ADDED_TIME'] is String) {
+            addedDate = staffData['ADDED_TIME'];
           }
         }
 
+        String latitude = staffData['STAFF_LATITUDE']?.toString() ?? '';
+        String longitude = staffData['STAFF_LONGITUDE']?.toString() ?? '';
+        String vacationFrom = staffData['VACATION_FROM'] is Timestamp
+            ? DateFormat('dd-MM-yyyy').format((staffData['VACATION_FROM'] as Timestamp).toDate())
+            : '';
+        String vacationTo = staffData['VACATION_TO'] is Timestamp
+            ? DateFormat('dd-MM-yyyy').format((staffData['VACATION_TO'] as Timestamp).toDate())
+            : '';
 
-        if (shouldIncludeExecutive) {
-          String addedDate = '';
-          if (staffData['ADDED_TIME'] != null) {
-            if (staffData['ADDED_TIME'] is Timestamp) {
-              addedDate = DateFormat('dd-MM-yyyy').format((staffData['ADDED_TIME'] as Timestamp).toDate());
-            } else if (staffData['ADDED_TIME'] is String) {
-              addedDate = staffData['ADDED_TIME'];
-            }
-          }
+        StaffDetailsClass staff = StaffDetailsClass(
+          staffData['transferToRouteNumber'] ?? "",
+          '',
+          staffData['transferToRouteId'] ?? "",
+          staffData['STAFF_JOB_ROLE'] ?? "",
+          staffData['STAFF_ID'] ?? "",
+          staffData['STAFF_REGION'] ?? "",
+          staffData['STAFF_REGION_ID'] ?? "",
+          staffData['STAFF_EMPLOYEE_ID'] ?? "",
+          staffData['STAFF_EMIRATES_ID'] ?? "",
+          staffData['STAFF_NAME'] ?? "",
+          staffData['STAFF_IMAGE'] ?? "",
+          staffData['STAFF_PHONE_NUMBER'] ?? "",
+          staffData['STAFF_WHATSAPP_NUMBER'] ?? "",
+          latitude,
+          longitude,
+          executiveRoutes,
+          executiveRouteIds,
+          staffData['ACTIVE_CUSTOMER'] ?? "",
+          staffData['VACATION_STATUS'] ?? '',
+          addedDate,
+          vacationFrom,
+          vacationTo,
+          (staffData['CREDIT_LIMIT'] ?? 0.0).toDouble(),
+          isDeactivated: staffData['isDeactivated'] ?? false,
+        );
 
-          String latitude = '';
-          if (staffData['STAFF_LATITUDE'] != null) {
-            latitude = staffData['STAFF_LATITUDE'].toString();
-          }
-
-          String longitude = '';
-          if (staffData['STAFF_LONGITUDE'] != null) {
-            longitude = staffData['STAFF_LONGITUDE'].toString();
-          }
-
-          String vacationFrom = '';
-          String vacationTo = '';
-
-          if (staffData['VACATION_FROM'] != null && staffData['VACATION_FROM'] is Timestamp) {
-            vacationFrom = DateFormat('dd-MM-yyyy').format((staffData['VACATION_FROM'] as Timestamp).toDate());
-          }
-
-          if (staffData['VACATION_TO'] != null && staffData['VACATION_TO'] is Timestamp) {
-            vacationTo = DateFormat('dd-MM-yyyy').format((staffData['VACATION_TO'] as Timestamp).toDate());
-          }
-
-          StaffDetailsClass staff = StaffDetailsClass(
-            staffData['transferToRouteNumber'] ?? "",
-            '',
-            staffData['transferToRouteId'] ?? "",
-            staffData['STAFF_JOB_ROLE'] ?? "",
-            staffData['STAFF_ID'] ?? "",
-            staffData['STAFF_REGION'] ?? "",
-            staffData['STAFF_REGION_ID'] ?? "",
-            staffData['STAFF_EMPLOYEE_ID'] ?? "",
-            staffData['STAFF_EMIRATES_ID'] ?? "",
-            staffData['STAFF_NAME'] ?? "",
-            staffData['STAFF_IMAGE'] ?? "",
-            staffData['STAFF_PHONE_NUMBER'] ?? "",
-            staffData['STAFF_WHATSAPP_NUMBER'] ?? "",
-            latitude,
-            longitude,
-            executiveRoutes,
-            executiveRouteIds,
-            staffData['ACTIVE_CUSTOMER'] ?? "",
-            staffData['VACATION_STATUS'] ?? '',
-            addedDate,
-            vacationFrom,
-            vacationTo,
-            (staffData['CREDIT_LIMIT'] ?? 0.0).toDouble(),
-            isDeactivated: staffData['isDeactivated'] ?? false,
-          );
-
-          executives.add(staff);
-          print("Added executive: ${staff.staffName} with matching routes");
-        } else {
-          print("Executive ${staffData['STAFF_NAME']} excluded - no matching routes or region");
-        }
+        executives.add(staff);
+        // print("Added executive: ${staff.staffName} with route ID: $routeId");
       }
 
-      if (regionSalesExecutives == null) {
-        regionSalesExecutives = {};
-      }
-
-      regionSalesExecutives[region] = executives;
-      print("Filtered executives for region $region: ${executives.length} executives");
+      // Store in regionSalesExecutives with routeId as key
+      regionSalesExecutives[routeId] = executives;
+      // print("Filtered executives for route ID $routeId: ${executives.length} executives");
 
       for (var exec in executives) {
-        print("Executive: ${exec.staffName}, Routes: ${exec.staffRoute}");
+        // print("Executive: ${exec.staffName}, Routes: ${exec.staffRoute}");
       }
 
+      notifyListeners();
     } catch (e) {
       print("Error loading sales executives: $e");
+      regionSalesExecutives[routeId] = [];
+      notifyListeners();
     }
   }
+
 
 
 
@@ -3481,7 +3418,7 @@ class DriverProvider with ChangeNotifier {
         '','' ,'','','',// activeCustomer
         isDeactivated: false,0
       );
-      await loadSalesExecutives(staffRegion ?? '');
+      // await loadSalesExecutives(staffRegion ?? '');
      await getStockTransferPending();
      await getExcessShortageData();
 

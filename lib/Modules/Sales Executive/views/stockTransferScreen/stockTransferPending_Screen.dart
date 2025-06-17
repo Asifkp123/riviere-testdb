@@ -175,7 +175,7 @@ class StockTransferPending_Screen extends StatelessWidget {
                                         fontweight: wt500,
                                       ),
                                       Text_Widget(
-                                        text:item.transferRoute,
+                                        text:item.routeNumber.first,
                                         fontSize: font16,
                                         fontweight: wt500,
                                       ),
@@ -491,16 +491,16 @@ void showDeactivationDialoggg(BuildContext context, StockTransferModel item) {
                       ),
                     ),
                     sizedBoxWT10,
-                    Expanded(
-                      child: PrimaryButton_Widget(
-                        text: "Ok",
-                        onPressed: () async {
-                          exeProv.stockTransferApprove(item.docId);
-                          if (item.addedByType == "Driver") {
-                            await exeProv.updateDriverToExecutiveApproval(item.transferId ?? '');
-                          } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
-                            await storeManagerProv.updateExecutiveApproval(item.transferId ?? '',context);
-                          }
+                      Expanded(
+                        child: PrimaryButton_Widget(
+                          text: "Ok",
+                          onPressed: () async {
+                            exeProv.stockTransferApprove(item.docId);
+                            if (item.addedByType == "Driver") {
+                              await exeProv.updateDriverToExecutiveApproval(item.transferId ?? '');
+                            } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                              await storeManagerProv.updateExecutiveApproval(item.transferId ?? '',context);
+                            }
 
                           Navigator.pop(context);
                         },

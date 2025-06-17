@@ -1955,8 +1955,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       try {
         DateTime day = DateTime.now();
         DateTime firstDate = DateTime(day.year, day.month, day.day);
-        DateTime endDate = firstDate.add(
-            const Duration(hours: 23, seconds: 59, minutes: 59));
+        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
         QuerySnapshot snapshot = await FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
             .where("TRANSFER_STATUS", isEqualTo: "Pending")
@@ -7102,10 +7101,10 @@ class StoreManagerWebProvider with ChangeNotifier {
     print("Selected Route ID: $selectedRouteId");
     print("Staff Type: $staffType");
 
-    if(selectedRoute.isEmpty) {
-      print("ERROR: No route selected!");
-      return;
-    }
+    // if(selectedRoute.isEmpty) {
+    //   print("ERROR: No route selected!");
+    //   return;
+    // }
 
     try {
       isLoadingStock = true;
@@ -7720,7 +7719,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
 
         if (filledBottles > 0 || emptyBottles > 0) {
-          // Increment/Decrement based on operation type
+
           int filledIncrement = isDecrement ? -filledBottles : filledBottles;
           int emptyIncrement = isDecrement ? -emptyBottles : emptyBottles;
 
@@ -7733,7 +7732,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             "LAST_UPDATED": Timestamp.now()
           });
 
-          // Filled bottles PRODUCTS subcollection update
+
           if (filledBottles > 0) {
             String? filledProductId = await getProductId(
                 stockId,
@@ -8080,15 +8079,15 @@ class StoreManagerWebProvider with ChangeNotifier {
       return false;
     }
   }
-
+  bool isUpdating = false;
   Future<void> dailyClosingRoute({required String routeId}) async {
+    isUpdating = true;
+    notifyListeners();
     try {
-
       if (currentStaffDetails == null) {
         print("ERROR: currentStaffDetails is null. Loading staff details... for route");
         await loadSavedStaffDetails();
 
-        // Check again after loading
         if (currentStaffDetails == null) {
           print("ERROR: Still unable to load staff details");
           return;
@@ -8111,7 +8110,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         print("ERROR: Required staff details are missing");
         return;
       }
-
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       final querySnapshot = await FirebaseFirestore.instance
           .collection('DAILY_CLOSING')
           .where('APPROVED_ROUTE_NUMBER', isEqualTo: routeId)
@@ -8124,47 +8125,49 @@ class StoreManagerWebProvider with ChangeNotifier {
         return;
       }
 
-      final docSnapshot = querySnapshot.docs.first;
-      final docRef = docSnapshot.reference;
+      for (var docSnapshot in querySnapshot.docs) {
+        final docRef = docSnapshot.reference;
 
-      // Prepare update data
-      Map<String, dynamic> updateData = {
-        'CLOSED_BY_ID': currentStaffDetails!.staffId,
-        'CLOSED_BY_NAME': currentStaffDetails!.staffName,
-        'CLOSED_BY_PHONE': currentStaffDetails!.staffPhoneNumber,
-        'CLOSED_BY_REGION': currentStaffDetails!.staffRegion,
-        'CLOSED_BY_REGION_ID': currentStaffDetails!.staffRegionId,
-        'CLOSED_BY_TIME': FieldValue.serverTimestamp(),
-        'STATUS': 'CLOSED',
-      };
+        Map<String, dynamic> updateData = {
+          'CLOSED_BY_ID': currentStaffDetails!.staffId,
+          'CLOSED_BY_NAME': currentStaffDetails!.staffName,
+          'CLOSED_BY_PHONE': currentStaffDetails!.staffPhoneNumber,
+          'CLOSED_BY_REGION': currentStaffDetails!.staffRegion,
+          'CLOSED_BY_REGION_ID': currentStaffDetails!.staffRegionId,
+          'CLOSED_BY_TIME': FieldValue.serverTimestamp(),
+          'STATUS': 'CLOSED',
+        };
 
-      // print("Updating document with data: $updateData");
+        // print("Updating document with data: $updateData");
 
-      await docRef.update(updateData);
+        await docRef.update(updateData);
 
-      // print("Route Daily Closing updated successfully for route ID: $routeId");
+        // print("Route Daily Closing updated successfully for route ID: $routeId");
+      }
 
-      // Refresh the data after update
+      isUpdating = false;
       notifyListeners();
-
     } catch (e, stackTrace) {
       print("Error updating Route Daily Closing: $e");
       print("Stack trace: $stackTrace");
     }
   }
 
-  Future<void> dailyClosingExecutive({required String executiveId,})async {
+  Future<void> dailyClosingExecutive({required String executiveId}) async {
+    isUpdating = true;
+    notifyListeners();
     try {
-      if (currentStaffDetails == null) {
-        print("ERROR: currentStaffDetails is null. Loading staff details...For executive");
-        await loadSavedStaffDetails();
+      print("Updating Executive Daily Closing for executive ID: $executiveId");
 
-        // Check again after loading
+      if (currentStaffDetails == null) {
+        print("ERROR: currentStaffDetails is null. Loading staff details...");
+        await loadSavedStaffDetails();
         if (currentStaffDetails == null) {
           print("ERROR: Still unable to load staff details");
           return;
         }
       }
+
       if (currentStaffDetails?.staffId == null ||
           currentStaffDetails?.staffId == '' ||
           currentStaffDetails?.staffRegionId == null ||
@@ -8173,36 +8176,41 @@ class StoreManagerWebProvider with ChangeNotifier {
         return;
       }
 
-      final querySnapshot = await FirebaseFirestore.instance
+      final querySnapshot = await db
           .collection('DAILY_CLOSING')
           .where('APPROVED_EXECUTIVE_NAME', isEqualTo: executiveId)
           .get();
 
+      print("Debug: Found ${querySnapshot.docs.length} documents for executiveId: $executiveId");
+
       if (querySnapshot.docs.isEmpty) {
-        print("Error: No document found with APPROVED_EXECUTIVE_ID: $executiveId");
+        print("Error: No document found with APPROVED_EXECUTIVE_NAME: $executiveId");
         return;
       }
+      for (var docSnapshot in querySnapshot.docs) {
+        final docRef = docSnapshot.reference;
+        final data = docSnapshot.data();
+        // print("Debug: Processing document ID: ${docSnapshot.id}, data: $data");
 
-
-      final docSnapshot = querySnapshot.docs.first;
-      final docRef = docSnapshot.reference;
-
-
-      final data = docSnapshot.data();
-      if (data.containsKey('DAILY_CLOSING')) {
-        await docRef.update({
-          'CLOSED_BY_ID': currentStaffDetails!.staffId,
-          'CLOSED_BY_NAME': currentStaffDetails!.staffName,
-          'CLOSED_BY_PHONE': currentStaffDetails!.staffPhoneNumber,
-          'CLOSED_BY_REGION': currentStaffDetails!.staffRegion,
-          'CLOSED_BY_REGION_ID': currentStaffDetails!.staffRegionId,
-          'CLOSED_BY_TIME': FieldValue.serverTimestamp(),
-          'STATUS': 'CLOSED',
-        });
-        print("Executive Daily Closing updated successfully for executive ID: $executiveId");
-      } else {
-        print("Error: DAILY_CLOSING field not found in document for executive ID: $executiveId");
+        if (data['APPROVED_EXECUTIVE_NAME'] == executiveId) {
+          await docRef.update({
+            'CLOSED_BY_ID': currentStaffDetails!.staffId,
+            'CLOSED_BY_NAME': currentStaffDetails!.staffName,
+            'CLOSED_BY_PHONE': currentStaffDetails!.staffPhoneNumber,
+            'CLOSED_BY_REGION': currentStaffDetails!.staffRegion,
+            'CLOSED_BY_REGION_ID': currentStaffDetails!.staffRegionId,
+            'CLOSED_BY_TIME': FieldValue.serverTimestamp(),
+            'STATUS': 'CLOSED',
+          });
+          print("Executive Daily Closing updated successfully for document ID: ${docSnapshot.id}");
+        } else {
+          print("Warning: APPROVED_EXECUTIVE_NAME mismatch in document ID: ${docSnapshot.id}");
+        }
       }
+      isUpdating = false;
+      notifyListeners();
+
+      print("All matching documents updated for executive ID: $executiveId");
     } catch (e) {
       print("Error updating Executive Daily Closing: $e");
     }

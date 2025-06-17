@@ -23,7 +23,7 @@ class RouteDetailsPageSM extends StatelessWidget {
   final String? routeNumber;
   final String? executiveName;
   final String? regionId;
-  final bool executive;
+  bool executive = false;
 
   RouteDetailsPageSM({super.key, this.routeNumber, this.executive = false, this.executiveName,this.regionId}) {
     print("RouteDetailsPageSM created with routeNumber: $routeNumber");

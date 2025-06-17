@@ -37,22 +37,6 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
   Widget build(BuildContext context) {
     final storeProvider = Provider.of<StoreManagerWebProvider>(context);
 
-    final List<Map<String, dynamic>> accessoriesData = [
-      {
-        "image": 'assets/hot&Cool Dispenser.png',
-      },
-      {"image": 'assets/bottleRak.png', },
-      {
-        "image": 'assets/icons/miniwaterdispenser.png',
-
-      },
-      {"image": 'assets/manual pump.png', "text": 'Manual Pump', "count": '15'},
-      {
-        "image": 'assets/Tissue.png',
-
-      },
-    ];
-
     final List<String> gallonBottleImg = [
       'assets/bottleFilled_Img.png',
       'assets/bottleEmpty_Img.png'
@@ -217,7 +201,6 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                           },
                           onConfirm: () async {
                             print("cliked.......");
-                            print("executive nameeeeeeeeeeeeee.......$executiveName");
                             print("Debug: executive value = $executive");
                             SharedPreferences prefs = await SharedPreferences.getInstance();
                             String? routeNumber = prefs.getString('staffRouteForPass');
@@ -225,8 +208,8 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                             print("Debug: routeNumber = $routeNumber, executiveId = $executiveId");
 
                             if (executive) {
-                              if (executiveName != null && regionId != null) {
-                                await storeProvider.closedStockTranferExecutive(executiveName!, regionId!);
+                              if (executiveId != null && regionId != null) {
+                                await storeProvider.closedStockTranferExecutive(executiveId!, regionId!);
                                 await storeProvider.dailyClosingExecutive(executiveId: executiveId ?? '');
                                 print("Executive closed for ID: $executiveId");
                               } else {
@@ -260,44 +243,9 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                               provider.backToPreviousScreen(),
                             };
                           },
-
-
-                          // onConfirm: () async {
-                          //   SharedPreferences prefs = await SharedPreferences.getInstance();
-                          //   String? routeNumber = prefs.getString('staffRouteForPass');
-                          //   String? executiveId = prefs.getString('executiveId');
-                          //
-                          //   if (executive == true) {
-                          //     await storeProvider.closedStockTranferExecutive(executiveName!, regionId!);
-                          //     await storeProvider.dailyClosingExecutive(executiveId: executiveName ?? '');
-                          //     print("Executive closed for ID: $executiveId");
-                          //     print("Executive name: $executiveName");
-                          //   } else {
-                          //     await storeProvider.closedStockTranferRoute(routeNumber!, regionId!);
-                          //     await storeProvider.dailyClosingRoute(routeId: routeNumber ?? '');
-                          //     print("Route closed for number: $routeNumber");
-                          //   }
-                          //
-                          //   await prefs.remove('staffRouteForPass');
-                          //   print("Cleared staffRouteForPass from SharedPreferences");
-                          //
-                          //   provider.selectedIndex == 0
-                          //       ? {
-                          //     back(context),
-                          //     provider.backToPreviusDailyClosing(),
-                          //     provider.backToTransferStatusScreenForRoute(),
-                          //     provider.backToPreviousrouteBottleStoreWebScreen(),
-                          //     provider.backToPreviousScreen(),
-                          //   }
-                          //       : {
-                          //     back(context),
-                          //     provider.backToPreviusDailyClosing(),
-                          //     provider.backToTransferStatusScreen(),
-                          //     provider.backToPreviousScreen(),
-                          //   };
-                          // },
                         ),
                   ));
+
             }
           )
         )

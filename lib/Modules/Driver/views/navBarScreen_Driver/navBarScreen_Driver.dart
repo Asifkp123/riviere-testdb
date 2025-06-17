@@ -98,6 +98,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                     switch(index){
                       case 1:
                         value.setTabIndex(0);
+                        value.getStockTransferPending();
                         break;
                       case 2:
                         DateTime day = DateTime.now();
@@ -105,6 +106,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                         value.fetchSharedToDriverPendingBuilding(firstDate,endDate,userRouteNumber);
                         value.clearSharedDataCt();
+
                         break;
                       case 3:
                         DateTime day = DateTime.now();

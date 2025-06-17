@@ -743,12 +743,22 @@ class SalesExecutiveDropdown extends StatelessWidget {
 
     return Consumer<DriverProvider>(
       builder: (context, provider, child) {
-       
-        String currentRegion = provider.currentStaffDetails?.staffRegion ?? '';
+        // Use routeId instead of currentRegion
+        String routeId = provider.currentStaffDetails?.staffRouteId.isNotEmpty ?? false
+            ? provider.currentStaffDetails!.staffRouteId.first
+            : '';
 
-        // Get the list of sales executives for this region
+        print("Current routeId: $routeId"); // Debug print
+
+        // Get the list of sales executives for this routeId
         List<StaffDetailsClass> salesExecutives =
-            provider.regionSalesExecutives[currentRegion] ?? [];
+            provider.regionSalesExecutives[routeId] ?? [];
+
+        // Debug print to verify executives
+        print("Sales executives for $routeId: ${salesExecutives.length}");
+        for (var exec in salesExecutives) {
+          print("Executive: ${exec.staffName}");
+        }
 
         // Get list of sales executive names for dropdown
         List<String> executiveNames =
@@ -760,7 +770,7 @@ class SalesExecutiveDropdown extends StatelessWidget {
 
         return Container(
           decoration: BoxDecoration(
-            color: whiteFFFF,
+            color: Colors.white, // Replaced whiteFFFF
             borderRadius: BorderRadius.circular(14),
           ),
           child: Autocomplete<String>(
@@ -797,10 +807,10 @@ class SalesExecutiveDropdown extends StatelessWidget {
                   ),
                   hintText: "Select Sales Executive",
                   hintStyle: TextStyle(
-                    color: grey5454,
+                    color: Colors.grey, // Replaced grey5454
                     fontSize: 14,
                     fontFamily: 'Poppins',
-                    fontWeight: wt500,
+                    fontWeight: FontWeight.w500,
                     height: 0,
                   ),
                   suffixIcon: provider.selectedExecutiveForStock.isEmpty
@@ -809,19 +819,19 @@ class SalesExecutiveDropdown extends StatelessWidget {
                       fieldFocusNode.requestFocus();
                     },
                     child: const Icon(Icons.keyboard_arrow_down,
-                        color: grey5454),
+                        color: Colors.grey),
                   )
                       : GestureDetector(
                     onTap: () {
-                      print("dddddddddddddddddd");
+                      print("Clearing selected executive");
                       provider.selectExecutive('');
                       fieldTextEditingController.clear();
                     },
                     child: const Icon(Icons.clear,
-                        size: 19, color: grey5454),
+                        size: 19, color: Colors.grey),
                   ),
                 ),
-                style: TextStyle(fontWeight: wt400, fontSize: 14),
+                style: TextStyle(fontWeight: FontWeight.w400, fontSize: 14),
               );
             },
             onSelected: (String selection) {
@@ -860,7 +870,8 @@ class SalesExecutiveDropdown extends StatelessWidget {
                               children: [
                                 Text(option,
                                     style: TextStyle(
-                                        fontWeight: wt500, color: grey5454)),
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.grey)),
                                 const SizedBox(height: 10),
                               ],
                             ),

@@ -77,9 +77,17 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   bool routeVisible = false;
   bool isExecutivePassCoppyy = false;
 
-  void showRouteBottleStoreWebScreen({bool executive = false}) {
+  String? selectedExecutiveName;
+  void showRouteBottleStoreWebScreen({
+    bool executive = false,
+    String? executiveName,
+  }) {
     showRouteBottleStoreWeb = true;
     isExecutive = executive;
+    if (executiveName != null) {
+      selectedExecutiveName = executiveName;
+      print("Debug: showRouteBottleStoreWebScreen set selectedExecutiveName = $executiveName");
+    }
     notifyListeners();
   }
   String? regionId;

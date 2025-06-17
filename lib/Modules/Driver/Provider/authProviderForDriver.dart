@@ -36,6 +36,7 @@ class AuthProviderForDriver with ChangeNotifier {
   String driverRegion = "";
   String driverRegionId = "";
   String driverRouteNumber = "";
+  String driverRouteId = "";
   String staffDesignation = "";
   String userRoute = "";
 
@@ -504,6 +505,7 @@ class AuthProviderForDriver with ChangeNotifier {
       driverRouteNumber = "";
       staffDesignation = "";
       userRoute = "";
+      driverRouteId = '';
 
       debugPrint("Authorizing driver with phone: $phoneNumber");
       final driverProvider = Provider.of<DriverProvider>(context, listen: false);
@@ -533,6 +535,10 @@ class AuthProviderForDriver with ChangeNotifier {
         if (map.containsKey('STAFF_ROUTE') && map['STAFF_ROUTE'] is List && map['STAFF_ROUTE'].isNotEmpty) {
           driverRouteNumber = map['STAFF_ROUTE'].first.toString();
         }
+        driverRouteId = "";
+        if (map.containsKey('STAFF_ROUTE_ID') && map['STAFF_ROUTE_ID'] is List && map['STAFF_ROUTE_ID'].isNotEmpty) {
+          driverRouteId = map['STAFF_ROUTE_ID'].first.toString();
+        }
 
         print("Loaded driver data:");
         print("ID: $driverId");
@@ -541,6 +547,7 @@ class AuthProviderForDriver with ChangeNotifier {
         print("Region: $driverRegion");
         print("Region ID: $driverRegionId");
         print("Employee ID: $driverEmployeeId");
+        print("route id : $driverRouteId");
 
         // Save all relevant driver data to SharedPreferences
         await prefs.setBool('isLoggedIn', true);
@@ -552,6 +559,7 @@ class AuthProviderForDriver with ChangeNotifier {
         prefs.setString('userName', driverName);
         prefs.setString('staff_phone', driverPhone);
         prefs.setString('routeId', userRoute);
+        prefs.setString('driverrouteId', driverRouteId);
         prefs.setString('job_role', map["STAFF_JOB_ROLE"]??"");
         await prefs.setString('route', driverRouteNumber);
 
@@ -591,6 +599,7 @@ class AuthProviderForDriver with ChangeNotifier {
       DriverProvider driverProvider=Provider.of<DriverProvider>(context,listen: false);
 print("jcnjnusuvbsuhvbshub ");
       driverProvider.getDamageData(driverRouteNumber);
+        driverProvider.loadSalesExecutives(driverRouteId);
       salesExecutiveProvider.fetchFiveGallonBottlePrice(driverRegion);
       await salesExecutiveProvider.fetchPetBottlesAndAccessories(driverRegion);
       salesManProvider.fetchBuildingsRouteWise(driverRegionId,driverRouteNumber);

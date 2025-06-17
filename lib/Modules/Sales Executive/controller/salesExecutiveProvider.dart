@@ -7198,6 +7198,7 @@ notifyListeners();
         print("Region ID is empty");
         return;
       }
+
       QuerySnapshot receiverExecutiveStock = await FirebaseFirestore.instance
           .collection("STOCKS")
           .where("TYPE", isEqualTo: "Sales Executive")
@@ -7211,6 +7212,7 @@ notifyListeners();
         int filledBottles = transferData["FILLED_FIVE_GALLON_BOTTLE"] ?? 0;
         int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
 
+        // FIX: Complete the if condition and main STOCKS update
         if (filledBottles > 0 || emptyBottles > 0) {
           await FirebaseFirestore.instance
               .collection("STOCKS")
@@ -7224,6 +7226,7 @@ notifyListeners();
           print("Receiver Executive - Filled: +$filledBottles, Empty: +$emptyBottles");
         }
 
+        // Filled bottles products subcollection update
         if (filledBottles > 0) {
           String? filledProductId = await getProductId(
               stockDocId,
@@ -7245,7 +7248,11 @@ notifyListeners();
                 "LAST_UPDATE": Timestamp.now()
               });
               print("Receiver Executive - Filled bottles subcollection incremented by $filledBottles");
+            } else {
+              print("Filled bottle product not found in receiver executive stock - needs to be created");
             }
+          } else {
+            print("Filled bottle product ID not found for receiver executive");
           }
         }
 
@@ -7271,11 +7278,15 @@ notifyListeners();
                 "LAST_UPDATE": Timestamp.now()
               });
               print("Receiver Executive - Empty bottles subcollection incremented by $emptyBottles");
+            } else {
+              print("Empty bottle product not found in receiver executive stock - needs to be created");
             }
+          } else {
+            print("Empty bottle product ID not found for receiver executive");
           }
         }
 
-
+        // Other products handling
         List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
         for (var product in otherProducts) {
           String productId = product["productId"] ?? "";
