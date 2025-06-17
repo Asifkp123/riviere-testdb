@@ -370,7 +370,16 @@ class ProductEditPage extends StatelessWidget {
                         Expanded(
                           child: PrimaryButton_Widget(
                             text: 'Update',
-                            onPressed: () {
+                            child:   value.isUpdating
+                            ? const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                              : null,
+                          onPressed: value.isUpdating
+                              ? null // Disable button during loading
+                              : ()  {
                               if (!_formKey.currentState!.validate()) {
                                 return;
                               }

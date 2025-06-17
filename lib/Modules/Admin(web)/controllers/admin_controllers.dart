@@ -3523,9 +3523,13 @@ class AdminProvider with ChangeNotifier {
     }
     return '';
   }
-
+  bool _isUpdating = false;
+  bool get isUpdating => _isUpdating;
   // edit products........
   Future<void> editProductDetails(String productId,BuildContext context) async {
+    if (_isUpdating) return; // Prevent multiple calls
+    _isUpdating = true;
+    notifyListeners();
     try {
       // Step 1: Get category ID from selected category name
       String selectedCategoryId = '';
@@ -3597,7 +3601,7 @@ class AdminProvider with ChangeNotifier {
     } catch (e) {
       print('Error updating product: $e');
     }
-
+    _isUpdating = false;
     notifyListeners();
   }
 
