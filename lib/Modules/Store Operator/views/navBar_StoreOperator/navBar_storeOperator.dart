@@ -23,11 +23,12 @@ class NavBar_storeOparator extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String regionId;
   NavBar_storeOparator(
       {super.key,
       required this.addedById,
       required this.addedByName,
-      required this.addedByPhone});
+      required this.addedByPhone, required this.regionId});
 
   @override
   // List of pages to display
@@ -38,7 +39,7 @@ class NavBar_storeOparator extends StatelessWidget {
       routeHomeScreen_storeOperator(
         addedByName: addedByName,
         addedById: addedById,
-        addedByPhone: addedByPhone,
+        addedByPhone: addedByPhone,regionId: regionId,
       ),
 
       stockTranscferWithContinue2_ForStoreOperator(

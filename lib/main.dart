@@ -457,6 +457,9 @@ class MyApp extends StatelessWidget {
               colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
               useMaterial3: true,
             ),
+
+            //storeoperator
+            //salesexecutive
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById: '',),
@@ -469,7 +472,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForStoreOperator(),
             //  home: SplashScreenForAdmin(),
             // home: SplashScreenForDriver(),
-            //  home: SplashScreenForStoreManager(),
+             home: SplashScreenForStoreManager(),
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
             // home: LoginScreenForCashier(),
             // home: LoopScreen(),

@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Widgets/AlertBoxes/alertBox_Approved.dart';
@@ -9,12 +10,17 @@ import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
+import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../../Widgets/containerWidgets/tranferListStockTranferPending.dart';
 import '../../../../Widgets/containerWidgets/wareHouseListStockTransferPending.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Driver/Provider/Driver_provider.dart';
+import '../../../Store Operator/modals/class.dart';
+import '../../../store manager (Web)/Controllers/store_manager_web_controller.dart';
 import '../../controller/salesExecutiveProvider.dart';
+import '../../models/stockTransferModel.dart';
 
 class StockTransferPending_Screen extends StatelessWidget {
   String region,regionId;
@@ -169,7 +175,7 @@ class StockTransferPending_Screen extends StatelessWidget {
                                         fontweight: wt500,
                                       ),
                                       Text_Widget(
-                                        text:item.transferRoute, // Change this dynamically if needed
+                                        text:item.routeNumber.first,
                                         fontSize: font16,
                                         fontweight: wt500,
                                       ),
@@ -216,19 +222,14 @@ class StockTransferPending_Screen extends StatelessWidget {
                           }).toList(),
                         ),
                         sizedBoxHT5,
-                        // PrimaryButton_Widget(
-                        //   text: 'Approve',
-                        //   backgroundColor: blue8ED0,
-                        //   width: width / 1.25,
-                        //   onPressed: () {
-                        //     showDialog(
-                        //       context: context,
-                        //       builder: (context) {
-                        //         return AlertBoxApproveForSalesExecutive(stockTransferId: item.docId,);
-                        //       },
-                        //     );
-                        //   },
-                        // ),
+                        PrimaryButton_Widget(
+                            text: 'Approve',
+                            backgroundColor: blue8ED0,
+                            width: MediaQuery.of(context).size.width / 1.25,
+                            onPressed: () {
+                              showDeactivationDialoggg(context,item);
+                            }
+                        ),
                       ],
                     ),
                   ):
@@ -258,7 +259,7 @@ class StockTransferPending_Screen extends StatelessWidget {
                                 children: [
                                   Text_Widget(
                                     // text:item.unitName,
-                                    text:"Warehouse AUH",
+                                    text:"Warehouse",
                                     fontSize: font16,
                                     fontweight: wt500,
                                   ),
@@ -311,12 +312,7 @@ class StockTransferPending_Screen extends StatelessWidget {
                             backgroundColor: blue8ED0,
                             width: MediaQuery.of(context).size.width / 1.25,
                             onPressed: () {
-                              showDialog(
-                                context: context,
-                                builder: (context) {
-                                  return AlertBoxApproveForSalesExecutive(stockTransferId: item.docId,);
-                                },
-                              );
+                                   showDeactivationDialog(context,item);
                             }
                         ),
                       ],
@@ -332,3 +328,324 @@ class StockTransferPending_Screen extends StatelessWidget {
     );
   }
 }
+
+void showDeactivationDialog(BuildContext context, StockTransferModel item) {
+  showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => WillPopScope(
+        onWillPop: () async => false,
+        child: AlertDialog(
+          backgroundColor: whiteFFFF,
+          title: Text(
+            "Confirm Transfer",
+            style: GoogleFonts.poppins(fontWeight: wt400),
+          ),
+          content: Text(
+            "Do you want to confirm this transfer?",
+            style: GoogleFonts.poppins(color: Colors.black),
+          ),
+          actions: [
+            Consumer2<SalesExecutiveProvider, StoreManagerWebProvider>(
+              builder: (context, exeProv, storeManagerProv, child) {
+                bool isOkLoading = exeProv.isItemLoading(item.docId ?? '') ||
+                    (item.addedByType == "Driver"
+                        ? exeProv.isApprovingDriverToExecutive
+                        : (storeManagerProv.isApproving || storeManagerProv.isApprovingExecutiveStoreManager));
+
+                bool isCancelLoading = item.addedByType == "Driver"
+                    ? exeProv.isCancellingDriverToExecutive
+                    : storeManagerProv.isCancelling;
+
+                if (isOkLoading) {
+                  if (exeProv.isItemLoading(item.docId ?? '')) {
+                    return Center(
+                      child: Image.asset(
+                        'assets/loading.gif',
+                        scale: 5,
+                      ),
+                    );
+                  }
+
+                  return Center(
+                    child: Image.asset(
+                      'assets/loading.gif',
+                      scale: 5,
+                    ),
+                  );
+                }
+
+                return Row(
+                  children: [
+                    Expanded(
+                      child: isCancelLoading
+                          ? Center(
+                        child: Image.asset(
+                          'assets/loading.gif',
+                          scale: 5,
+                        ),
+                      )
+                          : SecondaryButton_Widget(
+                        text: "Cancel",
+                        onPressed: () async {
+                          if (item.addedByType == "Driver") {
+                            await exeProv.cancelDriverToExecutiveTransfer(item.transferId ?? '');
+                          } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                            await storeManagerProv.cancelRouteTransferExecutive(item.transferId ?? '');
+                          }
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ),
+                    sizedBoxWT10,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: "Ok",
+                        onPressed: () async {
+                          exeProv.stockTransferApprove(item.docId);
+                          if (item.addedByType == "Driver") {
+                            await exeProv.updateDriverToExecutiveApproval(item.transferId ?? '');
+                          } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                            await storeManagerProv.updateExecutiveApproval(item.transferId ?? '',context);
+                          }
+
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      )
+  );
+}
+void showDeactivationDialoggg(BuildContext context, StockTransferModel item) {
+  showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => WillPopScope(
+        onWillPop: () async => false,
+        child: AlertDialog(
+          backgroundColor: whiteFFFF,
+          title: Text(
+            "Confirm Transfer",
+            style: GoogleFonts.poppins(fontWeight: wt400),
+          ),
+          content: Text(
+            "Do you want to confirm this transfer?",
+            style: GoogleFonts.poppins(color: Colors.black),
+          ),
+          actions: [
+            Consumer2<SalesExecutiveProvider, StoreManagerWebProvider>(
+              builder: (context, exeProv, storeManagerProv, child) {
+                bool isOkLoading = exeProv.isItemLoading(item.docId ?? '') ||
+                    (item.addedByType == "Driver"
+                        ? exeProv.isApprovingDriverToExecutive
+                        : (storeManagerProv.isApproving || storeManagerProv.isApprovingExecutiveStoreManager));
+
+                bool isCancelLoading = item.addedByType == "Driver"
+                    ? exeProv.isCancellingDriverToExecutive
+                    : storeManagerProv.isCancelling;
+
+                if (isOkLoading) {
+                  if (exeProv.isItemLoading(item.docId ?? '')) {
+                    return Center(
+                      child: Image.asset(
+                        'assets/loading.gif',
+                        scale: 5,
+                      ),
+                    );
+                  }
+
+                  return Center(
+                    child: Image.asset(
+                      'assets/loading.gif',
+                      scale: 5,
+                    ),
+                  );
+                }
+
+                return Row(
+                  children: [
+                    Expanded(
+                      child: isCancelLoading
+                          ? Center(
+                        child: Image.asset(
+                          'assets/loading.gif',
+                          scale: 5,
+                        ),
+                      )
+                          : SecondaryButton_Widget(
+                        text: "Cancel",
+                        onPressed: () async {
+                          if (item.addedByType == "Driver") {
+                            await exeProv.cancelDriverToExecutiveTransfer(item.transferId ?? '');
+                          } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                            await storeManagerProv.cancelRouteTransferExecutive(item.transferId ?? '');
+                          }
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ),
+                    sizedBoxWT10,
+                      Expanded(
+                        child: PrimaryButton_Widget(
+                          text: "Ok",
+                          onPressed: () async {
+                            exeProv.stockTransferApprove(item.docId);
+                            if (item.addedByType == "Driver") {
+                              await exeProv.updateDriverToExecutiveApproval(item.transferId ?? '');
+                            } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                              await storeManagerProv.updateExecutiveApproval(item.transferId ?? '',context);
+                            }
+
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      )
+  );
+}
+
+
+
+
+
+
+//
+// class AlertBoxApproveForSalesExecutive extends StatelessWidget {
+//   String stockTransferId;
+//   AlertBoxApproveForSalesExecutive({super.key,required this.stockTransferId});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     var height = MediaQuery.of(context).size.height;
+//     var width = MediaQuery.of(context).size.width;
+//     return AlertDialog(
+//       backgroundColor: whiteFFFF,
+//       shape: RoundedRectangleBorder(
+//         borderRadius: BorderRadius.circular(15),
+//       ),
+//       content: Column(
+//         mainAxisSize: MainAxisSize.min,
+//         children: [
+//           Column(
+//             crossAxisAlignment: CrossAxisAlignment.start,
+//             children: [
+//               Text_Widget(
+//                 text: 'Approval',
+//                 fontSize: font16,
+//                 fontweight: wt500,
+//               ),
+//               Text_Widget(
+//                 text:
+//                 'Are you sure you want to approve this?',
+//                 fontSize: font12,
+//                 fontweight: wt400,
+//               ),
+//             ],
+//           ),
+//           sizedBoxHT25,
+//           Row(
+//             mainAxisAlignment: MainAxisAlignment.end,
+//             children: [
+//               // Cancel Button
+//               InkWell(
+//                 onTap: () {
+//                   Navigator.pop(context);
+//                 },
+//                 child: Container(
+//                   height: height / 23,
+//                   width: width / 5,
+//                   decoration: BoxDecoration(
+//                     borderRadius: BorderRadius.circular(8),
+//                     color: greyF4F4,
+//                   ),
+//                   child: Center(
+//                     child: Text_Widget(
+//                       text: "Cancel",
+//                       fontSize: font14,
+//                       fontweight: wt600,
+//                       color: black1111,
+//                     ),
+//                   ),
+//                 ),
+//               ),
+//               sizedBoxWT10,
+//               Consumer<SalesExecutiveProvider>(
+//                   builder: (context23,saleExPro,child) {
+//                     return InkWell(
+//                       onTap: () {
+//                         saleExPro.stockTransferApprove(stockTransferId);
+//                         finish(context);
+//                         showDialog(
+//                           context: context,
+//                           barrierDismissible: false,
+//                           builder: (BuildContext context) {
+//                             Future.delayed(Duration(seconds: 1), () {
+//                               back(context);
+//                             });
+//
+//                             return AlertDialog(
+//                               backgroundColor: Colors.green,
+//                               shape: RoundedRectangleBorder(
+//                                 borderRadius: BorderRadius.circular(15),
+//                               ),
+//                               content: Column(
+//                                 mainAxisAlignment: MainAxisAlignment.center,
+//                                 mainAxisSize: MainAxisSize.min,
+//                                 children: [
+//                                   const Icon(
+//                                     Icons.check_circle,
+//                                     color: Colors.white,
+//                                     size: 38,
+//                                   ),
+//                                   sizedBoxHT8,
+//                                   Text_Widget(
+//                                     text: 'The approval has been completed successfully.',
+//                                     fontSize: font16,
+//                                     fontweight: wt600,
+//                                     color: whiteFFFF,
+//                                     textAlign: TextAlign.center,
+//                                   ),
+//                                 ],
+//                               ),
+//                             );
+//                           },
+//                         );
+//                       },
+//                       child: Container(
+//                         height: height / 23,
+//                         width: width / 5,
+//                         decoration: BoxDecoration(
+//                           borderRadius: BorderRadius.circular(8),
+//                           color: blue3F9D,
+//                         ),
+//                         child: Center(
+//                           child: Text_Widget(
+//                             text: "Confirm",
+//                             fontSize: font14,
+//                             fontweight: wt600,
+//                             color: whiteFFFF,
+//                           ),
+//                         ),
+//                       ),
+//                     );
+//                   }
+//               ),
+//             ],
+//           )
+//         ],
+//       ),
+//     );
+//   }
+// }

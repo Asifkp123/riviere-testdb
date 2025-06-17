@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -7,7 +8,9 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../Constants/my_functions.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/pagination_provider.dart';
@@ -137,17 +140,27 @@ Widget allContent(BuildContext context, String selectedCity, List<EnquiryModel> 
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text(enquiry.enquiryDate.toString(),
+                        Text(DateFormat('dd/MM/yyyy HH:mm:a').format(enquiry.enquiryDate),
                             style: GoogleFonts.poppins(
                                 textStyle: TextStyle(fontSize: 16, color: black1111))),
                         sizedBoxHT5,
                         Row(
                           children: [
-                            Image.asset('assets/mapButton.png', scale: 3),
+                            InkWell(
+                                onTap:(){
+                                  launchMaps(enquiry.customerLat,enquiry.customerLong);
+                                },
+                                child: Image.asset('assets/mapButton.png', scale: 3)),
                             sizedBoxWT8,
-                            Image.asset('assets/whatsAppButton.png', scale: 3),
+                            InkWell(
+                              onTap:(){
+                                whatsappLaunch(number: enquiry.whatsappNumber, message: '');
+                              },child: Image.asset('assets/whatsAppButton.png', scale: 3)),
                             sizedBoxWT8,
-                            Image.asset('assets/callButton.png', scale: 3),
+                            InkWell(
+                                onTap:(){
+                                  launchUrl(Uri.parse("tel://${enquiry.customerPhone}"));
+                                },child: Image.asset('assets/callButton.png', scale: 3)),
                           ],
                         ),
                         sizedBoxHT20,

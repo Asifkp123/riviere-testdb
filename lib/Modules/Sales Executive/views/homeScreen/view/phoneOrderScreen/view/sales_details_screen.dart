@@ -24,6 +24,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/coupenRedeemedContainer_widget.dart';
 import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../../../Salesman/controllers/serviceAgreementController.dart';
@@ -44,6 +45,7 @@ class SalesDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -153,7 +155,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                     children: [
                                       InkWell(
                                         onTap: (){
-                                          salesManPro.decrementSale();
+                                          salesManPro.decrementSale(customerData.dsrBottles);
                                           salesManPro.salesDetailsGrandTotalSum(customerData);
                                         },
                                         child: const CircleAvatar(
@@ -167,13 +169,13 @@ class SalesDetailsScreen extends StatelessWidget {
                                         ),
                                       ),
                                       Text_Widget(
-                                        text: '${salesManPro.dsrSaleCount}',
+                                        text: '${salesManPro.dsrReturnCount}',
                                         fontSize: font22,
                                         fontweight: wt500,
                                       ),
                                       InkWell(
                                         onTap: (){
-                                          salesManPro.incrementSale();
+                                          salesManPro.incrementSale(customerData.dsrBottles);
                                           salesManPro.salesDetailsGrandTotalSum(customerData);
                                         },
                                         child: const CircleAvatar(
@@ -424,6 +426,7 @@ class SalesDetailsScreen extends StatelessWidget {
                               fontweight: wt400,
                               fontSize: font13,
                               onPressed: () {
+
                                 showDialog(
                                     context: context,
                                     barrierDismissible: false,
@@ -445,6 +448,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             builder: (context23,salesmanPro,agreementPro,child) {
                               return InkWell(
                                 onTap: () {
+                                  salesExecutivePro.clearQrControllers();
                                   agreementPro.onCategorySelected("Extra");
                                   salesmanPro.clearExtraAgreementControllers();
                                   callNext(ServiceAgreementSubscreen(customerData: customerData,fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
@@ -1352,7 +1356,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           return PrimaryButton_Widget(
                               text: 'Submit',
                               width: width / 2.2,
-                              onPressed: () {
+                              onPressed: () async {
                                 agreementPro.updateIndexforinvoice(1);
                                 if(salesmanPro.fiveGallonLostDeposit!=0||
                                     salesmanPro.fiveGallonLostFacility!=0
@@ -1375,13 +1379,35 @@ class SalesDetailsScreen extends StatelessWidget {
 
                                 if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.classification=="Corporate Customer"){
                                 // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
-                                  String key = DateTime.now().microsecondsSinceEpoch.toString();
-                                  salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
-                                  showConfirmationDialog(context);
-                                  Future.delayed(const Duration(seconds:2), () {
-                                    back(context);
-                                    callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
-                                  });
+
+                                  bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
+                                  if (isStockSufficient) {
+                                    final prefs = await SharedPreferences.getInstance();
+                                    String? route =  prefs.getString('route');
+                                    salesManProvider.decrementInStocks(route!);
+                                    String key = DateTime.now().microsecondsSinceEpoch.toString();
+                                    salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
+
+                                    if(salesExPro.localSerialNumbers.isNotEmpty){
+                                      await salesExPro.allSerialNumbersAdd(
+                                        customerId: customerData.customerId,
+                                        customerName: customerData.customerName,
+                                        customerPhone: customerData.customerPhone,
+                                        route: route,
+                                        routeId: route,
+                                        region: customerData.region,
+                                        regionId:  customerData.regionId,
+                                        saleDate: DateTime.now().toString(),
+                                        saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+                                      );
+                                    }
+                                    showConfirmationDialog(context);
+                                    Future.delayed(const Duration(seconds:2), () {
+                                      back(context);
+                                      callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+                                    });
+                                  }
+
                                 }else{
                                   salesExPro.showSnackbar(context, "Please select payment type");
                                 }

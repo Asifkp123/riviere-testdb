@@ -520,7 +520,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                         context: context,
                         builder: (BuildContext context58) {
                           return Dialog(
-                              insetPadding: const EdgeInsets.symmetric(horizontal: 15),
+                              insetPadding: const EdgeInsets.symmetric(horizontal: 15,vertical: 15),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(20.0),
                               ),
@@ -556,7 +556,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                               children: [
                                 Text_Widget(
                                   text: 'Five Gallon - Deposit (${salesManPro.extraFiveGallonDepositQty})',
-                                  fontSize: font14,
+                                  fontSize: font13,
                                 ),
                                 Text_Widget(
                                   text: '${salesManPro.extraFiveGallonTotalPrice} AED',
@@ -574,7 +574,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                               children: [
                                 Text_Widget(
                                   text: 'Five Gallon - Facility (${salesManPro.extraFiveGallonFacilityQty})',
-                                  fontSize: font14,
+                                  fontSize: font13,
                                 ),
                                 Text_Widget(
                                   text: '0 AED',
@@ -598,7 +598,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                     children: [
                                       Text_Widget(
                                         text: '${item.productName} - ${item.plans}(${item.salesCount})',
-                                        fontSize: font14,
+                                        fontSize: font13,
                                       ),
                                       Text_Widget(
                                         text: '${item.plans=="Sale"?item.price*item.salesCount:0} AED',

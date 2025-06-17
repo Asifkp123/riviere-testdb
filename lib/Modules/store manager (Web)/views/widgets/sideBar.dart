@@ -60,9 +60,12 @@ class Sidebar extends StatelessWidget {
               label: 'Stock Transfer',
               selected: sidebarProvider.selectedIndex == 1,
               onTap: () async{
+                print(' clicked transfer details.....');
                await value.getPendingTransfer();
+               // await value.getApprovedTransfer();
                await value. getRegion();
-                sidebarProvider.setSelectedIndex(1);
+
+               sidebarProvider.setSelectedIndex(1);
                 sidebarProvider.routeVisible = false;
               },
             ),
@@ -83,7 +86,10 @@ class Sidebar extends StatelessWidget {
               selectedicon: "assets/storeManager/selectedinventoryreport.png",
               label: 'Transfer Report',
               selected: sidebarProvider.selectedIndex == 3,
-              onTap: () => sidebarProvider.setSelectedIndex(3),
+              onTap: () {
+                value.fetchAllStoreTransferReport();
+                sidebarProvider.setSelectedIndex(3);
+              }
             ),
             SidebarItem(
                 unselectedicon:

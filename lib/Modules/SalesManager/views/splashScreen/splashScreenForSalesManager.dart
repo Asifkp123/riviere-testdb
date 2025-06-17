@@ -9,6 +9,7 @@ import '../../../Sales Executive/controller/authProviderForSE.dart';
 import '../../controllers/authProviderForSalesManager.dart';
 
 class SplashScreenForSalesManager extends StatefulWidget {
+  const SplashScreenForSalesManager({super.key});
 
   @override
   _SplashScreenForSalesManagerState createState() =>
@@ -19,7 +20,7 @@ class _SplashScreenForSalesManagerState extends State<SplashScreenForSalesManage
   late SharedPreferences prefs;
   Future<void> localDB() async {
     prefs = await SharedPreferences.getInstance();
-    // prefs.clear();
+    prefs.clear();
   }
 
   @override

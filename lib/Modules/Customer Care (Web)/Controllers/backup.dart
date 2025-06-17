@@ -1590,6 +1590,7 @@ class CustomerCareWebProvider with ChangeNotifier {
           buildingLocation: data['BUILDING_LOCATION'] ?? '',
           customerType: data['CUSTOMER_TYPE'] ?? '',
           status: data['STATUS'] ?? '',
+          serviceDay:data['DELIVERY_DAY']??''
         );
       }).toList();
 

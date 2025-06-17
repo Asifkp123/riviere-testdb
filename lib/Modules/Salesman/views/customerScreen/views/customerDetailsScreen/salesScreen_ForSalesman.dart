@@ -56,7 +56,9 @@ class SalesScreenForSalesman extends StatelessWidget {
                                   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                   DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                   customerDetailsPro.setSalesFromDate(selectedDate);
-                                  customerDetailsPro.fetchSalesForCustomer("CT1745991290047",firstDate,endDate);
+                                  customerDetailsPro.fetchSalesForCustomer(customerId,firstDate,endDate);
+
+
 
                                   },
                               );
@@ -106,7 +108,7 @@ class SalesScreenForSalesman extends StatelessWidget {
                                     if (!selectedDate.isBefore(customerDetailsPro.salesFromDateTime!)) {
                                       DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                       customerDetailsPro.setSalesToDate(selectedDate);
-                                      customerDetailsPro.fetchSalesForCustomer("CT1745991290047",customerDetailsPro.salesFromDateTime,endDate);
+                                      customerDetailsPro.fetchSalesForCustomer(customerId,customerDetailsPro.salesFromDateTime,endDate);
                                     }else{
                                       showSnackbar(context,"Please select a To Date that is after the From Date");
                                     }

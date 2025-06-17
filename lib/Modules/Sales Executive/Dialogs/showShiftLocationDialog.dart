@@ -15,6 +15,7 @@ import '../../Salesman/widgets/TextFiledForRigionDropDown.dart';
 void showShiftLocationDialog(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
+  final formKey = GlobalKey<FormState>();
   showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -32,165 +33,168 @@ void showShiftLocationDialog(BuildContext context) {
               borderRadius: BorderRadius.circular(20.0),
             ),
             child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  Text_Widget(
-                    text: 'Shift Location',
-                    fontSize: font14,
-                    fontweight: wt600,
-                  ),
-                  sizedBoxHT10,
-                  TextFormField_Widget_for_RegionDropDown(
-                    dropdownItems: ["Dubai", "Abu Dhabi", "Al Ain", "Sharjah", "Ajman"],
-                    title: "Region ",
-                    titleColor: grey5454,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your Street name';
-                      }
-                      return null;
-                    },
-                  ),
-                  TextFormField_WidgetCustomerDetails(
-                    title: "Location Name",
-                    titleColor: grey5454,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your Main Road name';
-                      }
-                      return null;
-                    },
-                  ),
-                  TextFormField_WidgetCustomerDetails(
-                    title: "Street Name",
-                    titleColor: grey5454,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your Landmark';
-                      }
-                      return null;
-                    },
-                  ),
-                  TextFormField_WidgetCustomerDetails(
-                    title: "Road Name",
-                    titleColor: grey5454,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your Landmark';
-                      }
-                      return null;
-                    },
-                  ),
-                  TextFormField_WidgetCustomerDetails(
-                    title: "Building Name",
-                    titleColor: grey5454,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your Landmark';
-                      }
-                      return null;
-                    },
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      Expanded(
-                        child: TextFormField2_Widget(
-                          title: "Route",
-                          titleColor: grey5454,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Please enter your Region';
-                            }
-                            return null;
-                          },
-                        ),
-                      ),
-                      sizedBoxWT10,
-                      Expanded(
-                        child: Expanded(
+              child: Form(
+                key:formKey,
+                child: Column(
+                  children: [
+                    Text_Widget(
+                      text: 'Shift Location',
+                      fontSize: font14,
+                      fontweight: wt600,
+                    ),
+                    sizedBoxHT10,
+                    TextFormField_Widget_for_RegionDropDown(
+                      dropdownItems: const ["Dubai", "Abu Dhabi", "Al Ain", "Sharjah", "Ajman"],
+                      title: "Region ",
+                      titleColor: grey5454,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your Street name';
+                        }
+                        return null;
+                      },
+                    ),
+                    TextFormField_WidgetCustomerDetails(
+                      title: "Location Name",
+                      titleColor: grey5454,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your Main Road name';
+                        }
+                        return null;
+                      },
+                    ),
+                    TextFormField_WidgetCustomerDetails(
+                      title: "Street Name",
+                      titleColor: grey5454,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your Landmark';
+                        }
+                        return null;
+                      },
+                    ),
+                    TextFormField_WidgetCustomerDetails(
+                      title: "Road Name",
+                      titleColor: grey5454,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your Landmark';
+                        }
+                        return null;
+                      },
+                    ),
+                    TextFormField_WidgetCustomerDetails(
+                      title: "Building Name",
+                      titleColor: grey5454,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your Landmark';
+                        }
+                        return null;
+                      },
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        Expanded(
                           child: TextFormField2_Widget(
-                            title: "Building Number",
+                            title: "Route",
                             titleColor: grey5454,
                             validator: (value) {
                               if (value == null || value.isEmpty) {
-                                return 'Please enter your Route';
+                                return 'Please enter your Region';
                               }
                               return null;
                             },
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      Expanded(
-                        child: TextFormField2_Widget(
-                          title: "Floor",
-                          titleColor: grey5454,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Please enter Delivery Day';
-                            }
-                            return null;
-                          },
+                        sizedBoxWT10,
+                        Expanded(
+                          child: Expanded(
+                            child: TextFormField2_Widget(
+                              title: "Building Number",
+                              titleColor: grey5454,
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please enter your Route';
+                                }
+                                return null;
+                              },
+                            ),
+                          ),
                         ),
-                      ),
-                      sizedBoxWT10,
-                      Expanded(
-                        child: TextFormField2_Widget(
-                          title: "Room Number",
-                          titleColor: grey5454,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Please enter Building Number';
-                            }
-                            return null;
-                          },
+                      ],
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        Expanded(
+                          child: TextFormField2_Widget(
+                            title: "Floor",
+                            titleColor: grey5454,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter Delivery Day';
+                              }
+                              return null;
+                            },
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  TextFormField_Widget(
-                    title: "Remarks",
-                    titleColor: grey5454,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter Remarks';
-                      }
-                      return null;
-                    },
-                  ),
-                  sizedBoxHT10,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      Expanded(
-                        child: SecondaryButton_Widget(
-                          text: 'Cancel',
-                          onPressed: () {
-                            Navigator.pop(context);
-                          },
-                          width: width / 3.1,
+                        sizedBoxWT10,
+                        Expanded(
+                          child: TextFormField2_Widget(
+                            title: "Room Number",
+                            titleColor: grey5454,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter Building Number';
+                              }
+                              return null;
+                            },
+                          ),
                         ),
-                      ),
-                      SizedBox(
-                        width: 10,
-                      ),
-                      Expanded(
-                        child: PrimaryButton_Widget(
-                          text: 'Submit',
-                          onPressed: () {
-                            Navigator.pop(context);
-                          },
-                          width: width / 3.1,
+                      ],
+                    ),
+                    TextFormField_Widget(
+                      title: "Remarks",
+                      titleColor: grey5454,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter Remarks';
+                        }
+                        return null;
+                      },
+                    ),
+                    sizedBoxHT10,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        Expanded(
+                          child: SecondaryButton_Widget(
+                            text: 'Cancel',
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            width: width / 3.1,
+                          ),
                         ),
-                      )
-                    ],
-                  )
-                ],
+                        SizedBox(
+                          width: 10,
+                        ),
+                        Expanded(
+                          child: PrimaryButton_Widget(
+                            text: 'Submit',
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            width: width / 3.1,
+                          ),
+                        )
+                      ],
+                    )
+                  ],
+                ),
               ),
             ),
           ),

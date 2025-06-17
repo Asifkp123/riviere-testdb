@@ -781,6 +781,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                   if(!provider.isNotFollowUp){
                     provider.clearAddEnquiryControllers();
                     provider.continueEnquiryOff();
+                    provider.updateIndex(customerData.classification);
                     print("enquiry id : ${customerData.enquiryId}");
                     print("customerId id : ${customerData.customerId}");
 
@@ -789,7 +790,6 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                     ///ASIF COMMENTED FOR WEB
 
                     // callNext(CustomerSalesDetailsScreen(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '', customerCategory: customerData.classification,), context);
-
 
                   }else{
                     showDialog(

@@ -7832,6 +7832,7 @@ print("pro.selectedCustomerID");
             customerType: data['CUSTOMER_CATEGORY'] ?? '',
             status: data['CUSTOMER_STATUS'] ?? '',
             addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
+              serviceDay: data['DELIVERY_DAY']?.toString() ??''
           );
           _allCustomers.add(customer);
           customerList.add(customer);

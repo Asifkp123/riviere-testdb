@@ -1620,6 +1620,7 @@ class AdminProvider with ChangeNotifier {
         "ACTIVE_CUSTOMER": "YES",
         "ADDED_BY": '',
         "ADDED_TIME": DateTime.now(),
+        "STATUS":"ACTIVE",
       };
       if (_selectedJobRole == "Salesman") {
         staffDetails["SECTION"] = selectedSection;
@@ -1637,7 +1638,7 @@ class AdminProvider with ChangeNotifier {
         "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
       };
 
-      db.collection("STOCKS").doc(stockId).set(stockData);
+      db.collection("STOCKS").doc(staffId).set(stockData);
       await db.collection("STAFF_DETAILS").doc(staffId).set(
           staffDetails, SetOptions(merge: true));
 
@@ -1648,9 +1649,9 @@ class AdminProvider with ChangeNotifier {
           final productMap = element.data();
           await db
               .collection("STOCKS")
-              .doc(stockId)
+              .doc(staffId)
               .collection("PRODUCTS")
-              .doc(element.id)
+              .doc(productMap["PRODUCT_ID"])
               .set({
             "PRODUCT_ID": productMap["PRODUCT_ID"],
             "LAST_UPDATE": DateTime.now(),
@@ -1685,6 +1686,21 @@ class AdminProvider with ChangeNotifier {
 
     if (empIdExists) {
       return "Employee id already exists";
+    } else {
+      return null;
+    }
+  }
+ Future<String?> checkPhoneExists(String phoneNumber) async {
+    final firestore = db.collection('STAFF_DETAILS');
+
+    final result = await firestore
+        .where('STAFF_PHONE_NUMBER', isEqualTo: phoneNumber)
+        .get();
+
+    final bool phoneExists = result.docs.isNotEmpty;
+
+    if (phoneExists) {
+      return "Phone number already exists";
     } else {
       return null;
     }
@@ -1893,6 +1909,19 @@ class AdminProvider with ChangeNotifier {
     _selectedRouteNo = newRoute;
     notifyListeners();
   }
+  String? selectedNewRouteforCustomerlist;
+  void filterCustomersByRoute(String? newRoute) {
+    selectedNewRouteforCustomerlist = newRoute;
+    if (newRoute == null || newRoute.isEmpty) {
+      _filteredCustomers = _customersList;
+    } else {
+      _filteredCustomers = _customersList
+          .where((customer) => customer.routeNumber == newRoute)
+          .toList();
+    }
+
+    notifyListeners();
+  }
 
   void setSelectedRoute(String route) {
     _selectedRouteNo = route;
@@ -1977,7 +2006,7 @@ class AdminProvider with ChangeNotifier {
 
       var datas = await db
           .collection("STAFF_DETAILS")
-          .orderBy("STAFF_ID", descending: true).limit(20)
+          .orderBy("ADDED_TIME", descending: true)
           .get();
 
       if (datas.docs.isNotEmpty) {
@@ -2067,6 +2096,7 @@ class AdminProvider with ChangeNotifier {
 
         // Initialize filtered list with all staff
         _filteredStaffList = List.from(addStaffDetailsList);
+        print(_filteredStaffList.length.toString()+"filteredStaffList length");
       } else {
         print("No staff records found in Firebase");
       }
@@ -2122,6 +2152,12 @@ class AdminProvider with ChangeNotifier {
   }
 
   List<StaffDetailsClass> get filteredStaffList => _filteredStaffList;
+  void resetFilters() {
+    _filteredStaffList = List.from(addStaffDetailsList);
+    _selectedIndex = -1; // Reset selected index
+    notifyListeners();
+  }
+
 
   void filterStaffList(String? region, BuildContext context) {
     if (region == null) return;
@@ -2520,6 +2556,11 @@ class AdminProvider with ChangeNotifier {
         staffNameController.text = data["STAFF_NAME"] ?? '';
         staffPhoneNumberController.text = data["STAFF_PHONE_NUMBER"] ?? '';
         staffWhatsappController.text = data["STAFF_WHATSAPP_NUMBER"] ?? '';
+        mobileNumber = staffPhoneNumberController.text;
+        whatsappNumber = staffWhatsappController.text;
+
+        // Check if WhatsApp number is same as mobile number
+        isSameAsMobileTwo = whatsappNumber == mobileNumber;
 
         _selectedRegion = data["STAFF_REGION"] ?? '';
         _selectedJobRole = data["STAFF_JOB_ROLE"] ?? '';
@@ -4831,7 +4872,20 @@ class AdminProvider with ChangeNotifier {
   List<String> _jobRoles = [];
 
   List<String> get jobRoles => _jobRoles;
-
+  List<String> _jobRolesForCustomer = ['Admin','Sales Executive','Salesman','Customer Care'];
+  String? selectedJobRoleforCustomerlist;
+  void filterCustomersByJobRole(String? jobRole) {
+    selectedJobRoleforCustomerlist = jobRole;
+    if (jobRole == null || jobRole.isEmpty) {
+      _filteredCustomers = _customersList;
+    } else {
+      _filteredCustomers = _customersList
+    .where((customer) => customer.addedAdminType == jobRole)
+        .toList();
+    }
+    notifyListeners();
+  }
+  List<String> get jobRolesForCustomer => _jobRolesForCustomer;
   // List<RegionModel> _regionsList = [];
   // List<RegionModel> get regionsList => _regionsList;
   List<RouteDetails> routeDetailsList = [];
@@ -4906,16 +4960,20 @@ class AdminProvider with ChangeNotifier {
   }
 
   List<String> getRouteNumbersForRegion(String region) {
-    if (region.isEmpty) return [];
-
+    print("Region: $region");
+    print("Route Details List: $routeDetailsList");
+    if (region.isEmpty || region == null) {
+      print("Returning empty list due to empty or null region");
+      return [];
+    }
     if (region == 'All') {
       return routeDetailsList.map((route) => route.routeNo).toList();
     }
-
     return routeDetailsList
         .where((route) => route.region == region)
         .map((route) => route.routeNo)
         .toList();
+    notifyListeners();
   }
 
   List<RegionModel> regionList = [];
@@ -5133,6 +5191,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   void updateRouteForAddCustomer(String newRoute) {
+    print(newRoute+"routeeee");
     _selectedRoute = newRoute;
     _selectedLocation = '';
     _filterLocations();
@@ -5288,9 +5347,10 @@ class AdminProvider with ChangeNotifier {
   }
 
   Future<void> getCustomers() async {
+    print("fvggvvggvvgvg");
     try {
       isLoadingCustomers = true;
-      notifyListeners();
+      // notifyListeners();
 
       final QuerySnapshot snapshot = await db.collection("CUSTOMERS").get();
 
@@ -5299,42 +5359,56 @@ class AdminProvider with ChangeNotifier {
 
         for (var doc in snapshot.docs) {
           final data = doc.data() as Map<String, dynamic>;
+
           _customersList.add(CustomerDetails(
-              customerId: doc.id,
-              customerName: data['CUSTOMER_NAME'] ?? '',
-              region: data['REGION'] ?? '',
-              routeNumber: data['ROUTE'] ?? '',
-              location: data['LOCATION'] ?? '',
-              streetName: data['STREET_NAME'] ?? '',
-              mainRoad: data['MAIN_ROAD'] ?? '',
-              mobileNumber: data['CUSTOMER_PHONE'] ?? '',
-              whatsappNumber: data['WHATSAPP_NUMBER'] ?? '',
-              buildingName: data['BUILDING_NAME'] ?? '',
-              buildingNumber: data['BUILDING_NUMBER'] ?? '',
-              floor: data['FLOOR'] ?? '',
-              roomNumber: data['ROOM_NUMBER'] ?? '',
-              email: data['EMAIL_ID'] ?? '',
-              currentSupplier: data['CURRENT_SUPPLIER'] ?? '',
-              weeklyConsumption: int.tryParse(
-                  data['REQUIRED_BOTTLES']?.toString() ?? '0') ?? 0,
-              currentWeeklyConsumption: int.tryParse(
-                  data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? '0') ?? 0,
-              bottlePrice: (data['BOTTLE_PRICE'] ?? 0.0).toDouble(),
-              numberOfDispensers: int.tryParse(
-                  data['NUMBER_OF_DISPENSER']?.toString() ?? '0') ?? 0,
-              landMark: data['LAND_MARK'] ?? '',
-              remark: data['REMARKS'] ?? '',
-              isBachelor: data['BACHELOR'] == 'YES',
-              isExistingCustomer: data['EXISTING_CUSTOMER'] == 'YES',
-              doNotDisturb: data['DND_STATUS'] == 'YES',
-              addedDate: (data['ADDED_DATE'] as Timestamp?)?.toDate() ??
-                  DateTime.now(),
-              buildingLocation: data['BUILDING_LOCATION'] ?? '',
-              customerType: data['CUSTOMER_CATEGORY'] ?? '',
-              status: data['CUSTOMER_STATUS'] ?? 'ACTIVE',
-              addedAdminType: data['ADDED_ADMIN_TYPE'] ?? ''));
+            customerId: doc.id,
+            customerName: data['CUSTOMER_NAME']?.toString() ?? '',
+            region: data['REGION']?.toString() ?? '',
+            routeNumber: data['ROUTE']?.toString() ?? '',
+            location: data['LOCATION']?.toString() ?? '',
+            streetName: data['STREET_NAME']?.toString() ?? '',
+            mainRoad: data['MAIN_ROAD']?.toString() ?? '',
+
+            // Handle list or single number
+            mobileNumber: (data['CUSTOMER_PHONE'] is List)
+                ? (data['CUSTOMER_PHONE'] as List).join(', ')
+                : data['CUSTOMER_PHONE']?.toString() ?? '',
+
+            whatsappNumber: (data['WHATSAPP_NUMBER'] is List)
+                ? (data['WHATSAPP_NUMBER'] as List).join(', ')
+                : data['WHATSAPP_NUMBER']?.toString() ?? '',
+
+            buildingName: data['BUILDING_NAME']?.toString() ?? '',
+            buildingNumber: data['BUILDING_NUMBER']?.toString() ?? '',
+            floor: data['FLOOR']?.toString() ?? '',
+            roomNumber: data['ROOM_NUMBER']?.toString() ?? '',
+            email: data['EMAIL_ID']?.toString() ?? '',
+            currentSupplier: data['CURRENT_SUPPLIER']?.toString() ?? '',
+
+            weeklyConsumption: int.tryParse(data['REQUIRED_BOTTLES']?.toString() ?? '0') ?? 0,
+            currentWeeklyConsumption: int.tryParse(data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? '0') ?? 0,
+            bottlePrice: double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
+            numberOfDispensers: int.tryParse(data['NUMBER_OF_DISPENSER']?.toString() ?? '0') ?? 0,
+
+            landMark: data['LAND_MARK']?.toString() ?? '',
+            remark: data['REMARKS']?.toString() ?? '',
+
+            isBachelor: data['BACHELOR']?.toString().toUpperCase() == 'YES',
+            isExistingCustomer: data['EXISTING_CUSTOMER']?.toString().toUpperCase() == 'YES',
+            doNotDisturb: data['DND_STATUS']?.toString().toUpperCase() == 'YES',
+
+            addedDate: (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+
+            buildingLocation: data['BUILDING_LOCATION']?.toString() ?? '',
+            customerType: data['CUSTOMER_CATEGORY']?.toString() ?? '',
+            status: data['CUSTOMER_STATUS']?.toString() ?? 'ACTIVE',
+            addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '',
+            serviceDay: data['DELIVERY_DAY']?.toString() ??''
+          ));
         }
+
         _filterCustomers();
+        notifyListeners();
         print('Fetched ${_customersList.length} customers');
       }
     } catch (e) {
@@ -5342,9 +5416,10 @@ class AdminProvider with ChangeNotifier {
       _customersList = [];
     } finally {
       isLoadingCustomers = false;
-      notifyListeners();
+      // notifyListeners();
     }
   }
+
 
   void setSelectedCityForShowCustomer(String city) {
     _selectedCityForShowCustomer = city;
@@ -5361,7 +5436,9 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
   void updateRegionForAddCustomer(String newRegion) {
+    print(newRegion+"dssssssss");
     _selectedRegionForAddCustomer = newRegion;
     _selectedRoute = '';
     _selectedLocation = '';
@@ -5474,7 +5551,7 @@ class AdminProvider with ChangeNotifier {
         'CUSTOMER_CATEGORY': _selectedCustomerType,
         'ADDED_DATE': now,
         'ADDED_BY_DATE': now,
-        'ADDED_ADMIN_TYPE': "ADMIN",
+        'ADDED_ADMIN_TYPE': "Admin",
         'ADDED_BY_NAME': addedByName,
         'ADDED_BY_PHONE': addedByPhone,
         'CUSTOMER_STATUS': "ACTIVE",
@@ -5574,6 +5651,7 @@ class AdminProvider with ChangeNotifier {
           customerType: oldCustomer.customerType,
           status: oldCustomer.status,
           addedAdminType: oldCustomer.addedAdminType,
+          serviceDay: oldCustomer.serviceDay
         );
       }
 
@@ -5597,12 +5675,12 @@ class AdminProvider with ChangeNotifier {
           customer.customerId.toLowerCase().contains(query) ||
           customer.mobileNumber.toLowerCase().contains(query);
     }).toList();
-
+   print(filteredCustomers.length.toString()+"lengthhhhh");
     notifyListeners();
   }
 
   void clearSearch() {
-    searchControllerForAddCustomer.clear();
+    searchController.clear();
     _filterCustomers(); // Reset filters
     notifyListeners();
   }
@@ -6211,5 +6289,8 @@ class AdminProvider with ChangeNotifier {
       return false;
     }
   }
+
+
+
 
 }

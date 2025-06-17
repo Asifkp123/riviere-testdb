@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../Provider/DbProviderForStoreOperator.dart';
 
 class BottleTrackerTable extends StatelessWidget {
   const BottleTrackerTable({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final dbprovider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
     return Card(
       elevation: 0,
       margin: EdgeInsets.zero,
@@ -27,18 +31,21 @@ class BottleTrackerTable extends StatelessWidget {
           ),
 
 
-          _buildDataRow('Total Loaded', '500'),
-          _buildDataRow('Total Sales', '460'),
-          _buildDataRow('Damaged', '10'),
-          _buildDataRow('Balance', '30'),
-          _buildDataRow('New Agreement', '1'),
-          _buildDataRow('Extra', '1'),
-          _buildDataRow('Return', '1'),
-          _buildDataRow('Cancel', '1'),
-          _buildDataRow('Loss', '1'),
-          _buildDataRow('Short', '1'),
-          _buildDataRow('Add', ''),
-          _buildDataRow('Empty', '460'),
+          _buildDataRow('Total Loaded', dbprovider.totalLoadedCount.toString()),
+          _buildDataRow('Total Sales', dbprovider.totalSalesCount.toString()),
+          _buildDataRow('Damaged',dbprovider.damagedCount.toString() ),
+          _buildDataRow(
+            'Balance',
+            (dbprovider.totalLoadedCount - dbprovider.totalSalesCount).toString(),
+          ),
+          _buildDataRow('New Agreement', dbprovider.newAgreementCount.toString()),
+          _buildDataRow('Extra', dbprovider.extraAgreementCount.toString()),
+          _buildDataRow('Return', dbprovider.returnAgreementCount.toString()),
+          _buildDataRow('Cancel', dbprovider.cancelAgreementCount.toString()),
+          _buildDataRow('Loss', dbprovider.lostAgreementCount.toString()),
+          _buildDataRow('Short', dbprovider.shortageCount.toString()),
+          _buildDataRow('Add',  dbprovider.excessCount.toString()),
+          _buildDataRow('Empty', dbprovider.totalEmptybottleCount.toString()),
 
           // Accessory Header
           Container(
@@ -50,7 +57,7 @@ class BottleTrackerTable extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
                     child: Text(
-                      'Accessory',
+                      'Accessories',
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -90,10 +97,17 @@ class BottleTrackerTable extends StatelessWidget {
           ),
 
           // Accessory rows
-          _buildAccessoryRow('Hot & Cool Dispenser', '5', '2'),
-          _buildAccessoryRow('Mini Water Dispenser', '5', '2'),
-          _buildAccessoryRow('Manual Dispenser', '5', '2'),
-          _buildAccessoryRow('Bottle Rack', '5', '2'),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: dbprovider.dailyProductSummaryList.map((item) {
+              return _buildAccessoryRow(
+                item.name,
+                item.loaded.toString(),
+                item.unloaded.toString(),
+              );
+            }).toList(),
+          )
+
         ],
       ),
     );

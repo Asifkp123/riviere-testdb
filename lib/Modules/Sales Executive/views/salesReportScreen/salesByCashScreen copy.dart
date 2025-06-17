@@ -68,16 +68,12 @@ class SalesByCashScreen extends StatelessWidget {
                     sizedBoxWT5,
                     StatefulBuilder(
                         builder: (BuildContext context55, StateSetter setState) {
-                          final TextEditingController dateController = TextEditingController(
-                            text: DateFormat('dd-MM-yyyy').format(DateTime.now()),
-                          );
                           return Consumer2<SalesExecutiveProvider,SalesExecutiveHomeScreenProvider>(
                               builder: (context57,saleExPro,homePro,child) {
                                 return CalenderBoxWithDateSalesReport(
                                   iconColor: blue3F9D,
                                   onDateSelected: (DateTime selectedDate) {
-                                    homePro.datePickerDashBoardController.text =
-                                        DateFormat('dd-MM-yyyy').format(selectedDate);
+                                    homePro.datePickerDashBoardController.text = DateFormat('dd-MM-yyyy').format(selectedDate);
                                     print(selectedDate.toString()+"gggggggg");
                                     DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));

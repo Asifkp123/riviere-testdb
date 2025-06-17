@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -25,12 +27,8 @@ class NewEnquiresForAdmin extends StatelessWidget {
     'Sales Man',
   ];
 
-  final List<FilterItem> statusItems = [
-    FilterItem(name: 'Enquiries', count: 100),
-    FilterItem(name: 'Approved Enquiries', count: 40),
-    FilterItem(name: 'Converted Leads', count: 20),
-  ];
 
+  Timer? _debounce;
   @override
   Widget build(BuildContext context) {
     final adminController = Provider.of<AdminWebProvider>(context);
@@ -45,9 +43,6 @@ class NewEnquiresForAdmin extends StatelessWidget {
     final selectedCategory = Provider.of<AdminWebProvider>(context);
     final dateProvider = Provider.of<AdminProvider>(context);
     final pagePro = Provider.of<PaginationProvider>(context);
-
-
-
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Column(
@@ -86,41 +81,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
                           fontweight: wt500,
                           color: black1111,
                         ),
-                        Container(
-                          width: width / 8,
-                          height: 44,
-                          padding: const EdgeInsets.fromLTRB(15, 10, 18, 10),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            border: Border.all(color: grey9B9B),
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x1A000000),
-                                offset: Offset(0, 4),
-                                blurRadius: 10,
-                                spreadRadius: -2,
-                              ),
-                              BoxShadow(
-                                color: Color(0x33000000),
-                                offset: Offset(0, 4),
-                                blurRadius: 10,
-                                spreadRadius: -2,
-                              ),
-                            ],
-                          ),
-                          child: const TextField(
-                            textAlign: TextAlign.start,
-                            textAlignVertical: TextAlignVertical.center,
-                            decoration: InputDecoration(
-                              contentPadding: EdgeInsets.symmetric(vertical: 10),
-                              hintText: "Search here",
-                              hintStyle: TextStyle(color: grey5454),
-                              border: InputBorder.none,
-                              prefixIcon: Icon(Icons.search, color: black1111),
-                            ),
-                          ),
-                        ),
+
                       ],
                     ),
                     sizedBoxHT10,
@@ -167,7 +128,12 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                               .length),
                                     ],
                                     onItemSelected: (item) {
-                                      selectedCategory.setSelectedCity(item.name);
+                                      if (_debounce?.isActive ?? false) _debounce?.cancel();
+
+                                      _debounce = Timer(const Duration(milliseconds: 500), () {
+                                        selectedCategory.setSelectedCity(item.name);
+                                      });
+
                                     },
                                   ),
                                 ),
@@ -298,16 +264,58 @@ class NewEnquiresForAdmin extends StatelessWidget {
                           sizedBoxHT10,
                           SizedBox(
                             height:
-                            60, // Set a definite height to avoid unbounded issues
+                            60,
                             child: Row(
                               children: [
+
                                 Padding(
                                   padding: const EdgeInsets.only(top: 5),
                                   child: Row(
                                     children: [
-                                      // Select Routes
+
+                                      Container(
+                                        width: 210,
+                                        height: 50,
+                                        decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          border: Border.all(color: grey9B9B),
+                                          borderRadius: BorderRadius.circular(30),
+                                          boxShadow: const [
+                                            BoxShadow(
+                                              color: Color(0x1A000000),
+                                              offset: Offset(0, 4),
+                                              blurRadius: 10,
+                                              spreadRadius: -2,
+                                            ),
+                                            BoxShadow(
+                                              color: Color(0x33000000),
+                                              offset: Offset(0, 4),
+                                              blurRadius: 10,
+                                              spreadRadius: -2,
+                                            ),
+                                          ],
+                                        ),
+                                        child: TextField(
+                                          controller: adminController.searchController,
+                                          onChanged: (value) {
+                                            adminController.searchEnquiries(value); // Call search function on text change
+                                          },
+                                          // textAlign: TextAlign.start,
+                                          // textAlignVertical: TextAlignVertical.center,
+                                          decoration: InputDecoration(
+                                            contentPadding: const EdgeInsets.symmetric(vertical: 15),
+                                            hintText: "Search here",
+
+                                            hintStyle: TextStyle(color: grey5454,fontSize: 16,fontWeight: wt400),
+                                            border: InputBorder.none,
+                                            prefixIcon: const Icon(Icons.search, color: black1111),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
                                       SizedBox(
-                                        width: 210, // Adjust width as needed
+                                        width: 210,
+                                        height: 50,// Adjust width as needed
                                         child: CustomAutocomplete(
                                           key: ValueKey(
                                               adminController.selectedCityRegion),
@@ -335,6 +343,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                       // Enquiry By Dropdown
                                       SizedBox(
                                         width: 210,
+                                        height: 50,
                                         child: CustomDropdownWidget(
                                           title: '',
                                           showTitle: false,
@@ -347,13 +356,16 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                           fontWeight: wt400,
                                           selectedValue: adminController
                                               .selectedEnquiryBy,
-                                          onChanged: (val) =>
-                                              adminController.setSelectedEnquiryBy(
-                                                  val),
+                                          onChanged: (val) async {
+                                            adminController.setSelectedEnquiryBy(val);
+                                            await adminController.fetchExecutivesByRegion(
+                                                adminController.selectedCityRegion,val!
+                                            );
+                                          },
                                           items: const [
                                             'Sales Executive',
-                                            'Call Center',
-                                            'SalesMan',
+                                            'Customer Care',
+                                            'Salesman',
                                           ],
                                           showShadow: true,
                                         ),
@@ -361,7 +373,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                       const SizedBox(width: 10),
                                       SizedBox(
                                         width: 210,
-
+                                        height: 50,
                                         child:
 
                                         CustomDropdownWidget(
@@ -395,6 +407,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
 
                                 // const SizedBox(width: 67),
                                 Spacer(),
+
                                 // Search Button
                                 // In the NewEnquiresForAdmin widget, update the Search button
                                 Container(
@@ -431,33 +444,32 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                       mainAxisAlignment: MainAxisAlignment.center,
                                       children: [
                                         Icon(Icons.search, color: whiteFFFF),
-                                        sizedBoxWT5,
-                                        Text_Widget(
-                                          text: 'Search',
-                                          fontSize: 15,
-                                          fontweight: FontWeight.w500,
-                                          color: whiteF4F4,
-                                        ),
                                       ],
                                     ),
                                   ),
                                 ),
                                 const SizedBox(width: 15),
-                                Container(
-                                    height: 50,
-                                    width: 50,
-                                    padding: EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      border: Border.all(color: grey),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Center(
-                                      child: Icon(
-                                        Icons.replay,
-                                        size: 30,
-                                        color: black0000,
+                                InkWell(
+                                  onTap: (){
+                                    adminController.refresh(context);
+
+                                  },
+                                  child: Container(
+                                      height: 50,
+                                      width: 50,
+                                      padding: EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        border: Border.all(color: grey),
+                                        shape: BoxShape.circle,
                                       ),
-                                    )),
+                                      child: Center(
+                                        child: Icon(
+                                          Icons.replay,
+                                          size: 30,
+                                          color: black0000,
+                                        ),
+                                      )),
+                                ),
                                 const SizedBox(width: 15),
 
                                 // Download Button
@@ -467,7 +479,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                   },
                                   child: Container(
                                     height: 50,
-                                    width: 200,
+                                    // width: 200,
                                     padding: EdgeInsets.symmetric(
                                         horizontal:
                                         MediaQuery
@@ -494,18 +506,18 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                           width: 35,
                                           height: 35,
                                         ),
-                                        SizedBox(
-                                            width: MediaQuery
-                                                .of(context)
-                                                .size
-                                                .width /
-                                                300),
-                                        Text_Widget(
-                                          text: "Download",
-                                          fontSize: 18,
-                                          fontweight: wt500,
-                                          color: whiteFFFF,
-                                        ),
+                                        // SizedBox(
+                                        //     width: MediaQuery
+                                        //         .of(context)
+                                        //         .size
+                                        //         .width /
+                                        //         300),
+                                        // Text_Widget(
+                                        //   text: "Download",
+                                        //   fontSize: 18,
+                                        //   fontweight: wt500,
+                                        //   color: whiteFFFF,
+                                        // ),
                                       ],
                                     ),
                                   ),
@@ -513,34 +525,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
                               ],
                             ),
                           ),
-                          sizedBoxHT10,
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Expanded(
-                                child: Row(
-                                  children: [
-                                    Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: FilterButtonsForAdminWithCount(
-                                        unSelectedTextColor: black0000,
-                                        unSelectedColor: whiteF3F3,
-                                        borderColor: Colors.transparent,
-                                        borderRadius: 8,
-                                        items: statusItems,
-                                        onItemSelected: (item) {
-                                          int index = statusItems.indexOf(item);
-                                          dateProvider.setSelectedIndex(index);
-                                        },
-                                        isStatusFilter: true,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
+
                         ],
                       ),
                     ),
@@ -577,6 +562,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
     final adminController = Provider.of<AdminWebProvider>(context);
     final paginationProvider = Provider.of<PaginationProvider>(context);
     final paginatedEnquiries = paginationProvider.getPaginatedEnquiries(adminController.filterEnquiriesList);
+
     print('getContentForSelectedCategory called with category: $category');
 
     switch (category) {

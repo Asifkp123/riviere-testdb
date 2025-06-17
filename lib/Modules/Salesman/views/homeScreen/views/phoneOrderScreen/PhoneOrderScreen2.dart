@@ -24,6 +24,7 @@ import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 
 import '../../../../../Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
 import '../../../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../../../../Sales Executive/views/navBar/bottomNavigation_Widget.dart';
 import '../../../../controllers/authProviderForSalesMan.dart';
 import '../../../navBarScreen/navBarScreen.dart';
 // import 'provider/phone_order_provider.dart';
@@ -383,9 +384,11 @@ void showConfirmationDialog(BuildContext context,String addedById,String addedBy
                       final userData = await salesManPro.getUserData();
                       if(fromWhere=="DRIVER"){
                         pushAndRemoveUntil(NavBarScreen_Driver(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", userRouteNumber: userData["route"]??"", userRegionId: userData["regionId"]??"", userRegion:userData["region"]??"", userDesignation: userDesignation, ), context);
-                      }else{
+                      }else if(fromWhere=="SALES_EXECUTIVE"){
+                        pushAndRemoveUntil(BottomNavigation(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"",), context);
+                      }
+                      else{
                         pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??"", userDesignation: userDesignation,), context);
-
                       }
                     },
                   );

@@ -468,7 +468,9 @@
 
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -478,132 +480,39 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../models/ProductDistributionReportModel.dart';
 class ProductionDistributionReport extends StatelessWidget {
   ProductionDistributionReport({super.key});
 
   List<String> allColumns = [
-    'Date',
-    'Time',
+    'Date Time',
     'Sales Executive',
     'Provided',
     'Returned',
-    'Balance'
-  ];
-  List<List<String>> allRows = [
-    ['30/09/2024', '8:30 AM', 'Production Unit DXB', '10', '10', '50'],
-    ['30/09/2024', '5:30 PM', 'Production Unit AUH', '200', '10', '50'],
-    ['30/09/2024', '8:30 AM', 'Production Unit DXB', '200', '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '200', '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Route-121', '200', '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Route-121', '200', '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Scrap', '200', '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Scrap', '200', '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Sharjah Warehouse', '200', '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Al Ain Warehouse', '200', '10', '50'],
-  ];
-  List<String> inventoryInColumns = [
-    'Date',
-    'Time',
-    'Particulars',
-    'Count',
-    'Balance'
-  ];
-  List<List<String>> inventoryInRows = [
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-  ];
-  List<String> inventoryOutColumns = [
-    'Date',
-    'Time',
-    'Particulars',
-    'Count',
-    'Balance'
-  ];
-  List<List<String>> inventoryOutRows = [
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '50', '753'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-  ];
-  List<String> provideColumns = [
-    'Date',
-    'Time',
-    'Sales Executive',
-    'Returned',
-    'Balance'
-  ];
-  List<List<String>> provideRows = [
-    ['30/09/2024', '8:30 AM', 'Production Unit DXB',  '10', '50'],
-    ['30/09/2024', '5:30 PM', 'Production Unit AUH',  '10', '50'],
-    ['30/09/2024', '8:30 AM', 'Production Unit DXB', '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Route-121', '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Route-121',  '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Scrap',  '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Scrap', '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Sharjah Warehouse', '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Al Ain Warehouse', '10', '50'],
+    // 'Balance'
   ];
 
-  List<String> returnColumns = [
-    'Date',
-    'Time',
-    'Sales Executive',
-    'Provided',
-    'Balance'
-  ];
-  List<List<String>> returnRows = [
-    ['30/09/2024', '8:30 AM', 'Production Unit DXB',  '10', '50'],
-    ['30/09/2024', '5:30 PM', 'Production Unit AUH',  '10', '50'],
-    ['30/09/2024', '8:30 AM', 'Production Unit DXB', '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Route-121', '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Route-121',  '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Scrap',  '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Scrap', '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Sharjah Warehouse', '10', '50'],
-    ['30/09/2024', '10:30 AM', 'Al Ain Warehouse', '10', '50'],
-  ];
+  List<List<String>> getDataRowsFromReports(List<DistributionReportModel> reports) {
+    return reports.map((report) {
+      final providedQty = report.providedProductList
+          .where((item) => item.productName == 'FILLED FIVE GALLON BOTTLE')
+          .fold(0, (sum, item) => sum + item.quantity);
 
-  List<DataRow> buildDataRows(List<List<String>> rowData, int columnCount) {
-    return rowData.asMap().map((index, row) {
-      // Truncate the row if it exceeds the expected column count
-      if (row.length > columnCount - 1) {
-        row = row.sublist(0, columnCount - 1);
-      }
+      final returnedQty = report.returnedProductList
+          .where((item) => item.productName == 'FILLED FIVE GALLON BOTTLE')
+          .fold(0, (sum, item) => sum + item.quantity);
 
-      // Pad the row if it's shorter than the expected column count
-      while (row.length < columnCount - 1) {
-        row.add(""); // Add empty strings to match the column count
-      }
-
-      // Add serial number at the start of the row
-      row.insert(0, (index + 1).toString());
-
-      // Ensure row length matches column count
-      assert(row.length == columnCount,
-      'Row length (${row.length}) does not match the expected column count ($columnCount) for row index $index. Row: $row');
-
-      return MapEntry(
-        index,
-        DataRow(
-          cells: row.map((cellData) {
-            return DataCell(
-              Text_Widget(
-                text: cellData,
-                fontSize: font14,
-              ),
-            );
-          }).toList(),
-        ),
-      );
-    }).values.toList();
+      return [
+        report.dateTime,
+        report.salesExecutiveName,
+        providedQty.toString(),
+        returnedQty.toString(),
+      ];
+    }).toList();
   }
 
+
   List<DataColumn> buildDataColumns(List<String> columnLabels) {
-    // Add "S. No" to the column labels
     return [
       DataColumn(
         label: Text_Widget(
@@ -626,19 +535,46 @@ class ProductionDistributionReport extends StatelessWidget {
     ];
   }
 
-  Widget _buildDataTable(List<String> columns, List<List<String>> rows) {
-    // Calculate the total column count, including the serial number column
-    int columnCount = columns.length + 1;
+  List<DataRow> buildDataRows(List<DistributionReportModel> transfers) {
+    return transfers.asMap().entries.map((entry) {
+      final index = entry.key;
+      final transfer = entry.value;
+      final providedQty = transfer.providedProductList
+          .where((item) => item.productName == 'FILLED FIVE GALLON BOTTLE')
+          .fold(0, (sum, item) => sum + item.quantity);
+
+      final returnedQty = transfer.returnedProductList
+          .where((item) => item.productName == 'FILLED FIVE GALLON BOTTLE')
+          .fold(0, (sum, item) => sum + item.quantity);
+      return DataRow(cells: [
+        DataCell(Text('${index + 1}')), // SL NO
+        DataCell(Text(transfer.dateTime)),
+        DataCell(Text(transfer.salesExecutiveName)),
+        DataCell(Text(providedQty.toString())),
+        DataCell(Text(returnedQty.toString())),
+        // DataCell(Text(returnedQty.toString())),
+
+      ]);
+    }).toList();
+  }
+
+
+  Widget _buildDataTable(List<String> columns,) {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child: DataTable(
-        dividerThickness: 0,
-        border: TableBorder.all(color: whiteF7F7),
-        columns: buildDataColumns(columns),
-        rows: buildDataRows(rows, columnCount),
-        headingRowColor: WidgetStateProperty.resolveWith((states) => blue8ED0),
-        dataRowColor: WidgetStateProperty.resolveWith((states) => whiteFFFF),
+      child: Consumer<SalesExecutiveProvider>(
+        builder: (context21,salesExPro,child) {
+print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
+          return DataTable(
+            dividerThickness: 0,
+            border: TableBorder.all(color: whiteF7F7),
+            columns: buildDataColumns(columns),
+            rows: buildDataRows(salesExPro.filterDistributionReportList),
+            headingRowColor: WidgetStateProperty.resolveWith((states) => blue8ED0),
+            dataRowColor: WidgetStateProperty.resolveWith((states) => whiteFFFF),
+          );
+        }
       ),
     );
   }
@@ -651,7 +587,7 @@ class ProductionDistributionReport extends StatelessWidget {
 
             sizedBoxHT10,
             // _buildDataTable(allColumns, allRows),
-          _buildDataTable(allColumns, allRows)
+          _buildDataTable(allColumns,)
 
           ],
         );
@@ -660,14 +596,14 @@ class ProductionDistributionReport extends StatelessWidget {
         return Column(children: [
 
           sizedBoxHT10,
-          _buildDataTable(provideColumns, provideRows),
+          _buildDataTable(allColumns,),
           //   _buildDataTable(provideColumns, provideRows, adjustColumnCount: true)
         ]);
       case 'Return':
         return Column(children: [
 
           sizedBoxHT10,
-          _buildDataTable(returnColumns, returnRows),
+          _buildDataTable(allColumns,),
           // _buildDataTable(returnColumns, returnRows, adjustColumnCount: true)
         ]);
       default:
@@ -872,29 +808,29 @@ class ProductionDistributionReport extends StatelessWidget {
                           // hint:'Rainbow Water LLC' ,
                         ),
                       ),
-                    sizedBoxHT10,
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: blue3F9D,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.search_sharp, color: whiteFFFF),
-                          sizedBoxWT5,
-                          Text(
-                            "Search",
-                            style: TextStyle(
-                                fontSize: font16,
-                                fontWeight: FontWeight.w500,
-                                color: whiteFFFF),
-                          ),
-                        ],
-                      ),
-                    ),
+                    // sizedBoxHT10,
+                    // Container(
+                    //   padding: const EdgeInsets.symmetric(
+                    //       horizontal: 10, vertical: 10),
+                    //   decoration: BoxDecoration(
+                    //     color: blue3F9D,
+                    //     borderRadius: BorderRadius.circular(8),
+                    //   ),
+                    //   child: Row(
+                    //     mainAxisAlignment: MainAxisAlignment.center,
+                    //     children: [
+                    //       const Icon(Icons.search_sharp, color: whiteFFFF),
+                    //       sizedBoxWT5,
+                    //       Text(
+                    //         "Search",
+                    //         style: TextStyle(
+                    //             fontSize: font16,
+                    //             fontWeight: FontWeight.w500,
+                    //             color: whiteFFFF),
+                    //       ),
+                    //     ],
+                    //   ),
+                    // ),
                     sizedBoxHT10,
                     _buildSection(filterProvider.selectedSalesFilter),
                   ],

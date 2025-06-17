@@ -1075,7 +1075,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text_Widget(
-                                    text: "Service Agreements",
+                                    text: "Service Agreements ",
                                     fontSize: font14,
                                     fontweight: wt600,
                                     color: black1111,

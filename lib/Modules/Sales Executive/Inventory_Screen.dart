@@ -340,9 +340,11 @@
 // }
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
@@ -350,18 +352,20 @@ import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../Store Operator/modals/class.dart';
 
 // ignore: must_be_immutable
 class InventoryScreen extends StatelessWidget {
   InventoryScreen({super.key});
 
   List<String> allColumns = [
+    'Sl no',
     'Date',
     'Time',
     'Particular',
     'Loaded',
     'Unloaded',
-    'Balance'
+    // 'Balance',
   ];
   List<List<String>> allRows = [
     ['30/09/2024', '8:30 AM', 'Warehouse AUH', '200', '0', '200'],
@@ -369,32 +373,7 @@ class InventoryScreen extends StatelessWidget {
     ['30/09/2024', '8:30 AM', 'Route 108', '200', '0', '200'],
     ['30/09/2024', '10:30 AM', 'Route 106', '200', '0', '200'],
   ];
-  List<String> inventoryInColumns = [
-    'Date',
-    'Time',
-    'Particulars',
-    'Count',
-    'Balance'
-  ];
-  List<List<String>> inventoryInRows = [
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-  ];
-  List<String> inventoryOutColumns = [
-    'Date',
-    'Time',
-    'Particulars',
-    'Count',
-    'Balance'
-  ];
-  List<List<String>> inventoryOutRows = [
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '50', '753'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-  ];
+
   List<String> routeColumns = [
     'Date',
     'Time',
@@ -425,20 +404,58 @@ class InventoryScreen extends StatelessWidget {
     ['30/09/2024', '10:30 AM', 'Warehouse AUH', '200', '0', '200'],
   ];
 
-  List<DataRow> buildDataRows(List<List<String>> rowData) {
-    return rowData.map((row) {
-      return DataRow(
-        cells: row.map((cellData) {
-          return DataCell(
-            Text_Widget(
-              text: cellData,
-              fontSize: font14,
-            ),
-          );
-        }).toList(),
-      );
+  // List<DataRow> buildDataRows(List<List<String>> rowData) {
+  //   return rowData.map((row) {
+  //     return DataRow(
+  //       cells: row.map((cellData) {
+  //         return DataCell(
+  //           Text_Widget(
+  //             text: cellData,
+  //             fontSize: font14,
+  //           ),
+  //         );
+  //       }).toList(),
+  //     );
+  //   }).toList();
+  // }
+  List<DataRow> buildDataRows(List<StockTransferClass> transfers) {
+    return transfers.asMap().entries.map((entry) {
+      final index = entry.key;
+      final transfer = entry.value;
+
+      final date = transfer.addedDate != null
+          ? DateFormat('dd/MM/yyyy').format(DateTime.parse(transfer.addedDate!))
+          : '';
+      final time = transfer.addedDate != null
+          ? DateFormat('hh:mm a').format(DateTime.parse(transfer.addedDate!))
+          : '';
+
+      int loadedFiveGallon = 0;
+      int unloadedFiveGallon = 0;
+      if (transfer.transferType == "LOADED") {
+        loadedFiveGallon = transfer.fiveGallonBottle!;
+      } else {
+        unloadedFiveGallon = transfer.fiveGallonBottle!;
+      }
+
+      String addedType = "";
+      if (transfer.addedByType == "Driver") {
+        addedType = "Route ${transfer.routeNumber!}";
+      } else {
+        addedType = transfer.addedByType!;
+      }
+
+      return DataRow(cells: [
+        DataCell(Text('${index + 1}')), // SL NO
+        DataCell(Text(date)),
+        DataCell(Text(time)),
+        DataCell(Text(addedType)),
+        DataCell(Text(loadedFiveGallon.toString())),
+        DataCell(Text(unloadedFiveGallon.toString())),
+      ]);
     }).toList();
   }
+
 
   List<DataColumn> buildDataColumns(List<String> columnLabels) {
     return columnLabels.map((label) {
@@ -474,40 +491,7 @@ class InventoryScreen extends StatelessWidget {
             _buildDataTable(allColumns, allRows),
           ],
         );
-      case 'Inventory In':
-        return Column(children: [
-          sizedBoxHT20,
-          Row(
-            children: [
-              Expanded(
-                child: _buildCard('Opening Balance', '2,152'),
-              ),
-              sizedBoxWT20,
-              Expanded(
-                child: _buildCard('Closing Balance', '2,000'),
-              ),
-            ],
-          ),
-          sizedBoxHT10,
-          _buildDataTable(inventoryInColumns, inventoryInRows),
-        ]);
-      case 'Inventory Out':
-        return Column(children: [
-          sizedBoxHT20,
-          Row(
-            children: [
-              Expanded(
-                child: _buildCard('Opening Balance', '2,152'),
-              ),
-              sizedBoxWT20,
-              Expanded(
-                child: _buildCard('Closing Balance', '2,000'),
-              ),
-            ],
-          ),
-          sizedBoxHT10,
-          _buildDataTable(inventoryOutColumns, inventoryOutRows),
-        ]);
+
       case 'Route':
         return Column(children: [
           sizedBoxHT20,
@@ -567,13 +551,26 @@ class InventoryScreen extends StatelessWidget {
   Widget _buildDataTable(List<String> columns, List<List<String>> rows) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child: DataTable(
-        dividerThickness: 0,
-        border: TableBorder.all(color: whiteF7F7),
-        columns: buildDataColumns(columns),
-        rows: buildDataRows(rows),
-        headingRowColor: WidgetStateProperty.resolveWith((states) => blue8ED0),
-        dataRowColor: WidgetStateProperty.resolveWith((states) => whiteFFFF),
+      child: Consumer<SalesExecutiveProvider>(
+        builder: (context34,salesExPro,child) {
+          return salesExPro.filterTransfersReportList.isNotEmpty?
+            DataTable(
+            dividerThickness: 0,
+            border: TableBorder.all(color: whiteF7F7),
+            columns: buildDataColumns(columns),
+            rows: buildDataRows(salesExPro.filterTransfersReportList),
+            headingRowColor: WidgetStateProperty.resolveWith((states) => blue8ED0),
+            dataRowColor: WidgetStateProperty.resolveWith((states) => whiteFFFF),
+          ): Padding(
+            padding: const EdgeInsets.only(top: 50),
+            child: Text_Widget(
+              text: "No Data found",
+              fontSize: font14,
+              fontweight: wt500,
+              color: Colors.black,
+            ),
+          );
+        }
       ),
     );
   }
@@ -584,7 +581,7 @@ class InventoryScreen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF4F4,
-      appBar: const Appbar_Widget(title: 'Inventory Report'),
+      appBar: const Appbar_Widget(title: 'Stock Transfer Report'),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -725,7 +722,7 @@ class InventoryScreen extends StatelessWidget {
                               // hint:'Rainbow Water LLC' ,
                             ),
                           ),
-                          SizedBox(
+                          const SizedBox(
                             width: 8,
                           ),
                           Expanded(
@@ -771,30 +768,30 @@ class InventoryScreen extends StatelessWidget {
                           // hint:'Rainbow Water LLC' ,
                         ),
                       ),
-                    sizedBoxHT10,
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: blue3F9D,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.search_sharp, color: whiteFFFF),
-                          sizedBoxWT5,
-                          Text(
-                            "Search",
-                            style: TextStyle(
-                                fontSize: font16,
-                                fontWeight: FontWeight.w500,
-                                color: whiteFFFF),
-                          ),
-                        ],
-                      ),
-                    ),
-                    sizedBoxHT10,
+                    // sizedBoxHT10,
+                    // Container(
+                    //   padding: const EdgeInsets.symmetric(
+                    //       horizontal: 10, vertical: 10),
+                    //   decoration: BoxDecoration(
+                    //     color: blue3F9D,
+                    //     borderRadius: BorderRadius.circular(8),
+                    //   ),
+                    //   child: Row(
+                    //     mainAxisAlignment: MainAxisAlignment.center,
+                    //     children: [
+                    //       const Icon(Icons.search_sharp, color: whiteFFFF),
+                    //       sizedBoxWT5,
+                    //       Text(
+                    //         "Search",
+                    //         style: TextStyle(
+                    //             fontSize: font16,
+                    //             fontWeight: FontWeight.w500,
+                    //             color: whiteFFFF),
+                    //       ),
+                    //     ],
+                    //   ),
+                    // ),
+                    // sizedBoxHT10,
                     _buildSection(filterProvider.selectedFilter),
                   ],
                 );

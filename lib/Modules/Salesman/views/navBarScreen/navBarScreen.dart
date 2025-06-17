@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
@@ -15,6 +16,7 @@ import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesRepor
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/my_functions.dart';
+import '../../../Sales Executive/views/notifications/notification_main_screen.dart';
 import '../../controllers/ServiceRequestControllers.dart';
 import '../../controllers/customerStatusScreenController.dart';
 import '../../controllers/saleReportScreenController.dart';
@@ -42,13 +44,14 @@ class NavBarScreenForSaleMan extends StatelessWidget {
   Widget build(BuildContext context) {
     print(userId);
     final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
+    DriverProvider driverProvider = Provider.of<DriverProvider>(context);
     final List<Widget> pages = [
       HomeScreenForSalesMan(
         userName: userName,
         route: route,
         userPhone: userPhone,
         userId: userId,
-        userDesignation: '',
+        userDesignation: 'Salesman', regionId: regionId,
       ),
       SalesReportScreen(
         userId: userId,
@@ -174,17 +177,12 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                       IconButton(
                         onPressed: () {
                           provider.fetchPendingServiceRequests(route);
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => Servicerequestlistscreen(
-                                addedById: userId,
-                                addedbyName: userName,
-                                addedbyPhone: userPhone,
-                                addedRoute: route,
-                              ),
-                            ),
-                          );
+                    callNext(Servicerequestlistscreen(
+                      addedById: userId,
+                      addedbyName: userName,
+                      addedbyPhone: userPhone,
+                      addedRoute: route,
+                    ), context);
                         },
                         icon: const Icon(
                           Icons.task_outlined,
@@ -221,18 +219,69 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                   );
                 },
               ),
-              IconButton(
-                onPressed: () {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => NotificationScreen(),
-                      ));
-                },
-                icon: const Icon(
-                  Icons.notifications_outlined,
-                  color: blue3F9D,
-                ),
+              // IconButton(
+              //   onPressed: () {
+              //     Navigator.push(
+              //         context,
+              //         MaterialPageRoute(
+              //           builder: (context) => NotificationScreen(),
+              //         ));
+              //   },
+              //   icon: const Icon(
+              //     Icons.notifications_outlined,
+              //     color: blue3F9D,
+              //   ),
+              // ),
+
+              StreamBuilder<int>(
+                  stream: provider.getUnreadNotificationsCountForSalesExecutive(regionId,route),
+                  initialData: 0,
+                  builder: (context47, snapshot) {
+                    int notViewedCount = snapshot.data ?? 0;
+                    return IconButton(
+                      onPressed: () {
+                        callNext(const NotificationforSalesExecutive(), context);
+                        provider.markNotificationsAsViewed(userId);
+                      },
+                      icon: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          const Icon(
+                            Icons.notifications_outlined,
+                            color: blue3F9D, // Replace with your blue color
+                            size: 24,
+                          ),
+                          if (notViewedCount > 0)
+                            Positioned(
+                              right: -2,
+                              top: -4,
+                              child: Container(
+                                padding: const EdgeInsets.all(2),
+                                decoration: const BoxDecoration(
+                                  color: Colors.red,
+                                  shape: BoxShape.circle,
+                                ),
+                                constraints: const BoxConstraints(
+                                  minWidth: 17,
+                                  minHeight: 17,
+                                ),
+                                child:  Center(
+                                  child: Text(
+                                    notViewedCount.toString(),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                  }
               ),
               Consumer<SalesManProvider>(
                   builder: (context45, salesmanPro, child) {
@@ -282,6 +331,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                       homeProvider.toggleModeBuildingList();
                       homeProvider.selectCategory("Pending");
                       homeProvider.toggleModeBuildingList();
+                      salesExPro.fetchNotificationForSalesExecutive(regionId,route);
                       DateTime day = DateTime.now();
                       DateTime firstDate =
                           DateTime(day.year, day.month, day.day);
@@ -304,6 +354,8 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                       salesReportPro.selectCategory('Dashboard');
                       break;
                     case 2:
+                      driverProvider.getDamageData(route);
+                      driverProvider.fetchDriverStatus(route);
                       break;
                     case 3:
                       DateTime day = DateTime.now();
