@@ -113,6 +113,8 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
           return wareHouseTransferScreen();
         }
         break;
+      case 3:
+        break;
 
       case 4:
         if (sidebarProvider.showEditMOQ == true) {

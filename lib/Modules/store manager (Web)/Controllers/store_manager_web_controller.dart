@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Constants/myColors.dart';
+import '../../../Models/allStoreDetailsModel.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Driver/Provider/Driver_provider.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
@@ -968,7 +969,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   //     DateTime day = DateTime.now();
   //     DateTime firstDate = DateTime(day.year, day.month, day.day);
   //     DateTime endDate = firstDate.add(
-  //         const Duration(hours: 23, seconds: 59, minutes: 59));
+  // const Duration(hours: 23, seconds: 59, minutes: 59));
   //
   //     QuerySnapshot stockTransferSnapshot = await FirebaseFirestore.instance
   //         .collection('STOCK_TRANSFER')
@@ -3750,20 +3751,16 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   // executive closing function ...
-  Future<void> closedStockTranferExecutive(String executiveId, String regionId) async {
+  Future<void> closedStockTranferExecutive(String executiveId,) async {
 
     print('clikedddddddddddddddddddddddddddddddddddddd');
     try {
       await loadSavedStaffDetails();
-      print("Starting update for executive: $executiveId, region: $regionId");
+      // print("Starting update for executive: $executiveId);
       WriteBatch batch = FirebaseFirestore.instance.batch();
       int documentsFound = 0;
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      String? staffId = prefs.getString('staffId');
-      String? staffName = prefs.getString('staffName');
-      String? staffPhoneNumber = prefs.getString('staffPhoneNumber');
-      String? staffRegion = prefs.getString('staffRegionName');
       String? staffRegionId = prefs.getString('staffRegionId');
 
       DateTime day = DateTime.now();
@@ -3773,7 +3770,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
           .where("SALES_EXECUTIVE_NAME", isEqualTo: executiveId)
-          .where("REGION_ID", isEqualTo: regionId)
+          .where("REGION_ID", isEqualTo: staffRegionId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
@@ -3794,7 +3791,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           documentsFound++;
         }
       } else {
-        print("No documents found for executive: $executiveId, region: $regionId");
+        print("No documents found for executive: $executiveId, region: $staffRegionId");
       }
 
       if (documentsFound > 0) {
@@ -4084,10 +4081,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             isDeactivated: staffData['isDeactivated'] ?? false,
           );
 
-          // Set the current staff details to global variable
           currentStaffDetails = staffDetails;
 
-          // Update SharedPreferences with fresh data
           await prefs.setString('staffPhoneNumber', staffDetails.staffPhoneNumber);
           await prefs.setString('staffRegionId', staffDetails.staffRegionId);
           await prefs.setString('staffRegionName', staffDetails.staffRegion);
@@ -4104,7 +4099,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           print("Region ID: ${staffDetails.staffRegionId}");
           print("Staff ID: ${staffDetails.staffId}");
 
-          // Call other necessary functions
           await fetchSalesExecutives();
           await getStoreManagerApprovalPendingRoute();
           await getStoreManagerApprovalPendingExecutive();
@@ -5341,6 +5335,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   DateTime? fromDateCurrentReportRoute;
   DateTime? toDateCurrentReportWareHouse;
   DateTime? toDateCurrentReportRoute;
+  DateTime? transferAlReporFromDate;
+  DateTime? transferAlReporToDate;
 
   // route....
   void setFromDateCurrentReportRoute(DateTime date) {
@@ -5350,6 +5346,15 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   void setToDateCurrentReportRoute(DateTime date) {
     toDateCurrentReportRoute = date;
+    notifyListeners();
+  }
+  void setAllTransferFromDate(DateTime date) {
+    transferAlReporFromDate = date;
+    notifyListeners();
+  }
+
+  void setAllTransferToDate(DateTime date) {
+    transferAlReporToDate = date;
     notifyListeners();
   }
 
@@ -5413,6 +5418,12 @@ class StoreManagerWebProvider with ChangeNotifier {
   void clearDateFiltersCurrentReportWareHouse() {
     fromDateCurrentReportWareHouse = null;
     toDateCurrentReportWareHouse = null;
+    notifyListeners();
+  }
+
+  void clearAllTransferDateFilters() {
+    transferAlReporFromDate= null;
+    transferAlReporToDate= null;
     notifyListeners();
   }
 
@@ -8095,15 +8106,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // Debug print to check currentStaffDetails
-      // print("Current Staff Details:");
-      // print("Staff ID: ${currentStaffDetails?.staffId}");
-      // print("Staff Name: ${currentStaffDetails?.staffName}");
-      // print("Staff Phone: ${currentStaffDetails?.staffPhoneNumber}");
-      // print("Staff Region: ${currentStaffDetails?.staffRegion}");
-      // print("Staff Region ID: ${currentStaffDetails?.staffRegionId}");
 
-      // Validate required fields
       if (currentStaffDetails?.staffId == null ||
           currentStaffDetails?.staffId == '' ||
           currentStaffDetails?.staffRegionId == null ||
@@ -8118,6 +8121,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           .collection('DAILY_CLOSING')
           .where('APPROVED_ROUTE_NUMBER', isEqualTo: routeId)
           .where('APPROVED_BY_REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
+          .where('APPROVED_BY_TIME', isGreaterThanOrEqualTo: firstDate)
+          .where('APPROVED_BY_TIME', isLessThanOrEqualTo: endDate)
           .get();
 
       if (querySnapshot.docs.isEmpty) {
@@ -8177,9 +8182,16 @@ class StoreManagerWebProvider with ChangeNotifier {
         return;
       }
 
+           DateTime day = DateTime.now();
+          DateTime firstDate = DateTime(day.year, day.month, day.day);
+          DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
+
       final querySnapshot = await db
           .collection('DAILY_CLOSING')
           .where('APPROVED_EXECUTIVE_NAME', isEqualTo: executiveId)
+          .where('APPROVED_BY_TIME', isGreaterThanOrEqualTo: firstDate)
+          .where('APPROVED_BY_TIME', isLessThanOrEqualTo: endDate)
           .get();
 
       print("Debug: Found ${querySnapshot.docs.length} documents for executiveId: $executiveId");
@@ -8216,6 +8228,77 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Error updating Executive Daily Closing: $e");
     }
   }
+
+  var outputTimeFormate = DateFormat("h:mm a");
+  List<List<String>> allRows = [];
+  List<AllStoreDetailModel> allStoreTransferList=[];
+  void fetchAllStoreTransferReport() {
+    print('Fetching Store Transfer Reports...');
+    allStoreTransferList.clear();
+    allRows.clear();
+
+    db.collection('STOCK_TRANSFER')
+        .orderBy('ADDED_DATE', descending: true)
+        .limit(20)
+        .get()
+        .then((value) {
+      if (value.docs.isNotEmpty) {
+        for (var element in value.docs) {
+          Map<String, dynamic> dataMap = element.data() as Map<String, dynamic>;
+
+          String noOfItemsIn = '0';
+          String noOfItemsOut = '0';
+
+          final inventoryStatus = dataMap['INVENTORY_STATUS']?.toString().toUpperCase() ?? '';
+
+          if (inventoryStatus == 'INVENTORY IN') {
+            noOfItemsIn = dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
+          } else if (inventoryStatus == 'INVENTORY_OUT') {
+            noOfItemsOut = dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
+          }
+
+          final int inCount = int.tryParse(noOfItemsIn) ?? 0;
+          final int outCount = int.tryParse(noOfItemsOut) ?? 0;
+          final String balance = (inCount - outCount).toString();
+
+          allStoreTransferList.add(
+            AllStoreDetailModel(
+              element.id,
+              dataMap['ADDED_TIME'] != null
+                  ? (dataMap['ADDED_TIME'] as Timestamp).toDate()
+                  : DateTime.now(),
+              dataMap['ADDED_BY_TYPE'] ?? '',
+              dataMap['TRANSFER_TYPE'] ?? '',
+              noOfItemsIn,
+              noOfItemsOut,
+              balance,
+            ),
+          );
+
+          print('Loaded Store Transfer Entry: ${allStoreTransferList.length}');
+        }
+        for (var item in allStoreTransferList) {
+          allRows.add([
+            '${item.date.day.toString().padLeft(2, '0')}/${item.date.month.toString().padLeft(2, '0')}/${item.date.year}',
+            outputTimeFormate.format(item.date).toString(),
+            item.particulars,
+            item.inventryIn,
+            item.inventryOut,
+            item.balance,
+          ]);
+        }
+
+        print(allRows.length.toString()+' MFKRFRKFMRKFRKN ');
+
+        notifyListeners();
+      } else {
+        print('No store transfer records found.');
+      }
+    }).catchError((error) {
+      print('Error fetching store transfers: $error');
+    });
+  }
+
 
 }
 

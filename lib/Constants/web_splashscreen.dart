@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -21,68 +20,82 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen> {
   late SharedPreferences prefs;
+  bool _isInitialized = false;
 
   @override
   void initState() {
-    localDB();
-    // TODO: implement initState
     super.initState();
-    // localDB().then((_) {
-    //   Timer(const Duration(seconds: 5), () async {
-    //
-    //     // // var user = prefs.getString("Phone_Number");
-    //     // // AdminProvider adProvider=Provider.of<AdminProvider>(context, listen: false);
-    //     // LoginProvider loginProvider=Provider.of<LoginProvider>(context, listen: false);
-    //     // print(user);
-    //     // print("iusheiduw");
-    //     // if(user==null){
-    //     //   callNextReplacement(const WebLoginscreen(), context);
-    //     // }else{
-    //     //   loginProvider.adminAuthorized(user, context);
-    //     // }
-    //
-    //   });
-    // });
-    AuthProviderForCustomerCare log=Provider.of<AuthProviderForCustomerCare>(context,listen:false);
-    HomeScreenProviderForCC pro=Provider.of<HomeScreenProviderForCC>(context,listen:false);
+    localDB();
 
-    Future.delayed(Duration(seconds: 2),() async {
-      var userName = prefs.getString("user_name");
-      var password = prefs.getString("password");
-      var designation = prefs.getString("Designation");
-      print(designation.toString()+" asdasdasdasdadsasd");
-      if(userName!=null&&password!=null){
-        String result =await  log.customerCareAuthorization(userName, password);
-        pro.fetchProfileDetails();
-        if(result=="Login Success"){
-          if(designation=="Customer Care"){
-
-            pushAndRemoveUntil(HomeScreen_CustomerCare(), context);
-            log.usernameController.clear;
-            log.passwordController.clear;
-            // pushAndRemoveUntil(PendingTasksHomeForCustomerCare(), context);
-          }
-        }else{
-          pushAndRemoveUntil(LoginScreen_CustomerCare(), context);
-        }
-      }else{
-        pushAndRemoveUntil(LoginScreen_CustomerCare(), context);
-      }
-
-
-    },);
+    // Use addPostFrameCallback to access MediaQuery after the first frame is built
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _handleSplashLogic();
+    });
   }
+
   Future<void> localDB() async {
     prefs = await SharedPreferences.getInstance();
   }
+
+  void _handleSplashLogic() {
+    // Only proceed if screen width is >= 800 (web-like view)
+    double screenWidth = MediaQuery.of(context).size.width;
+    if (screenWidth >= 800) {
+      AuthProviderForCustomerCare log = Provider.of<AuthProviderForCustomerCare>(context, listen: false);
+      HomeScreenProviderForCC pro = Provider.of<HomeScreenProviderForCC>(context, listen: false);
+
+      Future.delayed(const Duration(seconds: 2), () async {
+        var userName = prefs.getString("user_name");
+        var password = prefs.getString("password");
+        var designation = prefs.getString("Designation");
+        print(designation.toString() + " asdasdasdasdadsasd");
+        if (userName != null && password != null) {
+          String result = await log.customerCareAuthorization(userName, password);
+          pro.fetchProfileDetails();
+          if (result == "Login Success") {
+            if (designation == "Customer Care") {
+              pushAndRemoveUntil(const HomeScreen_CustomerCare(), context);
+              log.usernameController.clear();
+              log.passwordController.clear();
+            }
+          } else {
+            pushAndRemoveUntil(const LoginScreen_CustomerCare(), context);
+          }
+        } else {
+          pushAndRemoveUntil(const LoginScreen_CustomerCare(), context);
+        }
+      });
+    }
+    setState(() {
+      _isInitialized = true;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
+    double screenWidth = MediaQuery.of(context).size.width;
+    bool isWebView = screenWidth >= 800;
+
     return Scaffold(
       backgroundColor: whiteFFFF,
-      body: Center(
-        child: Image.asset("assets/images/imagesplash.png",scale: 5,),
+      body: !_isInitialized
+          ? const Center(child: CircularProgressIndicator()) // Show loading until initialized
+          : isWebView
+          ? Center(
+        child: Image.asset(
+          "assets/images/imagesplash.png",
+          scale: 5,
+        ),
+      )
+          : const Center(
+        child: Text(
+          "CustomerCare is only available on desktop web browsers. Please access it from a desktop web browser.",          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.red,
+          ),
+          textAlign: TextAlign.center,
+        ),
       ),
     );
   }
