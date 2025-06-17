@@ -8333,7 +8333,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             '${addedByType} - EMPTY BOTTLES',
             modelEmpty.inventryIn,
             modelEmpty.inventryOut,
-            modelEmpty.balance,
+            '0'
+            // modelEmpty.balance,
           ]);
         }
 
@@ -8354,8 +8355,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             outputTimeFormate.format(date),
             '${addedByType} - FILLED BOTTLES',
             modelFilled.inventryIn,
-            modelFilled.inventryOut,
-            modelFilled.balance,
+            modelFilled.inventryOut,'0'
+            // modelFilled.balance,
           ]);
         }
 
@@ -8385,8 +8386,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                 outputTimeFormate.format(date),
                 '${addedByType} - $productName',
                 modelOther.inventryIn,
-                modelOther.inventryOut,
-                modelOther.balance,
+                modelOther.inventryOut,'0'
+                // modelOther.balance,
               ]);
             }
           }
@@ -8652,8 +8653,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             dataMap['ADDED_BY_TYPE'] ?? '',
             dataMap['TRANSFER_TYPE'] ?? '',
             noOfItemsIn,
-            noOfItemsOut,
-            balance,
+            noOfItemsOut,'0'
+            // balance,
           ),
         );
 
@@ -8662,8 +8663,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           outputTimeFormate.format(addedTime).toString(),
           dataMap['ADDED_BY_TYPE'] ?? '',
           noOfItemsIn,
-          noOfItemsOut,
-          balance,
+          noOfItemsOut,'0'
+          // balance,
         ]);
       }
 
@@ -8722,8 +8723,8 @@ class StoreManagerWebProvider with ChangeNotifier {
               dataMap['ADDED_BY_TYPE'] ?? '',
               dataMap['TRANSFER_TYPE'] ?? '',
               noOfItemsIn,
-              noOfItemsOut,
-              balance,
+              noOfItemsOut,'0'
+              // balance,
             ),
           );
 
@@ -8736,7 +8737,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             item.particulars,
             item.inventryIn,
             item.inventryOut,
-            item.balance,
+      '0',            // item.balance,
           ]);
         }
 
