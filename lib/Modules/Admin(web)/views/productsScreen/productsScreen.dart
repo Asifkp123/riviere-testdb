@@ -278,19 +278,24 @@ class ProductScreen extends StatelessWidget {
                             },
                             "allRegionsPrice": [
                               {
-                                "price": product.getPriceForRegion("Dubai")?.price ?? 0.0,
-                                "offerPrice": product.getPriceForRegion("Dubai")?.offerPrice ?? 0.0,
-                                "offPrice": product.getPriceForRegion("Dubai")?.offPrice ?? 0.0,
+                                "price": product.getPriceForRegion("Quwain")?.price ?? 0.0,
+                                "offerPrice": product.getPriceForRegion("Quwain")?.offerPrice ?? 0.0,
+                                "offPrice": product.getPriceForRegion("Quwain")?.offPrice ?? 0.0,
                               },
                               {
-                                "price": product.getPriceForRegion("Abu Dhabi")?.price ?? 0.0,
-                                "offerPrice": product.getPriceForRegion("Abu Dhabi")?.offerPrice ?? 0.0,
-                                "offPrice": product.getPriceForRegion("Abu Dhabi")?.offPrice ?? 0.0,
+                                "price": product.getPriceForRegion("Emirate")?.price ?? 0.0,
+                                "offerPrice": product.getPriceForRegion("Emirate")?.offerPrice ?? 0.0,
+                                "offPrice": product.getPriceForRegion("Emirate")?.offPrice ?? 0.0,
                               },
                               {
-                                "price": product.getPriceForRegion("Al Ain")?.price ?? 0.0,
-                                "offerPrice": product.getPriceForRegion("Al Ain")?.offerPrice ?? 0.0,
-                                "offPrice": product.getPriceForRegion("Al Ain")?.offPrice ?? 0.0,
+                                "price": product.getPriceForRegion("RasalKaima")?.price ?? 0.0,
+                                "offerPrice": product.getPriceForRegion("RasalKaima")?.offerPrice ?? 0.0,
+                                "offPrice": product.getPriceForRegion("RasalKaima")?.offPrice ?? 0.0,
+                              },
+                              {
+                                "price": product.getPriceForRegion("Ajman")?.price ?? 0.0,
+                                "offerPrice": product.getPriceForRegion("Ajman")?.offerPrice ?? 0.0,
+                                "offPrice": product.getPriceForRegion("Ajman")?.offPrice ?? 0.0,
                               },
                               {
                                 "price": product.getPriceForRegion("Sharjah")?.price ?? 0.0,
@@ -298,10 +303,22 @@ class ProductScreen extends StatelessWidget {
                                 "offPrice": product.getPriceForRegion("Sharjah")?.offPrice ?? 0.0,
                               },
                               {
-                                "price": product.getPriceForRegion("Ajman")?.price ?? 0.0,
-                                "offerPrice": product.getPriceForRegion("Ajman")?.offerPrice ?? 0.0,
-                                "offPrice": product.getPriceForRegion("Ajman")?.offPrice ?? 0.0,
-                              }
+                                "price": product.getPriceForRegion("Al Ain")?.price ?? 0.0,
+                                "offerPrice": product.getPriceForRegion("Al Ain")?.offerPrice ?? 0.0,
+                                "offPrice": product.getPriceForRegion("Al Ain")?.offPrice ?? 0.0,
+                              },
+                              {
+                                "price": product.getPriceForRegion("Abu Dhabi")?.price ?? 0.0,
+                                "offerPrice": product.getPriceForRegion("Abu Dhabi")?.offerPrice ?? 0.0,
+                                "offPrice": product.getPriceForRegion("Abu Dhabi")?.offPrice ?? 0.0,
+                              },
+
+                              {
+                                "price": product.getPriceForRegion("Dubai")?.price ?? 0.0,
+                                "offerPrice": product.getPriceForRegion("Dubai")?.offerPrice ?? 0.0,
+                                "offPrice": product.getPriceForRegion("Dubai")?.offPrice ?? 0.0,
+                              },
+
                             ]
                           };
                           print("${product.getPriceForRegion("Dubai")?.price ?? "0.0"}testtttt");
@@ -365,19 +382,24 @@ class ProductScreen extends StatelessWidget {
                              },
                              "allRegionsPrice": [
                                {
-                                 "price": product.getPriceForRegion("Dubai")?.price ?? 0.0,
-                                 "offerPrice": product.getPriceForRegion("Dubai")?.offerPrice ?? 0.0,
-                                 "offPrice": product.getPriceForRegion("Dubai")?.offPrice ?? 0.0,
+                                 "price": product.getPriceForRegion("Quwain")?.price ?? 0.0,
+                                 "offerPrice": product.getPriceForRegion("Quwain")?.offerPrice ?? 0.0,
+                                 "offPrice": product.getPriceForRegion("Quwain")?.offPrice ?? 0.0,
                                },
                                {
-                                 "price": product.getPriceForRegion("Abu Dhabi")?.price ?? 0.0,
-                                 "offerPrice": product.getPriceForRegion("Abu Dhabi")?.offerPrice ?? 0.0,
-                                 "offPrice": product.getPriceForRegion("Abu Dhabi")?.offPrice ?? 0.0,
+                                 "price": product.getPriceForRegion("Emirate")?.price ?? 0.0,
+                                 "offerPrice": product.getPriceForRegion("Emirate")?.offerPrice ?? 0.0,
+                                 "offPrice": product.getPriceForRegion("Emirate")?.offPrice ?? 0.0,
                                },
                                {
-                                 "price": product.getPriceForRegion("Al Ain")?.price ?? 0.0,
-                                 "offerPrice": product.getPriceForRegion("Al Ain")?.offerPrice ?? 0.0,
-                                 "offPrice": product.getPriceForRegion("Al Ain")?.offPrice ?? 0.0,
+                                 "price": product.getPriceForRegion("RasalKaima")?.price ?? 0.0,
+                                 "offerPrice": product.getPriceForRegion("RasalKaima")?.offerPrice ?? 0.0,
+                                 "offPrice": product.getPriceForRegion("RasalKaima")?.offPrice ?? 0.0,
+                               },
+                               {
+                                 "price": product.getPriceForRegion("Ajman")?.price ?? 0.0,
+                                 "offerPrice": product.getPriceForRegion("Ajman")?.offerPrice ?? 0.0,
+                                 "offPrice": product.getPriceForRegion("Ajman")?.offPrice ?? 0.0,
                                },
                                {
                                  "price": product.getPriceForRegion("Sharjah")?.price ?? 0.0,
@@ -385,10 +407,21 @@ class ProductScreen extends StatelessWidget {
                                  "offPrice": product.getPriceForRegion("Sharjah")?.offPrice ?? 0.0,
                                },
                                {
-                                 "price": product.getPriceForRegion("Ajman")?.price ?? 0.0,
-                                 "offerPrice": product.getPriceForRegion("Ajman")?.offerPrice ?? 0.0,
-                                 "offPrice": product.getPriceForRegion("Ajman")?.offPrice ?? 0.0,
-                               }
+                                 "price": product.getPriceForRegion("Al Ain")?.price ?? 0.0,
+                                 "offerPrice": product.getPriceForRegion("Al Ain")?.offerPrice ?? 0.0,
+                                 "offPrice": product.getPriceForRegion("Al Ain")?.offPrice ?? 0.0,
+                               },
+                               {
+                                 "price": product.getPriceForRegion("Abu Dhabi")?.price ?? 0.0,
+                                 "offerPrice": product.getPriceForRegion("Abu Dhabi")?.offerPrice ?? 0.0,
+                                 "offPrice": product.getPriceForRegion("Abu Dhabi")?.offPrice ?? 0.0,
+                               },
+                               {
+                                 "price": product.getPriceForRegion("Dubai")?.price ?? 0.0,
+                                 "offerPrice": product.getPriceForRegion("Dubai")?.offerPrice ?? 0.0,
+                                 "offPrice": product.getPriceForRegion("Dubai")?.offPrice ?? 0.0,
+                               },
+
                              ]
                            };
 
@@ -452,30 +485,48 @@ class ProductScreen extends StatelessWidget {
                             },
                             "allRegionsPrice": [
                               {
-                                "price": product.getPriceForRegion("Dubai")?.price ?? 0.0,
-                                "offerPrice": product.getPriceForRegion("Dubai")?.offerPrice ?? 0.0,
-                                "offPrice": product.getPriceForRegion("Dubai")?.offPrice ?? 0.0,
+                                "price": product.getPriceForRegion("Quwain")?.price ?? 0.0,
+                                "offerPrice": product.getPriceForRegion("Quwain")?.offerPrice ?? 0.0,
+                                "offPrice": product.getPriceForRegion("Quwain")?.offPrice ?? 0.0,
                               },
                               {
-                                "price": product.getPriceForRegion("Abu Dhabi")?.price ?? 0.0,
-                                "offerPrice": product.getPriceForRegion("Abu Dhabi")?.offerPrice ?? 0.0,
-                                "offPrice": product.getPriceForRegion("Abu Dhabi")?.offPrice ?? 0.0,
+                                "price": product.getPriceForRegion("Emirate")?.price ?? 0.0,
+                                "offerPrice": product.getPriceForRegion("Emirate")?.offerPrice ?? 0.0,
+                                "offPrice": product.getPriceForRegion("Emirate")?.offPrice ?? 0.0,
                               },
                               {
-                                "price": product.getPriceForRegion("Al Ain")?.price ?? 0.0,
-                                "offerPrice": product.getPriceForRegion("Al Ain")?.offerPrice ?? 0.0,
-                                "offPrice": product.getPriceForRegion("Al Ain")?.offPrice ?? 0.0,
+                                "price": product.getPriceForRegion("RasalKaima")?.price ?? 0.0,
+                                "offerPrice": product.getPriceForRegion("RasalKaima")?.offerPrice ?? 0.0,
+                                "offPrice": product.getPriceForRegion("RasalKaima")?.offPrice ?? 0.0,
+                              },
+                              {
+                                "price": product.getPriceForRegion("Ajman")?.price ?? 0.0,
+                                "offerPrice": product.getPriceForRegion("Ajman")?.offerPrice ?? 0.0,
+                                "offPrice": product.getPriceForRegion("Ajman")?.offPrice ?? 0.0,
                               },
                               {
                                 "price": product.getPriceForRegion("Sharjah")?.price ?? 0.0,
                                 "offerPrice": product.getPriceForRegion("Sharjah")?.offerPrice ?? 0.0,
                                 "offPrice": product.getPriceForRegion("Sharjah")?.offPrice ?? 0.0,
                               },
+                          {
+                            "price": product.getPriceForRegion("Al Ain")?.price ?? 0.0,
+                            "offerPrice": product.getPriceForRegion("Al Ain")?.offerPrice ?? 0.0,
+                            "offPrice": product.getPriceForRegion("Al Ain")?.offPrice ?? 0.0,
+                          },
                               {
-                                "price": product.getPriceForRegion("Ajman")?.price ?? 0.0,
-                                "offerPrice": product.getPriceForRegion("Ajman")?.offerPrice ?? 0.0,
-                                "offPrice": product.getPriceForRegion("Ajman")?.offPrice ?? 0.0,
-                              }
+                                "price": product.getPriceForRegion("Abu Dhabi")?.price ?? 0.0,
+                                "offerPrice": product.getPriceForRegion("Abu Dhabi")?.offerPrice ?? 0.0,
+                                "offPrice": product.getPriceForRegion("Abu Dhabi")?.offPrice ?? 0.0,
+                              },
+                              {
+                                "price": product.getPriceForRegion("Dubai")?.price ?? 0.0,
+                                "offerPrice": product.getPriceForRegion("Dubai")?.offerPrice ?? 0.0,
+                                "offPrice": product.getPriceForRegion("Dubai")?.offPrice ?? 0.0,
+                              },
+
+
+
                             ]
                           };
 

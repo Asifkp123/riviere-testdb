@@ -3590,6 +3590,7 @@ class AdminProvider with ChangeNotifier {
         await Future.delayed(const Duration(seconds: 1)); // Match SnackBar duration
         if (context.mounted) {
           finish(context); // Or Navigator.pop(context)
+          finish(context); // Or Navigator.pop(context)
         }
       }
 

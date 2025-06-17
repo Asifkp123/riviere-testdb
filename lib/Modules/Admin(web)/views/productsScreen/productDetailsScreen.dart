@@ -41,26 +41,36 @@ class ProductDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-   print(productCategoryName+productPrice.toString()+"sssssssssssssssssssssssssssssss");
+    print(productCategoryName + productPrice.toString() + "ssssssssssssssssssssseeeeeeeeeeeeeeeeessssssssss");
     final functionProvider = Provider.of<AdminProvider>(context, listen: false);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       functionProvider.selectedCategoryForProducts = productCategoryName;
       functionProvider.setSelectedCategory(productCategoryName);
 
-      if (productPrice.isNotEmpty && productPrice['PRODUCT_PRICE'] != null) {
-        Map<String, dynamic> regionPriceMap = productPrice['PRODUCT_PRICE'];
+      // Check if allRegionsPrice exists and is not empty
+      if (productPrice.isNotEmpty && productPrice['allRegionsPrice'] != null) {
+        List<dynamic> allRegionsPrice = productPrice['allRegionsPrice'];
+        print("All Regions Price: $allRegionsPrice");
 
-        regionPriceMap.forEach((regionName, priceData) {
-          String regionId = functionProvider.getRegionIdByName(regionName);
-          if (regionId.isEmpty) regionId = regionName;
+        // Iterate over regionsList to match with allRegionsPrice
+        functionProvider.regionsList.asMap().forEach((index, region) {
+          if (index < allRegionsPrice.length) {
+            var priceData = allRegionsPrice[index];
+            String regionId = region.regionId;
 
-          functionProvider.getDiscountController(regionId).text =
-              (priceData['OFF_PRICE'] ?? 0.0).toString();
-          functionProvider.getPriceController(regionId).text =
-              (priceData['PRICE'] ?? 0.0).toString();
-          functionProvider.getOfferPriceController(regionId).text =
-              (priceData['OFFER_PRICE'] ?? 0.0).toString();
+            print("Mapping region ${region.regionName} to $regionId");
+
+            functionProvider.getDiscountController(regionId).text =
+                (priceData['offPrice'] ?? 0.0).toString();
+            functionProvider.getPriceController(regionId).text =
+                (priceData['price'] ?? 0.0).toString();
+            functionProvider.getOfferPriceController(regionId).text =
+                (priceData['offerPrice'] ?? 0.0).toString();
+
+            print("Price for $regionId: ${functionProvider.getPriceController(regionId).text}");
+          }
         });
+        functionProvider.notifyListeners(); // Trigger UI rebuild
       }
     });
 
