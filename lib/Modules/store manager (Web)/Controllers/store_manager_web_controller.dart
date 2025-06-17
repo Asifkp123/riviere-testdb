@@ -4081,10 +4081,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             isDeactivated: staffData['isDeactivated'] ?? false,
           );
 
-          // Set the current staff details to global variable
           currentStaffDetails = staffDetails;
 
-          // Update SharedPreferences with fresh data
           await prefs.setString('staffPhoneNumber', staffDetails.staffPhoneNumber);
           await prefs.setString('staffRegionId', staffDetails.staffRegionId);
           await prefs.setString('staffRegionName', staffDetails.staffRegion);
@@ -4101,7 +4099,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           print("Region ID: ${staffDetails.staffRegionId}");
           print("Staff ID: ${staffDetails.staffId}");
 
-          // Call other necessary functions
           await fetchSalesExecutives();
           await getStoreManagerApprovalPendingRoute();
           await getStoreManagerApprovalPendingExecutive();
@@ -8092,15 +8089,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // Debug print to check currentStaffDetails
-      // print("Current Staff Details:");
-      // print("Staff ID: ${currentStaffDetails?.staffId}");
-      // print("Staff Name: ${currentStaffDetails?.staffName}");
-      // print("Staff Phone: ${currentStaffDetails?.staffPhoneNumber}");
-      // print("Staff Region: ${currentStaffDetails?.staffRegion}");
-      // print("Staff Region ID: ${currentStaffDetails?.staffRegionId}");
 
-      // Validate required fields
       if (currentStaffDetails?.staffId == null ||
           currentStaffDetails?.staffId == '' ||
           currentStaffDetails?.staffRegionId == null ||
