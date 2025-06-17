@@ -1274,7 +1274,8 @@ class PendingTasksProvider with ChangeNotifier {
       } else {
         print("Warning: CUSTOMER_PHONE_NUMBERS not found for document ${doc.id}");
       }
-
+      double shiftLocLat =(map["SHIFTED_STREET_LAT"]) ??0;
+      double shiftLocLong =(map["SHIFTED_STREET_LONG"]) ??0;
 
       pendingTaskList.add(ActivityModel(
 
@@ -1350,6 +1351,8 @@ class PendingTasksProvider with ChangeNotifier {
         map["CUSTOMER_PHONE"]??"",
         map["SHIFTING_LOCATION"]?.toString()??"No Location selected",
         map["CANCELLATION_REASON"]??"",
+        shiftLocLat,
+        shiftLocLong,
 
       ));
 
