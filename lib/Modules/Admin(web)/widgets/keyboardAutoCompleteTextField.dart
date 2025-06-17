@@ -26,7 +26,6 @@ class KeyboardAutocompleteTextField extends StatefulWidget {
   final TextEditingController? controller;
   final TextStyle? hintStyle;
 
-
   const KeyboardAutocompleteTextField({
     Key? key,
     required this.options,
@@ -44,16 +43,14 @@ class KeyboardAutocompleteTextField extends StatefulWidget {
     this.titleStyle,
     required this.title,
     this.controller,
-    this.hintStyle
+    this.hintStyle,
   }) : super(key: key);
 
   @override
-  State<KeyboardAutocompleteTextField> createState() =>
-      _KeyboardAutocompleteTextFieldState();
+  State<KeyboardAutocompleteTextField> createState() => _KeyboardAutocompleteTextFieldState();
 }
 
-class _KeyboardAutocompleteTextFieldState
-    extends State<KeyboardAutocompleteTextField> {
+class _KeyboardAutocompleteTextFieldState extends State<KeyboardAutocompleteTextField> {
   late FocusNode _focusNode;
   final LayerLink _layerLink = LayerLink();
   OverlayEntry? _overlayEntry;
@@ -65,15 +62,13 @@ class _KeyboardAutocompleteTextFieldState
   @override
   void initState() {
     super.initState();
-    _controller =
-        widget.controller ?? TextEditingController(text: widget.initialValue);
+    _controller = widget.controller ?? TextEditingController(text: widget.initialValue);
     _controller.addListener(_onTextChanged);
     _focusNode = widget.focusNode ?? FocusNode();
     _focusNode.addListener(() {
       if (_focusNode.hasFocus) {
         _updateOverlay();
       } else {
-        // Delay removing overlay to allow selection to complete
         Future.delayed(Duration(milliseconds: 200), () {
           if (!_focusNode.hasFocus) {
             _removeOverlay();
@@ -89,26 +84,6 @@ class _KeyboardAutocompleteTextFieldState
     }
   }
 
-  // void _onTextChanged() {
-  //   final text = _controller.text.toLowerCase();
-  //
-  //   setState(() {
-  //     if (text.isEmpty) {
-  //       _filteredOptions = [];
-  //     } else {
-  //       _filteredOptions = widget.options
-  //           .where((option) => option.toLowerCase().contains(text))
-  //           .toList();
-  //       _selectedIndex = -1;
-  //     }
-  //   });
-  //
-  //   if (_filteredOptions.isNotEmpty && _focusNode.hasFocus) {
-  //     _updateOverlay();
-  //   } else {
-  //     _removeOverlay();
-  //   }
-  // }
   void _onTextChanged() {
     final text = _controller.text.toLowerCase();
     print("Text changed: '$text'");
@@ -116,6 +91,7 @@ class _KeyboardAutocompleteTextFieldState
     setState(() {
       if (text.isEmpty) {
         _filteredOptions = [];
+        _selectedIndex = -1;
       } else {
         _filteredOptions = widget.options
             .where((option) => option.toLowerCase().contains(text))
@@ -124,72 +100,32 @@ class _KeyboardAutocompleteTextFieldState
       }
     });
 
-    if (_filteredOptions.isNotEmpty && _focusNode.hasFocus) {
+    if (_focusNode.hasFocus) {
       _updateOverlay();
     } else {
       _removeOverlay();
     }
   }
 
-  // This is the critical method that needs fixing
-  // void _selectOption(int index) {
-  //   if (index >= 0 && index < _filteredOptions.length) {
-  //     final selectedOption = _filteredOptions[index];
-  //
-  //     // First, force-update the controller text directly
-  //     _controller.text = selectedOption;
-  //
-  //     // Ensure the selection cursor is at the end
-  //     _controller.selection = TextSelection.collapsed(offset: selectedOption.length);
-  //
-  //     // Remove overlay BEFORE calling onOptionSelected
-  //     _removeOverlay();
-  //
-  //     // Important: Delay the callback to ensure the text update takes effect
-  //     Future.microtask(() {
-  //       // Call option selected callback
-  //       if (widget.onOptionSelected != null) {
-  //         widget.onOptionSelected!(selectedOption);
-  //       }
-  //
-  //       // After a short delay, move to next focus if provided
-  //       if (widget.nextFocusNode != null) {
-  //         Future.delayed(Duration(milliseconds: 100), () {
-  //           widget.nextFocusNode!.requestFocus();
-  //         });
-  //       }
-  //     });
-  //   }
-  // }
-  // Modify _selectOption method in _KeyboardAutocompleteTextFieldState
   void _selectOption(int index) {
     if (index >= 0 && index < _filteredOptions.length) {
       final selectedOption = _filteredOptions[index];
 
       print("DEBUG: Selecting option: $selectedOption");
 
-      // IMPORTANT: Force a direct update to the controller
-      // Use setState to ensure the widget rebuilds
       setState(() {
-        // Clear the controller first to ensure it registers as a change
         _controller.clear();
-
-        // Set the new text with a slight delay to ensure the clear happens first
         Future.microtask(() {
           _controller.value = TextEditingValue(
             text: selectedOption,
             selection: TextSelection.collapsed(offset: selectedOption.length),
           );
-
           print("DEBUG: Controller updated with: $selectedOption");
         });
       });
 
-      // Close the dropdown
       _removeOverlay();
 
-      // CRITICAL: Make sure the onOptionSelected callback is called AFTER
-      // the controller has been updated
       Future.delayed(Duration(milliseconds: 50), () {
         if (widget.onOptionSelected != null) {
           widget.onOptionSelected!(selectedOption);
@@ -197,10 +133,8 @@ class _KeyboardAutocompleteTextFieldState
         }
       });
 
-      // Reset the selected index
       _selectedIndex = -1;
 
-      // Optionally move focus
       if (widget.nextFocusNode != null) {
         Future.delayed(Duration(milliseconds: 200), () {
           widget.nextFocusNode!.requestFocus();
@@ -222,8 +156,9 @@ class _KeyboardAutocompleteTextFieldState
             borderRadius: BorderRadius.circular(12),
             child: Container(
               width: widget.width ?? MediaQuery.of(context).size.width - 32,
-              height:
-                  min(widget.dropdownHeight, _filteredOptions.length * 50.0),
+              height: _filteredOptions.isEmpty
+                  ? 50.0
+                  : min(widget.dropdownHeight, _filteredOptions.length * 50.0),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
@@ -235,7 +170,17 @@ class _KeyboardAutocompleteTextFieldState
                   ),
                 ],
               ),
-              child: ListView.builder(
+              child: _filteredOptions.isEmpty
+                  ? const Center(
+                child: Text(
+                  'No data found',
+                  style: TextStyle(
+                    color: Colors.grey,
+                    fontSize: 16,
+                  ),
+                ),
+              )
+                  : ListView.builder(
                 padding: EdgeInsets.zero,
                 shrinkWrap: true,
                 itemCount: _filteredOptions.length,
@@ -253,8 +198,7 @@ class _KeyboardAutocompleteTextFieldState
                   return InkWell(
                     onTap: () => _selectOption(index),
                     child: Container(
-                      width: widget.width ??
-                          MediaQuery.of(context).size.width - 32,
+                      width: widget.width ?? MediaQuery.of(context).size.width - 32,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16.0,
                         vertical: 12.0,
@@ -272,9 +216,7 @@ class _KeyboardAutocompleteTextFieldState
                               option,
                               style: TextStyle(
                                 fontSize: 16,
-                                fontWeight: isSelected
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
+                                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                                 color: isSelected ? Colors.blue : Colors.black,
                               ),
                               overflow: TextOverflow.ellipsis,
@@ -325,14 +267,12 @@ class _KeyboardAutocompleteTextFieldState
   void didUpdateWidget(KeyboardAutocompleteTextField oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    // Handle the case where the controller is changed externally
     if (widget.controller != null && widget.controller != _controller) {
       _controller.removeListener(_onTextChanged);
       _controller = widget.controller!;
       _controller.addListener(_onTextChanged);
     }
 
-    // Reset selection when options change
     if (!listEquals(oldWidget.options, widget.options)) {
       setState(() {
         _filteredOptions = [];
@@ -343,14 +283,11 @@ class _KeyboardAutocompleteTextFieldState
 
   @override
   Widget build(BuildContext context) {
-    var width = MediaQuery.of(context).size.width;
-    var height = MediaQuery.of(context).size.width;
-
     return CompositedTransformTarget(
       link: _layerLink,
       child: Focus(
         onKey: (FocusNode node, RawKeyEvent event) {
-          if (event is RawKeyDownEvent && _overlayEntry != null) {
+          if (event is RawKeyDownEvent && _overlayEntry != null && _filteredOptions.isNotEmpty) {
             if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
               setState(() {
                 _selectedIndex = (_selectedIndex + 1) % _filteredOptions.length;
@@ -367,7 +304,7 @@ class _KeyboardAutocompleteTextFieldState
               return KeyEventResult.handled;
             } else if (event.logicalKey == LogicalKeyboardKey.enter ||
                 event.logicalKey == LogicalKeyboardKey.numpadEnter) {
-              if (_selectedIndex >= 0) {
+              if (_selectedIndex >= 0 && _filteredOptions.isNotEmpty) {
                 _selectOption(_selectedIndex);
               } else if (_filteredOptions.isNotEmpty) {
                 _selectOption(0);
@@ -385,10 +322,10 @@ class _KeyboardAutocompleteTextFieldState
                 "  ${widget.title}",
                 style: widget.titleStyle ??
                     GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400,
+                      textStyle: const TextStyle(
+                        color: Colors.grey, // Replaced grey5454
+                        fontSize: 13, // Replaced font13
+                        fontWeight: FontWeight.w400, // Replaced wt400
                       ),
                     ),
               ),
@@ -396,7 +333,9 @@ class _KeyboardAutocompleteTextFieldState
               width: widget.width ?? MediaQuery.of(context).size.width - 32,
               height: 35,
               decoration: BoxDecoration(
-                  color: whiteFFFF, borderRadius: BorderRadius.circular(12)),
+                color: Colors.white, // Replaced whiteFFFF
+                borderRadius: BorderRadius.circular(12),
+              ),
               child: TextField(
                 controller: _controller,
                 focusNode: _focusNode,
@@ -404,18 +343,19 @@ class _KeyboardAutocompleteTextFieldState
                 decoration: InputDecoration(
                   hintText: widget.hintText,
                   hintStyle: widget.hintStyle,
-
-                  prefixIcon: widget.prefixIcon != null
-                      ? Icon(widget.prefixIcon)
-                      : null,
+                  prefixIcon: widget.prefixIcon != null ? Icon(widget.prefixIcon) : null,
                   suffixIcon: _controller.text.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.clear),
-                          onPressed: () {
-                            _controller.clear();
-                            _removeOverlay();
-                          },
-                        )
+                    icon: const Icon(Icons.clear),
+                    onPressed: () {
+                      setState(() {
+                        _controller.clear();
+                        _filteredOptions = [];
+                        _selectedIndex = -1;
+                      });
+                      _removeOverlay();
+                    },
+                  )
                       : null,
                   border: OutlineInputBorder(
                     borderSide: BorderSide.none,
@@ -427,7 +367,7 @@ class _KeyboardAutocompleteTextFieldState
                   ),
                 ),
                 onSubmitted: (value) {
-                  if (_selectedIndex >= 0) {
+                  if (_selectedIndex >= 0 && _filteredOptions.isNotEmpty) {
                     _selectOption(_selectedIndex);
                   } else if (_filteredOptions.isNotEmpty) {
                     _selectOption(0);
