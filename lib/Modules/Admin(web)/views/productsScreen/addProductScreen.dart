@@ -23,7 +23,10 @@ import 'Widget/DubaiTextFieldFroup.dart';
 import 'Widget/SharjaTextFieldGroup.dart';
 
 class AddProductScreen extends StatelessWidget {
-  const AddProductScreen({super.key});
+  String addedBy;
+  String addedById;
+  String addedbyNum;
+   AddProductScreen({super.key,required this.addedBy,required this.addedById,required this.addedbyNum});
 
   @override
   Widget build(BuildContext context) {
@@ -34,23 +37,21 @@ class AddProductScreen extends StatelessWidget {
     final regions = functionProvider.regionsList;
     return Consumer<AdminProvider>(
       builder: (context1,addValue,child) {
-        return Form(
-          key: _formKey,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-
-          child: Scaffold(
-            backgroundColor: whiteFFFF,
-            appBar: Appbar_Widget(
-              title: 'Add Product',
-              onBackPressed: () {
-                // provider.backToPreviousScreen();
-                addValue.backToPreviousPage();
-                // back(context);
-              },
-              fontSize: 16,
-              fontWeight: wt600,
-            ),
-            body: Container(
+        return Scaffold(
+          backgroundColor: whiteFFFF,
+          appBar: Appbar_Widget(
+            title: 'Add Product',
+            onBackPressed: () {
+              // provider.backToPreviousScreen();
+              addValue.backToPreviousPage();
+              // back(context);
+            },
+            fontSize: 16,
+            fontWeight: wt600,
+          ),
+          body: Form(
+            key: _formKey,
+            child: Container(
               padding: EdgeInsets.all(16),
               child: SingleChildScrollView(
                 child: Column(
@@ -253,7 +254,7 @@ class AddProductScreen extends StatelessWidget {
                                           keyboardType: TextInputType.number,
                                           decoration: InputDecoration(
                                             contentPadding: EdgeInsets.only(left: 0),
-                                            hintText: "5 ",
+                                            hintText: "5 ",hintStyle: TextStyle(color: Colors.grey),
                                             border: OutlineInputBorder(borderSide: BorderSide.none),
                                           ),
                                           style: TextStyle(fontSize: 16),
@@ -295,7 +296,7 @@ class AddProductScreen extends StatelessWidget {
                                           keyboardType: TextInputType.number,
                                           decoration: InputDecoration(
                                             contentPadding: EdgeInsets.only(left: 0),
-                                            hintText: "10 AED",
+                                            hintText: "10 AED",hintStyle: TextStyle(color: Colors.grey),
                                             border: OutlineInputBorder(borderSide: BorderSide.none),
                                           ),
                                           style: TextStyle(fontSize: 16),
@@ -369,41 +370,59 @@ class AddProductScreen extends StatelessWidget {
                                   back(context);
                             })),
                         sizedBoxWT15,
-                        Expanded(
-                          child: PrimaryButton_Widget(
-                            text: 'Add',
-                            onPressed: () {
-                              if (!_formKey.currentState!.validate()) {
-                                return;
-                              }
 
-                              if (functionProvider.selectedCategoryForProducts == 'Select Category') {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Please select a category!'),
-                                    backgroundColor: Colors.red,
-                                    behavior: SnackBarBehavior.floating,
-                                    duration: Duration(seconds: 2),
-                                  ),
-                                );
-                                return;
-                              }
-
-                              // addValue.backToPreviousPage();
-                              addValue.addProduct(context1);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Product added successfully!'),
-                                  backgroundColor: Colors.green,
-                                  behavior: SnackBarBehavior.floating,
-                                  duration: Duration(seconds: 2),
-                                ),
-                              );
-                            },
-                          ),
+            Expanded(
+              child: PrimaryButton_Widget(
+                text: 'Add',
+                child: functionProvider.isAddProductLoading
+                    ? const SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+                    : null,
+                onPressed: functionProvider.isAddProductLoading
+                    ? null // Disable button during loading
+                    : () async {
+                  if (_formKey.currentState!.validate()) {
+                    if (functionProvider.selectedCategoryForProducts ==
+                        'Select Category') {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Please select a category!'),
+                          backgroundColor: Colors.red,
+                          behavior: SnackBarBehavior.floating,
+                          duration: Duration(seconds: 2),
                         ),
+                      );
+                      return;
+                    }
+                    if (functionProvider.selectedProductImage == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Please upload image first'),
+                          backgroundColor: Colors.red,
+                          behavior: SnackBarBehavior.floating,
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                      return;
+                    }
 
-                      ],
+                    try {
+                      // Call addProduct and wait for completion
+                      addValue.addProduct(
+                          context, addedBy, addedById);
+                    } catch (e) {
+                      // Error SnackBar is handled in addProduct, but log for debugging
+                      print("Error in onPressed: $e");
+                    }
+                  }
+                })),
+
+
+                              ],
+
                     )
                   ],
                 ),
@@ -449,7 +468,7 @@ Widget buildTextField(
           readOnly: readOnly,
           decoration: InputDecoration(
             contentPadding: EdgeInsets.symmetric(vertical: 8),
-            hintText: hint,
+            hintText: hint,hintStyle: TextStyle(color: Colors.grey),
             border: OutlineInputBorder(borderSide: BorderSide.none),
           ),
           onChanged: (text) {
