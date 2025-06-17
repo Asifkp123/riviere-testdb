@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
@@ -927,9 +928,10 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                   tableCellText(activity.customerCategory, width, height),
                                                   tableCellText(activity.customerName, width, height),
                                                   tableCellText(activity.customerId, width, height),
-                                                  tableCellText("+ ${activity.customerPhoneNumber}", width, height),
+                                                  tableCellText("${activity.customerPhoneNumber[0]}", width, height),
                                                   tableCellText(activity.deliveryDay, width, height),
-                                                  tableCellText(activity.dsrShift, width, height),
+                                                  tableCellText(activity.dsrBottles, width, height),
+                                                  // tableCellText(activity.dsrBottles, width, height),
                                                   tableCellText(activity.customerRegion, width, height),
                                                   tableCellText(activity.customerRoute, width, height),
                                                   tableCellText(activity.customerBuildingName, width, height),
@@ -939,7 +941,21 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                   tableCellText(activity.time, width, height),
                                                   tableCellText(activity.shiftedRegion, width, height),
                                                   tableCellText(activity.shiftedRoute, width, height),
-                                                  tableCellText("${activity.shiftedStreet}, ${activity.shiftedLandmark}", width, height),
+                                                  tableCellTextBlue(
+                                                    "${activity.shiftedStreet}, ${activity.shiftedLandmark}",
+                                                    width,
+                                                    height,
+                                                    onTap: () async {
+                                                      final lat = activity.shiftedLocLat;
+                                                      final lng = activity.shiftedLocLong;
+                                                      final googleMapsUrl = 'https://www.google.com/maps/search/?api=1&query=$lat,$lng';
+                                                      if (await canLaunch(googleMapsUrl)) {
+                                                        await launch(googleMapsUrl);
+                                                      } else {
+                                                        print('Could not launch Google Maps');
+                                                      }
+                                                    },
+                                                  ),
                                                   tableCellText(activity.shiftedLandmark, width, height),
                                                   tableCellText(activity.shiftedBuildingName, width, height),
                                                   tableCellText(activity.shiftedFloor, width, height),
@@ -1058,7 +1074,25 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
       ),
     );
   }
-
+  Widget tableCellTextBlue(String text, double width, double height, {double? customHeight, VoidCallback? onTap}) {
+    return TableCell(
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          alignment: Alignment.centerLeft,
+          height: customHeight ?? height / 15,
+          child: Text(
+            text,
+            style: GoogleFonts.poppins(
+              color: Colors.blue,
+              fontWeight: FontWeight.w500,
+              fontSize: width / 135,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
   String formatDate(DateTime? date) {
     return date != null ? "${date.day}/${date.month}/${date.year}" : "Select Date";
   }
