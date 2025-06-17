@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Constants/myColors.dart';
+import '../../../Models/allStoreDetailsModel.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Driver/Provider/Driver_provider.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
@@ -8225,6 +8226,77 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Error updating Executive Daily Closing: $e");
     }
   }
+
+  var outputTimeFormate = DateFormat("h:mm a");
+  List<List<String>> allRows = [];
+  List<AllStoreDetailModel> allStoreTransferList=[];
+  void fetchAllStoreTransferReport() {
+    print('Fetching Store Transfer Reports...');
+    allStoreTransferList.clear();
+    allRows.clear();
+
+    db.collection('STOCK_TRANSFER')
+        .orderBy('ADDED_DATE', descending: true)
+        .limit(20)
+        .get()
+        .then((value) {
+      if (value.docs.isNotEmpty) {
+        for (var element in value.docs) {
+          Map<String, dynamic> dataMap = element.data() as Map<String, dynamic>;
+
+          String noOfItemsIn = '0';
+          String noOfItemsOut = '0';
+
+          final inventoryStatus = dataMap['INVENTORY_STATUS']?.toString().toUpperCase() ?? '';
+
+          if (inventoryStatus == 'INVENTORY IN') {
+            noOfItemsIn = dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
+          } else if (inventoryStatus == 'INVENTORY_OUT') {
+            noOfItemsOut = dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
+          }
+
+          final int inCount = int.tryParse(noOfItemsIn) ?? 0;
+          final int outCount = int.tryParse(noOfItemsOut) ?? 0;
+          final String balance = (inCount - outCount).toString();
+
+          allStoreTransferList.add(
+            AllStoreDetailModel(
+              element.id,
+              dataMap['ADDED_TIME'] != null
+                  ? (dataMap['ADDED_TIME'] as Timestamp).toDate()
+                  : DateTime.now(),
+              dataMap['ADDED_BY_TYPE'] ?? '',
+              dataMap['TRANSFER_TYPE'] ?? '',
+              noOfItemsIn,
+              noOfItemsOut,
+              balance,
+            ),
+          );
+
+          print('Loaded Store Transfer Entry: ${allStoreTransferList.length}');
+        }
+        for (var item in allStoreTransferList) {
+          allRows.add([
+            '${item.date.day.toString().padLeft(2, '0')}/${item.date.month.toString().padLeft(2, '0')}/${item.date.year}',
+            outputTimeFormate.format(item.date).toString(),
+            item.particulars,
+            item.inventryIn,
+            item.inventryOut,
+            item.balance,
+          ]);
+        }
+
+        print(allRows.length.toString()+' MFKRFRKFMRKFRKN ');
+
+        notifyListeners();
+      } else {
+        print('No store transfer records found.');
+      }
+    }).catchError((error) {
+      print('Error fetching store transfers: $error');
+    });
+  }
+
 
 }
 
