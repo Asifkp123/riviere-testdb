@@ -117,6 +117,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
                               icon: const Icon(Icons.clear),
                               onPressed: () {
                                 dbProvider.clearSearch();
+                                dbProvider.getCustomers();
                               },
                             )
                           : null,
@@ -191,6 +192,16 @@ class _CustomerScreenState extends State<CustomerScreen> {
                               hintText: "Select Routes",
                               hintTextSize: 16,
                               options: options,
+
+                              onChanged: (String selection) {
+                                // When the text is cleared, reset to the full list
+                                if (selection.isEmpty) {
+                                  dbProvider.updateRoute('All'); // Reset the selected route
+                                  dbProvider.filterCustomersByRoute('All');
+                                  dbProvider.getCustomers();
+                                  dbProvider.notifyListeners();// Reset the filtered customers
+                                }
+                              },
                               onSelected: (String selection) {
                                 dbProvider.updateRoute(selection);
                                 dbProvider.filterCustomersByRoute(selection);
@@ -214,11 +225,11 @@ class _CustomerScreenState extends State<CustomerScreen> {
                               showTitle: false,
                               borderColor: grey9B9B,
                               borderRadius: 30,
-                              width: 200,
+                              width: 350,
                               label: 'Added By',
                               textColor: grey5454,
-                              fontSize: 16,
-                              fontWeight: wt400,
+                              fontSize: 14,
+                              fontWeight: wt300,
                               items: dbProvider.jobRolesForCustomer,
                               showShadow: true,
                               onChanged: (value) {

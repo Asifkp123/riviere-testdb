@@ -127,6 +127,7 @@ class TransferpreviewScreen extends StatelessWidget {
             appBar: Appbar_Widget(
               title: 'Stock Transfer',
               onBackPressed: () {
+                store.clearControllers();
                 back(context);
               },
               height: height / 12.7,
