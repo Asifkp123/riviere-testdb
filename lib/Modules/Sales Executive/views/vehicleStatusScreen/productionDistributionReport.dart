@@ -475,6 +475,7 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
@@ -482,7 +483,8 @@ import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../models/ProductDistributionReportModel.dart';
 class ProductionDistributionReport extends StatelessWidget {
-  ProductionDistributionReport({super.key});
+  String userId;
+  ProductionDistributionReport({super.key,required this.userId});
 
   List<String> allColumns = [
     'Date Time',
@@ -566,13 +568,22 @@ class ProductionDistributionReport extends StatelessWidget {
       child: Consumer<SalesExecutiveProvider>(
         builder: (context21,salesExPro,child) {
 print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
-          return DataTable(
+          return salesExPro.filterDistributionReportList.isNotEmpty?
+            DataTable(
             dividerThickness: 0,
             border: TableBorder.all(color: whiteF7F7),
             columns: buildDataColumns(columns),
             rows: buildDataRows(salesExPro.filterDistributionReportList),
             headingRowColor: WidgetStateProperty.resolveWith((states) => blue8ED0),
             dataRowColor: WidgetStateProperty.resolveWith((states) => whiteFFFF),
+          ) :Padding(
+            padding: const EdgeInsets.only(top: 50),
+            child: Text_Widget(
+              text: "No Data found",
+              fontSize: font14,
+              fontweight: wt500,
+              color: Colors.black,
+            ),
           );
         }
       ),
@@ -626,17 +637,114 @@ print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
           Column(
             children: [
               sizedBoxHT10,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: _buildDateField('From Date', true),
-                  ),
-                  sizedBoxWT10,
-                  Expanded(
-                    child: _buildDateField('To Date', false),
-                  ),
-                ],
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal:5),
+                child: Row(
+                  children: [
+                    Consumer<SalesExecutiveProvider>(
+                        builder: (context44, salesExPro,child) {
+                          return Expanded(
+                            flex: 1,
+                            child: InkWell(
+                              onTap: (){
+                                selectDateDialogue(
+                                  context: context,
+                                  lastDate: DateTime.now(),
+                                  firstDate: DateTime(2015),
+                                  initialDate:DateTime.now() ,
+                                  iconColor: blue3F9D,
+                                  onDateSelected: (DateTime selectedDate) async {
+                                    salesExPro.setSelectedFilter('All');
+                                    DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                    DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                    salesExPro.setDistributionFromDate(selectedDate);
+                                    salesExPro.fetchProductDistributionReport(userId,firstDate,endDate);
+                                  },
+                                );
+                              },
+                              child: Container(
+                                height:height/17.5,
+                                // width: width/2.2,/
+                                padding: const EdgeInsets.symmetric(horizontal: 15),
+                                // margin: const EdgeInsets.symmetric(horizontal: 15),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  color:whiteFFFF,
+                                ),
+
+                                child:Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(text:salesExPro.distributionFromDate.isNotEmpty?salesExPro.distributionFromDate:"From Date", fontSize: font13),
+                                    const SizedBox(width: 7,),
+                                    const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                                  ],
+                                ),
+
+                              ),
+                            ),
+                          );
+                        }
+                    ),
+                    sizedBoxWT15,
+                    Consumer<SalesExecutiveProvider>(
+                        builder: (context44, salesExPro, child) {
+                          return Expanded(
+                            flex: 1,
+                            child: InkWell(
+                              onTap: (){
+                                selectDateDialogue(
+                                  context: context,
+                                  lastDate: DateTime.now(),
+                                  firstDate: DateTime(2015),
+                                  initialDate:DateTime.now() ,
+                                  iconColor: blue3F9D,
+                                  onDateSelected: (DateTime selectedDate) async {
+                                    if(salesExPro.distributionFromDateTime!=null){
+                                      if (!selectedDate.isBefore(salesExPro.distributionFromDateTime)) {
+                                        salesExPro.setSelectedFilter('All');
+                                        DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                        salesExPro.setDistributionToDate(selectedDate);
+                                        salesExPro.fetchProductDistributionReport(userId,salesExPro.distributionFromDateTime,endDate);
+                                        // salesExPro.fetchStockTransferReport(regionId,salesExPro.stockTransferFromDateTime,endDate);
+                                      }else{
+                                        showSnackbar(context,"Please select a To Date that is after the From Date");
+                                      }
+                                    }else{
+                                      showSnackbar(context,"Please select from Date");
+                                    }
+
+                                  },
+                                );
+                              },
+                              child: Container(
+                                height:height/17.5,
+                                // width: width/2.2,/
+                                padding: const EdgeInsets.symmetric(horizontal: 15),
+                                // margin: const EdgeInsets.symmetric(horizontal: 15),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  color:whiteFFFF,
+                                ),
+
+                                child:Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(text:salesExPro.distributionToDate.isNotEmpty?salesExPro.distributionToDate:"To Date", fontSize: font13),
+                                    const SizedBox(width: 7,),
+                                    const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                                  ],
+                                ),
+
+                              ),
+                            ),
+                          );
+                        }
+                    ),
+                  ],
+                ),
               ),
               sizedBoxHT10,
               Consumer<MainProvider>(builder: (context, filterProvider, child) {
