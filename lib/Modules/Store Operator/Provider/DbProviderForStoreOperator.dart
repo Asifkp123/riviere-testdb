@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ant_design_flutter/ant_design_flutter.dart' as ant;
 import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -1058,6 +1060,16 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
+  // void clearControllers() {
+  //   loadingList.forEach((product) => product.controller.clear());
+  //   unloadedList.forEach((product) => product.controller.clear());
+  //
+  //   loadingFiveGallonBottleController.clear();
+  //   loadedEmptyFiveGallonBottleController.clear();
+  //   unloadedFiveGallonBottleController.clear();
+  //   unloadedEmptyFiveGallonBottleController.clear();
+  //
+  // }
   void clearControllers() {
     loadingList.forEach((product) => product.controller.clear());
     unloadedList.forEach((product) => product.controller.clear());
@@ -1066,7 +1078,27 @@ class DbProviderForStoreOperator with ChangeNotifier {
     loadedEmptyFiveGallonBottleController.clear();
     unloadedFiveGallonBottleController.clear();
     unloadedEmptyFiveGallonBottleController.clear();
+    if (stockTransferData != null) {
+      _stockTransferData = StockTransferClass(
+        fiveGallonBottle: 0,
+        emptyFiveGallonBottle: 0,
+        unloadedFiveGallonBottle: 0,
+        unloadedEmptyFiveGallonBottle: 0,
+        otherProducts: {
+          'LOADED': [],
+          'UNLOADED': []
+        },
+      );
+    }
 
+    // Also clear any expansion states for Others section
+    // If you have expansion tracking for "Other" items, reset them here
+    // For example:
+    // clearItemExpansion("Other", sectionType: "loaded");
+    // clearItemExpansion("Other", sectionType: "unloaded");
+
+    // Notify listeners to refresh UI
+    notifyListeners();
   }
   String formatDateClose(dynamic timestamp) {
     if (timestamp is Timestamp) {
@@ -2487,7 +2519,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         String status = doc.get("DAILY_CLOSING_STATUS") ?? "";
 
 
-        print("Document ID: ${doc.id}, DAILY_CLOSING_STATUS: $status");
+        // print("Document ID: ${doc.id}, DAILY_CLOSING_STATUS: $status");
 
         if (status == "Pending") {
           pending++;
@@ -4764,6 +4796,179 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print("Error adding approval status: $e");
     }
   }
+
+  Map<String, bool> hasShownStockWarning = {};
+  Timer? stockCheckTimer;
+// Bottle stock checking function
+  Future<void> checkBottleStockRealTime(String bottleType, String enteredQuantity, BuildContext context) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? operatorRegionId = prefs.getString('operatorRegionId');
+      String warningKey = "${bottleType}_${enteredQuantity}";
+
+      if (hasShownStockWarning[warningKey] == true) {
+        return;
+      }
+
+      if (enteredQuantity.isEmpty || enteredQuantity
+          .trim()
+          .isEmpty) {
+        return;
+      }
+
+      int requestedQuantity = int.tryParse(enteredQuantity.trim()) ?? 0;
+      if (requestedQuantity <= 0) {
+        return;
+      }
+
+
+      QuerySnapshot warehouseQuery = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .where("TYPE", isEqualTo: "WAREHOUSE")
+          .where("REGION_ID", isEqualTo: operatorRegionId)
+          .get();
+
+      if (warehouseQuery.docs.isEmpty) {
+        return;
+      }
+
+      String warehouseId = warehouseQuery.docs.first.id;
+
+      DocumentSnapshot warehouseDoc = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .doc(warehouseId)
+          .get();
+
+      Map<String, dynamic>? warehouseData = warehouseDoc.data() as Map<
+          String,
+          dynamic>?;
+
+      int currentStock = 0;
+      String bottleName = "";
+
+      if (bottleType == "FILLED") {
+        currentStock = warehouseData?["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+        bottleName = "Filled 5 Gallon Bottle";
+      } else if (bottleType == "EMPTY") {
+        currentStock = warehouseData?["EMPTY_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+        bottleName = "Empty 5 Gallon Bottle";
+      }
+
+      if (currentStock < requestedQuantity) {
+        hasShownStockWarning[warningKey] = true;
+
+        Timer(Duration(seconds: 5), () {
+          hasShownStockWarning.remove(warningKey);
+        });
+
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                "Bottle Stock Warning!\n"
+                    "Item: $bottleName\n"
+                    "Current Stock: $currentStock\n"
+                    "Requested Quantity: $requestedQuantity\n",
+                // "Shortage: ${requestedQuantity - currentStock}",
+                style: TextStyle(fontSize: 14),
+              ),
+              backgroundColor: Colors.orange,
+              duration: Duration(seconds: 4),
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      print("Error in checkBottleStockRealTime: $e");
+    }
+  }
+
+
+// Real-time stock checking function
+  Future<void> checkProductStockRealTime(String productId, String productName, String enteredQuantity, BuildContext context) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? operatorRegionId = prefs.getString('operatorRegionId');
+      String warningKey = "${productId}_${enteredQuantity}";
+      if (hasShownStockWarning[warningKey] == true) {
+        return;
+      }
+
+      if (enteredQuantity.isEmpty || enteredQuantity
+          .trim()
+          .isEmpty) {
+        return;
+      }
+
+      int requestedQuantity = int.tryParse(enteredQuantity.trim()) ?? 0;
+      if (requestedQuantity <= 0) {
+        return;
+      }
+
+      QuerySnapshot warehouseQuery = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .where("TYPE", isEqualTo: "WAREHOUSE")
+          .where("REGION_ID", isEqualTo: operatorRegionId)
+          .get();
+
+      if (warehouseQuery.docs.isEmpty) {
+        return;
+      }
+
+      String warehouseId = warehouseQuery.docs.first.id;
+
+      QuerySnapshot productQuery = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .doc(warehouseId)
+          .collection("PRODUCTS")
+          .where("PRODUCT_ID", isEqualTo: productId)
+          .get();
+
+      if (productQuery.docs.isNotEmpty) {
+        Map<String, dynamic> productData = productQuery.docs.first
+            .data() as Map<String, dynamic>;
+        int currentStock = productData["STOCK"] ?? 0;
+
+        if (currentStock < requestedQuantity) {
+          hasShownStockWarning[warningKey] = true;
+          Timer(Duration(seconds: 5), () {
+            hasShownStockWarning.remove(warningKey);
+          });
+
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  "Stock Warning!\n"
+                      "Product: $productName\n"
+                      "Current Stock: $currentStock\n"
+                      "Requested Quantity: $requestedQuantity\n",
+                  // "Shortage: ${requestedQuantity - currentStock}",
+                  style: TextStyle(fontSize: 14),
+                ),
+                backgroundColor: Colors.orange,
+                duration: Duration(seconds: 4),
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            );
+          }
+        }
+      }
+    } catch (e) {
+      print("Error in checkProductStockRealTime: $e");
+    }
+  }
+
+
+
+
 
 
 }

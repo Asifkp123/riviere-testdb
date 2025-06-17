@@ -29,35 +29,12 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<String> accessoriesSubcategories = [
-      "Hot & Cool Dispenser",
-      "Mini Water Dispenser",
-      "Manual Pump",
-      "Bottle Rack",
-      "Other"
-    ];
+
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
 
     return Consumer<DbProviderForStoreOperator>(
         builder: (context1, value, child) {
-      List<LoadedClass> petBottlesLoadingList = value.loadingList
-          .where((item) => item.productCategory == "Pet Bottles")
-          .toList();
-
-      List<LoadedClass> accessoriesLoadingList = value.loadingList
-          .where((item) => item.productCategory == "Accessories")
-          .toList();
-
-      List<UnloadedClass> petBottlesUnloadedList = value.unloadedList
-          .where((item) => item.productCategory == "Pet Bottles")
-          .toList();
-
-      List<UnloadedClass> accessoriesUnloadedList = value.unloadedList
-          .where((item) => item.productCategory == "Accessories")
-          .toList();
-
-
       return Scaffold(
         backgroundColor: whiteF7F7,
         body: SingleChildScrollView(
@@ -1806,6 +1783,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                     .loadingList
                     .where((item) =>
                 item.productCategory == "Accessories" &&
+                    item.productCategory != "Others" && // Exclude Others from Accessories
                     (int.tryParse(item.controller.text) ?? 0) > 0)
                     .map((item) => {
                   'productName': item.productName,
@@ -1833,6 +1811,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                     .unloadedList
                     .where((item) =>
                 item.productCategory == "Accessories" &&
+                    item.productCategory != "Others" && // Exclude Others from Accessories
                     (int.tryParse(item.controller.text) ?? 0) > 0)
                     .map((item) => {
                   'productName': item.productName,
@@ -2306,7 +2285,7 @@ class BottleInputWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -2443,7 +2422,7 @@ class ProductsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),

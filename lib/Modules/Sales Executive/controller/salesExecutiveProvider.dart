@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:collection';
 import 'dart:core';
 import 'dart:io';
@@ -3724,83 +3725,172 @@ loadSalesReport(bool value){
   /// fetch stock transfer
   List<StockTransferModel>stockTransferList=[];
   List<StockTransferModel>filterStockTransferList=[];
+  StreamSubscription<QuerySnapshot>? stockTransferSubscription;
+  // fetchStockTransfer(String regionId) async {
+  //   stockTransferList.clear();
+  //   filterStockTransferList.clear();
+  //   // loadedAndUnloadedList.clear();
+  //
+  //   DateTime day = DateTime.now();
+  //   DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+  //
+  //   final querySnapshot = await db.collection("STOCK_TRANSFER")
+  //       .where("TRANSFER_STATUS", isEqualTo: "Pending")
+  //       .where("REGION_ID", isEqualTo: regionId)
+  //       .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //       .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
+  //       // .where("ROUTE_NUMBER", isEqualTo: "55555555")
+  //       // .where("TRANSFER_TO_ID", isEqualTo: "1742781618131")
+  //       .get();
+  //
+  //   if (querySnapshot.docs.isNotEmpty) {
+  //     stockTransferList.clear();
+  //     filterStockTransferList.clear();
+  //     for (var element in querySnapshot.docs) {
+  //       Map<dynamic, dynamic> map = element.data();
+  //       DateTime addedDate = DateTime.now();
+  //       if (map['ADDED_DATE'] != null) {
+  //         Timestamp timestamp = map['ADDED_DATE'];
+  //         addedDate = timestamp.toDate();
+  //       }
+  //       DateTime approvedDate = DateTime.now();
+  //       if (map['APPROVED_DATE'] != "" && map['APPROVED_DATE'] != null) {
+  //         Timestamp timestamp = map['APPROVED_DATE'];
+  //         approvedDate = timestamp.toDate();
+  //       }
+  //       List<OtherProductModel> loadedProducts = [];
+  //       if (map.containsKey('OTHER_PRODUCTS')) {
+  //         List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
+  //         for (var product in otherProducts) {
+  //           loadedProducts.add(OtherProductModel(
+  //             product['productId'] ?? "",
+  //             product['productName'] ?? "",
+  //             product['productCategory'] ?? "",
+  //             product['quantity'] ?? 0,
+  //             product['transferId'] ?? "",
+  //             product['transferType'] ?? "",
+  //           ));
+  //         }
+  //       }
+  //       List<dynamic> routeNumbers = [];
+  //       if (map["ROUTE_NUMBER"] != null) {
+  //         if (map["ROUTE_NUMBER"] is List) {
+  //           routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
+  //         } else {
+  //           routeNumbers = [map["ROUTE_NUMBER"].toString()];
+  //         }
+  //       }
+  //       stockTransferList.add(StockTransferModel(
+  //         element.id,
+  //         map["TRANSFER_ID"] ?? "",
+  //         map["UNIT_NAME"] ?? "",
+  //         map["ADDED_BY_TYPE"] ?? "",
+  //         map["REGION_NAME"] ?? "",
+  //         map["REGION_ID"] ?? "",
+  //         map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
+  //         routeNumbers,
+  //         map["TRANSFER_STATUS"] ?? "",
+  //         map["TRANSFER_TYPE"] ?? "",
+  //         map["TRANSFER_TO"] ?? "",
+  //         map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
+  //         map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
+  //         addedDate,
+  //         approvedDate,
+  //         loadedProducts,
+  //       ));
+  //     }
+  //
+  //     filterStockTransferList = stockTransferList;
+  //     notifyListeners();
+  //   }
+  // }
   fetchStockTransfer(String regionId) async {
-    stockTransferList.clear();
-    filterStockTransferList.clear();
-    // loadedAndUnloadedList.clear();
+    try {
+      await stockTransferSubscription?.cancel();
 
-    DateTime day = DateTime.now();
-    DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-    final querySnapshot = await db.collection("STOCK_TRANSFER")
-        .where("TRANSFER_STATUS", isEqualTo: "Pending")
-        .where("REGION_ID", isEqualTo: regionId)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
-        // .where("ROUTE_NUMBER", isEqualTo: "55555555")
-        // .where("TRANSFER_TO_ID", isEqualTo: "1742781618131")
-        .get();
-
-    if (querySnapshot.docs.isNotEmpty) {
       stockTransferList.clear();
       filterStockTransferList.clear();
-      for (var element in querySnapshot.docs) {
-        Map<dynamic, dynamic> map = element.data();
-        DateTime addedDate = DateTime.now();
-        if (map['ADDED_DATE'] != null) {
-          Timestamp timestamp = map['ADDED_DATE'];
-          addedDate = timestamp.toDate();
-        }
-        DateTime approvedDate = DateTime.now();
-        if (map['APPROVED_DATE'] != "" && map['APPROVED_DATE'] != null) {
-          Timestamp timestamp = map['APPROVED_DATE'];
-          approvedDate = timestamp.toDate();
-        }
-        List<OtherProductModel> loadedProducts = [];
-        if (map.containsKey('OTHER_PRODUCTS')) {
-          List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
-          for (var product in otherProducts) {
-            loadedProducts.add(OtherProductModel(
-              product['productId'] ?? "",
-              product['productName'] ?? "",
-              product['productCategory'] ?? "",
-              product['quantity'] ?? 0,
-              product['transferId'] ?? "",
-              product['transferType'] ?? "",
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+
+      stockTransferSubscription = db.collection("STOCK_TRANSFER")
+          .where("TRANSFER_STATUS", isEqualTo: "Pending")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .snapshots()
+          .listen((QuerySnapshot querySnapshot) {
+
+        if (querySnapshot.docs.isNotEmpty) {
+          stockTransferList.clear();
+          filterStockTransferList.clear();
+
+          for (var element in querySnapshot.docs) {
+            Map<dynamic, dynamic> map = element.data() as Map<dynamic, dynamic>;
+            DateTime addedDate = DateTime.now();
+            if (map['ADDED_DATE'] != null) {
+              Timestamp timestamp = map['ADDED_DATE'];
+              addedDate = timestamp.toDate();
+            }
+            DateTime approvedDate = DateTime.now();
+            if (map['APPROVED_DATE'] != "" && map['APPROVED_DATE'] != null) {
+              Timestamp timestamp = map['APPROVED_DATE'];
+              approvedDate = timestamp.toDate();
+            }
+            List<OtherProductModel> loadedProducts = [];
+            if (map.containsKey('OTHER_PRODUCTS')) {
+              List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
+              for (var product in otherProducts) {
+                loadedProducts.add(OtherProductModel(
+                  product['productId'] ?? "",
+                  product['productName'] ?? "",
+                  product['productCategory'] ?? "",
+                  product['quantity'] ?? 0,
+                  product['transferId'] ?? "",
+                  product['transferType'] ?? "",
+                ));
+              }
+            }
+            List<dynamic> routeNumbers = [];
+            if (map["ROUTE_NUMBER"] != null) {
+              if (map["ROUTE_NUMBER"] is List) {
+                routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
+              } else {
+                routeNumbers = [map["ROUTE_NUMBER"].toString()];
+              }
+            }
+            stockTransferList.add(StockTransferModel(
+              element.id,
+              map["TRANSFER_ID"] ?? "",
+              map["UNIT_NAME"] ?? "",
+              map["ADDED_BY_TYPE"] ?? "",
+              map["REGION_NAME"] ?? "",
+              map["REGION_ID"] ?? "",
+              map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
+              routeNumbers,
+              map["TRANSFER_STATUS"] ?? "",
+              map["TRANSFER_TYPE"] ?? "",
+              map["TRANSFER_TO"] ?? "",
+              map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
+              map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
+              addedDate,
+              approvedDate,
+              loadedProducts,
             ));
           }
-        }
-        List<dynamic> routeNumbers = [];
-        if (map["ROUTE_NUMBER"] != null) {
-          if (map["ROUTE_NUMBER"] is List) {
-            routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
-          } else {
-            routeNumbers = [map["ROUTE_NUMBER"].toString()];
-          }
-        }
-        stockTransferList.add(StockTransferModel(
-          element.id,
-          map["TRANSFER_ID"] ?? "",
-          map["UNIT_NAME"] ?? "",
-          map["ADDED_BY_TYPE"] ?? "",
-          map["REGION_NAME"] ?? "",
-          map["REGION_ID"] ?? "",
-          map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
-          routeNumbers,
-          map["TRANSFER_STATUS"] ?? "",
-          map["TRANSFER_TYPE"] ?? "",
-          map["TRANSFER_TO"] ?? "",
-          map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
-          map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
-          addedDate,
-          approvedDate,
-          loadedProducts,
-        ));
-      }
 
-      filterStockTransferList = stockTransferList;
-      notifyListeners();
+          filterStockTransferList = stockTransferList;
+          notifyListeners();
+        }
+      });
+
+    } catch (e, stackTrace) {
+      print("Error in fetchStockTransfer: $e");
+      print("Stack trace: $stackTrace");
     }
   }
   String stockTransferDate="";
@@ -4179,7 +4269,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
 
       try {
         await batch.commit();
-        _clearControllers();
+        clearControllers();
 
         isLoadingStock = false;
         notifyListeners();
@@ -4660,7 +4750,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
     await batch.commit();
     print("Batch operations completed successfully!");
     await fetchStockTransfer(userRegionId!);
-    _clearControllers();
+    clearControllers();
     isLoadingStock = false;
     notifyListeners();
   }
@@ -5385,7 +5475,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
     }
   }
 
-  void _clearControllers() {
+  void clearControllers() {
     loadingList.forEach((product) => product.controller.clear());
     unloadedList.forEach((product) => product.controller.clear());
 
@@ -5393,6 +5483,26 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
     loadedEmptyFiveGallonBottleController.clear();
     unloadedFiveGallonBottleController.clear();
     unloadedEmptyFiveGallonBottleController.clear();
+    if (stockTransferData != null) {
+      _stockTransferData = StockTransferClass(
+        fiveGallonBottle: 0,
+        emptyFiveGallonBottle: 0,
+        unloadedFiveGallonBottle: 0,
+        unloadedEmptyFiveGallonBottle: 0,
+        otherProducts: {
+          'LOADED': [],
+          'UNLOADED': []
+        },
+      );
+    }
+
+    // Also clear any expansion states for Others section
+    // If you have expansion tracking for "Other" items, reset them here
+    // For example:
+    // clearItemExpansion("Other", sectionType: "loaded");
+    // clearItemExpansion("Other", sectionType: "unloaded");
+
+    // Notify listeners to refresh UI
     notifyListeners();
   }
 

@@ -8075,6 +8075,10 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
   bool isUpdating = false;
+  void setUpdatingState(bool value) {
+    isUpdating = value;
+    notifyListeners();
+  }
   Future<void> dailyClosingRoute({required String routeId}) async {
     isUpdating = true;
     notifyListeners();
