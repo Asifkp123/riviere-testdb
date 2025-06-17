@@ -5323,6 +5323,14 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String? selectedProductAllTransfer;
+
+  void setSelectedAllTransfer(String productId) {
+    selectedProductAllTransfer = productId;
+    notifyListeners();
+  }
+
+
   // date picker .................
 
   DateTime? fromDateCurrentReportInventoryIn;
@@ -8260,8 +8268,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           String noOfItemsOut = '0';
 
           final inventoryStatus = dataMap['INVENTORY_STATUS']?.toString().toUpperCase() ?? '';
-
-          if (inventoryStatus == 'Inventory In') {
+          if (inventoryStatus == 'INVENTORY IN') {
             noOfItemsIn = dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
           } else if (inventoryStatus == 'OUT') {
             noOfItemsOut = dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
@@ -8269,13 +8276,17 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           final int inCount = int.tryParse(noOfItemsIn) ?? 0;
           final int outCount = int.tryParse(noOfItemsOut) ?? 0;
-          final String balance = (inCount - outCount).toString();
+             String balance ='0';
+          if(inCount>0&&outCount>0){
+             balance = (inCount - outCount).toString();
+          }
+
 
           allStoreTransferList.add(
             AllStoreDetailModel(
               element.id,
-              dataMap['ADDED_TIME'] != null
-                  ? (dataMap['ADDED_TIME'] as Timestamp).toDate()
+              dataMap['ADDED_DATE'] != null
+                  ? (dataMap['ADDED_DATE'] as Timestamp).toDate()
                   : DateTime.now(),
               dataMap['ADDED_BY_TYPE'] ?? '',
               dataMap['TRANSFER_TYPE'] ?? '',
@@ -8344,6 +8355,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       59,
     );
 
+    print(startDate.toString()+' FRMERKJF ');
+    print(endDate.toString()+' JMLDKWEDWELD ');
     try {
       final value = await db
           .collection('STOCK_TRANSFER')
@@ -8378,8 +8391,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           allStoreTransferList.add(
             AllStoreDetailModel(
               element.id,
-              dataMap['ADDED_TIME'] != null
-                  ? (dataMap['ADDED_TIME'] as Timestamp).toDate()
+              dataMap['ADDED_DATE'] != null
+                  ? (dataMap['ADDED_DATE'] as Timestamp).toDate()
                   : DateTime.now(),
               dataMap['ADDED_BY_TYPE'] ?? '',
               dataMap['TRANSFER_TYPE'] ?? '',
@@ -8410,6 +8423,169 @@ class StoreManagerWebProvider with ChangeNotifier {
       print('Error fetching store transfers: $error');
     }
   }
+
+  Future<void> fetchAllStoreTransferReportByProduct(String filterProductId, String productName) async {
+    print('Fetching Store Transfer Reports by Product ID: $filterProductId, Name: $productName');
+    allStoreTransferList.clear();
+    allRows.clear();
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? staffRegionId = prefs.getString('staffRegionId');
+
+    try {
+      final snapshot = await db
+          .collection('STOCK_TRANSFER')
+          .where('REGION_ID', isEqualTo: staffRegionId)
+          .orderBy('ADDED_DATE', descending: true)
+      .limit(15)
+          .get();
+
+      for (var doc in snapshot.docs) {
+        final dataMap = doc.data();
+        final List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'] ?? [];
+
+        bool containsProduct = false;
+
+        // ✅ Special case: check if it's a 5-gallon bottle
+        if (productName == "Filled Five Gallon Bottle") {
+          containsProduct = (dataMap['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) > 0;
+        } else if (productName == "Empty Five Gallon Bottle") {
+          containsProduct = (dataMap['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) > 0;
+        } else {
+          // ✅ Regular check in OTHER_PRODUCTS list
+          containsProduct = otherProducts.any((product) => product['productId'] == filterProductId);
+        }
+
+        if (!containsProduct) continue;
+
+        String noOfItemsIn = '0';
+        String noOfItemsOut = '0';
+        final inventoryStatus = dataMap['INVENTORY_STATUS']?.toString().toUpperCase() ?? '';
+
+        if (inventoryStatus == 'INVENTORY IN') {
+          noOfItemsIn = dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
+        } else if (inventoryStatus == 'INVENTORY_OUT') {
+          noOfItemsOut = dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
+        }
+
+        final int inCount = int.tryParse(noOfItemsIn) ?? 0;
+        final int outCount = int.tryParse(noOfItemsOut) ?? 0;
+           String balance ='0';
+          if(inCount>0&&outCount>0){
+             balance = (inCount - outCount).toString();
+          }
+
+
+        final addedTime = dataMap['ADDED_DATE'] != null
+            ? (dataMap['ADDED_DATE'] as Timestamp).toDate()
+            : DateTime.now();
+
+        allStoreTransferList.add(
+          AllStoreDetailModel(
+            doc.id,
+            addedTime,
+            dataMap['ADDED_BY_TYPE'] ?? '',
+            dataMap['TRANSFER_TYPE'] ?? '',
+            noOfItemsIn,
+            noOfItemsOut,
+            balance,
+          ),
+        );
+
+        allRows.add([
+          '${addedTime.day.toString().padLeft(2, '0')}/${addedTime.month.toString().padLeft(2, '0')}/${addedTime.year}',
+          outputTimeFormate.format(addedTime).toString(),
+          dataMap['ADDED_BY_TYPE'] ?? '',
+          noOfItemsIn,
+          noOfItemsOut,
+          balance,
+        ]);
+      }
+
+      print('${allStoreTransferList.length} filtered results with product $productName ($filterProductId)');
+      notifyListeners();
+    } catch (e) {
+      print('Error while fetching store transfers: $e');
+    }
+  }
+
+  Future<void> routeWiseFilterStoreTrasnferData(String RoutID) async {
+    print('Fetching Store Transfer Reports...');
+    allStoreTransferList.clear();
+    allRows.clear();
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? staffRegionId = prefs.getString('staffRegionId');
+
+    print(staffRegionId.toString()+' JKFERKFERF ');
+
+    db.collection('STOCK_TRANSFER')
+        .where('REGION_ID',isEqualTo: staffRegionId)
+        .where('ROUTE_NUMBER',isEqualTo: RoutID)
+        .orderBy('ADDED_DATE', descending: true)
+        .limit(20)
+        .get()
+        .then((value) {
+      if (value.docs.isNotEmpty) {
+        for (var element in value.docs) {
+          Map<String, dynamic> dataMap = element.data() as Map<String, dynamic>;
+
+          String noOfItemsIn = '0';
+          String noOfItemsOut = '0';
+
+          final inventoryStatus = dataMap['INVENTORY_STATUS']?.toString().toUpperCase() ?? '';
+          if (inventoryStatus == 'INVENTORY IN') {
+            noOfItemsIn = dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
+          } else if (inventoryStatus == 'OUT') {
+            noOfItemsOut = dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
+          }
+
+          final int inCount = int.tryParse(noOfItemsIn) ?? 0;
+          final int outCount = int.tryParse(noOfItemsOut) ?? 0;
+          String balance ='0';
+          if(inCount>0&&outCount>0){
+            balance = (inCount - outCount).toString();
+          }
+
+
+          allStoreTransferList.add(
+            AllStoreDetailModel(
+              element.id,
+              dataMap['ADDED_DATE'] != null
+                  ? (dataMap['ADDED_DATE'] as Timestamp).toDate()
+                  : DateTime.now(),
+              dataMap['ADDED_BY_TYPE'] ?? '',
+              dataMap['TRANSFER_TYPE'] ?? '',
+              noOfItemsIn,
+              noOfItemsOut,
+              balance,
+            ),
+          );
+
+          print('Loaded Store Transfer Entry: ${allStoreTransferList.length}');
+        }
+        for (var item in allStoreTransferList) {
+          allRows.add([
+            '${item.date.day.toString().padLeft(2, '0')}/${item.date.month.toString().padLeft(2, '0')}/${item.date.year}',
+            outputTimeFormate.format(item.date).toString(),
+            item.particulars,
+            item.inventryIn,
+            item.inventryOut,
+            item.balance,
+          ]);
+        }
+
+        print(allRows.length.toString()+' MFKRFRKFMRKFRKN ');
+
+        notifyListeners();
+      } else {
+        print('No store transfer records found.');
+      }
+    }).catchError((error) {
+      print('Error fetching store transfers: $error');
+    });
+  }
+
 
 
 }

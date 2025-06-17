@@ -449,6 +449,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                   productProvider.getRouteTransferReports();
                                   productProvider.getExecutiveTransferReports();
                                   productProvider.getWareHouseTransferReports();
+                                  productProvider.fetchAllStoreTransferReport();
 
                                   // Apply filters to refresh the table
                                   productProvider.applyAllFilters();
@@ -837,6 +838,9 @@ class InventoryReportForSMWeb extends StatelessWidget {
           case 'Warehouse':
             selectedValue = productProvider.selectedWarehouseProduct;
             break;
+            case 'All':
+            selectedValue = productProvider.selectedProductAllTransfer;
+            break;
           default:
             selectedValue = null;
         }
@@ -890,6 +894,16 @@ class InventoryReportForSMWeb extends StatelessWidget {
                   case 'Warehouse':
                     productProvider.setSelectedWarehouseProduct(value!);
                     productProvider.getWareHouseTransferReports(productId: value);
+                    break;
+                  case 'All':
+                  case 'All':
+                    final selectedProduct = productProvider.allProducts.firstWhere(
+                          (product) => product.productId == value,
+                    );
+
+                    print(value.toString()+' KFMRKMFRKF  '+selectedProduct.productName);
+                    productProvider.setSelectedAllTransfer(value!);
+                    productProvider.fetchAllStoreTransferReportByProduct(value,selectedProduct.productName);
                     break;
                 }
               },
@@ -1032,6 +1046,7 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                   if (fieldTextEditingController.text.isEmpty) {
                     fieldFocusNode.requestFocus();
                   }
+
                 },
                 decoration: InputDecoration(
                   contentPadding: const EdgeInsets.symmetric(
@@ -1070,6 +1085,10 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
             onSelected: (String selection) {
               provider.selectType(selection);
               provider.applyRouteReportFilters();
+              if(selection!=''){
+                print(selection+' FMKERFR<FM ');
+                provider.routeWiseFilterStoreTrasnferData(selection);
+              }
               FocusScope.of(context).unfocus();
 
             },
