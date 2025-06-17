@@ -320,17 +320,22 @@ class InventoryReportForSMWeb extends StatelessWidget {
             children: [
               IconButton(
                 icon: const Icon(Icons.chevron_left),
-                onPressed: storeProvider.currentPage > 1
-                    ? () => storeProvider.goToPreviousPage()
-                    : null,
+                onPressed:(){
+                if(storeProvider.currentPage > 1){
+                  storeProvider.goToPreviousPage();
+                }
+                },
+
                 color: storeProvider.currentPage > 1 ? Colors.black : Colors.grey,
               ),
               ...pageButtons,
               IconButton(
                 icon: const Icon(Icons.chevron_right),
-                onPressed: storeProvider.currentPage < storeProvider.totalPageStoremanager
-                    ? () => storeProvider.goToNextPage()
-                    : null,
+                onPressed: (){
+                  if(storeProvider.currentPage < storeProvider.totalPageStoremanager){
+                    storeProvider.goToNextPage();
+                    }
+                },
                 color: storeProvider.currentPage < storeProvider.totalPageStoremanager
                     ? Colors.black
                     : Colors.grey,
@@ -956,7 +961,6 @@ class InventoryReportForSMWeb extends StatelessWidget {
                     productProvider.setSelectedWarehouseProduct(value!);
                     productProvider.getWareHouseTransferReports(productId: value);
                     break;
-                  case 'All':
                   case 'All':
                     final selectedProduct = productProvider.allProducts.firstWhere(
                           (product) => product.productId == value,

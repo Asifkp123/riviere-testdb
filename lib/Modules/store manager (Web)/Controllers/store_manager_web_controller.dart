@@ -8261,7 +8261,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         .collection('STOCK_TRANSFER')
         .where('REGION_ID', isEqualTo: staffRegionId)
         .orderBy('ADDED_DATE', descending: true)
-        .limit(20); // 🔁 You may increase this from 1 to 10 or 20 for real pagination
+        .limit(10); // 🔁 You may increase this from 1 to 10 or 20 for real pagination
 
     // 🔁 Decide the query start point
     if ((isNextPage || isJump) && lastDocument != null) {
@@ -8637,7 +8637,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   int totalPageStoremanager=0;
-  int perPageLimit=20;
+  int perPageLimit=10;
   Future<void> calculateTotalPages() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
