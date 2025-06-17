@@ -235,7 +235,11 @@ class InventoryReportForSMWeb extends StatelessWidget {
     final value = Provider.of<StoreManagerWebProvider>(context, listen: false);
     switch (filter) {
       case 'All':
-        return _buildDataTable(allColumns, allRows, context);
+        print(value.allRows.length.toString()+' KFREKJFER ');
+
+        print('Loaded Store Transfer Entry: ${value.allStoreTransferList.length}');
+
+        return _buildDataTable(allColumns, value.allRows, context);
       case 'Inventory In':
         return _buildDataTable(inventoryInColumns, value.inventoryInRows, context);
       case 'Inventory Out':
