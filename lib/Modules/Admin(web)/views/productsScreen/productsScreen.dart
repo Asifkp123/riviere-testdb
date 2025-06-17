@@ -14,13 +14,17 @@ import '../../controllers/dashboardScreenControllerForAdmin.dart';
 import 'addProductScreen.dart';
 
 class ProductScreen extends StatelessWidget {
-  ProductScreen({super.key});
+  String addedByid;
+  String addedBynum;
+  String addedBy;
+  ProductScreen({super.key,required this.addedByid,required this.addedBynum,required this.addedBy});
 
 
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<AdminProvider>(context, listen: false).getAllProducts();
+      Provider.of<AdminProvider>(context, listen: false).getProductCategories();
       Provider.of<AdminProvider>(context, listen: false).getProductsPriceByCategory();
     });
     final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
@@ -228,7 +232,7 @@ class ProductScreen extends StatelessWidget {
                         onPressed: () {
                           proValue.showAddProductScreen();
                           proValue. clearProductForm();
-                          // callNext(AddProductScreen(), context);
+                          callNext(AddProductScreen(addedById: addedByid,addedBy:addedBy ,addedbyNum: addedBynum,), context);
 
                         },
                         height: 50,
@@ -255,8 +259,9 @@ class ProductScreen extends StatelessWidget {
                       final product = proValue.fiveGallonList[index];
                       // Get Dubai prices (or current location)
                       final dubaiPrices = product.getPriceForRegion("Dubai");
+                        print("tehhdghgdhdhgdhgdhdh");
 
-
+                       print(dubaiPrices);
                       return InkWell(
                         onTap: () {
                           proValue.getProductsPriceByCategory();
@@ -299,7 +304,7 @@ class ProductScreen extends StatelessWidget {
                               }
                             ]
                           };
-
+                          print("${product.getPriceForRegion("Dubai")?.price ?? "0.0"}testtttt");
                           callNext(ProductDetailsScreen(
                             productCategoryName: 'Five Gallon Bottle',
                             productId: product.productId,
@@ -601,6 +606,7 @@ class Productcard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print(actualPrize+"Dddddddddddddddd");
     return Container(
       width: 200,
       padding: EdgeInsets.symmetric(horizontal: 15, vertical: 16),
