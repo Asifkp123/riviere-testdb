@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
@@ -34,445 +35,421 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
       body: Consumer<CustomerCareWebMainProvider>(
         builder: (context, provider, child) {
           // Defer state updates for dropdowns to avoid build phase issues
-          if (provider.dateRanges.isNotEmpty &&
-              !provider.dateRanges.contains(provider.selectedWeek)) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              provider.selectCusWeekDate(provider.dateRanges.first);
-            });
-          }
-          if (![
-            "Select Month",
-            "January",
-            "February",
-            "March",
-            "April",
-            "May",
-            "June",
-            "July",
-            "August",
-            "September",
-            "October",
-            "November",
-            "December"
-          ].contains(provider.selectedActivityMonth)) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              provider.selectMonth("Select Month");
-            });
-          }
+
 
           return Column(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: width / 5.5,
-                    height: height / 17,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: grey9B9B),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 6,
-                          spreadRadius: -0.25,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: TextField(
-                      controller: provider.activitySearchController,
-                      decoration: InputDecoration(
-                        prefixIcon: Icon(Icons.search, color: grey9B9B, size: width / 70),
-                        hintText: "Search Customer Name, ID",
-                        hintStyle: TextStyle(color: grey9B9B, fontSize: width / 125),
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT5,
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      elevation: 0,
-                      padding: EdgeInsets.zero,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                    ),
-                    onPressed: () => provider.selectCusFromDate(context),
-                    child: Container(
-                      width: width / 9.3,
-                      height: height / 17,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(color: Colors.grey),
-                        boxShadow: [
-                          BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                          BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                          SizedBox(width: 8),
-                          Text(formatDate(provider.fromDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
-                        ],
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT5,
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      elevation: 0,
-                      padding: EdgeInsets.zero,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                    ),
-                    onPressed: () => provider.selectCusToDate(context),
-                    child: Container(
-                      width: width / 9.3,
-                      height: height / 17,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(color: Colors.grey),
-                        boxShadow: [
-                          BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                          BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                          SizedBox(width: 8),
-                          Text(formatDate(provider.toDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
-                        ],
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT5,
-                  Container(
-                    width: width / 9.3,
-                    height: height / 17,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: Colors.grey),
-                      boxShadow: [
-                        BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                        BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                      ],
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Center(
-                        child: DropdownButtonHideUnderline(
-                          child: DropdownButton2<dynamic>(
-                            iconStyleData: IconStyleData(
-                              icon: Icon(
-                                Icons.keyboard_arrow_down_outlined,
-                                color: cl000000,
-                                size: width / 123.42857,
-                              ),
-                            ),
-                            isExpanded: true,
-                            items: provider.dateRanges.map((item) {
-                              return DropdownMenuItem(
-                                value: item,
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      item,
-                                      style: TextStyle(
-                                        fontSize: width / 125,
-                                        color: cl000000,
-                                      ),
-                                    ),
-                                    const Divider(
-                                      color: clF2F2F2,
-                                      thickness: 1,
-                                    ),
-                                  ],
-                                ),
-                              );
-                            }).toList(),
-                            value: provider.selectedWeek,
-                            onChanged: (value) {
-                              provider.selectCusWeekDate(value);
-                              provider.weekClear();
-                            },
-                            buttonStyleData: ButtonStyleData(
-                              width: width / 8,
-                            ),
-                            dropdownStyleData: DropdownStyleData(
-                              maxHeight: height / 3,
-                            ),
-                            menuItemStyleData: MenuItemStyleData(
-                              height: height / 12,
-                            ),
-                            selectedItemBuilder: (BuildContext context) {
-                              return provider.dateRanges.map((item) {
-                                return Container(
-                                  alignment: Alignment.centerLeft,
-                                  child: Text(
-                                    item,
-                                    style: GoogleFonts.poppins(
-                                      color: provider.selectedWeek == "Select Week" ? clB4B4B4 : cl000000,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: width / 125,
-                                    ),
-                                  ),
-                                );
-                              }).toList();
-                            },
-                            onMenuStateChange: (isOpen) {
-                              if (!isOpen) {}
-                            },
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT5,
-                  Container(
-                    width: width / 9.3,
-                    height: height / 17,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: Colors.grey),
-                      boxShadow: [
-                        BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                        BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                      ],
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Center(
-                        child: DropdownButtonHideUnderline(
-                          child: DropdownButton2<dynamic>(
-                            iconStyleData: IconStyleData(
-                              icon: Icon(
-                                Icons.keyboard_arrow_down_outlined,
-                                color: cl000000,
-                                size: width / 120,
-                              ),
-                            ),
-                            isExpanded: true,
-                            items: [
-                              "Select Month",
-                              "January",
-                              "February",
-                              "March",
-                              "April",
-                              "May",
-                              "June",
-                              "July",
-                              "August",
-                              "September",
-                              "October",
-                              "November",
-                              "December"
-                            ].map((item) {
-                              return DropdownMenuItem(
-                                value: item,
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      item,
-                                      style: TextStyle(
-                                        fontSize: width / 125,
-                                        color: cl000000,
-                                      ),
-                                    ),
-                                    const Divider(
-                                      color: clF2F2F2,
-                                      thickness: 1,
-                                    ),
-                                  ],
-                                ),
-                              );
-                            }).toList(),
-                            value: provider.selectedActivityMonth,
-                            onChanged: (value) {
-                              provider.selectMonth(value);
-                              provider.monthClear();
-                            },
-                            buttonStyleData: ButtonStyleData(
-                              height: height / 5,
-                              width: width / 8,
-                            ),
-                            dropdownStyleData: DropdownStyleData(
-                              maxHeight: height / 3,
-                            ),
-                            menuItemStyleData: const MenuItemStyleData(),
-                            selectedItemBuilder: (BuildContext context) {
-                              return [
-                                "Select Month",
-                                "January",
-                                "February",
-                                "March",
-                                "April",
-                                "May",
-                                "June",
-                                "July",
-                                "August",
-                                "September",
-                                "October",
-                                "November",
-                                "December"
-                              ].map((item) {
-                                return Container(
-                                  height: height / 18,
-                                  alignment: Alignment.centerLeft,
-                                  child: Text(
-                                    item,
-                                    style: GoogleFonts.poppins(
-                                      color: provider.selectedActivityMonth == "Select Month" ? clB4B4B4 : cl000000,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: width / 125,
-                                    ),
-                                  ),
-                                );
-                              }).toList();
-                            },
-                            onMenuStateChange: (isOpen) {
-                              if (!isOpen) {}
-                            },
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT5,
-                  buildDropdownField(
-                    'Select region',
-                    provider.activityRegionList.map((e) => e.regionName).toList(),
-                    provider.selectedActivityRegion,
-                        (value) {
-                      provider.selectedActivityRegionn = value;
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        provider.fetchRoutesByRegion(value!);
-                      });
-                      print("Selected status: $value");
-                    },
-                    width / 9.3,
-                    height / 17,
-                    baseIconSize,
-                    baseFontSize,
-                  ),
-                  sizedBoxWT5,
-                  buildDropdownField(
-                    'Select Route',
-                    provider.routeList,
-                    provider.selectedActivityRoute,
-                        (value) {
-                      provider.selectedActivityRoutee = value;
-                      print("Selected status: $value");
-                    },
-                    width / 9.3,
-                    height / 17,
-                    baseIconSize,
-                    baseFontSize,
-                  ),
-                  sizedBoxWT5,
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      elevation: 0,
-                      padding: EdgeInsets.zero,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                    ),
-                    onPressed: () {
-                      provider.fetchInitalActivitySearch("SHIFT_LOCATION");
-                    },
-                    child: Container(
-                      width: width / 10.5,
-                      height: height / 17,
-                      decoration: BoxDecoration(
-                        color: blue3F9D,
-                        borderRadius: BorderRadius.circular(28),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 6,
-                            spreadRadius: -0.25,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.search, color: whiteFFFF, size: width / 50),
-                          sizedBoxWT5,
-                          Text_Widget(
-                            text: "Search",
-                            fontSize: width / 118,
-                            fontweight: wt500,
-                            color: Colors.white,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT5,
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      elevation: 0,
-                      padding: EdgeInsets.zero,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                    ),
-                    onPressed: () {
-                      provider.resetAndFetchActivities("SHIFT_LOCATION");
-                    },
-                    child: Container(
-                      width: width / 38,
-                      height: height / 17,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: blue3F9D,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 6,
-                            spreadRadius: -0.25,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Icon(Icons.replay, color: whiteFFFF, size: width / 50),
-                    ),
-                  ),
-                ],
-              ),
-              sizedBoxHT16,
+              // Row(
+              //   children: [
+              //     Container(
+              //       width: width / 5.5,
+              //       height: height / 17,
+              //       decoration: BoxDecoration(
+              //         borderRadius: BorderRadius.circular(30),
+              //         border: Border.all(color: grey9B9B),
+              //         boxShadow: [
+              //           BoxShadow(
+              //             color: Colors.black.withOpacity(0.1),
+              //             blurRadius: 4,
+              //             offset: const Offset(0, 2),
+              //           ),
+              //           BoxShadow(
+              //             color: Colors.black.withOpacity(0.2),
+              //             blurRadius: 6,
+              //             spreadRadius: -0.25,
+              //             offset: const Offset(0, 4),
+              //           ),
+              //         ],
+              //       ),
+              //       child: TextField(
+              //         controller: provider.activitySearchController,
+              //         decoration: InputDecoration(
+              //           prefixIcon: Icon(Icons.search, color: grey9B9B, size: width / 70),
+              //           hintText: "Search Customer Name, ID",
+              //           hintStyle: TextStyle(color: grey9B9B, fontSize: width / 125),
+              //           filled: true,
+              //           fillColor: Colors.white,
+              //           border: OutlineInputBorder(
+              //             borderRadius: BorderRadius.circular(30),
+              //             borderSide: BorderSide.none,
+              //           ),
+              //         ),
+              //       ),
+              //     ),
+              //     sizedBoxWT5,
+              //     ElevatedButton(
+              //       style: ElevatedButton.styleFrom(
+              //         elevation: 0,
+              //         padding: EdgeInsets.zero,
+              //         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+              //       ),
+              //       onPressed: () => provider.selectCusFromDate(context),
+              //       child: Container(
+              //         width: width / 9.3,
+              //         height: height / 17,
+              //         decoration: BoxDecoration(
+              //           color: Colors.white,
+              //           borderRadius: BorderRadius.circular(30),
+              //           border: Border.all(color: Colors.grey),
+              //           boxShadow: [
+              //             BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+              //             BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+              //           ],
+              //         ),
+              //         child: Row(
+              //           mainAxisAlignment: MainAxisAlignment.center,
+              //           children: [
+              //             Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
+              //             SizedBox(width: 8),
+              //             Text(formatDate(provider.fromDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
+              //           ],
+              //         ),
+              //       ),
+              //     ),
+              //     sizedBoxWT5,
+              //     ElevatedButton(
+              //       style: ElevatedButton.styleFrom(
+              //         elevation: 0,
+              //         padding: EdgeInsets.zero,
+              //         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+              //       ),
+              //       onPressed: () => provider.selectCusToDate(context),
+              //       child: Container(
+              //         width: width / 9.3,
+              //         height: height / 17,
+              //         decoration: BoxDecoration(
+              //           color: Colors.white,
+              //           borderRadius: BorderRadius.circular(30),
+              //           border: Border.all(color: Colors.grey),
+              //           boxShadow: [
+              //             BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+              //             BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+              //           ],
+              //         ),
+              //         child: Row(
+              //           mainAxisAlignment: MainAxisAlignment.center,
+              //           children: [
+              //             Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
+              //             SizedBox(width: 8),
+              //             Text(formatDate(provider.toDate), style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
+              //           ],
+              //         ),
+              //       ),
+              //     ),
+              //     sizedBoxWT5,
+              //     Container(
+              //       width: width / 9.3,
+              //       height: height / 17,
+              //       decoration: BoxDecoration(
+              //         color: Colors.white,
+              //         borderRadius: BorderRadius.circular(30),
+              //         border: Border.all(color: Colors.grey),
+              //         boxShadow: [
+              //           BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+              //           BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+              //         ],
+              //       ),
+              //       child: Padding(
+              //         padding: const EdgeInsets.symmetric(horizontal: 10),
+              //         child: Center(
+              //           child: DropdownButtonHideUnderline(
+              //             child: DropdownButton2<dynamic>(
+              //               iconStyleData: IconStyleData(
+              //                 icon: Icon(
+              //                   Icons.keyboard_arrow_down_outlined,
+              //                   color: cl000000,
+              //                   size: width / 123.42857,
+              //                 ),
+              //               ),
+              //               isExpanded: true,
+              //               items: provider.dateRanges.map((item) {
+              //                 return DropdownMenuItem(
+              //                   value: item,
+              //                   child: Column(
+              //                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //                     crossAxisAlignment: CrossAxisAlignment.start,
+              //                     children: [
+              //                       Text(
+              //                         item,
+              //                         style: TextStyle(
+              //                           fontSize: width / 125,
+              //                           color: cl000000,
+              //                         ),
+              //                       ),
+              //                       const Divider(
+              //                         color: clF2F2F2,
+              //                         thickness: 1,
+              //                       ),
+              //                     ],
+              //                   ),
+              //                 );
+              //               }).toList(),
+              //               value: provider.selectedWeek,
+              //               onChanged: (value) {
+              //                 provider.selectCusWeekDate(value);
+              //                 provider.weekClear();
+              //               },
+              //               buttonStyleData: ButtonStyleData(
+              //                 width: width / 8,
+              //               ),
+              //               dropdownStyleData: DropdownStyleData(
+              //                 maxHeight: height / 3,
+              //               ),
+              //               menuItemStyleData: MenuItemStyleData(
+              //                 height: height / 12,
+              //               ),
+              //               selectedItemBuilder: (BuildContext context) {
+              //                 return provider.dateRanges.map((item) {
+              //                   return Container(
+              //                     alignment: Alignment.centerLeft,
+              //                     child: Text(
+              //                       item,
+              //                       style: GoogleFonts.poppins(
+              //                         color: provider.selectedWeek == "Select Week" ? clB4B4B4 : cl000000,
+              //                         fontWeight: FontWeight.w500,
+              //                         fontSize: width / 125,
+              //                       ),
+              //                     ),
+              //                   );
+              //                 }).toList();
+              //               },
+              //               onMenuStateChange: (isOpen) {
+              //                 if (!isOpen) {}
+              //               },
+              //             ),
+              //           ),
+              //         ),
+              //       ),
+              //     ),
+              //     sizedBoxWT5,
+              //     Container(
+              //       width: width / 9.3,
+              //       height: height / 17,
+              //       decoration: BoxDecoration(
+              //         color: Colors.white,
+              //         borderRadius: BorderRadius.circular(30),
+              //         border: Border.all(color: Colors.grey),
+              //         boxShadow: [
+              //           BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+              //           BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+              //         ],
+              //       ),
+              //       child: Padding(
+              //         padding: const EdgeInsets.symmetric(horizontal: 10),
+              //         child: Center(
+              //           child: DropdownButtonHideUnderline(
+              //             child: DropdownButton2<dynamic>(
+              //               iconStyleData: IconStyleData(
+              //                 icon: Icon(
+              //                   Icons.keyboard_arrow_down_outlined,
+              //                   color: cl000000,
+              //                   size: width / 120,
+              //                 ),
+              //               ),
+              //               isExpanded: true,
+              //               items: [
+              //                 "Select Month",
+              //                 "January",
+              //                 "February",
+              //                 "March",
+              //                 "April",
+              //                 "May",
+              //                 "June",
+              //                 "July",
+              //                 "August",
+              //                 "September",
+              //                 "October",
+              //                 "November",
+              //                 "December"
+              //               ].map((item) {
+              //                 return DropdownMenuItem(
+              //                   value: item,
+              //                   child: Column(
+              //                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //                     crossAxisAlignment: CrossAxisAlignment.start,
+              //                     children: [
+              //                       Text(
+              //                         item,
+              //                         style: TextStyle(
+              //                           fontSize: width / 125,
+              //                           color: cl000000,
+              //                         ),
+              //                       ),
+              //                       const Divider(
+              //                         color: clF2F2F2,
+              //                         thickness: 1,
+              //                       ),
+              //                     ],
+              //                   ),
+              //                 );
+              //               }).toList(),
+              //               value: provider.selectedActivityMonth,
+              //               onChanged: (value) {
+              //                 provider.selectMonth(value);
+              //                 provider.monthClear();
+              //               },
+              //               buttonStyleData: ButtonStyleData(
+              //                 height: height / 5,
+              //                 width: width / 8,
+              //               ),
+              //               dropdownStyleData: DropdownStyleData(
+              //                 maxHeight: height / 3,
+              //               ),
+              //               menuItemStyleData: const MenuItemStyleData(),
+              //               selectedItemBuilder: (BuildContext context) {
+              //                 return [
+              //                   "Select Month",
+              //                   "January",
+              //                   "February",
+              //                   "March",
+              //                   "April",
+              //                   "May",
+              //                   "June",
+              //                   "July",
+              //                   "August",
+              //                   "September",
+              //                   "October",
+              //                   "November",
+              //                   "December"
+              //                 ].map((item) {
+              //                   return Container(
+              //                     height: height / 18,
+              //                     alignment: Alignment.centerLeft,
+              //                     child: Text(
+              //                       item,
+              //                       style: GoogleFonts.poppins(
+              //                         color: provider.selectedActivityMonth == "Select Month" ? clB4B4B4 : cl000000,
+              //                         fontWeight: FontWeight.w500,
+              //                         fontSize: width / 125,
+              //                       ),
+              //                     ),
+              //                   );
+              //                 }).toList();
+              //               },
+              //               onMenuStateChange: (isOpen) {
+              //                 if (!isOpen) {}
+              //               },
+              //             ),
+              //           ),
+              //         ),
+              //       ),
+              //     ),
+              //     sizedBoxWT5,
+              //     buildDropdownField(
+              //       'Select region',
+              //       provider.activityRegionList.map((e) => e.regionName).toList(),
+              //       provider.selectedActivityRegion,
+              //           (value) {
+              //         provider.selectedActivityRegionn = value;
+              //         WidgetsBinding.instance.addPostFrameCallback((_) {
+              //           provider.fetchRoutesByRegion(value!);
+              //         });
+              //         print("Selected status: $value");
+              //       },
+              //       width / 9.3,
+              //       height / 17,
+              //       baseIconSize,
+              //       baseFontSize,
+              //     ),
+              //     sizedBoxWT5,
+              //     buildDropdownField(
+              //       'Select Route',
+              //       provider.routeList,
+              //       provider.selectedActivityRoute,
+              //           (value) {
+              //         provider.selectedActivityRoutee = value;
+              //         print("Selected status: $value");
+              //       },
+              //       width / 9.3,
+              //       height / 17,
+              //       baseIconSize,
+              //       baseFontSize,
+              //     ),
+              //     sizedBoxWT5,
+              //     ElevatedButton(
+              //       style: ElevatedButton.styleFrom(
+              //         elevation: 0,
+              //         padding: EdgeInsets.zero,
+              //         shape: RoundedRectangleBorder(
+              //           borderRadius: BorderRadius.circular(30),
+              //         ),
+              //       ),
+              //       onPressed: () {
+              //         provider.fetchInitalActivitySearch("SHIFT_LOCATION");
+              //       },
+              //       child: Container(
+              //         width: width / 10.5,
+              //         height: height / 17,
+              //         decoration: BoxDecoration(
+              //           color: blue3F9D,
+              //           borderRadius: BorderRadius.circular(28),
+              //           boxShadow: [
+              //             BoxShadow(
+              //               color: Colors.black.withOpacity(0.1),
+              //               blurRadius: 4,
+              //               offset: const Offset(0, 2),
+              //             ),
+              //             BoxShadow(
+              //               color: Colors.black.withOpacity(0.2),
+              //               blurRadius: 6,
+              //               spreadRadius: -0.25,
+              //               offset: const Offset(0, 4),
+              //             ),
+              //           ],
+              //         ),
+              //         child: Row(
+              //           mainAxisAlignment: MainAxisAlignment.center,
+              //           children: [
+              //             Icon(Icons.search, color: whiteFFFF, size: width / 50),
+              //             sizedBoxWT5,
+              //             Text_Widget(
+              //               text: "Search",
+              //               fontSize: width / 118,
+              //               fontweight: wt500,
+              //               color: Colors.white,
+              //             ),
+              //           ],
+              //         ),
+              //       ),
+              //     ),
+              //     sizedBoxWT5,
+              //     ElevatedButton(
+              //       style: ElevatedButton.styleFrom(
+              //         elevation: 0,
+              //         padding: EdgeInsets.zero,
+              //         shape: RoundedRectangleBorder(
+              //           borderRadius: BorderRadius.circular(30),
+              //         ),
+              //       ),
+              //       onPressed: () {
+              //         provider.resetAndFetchActivities("SHIFT_LOCATION");
+              //       },
+              //       child: Container(
+              //         width: width / 38,
+              //         height: height / 17,
+              //         decoration: BoxDecoration(
+              //           shape: BoxShape.circle,
+              //           color: blue3F9D,
+              //           boxShadow: [
+              //             BoxShadow(
+              //               color: Colors.black.withOpacity(0.1),
+              //               blurRadius: 4,
+              //               offset: const Offset(0, 2),
+              //             ),
+              //             BoxShadow(
+              //               color: Colors.black.withOpacity(0.2),
+              //               blurRadius: 6,
+              //               spreadRadius: -0.25,
+              //               offset: const Offset(0, 4),
+              //             ),
+              //           ],
+              //         ),
+              //         child: Icon(Icons.replay, color: whiteFFFF, size: width / 50),
+              //       ),
+              //     ),
+              //   ],
+              // ),
+              // sizedBoxHT16,
               Consumer<CustomerCareWebMainProvider>(
                 builder: (context, val, child) {
                   int verifiedCustomerCount = val.activityList.where((activity) => activity.customerStatus.trim().toLowerCase() == "verified").length;
@@ -951,9 +928,10 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                   tableCellText(activity.customerCategory, width, height),
                                                   tableCellText(activity.customerName, width, height),
                                                   tableCellText(activity.customerId, width, height),
-                                                  tableCellText("+ ${activity.customerPhoneNumber}", width, height),
+                                                  tableCellText("${activity.customerPhoneNumber[0]}", width, height),
                                                   tableCellText(activity.deliveryDay, width, height),
-                                                  tableCellText(activity.dsrShift, width, height),
+                                                  tableCellText(activity.dsrBottles, width, height),
+                                                  // tableCellText(activity.dsrBottles, width, height),
                                                   tableCellText(activity.customerRegion, width, height),
                                                   tableCellText(activity.customerRoute, width, height),
                                                   tableCellText(activity.customerBuildingName, width, height),
@@ -963,7 +941,21 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                   tableCellText(activity.time, width, height),
                                                   tableCellText(activity.shiftedRegion, width, height),
                                                   tableCellText(activity.shiftedRoute, width, height),
-                                                  tableCellText("${activity.shiftedStreet}, ${activity.shiftedLandmark}", width, height),
+                                                  tableCellTextBlue(
+                                                    "${activity.shiftedStreet}, ${activity.shiftedLandmark}",
+                                                    width,
+                                                    height,
+                                                    onTap: () async {
+                                                      final lat = activity.shiftedLocLat;
+                                                      final lng = activity.shiftedLocLong;
+                                                      final googleMapsUrl = 'https://www.google.com/maps/search/?api=1&query=$lat,$lng';
+                                                      if (await canLaunch(googleMapsUrl)) {
+                                                        await launch(googleMapsUrl);
+                                                      } else {
+                                                        print('Could not launch Google Maps');
+                                                      }
+                                                    },
+                                                  ),
                                                   tableCellText(activity.shiftedLandmark, width, height),
                                                   tableCellText(activity.shiftedBuildingName, width, height),
                                                   tableCellText(activity.shiftedFloor, width, height),
@@ -1082,7 +1074,25 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
       ),
     );
   }
-
+  Widget tableCellTextBlue(String text, double width, double height, {double? customHeight, VoidCallback? onTap}) {
+    return TableCell(
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          alignment: Alignment.centerLeft,
+          height: customHeight ?? height / 15,
+          child: Text(
+            text,
+            style: GoogleFonts.poppins(
+              color: Colors.blue,
+              fontWeight: FontWeight.w500,
+              fontSize: width / 135,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
   String formatDate(DateTime? date) {
     return date != null ? "${date.day}/${date.month}/${date.year}" : "Select Date";
   }

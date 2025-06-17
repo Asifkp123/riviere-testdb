@@ -255,50 +255,110 @@ class InventoryReportForSMWeb extends StatelessWidget {
     }
   }
 
-  Widget _buildPagination() {
-    return Container(
-      decoration: const BoxDecoration(
-        color: whiteFFFF,
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x1F000000),
-            offset: Offset(0, -1),
-            blurRadius: 16.6,
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          IconButton(
-            icon: const Icon(Icons.chevron_left),
-            onPressed: () {},
-            color: Colors.grey,
-          ),
-          for (int i = 1; i <= 5; i++)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: TextButton(
-                onPressed: () {},
-                child: Text(
-                  '$i',
-                  style: TextStyle(
-                    color: i == 1 ? const Color(0xFF3F9DE0) : Colors.grey,
-                  ),
-                ),
+  Widget _buildPagination(BuildContext context) {
+    return Consumer<StoreManagerWebProvider>(
+      builder: (context, storeProvider, child) {
+        int currentPage = storeProvider.currentPage;
+        int totalPageStoremanager = storeProvider.totalPageStoremanager;
+        if (totalPageStoremanager == 0) {
+          return const SizedBox(); // or show a loading indicator
+        }
+        // Determine the start and end page numbers to show
+        int startPage = (currentPage - 2).clamp(1, totalPageStoremanager);
+        int endPage = (currentPage + 2).clamp(1, totalPageStoremanager);
+
+        if (currentPage <= 2) {
+          endPage = (5).clamp(1, totalPageStoremanager);
+        } else if (currentPage >= totalPageStoremanager - 1) {
+          startPage = (totalPageStoremanager - 4).clamp(1, totalPageStoremanager);
+        }
+
+        List<Widget> pageButtons = [];
+
+        // Add first page + ellipsis if needed
+        if (startPage > 1) {
+          pageButtons.add(_pageButton(storeProvider, 1));
+          if (startPage > 2) {
+            pageButtons.add(const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4),
+              child: Text('...', style: TextStyle(color: Colors.grey)),
+            ));
+          }
+        }
+
+        // Add main page numbers
+        for (int i = startPage; i <= endPage; i++) {
+          pageButtons.add(_pageButton(storeProvider, i));
+        }
+
+        // Add ellipsis + last page if needed
+        if (endPage < totalPageStoremanager) {
+          if (endPage < totalPageStoremanager - 1) {
+            pageButtons.add(const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4),
+              child: Text('...', style: TextStyle(color: Colors.grey)),
+            ));
+          }
+          pageButtons.add(_pageButton(storeProvider, totalPageStoremanager));
+        }
+
+        print(storeProvider.currentPage.toString()+' FL<ERFELF ' + storeProvider.totalPageStoremanager.toString());
+        return Container(
+          decoration: const BoxDecoration(
+            color: whiteFFFF,
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x1F000000),
+                offset: Offset(0, -1),
+                blurRadius: 16.6,
               ),
-            ),
-          const Text('...', style: TextStyle(color: Colors.grey)),
-          TextButton(
-            onPressed: () {},
-            child: const Text('35', style: TextStyle(color: Colors.grey)),
+            ],
           ),
-          IconButton(
-            icon: const Icon(Icons.chevron_right),
-            onPressed: () {},
-            color: Colors.grey,
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.chevron_left),
+                onPressed: storeProvider.currentPage > 1
+                    ? () => storeProvider.goToPreviousPage()
+                    : null,
+                color: storeProvider.currentPage > 1 ? Colors.black : Colors.grey,
+              ),
+              ...pageButtons,
+              IconButton(
+                icon: const Icon(Icons.chevron_right),
+                onPressed: storeProvider.currentPage < storeProvider.totalPageStoremanager
+                    ? () => storeProvider.goToNextPage()
+                    : null,
+                color: storeProvider.currentPage < storeProvider.totalPageStoremanager
+                    ? Colors.black
+                    : Colors.grey,
+              ),
+            ],
           ),
-        ],
+        );
+      },
+    );
+  }
+
+// Helper method for page button
+  Widget _pageButton(StoreManagerWebProvider provider, int page) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: TextButton(
+        onPressed: (){
+          print('Clicked on Text ');
+        },
+        // onPressed: () => provider.jumpToPage(page),
+        child: Text(
+          '$page',
+          style: TextStyle(
+            color: provider.currentPage == page
+                ? const Color(0xFF3F9DE0)
+                : Colors.grey,
+          ),
+        ),
       ),
     );
   }
@@ -319,7 +379,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
               ),
             ),
             child: Consumer<StoreManagerWebProvider>(
-              builder: (context, filterProvider, child) {
+              builder: (context11, filterProvider, child) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -430,6 +490,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                   dateProvider.clearDateFiltersCurrentReportInventoryOut();
                                   dateProvider.clearDateFiltersCurrentReportRoute();
                                   dateProvider.clearDateFiltersCurrentReportWareHouse();
+                                  dateProvider.clearAllTransferDateFilters();
                                   dateProvider.clearDateFiltersExecutiveReport();
 
                                   // Clear dropdown selections
@@ -448,6 +509,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                   productProvider.getRouteTransferReports();
                                   productProvider.getExecutiveTransferReports();
                                   productProvider.getWareHouseTransferReports();
+                                  productProvider. calculateTotalPages();
+                                  productProvider.fetchAllStoreTransferReport();
 
                                   // Apply filters to refresh the table
                                   productProvider.applyAllFilters();
@@ -529,7 +592,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                     // Pagination
                     Padding(
                       padding: const EdgeInsets.all(16),
-                      child: _buildPagination(),
+                      child: _buildPagination(context),
                     ),
                   ],
                 );
@@ -551,9 +614,11 @@ class InventoryReportForSMWeb extends StatelessWidget {
         final productProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
 
         DateTime initialDate;
+        DateTime finalDate;
         DateTime firstDate = DateTime(2000);
         DateTime lastDate = DateTime.now(); // Restrict to today or earlier
 
+        print(productProvider.selectedFilter+' KFJERFERKF ');
         // Handle initialDate based on the currently selected filter
         if (productProvider.selectedFilter == "SalesExecutive") {
           if (isFromDate) {
@@ -561,31 +626,36 @@ class InventoryReportForSMWeb extends StatelessWidget {
           } else {
             initialDate = dateProvider.toDateExecutiveReport ?? DateTime.now();
           }
-        } else if (productProvider.selectedFilter == "Warehouse") {
+        }
+        else if (productProvider.selectedFilter == "Warehouse") {
           if (isFromDate) {
             initialDate = dateProvider.fromDateCurrentReportWareHouse ?? DateTime.now();
           } else {
             initialDate = dateProvider.toDateCurrentReportWareHouse ?? DateTime.now();
           }
-        } else if (productProvider.selectedFilter == "Route") {
+        }
+        else if (productProvider.selectedFilter == "Route") {
           if (isFromDate) {
             initialDate = dateProvider.fromDateCurrentReportRoute ?? DateTime.now();
           } else {
             initialDate = dateProvider.toDateCurrentReportRoute ?? DateTime.now();
           }
-        } else if (productProvider.selectedFilter == "Inventory In") {
+        }
+        else if (productProvider.selectedFilter == "Inventory In") {
           if (isFromDate) {
             initialDate = dateProvider.fromDateCurrentReportInventoryIn ?? DateTime.now();
           } else {
             initialDate = dateProvider.toDateCurrentReportInventoryIn ?? DateTime.now();
           }
-        } else if (productProvider.selectedFilter == "Inventory Out") {
+        }
+        else if (productProvider.selectedFilter == "Inventory Out") {
           if (isFromDate) {
             initialDate = dateProvider.fromDateCurrentReportInventoryOut ?? DateTime.now();
           } else {
             initialDate = dateProvider.toDateCurrentReportInventoryOut ?? DateTime.now();
           }
-        } else {
+        }
+        else {
           initialDate = DateTime.now();
         }
 
@@ -656,6 +726,12 @@ class InventoryReportForSMWeb extends StatelessWidget {
             } else {
               dateProvider.setToDateCurrentReportInventoryOut(selectedDate);
             }
+          } else if (productProvider.selectedFilter == "All") {
+            if (isFromDate) {
+              dateProvider.setAllTransferFromDate(selectedDate);
+            } else {
+              dateProvider.setAllTransferToDate(selectedDate);
+            }
           }
 
           // Apply filters based on the selected category
@@ -675,7 +751,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
       child: Consumer<StoreManagerWebProvider>(
         builder: (context, dateProvider, child) {
           String displayText = label;
-          final dateFormatter = DateFormat('MM/dd/yyyy');
+          final dateFormatter = DateFormat('dd/MM/yyyy');
           final productProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
 
           // Display the appropriate date based on the selected filter
@@ -708,6 +784,12 @@ class InventoryReportForSMWeb extends StatelessWidget {
               displayText = dateFormatter.format(dateProvider.fromDateCurrentReportInventoryOut!);
             } else if (!isFromDate && dateProvider.toDateCurrentReportInventoryOut != null) {
               displayText = dateFormatter.format(dateProvider.toDateCurrentReportInventoryOut!);
+            }
+          } else if (productProvider.selectedFilter == "All") {
+            if (isFromDate && dateProvider.transferAlReporFromDate != null) {
+              displayText = dateFormatter.format(dateProvider.transferAlReporFromDate!);
+            } else if (!isFromDate && dateProvider.transferAlReporToDate != null) {
+              displayText = dateFormatter.format(dateProvider.transferAlReporToDate!);
             }
           }
 
@@ -817,6 +899,9 @@ class InventoryReportForSMWeb extends StatelessWidget {
           case 'Warehouse':
             selectedValue = productProvider.selectedWarehouseProduct;
             break;
+            case 'All':
+            selectedValue = productProvider.selectedProductAllTransfer;
+            break;
           default:
             selectedValue = null;
         }
@@ -870,6 +955,16 @@ class InventoryReportForSMWeb extends StatelessWidget {
                   case 'Warehouse':
                     productProvider.setSelectedWarehouseProduct(value!);
                     productProvider.getWareHouseTransferReports(productId: value);
+                    break;
+                  case 'All':
+                  case 'All':
+                    final selectedProduct = productProvider.allProducts.firstWhere(
+                          (product) => product.productId == value,
+                    );
+
+                    print(value.toString()+' KFMRKMFRKF  '+selectedProduct.productName);
+                    productProvider.setSelectedAllTransfer(value!);
+                    productProvider.fetchAllStoreTransferReportByProduct(value,selectedProduct.productName);
                     break;
                 }
               },
@@ -1012,6 +1107,7 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                   if (fieldTextEditingController.text.isEmpty) {
                     fieldFocusNode.requestFocus();
                   }
+
                 },
                 decoration: InputDecoration(
                   contentPadding: const EdgeInsets.symmetric(
@@ -1050,6 +1146,10 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
             onSelected: (String selection) {
               provider.selectType(selection);
               provider.applyRouteReportFilters();
+              if(selection!=''){
+                print(selection+' FMKERFR<FM ');
+                provider.routeWiseFilterStoreTrasnferData(selection);
+              }
               FocusScope.of(context).unfocus();
 
             },
