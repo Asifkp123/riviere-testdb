@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 
 import '../../../Constants/myColors.dart';
+import '../../../Models/newProductModel.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../../Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
 import 'calenderWidgetforCustomerCareManager.dart';
@@ -172,6 +173,85 @@ Widget buildDropdownField(
     ),
   );
 }
+Widget buildProductDropdownField(
+    String label,
+    List<ProductSelection> items,
+    ValueNotifier<ProductSelection?> selectedValueNotifier,
+    Function(ProductSelection?) onChanged,
+    double width,
+    double height,
+    double fontSize,
+    double iconSize,
+    ) {
+  return Container(
+    width: width,
+    height: height,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(30),
+      color: Colors.white,
+      border: Border.all(color: const Color(0xFF9B9B9B)),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.1),
+          blurRadius: 4,
+          offset: const Offset(0, 2),
+        ),
+        BoxShadow(
+          color: Colors.black.withOpacity(0.2),
+          blurRadius: 6,
+          spreadRadius: -0.25,
+          offset: const Offset(0, 4),
+        ),
+      ],
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: ValueListenableBuilder<ProductSelection?>(
+            valueListenable: selectedValueNotifier,
+            builder: (context, selectedValue, child) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                child: DropdownButton<ProductSelection>(
+                  hint: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: fontSize,
+                      color: Colors.black,
+                    ),
+                  ),
+                  value: selectedValue,
+                  isExpanded: true,
+                  underline: Container(),
+                  icon: Icon(Icons.keyboard_arrow_down, size: iconSize),
+                  onChanged: (ProductSelection? value) {
+                    selectedValueNotifier.value = value;
+                    onChanged(value);
+                  },
+                  items: items.map((ProductSelection item) {
+                    return DropdownMenuItem<ProductSelection>(
+                      value: item,
+                      child: Text(
+                        item.productName,
+                        style: TextStyle(
+                          fontSize: fontSize,
+                          color: Colors.black,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+
 Widget buildDropdownFieldService(
     String label,
     List<String> items,

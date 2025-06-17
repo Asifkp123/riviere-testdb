@@ -799,7 +799,8 @@ String selectedCustomerRegion="";
       String mainIssue = map["MAIN_ISSUE"]?.toString() ?? "-";
       String phoneOrderStatus = map["PHONE_ORDER_STATUS"]?.toString() ?? "-";
       String phoneOrderPaymentStatus = map["PHONE_ORDER_PAYMENT_STATUS"]?.toString() ?? "-";
-
+      double shiftLocLat =(map["SHIFTED_STREET_LAT"]) ??0;
+      double shiftLocLong =(map["SHIFTED_STREET_LONG"]) ??0;
 
       // Add to activityLogsList
       activityLogsList.add(ActivityModel(
@@ -875,6 +876,10 @@ String selectedCustomerRegion="";
         map["CUSTOMER_PHONE"],
         map["SHIFTING_LOCATION"]?.toString()??"No Location selected",
         map["CANCELLATION_REASON"]??"",
+        shiftLocLat,
+        shiftLocLong,
+
+
       ));
 
       print("Processed document: ${map["CUSTOMER_ID"] ?? "Unknown"}");

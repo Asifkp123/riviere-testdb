@@ -93,3 +93,15 @@ class ProductPrice {
     };
   }
 }
+
+
+    class ProductSelection {
+       String productId;
+       String productName;
+
+      ProductSelection({
+        required this.productId,
+        required this.productName,
+      });
+    }
+

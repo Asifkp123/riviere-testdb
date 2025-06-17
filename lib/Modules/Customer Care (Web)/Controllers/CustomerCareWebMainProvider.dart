@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 // import 'dart:html' as html;
 
@@ -319,6 +320,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             }
         };
       }
+      List< String>productIdLists=[];
+      List<String> convertProductsid(List<SelectedProduct> products) {
+          for (var product in products){
+        productIdLists.add(product.productID!) ;
+        }
+        return productIdLists;
+      }
 
       // Fetch customer data
       final customerDoc = await FirebaseFirestore.instance
@@ -333,6 +341,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'DELIVERY_DATE': formattedDate,
         'DELIVERY_DATE_MILLIES': selectedDate,
         'PRODUCTS': convertProductsToMap(selectedProductsForCC),
+        'PRODUCTS_IDS': convertProductsid(selectedProductsForCC),
         'DOCUMENT_IMAGE': '',
         'URGENT_ORDER': isUrgentOrderSelected ? 'Yes' : 'No',
         'PAYMENT_TYPE': _radioVal,
@@ -3738,7 +3747,18 @@ print("key   $key");
     notifyListeners();
   }
 
-  void setActivityToDate(DateTime? date) {
+  void setActivityAllDate(dynamic args) {
+    fromDate = args.value.startDate;
+    toDate = args.value.endDate;
+    notifyListeners();
+  }
+ void setActivityAllDateClear() {
+   fromDate = null;
+   toDate = null;
+    notifyListeners();
+  }
+
+ void setActivityToDate(DateTime? date) {
     toDate = date;
     notifyListeners();
   }
@@ -4130,7 +4150,6 @@ print("key   $key");
   }
 
   void fetchInitalActivitySearch(String type) {
-    print(type + "sadfds");
     // Set some initial filter values
 
     // Apply the filter and fetch data
@@ -4162,6 +4181,12 @@ print("key   $key");
         baseQuery = baseQuery.where("SEARCHABLE_FIELD",
             arrayContainsAny: [activitySearchController.text]);
       }
+
+      if(selectedProductName != null && selectedProductName != "Select Product"){
+        baseQuery = baseQuery.where("PRODUCTS_IDS", arrayContains: selectedProductName.value?.productId!);
+      }
+
+
 
       // Apply date range filters
       if (fromDate != null) {
@@ -4254,7 +4279,7 @@ print("key   $key");
 
   void resetActivityFilters() {
     print("======= RESETTING FILTERS =======");
-
+    selectedProductName.value = null;
     // Reset date filters
     fromDate = null;
     toDate = null;
@@ -4300,6 +4325,7 @@ print("key   $key");
 
 // You might want to add a function to re-fetch initial data after resetting
   void resetAndFetchActivities(String callType) {
+    print(callType+"asdasdasdads");
     resetActivityFilters();
     fetchInitalActivities(callType);
   }
@@ -5525,7 +5551,8 @@ String mainIssue = "";
           print("Error updating totals: $e");
         }
 
-
+        double shiftLocLat =(map["SHIFTED_STREET_LAT"]) ??0;
+        double shiftLocLong =(map["SHIFTED_STREET_LONG"]) ??0;
 
 
         // Add to activity list
@@ -5603,6 +5630,8 @@ String mainIssue = "";
           map["CUSTOMER_PHONE"],
           map["SHIFTING_LOCATION"]?.toString()??"No Location selected",
           map["CANCELLATION_REASON"]??"",
+          shiftLocLat,
+          shiftLocLong,
 
 
 
@@ -8461,6 +8490,11 @@ print("pro.selectedCustomerID");
         ticketData['SHIFTED_STREET_NAME'] =
             streetNameForShiftCustomerController.text;
       }
+      if (mapPro.selectedLocation!.latitude   != 0.0 && mapPro.selectedLocation!.longitude != 0.0) {
+        ticketData['SHIFTED_STREET_LAT'] = mapPro.selectedLocation!.latitude ;
+      }  if (mapPro.selectedLocation!.latitude   != 0.0 && mapPro.selectedLocation!.longitude != 0.0) {
+        ticketData['SHIFTED_STREET_LONG'] =mapPro.selectedLocation!.longitude ;
+      }
       if (mapPro.address.isNotEmpty) {
         ticketData['SHIFTING_LOCATION'] = mapPro.address;
       }
@@ -9036,6 +9070,11 @@ print("pro.selectedCustomerID");
   List<NewProduct> fiveGallonListNew = [];
   bool isLoadingProducts = false;
 
+  List<ProductSelection> allProductNames = [];
+
+  // ValueNotifier for selected product name
+  ValueNotifier<ProductSelection?> selectedProductName = ValueNotifier(null);
+
   // Future<void> getAllProducts() async {
   //   isLoadingProducts = true;
   //   notifyListeners();
@@ -9091,17 +9130,20 @@ print("pro.selectedCustomerID");
         switch (product.productCategoryName.toLowerCase()) {
           case 'coupons':
             couponsListNew.add(product);
+            allProductNames.add(ProductSelection(productId: product.productId, productName: product.productName));
             break;
           case 'accessories':
             accessoriesListNew.add(product);
+            allProductNames.add(ProductSelection(productId: product.productId, productName: product.productName));
             break;
           case 'pet bottles':
             petBottlesListNew.add(product);
+            allProductNames.add(ProductSelection(productId: product.productId, productName: product.productName));
             break;
           case 'five gallon bottle':
             fiveGallonListNew.add(product);
+            allProductNames.add(ProductSelection(productId: product.productId, productName: product.productName));
             print(product.productName+"nameeeeeee");
-            // Assuming we need to pick a price from productPrices
             // For example, using a default region key or first available price
             String price = '0';
             if (product.productPrices.isNotEmpty) {

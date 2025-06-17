@@ -152,7 +152,7 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                                       for (String id in allTransferIds) {
                                         print("ID: $id");
                                       }
-                                      await value.updateExecutiveStatus(salesExecutiveid??'');
+                                      await value.updateExecutiveStatus(salesExecutiveName??'');
                                       await value.addApprovalStatusForExe(salesExecutiveid??'',salesExecutiveName??'');
 
                                       // Close loading dialog
