@@ -969,7 +969,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   //     DateTime day = DateTime.now();
   //     DateTime firstDate = DateTime(day.year, day.month, day.day);
   //     DateTime endDate = firstDate.add(
-  //         const Duration(hours: 23, seconds: 59, minutes: 59));
+  // const Duration(hours: 23, seconds: 59, minutes: 59));
   //
   //     QuerySnapshot stockTransferSnapshot = await FirebaseFirestore.instance
   //         .collection('STOCK_TRANSFER')
@@ -3751,20 +3751,16 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   // executive closing function ...
-  Future<void> closedStockTranferExecutive(String executiveId, String regionId) async {
+  Future<void> closedStockTranferExecutive(String executiveId,) async {
 
     print('clikedddddddddddddddddddddddddddddddddddddd');
     try {
       await loadSavedStaffDetails();
-      print("Starting update for executive: $executiveId, region: $regionId");
+      // print("Starting update for executive: $executiveId);
       WriteBatch batch = FirebaseFirestore.instance.batch();
       int documentsFound = 0;
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      String? staffId = prefs.getString('staffId');
-      String? staffName = prefs.getString('staffName');
-      String? staffPhoneNumber = prefs.getString('staffPhoneNumber');
-      String? staffRegion = prefs.getString('staffRegionName');
       String? staffRegionId = prefs.getString('staffRegionId');
 
       DateTime day = DateTime.now();
@@ -3774,7 +3770,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
           .where("SALES_EXECUTIVE_NAME", isEqualTo: executiveId)
-          .where("REGION_ID", isEqualTo: regionId)
+          .where("REGION_ID", isEqualTo: staffRegionId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
@@ -3795,7 +3791,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           documentsFound++;
         }
       } else {
-        print("No documents found for executive: $executiveId, region: $regionId");
+        print("No documents found for executive: $executiveId, region: $staffRegionId");
       }
 
       if (documentsFound > 0) {
@@ -4085,10 +4081,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             isDeactivated: staffData['isDeactivated'] ?? false,
           );
 
-          // Set the current staff details to global variable
           currentStaffDetails = staffDetails;
 
-          // Update SharedPreferences with fresh data
           await prefs.setString('staffPhoneNumber', staffDetails.staffPhoneNumber);
           await prefs.setString('staffRegionId', staffDetails.staffRegionId);
           await prefs.setString('staffRegionName', staffDetails.staffRegion);
@@ -4105,7 +4099,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           print("Region ID: ${staffDetails.staffRegionId}");
           print("Staff ID: ${staffDetails.staffId}");
 
-          // Call other necessary functions
           await fetchSalesExecutives();
           await getStoreManagerApprovalPendingRoute();
           await getStoreManagerApprovalPendingExecutive();
@@ -8113,15 +8106,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // Debug print to check currentStaffDetails
-      // print("Current Staff Details:");
-      // print("Staff ID: ${currentStaffDetails?.staffId}");
-      // print("Staff Name: ${currentStaffDetails?.staffName}");
-      // print("Staff Phone: ${currentStaffDetails?.staffPhoneNumber}");
-      // print("Staff Region: ${currentStaffDetails?.staffRegion}");
-      // print("Staff Region ID: ${currentStaffDetails?.staffRegionId}");
 
-      // Validate required fields
       if (currentStaffDetails?.staffId == null ||
           currentStaffDetails?.staffId == '' ||
           currentStaffDetails?.staffRegionId == null ||
@@ -8136,6 +8121,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           .collection('DAILY_CLOSING')
           .where('APPROVED_ROUTE_NUMBER', isEqualTo: routeId)
           .where('APPROVED_BY_REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
+          .where('APPROVED_BY_TIME', isGreaterThanOrEqualTo: firstDate)
+          .where('APPROVED_BY_TIME', isLessThanOrEqualTo: endDate)
           .get();
 
       if (querySnapshot.docs.isEmpty) {
@@ -8195,9 +8182,16 @@ class StoreManagerWebProvider with ChangeNotifier {
         return;
       }
 
+           DateTime day = DateTime.now();
+          DateTime firstDate = DateTime(day.year, day.month, day.day);
+          DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
+
       final querySnapshot = await db
           .collection('DAILY_CLOSING')
           .where('APPROVED_EXECUTIVE_NAME', isEqualTo: executiveId)
+          .where('APPROVED_BY_TIME', isGreaterThanOrEqualTo: firstDate)
+          .where('APPROVED_BY_TIME', isLessThanOrEqualTo: endDate)
           .get();
 
       print("Debug: Found ${querySnapshot.docs.length} documents for executiveId: $executiveId");

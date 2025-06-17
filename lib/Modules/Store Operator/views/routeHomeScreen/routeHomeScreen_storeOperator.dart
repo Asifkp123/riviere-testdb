@@ -1353,12 +1353,12 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                             stream: value.getRouteStatus(executive.staffName, isExecutive: true),
                             builder: (context, snapshot) {
                               String status = snapshot.hasData ? snapshot.data! : "";
-                              print("=== DEBUG INFO ===");
-                              print("Executive Name: ${executive.staffName}");
-                              print("Raw Status from DB: ${snapshot.data}");
-                              print("Final Status: $status");
-                              print("Has Data: ${snapshot.hasData}");
-                              print("==================");
+                              // print("=== DEBUG INFO ===");
+                              // print("Executive Name: ${executive.staffName}");
+                              // print("Raw Status from DB: ${snapshot.data}");
+                              // print("Final Status: $status");
+                              // print("Has Data: ${snapshot.hasData}");
+                              // print("==================");
 
                               Color statusColor = status == "Approval Pending"
                                   ? Colors.orange
