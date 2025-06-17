@@ -30,3 +30,22 @@ class DistributionProductModel {
     required this.quantity,
   });
 }
+
+class AllProductDetailsModel {
+  String  productName;
+  String  productId;
+  String category;
+  String categoryId;
+  String subCategoryId;
+  String subCategory;
+  AllProductDetailsModel(
+      this.productName,
+      this.productId,
+      this.category,
+      this.categoryId,
+      this.subCategoryId,
+      this.subCategory,
+      );
+
+}
+

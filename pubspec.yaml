@@ -94,6 +94,7 @@ dependencies:
   barcode_widget: ^2.0.1
   qr_code_scanner: ^1.0.1
   qr_flutter: ^4.0.0
+  syncfusion_flutter_datepicker: ^28.2.11
 
 
 

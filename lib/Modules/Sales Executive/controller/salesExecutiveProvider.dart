@@ -39,6 +39,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     getAllProducts();
     fetchSuppliers();
     _initPrefs();
+    fetchAllProductForFilter();
     notifyListeners();
   }
   bool is220mlselected = false;
@@ -2883,6 +2884,7 @@ homeListLoaderOn(){
     datePickerController.text=DateFormat('dd-MM-yyyy').format(DateTime.now());
     notifyListeners();
   }
+
   String homeFromDate="";
   DateTime? homeFromDateTime=DateTime.now();
   setHomeFromDate(DateTime date){
@@ -7597,7 +7599,6 @@ List<SalesExecutiveDetailModel>underSalesExecutivesList=[];
     notifyListeners();
   }
 
-
   Future<void> fetchUnderExecutives() async {
     underSalesExecutivesList.clear();
     if (underSalesExecutiveIdList.isEmpty) return;
@@ -7683,6 +7684,100 @@ fetchProductDistributionReport(String userId,DateTime startDate,DateTime endDate
 }
 
 }
+
+/// stock transfer report for se
+
+  String stockTransferFromDate="";
+  DateTime stockTransferFromDateTime=DateTime.now();
+  setStockTransferFromDate(DateTime date){
+    stockTransferToDate="";
+    stockTransferFromDateTime=date;
+    stockTransferFromDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  String stockTransferToDate="";
+  setStockTransferToDate(DateTime date){
+    stockTransferToDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+
+
+  String selectedFilter = 'All';
+
+  // String get selectedFilter => _selectedFilter;
+
+  void setSelectedFilter(String filter) {
+    selectedRouteInStockTransfer="";
+    selectedFilter = filter;
+
+    switch (filter) {
+      case "All":
+        filterTransfersReportList = transfersReportList;
+        break;
+      case "Route":
+        filterTransfersReportList =
+            transfersReportList.where((e) => e.addedByType == "Driver").toList();
+        break;
+      case "Warehouse":
+        filterTransfersReportList =
+            transfersReportList.where((e) => e.addedByType != "Driver").toList();
+        break;
+      default:
+        filterTransfersReportList = transfersReportList; // fallback
+    }
+
+    notifyListeners();
+  }
+
+  String selectedRouteInStockTransfer="";
+  routeSelection(String routeNumber){
+    selectedRouteInStockTransfer=routeNumber;
+    notifyListeners();
+  }
+
+
+  setStockTransferDatesDefault(){
+    DateTime date=DateTime.now();
+    stockTransferFromDateTime=date;
+    stockTransferToDate=DateFormat('dd-MM-yyyy').format(date);
+    stockTransferFromDate=DateFormat('dd-MM-yyyy').format(date);
+    selectedProduct=AllProductDetailsModel(
+'Filled Five Gallon Bottle','1747818474929','1739006942247','Five Gallon Bottle','','');
+    notifyListeners();
+  }
+
+List<AllProductDetailsModel>allProductDetailsList=[];
+  AllProductDetailsModel? selectedProduct;
+  updateProductSelection(AllProductDetailsModel items){
+    selectedProduct=items;
+    notifyListeners();
+  }
+  Future<void> fetchAllProductForFilter() async {
+    try {
+      allProductDetailsList.clear();
+
+      final querySnapshot = await db.collection("PRODUCTS").get();
+
+      for (var doc in querySnapshot.docs) {
+        final Map<String, dynamic> map = doc.data();
+
+        allProductDetailsList.add(AllProductDetailsModel(
+          map["PRODUCT_NAME"] ?? "",
+          map["PRODUCT_ID"] ?? "",
+          map["PRODUCT_CATEGORY_NAME"] ?? "",
+          map["PRODUCT_CATEGORY_ID"] ?? "",
+          map["SUB_CATEGORY_ID"] ?? "",
+          map["SUB_CATEGORY_NAME"] ?? "",
+        ));
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching products: $e");
+    }
+  }
+
+
 }
   class UpdateButtonState {
     static bool isProcessing = false;
