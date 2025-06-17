@@ -33,6 +33,7 @@ class ExistingCustomer_Details extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print('whgfvqgvfwhvjhqgvd '+customers.toString());
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -212,17 +213,20 @@ class ExistingCustomer_Details extends StatelessWidget {
                                           builder: (context1,provider,child) {
                                           return InkWell(
                                             onTap: () {
+                                              provider.fetchAgentsData('',context);
+                                              print("hereeeeeee "+customer);
                                               provider.searchControllerForCallback.clear();
+                                              provider.clearSelectedAgentsList();
                                               // value.addCustomerMessage();
+
+
                                               markStorageDialog(context,customer);
 
                                             },
                                             child: Container(
                                               // margin: const EdgeInsets.only(left: 420, top: 1),
                                               // width: width / 17,
-
                                               width:100,
-
                                               height: height / 27,
                                               decoration: BoxDecoration(
                                                 border: Border.all(color: grey),
@@ -299,7 +303,8 @@ class ExistingCustomer_Details extends StatelessWidget {
 
 
                                         callNext(
-                                            PhoneOrderPage_CustomerCareWeb(region:value123.selectedCustomerRegion,cusID: value123.selectedCustomerID,docID: "",isEdit: false,),
+                                            PhoneOrderPage_CustomerCareWeb(region:value123.selectedCustomerRegion,
+                                              cusID: value123.selectedCustomerID,docID: "",isEdit: false,),
                                             context);
                                       },
                                       child: Container(
@@ -835,50 +840,156 @@ void markStorageDialog(BuildContext context, String customer) {
   showDialog(
     context: context,
     builder: (context) {
-      return AlertDialog(
-        backgroundColor: greyF3F3,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 15),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        content: Consumer<CustomerCareWebMainProvider>(
-          builder: (context1, value100, child) {
-            return SizedBox(
-              width: 300,
+      return Dialog(
+        backgroundColor: Colors.transparent, // to avoid double shadow
+        child: Consumer<CustomerCareWebMainProvider>(
+          builder: (context1, provider, child) {
+            return Container(
+              width: 350,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CallBackScreen(customer: customer),
-                  const SizedBox(height: 10),
-/*
-                  InkWell(
-                    onTap: value100.selectedAgent == null
-                        ? null
-                        : () {
-                      // value100.addCustomerMessageToFirestore(
-                      //   customerId: customer,
-                      //   context: context,
-                      //   agent: value100.selectedAgent!,
-                      // );
-                    },
-                    child: Container(
-                      width: 100,
-                      height: height / 27,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        color: blue3F9D,
-                      ),
-                      child: Center(
-                        child: Text_Widget(
-                          text: "Save",
-                          fontSize: font10,
-                          fontweight: wt500,
-                          color: whiteFFFF,
+                  /// Header
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Call Back',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black,
                         ),
                       ),
-                    ),
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: const Icon(Icons.close, size: 20),
+                      ),
+                    ],
                   ),
-*/
+
+                  const SizedBox(height: 5),
+
+                  /// Agent List
+                  provider.isLoadingAgents
+                      ? const Center(child: CircularProgressIndicator(color: Colors.blue,))
+                      : Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: SizedBox(
+                                            height: 250,
+                                            child: ListView.builder(
+                        shrinkWrap: true,
+                        physics: const ScrollPhysics(),
+                        itemCount: provider.agentsList.length + 1, // +1 for "All"
+                        itemBuilder: (context, index) {
+                          if (index == 0) {
+                            // "All" Option
+                            final isSelected = provider.selectedAll;
+                            return GestureDetector(
+                              onTap: () {
+                                provider.selectedAll = true;
+                                provider.setSelectedAgent(null); // clear single agent
+                                provider.notifyListeners();
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+                                decoration: BoxDecoration(
+                                  color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Text(
+                                  "All",
+                                  style: TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                                ),
+                              ),
+                            );
+                          } else {
+                            final agent = provider.agentsList[index - 1]; // shift index
+                            final isSelected = provider.selectedAgent?.agentID == agent.agentID && !provider.selectedAll;
+
+                            return GestureDetector(
+                              onTap: () {
+                                provider.selectedAll = false;
+                                provider.setSelectedAgent(agent);
+                                provider.notifyListeners();
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+                                decoration: BoxDecoration(
+                                  color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+
+                                  agent.agentName,
+                                  style: const TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                                            ),
+                                          ),
+                      ),
+
+
+                  const SizedBox(height: 16),
+
+                  /// Selected Agent + Send Button
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          height: 45,
+                          decoration: BoxDecoration(
+                            color: Colors.grey[200],
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            provider.selectedAll
+                                ? "All":
+                            provider.selectedAgent?.agentName ?? '',
+                            style: const TextStyle(color: Color(0xff545454),fontSize: 12,fontWeight: FontWeight.w400),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      GestureDetector(
+                        onTap: () {
+                          if (provider.selectedAll) {
+                            provider.addCustomerMessageToFirestore(
+                              customerId: customer,
+                              context: context,
+                              from: "ToAll",
+                            );
+                          } else if (provider.selectedAgent != null) {
+                            provider.addCustomerMessageToFirestore(
+                              customerId: customer,
+                              context: context,
+                              from: "ToOne",
+                              selectedAgentID: provider.selectedAgent!.agentID,
+                            );
+                          }
+                        },
+                        child: CircleAvatar(
+                          backgroundColor: Colors.indigo,
+                          radius: 22,
+                          child: const Icon(Icons.send, color: Colors.white),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 16),
+
+
                 ],
               ),
             );
@@ -887,4 +998,106 @@ void markStorageDialog(BuildContext context, String customer) {
       );
     },
   );
+
+
+  /// Buttons
+  // Row(
+  //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //   children: [
+  //     /// To All
+  //     Expanded(
+  //       child: ElevatedButton(
+  //         onPressed: () {
+  //           provider.addCustomerMessageToFirestore(
+  //             customerId: customer,
+  //             context: context,
+  //             from: "ToAll",
+  //           );
+  //         },
+  //         style: ElevatedButton.styleFrom(
+  //           backgroundColor: Colors.blue,
+  //           foregroundColor: Colors.white,
+  //           shape: RoundedRectangleBorder(
+  //             borderRadius: BorderRadius.circular(30),
+  //           ),
+  //           padding: const EdgeInsets.symmetric(vertical: 12),
+  //         ),
+  //         child: const Text("To All"),
+  //       ),
+  //     ),
+  //
+  //     const SizedBox(width: 12),
+  //
+  //     /// Submit
+  //     Expanded(
+  //       child: ElevatedButton(
+  //         onPressed: provider.selectedAgent == null
+  //             ? null
+  //             : () {
+  //           provider.addCustomerMessageToFirestore(
+  //             customerId: customer,
+  //             context: context,
+  //             from: "ToOne",
+  //             selectedAgentID: provider.selectedAgent!.agentID,
+  //           );
+  //         },
+  //         style: ElevatedButton.styleFrom(
+  //           backgroundColor: provider.selectedAgent == null
+  //               ? Colors.grey[300]
+  //               : Colors.grey[600],
+  //           foregroundColor: Colors.white,
+  //           shape: RoundedRectangleBorder(
+  //             borderRadius: BorderRadius.circular(30),
+  //           ),
+  //           padding: const EdgeInsets.symmetric(vertical: 12),
+  //         ),
+  //         child: const Text("Submit"),
+  //       ),
+  //     ),
+  //   ],
+  // ),
+
+  //         Consumer<CustomerCareWebMainProvider>(
+//           builder: (context1, value100, child) {
+//             return SizedBox(
+//               width: 300,
+//               child: Column(
+//                 mainAxisSize: MainAxisSize.min,
+//                 children: [
+//                   CallBackScreen(customer: customer),
+//                   const SizedBox(height: 10),
+// /*
+//                   InkWell(
+//                     onTap: value100.selectedAgent == null
+//                         ? null
+//                         : () {
+//                       // value100.addCustomerMessageToFirestore(
+//                       //   customerId: customer,
+//                       //   context: context,
+//                       //   agent: value100.selectedAgent!,
+//                       // );
+//                     },
+//                     child: Container(
+//                       width: 100,
+//                       height: height / 27,
+//                       decoration: BoxDecoration(
+//                         borderRadius: BorderRadius.circular(20),
+//                         color: blue3F9D,
+//                       ),
+//                       child: Center(
+//                         child: Text_Widget(
+//                           text: "Save",
+//                           fontSize: font10,
+//                           fontweight: wt500,
+//                           color: whiteFFFF,
+//                         ),
+//                       ),
+//                     ),
+//                   ),
+// */
+//                 ],
+//               ),
+//             );
+//           },
+//         ),
 }
