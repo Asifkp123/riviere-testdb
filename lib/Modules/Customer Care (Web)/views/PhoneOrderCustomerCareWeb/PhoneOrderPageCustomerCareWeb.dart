@@ -416,6 +416,13 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
 
                       sizedBoxHT10,
                        const Assigncheckboxforcustomer(),
+                      Consumer<CustomerCareWebMainProvider>(
+                          builder: (context1, provider, child) {
+                          return Align(
+                            alignment: Alignment.bottomLeft,
+                              child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
+                        }
+                      ),
 
                       sizedBoxHT15,
                       Row(

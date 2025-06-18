@@ -711,8 +711,10 @@ print("jcnjnusuvbsuhvbshub ");
                 child: TextButton(
                     child:
                         const Text('No', style: TextStyle(color: Colors.black)),
-                    onPressed: () {
+                    onPressed: () async{
                       Navigator.pop(context);
+                      final prefs = await SharedPreferences.getInstance();
+                      await prefs.clear();
                     }),
               ),
               Container(

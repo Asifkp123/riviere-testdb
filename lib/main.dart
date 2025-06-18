@@ -467,7 +467,7 @@ class MyApp extends StatelessWidget {
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: SplashScreenForSalesManager(),
             // home: SplashScreenForAdmin(),
-            // home:  SplashScreen(),
+            home:  SplashScreen(),
             // home: LoginScreenForCustomerCare(),
             // home: SplashScreenForStoreOperator(),
             //  home: SplashScreenForAdmin(),
