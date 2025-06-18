@@ -189,6 +189,13 @@ class RaiseATicketForCustomer extends StatelessWidget {
               ),
               sizedBoxHT5,
               const Assigncheckboxforcustomer(),
+              Consumer<CustomerCareWebMainProvider>(
+                  builder: (context1, provider, child) {
+                    return Align(
+                        alignment: Alignment.bottomLeft,
+                        child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
+                  }
+              ),
               sizedBoxHT15,
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -221,45 +228,45 @@ class RaiseATicketForCustomer extends StatelessWidget {
                     builder: (context1, value10, child) {
                       return GestureDetector(
                         onTap: () async {
-                          if(value10.jobRollValidation()){
+                          final jobRoleError = value10.jobRollValidation(selectedAgents: value10.selectedAgents);
 
+                          if (jobRoleError == null) {
                             if (value10.validateForm()) {
-                            final result = await value10.addTicketToFirestore(
-                              customerId: cusId,
-                              complaintBrief: value10.briefForTicketsController.text,
-                              customerMessage: value10.messageController.text,
-                              context: context
-                            );
+                              final result = await value10.addTicketToFirestore(
+                                customerId: cusId,
+                                complaintBrief: value10.briefForTicketsController.text,
+                                customerMessage: value10.messageController.text,
+                                context: context,
+                              );
 
-                            Navigator.pop(context);
+                              Navigator.pop(context);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(result.message),
+                                  backgroundColor: result.success ? Colors.green : Colors.red,
+                                  duration: const Duration(seconds: 2),
+                                ),
+                              );
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Please select a complaint."),
+                                  backgroundColor: Colors.red,
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                            }
+                          } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(result.message),
-                                backgroundColor: result.success ? Colors.green : Colors.red,
+                                content: Text(jobRoleError),
+                                backgroundColor: Colors.red,
                                 duration: const Duration(seconds: 2),
                               ),
                             );
                           }
-                          else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text("Please Select a complaint"),
-                                backgroundColor: Colors.red,
-                                duration: Duration(seconds: 2),
-                              ),
-                            );
-                          }
-                        }
-                        else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text("Please select a job role."),
-                                backgroundColor: Colors.red,
-                                duration: Duration(seconds: 2),
-                              ),
-                            );
-                          }
-                      },
+
+                        },
                         child: Container(
                           height: height / 23,
                           width: formElementWidth / 3,

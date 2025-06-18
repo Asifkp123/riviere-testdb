@@ -205,6 +205,13 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
               ),
               Assigncheckboxforcustomer(),
               sizedBoxHT10,
+              Consumer<CustomerCareWebMainProvider>(
+                  builder: (context1, provider, child) {
+                    return Align(
+                        alignment: Alignment.bottomLeft,
+                        child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
+                  }
+              ),
               sizedBoxHT20,
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -226,37 +233,37 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                       return Expanded(
                         child: PrimaryButton_Widget(
                           onPressed: () async {
-    if(value34.jobRollValidation()){
+                            final jobRoleError = value34.jobRollValidation(selectedAgents: value34.selectedAgents);
 
-    if (value34.validateForm()) {
-   var result= await value34.submitServiceRequest(context, cusID);
-   ScaffoldMessenger.of(context).showSnackBar(
-     SnackBar(
-       content: Text(result.message),
-       backgroundColor: result.success ? Colors.green : Colors.red,
-       duration: const Duration(seconds: 2),
-     ),
-   );
-    }else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Please Select a complaint"),
-          backgroundColor: Colors.red,
-          duration: Duration(seconds: 2),
-        ),
-      );
-    }}
-    else{
+                            if (jobRoleError == null) {
+                              if (value34.validateForm()) {
+                                var result = await value34.submitServiceRequest(context, cusID);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(result.message),
+                                    backgroundColor: result.success ? Colors.green : Colors.red,
+                                    duration: const Duration(seconds: 2),
+                                  ),
+                                );
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("Please select a complaint."),
+                                    backgroundColor: Colors.red,
+                                    duration: Duration(seconds: 2),
+                                  ),
+                                );
+                              }
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(jobRoleError),
+                                  backgroundColor: Colors.red,
+                                  duration: const Duration(seconds: 2),
+                                ),
+                              );
+                            }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Please select a job role."),
-          backgroundColor:  Colors.red,
-          duration: Duration(seconds: 2),
-        ),
-      );
-
-    }
                           },
                           text: 'Submit',
                         ),
