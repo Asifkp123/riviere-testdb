@@ -4160,7 +4160,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where('INVENTORY_STATUS', isEqualTo: status)
           .where('REGION_ID', isEqualTo: staffRegionId)
           .orderBy('ADDED_DATE', descending: true)
-          .limit(10); // Set to appropriate page size
+          .limit(perPageLimit); // Set to appropriate page size
 
       // Determine snapshot history list
       List<DocumentSnapshot> pageSnapshotList =
@@ -4196,13 +4196,14 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       // Clear rows if not paginating
-      if (!isNextPage && !isJump) {
-        if (status == 'Inventory In') {
-          inventoryInRows.clear();
-        } else {
-          inventoryOutRows.clear();
-        }
+// Clear rows if not paginating
+      // ✅ Clear rows on ANY navigation (next, previous, jump, etc.)
+      if (status == 'Inventory In') {
+        inventoryInRows.clear();
+      } else {
+        inventoryOutRows.clear();
       }
+
 
       List<List<String>> rows = [];
 
@@ -8318,7 +8319,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         .where('REGION_ID', isEqualTo: staffRegionId)
         .where('ADDED_BY_TYPE', whereIn: ["Store Manager",'Store Operator'])
         .orderBy('ADDED_DATE', descending: true)
-        .limit(5); // 🔁 You may increase this from 1 to 10 or 20 for real pagination
+        .limit(perPageLimit); // 🔁 You may increase this from 1 to 10 or 20 for real pagination
 
     // 🔁 Decide the query start point
     if ((isNextPage || isJump) && lastDocument != null) {
@@ -8449,26 +8450,18 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   Future<void> goToNextPage() async {
-    print('$selectedFilter KFJERKFERF');
-
     if (currentPage < totalPageStoremanager) {
       currentPage++;
 
       switch (selectedFilter) {
         case 'All':
-          await fetchAllStoreTransferReport(isNextPage: true); // ✅ make sure this supports pageSnapshots internally
+          await fetchAllStoreTransferReport(isNextPage: true);
           break;
         case 'Inventory In':
-          await getInventoryInOutReports(
-            'Inventory In',
-            isNextPage: true,
-          );
+          await getInventoryInOutReports('Inventory In', isNextPage: true);
           break;
         case 'Inventory Out':
-          await getInventoryInOutReports(
-            'Inventory Out',
-            isNextPage: true,
-          );
+          await getInventoryInOutReports('Inventory Out', isNextPage: true);
           break;
       }
 
@@ -8479,23 +8472,29 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<void> goToPreviousPage() async {
     if (currentPage > 1) {
       currentPage--;
-      lastDocument = currentPage == 1 ? null : pageSnapshots[currentPage - 2];
+
       switch (selectedFilter) {
         case 'All':
-          fetchAllStoreTransferReport(isNextPage: true);
+          lastDocument = currentPage == 1 ? null : pageSnapshots[currentPage - 2];
+          await fetchAllStoreTransferReport(isNextPage: true);
           break;
         case 'Inventory In':
-          await getInventoryInOutReports(
-            'Inventory In',
-            isNextPage: true,
-          );
+          lastInventoryReportDoc = currentPage == 1
+              ? null
+              : inventoryInPageSnapshots[currentPage - 2];
+          await getInventoryInOutReports('Inventory In', isNextPage: true);
+          break;
+        case 'Inventory Out':
+          lastInventoryReportDoc = currentPage == 1
+              ? null
+              : inventoryOutPageSnapshots[currentPage - 2];
+          await getInventoryInOutReports('Inventory Out', isNextPage: true);
           break;
       }
 
       notifyListeners();
     }
   }
-
   void jumpToPage(int page) {
     if (page >= 1 && page <= totalPageStoremanager) {
       currentPage = page;
@@ -8811,14 +8810,15 @@ class StoreManagerWebProvider with ChangeNotifier {
     });
   }
 
-  int totalPageStoremanager=0;
-  int perPageLimit=5;
+  int perPageLimit = 10;
+  int totalPageStoremanager = 0;
+
   Future<void> calculateTotalPagesInvetry(String status) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
 
     try {
-      final countSnapshot = await  db
+      final countSnapshot = await db
           .collection('STOCK_TRANSFER')
           .where('INVENTORY_STATUS', isEqualTo: status)
           .where('REGION_ID', isEqualTo: staffRegionId)
@@ -8832,6 +8832,67 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print('❌ Error getting document count: $e');
+    }
+  }
+
+
+  Future<void> goToPreviousPageForInventoryReports() async {
+    if (currentPage > 1) {
+      currentPage--;
+
+      switch (selectedFilter) {
+        case 'Inventory In':
+          lastInventoryReportDoc = currentPage == 1
+              ? null
+              : inventoryInPageSnapshots[currentPage - 2];
+          await getInventoryInOutReports('Inventory In', isNextPage: true);
+          break;
+        case 'Inventory Out':
+          lastInventoryReportDoc = currentPage == 1
+              ? null
+              : inventoryOutPageSnapshots[currentPage - 2];
+          await getInventoryInOutReports('Inventory Out', isNextPage: true);
+          break;
+      }
+
+      notifyListeners();
+    }
+  }
+  void jumpToPageForInventoryReports(int page) {
+    if (page >= 1 && page <= totalPageStoremanager) {
+      currentPage = page;
+
+      switch (selectedFilter) {
+        case 'Inventory In':
+          lastInventoryReportDoc =
+          page == 1 ? null : inventoryInPageSnapshots[page - 2];
+          getInventoryInOutReports('Inventory In', isNextPage: true);
+          break;
+        case 'Inventory Out':
+          lastInventoryReportDoc =
+          page == 1 ? null : inventoryOutPageSnapshots[page - 2];
+          getInventoryInOutReports('Inventory Out', isNextPage: true);
+          break;
+      }
+
+      notifyListeners();
+    }
+  }
+
+  Future<void> goToNextPageForInventoryReports() async {
+    if (currentPage < totalPageStoremanager) {
+      currentPage++;
+
+      switch (selectedFilter) {
+        case 'Inventory In':
+          await getInventoryInOutReports('Inventory In', isNextPage: true);
+          break;
+        case 'Inventory Out':
+          await getInventoryInOutReports('Inventory Out', isNextPage: true);
+          break;
+      }
+
+      notifyListeners();
     }
   }
 
