@@ -121,7 +121,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                         child: Padding(
                           padding: const EdgeInsets.only(left: 10, top: 7),
                           child: TextFormField(
-                            initialValue: provider.messageController.text,
+                            // initialValue: provider.messageController.text,
+                            controller:provider.messageController ,
                             decoration: textFieldDecoration.copyWith(
                               contentPadding: const EdgeInsets.only(top: 5),
                             ),

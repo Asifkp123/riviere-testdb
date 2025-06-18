@@ -28,19 +28,15 @@ class DriverProvider with ChangeNotifier {
     });
     getAllProducts();
     getStockTransferPending();
-    // productsForShortageAndExcess();
     getStockTransferPending();
     getStockTransferApproved();
-    // fetchStockTransferData();
     getAllProductsNameForReport();
     reloadStockTransferDataLists();
-    // getDamageData();
-    getSpecialOrders();
     getExcessShortageData();
-    // getExcessShortageData();
     fetchDriverDailyClosingStatus();
-    getDamageDataHome();
     fetchNotifications();
+getSpecialOrders();
+    getDamageDataHome();
   }
 
 
@@ -2275,7 +2271,7 @@ class DriverProvider with ChangeNotifier {
       // print("Date range: $firstDate to $endDate");
       // print("Setting up real-time listener...");
 
-      stockTransferPendingSubscription = db
+      stockTransferPendingSubscription =db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: "Pending")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)

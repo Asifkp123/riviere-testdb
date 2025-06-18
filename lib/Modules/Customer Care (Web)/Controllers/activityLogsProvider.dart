@@ -801,6 +801,7 @@ String selectedCustomerRegion="";
       String phoneOrderPaymentStatus = map["PHONE_ORDER_PAYMENT_STATUS"]?.toString() ?? "-";
       double shiftLocLat =(map["SHIFTED_STREET_LAT"]) ??0;
       double shiftLocLong =(map["SHIFTED_STREET_LONG"]) ??0;
+      String shiftedStatus = map["SHIFTED_STATUS"]?.toString() ?? "-";
 
       // Add to activityLogsList
       activityLogsList.add(ActivityModel(
@@ -878,6 +879,7 @@ String selectedCustomerRegion="";
         map["CANCELLATION_REASON"]??"",
         shiftLocLat,
         shiftLocLong,
+          shiftedStatus
 
 
       ));
