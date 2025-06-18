@@ -1154,10 +1154,10 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
     };
 
     for (var executive in executives) {
-      String status = executiveStatusMap[executive.staffName] ?? "Pending";
+      String status = executiveStatusMap[executive.staffName] ?? "";
       if (status == "Closed") {
         statusCounts['Closed'] = (statusCounts['Closed'] ?? 0) + 1;
-      } else if (status == "Pending" || status == "") {
+      } else if (status == "Pending") {
         statusCounts['Pending'] = (statusCounts['Pending'] ?? 0) + 1;
       } else if (status == "Approval Pending") {
         statusCounts['Approval Pending'] = (statusCounts['Approval Pending'] ?? 0) + 1;
