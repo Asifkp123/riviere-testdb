@@ -28,19 +28,15 @@ class DriverProvider with ChangeNotifier {
     });
     getAllProducts();
     getStockTransferPending();
-    // productsForShortageAndExcess();
     getStockTransferPending();
     getStockTransferApproved();
-    // fetchStockTransferData();
     getAllProductsNameForReport();
     reloadStockTransferDataLists();
-    // getDamageData();
-    getSpecialOrders();
     getExcessShortageData();
-    // getExcessShortageData();
     fetchDriverDailyClosingStatus();
-    getDamageDataHome();
     fetchNotifications();
+getSpecialOrders();
+    getDamageDataHome();
   }
 
 
