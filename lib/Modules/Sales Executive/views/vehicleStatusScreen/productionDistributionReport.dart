@@ -476,6 +476,7 @@ import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
+import '../../../../Models/productModel.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
@@ -490,6 +491,17 @@ class ProductionDistributionReport extends StatelessWidget {
     'Date Time',
     'Sales Executive',
     'Provided',
+    'Returned',
+    // 'Balance'
+  ];
+  List<String> provideColumns = [
+    'Date Time',
+    'Sales Executive',
+    'Provided',
+    // 'Balance'
+  ];  List<String> returnColumns = [
+    'Date Time',
+    'Sales Executive',
     'Returned',
     // 'Balance'
   ];
@@ -537,26 +549,46 @@ class ProductionDistributionReport extends StatelessWidget {
     ];
   }
 
-  List<DataRow> buildDataRows(List<DistributionReportModel> transfers) {
+  List<DataRow> buildDataRows(List<DistributionReportModel> transfers,String statusType,AllProductDetailsModel selectedProduct) {
+    var selectItem=selectedProduct;
     return transfers.asMap().entries.map((entry) {
       final index = entry.key;
       final transfer = entry.value;
       final providedQty = transfer.providedProductList
-          .where((item) => item.productName == 'FILLED FIVE GALLON BOTTLE')
+          .where((item) => item.productId == selectItem.productId)
           .fold(0, (sum, item) => sum + item.quantity);
 
       final returnedQty = transfer.returnedProductList
-          .where((item) => item.productName == 'FILLED FIVE GALLON BOTTLE')
+          .where((item) => item.productId == selectItem.productId)
           .fold(0, (sum, item) => sum + item.quantity);
-      return DataRow(cells: [
-        DataCell(Text('${index + 1}')), // SL NO
-        DataCell(Text(transfer.dateTime)),
-        DataCell(Text(transfer.salesExecutiveName)),
-        DataCell(Text(providedQty.toString())),
-        DataCell(Text(returnedQty.toString())),
-        // DataCell(Text(returnedQty.toString())),
 
-      ]);
+      if(statusType=="All"){
+        return DataRow(cells: [
+          DataCell(Text('${index + 1}')), // SL NO
+          DataCell(Text(transfer.dateTime)),
+          DataCell(Text(transfer.salesExecutiveName)),
+          DataCell(Text(providedQty.toString())),
+          DataCell(Text(returnedQty.toString())),
+          // DataCell(Text(returnedQty.toString())),
+        ]);
+      }else if(statusType=="Provide"){
+        return DataRow(cells: [
+          DataCell(Text('${index + 1}')), // SL NO
+          DataCell(Text(transfer.dateTime)),
+          DataCell(Text(transfer.salesExecutiveName)),
+          DataCell(Text(providedQty.toString())),
+          // DataCell(Text(returnedQty.toString())),
+        ]);
+      }else{
+        return DataRow(cells: [
+          DataCell(Text('${index + 1}')), // SL NO
+          DataCell(Text(transfer.dateTime)),
+          DataCell(Text(transfer.salesExecutiveName)),
+          DataCell(Text(returnedQty.toString())),
+          // DataCell(Text(returnedQty.toString())),
+        ]);
+      }
+
     }).toList();
   }
 
@@ -567,13 +599,12 @@ class ProductionDistributionReport extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: Consumer<SalesExecutiveProvider>(
         builder: (context21,salesExPro,child) {
-print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
           return salesExPro.filterDistributionReportList.isNotEmpty?
             DataTable(
             dividerThickness: 0,
             border: TableBorder.all(color: whiteF7F7),
             columns: buildDataColumns(columns),
-            rows: buildDataRows(salesExPro.filterDistributionReportList),
+            rows: buildDataRows(salesExPro.filterDistributionReportList,salesExPro.selectedProductStatus,salesExPro.selectedProduct!),
             headingRowColor: WidgetStateProperty.resolveWith((states) => blue8ED0),
             dataRowColor: WidgetStateProperty.resolveWith((states) => whiteFFFF),
           ) :Padding(
@@ -607,14 +638,14 @@ print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
         return Column(children: [
 
           sizedBoxHT10,
-          _buildDataTable(allColumns,),
+          _buildDataTable(provideColumns,),
           //   _buildDataTable(provideColumns, provideRows, adjustColumnCount: true)
         ]);
       case 'Return':
         return Column(children: [
 
           sizedBoxHT10,
-          _buildDataTable(allColumns,),
+          _buildDataTable(returnColumns,),
           // _buildDataTable(returnColumns, returnRows, adjustColumnCount: true)
         ]);
       default:
@@ -747,7 +778,7 @@ print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
                 ),
               ),
               sizedBoxHT10,
-              Consumer<MainProvider>(builder: (context, filterProvider, child) {
+              Consumer<SalesExecutiveProvider>(builder: (context, filterProvider, child) {
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: ['All', 'Provide', 'Return'].map((filter) {
@@ -758,28 +789,24 @@ print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
                           padding: const EdgeInsets.only(right: 5),
                           child: Container(
                             decoration: BoxDecoration(
-                              color: filterProvider.selectedSalesFilter == filter
+                              color: filterProvider.selectedProductStatus == filter
                                   ? blue8ED0
                                   : whiteFFFF,
                               border: Border.all(
-                                color: filterProvider.selectedSalesFilter == filter
+                                color: filterProvider.selectedProductStatus == filter
                                     ? blue8ED0
                                     : Colors.transparent,
                               ),
                               borderRadius: BorderRadius.circular(
                                   8.0), // Adjust the radius as needed
                             ),
-                            padding: EdgeInsets.symmetric(
+                            padding: const EdgeInsets.symmetric(
                               vertical: 8.0,
                               horizontal: 16.0, // Adjust padding as needed
                             ),
                             child: InkWell(
                               onTap: () {
-                                filterProvider.setSelectedSalesFilter(
-                                  filterProvider.selectedSalesFilter == filter
-                                      ? 'All'
-                                      : filter,
-                                );
+                                filterProvider.setSelectedSalesFilter(filter);
                               },
                               child:
                               Center(
@@ -789,7 +816,7 @@ print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
                                     fontSize: font12,
                                     fontWeight: FontWeight.w500,
 
-                                    color: filterProvider.selectedSalesFilter == filter
+                                    color: filterProvider.selectedProductStatus == filter
                                         ? whiteFFFF
                                         : grey5454,
                                   ),
@@ -805,28 +832,24 @@ print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
                         padding: const EdgeInsets.only(right: 5),
                         child: Container(
                           decoration: BoxDecoration(
-                            color: filterProvider.selectedSalesFilter == filter
+                            color: filterProvider.selectedProductStatus == filter
                                 ? blue8ED0
                                 : whiteFFFF,
                             border: Border.all(
-                              color: filterProvider.selectedSalesFilter == filter
+                              color: filterProvider.selectedProductStatus == filter
                                   ? blue8ED0
                                   : Colors.transparent,
                             ),
                             borderRadius: BorderRadius.circular(
                                 8.0), // Adjust the radius as needed
                           ),
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                             vertical: 8.0,
                             horizontal: 16.0, // Adjust padding as needed
                           ),
                           child: InkWell(
                             onTap: () {
-                              filterProvider.setSelectedSalesFilter(
-                                filterProvider.selectedSalesFilter == filter
-                                    ? 'All'
-                                    : filter,
-                              );
+                              filterProvider.setSelectedSalesFilter(filter,);
                             },
                             child: Center(
                               child: Text(
@@ -834,7 +857,7 @@ print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
                                 style: TextStyle(
                                   fontSize: font12,
                                   fontWeight: FontWeight.w500,
-                                  color: filterProvider.selectedSalesFilter == filter
+                                  color: filterProvider.selectedProductStatus == filter
                                       ? whiteFFFF
                                       : grey5454,
                                 ),
@@ -848,73 +871,248 @@ print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
                 );
               }),
               sizedBoxHT10,
-              Consumer<MainProvider>(builder: (context, filterProvider, child) {
+              Consumer<SalesExecutiveProvider>(builder: (context, filterProvider, child) {
                 return Column(
                   children: [
-                    if (filterProvider.selectedSalesFilter == 'All')
+                    if (filterProvider.selectedProductStatus == 'All')
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Container(
-                            //height: height / 20.4,
-                            width: width / 2.5,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(6),
-                              color: whiteFFFF,
-                            ),
-                            child: const DropDownButton_Widget(
-                              label: "Sales Executive", fontSize: 14,
-                              textColor: black0000,
-                              fontWeight: FontWeight.w500,
-                              items: ['Executive 1', 'Executive 2', 'Executive 3'],
-                              // hint:'Rainbow Water LLC' ,
+                          Expanded(
+                            child: Consumer<SalesExecutiveProvider>(
+                              builder: (context2, salesExPro, child) {
+                                return Container(
+                                  height: 45,
+                                  // width: width / 2.5,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(6),
+                                    color: whiteFFFF,
+                                  ),
+                                  child: PopupMenuButton<SalesExecutiveDetailModel>(
+                                    position: PopupMenuPosition.under,
+                                    color: Colors.white,
+                                    onSelected: (value1) {
+                                      salesExPro.setSelectedExecutive(value1);
+                                      salesExPro.filterExecutivesWise(value1.staffId);
+                                    },
+                                    itemBuilder: (context) => salesExPro.underSalesExecutivesList.map((executive) {
+                                      return PopupMenuItem<SalesExecutiveDetailModel>(
+                                        value: executive,
+                                        child: Text(executive.staffName), // Use actual property
+                                      );
+                                    }).toList(),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          SizedBox(
+                                            width: width / 3.3,
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: Text(
+                                                salesExPro.selectedExecutive?.staffName?? 'Select Executive',
+                                                style:  TextStyle(
+                                                  fontSize: 14,
+                                                  color:salesExPro.selectedExecutive!=null? black0000:Colors.grey,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          const Icon(Icons.arrow_drop_down, color: black0000),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                           ),
-                          SizedBox(
+                          const SizedBox(
                             width: 8,
                           ),
                           Expanded(
-                            child: Container(
-                              //height: height / 20.4,
-                              width: width / 2.2,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(6),
-                                color: whiteFFFF,
-                              ),
-                              child: const DropDownButton_Widget(
-                                label: "Filled 5 Gallon", fontSize: 14,
-                                textColor: black0000,
-                                fontWeight: FontWeight.w500,
-                                items: [
-                                  'Filled 5 Gallon Bottle ',
-                                  '330 Ml',
-                                  '500 Ml',
-                                ],
-                                // hint:'Rainbow Water LLC' ,
-                              ),
+                            child:  Consumer<SalesExecutiveProvider>(
+                              builder: (context34, salesExPro, child) {
+                                return  Container(
+                                  height: 45,
+                                  // width: width / 2.2,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(6),
+                                    color: whiteFFFF,
+                                  ),
+                                  child: PopupMenuButton<AllProductDetailsModel>(
+                                    position: PopupMenuPosition.over,
+                                    color: Colors.white,
+                                    onSelected: (AllProductDetailsModel product) {
+                                      salesExPro.updateProductSelection(product);
+                                      // setState(() {
+                                      //   selectedProduct = product;
+                                      // });
+                                    },
+                                    itemBuilder: (BuildContext context8) {
+                                      return [
+                                        PopupMenuItem<AllProductDetailsModel>(
+                                          textStyle: TextStyle(
+                                            fontSize: font12,
+                                            fontWeight: FontWeight.w500,
+                                            fontFamily: "Poppins",
+                                            color: Colors.black,
+                                          ),
+                                          enabled: false, // prevents click on the container itself
+                                          child: SizedBox(
+                                            height: MediaQuery.of(context).size.height / 2, // half screen
+                                            width: width - 32, // optional width adjustment
+                                            child: Scrollbar(
+                                              child: ListView.builder(
+                                                itemCount: salesExPro.allProductDetailsList.length,
+                                                itemBuilder: (context, index) {
+                                                  final product = salesExPro.allProductDetailsList[index];
+                                                  return ListTile(
+                                                    title: Text(product.productName,style:  TextStyle(
+                                                      fontSize: font14,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontFamily: "Poppins",
+                                                      color: Colors.black,
+                                                    ),),
+                                                    onTap: () {
+                                                      Navigator.pop(context);
+                                                      salesExPro.updateProductSelection(product);
+                                                      // setState(() {
+                                                      //   selectedProduct = product;
+                                                      // });
+                                                    },
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ];
+                                    },
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.only(left: 8.0),
+                                          child: SizedBox(
+                                            width: width / 2.7,
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: Text(
+                                                  salesExPro.selectedProduct == null
+                                                      ? "Select Product"
+                                                      :  salesExPro.selectedProduct!.productName,
+                                                  style:  TextStyle(
+                                                    fontSize: font14,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontFamily: "Poppins",
+                                                    color: salesExPro.selectedProduct == null?Colors.grey:Colors.black,
+                                                  )
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        const Icon(Icons.arrow_drop_down),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                           ),
                         ],
                       )
                     else
-                      Container(
-                        //height: height / 20.4,
-                        width: width,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(6),
-                          color: whiteFFFF,
-                        ),
-                        child: const DropDownButton_Widget(
-                          label: "Filled 5 Gallon", fontSize: 14,
-                          textColor: black0000,
-                          fontWeight: FontWeight.w500,
-                          items: [
-                            'Filled 5 Gallon Bottle ',
-                            '330 Ml',
-                            '500 Ml',
-                          ],
-                          // hint:'Rainbow Water LLC' ,
-                        ),
+                      Consumer<SalesExecutiveProvider>(
+                        builder: (context34, salesExPro, child) {
+                          return  Container(
+                            margin: const EdgeInsets.only(top: 8),
+                            height: 45,
+                            // width: width / 2.2,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(6),
+                              color: whiteFFFF,
+                            ),
+                            child: PopupMenuButton<AllProductDetailsModel>(
+                              position: PopupMenuPosition.over,
+                              color: Colors.white,
+                              onSelected: (AllProductDetailsModel product) {
+                                salesExPro.updateProductSelection(product);
+                                // setState(() {
+                                //   selectedProduct = product;
+                                // });
+                              },
+                              itemBuilder: (BuildContext context8) {
+                                return [
+                                  PopupMenuItem<AllProductDetailsModel>(
+                                    textStyle: TextStyle(
+                                      fontSize: font12,
+                                      fontWeight: FontWeight.w500,
+                                      fontFamily: "Poppins",
+                                      color: Colors.black,
+                                    ),
+                                    enabled: false, // prevents click on the container itself
+                                    child: SizedBox(
+                                      height: MediaQuery.of(context).size.height / 2, // half screen
+                                      width: width - 32, // optional width adjustment
+                                      child: Scrollbar(
+                                        child: ListView.builder(
+                                          itemCount: salesExPro.allProductDetailsList.length,
+                                          itemBuilder: (context, index) {
+                                            final product = salesExPro.allProductDetailsList[index];
+                                            return ListTile(
+                                              title: Text(product.productName,style:  TextStyle(
+                                                fontSize: font14,
+                                                fontWeight: FontWeight.w500,
+                                                fontFamily: "Poppins",
+                                                color: Colors.black,
+                                              ),),
+                                              onTap: () {
+                                                Navigator.pop(context);
+                                                salesExPro.updateProductSelection(product);
+                                                // setState(() {
+                                                //   selectedProduct = product;
+                                                // });
+                                              },
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ];
+                              },
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 8.0),
+                                    child: SizedBox(
+                                      width: width / 2.5,
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                            salesExPro.selectedProduct == null
+                                                ? "Select Product"
+                                                :  salesExPro.selectedProduct!.productName,
+                                            style:  TextStyle(
+                                              fontSize: font14,
+                                              fontWeight: FontWeight.w500,
+                                              fontFamily: "Poppins",
+                                              color: salesExPro.selectedProduct == null?Colors.grey:Colors.black,
+                                            )
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const Icon(Icons.arrow_drop_down),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     // sizedBoxHT10,
                     // Container(
@@ -940,7 +1138,7 @@ print("ddddddddddddfsji ${salesExPro.filterDistributionReportList.length}");
                     //   ),
                     // ),
                     sizedBoxHT10,
-                    _buildSection(filterProvider.selectedSalesFilter),
+                    _buildSection(filterProvider.selectedProductStatus),
                   ],
                 );
               }),

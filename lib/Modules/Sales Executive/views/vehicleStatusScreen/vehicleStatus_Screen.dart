@@ -332,8 +332,10 @@ class VehicleStatusScreen extends StatelessWidget {
                                         ],
                                         color: whiteFFFF,
                                       ),
-                                      child: Image.asset(PetBottlesImages[index],
-                                          scale: scales[index]),
+                                      child:
+                                      Image.asset('assets/petBottles/petBottle.png',scale: 3,
+                                          // scale: scales[index]
+                                      ),
                                     ),
                                     Text_Widget(
                                       text: petBottle.name,
@@ -709,8 +711,8 @@ class VehicleStatusScreen extends StatelessWidget {
                         DateTime day=DateTime.now();
                         DateTime firstDate = DateTime(day.year, day.month, day.day);
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                        saleExPro.setDistributionDatesDefault();
                         saleExPro.fetchProductDistributionReport(userId,firstDate,endDate);
+                        saleExPro.setDistributionDatesDefault();
                       callNext(ProductionDistributionReport(userId: userId,), context);
                       },
                       child: Container(
