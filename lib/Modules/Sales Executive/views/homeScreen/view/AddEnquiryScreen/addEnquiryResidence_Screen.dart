@@ -194,6 +194,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                         child: TextFormField_Widget(
                           controller: provider.customerPhoneControllers[realIndex],
                           showMandatoryIcon: true,
+                          // title: realIndex==1?"Primary number":"Alternative Number",
                           title: "Mobile Number ${realIndex + 1}",
                           keyboardType: TextInputType.phone,
                           inputFormatters: [
@@ -226,7 +227,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CheckboxListTile(
-                    title: const Text('Same as Mobile Number '),
+                    title: const Text('Same as Primary Number '),
                     value: provider.isSameAsMobile,
                     onChanged: (value) => provider.toggleSameAsMobileNumber(value ?? false),
                   ),
