@@ -43,6 +43,7 @@ class _ActivitiesCustomTabCareWebState
   final List<Map<String, dynamic>> tabOptions = [
     {
       'label': 'Tickets Raised',
+      'tab': 'TICKET',
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
         carePro.fetchTicketCounts();
@@ -51,6 +52,8 @@ class _ActivitiesCustomTabCareWebState
     },
     {
       'label': 'Phone Orders',
+      'tab': 'PHONEORDER',
+
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
         carePro.fetchInitalActivities("PHONEORDER");
@@ -58,6 +61,8 @@ class _ActivitiesCustomTabCareWebState
     },
     {
       'label': 'Location Shifted',
+      'tab': 'SHIFT_LOCATION',
+
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
         carePro.fetchInitalActivities("SHIFT_LOCATION");
@@ -65,6 +70,8 @@ class _ActivitiesCustomTabCareWebState
     },
     {
       'label': 'On vacation',
+      'tab': 'MARK VACATION',
+
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
         carePro.fetchInitalActivities("MARK VACATION");
@@ -72,6 +79,8 @@ class _ActivitiesCustomTabCareWebState
     },
     {
       'label': 'Other',
+      'tab': 'OTHERCALL',
+
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
         carePro.fetchInitalActivities("OTHERCALL");
@@ -79,14 +88,17 @@ class _ActivitiesCustomTabCareWebState
     },
     {
       'label': 'New Customer',
+      'tab': 'NEW CUSTOMER',
+
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
-        print("Clicked new customer");
         carePro.fetchInitalActivities("NEW CUSTOMER");
       },
     },
     {
       'label': 'Existing Customer',
+      'tab': 'EXISTING CUSTOMER',
+
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
         carePro.fetchInitalActivities("EXISTING CUSTOMER");
@@ -94,6 +106,8 @@ class _ActivitiesCustomTabCareWebState
     },
     {
       'label': 'Service Request',
+      'tab': 'SERVICE_REQUEST',
+
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
         carePro.fetchInitalActivities("SERVICE_REQUEST");
@@ -101,6 +115,8 @@ class _ActivitiesCustomTabCareWebState
     },
     {
       'label': 'New Connection',
+      'tab': 'NEW_CONNECTION',
+
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
         carePro.fetchInitalActivities("NEW_CONNECTION");
@@ -222,7 +238,6 @@ class _ActivitiesCustomTabCareWebState
                               setState(() {
                                 selectedTabIndex = newIndex;
                                 tabOptions[newIndex]['action'](carePro);
-                                print('Selected Tab: ${tabOptions[selectedTabIndex]['label']}'); // Corrected to 'label'
                               });
                             }
                           },
@@ -632,6 +647,21 @@ class _ActivitiesCustomTabCareWebState
                                 height / 17, // Height
                                 baseFontSize, // Font size
                                 baseIconSize, // Icon size
+                              ):const SizedBox(),
+
+                              tabOptions[selectedTabIndex]['label']=="Tickets Raised"?
+                              // Call the widget
+                              buildComplaintTypeDropdownField(
+                                'Complaint',
+                                carePro.complaintTypes, // List of ComplaintType objects
+                                carePro.selectedComplaintType, // ValueNotifier for selected complaint type
+                                    (value) {
+                                      carePro.selectedComplaintType.value = value; // Update selected complaint type
+                                },
+                                110, // Width
+                                height / 17, // Height
+                                baseFontSize, // Font size
+                                baseIconSize, // Icon size
                               ):SizedBox(),
                             ],
                           ),
@@ -645,7 +675,7 @@ class _ActivitiesCustomTabCareWebState
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                                 ),
                                 onPressed: () {
-                                  carePro.fetchInitalActivitySearch("TICKET");
+                                  carePro.fetchInitalActivitySearch(tabOptions[selectedTabIndex]['tab']);
                                 },
                                 child: Container(
                                   width: 80,
@@ -676,7 +706,7 @@ class _ActivitiesCustomTabCareWebState
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                                 ),
                                 onPressed: () {
-                                  carePro.resetAndFetchActivities("TICKET");
+                                  carePro.resetAndFetchActivities(tabOptions[selectedTabIndex]['tab']);
                                 },
                                 child: Container(
                                   width:50,

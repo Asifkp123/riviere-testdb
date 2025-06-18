@@ -9,6 +9,7 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
@@ -68,11 +69,13 @@ class ShareToDriverScreen extends StatelessWidget {
                       builder: (context32,salesmanPro,child) {
                         return PrimaryButton_Widget(
                           text: "Share to Driver",
-                          onPressed: () {
+                          onPressed: () async {
+                            final prefs = await SharedPreferences.getInstance();
+                            String? route =  prefs.getString('route');
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                            salesmanPro.fetchRequiredBottlesForPendingBuilding(firstDate,endDate);
+                            salesmanPro.fetchRequiredBottlesForPendingBuilding(firstDate,endDate,route!);
                             salesmanPro.shareToDriverSalesBuildings(building.buildingId,building.name);
                            _showCustomBottomSheetAndNavigate(context,from);
 

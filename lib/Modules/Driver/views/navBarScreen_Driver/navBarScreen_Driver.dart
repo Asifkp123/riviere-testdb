@@ -91,9 +91,10 @@ class NavBarScreen_Driver extends StatelessWidget {
                   ],
                 ),
                 child: BottomNavigationBar(
-                  currentIndex: driverProvider.selectedIndex,
+                  currentIndex: value.selectedIndex,
                   // onTap: driverProvider.setSelectedIndex,
                   onTap: (index){
+                    value.fetchDriverDailyClosingStatus();
                     value.setSelectedIndex(index);
                     switch(index){
                       case 1:

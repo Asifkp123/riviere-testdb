@@ -230,7 +230,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   List<CustomerCareTaskModel> filteredAssignedCustomerList = [];
   bool assignedPendingLoading = false;
 
-  Future<void> getPhoneOrderAssignedFromCustomerCare() async {
+  Future<void> getPhoneOrderAssignedFromCustomerCare(String loginid) async {
     pendingPhoneOrdersLoading = true;
     notifyListeners();
 
@@ -239,6 +239,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
           .where('CALL_TYPE', isEqualTo: 'PHONEORDER')
           .where("ASSIGNED_TO", isEqualTo: "Sales Manager")
+          .where("ASSIGNED_STAFF_ID", arrayContains: loginid)
           .where("CUSTOMER_STATUS", isNotEqualTo: "ASSIGNED")
           .orderBy("CREATED_AT",descending: true)
           .get();
@@ -294,7 +295,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
   }
   List<CustomerCareTaskModel> newAssignedList = [];
-  void fetchAssignedPhoneOrders() async {
+  void fetchAssignedPhoneOrders(String loginid) async {
     print("fetching assigned phone orders....");
     assignedPendingLoading = true;
     notifyListeners();
@@ -303,6 +304,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       QuerySnapshot snapshot = await db
           .collection('CUSTOMER_CARE_LOGS')
           .where('CUSTOMER_STATUS', isEqualTo: 'ASSIGNED')
+          .where("ASSIGNED_STAFF_ID", arrayContains: loginid)
           .orderBy("CREATED_AT",descending: true)
           .get();
       assignedCustomerCaretList.clear();
@@ -370,7 +372,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       print("sadddasdasd");
 
       // Update the request status in Firestore
-      await db.collection('CUSTOMER_CARE_LOGS').doc(requestId).update({
+      await db.collection('CUSTOMER_CARE_LOGS').doc("PHORD$requestId").update({
+        'CUSTOMER_STATUS': 'ASSIGNED',
+      });  await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc("PHORD$requestId").update({
+        'CUSTOMER_STATUS': 'ASSIGNED',
+      });  await db.collection('PHONE_ORDERS').doc("CCE_PHORD$requestId").update({
+        'CUSTOMER_STATUS': 'ASSIGNED',
+      });  await db.collection('PHONE_ORDER_CUSTOMER').doc("PHORD$requestId").update({
         'CUSTOMER_STATUS': 'ASSIGNED',
       });
 
@@ -389,7 +397,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
 
       // fetchShiftLocationRequests();
-      fetchAssignedPhoneOrders();
+      fetchAssignedPhoneOrders(addedById);
       notifyListeners();
       assignSuccessAlertDialog(context, addedById, addedByName, addedByPhone);
     } catch (e) {

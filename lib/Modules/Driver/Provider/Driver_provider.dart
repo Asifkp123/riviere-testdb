@@ -28,19 +28,15 @@ class DriverProvider with ChangeNotifier {
     });
     getAllProducts();
     getStockTransferPending();
-    // productsForShortageAndExcess();
     getStockTransferPending();
     getStockTransferApproved();
-    // fetchStockTransferData();
     getAllProductsNameForReport();
     reloadStockTransferDataLists();
-    // getDamageData();
-    getSpecialOrders();
     getExcessShortageData();
-    // getExcessShortageData();
     fetchDriverDailyClosingStatus();
-    getDamageDataHome();
     fetchNotifications();
+getSpecialOrders();
+    getDamageDataHome();
   }
 
 
@@ -2275,7 +2271,7 @@ class DriverProvider with ChangeNotifier {
       // print("Date range: $firstDate to $endDate");
       // print("Setting up real-time listener...");
 
-      stockTransferPendingSubscription = db
+      stockTransferPendingSubscription =db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: "Pending")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -4035,14 +4031,17 @@ class DriverProvider with ChangeNotifier {
         notifyListeners();
         return;
       }
-
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
           .where('REGION_ID', isEqualTo: regionId)
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-      .where('DAILY_CLOSING_UPDATED_BY_TYPE', whereIn: ["Store Manager", "Store Operator"])
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
       // Check if any documents are returned

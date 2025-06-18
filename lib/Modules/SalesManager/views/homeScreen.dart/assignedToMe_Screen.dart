@@ -53,7 +53,7 @@ class AssignedToMeScreen extends StatelessWidget {
             return Column(
               children: [
                 CustomCustomerTabBar(
-                  categories: const ["Pending", "Assigned"],
+                  categories:  ["Pending", "Assigned"],
                   selectedCategory: selectedCategoryForAssignedToMe,
                   onCategorySelected: (category) {
                     value.setRouteForAssignedToMeCategory(category);
@@ -62,9 +62,9 @@ class AssignedToMeScreen extends StatelessWidget {
                   onTabIndexChanged: (index) {
                     value.setPageIndex(index);
                     if (index == 0) {
-                      salesManagerProvider.getPhoneOrderAssignedFromCustomerCare();
+                      salesManagerProvider.getPhoneOrderAssignedFromCustomerCare(addedById);
                     } else if (index == 1) {
-                      salesManagerProvider.fetchAssignedPhoneOrders();
+                      salesManagerProvider.fetchAssignedPhoneOrders(addedById);
 
                     }
                   },
@@ -227,7 +227,8 @@ Widget pending(BuildContext context, String addedById,
                             final NavigatorState navigator = Navigator.of(context);
 
                             if (addedByType == "Customer Care") {
-                              print(addedByType);
+
+                              print(addedByType +" kkkkkkkkkkkk "+ item.docId);
 
                               provider.assignPendingRequest(
                                   context,
@@ -332,8 +333,9 @@ Widget Assigned(BuildContext context) {
               },
               itemCount: items.length,
               itemBuilder: (BuildContext context, int index) {
-                final item = items[index];
 
+                final item = items[index];
+                print("vjfjvfv "+item.docId);
                 // String requestType = 'Shift Customer';
                 String requestType = 'Phone Order';
                 if (item.addedByType == 'NEW_ENQUIRY') {

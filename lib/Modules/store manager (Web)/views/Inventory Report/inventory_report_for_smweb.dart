@@ -348,6 +348,350 @@ class InventoryReportForSMWeb extends StatelessWidget {
     );
   }
 
+  Widget _buildPaginationInventoryReports(BuildContext context) {
+    return Consumer<StoreManagerWebProvider>(
+      builder: (context, storeProvider, child) {
+        int currentPage = storeProvider.currentPage;
+        int totalPages = storeProvider.totalPageStoremanager;
+
+        if (totalPages == 0) {
+          return const SizedBox(); // or show a loading indicator
+        }
+
+        int startPage = (currentPage - 2).clamp(1, totalPages);
+        int endPage = (currentPage + 2).clamp(1, totalPages);
+
+        if (currentPage <= 2) {
+          endPage = (5).clamp(1, totalPages);
+        } else if (currentPage >= totalPages - 1) {
+          startPage = (totalPages - 4).clamp(1, totalPages);
+        }
+
+        List<Widget> pageButtons = [];
+
+        if (startPage > 1) {
+          pageButtons.add(_pageButtonInvetry(storeProvider, 1, forInventory: true));
+          if (startPage > 2) {
+            pageButtons.add(const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4),
+              child: Text('...', style: TextStyle(color: Colors.grey)),
+            ));
+          }
+        }
+
+        for (int i = startPage; i <= endPage; i++) {
+          pageButtons.add(_pageButtonInvetry(storeProvider, i, forInventory: true));
+        }
+
+        if (endPage < totalPages) {
+          if (endPage < totalPages - 1) {
+            pageButtons.add(const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4),
+              child: Text('...', style: TextStyle(color: Colors.grey)),
+            ));
+          }
+          pageButtons.add(_pageButtonInvetry(storeProvider, totalPages, forInventory: true));
+        }
+
+        return Container(
+          decoration: const BoxDecoration(
+            color: whiteFFFF,
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x1F000000),
+                offset: Offset(0, -1),
+                blurRadius: 16.6,
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.chevron_left),
+                onPressed: () {
+                  if (storeProvider.currentPage > 1) {
+                    storeProvider.goToPreviousPageForInventoryReports();
+                  }
+                },
+                color: storeProvider.currentPage > 1 ? Colors.black : Colors.grey,
+              ),
+              ...pageButtons,
+              IconButton(
+                icon: const Icon(Icons.chevron_right),
+                onPressed: () {
+                  if (storeProvider.currentPage < storeProvider.totalPageStoremanager) {
+                    storeProvider.goToNextPageForInventoryReports();
+                  }
+                },
+                color: storeProvider.currentPage < storeProvider.totalPageStoremanager
+                    ? Colors.black
+                    : Colors.grey,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildPaginationWareHouseReports(BuildContext context) {
+    return Consumer<StoreManagerWebProvider>(
+      builder: (context, storeProvider, child) {
+        if (!storeProvider.isWareHousePaginationReady ||
+            storeProvider.totalPageWareHouse <= 1) {
+          return const SizedBox(); // or a spinner
+        }
+
+        int currentPage = storeProvider.currentPageWareHouse;
+        int totalPages = storeProvider.totalPageWareHouse;
+
+        int startPage = (currentPage - 2).clamp(1, totalPages);
+        int endPage = (currentPage + 2).clamp(1, totalPages);
+
+        if (currentPage <= 2) {
+          endPage = 5.clamp(1, totalPages);
+        } else if (currentPage >= totalPages - 1) {
+          startPage = (totalPages - 4).clamp(1, totalPages);
+        }
+
+        List<Widget> pageButtons = [];
+
+        if (startPage > 1) {
+          pageButtons.add(_pageButtonInvetryWareHouse(storeProvider, 1, forWareHouse: true));
+          if (startPage > 2) {
+            pageButtons.add(const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4),
+              child: Text('...', style: TextStyle(color: Colors.grey)),
+            ));
+          }
+        }
+
+        for (int i = startPage; i <= endPage; i++) {
+          pageButtons.add(_pageButtonInvetryWareHouse(storeProvider, i, forWareHouse: true));
+        }
+
+        if (endPage < totalPages) {
+          if (endPage < totalPages - 1) {
+            pageButtons.add(const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4),
+              child: Text('...', style: TextStyle(color: Colors.grey)),
+            ));
+          }
+          pageButtons.add(_pageButtonInvetryWareHouse(storeProvider, totalPages, forWareHouse: true));
+        }
+
+        return Container(
+          decoration: const BoxDecoration(
+            color: whiteFFFF,
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x1F000000),
+                offset: Offset(0, -1),
+                blurRadius: 16.6,
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.chevron_left),
+                onPressed: currentPage > 1
+                    ? () => storeProvider.goToPreviousPageForWareHouseReports()
+                    : null,
+                color: currentPage > 1 ? Colors.black : Colors.grey,
+              ),
+              ...pageButtons,
+              IconButton(
+                icon: const Icon(Icons.chevron_right),
+                onPressed: currentPage < totalPages
+                    ? () => storeProvider.goToNextPageForWareHouseReports()
+                    : null,
+                color: currentPage < totalPages ? Colors.black : Colors.grey,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+
+  Widget _buildPaginationRouteReports(BuildContext context) {
+    return Consumer<StoreManagerWebProvider>(
+      builder: (context, provider, child) {
+        int currentPage = provider.currentPageRoute;
+        int totalPages = provider.totalPageRoute;
+
+        if (totalPages == 0) {
+          return const SizedBox();
+        }
+
+        // Calculate page range to display (e.g., 3 pages before and after current)
+        int startPage = (currentPage - 2).clamp(1, totalPages);
+        int endPage = (currentPage + 2).clamp(1, totalPages);
+
+        List<Widget> pageButtons = [];
+        for (int i = startPage; i <= endPage; i++) {
+          final isSelected = i == currentPage;
+          pageButtons.add(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: isSelected ? Colors.blue : Colors.grey.shade300,
+                  foregroundColor: isSelected ? Colors.white : Colors.black,
+                ),
+                onPressed: () {
+                  provider.jumpToRoutePage(i);
+                },
+                child: Text(i.toString()),
+              ),
+            ),
+          );
+        }
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.chevron_left),
+              onPressed: currentPage > 1
+                  ? () => provider.goToPreviousPageForRouteReports()
+                  : null,
+              color: currentPage > 1 ? Colors.black : Colors.grey,
+            ),
+            ...pageButtons,
+            IconButton(
+              icon: const Icon(Icons.chevron_right),
+              onPressed: currentPage < totalPages
+                  ? () => provider.goToNextPageForRouteReports()
+                  : null,
+              color: currentPage < totalPages ? Colors.black : Colors.grey,
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildPaginationExecutiveReports(BuildContext context) {
+    return Consumer<StoreManagerWebProvider>(
+      builder: (context, provider, child) {
+        int currentPage = provider.currentPageExecutive;
+        int totalPages = provider.totalPageExecutive;
+
+        if (totalPages == 0) {
+          return const SizedBox();
+        }
+
+        // Calculate page range to display (e.g., 3 pages before and after current)
+        int startPage = (currentPage - 2).clamp(1, totalPages);
+        int endPage = (currentPage + 2).clamp(1, totalPages);
+
+        List<Widget> pageButtons = [];
+        for (int i = startPage; i <= endPage; i++) {
+          final isSelected = i == currentPage;
+          pageButtons.add(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: isSelected ? Colors.blue : Colors.grey.shade300,
+                  foregroundColor: isSelected ? Colors.white : Colors.black,
+                ),
+                onPressed: () {
+                  provider.jumpToExecutivePage(i);
+                },
+                child: Text(i.toString()),
+              ),
+            ),
+          );
+        }
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.chevron_left),
+              onPressed: currentPage > 1
+                  ? () => provider.goToPreviousPageForExecutiveReports()
+                  : null,
+              color: currentPage > 1 ? Colors.black : Colors.grey,
+            ),
+            ...pageButtons,
+            IconButton(
+              icon: const Icon(Icons.chevron_right),
+              onPressed: currentPage < totalPages
+                  ? () => provider.goToNextPageForExecutiveReports()
+                  : null,
+              color: currentPage < totalPages ? Colors.black : Colors.grey,
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+
+  Widget _pageButtonInvetry(StoreManagerWebProvider storeProvider, int page, {bool forInventory = false}) {
+    return InkWell(
+      onTap: () {
+        // if (page != storeProvider.currentPage) {
+        //   if (forInventory) {
+        //     storeProvider.jumpToPageForInventoryReports(page);
+        //   } else {
+        //     storeProvider.jumpToPage(page);
+        //   }
+        // }
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        margin: const EdgeInsets.symmetric(horizontal: 2),
+        decoration: BoxDecoration(
+          color: page == storeProvider.currentPage ? Colors.black : Colors.transparent,
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Text(
+          '$page',
+          style: TextStyle(
+            color: page == storeProvider.currentPage ? Colors.white : Colors.black,
+          ),
+        ),
+      ),
+    );
+  }
+
+    Widget _pageButtonInvetryWareHouse(StoreManagerWebProvider provider, int pageNumber, {bool forWareHouse = false}) {
+      final bool isSelected = forWareHouse
+          ? provider.currentPageWareHouse == pageNumber
+          : provider.currentPageStoreManager == pageNumber;
+
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: isSelected ? Colors.blue : Colors.white,
+            foregroundColor: isSelected ? Colors.white : Colors.black,
+            minimumSize: const Size(40, 36),
+            padding: EdgeInsets.zero,
+          ),
+          onPressed: () {
+            if (forWareHouse) {
+              provider.setCurrentPageWareHouse(pageNumber);
+            } else {
+              provider.setCurrentPageStoreManager(pageNumber);
+            }
+          },
+          child: Text(pageNumber.toString()),
+        ),
+      );
+    }
+
+
 // Helper method for page button
   Widget _pageButton(StoreManagerWebProvider provider, int page) {
     return Padding(
@@ -403,30 +747,64 @@ class InventoryReportForSMWeb extends StatelessWidget {
                             'Route',
                             "SalesExecutive",
                             'Warehouse'
-                          ].map((filter) {
+                          ].asMap().entries.map((entry) {
+                            int index = entry.key;
+                            String filter = entry.value;
+
                             return Expanded(
                               child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 4),
+                                padding: const EdgeInsets.symmetric(horizontal: 4),
                                 child: InkWell(
-                                  onTap: ()  {
+                                  onTap: () {
                                     final value = Provider.of<StoreManagerWebProvider>(context, listen: false);
                                     value.clearDateFiltersCurrentReportInventoryIn();
                                     value.clearDropdownSelection();
-                                      value.getInventoryInOutReports("Inventory In");
-                                      value.getInventoryInOutReports("Inventory Out");
-                                     value.getRouteTransferReports();
-                                     value.getExecutiveTransferReports();
-                                     value.getWareHouseTransferReports();
-                                     filterProvider.setSelectedFilter(filter);
 
+                                    switch (index) {
+                                      case 0: // All
+                                        value.currentPage=1;
+                                        value.allStoreTransferList.clear();
+                                        value.allRows.clear();
+                                      value.fetchAllStoreTransferReport();
+                                      value.calculateTotalPages();
+                                        // value.getInventoryInOutReports("Inventory In");
+                                        // value.getInventoryInOutReports("Inventory Out");
+                                        // value.getRouteTransferReports();
+                                        // value.getExecutiveTransferReports();
+                                        // value.getWareHouseTransferReports();
+                                        break;
+                                      case 1: // Inventory In
+                                        value.currentPage=1;
+                                        value.getInventoryInOutReports("Inventory In");
+                                        value.calculateTotalPagesInvetry('Inventory In');
+                                        break;
+                                      case 2: // Inventory Out
+                                        value.currentPage=1;
+                                        value.getInventoryInOutReports("OUT");
+                                        value.calculateTotalPagesInvetry('OUT');
+                                        break;
+                                      case 3: // Route
+                                        value.currentPage=1;
+                                        value.getRouteTransferReports();
+                                        value.calculateTotalPagesRouteReports();
+                                        break;
+                                      case 4: // SalesExecutive
+                                        value.calculateTotalPagesExecutiveReports();
+                                        value.getExecutiveTransferReports();
+                                        break;
+                                      case 5: // Warehouse
+                                        value.calculateTotalPagesWareHouseReports();
+                                        value.getWareHouseTransferReports();
+                                        break;
+                                    }
+
+                                    filterProvider.setSelectedFilter(filter);
+                                    print('RJEKERKF');
                                   },
                                   child: Container(
-                                    padding: const EdgeInsets.only(
-                                        top: 8, bottom: 8, left: 16, right: 16),
+                                    padding: const EdgeInsets.only(top: 8, bottom: 8, left: 16, right: 16),
                                     decoration: BoxDecoration(
-                                      color: filterProvider.selectedFilter ==
-                                              filter
+                                      color: filterProvider.selectedFilter == filter
                                           ? const Color(0xFF3F9DE0)
                                           : Colors.white,
                                       boxShadow: [
@@ -440,30 +818,24 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(16),
                                     ),
                                     child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      crossAxisAlignment: CrossAxisAlignment.center,
                                       children: [
                                         Image.asset(
                                           "assets/petBottles/inventoryIcon.png",
                                           scale: 3.5,
-                                          color:
-                                              filterProvider.selectedFilter ==
-                                                      filter
-                                                  ? Colors.white
-                                                  : Colors.black,
+                                          color: filterProvider.selectedFilter == filter
+                                              ? Colors.white
+                                              : Colors.black,
                                         ),
                                         sizedBoxWT8,
                                         Text(
                                           filter,
                                           textAlign: TextAlign.center,
                                           style: TextStyle(
-                                            color:
-                                                filterProvider.selectedFilter ==
-                                                        filter
-                                                    ? Colors.white
-                                                    : Colors.black,
+                                            color: filterProvider.selectedFilter == filter
+                                                ? Colors.white
+                                                : Colors.black,
                                             fontSize: 14,
                                             fontWeight: FontWeight.w600,
                                           ),
@@ -598,9 +970,32 @@ class InventoryReportForSMWeb extends StatelessWidget {
                           filterProvider.selectedFilter, context),
                     ),
                     // Pagination
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: _buildPagination(context),
+                    Visibility(visible: filterProvider.selectedFilter=='All',
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: _buildPagination(context),
+                      ),
+                    ), Visibility(visible: filterProvider.selectedFilter=='Inventory In'||
+                        filterProvider.selectedFilter=='Inventory Out',
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: _buildPaginationInventoryReports(context),
+                      ),
+                    ),Visibility(visible: filterProvider.selectedFilter=='Warehouse',
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: _buildPaginationWareHouseReports(context),
+                      ),
+                    ),Visibility(visible: filterProvider.selectedFilter=='Route',
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: _buildPaginationRouteReports(context),
+                      ),
+                    ),Visibility(visible: filterProvider.selectedFilter=='SalesExecutive',
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: _buildPaginationExecutiveReports(context),
+                      ),
                     ),
                   ],
                 );

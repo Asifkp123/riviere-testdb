@@ -218,7 +218,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                     }
 
                                                   },
-                                                  child: Container(
+                                                  child: carePro.isLoadingCustomerData?CircularProgressIndicator(color: Colors.black,): Container(
                                                     width: width / 12,
                                                     height: height / 20,
                                                     decoration: BoxDecoration(

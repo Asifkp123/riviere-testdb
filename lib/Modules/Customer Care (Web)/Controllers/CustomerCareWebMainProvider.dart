@@ -276,6 +276,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> changePendingTaskStatus(String docId) async {
+    await db.collection('CUSTOMER_CARE_LOGS').doc("PHORD$docId").update({
+      'CUSTOMER_STATUS': 'COMPLETED',
+      'PHONE_ORDER_STATUS': 'COMPLETED',
+    });
+    notifyListeners();
+  }
+
+
   // selected Product add.........
 
   Future<void> addCustomerPhoneOrder(
@@ -294,6 +303,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             (role) => role.isJobRollSelected,
         orElse: () => JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
       );
+
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
 
       // Generate or use existing phone order ID
       final phoneOrderId = isEdit ? docID : DateTime.now().millisecondsSinceEpoch.toString();
@@ -346,6 +357,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'PAYMENT_TYPE': _radioVal,
         'CUSTOMER_MESSAGE': messageController.text,
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
+        'ASSIGNED_STAFF_ID':selectedAgents.map((a) => a.agentID).toList(),
         'ADDED_ADMIN_TYPE': adminType,
         'ORDER_TIME': DateTime.now(),
         'CALL_TYPE': 'PHONEORDER',
@@ -386,26 +398,43 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       // Write to Firestore in a batch for efficiency
+      print("vkkfvbjkvb "+phoneOrderId);
       final db = FirebaseFirestore.instance;
       final batch = db.batch();
       final collections = [
         'PHONE_ORDER_CUSTOMER',
-        'CUSTOMER_CARE_LOGS',
-        'CUSTOMER_CARE_PENDING_TASKS',
         'CUSTOMER_LOGS',
       ];
 
       for (var collection in collections) {
-        batch.set(db.collection(collection).doc(phoneOrderId), phoneOrderData, SetOptions(merge: true));
+        batch.set(db.collection(collection).doc("PHORD"+phoneOrderId), phoneOrderData, SetOptions(merge: true));
       }
+      db.collection('PHONE_ORDERS').doc("CCE_PHORD$phoneOrderId"). set(phoneOrderData, SetOptions(merge: true));
 
+
+
+      print(designationID + selectedJobRoll.jobRollID);
+      if (designationID == selectedJobRoll.jobRollID) {
+        db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(phoneOrderId)
+            .set(phoneOrderData, SetOptions(merge: true));
+      } else {
+        db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(phoneOrderId)
+            .set(phoneOrderData, SetOptions(merge: true));
+      }
       await batch.commit();
 
       // Update pending tasks and activities
+
       if (isEdit) {
         Provider.of<PendingTasksProvider>(context, listen: false).fetchInitalPendingTasks('PHONEORDER');
       }
       activityLogsPro.fetchLastThreeActivityLogs(activityLogsPro.selectedCustomerID);
+
+
 
       // fetchInitalActivities('PHONEORDER');
       // Clear form data
@@ -499,9 +528,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     for (int i = 0; i < jobRollsList.length; i++) {
       jobRollsList[i].isJobRollSelected = false;
     }
-
+    compressedImage=null;
     messageController.clear();
     _selectedDate = null;
+
+    selectedPhoneOrderImage=null;
     // selectedProducts.clear();
     setAllQuantitiesToOne();
     // _counters = List.generate(10, (index) => 0);
@@ -513,6 +544,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     isSalesExecutiveSelected = false;
     isBranchManagerSelected = false;
     isCallCenterSelected = false;
+    selectedAgents.clear();
+    selectedAll = false;
+
     notifyListeners();
   }
 
@@ -1112,9 +1146,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Print filtered coupon names
       print("Filtered Coupons:");
-      for (var coupon in couponsList) {
-        print(" - ${coupon.name}");
-      }
+
     } catch (e) {
       print("Error fetching coupons: $e");
     }
@@ -2167,6 +2199,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
       String buildingNumber = buildingNumberController.text.trim();
       Map<String, dynamic> map = {};
+      final selectedJobRoll = jobRollsList.firstWhere(
+            (role) => role.isJobRollSelected,
+        orElse: () => JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
+      );
+
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
 
       // Common fields
       if (fromWhere == "New Connection") {
@@ -2232,7 +2270,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["URGENT_ORDER"] = isUrgent;
       map["PAYMENT_METHOD"] = selectedPaymentMethod;
       map["ASSIGNED_TO"] = assignedTo;
-      map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy').format(selectedDeliveryDate);
+      map[ 'ASSIGNED_STAFF_ID']=selectedAgents.map((a) => a.agentID).toList();
+
+    map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy').format(selectedDeliveryDate);
       map["DELIVERY_DAY"] = DateFormat('EEEE').format(selectedDeliveryDate);
       map["BUILDING_LOCATION"] = customerBuildingLocation.text;
       map["BUILDING_LOCATION_LOWERCASE"] = customerBuildingLocation.text.toLowerCase();
@@ -2354,9 +2394,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       } else {
         db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
       }
+      print(designationID + selectedJobRoll.jobRollID);
 
-      db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
-      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
+      if (designationID == selectedJobRoll.jobRollID) {
+        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
+
+      } else {
+        db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
+
+      }
+
 
       debugPrint("Added customer with ID: $id");
       showGreenSnackbar(context, "Successfully added customer.");
@@ -3193,12 +3240,14 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
   //     return null;
   //   }
   // }
+  bool  isLoadingCustomerData = false;
   Future<List<Map<String, dynamic>>?> fetchCustomerDetailsNewStructure(
       String phoneNumber, BuildContext context) async {
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
     try {
       errorMessage = '';
+      isLoadingCustomerData = true;
       notifyListeners();
 
       // Query for customers with matching phone number
@@ -3290,6 +3339,9 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
       setSelectedIndexNewStructure(-1); // Reset selection on error
       notifyListeners();
       return null;
+    }finally {
+      isLoadingCustomerData = false; // Stop loader
+      notifyListeners();
     }
   }
 
@@ -4181,8 +4233,12 @@ print("key   $key");
             arrayContainsAny: [activitySearchController.text]);
       }
 
-      if(selectedProductName != null && selectedProductName != "Select Product"){
+      if(selectedProductName != null && selectedProductName != "Product"){
         baseQuery = baseQuery.where("PRODUCTS_IDS", arrayContains: selectedProductName.value?.productId!);
+      }
+
+   if(selectedComplaintType != null && selectedComplaintType != "Complaint"){
+        baseQuery = baseQuery.where("MAIN_ISSUE_ID", isEqualTo: selectedComplaintType.value?.id!);
       }
 
 
@@ -4203,7 +4259,6 @@ print("key   $key");
       if (selectedActivityRegionn != null &&
           selectedActivityRegionn!.isNotEmpty &&
           selectedActivityRegionn != "Select Region") {
-        print("Adding REGION filter: $selectedActivityRegionn");
         baseQuery =
             baseQuery.where("REGION", isEqualTo: selectedActivityRegionn);
       }
@@ -4212,20 +4267,16 @@ print("key   $key");
       if (selectedActivityRoute.value != null &&
           selectedActivityRoute.value!.isNotEmpty &&
           selectedActivityRoute.value != "Select Route") {
-        print("Adding ROUTE filter with value: '$selectedActivityRoute.value'");
         baseQuery =
             baseQuery.where("ROUTE", isEqualTo: selectedActivityRoute.value);
       }
-      print("Ticket selecting");
       if (callType == "TICKET" || callType == "SERVICE_REQUEST") {
-        print("gggggggggg${selectedActivityComplaint.value}");
-        print("cxxxxxxxxx");
+
         if (selectedActivityComplaint.value != null) {
           baseQuery = baseQuery.where("ISSUE",
               isEqualTo: selectedActivityComplaint.value);
         }
       }
-      print("so mqny time selecting");
       if (callType == "NEW CUSTOMER") {
         print("Clicking status");
         if (SelectedNewStatus.value != null &&
@@ -4279,6 +4330,7 @@ print("key   $key");
   void resetActivityFilters() {
     print("======= RESETTING FILTERS =======");
     selectedProductName.value = null;
+    selectedComplaintType.value = null;
     // Reset date filters
     fromDate = null;
     toDate = null;
@@ -5552,6 +5604,7 @@ String mainIssue = "";
 
         double shiftLocLat =(map["SHIFTED_STREET_LAT"]) ??0;
         double shiftLocLong =(map["SHIFTED_STREET_LONG"]) ??0;
+        String shiftedStatus = map["SHIFTED_STATUS"]?.toString() ?? "-";
 
 
         // Add to activity list
@@ -5631,7 +5684,7 @@ String mainIssue = "";
           map["CANCELLATION_REASON"]??"",
           shiftLocLat,
           shiftLocLong,
-
+            shiftedStatus
 
 
         ));
@@ -7210,7 +7263,6 @@ print("here activityPhoneOrder");
     String? customerMessage,
     required  BuildContext context
   }) async {
-    print("1111111");
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
 
@@ -7273,10 +7325,14 @@ print("here activityPhoneOrder");
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
         'MAIN_ISSUE': _mainComplaint,
+        'MAIN_ISSUE_ID': _mainComplaintID,
         'SUB_ISSUE': _subComplaint,
         'SUB_DETAILS_ISSUE': _subDetailComplaint,
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
+        'ASSIGNED_STAFF_ID':selectedAgents.map((a) => a.agentID).toList(),
+
+
         'COMPLAINT_BRIEF': complaintBrief ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': FieldValue.serverTimestamp(),
@@ -7296,20 +7352,20 @@ print("here activityPhoneOrder");
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
 
-      // if(designationID==selectedJobRollID){
+      if(designationID==selectedJobRollID){
       db
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
 
-      // }else{
+      }else{
       db
           .collection("CUSTOMER_CARE_LOGS")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
       db.collection("CUSTOMER_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
-      // }
+      }
       return TicketResult(success: true, message: 'Ticket raised successfully');
     } catch (e) {
       return TicketResult(
@@ -7399,6 +7455,8 @@ print("here activityPhoneOrder");
         // 'ISSUE': selectedComplaint,
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
+        'ASSIGNED_STAFF_ID':selectedAgents.map((a) => a.agentID).toList(),
+
         'COMPLAINT_BRIEF': remark ?? '',
         'remark': remark ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
@@ -7421,13 +7479,13 @@ print("here activityPhoneOrder");
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
 
-      // if(designationID==selectedJobRollID){
+      if(designationID==selectedJobRollID){
       db
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
 
-      // }else{
+      }else{
       db
           .collection("CUSTOMER_CARE_LOGS")
           .doc(key)
@@ -7436,7 +7494,7 @@ print("here activityPhoneOrder");
 
       db.collection("CUSTOMER_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
       pro.fetchLastThreeActivityLogs(customerId);
-      // }
+      }
 
       return TicketResult(
           success: true, message: 'Other call added successfully');
@@ -7603,6 +7661,8 @@ print("pro.selectedCustomerID");
         'SUB_DETAILS_ISSUE': _subDetailComplaint,
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
+        'ASSIGNED_STAFF_ID':selectedAgents.map((a) => a.agentID).toList(),
+
         'COMPLAINT_BRIEF': briefTheComplaintCT.text,
         'CUSTOMER_MESSAGE': messageController.text,
         'CREATED_AT': FieldValue.serverTimestamp(),
@@ -7677,6 +7737,9 @@ print("pro.selectedCustomerID");
     otherComplaintController.clear();
     briefForTicketsController.clear();
     selectedTicetImage = null;
+    selectedAgents.clear();
+     selectedAll = false;
+    messageController.clear();
     notifyListeners();
   }
 
@@ -8434,6 +8497,8 @@ print("pro.selectedCustomerID");
       Map<String, dynamic> productsMap = {};
 
       final ticketData = {
+        'CUSTOMER_MESSAGE': messageController.text,
+
         'CUSTOMER_ID': pro.selectedCustomerID,
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
@@ -8453,6 +8518,8 @@ print("pro.selectedCustomerID");
         'FORWARDED_BY_NAME': forwardedByName,
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
+        'ASSIGNED_STAFF_ID':selectedAgents.map((a) => a.agentID).toList(),
+
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "SHIFT_LOCATION",
         'PAYMENT_TYPE': _radioVal,
@@ -8466,7 +8533,8 @@ print("pro.selectedCustomerID");
           customerData['CUSTOMER_PHONE'] ?? '',
           pro.selectedCustomerID
         ],
-        'CUSTOMER_STATUS': "PENDING"
+        'CUSTOMER_STATUS': "PENDING",
+        'SHIFTED_STATUS': "PENDING"
       };
 
 
@@ -8541,9 +8609,19 @@ print("pro.selectedCustomerID");
       //     .doc(pro.selectedCustomerID)
       //     .set(ticketData, SetOptions(merge: true));
 
-      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      print(designationID + selectedJobRoll.jobRollID);
+      if (designationID == selectedJobRoll.jobRollID) {
+        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      } else {
+        db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      }
+
+
+
       // } else {
-      db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
       db.collection("CUSTOMER_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
       return TicketResult(success: true, message: 'Added successfully');
@@ -8690,14 +8768,25 @@ print("pro.selectedCustomerID");
       // });
 
       /// Update in task or log based on designation
-      await db
-          .collection("CUSTOMER_CARE_PENDING_TASKS")
-          .doc(docId)
-          .set(fullTicketData, SetOptions(merge: true));
-      await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .doc(docId)
-          .set(fullTicketData, SetOptions(merge: true));
+
+      print(designationID + selectedJobRoll.jobRollID);
+      if (designationID == selectedJobRoll.jobRollID) {
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(docId)
+            .set(fullTicketData, SetOptions(merge: true));
+      } else {
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(docId)
+            .set(fullTicketData, SetOptions(merge: true));
+      }
+
+
+
+
+
+
 
       print("Editing completed");
       fetchInitalActivities(callType);
@@ -8947,6 +9036,8 @@ print("pro.selectedCustomerID");
     roomNumberShiftCustomerController.clear();
     bottlesCarriedShiftCustomerController.clear();
     bottlesNeededShiftCustomerController.clear();
+     selectedAgents.clear();
+    selectedAll = false;
 
     // Reset dropdown selections if needed
     for (var role in jobRollsList) {
@@ -8962,15 +9053,28 @@ print("pro.selectedCustomerID");
     notifyListeners();
   }
 
-  bool jobRollValidation() {
-    bool hasSelection = false;
+  // bool jobRollValidation() {
+  //   bool hasSelection = false;
+  //   for (var role in jobRollsList) {
+  //     if (role.isJobRollSelected) {
+  //       hasSelection = true;
+  //       break; // Exit loop early since we found a selection
+  //     }
+  //   }
+  //   return hasSelection;
+  // }
+
+
+  String? jobRollValidation({required List<Callbackmodel> selectedAgents}) {
     for (var role in jobRollsList) {
       if (role.isJobRollSelected) {
-        hasSelection = true;
-        break; // Exit loop early since we found a selection
+        if (role.jobRollName == 'Sales Manager' && selectedAgents.isEmpty) {
+          return "Please assign to at least one staff for Sales Manager.";
+        }
+        return null; // valid
       }
     }
-    return hasSelection;
+    return "Please select a job role.";
   }
 
   DateTime? _shiftingDate;
@@ -9349,9 +9453,12 @@ print(item.phoneOrderDeliveryDate);
 
   bool isLoadingAgents = false;
   List<Callbackmodel> agentsList = [];
+  List<Callbackmodel> salesAgentList = [];
   bool selectedAll = false;
   Callbackmodel? selectedAgent;
+
 // Fetch agents using the new function
+
   void setSelectedAgent(Callbackmodel? agent) {
     selectedAgent = agent;
     notifyListeners();
@@ -9360,7 +9467,29 @@ print(item.phoneOrderDeliveryDate);
 
   void clearSelectedAgentsList(){
     selectedAgent=null;
+  }
 
+
+  List<Callbackmodel> selectedAgents = [];
+
+  void toggleAgentSelection(Callbackmodel agent) {
+    if (selectedAgents.contains(agent)) {
+      selectedAgents.remove(agent);
+    } else {
+      selectedAgents.add(agent);
+    }
+    selectedAll = false;
+    notifyListeners();
+  }
+
+  void selectAllAgents() {
+    selectedAll = true;
+    selectedAgents.clear();
+    notifyListeners();
+  }
+
+  bool isAgentSelected(Callbackmodel agent) {
+    return selectedAgents.any((a) => a.agentID == agent.agentID);
   }
 
   Future<void> fetchAgentsData(String query, BuildContext context) async {
@@ -9379,6 +9508,41 @@ print(item.phoneOrderDeliveryDate);
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           agentsList.add(Callbackmodel(
+            agentName: data['STAFF_NAME'] ?? '',
+            agentID: doc.id,
+            agentPhone: data['STAFF_PHONE'] ?? '',
+          ));
+        }
+      }
+    }
+    catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error fetching agents: $e')),
+      );
+      print(e);
+      print("asdaaa");
+    }
+    isLoadingAgents = false;
+  }
+
+
+
+  Future<void> fetchSalesMangerData(String query, BuildContext context) async {
+    try {
+      CollectionReference users = db.collection('STAFF_DETAILS');
+      QuerySnapshot querySnapshot = await users
+          // .where('STAFF_NAME', isGreaterThanOrEqualTo: query)
+          // .where('STAFF_NAME', isLessThanOrEqualTo: '$query\uf8ff')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Manager')
+          .get();
+      print("lkenbwrknbtrb");
+      isLoadingAgents = true;
+
+      salesAgentList.clear();
+      if (querySnapshot.docs.isNotEmpty) {
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          salesAgentList.add(Callbackmodel(
             agentName: data['STAFF_NAME'] ?? '',
             agentID: doc.id,
             agentPhone: data['STAFF_PHONE'] ?? '',
@@ -9576,6 +9740,11 @@ print(item.phoneOrderDeliveryDate);
   String? _mainComplaint; // Renamed from _selectedComplaint
   String? get mainComplaint => _mainComplaint;
 
+ String? _mainComplaintID; // Renamed from _selectedComplaint
+  String? get mainComplaintID => _mainComplaintID;
+
+
+
 
   String? _subComplaint; // Renamed from _selectedComplaint
   String? get subComplaint => _subComplaint;
@@ -9584,8 +9753,9 @@ print(item.phoneOrderDeliveryDate);
   String? get subDetailComplaint => _subDetailComplaint;
 
 
-  void mainComplaintFun(String complaint) {
+  void mainComplaintFun(String complaint,String complaintID) {
     _mainComplaint = complaint;
+    _mainComplaintID = complaintID;
     notifyListeners();
   }
 
@@ -9600,8 +9770,13 @@ print(item.phoneOrderDeliveryDate);
   }
 
 
+
+
+
   List<ComplaintType> complaintTypes = [];
+  ValueNotifier<ComplaintType?> selectedComplaintType = ValueNotifier(null);
   String? _chosenComplaint; // Renamed from _selectedComplaint
+  String? _chosenComplaintID; // Renamed from _selectedComplaint
   String? _selectedSubOption;
   Map<String, List<String>> _selectedSubOptionDetails = {};
   int _bottleQuantity = 0; // Renamed from _bottleCount
@@ -9610,6 +9785,7 @@ print(item.phoneOrderDeliveryDate);
 
   // Getters
   String? get chosenComplaint => _chosenComplaint; // Renamed getter
+  String? get chosenComplaintID => _chosenComplaintID; // Renamed getter
   String? get selectedSubOption => _selectedSubOption;
 
   Map<String, List<String>> get selectedSubOptionDetails =>
@@ -9641,16 +9817,17 @@ print(item.phoneOrderDeliveryDate);
     notifyListeners();
   }
 
-  void updateComplaintSelection(String complaint, bool isSelected) {
+  void updateComplaintSelection(String complaint, bool isSelected,String complaintID) {
     if (isSelected) {
       _chosenComplaint = complaint; // Updated field name
-      mainComplaintFun(complaint);
+      mainComplaintFun(complaint,complaintID);
       // Reset other fields to avoid stale data
       _selectedSubOption = null;
       _selectedSubOptionDetails.clear();
       _bottleQuantity = 0; // Updated field name
       _otherComplaintText = '';
-    } else {
+    }
+    else {
       _chosenComplaint = null; // Updated field name
       _selectedSubOption = null;
       _selectedSubOptionDetails.clear();

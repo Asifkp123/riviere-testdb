@@ -340,7 +340,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                       salesManPro.updateHomeDate(
                           DateFormat('E,dd MMM').format(day), day);
                       salesManPro.fetchRequiredBottlesForPendingBuilding(
-                          firstDate, endDate);
+                          firstDate, endDate,route);
                       break;
                     case 1:
                       DateTime day = DateTime.now();

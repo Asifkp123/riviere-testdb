@@ -212,8 +212,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       Consumer<CustomerCareWebMainProvider>(
                                           builder: (context1,provider,child) {
                                           return InkWell(
-                                            onTap: () {
-                                              provider.fetchAgentsData('',context);
+                                            onTap: () async {
+                                             await provider.fetchAgentsData('',context);
                                               print("hereeeeeee "+customer);
                                               provider.searchControllerForCallback.clear();
                                               provider.clearSelectedAgentsList();
@@ -358,6 +358,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                     /****** remove sizedbox********/
                                     InkWell(
                                       onTap: () {
+                                        value. selectedAgents.clear();
+                                        value. selectedAll = false;
                                         value.fetchDSRbottle(customer);
 
                                         showDialog(
@@ -550,6 +552,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                   InkWell(
                                     onTap: () {
                                       value.clearRaisaTicketFormData();
+                                      value. selectedAgents.clear();
+                                      value. selectedAll = false;
                                       showDialog(
                                         context: context,
                                         builder: (context) {
@@ -616,6 +620,9 @@ class ExistingCustomer_Details extends StatelessWidget {
                                   /****** remove sizedbox********/
                                   InkWell(
                                     onTap: () {
+                                      value. selectedAgents.clear();
+                                      value. selectedAll = false;
+
                                       showDialog(
                                         context: context,
                                         builder: (context) {
@@ -677,6 +684,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                     onTap: () {
                                       value.setSelectedIndex();
                                       value.cleardata();
+
                                       callNext(
                                           const NewConnectionScreen(), context);
                                     },
