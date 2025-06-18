@@ -261,7 +261,6 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                           carePro.fetchInitalActivities("TICKET");
                                           carePro.fetchTicketCounts();
                                           callNext(const ActivitiesCustomTabCareWeb(), context);
-                                          print("Navigate to activities");
                                         },
                                         child: Container(
                                           width: width / 7.1,
@@ -308,6 +307,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                               mainPro.setSelectedCategory('Call Back');
                                               pendingTaskPro. getPendingTasksHeaderCount();
                                               pendingTaskPro.fetchInitalPendingTasks("CALL_BACK");
+                                              mainPro.setSecondFilter("Tickets Raised",0);
 
                                               callNext(
                                                   const PendingTasksHomeForCustomerCare(),
