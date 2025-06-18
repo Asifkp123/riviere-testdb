@@ -678,11 +678,12 @@ class AdminWebProvider with ChangeNotifier {
 
   String get selectedFilter => _selectedFilter;
 
-  void setSelectedFilter(String filter) {
-    _selectedFilter = filter;
+  void setSelectedFilter(String region) {
+    print("DEBUG: Setting selected filter to: $region, previous: $_selectedFilter");
+    _selectedFilter = region;
     notifyListeners();
+    print("DEBUG: notifyListeners called for filter: $_selectedFilter");
   }
-
 
   String _selectedAccessoriesFilter = 'Hot & Cool Dispenser';
 

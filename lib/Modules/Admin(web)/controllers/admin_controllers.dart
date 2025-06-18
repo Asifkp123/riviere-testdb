@@ -17,6 +17,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/my_functions.dart';
+import '../../../Providers/MainProvider.dart';
 import '../../Customer Care (Web)/modalClass/Ticket.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
 import '../models/adminModels.dart';
@@ -1029,7 +1030,7 @@ class AdminProvider with ChangeNotifier {
 
   TextEditingController locationNameController = TextEditingController();
 
-  void addLocationsForAdmin(BuildContext context, String from, String oldId) {
+  void addLocationsForAdmin(BuildContext context, String from, String oldId,String addedBy) {
     String id = oldId;
     HashMap<String, Object> addLoc = HashMap();
 
@@ -1045,7 +1046,7 @@ class AdminProvider with ChangeNotifier {
     addLoc["LOCATION_NAME"] = locationNameController.text;
     addLoc["LOCATION_REGION"] = _selectedLocRegion;
     addLoc["LOCATION_ROUTE"] = _selectedLocRoute;
-    addLoc["ADDED_BY"] = "";
+    addLoc["ADDED_BY"] = addedBy;
 
     // Use async/await to ensure proper synchronization
     db
@@ -1086,7 +1087,7 @@ class AdminProvider with ChangeNotifier {
       } else {
         // Handle edit case
         HashMap<String, Object> logmap = HashMap();
-        logmap["EDITED_BY"] = "";
+        logmap["EDITED_BY"] = addedBy;
         logmap["EDITED_TIME"] = DateTime.now();
         await db
             .collection("LOCATIONS")
@@ -1156,6 +1157,8 @@ class AdminProvider with ChangeNotifier {
     _selectedRegions = region;
     filteredRoutes = getRouteNumbers(context, region);
     selectedRoute = ""; // Reset selected route when region changes
+    print(_selectedRegions+"region name");
+    print(filteredLocationsModelList.length.toString()+"countddd name");
     notifyListeners();
   }
 
@@ -1220,6 +1223,12 @@ class AdminProvider with ChangeNotifier {
 
   int get filteredLocationCount {
     return _filteredLocationsModelList.length;
+  }
+  int get selectedRegionCount {
+    if (_selectedRegions == "All") {
+      return locationsModelList.length;
+    }
+    return regionCounts[_selectedRegions] ?? 0;
   }
 
   ///-----Get Count for Each Region
@@ -5047,13 +5056,15 @@ class AdminProvider with ChangeNotifier {
   List<JobRollModel> jobRollModelList = [];
 
   List<String> getLocationNamesForSelectedRouteAndRegion() {
-    if (_selectedRegionForAddCustomer.isEmpty || _selectedRoute.isEmpty) {
+    print(_selectedRegionForAddRoute+"regionnnn");
+    print(_selectedRoute+"ddfdffddf");
+    if (_selectedRegionForAddRoute.isEmpty || _selectedRoute.isEmpty) {
       return [];
     }
 
     return _locationsList
         .where((location) =>
-    location.regionName == _selectedRegionForAddCustomer &&
+    location.regionName == _selectedRegionForAddRoute &&
         location.routeNo == _selectedRoute)
         .map((location) => location.locationName)
         .toList();
@@ -5107,7 +5118,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   List<String> getBuildingNamesForSelectedLocationRouteAndRegion() {
-    if (selectedRegionForAddCustomer.isEmpty ||
+    if (selectedRegionForAddRoute.isEmpty ||
         selectedRouteForAddCustomer.isEmpty ||
         selectedLocation.isEmpty) {
       return [];
@@ -5115,7 +5126,7 @@ class AdminProvider with ChangeNotifier {
 
     return _buildingsList
         .where((building) =>
-    building.buldingRegion == selectedRegionForAddCustomer &&
+    building.buldingRegion == selectedRegionForAddRoute &&
         building.route == selectedRouteForAddCustomer &&
         building.location == selectedLocation)
         .map((building) => building.buildingName)
@@ -5323,17 +5334,17 @@ class AdminProvider with ChangeNotifier {
 
   void updateCustomerType(String customerType) {
     _selectedCustomerType = customerType;
-    notifyListeners();
+    // notifyListeners();
   }
 
   void _filterLocations() {
-    if (_selectedRegionForAddCustomer.isEmpty || _selectedRoute.isEmpty) {
+    if (_selectedRegionForAddRoute.isEmpty || _selectedRoute.isEmpty) {
       _filteredLocations = [];
       return;
     }
 
     _filteredLocations = _locationsList.where((location) {
-      bool matches = location.regionName == _selectedRegionForAddCustomer &&
+      bool matches = location.regionName == _selectedRegionForAddRoute &&
           location.routeNo == _selectedRoute;
       return matches;
     }).toList();
@@ -5344,14 +5355,14 @@ class AdminProvider with ChangeNotifier {
   }
 
   void _filterBuildings() {
-    if (_selectedRegionForAddCustomer.isEmpty) {
+    if (_selectedRegionForAddRoute.isEmpty) {
       _filteredBuildings = [];
       return;
     }
 
     var buildings = _buildingsList
         .where((building) =>
-    building.buldingRegion == _selectedRegionForAddCustomer)
+    building.buldingRegion == _selectedRegionForAddRoute)
         .toList();
 
     if (_selectedRoute.isNotEmpty) {
@@ -5532,7 +5543,7 @@ class AdminProvider with ChangeNotifier {
 
   void updateRegionForAddRoute(String newRegion) {
     _selectedRegionForAddRoute = newRegion;
-
+    print(_selectedRegionForAddRoute);
     notifyListeners();
   }
 
@@ -5568,11 +5579,12 @@ class AdminProvider with ChangeNotifier {
 
         print('Fetched ${_locationsList.length} locations'); // Debug log
         _filterLocations();
+        notifyListeners();
       } else {
         print('No locations found in Firestore');
       }
 
-      notifyListeners();
+      // notifyListeners();
     } catch (e) {
       print('Error fetching locations: $e');
       _locationsList = [];
@@ -5580,7 +5592,43 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  void clearControllers(BuildContext context) {
+    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+    final mainProvider = Provider.of<MainProvider>(context, listen: false);
 
+    // Clear text controllers
+    adminProvider.customerNameControllerForAddCustomer.clear();
+    adminProvider.mobileNumberControllerForAddCustomer.clear();
+    adminProvider.whatsappNumberControllerForAddCustomer.clear();
+    adminProvider.emailControllerForAddCustomer.clear();
+    adminProvider.streetNameControllerForAddCustomer.clear();
+    adminProvider.mainRoadControllerForAddCustomer.clear();
+    adminProvider.landMarkControllerForAddCustomer.clear();
+    adminProvider.buildingNameController.clear();
+    adminProvider.buildingNumberControllerForAddCustomer.clear();
+    adminProvider.floorControllerForAddCustomer.clear();
+    adminProvider.roomNumberControllerForAddCustomer.clear();
+    adminProvider.weeklyConsumptionControllerForAddCustomer.clear();
+    adminProvider.currentWeeklyConsumptionControllerForAddCustomer.clear();
+    adminProvider.numberOfDispenserControllerForAddCustomer.clear();
+    adminProvider.remarkControllerForAddCustomer.clear();
+    adminProvider.buildingLocationControllerForAddCustomer.clear();
+    adminProvider.bottlePrizeControllerForAddCustomer.clear();
+    adminProvider.currentSupplierController.clear();
+    adminProvider.locatrionControllerForAddCustomer.clear();
+
+    // Reset checkbox states
+    mainProvider.isBachelor = false;
+    mainProvider.isExistingCustomer = false;
+    mainProvider.isSameAsMobile = false;
+
+    // Reset selected values
+    adminProvider.updateCustomerType('');
+    adminProvider.updateRegionForAddRoute('');
+    adminProvider.updateRouteForAddCustomer('');
+    adminProvider.updateLocation('');
+    adminProvider.updateSupplier('');
+  }
   Future<void> addCustomer({
     required String customerName,
     required String mobileNumber,
@@ -5620,8 +5668,8 @@ class AdminProvider with ChangeNotifier {
 
       final Map<String, dynamic> customerData = {
         'CUSTOMER_ID': customerId,
-        'NAME': customerName,
-        'PHONE': mobileNumber,
+        'CUSTOMER_NAME': customerName,
+        'CUSTOMER_PHONE': mobileNumber,
         'EMAIL_ID': email,
         'BACHELOR': isBachelor ? "YES" : "NO",
         'EXISTING_CUSTOMER': isExistingCustomer ? "YES" : "NO",
@@ -5691,8 +5739,8 @@ class AdminProvider with ChangeNotifier {
   }) async {
     try {
       final Map<String, dynamic> updateData = {
-        'NAME': customerName,
-        'PHONE': mobileNumber,
+        'CUSTOMER_NAME': customerName,
+        'CUSTOMER_PHONE': mobileNumber,
         'WHATSAPP_NUMBER': whatsappNumber,
         'EMAIL_ID': email,
         'STREET_NAME': streetName,

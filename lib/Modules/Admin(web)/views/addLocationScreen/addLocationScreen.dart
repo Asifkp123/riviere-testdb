@@ -14,7 +14,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 
 class AddLocationScreen extends StatelessWidget {
-  AddLocationScreen({super.key});
+  String addedBy;
+  AddLocationScreen({super.key,required this.addedBy});
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +53,7 @@ class AddLocationScreen extends StatelessWidget {
                       fontSize: 19,
                       fontweight: wt500,
                       onPressed: () {
-                        callNext(CreateLocationScreen(from: 'NEW', oldId: '',), context);
+                        callNext(CreateLocationScreen(from: 'NEW', oldId: '',addedBy: addedBy,), context);
                       },
                       height: 50,
                     );
@@ -76,33 +77,49 @@ class AddLocationScreen extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Consumer<AdminProvider>(
-                      builder: (context,value,child) {
-                        return FilterButtonsForAdmin(
-                          unSelectedColor: whiteFFFF,
-                          borderColor: grey9B9B,
-                          unSelectedTextColor: grey5454,
-                          items:
-                              [
-                                ///  "All" Button: Displays Total Count
-                                FilterItem(name:"All", count: value.locationsModelList.length),
-                                ///  Region Buttons: Shows Actual Count per Region
-                                ...  value.regionCounts.entries.map((entry) {
-                                  return FilterItem(
-                                      name: entry.key,
-                                      count: entry.value);
-                                },).toList(),
-                              ],
+                  SizedBox(
+                    width:800,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Consumer<AdminProvider>(
+                        builder: (context,value,child) {
+                          return FilterButtonsForAdmin(
+                            unSelectedColor: whiteFFFF,
+                            borderColor: grey9B9B,
+                            unSelectedTextColor: grey5454,
+                            items:
+                                [
+                                  ///  "All" Button: Displays Total Count
+                                  FilterItem(name:"All", count: value.locationsModelList.length),
+                                  ///  Region Buttons: Shows Actual Count per Region
+                                  ...  value.regionCounts.entries.map((entry) {
+                                    return FilterItem(
+                                        name: entry.key,
+                                        count: entry.value);
+                                  },).toList(),
+                                ],
 
+                            // items: [
+                            //   FilterItem(name: 'All',
+                            //       count: value.locationsModelList.length
+                            //           ),
+                            //   FilterItem(name: 'Abu Dhabi',
+                            //       count: value.locationsModelList.length),
+                            //   FilterItem(name: 'Dubai',
+                            //       count: value.locationsModelList.length),
+                            //   FilterItem(name: 'Ajman',
+                            //       count: value.locationsModelList.length),
+                            //   FilterItem(name: 'Al Ain',
+                            //       count: value.locationsModelList.length),
+                            // ],
+                            onItemSelected: (item) {
 
-                          onItemSelected: (item) {
-                            values.setSelectedLocRegions(item.name,context);
-                            values.searchLocations();// Re-filter after updating selected regions
-                          },
-                        );
-                      }
+                              values.setSelectedLocRegions(item.name,context);
+                              values.searchLocations();// Re-filter after updating selected regions
+                            },
+                          );
+                        }
+                      ),
                     ),
                   ),
                   sizedBoxWT5,
@@ -362,7 +379,7 @@ class AddLocationScreen extends StatelessWidget {
                                                   onTap: () {
 
                                                     eValue.editLocationForAdmin(loc.locationId);
-                                                    callNext(CreateLocationScreen(from: "EDIT", oldId: loc.locationId), context);
+                                                    callNext(CreateLocationScreen(from: "EDIT", oldId: loc.locationId,addedBy: addedBy,), context);
 
                                                   },
                                                   child:
@@ -484,8 +501,8 @@ class AddLocationScreen extends StatelessWidget {
 
 // Add buildings
 class CreateLocationScreen extends StatelessWidget {
-  String  from,oldId;
-  CreateLocationScreen({super.key,required this.from,required this.oldId});
+  String  from,oldId,addedBy;
+  CreateLocationScreen({super.key,required this.from,required this.oldId,required this.addedBy});
 
   @override
   Widget build(BuildContext context) {
@@ -542,43 +559,42 @@ class CreateLocationScreen extends StatelessWidget {
                           ),
                           sizedBoxHT5,
                           Container(
-                              padding: EdgeInsets.symmetric(horizontal: 10),
-                              decoration: BoxDecoration(
-                                  color: greyEBEB,
-                                  borderRadius: BorderRadius.circular(10)),
-                              height: 50,
-                              width: 420,
-                              child: Consumer<AdminProvider>(
-                                builder: (context, categoryProvider, child) {
-                                  return DropdownButtonHideUnderline(
-                                    child:
-                                    DropdownButton<String>(
-                                      value: categoryProvider
-                                              .selectedLocRegion.isNotEmpty
-                                          ? categoryProvider.selectedLocRegion
-                                          : null,
-                                      hint: Text_Widget(text: "Select Region",color: grey5454,fontSize: 12,fontweight: FontWeight.w400,),
-                                      items: categoryProvider.regionModelList
-                                          .map((region) {
-                                        return DropdownMenuItem<String>(
-                                          value: region.regionName,
-                                          child: Text(region.regionName,
-                                              style: TextStyle(
-                                                  fontSize: 16,
-                                                  color: Colors.black)),
-                                        );
-                                      }).toList(),
-                                      onChanged: (value) {
-                                        categoryProvider
-                                            .updateLocRegion(value!);
-                                      },
-                                      icon: Icon(
-                                          Icons.keyboard_arrow_down_outlined,
-                                          color: Colors.black),
-                                    ),
-                                  );
-                                },
-                              )),
+                            padding: EdgeInsets.symmetric(horizontal: 10),
+                            decoration: BoxDecoration(
+                                color: greyEBEB,
+                                borderRadius: BorderRadius.circular(10)),
+                            height: 50,
+                            width: 420,
+                            child: Consumer<AdminProvider>(
+                              builder: (context, categoryProvider, child) {
+                                return DropdownButtonHideUnderline(
+                                  child: DropdownButton<String>(
+                                    value: categoryProvider.selectedLocRegion.isNotEmpty
+                                        ? categoryProvider.selectedLocRegion
+                                        : null,
+                                    hint: Text_Widget(
+                                        text: "Select Region",
+                                        color: grey5454,
+                                        fontSize: 12,
+                                        fontweight: FontWeight.w400),
+                                    items: categoryProvider.regionModelList.map((region) {
+                                      return DropdownMenuItem<String>(
+                                        value: region.regionName,
+                                        child: Text(
+                                          region.regionName,
+                                          style: TextStyle(fontSize: 16, color: Colors.black),
+                                        ),
+                                      );
+                                    }).toList(),
+                                    onChanged: (value) {
+                                      categoryProvider.updateLocRegion(value!);
+                                    },
+                                    icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -721,10 +737,10 @@ class CreateLocationScreen extends StatelessWidget {
                             }
 
                             if(from=="NEW"){
-                              aValue.addLocationsForAdmin(context, from, "");
+                              aValue.addLocationsForAdmin(context, from, "",addedBy);
                             }
                             else{
-                              aValue.addLocationsForAdmin(context,from,oldId);
+                              aValue.addLocationsForAdmin(context,from,oldId,addedBy);
                             }
 
                             aValue.clearLocationsForAdmin();
