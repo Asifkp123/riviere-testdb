@@ -550,7 +550,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                         break;
                                       case 2: // Inventory Out
                                         value.getInventoryInOutReports("Inventory Out");
-                                        value.calculateTotalPagesInvetry('Inventory In');
+                                        value.calculateTotalPagesInvetry('Inventory Out');
                                         break;
                                       case 3: // Route
                                         value.getRouteTransferReports();
