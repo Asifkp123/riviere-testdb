@@ -346,6 +346,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'PAYMENT_TYPE': _radioVal,
         'CUSTOMER_MESSAGE': messageController.text,
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
+        'ASSIGNED_STAFF_ID':selectedAgents.map((a) => a.agentID).toList(),
         'ADDED_ADMIN_TYPE': adminType,
         'ORDER_TIME': DateTime.now(),
         'CALL_TYPE': 'PHONEORDER',
@@ -386,18 +387,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       // Write to Firestore in a batch for efficiency
+      print("vkkfvbjkvb "+phoneOrderId);
       final db = FirebaseFirestore.instance;
       final batch = db.batch();
       final collections = [
         'PHONE_ORDER_CUSTOMER',
+        'PHONE_ORDERS',
         'CUSTOMER_CARE_LOGS',
         'CUSTOMER_CARE_PENDING_TASKS',
         'CUSTOMER_LOGS',
       ];
 
       for (var collection in collections) {
-        batch.set(db.collection(collection).doc(phoneOrderId), phoneOrderData, SetOptions(merge: true));
+        batch.set(db.collection(collection).doc("PHORD"+phoneOrderId), phoneOrderData, SetOptions(merge: true));
       }
+      db.collection('PHONE_ORDERS').doc("CCE_PHORD"+phoneOrderId). set(phoneOrderData, SetOptions(merge: true));
 
       await batch.commit();
 
@@ -499,7 +503,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     for (int i = 0; i < jobRollsList.length; i++) {
       jobRollsList[i].isJobRollSelected = false;
     }
-
+    compressedImage=null;
     messageController.clear();
     _selectedDate = null;
     // selectedProducts.clear();
@@ -513,6 +517,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     isSalesExecutiveSelected = false;
     isBranchManagerSelected = false;
     isCallCenterSelected = false;
+    selectedAgents.clear();
+    selectedAll = false;
+
     notifyListeners();
   }
 
@@ -9360,7 +9367,29 @@ print(item.phoneOrderDeliveryDate);
 
   void clearSelectedAgentsList(){
     selectedAgent=null;
+  }
 
+
+  List<Callbackmodel> selectedAgents = [];
+
+  void toggleAgentSelection(Callbackmodel agent) {
+    if (selectedAgents.contains(agent)) {
+      selectedAgents.remove(agent);
+    } else {
+      selectedAgents.add(agent);
+    }
+    selectedAll = false;
+    notifyListeners();
+  }
+
+  void selectAllAgents() {
+    selectedAll = true;
+    selectedAgents.clear();
+    notifyListeners();
+  }
+
+  bool isAgentSelected(Callbackmodel agent) {
+    return selectedAgents.any((a) => a.agentID == agent.agentID);
   }
 
   Future<void> fetchAgentsData(String query, BuildContext context) async {
