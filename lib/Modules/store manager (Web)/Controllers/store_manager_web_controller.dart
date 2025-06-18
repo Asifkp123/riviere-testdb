@@ -4000,7 +4000,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       print("Starting loadSavedStaffDetails function...");
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      print("SharedPreferences initialized");
 
       String? savedPhone = prefs.getString('staffPhoneNumber');
       String? savedRegionId = prefs.getString('staffRegionId');
@@ -4009,7 +4008,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Saved Region ID: $savedRegionId");
 
       if (savedPhone != null && savedPhone.isNotEmpty) {
-        print("Fetching fresh staff details from database...");
+        // print("Fetching fresh staff details from database...");
 
         QuerySnapshot staffSnapshot = await db
             .collection('STAFF_DETAILS')
@@ -7897,7 +7896,10 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<ProductStock> otherStockList = [];
   int totalFilledCount = 0;
   int totalEmptyCountt = 0;
+  bool stockLoading = false;
   Future<bool> fetchRouteStocks(String routeName) async {
+    stockLoading = true;
+    notifyListeners();
     petBottleStockList.clear();
     accessoryStockList.clear();
     otherStockList.clear();
@@ -7983,6 +7985,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         } catch (e) {
           print("Product processing error: $e");
           continue;
+
         }
       }
 
@@ -7993,6 +7996,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       petBottleStockList = petBottleStockList;
       accessoryStockList = accessoryStockList;
       otherStockList = otherStockList;
+      stockLoading = true;
       notifyListeners();
       return true;
 
