@@ -198,7 +198,18 @@ void selectStaffList(BuildContext context, String customer) {
                     const SizedBox(width: 8),
                     GestureDetector(
                       onTap: () {
-                        back(context);
+                        if (provider.selectedAgents.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("Please assign to at least one staff"),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        } else {
+                          Navigator.pop(context); // close the dialog
+                          // Proceed with assignment logic here
+                        }
+
                         // Send selected agents logic
                       },
                       child: CircleAvatar(

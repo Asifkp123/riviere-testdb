@@ -218,7 +218,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                     }
 
                                                   },
-                                                  child: Container(
+                                                  child: carePro.isLoadingCustomerData?CircularProgressIndicator(color: Colors.black,): Container(
                                                     width: width / 12,
                                                     height: height / 20,
                                                     decoration: BoxDecoration(
@@ -261,7 +261,6 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                           carePro.fetchInitalActivities("TICKET");
                                           carePro.fetchTicketCounts();
                                           callNext(const ActivitiesCustomTabCareWeb(), context);
-                                          print("Navigate to activities");
                                         },
                                         child: Container(
                                           width: width / 7.1,
@@ -308,6 +307,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                               mainPro.setSelectedCategory('Call Back');
                                               pendingTaskPro. getPendingTasksHeaderCount();
                                               pendingTaskPro.fetchInitalPendingTasks("CALL_BACK");
+                                              mainPro.setSecondFilter("Tickets Raised",0);
 
                                               callNext(
                                                   const PendingTasksHomeForCustomerCare(),

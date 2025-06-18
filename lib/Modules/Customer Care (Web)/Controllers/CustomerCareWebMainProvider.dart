@@ -1146,9 +1146,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Print filtered coupon names
       print("Filtered Coupons:");
-      for (var coupon in couponsList) {
-        print(" - ${coupon.name}");
-      }
+
     } catch (e) {
       print("Error fetching coupons: $e");
     }
@@ -2201,6 +2199,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
       String buildingNumber = buildingNumberController.text.trim();
       Map<String, dynamic> map = {};
+      final selectedJobRoll = jobRollsList.firstWhere(
+            (role) => role.isJobRollSelected,
+        orElse: () => JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
+      );
+
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
 
       // Common fields
       if (fromWhere == "New Connection") {
@@ -2266,7 +2270,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["URGENT_ORDER"] = isUrgent;
       map["PAYMENT_METHOD"] = selectedPaymentMethod;
       map["ASSIGNED_TO"] = assignedTo;
-      map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy').format(selectedDeliveryDate);
+      map[ 'ASSIGNED_STAFF_ID']=selectedAgents.map((a) => a.agentID).toList();
+
+    map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy').format(selectedDeliveryDate);
       map["DELIVERY_DAY"] = DateFormat('EEEE').format(selectedDeliveryDate);
       map["BUILDING_LOCATION"] = customerBuildingLocation.text;
       map["BUILDING_LOCATION_LOWERCASE"] = customerBuildingLocation.text.toLowerCase();
@@ -2388,9 +2394,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       } else {
         db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
       }
+      print(designationID + selectedJobRoll.jobRollID);
 
-      db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
-      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
+      if (designationID == selectedJobRoll.jobRollID) {
+        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
+
+      } else {
+        db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
+
+      }
+
 
       debugPrint("Added customer with ID: $id");
       showGreenSnackbar(context, "Successfully added customer.");
@@ -3227,12 +3240,14 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
   //     return null;
   //   }
   // }
+  bool  isLoadingCustomerData = false;
   Future<List<Map<String, dynamic>>?> fetchCustomerDetailsNewStructure(
       String phoneNumber, BuildContext context) async {
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
     try {
       errorMessage = '';
+      isLoadingCustomerData = true;
       notifyListeners();
 
       // Query for customers with matching phone number
@@ -3324,6 +3339,9 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
       setSelectedIndexNewStructure(-1); // Reset selection on error
       notifyListeners();
       return null;
+    }finally {
+      isLoadingCustomerData = false; // Stop loader
+      notifyListeners();
     }
   }
 
@@ -7312,6 +7330,9 @@ print("here activityPhoneOrder");
         'SUB_DETAILS_ISSUE': _subDetailComplaint,
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
+        'ASSIGNED_STAFF_ID':selectedAgents.map((a) => a.agentID).toList(),
+
+
         'COMPLAINT_BRIEF': complaintBrief ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': FieldValue.serverTimestamp(),
@@ -7331,20 +7352,20 @@ print("here activityPhoneOrder");
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
 
-      // if(designationID==selectedJobRollID){
+      if(designationID==selectedJobRollID){
       db
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
 
-      // }else{
+      }else{
       db
           .collection("CUSTOMER_CARE_LOGS")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
       db.collection("CUSTOMER_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
-      // }
+      }
       return TicketResult(success: true, message: 'Ticket raised successfully');
     } catch (e) {
       return TicketResult(
@@ -7434,6 +7455,8 @@ print("here activityPhoneOrder");
         // 'ISSUE': selectedComplaint,
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
+        'ASSIGNED_STAFF_ID':selectedAgents.map((a) => a.agentID).toList(),
+
         'COMPLAINT_BRIEF': remark ?? '',
         'remark': remark ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
@@ -7456,13 +7479,13 @@ print("here activityPhoneOrder");
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
 
-      // if(designationID==selectedJobRollID){
+      if(designationID==selectedJobRollID){
       db
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
 
-      // }else{
+      }else{
       db
           .collection("CUSTOMER_CARE_LOGS")
           .doc(key)
@@ -7471,7 +7494,7 @@ print("here activityPhoneOrder");
 
       db.collection("CUSTOMER_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
       pro.fetchLastThreeActivityLogs(customerId);
-      // }
+      }
 
       return TicketResult(
           success: true, message: 'Other call added successfully');
@@ -7638,6 +7661,8 @@ print("pro.selectedCustomerID");
         'SUB_DETAILS_ISSUE': _subDetailComplaint,
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
+        'ASSIGNED_STAFF_ID':selectedAgents.map((a) => a.agentID).toList(),
+
         'COMPLAINT_BRIEF': briefTheComplaintCT.text,
         'CUSTOMER_MESSAGE': messageController.text,
         'CREATED_AT': FieldValue.serverTimestamp(),
@@ -7712,6 +7737,9 @@ print("pro.selectedCustomerID");
     otherComplaintController.clear();
     briefForTicketsController.clear();
     selectedTicetImage = null;
+    selectedAgents.clear();
+     selectedAll = false;
+    messageController.clear();
     notifyListeners();
   }
 
@@ -8490,6 +8518,8 @@ print("pro.selectedCustomerID");
         'FORWARDED_BY_NAME': forwardedByName,
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
+        'ASSIGNED_STAFF_ID':selectedAgents.map((a) => a.agentID).toList(),
+
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "SHIFT_LOCATION",
         'PAYMENT_TYPE': _radioVal,
@@ -8579,9 +8609,19 @@ print("pro.selectedCustomerID");
       //     .doc(pro.selectedCustomerID)
       //     .set(ticketData, SetOptions(merge: true));
 
-      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      print(designationID + selectedJobRoll.jobRollID);
+      if (designationID == selectedJobRoll.jobRollID) {
+        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      } else {
+        db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      }
+
+
+
       // } else {
-      db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
       db.collection("CUSTOMER_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
       return TicketResult(success: true, message: 'Added successfully');
@@ -8728,14 +8768,25 @@ print("pro.selectedCustomerID");
       // });
 
       /// Update in task or log based on designation
-      await db
-          .collection("CUSTOMER_CARE_PENDING_TASKS")
-          .doc(docId)
-          .set(fullTicketData, SetOptions(merge: true));
-      await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .doc(docId)
-          .set(fullTicketData, SetOptions(merge: true));
+
+      print(designationID + selectedJobRoll.jobRollID);
+      if (designationID == selectedJobRoll.jobRollID) {
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(docId)
+            .set(fullTicketData, SetOptions(merge: true));
+      } else {
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(docId)
+            .set(fullTicketData, SetOptions(merge: true));
+      }
+
+
+
+
+
+
 
       print("Editing completed");
       fetchInitalActivities(callType);
@@ -8985,6 +9036,8 @@ print("pro.selectedCustomerID");
     roomNumberShiftCustomerController.clear();
     bottlesCarriedShiftCustomerController.clear();
     bottlesNeededShiftCustomerController.clear();
+     selectedAgents.clear();
+    selectedAll = false;
 
     // Reset dropdown selections if needed
     for (var role in jobRollsList) {
@@ -9000,15 +9053,28 @@ print("pro.selectedCustomerID");
     notifyListeners();
   }
 
-  bool jobRollValidation() {
-    bool hasSelection = false;
+  // bool jobRollValidation() {
+  //   bool hasSelection = false;
+  //   for (var role in jobRollsList) {
+  //     if (role.isJobRollSelected) {
+  //       hasSelection = true;
+  //       break; // Exit loop early since we found a selection
+  //     }
+  //   }
+  //   return hasSelection;
+  // }
+
+
+  String? jobRollValidation({required List<Callbackmodel> selectedAgents}) {
     for (var role in jobRollsList) {
       if (role.isJobRollSelected) {
-        hasSelection = true;
-        break; // Exit loop early since we found a selection
+        if (role.jobRollName == 'Sales Manager' && selectedAgents.isEmpty) {
+          return "Please assign to at least one staff for Sales Manager.";
+        }
+        return null; // valid
       }
     }
-    return hasSelection;
+    return "Please select a job role.";
   }
 
   DateTime? _shiftingDate;
