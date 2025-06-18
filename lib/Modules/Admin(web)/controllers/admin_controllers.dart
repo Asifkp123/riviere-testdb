@@ -20,6 +20,7 @@ import '../../../Constants/my_functions.dart';
 import '../../Customer Care (Web)/modalClass/Ticket.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
 import '../models/adminModels.dart';
+import '../models/phoneOrderModel.dart';
 import 'dashboardScreenControllerForAdmin.dart';
 
 class AdminProvider with ChangeNotifier {
@@ -28,7 +29,7 @@ class AdminProvider with ChangeNotifier {
     getBuildingDetails();
     getRegionsForAdmin();
     getCustomerType();
-    // getStaffDetails();
+    getStaffDetails();
     getProductCategories();
     getProductsPriceByCategory();
     getComplaintCategory();
@@ -47,6 +48,7 @@ class AdminProvider with ChangeNotifier {
     _filterCustomers();
     getBuildingNamesForSelectedLocationRouteAndRegion();
     getRegion();
+    fetchAllPhoneOrdersForAdmin();
 
     // Initialize FocusNodes
     customerNameFocus = FocusNode();
@@ -160,10 +162,10 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void setSelectedCity(String city) {
-    _selectedCity = city;
-    notifyListeners();
-  }
+  // void setSelectedCity(String city) {
+  //   _selectedCity = city;
+  //   notifyListeners();
+  // }
 
   // String _selectedRegion = 'Dubai';
   //
@@ -6238,6 +6240,213 @@ class AdminProvider with ChangeNotifier {
       return false;
     }
   }
+
+  List<PhoneOrderModelAdmin>adminPhoneOrdersList=[];
+  List<PhoneOrderModelAdmin>filterAdminPhoneOrdersList=[];
+
+
+  bool isLoadingPhoneOrder=false;
+  String _selectedStatus = "Pending"; // Default to "Pending" to match your initial filter
+  String get selectedStatus => _selectedStatus;
+
+
+
+  fetchAllPhoneOrdersForAdmin( ) async {
+    print("Admin fetching phone orders for status: ");
+    isLoadingPhoneOrder = true;
+    adminPhoneOrdersList.clear();
+    filterAdminPhoneOrdersList.clear();
+    // notifyListeners(); // Show loader
+
+    DateTime now = DateTime.now();
+    DateTime firstDate = DateTime(now.year, now.month, now.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    try {
+      final querySnapshot;
+      String dateField = "";
+
+
+      querySnapshot = await db
+          .collection("PHONE_ORDERS")
+          // .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+          // .where(dateField, isGreaterThanOrEqualTo: firstDate)
+          // .where(dateField, isLessThanOrEqualTo: endDate)
+          // .orderBy(dateField, descending: true)
+          .get();
+
+      print("Fetched ${querySnapshot.docs.length} orders");
+
+      for (var element in querySnapshot.docs) {
+        Map<dynamic, dynamic> map = element.data();
+
+        DateTime orderDate = map['ORDER_BY_DATE'] != null
+            ? (map['ORDER_BY_DATE'] as Timestamp).toDate()
+            : DateTime.now();
+
+        DateTime dateTime = map[dateField] != null
+            ? (map[dateField] as Timestamp).toDate()
+            : DateTime.now();
+
+        adminPhoneOrdersList.add(PhoneOrderModelAdmin(
+          map["PHONE_ORDER_ID"] ?? "",
+          map["CUSTOMER_ID"] ?? "",
+          map["CUSTOMER_NAME"] ?? "",
+          map["CUSTOMER_CATEGORY"] ?? "",
+          map["CUSTOMER_PHONE"] ?? "",
+          map["PHONE_ORDER_STATUS"] ?? "",
+          map["REGION"] ?? "",
+          map["REGION_ID"] ?? "",
+          map["BUILDING_NAME"] ?? "",
+          map["BUILDING_NUMBER"] ?? "",
+          map["BUILDING_ID"] ?? "",
+          map["ROOM_NUMBER"] ?? "",
+          map["ROUTE_NUMBER"] ?? "",
+          map["FLOOR"] ?? "",
+          map["DELIVERY_TIME"] ?? "",
+          map["CUSTOMER_STATUS"] ?? "",
+          map["DND_STATUS"] ?? "",
+          orderDate,
+          map['FIVE_GALLON_BOTTLE'] ?? 0,
+          (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+          map["REASON"] ?? '',
+          map["CANCELLATION_TYPE"] ?? '',
+          dateTime,
+          map["WHATSAPP"] ?? '',
+          map["LOCATION"] ?? '',
+          map["BUILDING_STREET"] ?? '',
+          map["EMAIL"] ?? '',
+          map["MAIN_ROAD"] ?? '',
+          map["ADDED_BY"] ?? '',
+          map["LATITUDE"]?.toString() ?? '',
+          map["LONGITUDE"]?.toString() ?? '',
+          map["ORDER_BY_NAME"]?.toString() ?? '',
+          map["ORDER_BY_DESIGNATION"]?.toString() ?? '',
+          map["DSR_BOTTLE"] ?? 0,
+        ));
+      }
+
+      filterAdminPhoneOrdersList = adminPhoneOrdersList;
+      print("Final list count: ${adminPhoneOrdersList.length}");
+    } catch (e) {
+      print("Error in admin fetch: $e");
+    }
+
+    isLoadingPhoneOrder = false;
+    notifyListeners();
+  }
+  int selectedPhoneOrderStatusIndex = 0;
+  int selectedCityIndex = 0;
+
+  String selectedStatusNew = "Pending";
+  String selectedCitys = "All";
+
+  void setSelectedPhoneOrderStatusIndex(int index, String status) {
+    selectedPhoneOrderStatusIndex = index;
+    selectedStatusNew = status.toUpperCase().trim(); // important
+    filterPhoneOrdersByCityAndStatus();
+    notifyListeners(); // combined filter
+  }
+
+  void setSelectedCityIndex(int index, String city) {
+    selectedCityIndex = index;
+    selectedCitys = city.trim(); // important
+    filterPhoneOrdersByCityAndStatus();
+    notifyListeners(); // combined filter
+  }
+  void filterPhoneOrdersByCityAndStatus() {
+    filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
+      final region = (order.region ?? "").trim().toLowerCase();
+      final status = (order.phoneOrderStatus ?? "").trim().toUpperCase();
+
+      final matchesCity = selectedCitys == "All" ||
+          region == selectedCitys.toLowerCase();
+
+      final matchesStatus =
+          status == selectedStatusNew;
+
+      return matchesCity && matchesStatus;
+    }).toList();
+
+    notifyListeners();
+  }
+
+  void filterPhoneOrders() {
+    filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
+      print(order.region+"djgdlkfj");
+      final cityMatch = selectedCity == "All" || order.region.toLowerCase() == selectedCity.toLowerCase();
+      final statusMatch = order.phoneOrderStatus.toLowerCase() == selectedStatus.toLowerCase();
+      return cityMatch && statusMatch;
+    }).toList();
+
+    notifyListeners();
+  }
+
+    void filterPhoneOrdersByStatus(String status) {
+    print(status+"fsahdgh");
+
+    filterAdminPhoneOrdersList = adminPhoneOrdersList
+        .where((order) => order.phoneOrderStatus.toString().toUpperCase() == status.toUpperCase())
+        .toList();
+
+    notifyListeners();
+  }
+  // void setSelectedStatus(String status) {
+  //   _selectedStatus = status;
+  //   notifyListeners();
+  // }
+
+
+
+  Map<String, int> getStatusCounts() {
+    Map<String, int> counts = {
+      'Pending': 0,
+      'Delivered': 0,
+      'Cancelled': 0,
+      'Rescheduled': 0,
+    };
+
+    for (var order in adminPhoneOrdersList) {
+      String status = order.phoneOrderStatus;
+      if (counts.containsKey(status)) {
+        counts[status] = counts[status]! + 1;
+      }
+    }
+
+    return counts;
+  }
+
+  void applyFilters() {
+    List<PhoneOrderModelAdmin> filteredList = adminPhoneOrdersList;
+
+    // Filter by city
+    if (selectedCity != "All") {
+      filteredList = filteredList.where((order) =>
+      order.region.toLowerCase() == selectedCity.toLowerCase()
+      ).toList();
+    }
+
+    // Filter by status
+    if (selectedStatus != "All") {
+      filteredList = filteredList.where((order) =>
+      order.phoneOrderStatus.toLowerCase() == selectedStatus.toLowerCase()
+      ).toList();
+    }
+
+    filterAdminPhoneOrdersList = filteredList;
+    print("Filtered list count: ${filterAdminPhoneOrdersList.length}");
+  }
+  void setSelectedCity(String city) {
+    _selectedCity = city; // Assuming you have this property
+    applyFilters();
+    notifyListeners();
+  }
+  void updateFilters() {
+    applyFilters();
+    notifyListeners();
+  }
+
+
 
 
 
