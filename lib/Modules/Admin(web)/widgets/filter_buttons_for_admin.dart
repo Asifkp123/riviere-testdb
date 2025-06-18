@@ -177,16 +177,17 @@ class FilterButtonsForAdmin extends StatelessWidget {
             children: items.map((item) {
               final bool isSelected = isStatusFilter
                   ? selectedIndex == items.indexOf(item)
-                  : selectedCity == item.name;
-
+                  : adminController.selectedRegions   == item.name;
+             print (isSelected.toString()+"regionsss");
+              print("${isSelected} - ${item.name} - Selected Region: ${adminController.selectedRegions}");
               return GestureDetector(
                 onTap: () {
                   if (isStatusFilter) {
                     Provider.of<AdminProvider>(context, listen: false)
                         .setSelectedIndex(items.indexOf(item));
                   } else {
-                    // Provider.of<AdminWebProvider>(context, listen: false)
-                    //     .setSelectedCity(item.name);
+                    Provider.of<AdminProvider>(context, listen: false)
+                  .setSelectedLocRegions(item.name, context);
                   }
                   onItemSelected(item);
                 },

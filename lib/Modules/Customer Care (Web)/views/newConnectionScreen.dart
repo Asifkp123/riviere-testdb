@@ -21,6 +21,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/my_functions.dart';
 import '../../../../GoogleMapLocation/locationPicker.dart';
+import '../Widgets/AssignCheckBoxForCustomer.dart';
 
 class NewConnectionScreen extends StatefulWidget {
   const NewConnectionScreen({super.key});
@@ -721,8 +722,19 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
     final isSelected = log.assignedTo == value;
 
     return InkWell(
-      onTap: () {
+      onTap: () async {
         log.toggleAssignedTo(value);
+        if(title=="Sales Manager"){
+            await log.fetchSalesMangerData('',context);
+            print("im seletceddddddd ");
+            log.selectedAgents.clear();
+            log. selectedAll = false;
+
+            selectStaffList(context,'');
+
+        }
+
+
       },
       borderRadius: BorderRadius.circular(20),
       child: Container(
@@ -2687,7 +2699,14 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
 
                                 // Assignment section
                                 _buildAssignmentSection(),
-
+                                Consumer<CustomerCareWebMainProvider>(
+                                    builder: (context1, provider, child) {
+                                      return Align(
+                                          alignment: Alignment.bottomLeft,
+                                          child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
+                                    }
+                                ),
+SizedBox(height: 5,),
                                 // Submit and Cancel buttons
                                 Align(
                                   alignment: Alignment.center,
@@ -2716,6 +2735,7 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                                                   onPressed: () {
                                                     if (_formKey.currentState!
                                                         .validate()) {
+
                                                       log.addNewCustomerForCC(context,value100.selectedCustomerID,"New Connection");
 
                                                       // Handle form submission

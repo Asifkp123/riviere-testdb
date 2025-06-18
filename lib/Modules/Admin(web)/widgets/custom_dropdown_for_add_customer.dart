@@ -22,6 +22,7 @@ class CustomDropdownForAddCustomer extends StatelessWidget {
   final String? value;
   final FocusNode? focusNode;
   final FocusNode? nextFocusNode;
+  final String? initialValue;
 
   const CustomDropdownForAddCustomer({
     super.key,
@@ -44,10 +45,15 @@ class CustomDropdownForAddCustomer extends StatelessWidget {
     this.value,
     this.focusNode,
     this.nextFocusNode,
+    this.initialValue
   });
 
   @override
   Widget build(BuildContext context) {
+    final String? dropdownValue = value ??
+        (initialValue != null && options.contains(initialValue)
+            ? initialValue
+            : null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -113,7 +119,7 @@ class CustomDropdownForAddCustomer extends StatelessWidget {
                   fontWeight: hintTextWeight ?? FontWeight.w400,
                 ),
               ),
-              value: value,
+              value: dropdownValue,
               items: options.map((String option) {
                 return DropdownMenuItem<String>(
                   value: option,

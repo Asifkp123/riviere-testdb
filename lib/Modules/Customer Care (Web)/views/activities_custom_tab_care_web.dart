@@ -408,7 +408,8 @@ class _ActivitiesCustomTabCareWebState
                             ],
                           ),
                         ),
-                      ),                      const SizedBox(width: 10),
+                      ),
+                      const SizedBox(width: 10),
                       // Region Dropdown
                       Container(
                         width: 142,

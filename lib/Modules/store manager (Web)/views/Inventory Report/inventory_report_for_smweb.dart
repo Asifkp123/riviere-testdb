@@ -578,6 +578,64 @@ class InventoryReportForSMWeb extends StatelessWidget {
     );
   }
 
+  Widget _buildPaginationExecutiveReports(BuildContext context) {
+    return Consumer<StoreManagerWebProvider>(
+      builder: (context, provider, child) {
+        int currentPage = provider.currentPageExecutive;
+        int totalPages = provider.totalPageExecutive;
+
+        if (totalPages == 0) {
+          return const SizedBox();
+        }
+
+        // Calculate page range to display (e.g., 3 pages before and after current)
+        int startPage = (currentPage - 2).clamp(1, totalPages);
+        int endPage = (currentPage + 2).clamp(1, totalPages);
+
+        List<Widget> pageButtons = [];
+        for (int i = startPage; i <= endPage; i++) {
+          final isSelected = i == currentPage;
+          pageButtons.add(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: isSelected ? Colors.blue : Colors.grey.shade300,
+                  foregroundColor: isSelected ? Colors.white : Colors.black,
+                ),
+                onPressed: () {
+                  provider.jumpToExecutivePage(i);
+                },
+                child: Text(i.toString()),
+              ),
+            ),
+          );
+        }
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.chevron_left),
+              onPressed: currentPage > 1
+                  ? () => provider.goToPreviousPageForExecutiveReports()
+                  : null,
+              color: currentPage > 1 ? Colors.black : Colors.grey,
+            ),
+            ...pageButtons,
+            IconButton(
+              icon: const Icon(Icons.chevron_right),
+              onPressed: currentPage < totalPages
+                  ? () => provider.goToNextPageForExecutiveReports()
+                  : null,
+              color: currentPage < totalPages ? Colors.black : Colors.grey,
+            ),
+          ],
+        );
+      },
+    );
+  }
+
 
   Widget _pageButtonInvetry(StoreManagerWebProvider storeProvider, int page, {bool forInventory = false}) {
     return InkWell(
@@ -731,6 +789,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                         value.calculateTotalPagesRouteReports();
                                         break;
                                       case 4: // SalesExecutive
+                                        value.calculateTotalPagesExecutiveReports();
                                         value.getExecutiveTransferReports();
                                         break;
                                       case 5: // Warehouse
@@ -931,6 +990,11 @@ class InventoryReportForSMWeb extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: _buildPaginationRouteReports(context),
+                      ),
+                    ),Visibility(visible: filterProvider.selectedFilter=='SalesExecutive',
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: _buildPaginationExecutiveReports(context),
                       ),
                     ),
                   ],
