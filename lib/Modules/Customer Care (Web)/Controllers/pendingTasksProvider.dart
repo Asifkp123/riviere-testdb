@@ -1250,6 +1250,7 @@ class PendingTasksProvider with ChangeNotifier {
       String phoneOrderStatus = (map["PHONE_ORDER_STATUS"]?.toString()) ?? "-";
 
       String phoneOrderPaymentStatus = (map["PHONE_ORDER_PAYMENT_STATUS"]?.toString()) ?? "-";
+      String shiftedStatus = map["SHIFTED_STATUS"]?.toString() ?? "-";
 
 
       String mainIssue = "";
@@ -1353,6 +1354,7 @@ class PendingTasksProvider with ChangeNotifier {
         map["CANCELLATION_REASON"]??"",
         shiftLocLat,
         shiftLocLong,
+          shiftedStatus
 
       ));
 

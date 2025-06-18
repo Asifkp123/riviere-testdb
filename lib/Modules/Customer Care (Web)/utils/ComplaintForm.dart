@@ -40,7 +40,7 @@ class _ComplaintFormState extends State<ComplaintForm> {
               spacing: 8,
               runSpacing: 8,
               children: provider.complaintTypes
-                  .map((type) => _buildSelectableComplaintType(context, type.name))
+                  .map((type) => _buildSelectableComplaintType(context, type.name,type.id)) // Updated field name
                   .toList(),
             ),
 
@@ -122,13 +122,14 @@ class _ComplaintFormState extends State<ComplaintForm> {
 
 
 // Build selectable complaint type
-Widget _buildSelectableComplaintType(BuildContext context, String complaint) {
+Widget _buildSelectableComplaintType(BuildContext context, String complaint,String complaintID) {
   final provider = context.watch<CustomerCareWebMainProvider>();
   bool isSelected = provider.chosenComplaint == complaint; // Updated field name
+  bool isSelectedID = provider.chosenComplaintID == complaintID; // Updated field name
 
   return InkWell(
     onTap: () {
-        provider.updateComplaintSelection(complaint, !isSelected);
+        provider.updateComplaintSelection(complaint, !isSelected,complaintID);
     },
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),

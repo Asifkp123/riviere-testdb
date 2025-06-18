@@ -241,6 +241,7 @@ class ActivityModel {
    String cancellationReason;
    double shiftedLocLat;
    double shiftedLocLong;
+   String shiftedStatus;
 
   ActivityModel(
       this.sl,
@@ -317,6 +318,7 @@ class ActivityModel {
       this.cancellationReason,
       this.shiftedLocLat,
       this.shiftedLocLong,
+      this.shiftedStatus,
       );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map, {int sl = 1}) {
@@ -566,6 +568,8 @@ class ActivityModel {
         cancellationReason,
       shiftLocLat,
       shiftLocLong,
+      map["SHIFTED_STATUS"],
+
     );
   }
 }
