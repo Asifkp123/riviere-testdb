@@ -142,11 +142,15 @@ class ExistingCustomer_Details extends StatelessWidget {
                             },
                           ),
                           sizedBoxHT25,
-                          Text_Widget(
-                            text: "Good morning!",
-                            fontSize: font10,
-                            fontweight: wt700,
-                            color: orange7100,
+                          Consumer<CustomerCareWebMainProvider>(
+                              builder: (context1,value1,child) {
+                              return Text_Widget(
+                                text: value1.getGreetingMessage(),
+                                fontSize: font10,
+                                fontweight: wt700,
+                                color: orange7100,
+                              );
+                            }
                           ),
                           Consumer<ActivityLogsProvider>(
                               builder: (context2,value000,child) {

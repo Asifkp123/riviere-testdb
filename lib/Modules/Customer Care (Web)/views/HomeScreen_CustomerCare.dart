@@ -200,6 +200,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                         String? cusID = customers.first['CUSTOMER_ID'];
                                                         print("customer id ... ${activityLogPro.selectedCustomerID}");
                                                         carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+                                                        carePro.getGreetingMessage();
                                                       carePro.getAllProducts(region);
                                                         activityLogPro.applyInitalActivityLogs("");
                                                         activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
@@ -873,6 +874,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                 activityLogPro.applyInitalActivityLogs("");
                 activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
                 activityLogPro.getUserName();
+                carePro.getGreetingMessage();
 
                 callNext(
                 ExistingCustomer_Details(
