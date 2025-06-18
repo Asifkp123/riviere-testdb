@@ -662,7 +662,8 @@ class VehicleStatusScreen extends StatelessWidget {
                 sizedBoxHT15,
                 Consumer<SalesExecutiveProvider>(
                     builder: (context23,saleExPro,child) {
-                    return InkWell(
+                    return saleExPro.underSalesExecutivesList.isNotEmpty?
+                      InkWell(
                       onTap: () {
                         saleExPro.clearDistributionControllers();
                     callNext(const ProductDistributionScreen(), context);
@@ -700,13 +701,14 @@ class VehicleStatusScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                    );
+                    ):const SizedBox();
                   }
                 ),
                 sizedBoxHT15,
                 Consumer<SalesExecutiveProvider>(
                     builder: (context23,saleExPro,child) {
-                    return InkWell(
+                    return saleExPro.underSalesExecutivesList.isNotEmpty?
+                      InkWell(
                       onTap: () {
                         DateTime day=DateTime.now();
                         DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -748,7 +750,7 @@ class VehicleStatusScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                    );
+                    ):SizedBox();
                   }
                 ),
 
