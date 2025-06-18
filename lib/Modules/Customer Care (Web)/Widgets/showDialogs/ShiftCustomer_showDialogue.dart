@@ -121,7 +121,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                         child: Padding(
                           padding: const EdgeInsets.only(left: 10, top: 7),
                           child: TextFormField(
-                            initialValue: provider.messageController.text,
+                            // initialValue: provider.messageController.text,
+                            controller:provider.messageController ,
                             decoration: textFieldDecoration.copyWith(
                               contentPadding: const EdgeInsets.only(top: 5),
                             ),
@@ -803,6 +804,13 @@ provider.isOrderclicked==true?
                       sizedBoxHT10,
                       const PaymentType_Widget(),
                       const Assigncheckboxforcustomer(),
+                      Consumer<CustomerCareWebMainProvider>(
+                          builder: (context1, provider, child) {
+                            return Align(
+                                alignment: Alignment.bottomLeft,
+                                child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
+                          }
+                      ),
                       sizedBoxHT25,
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
