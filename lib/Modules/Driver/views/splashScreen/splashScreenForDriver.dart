@@ -98,8 +98,7 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
       // Fixed OTP checking
       AuthProviderForDriver authProvider =
       Provider.of<AuthProviderForDriver>(context, listen: false);
-      AuthProviderForSalesMan authProviderForSalesMan =
-      Provider.of<AuthProviderForSalesMan>(context, listen: false);
+      AuthProviderForSalesMan authProviderForSalesMan = Provider.of<AuthProviderForSalesMan>(context, listen: false);
 
       authProviderForSalesMan.fixedOtpChecking();
       authProvider.fixedOtpChecking();

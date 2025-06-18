@@ -1,5 +1,6 @@
-{
-  "hosting": {
+{"hosting":[
+   {
+     "site": "riviereadmin",
     "public": "build/web",
     "ignore": [
       "firebase.json",
@@ -13,4 +14,6 @@
       }
     ]
   }
+
+]
 }

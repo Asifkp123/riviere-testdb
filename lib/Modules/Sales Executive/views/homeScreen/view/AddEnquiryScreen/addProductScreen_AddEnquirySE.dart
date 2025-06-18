@@ -3,7 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
-import 'package:qr_code_scanner/qr_code_scanner.dart';
+///ASIF COMMENTED FOR WEB
+// import 'package:qr_code_scanner/qr_code_scanner.dart';
 
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -77,11 +78,11 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                       print('   - ${product.productName}');
                     }
 
-                    bool hasQRProducts = saleValue.checkForQRRequiredProducts();
+                    bool hasQRProducts = saleValue.checkForQRRequiredProducts(saleValue.accessoriesList);
                     if (hasQRProducts) {
-                      saleValue.startQRScanningProcess();
+                      saleValue.startQRScanningProcess(saleValue.accessoriesList);
                       Future.delayed(Duration(milliseconds: 100), () {
-                        saleValue.showQRDialog(context).then((_) {
+                        saleValue.showQRDialog(context,saleValue.accessoriesList).then((_) {
                         });
                       });
                     } else {
@@ -286,7 +287,10 @@ class QRScannerWidget extends StatefulWidget {
 
 class _QRScannerWidgetState extends State<QRScannerWidget> {
   final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
-  QRViewController? controller;
+
+  ///ASIF COMMENTED FOR WEB
+
+  // QRViewController? controller;
   bool hasScanned = false;
   bool permissionGranted = false;
 
@@ -334,41 +338,48 @@ class _QRScannerWidgetState extends State<QRScannerWidget> {
   void reassemble() {
     super.reassemble();
     if (Platform.isAndroid) {
-      controller?.pauseCamera();
+      ///ASIF COMMENTED FOR WEB
+
+      // controller?.pauseCamera();
     }
-    controller?.resumeCamera();
+    ///ASIF COMMENTED FOR WEB
+
+    // controller?.resumeCamera();
   }
 
-  void _onQRViewCreated(QRViewController controller) {
-    setState(() {
-      this.controller = controller;
-    });
+  ///ASIF COMMENTED FOR WEB
 
-    controller.scannedDataStream.listen((scanData) {
-      if (!hasScanned && scanData.code != null) {
-        setState(() {
-          hasScanned = true;
-        });
-
-        controller.pauseCamera();
-        if (Platform.isAndroid) {
-          // HapticFeedback.vibrate();
-        }
-        Future.delayed(const Duration(seconds: 2), () {
-          if (mounted) {
-            setState(() {
-              hasScanned = false;
-            });
-            controller.resumeCamera();
-          }
-        });
-      }
-    });
-  }
+  // void _onQRViewCreated(QRViewController controller) {
+  //   setState(() {
+  //     this.controller = controller;
+  //   });
+  //
+  //   controller.scannedDataStream.listen((scanData) {
+  //     if (!hasScanned && scanData.code != null) {
+  //       setState(() {
+  //         hasScanned = true;
+  //       });
+  //
+  //       controller.pauseCamera();
+  //       if (Platform.isAndroid) {
+  //         // HapticFeedback.vibrate();
+  //       }
+  //       Future.delayed(const Duration(seconds: 2), () {
+  //         if (mounted) {
+  //           setState(() {
+  //             hasScanned = false;
+  //           });
+  //           controller.resumeCamera();
+  //         }
+  //       });
+  //     }
+  //   });
+  // }
 
   @override
   void dispose() {
-    controller?.dispose();
+    ///ASIF COMMENTED FOR WEB
+    // controller?.dispose();
     super.dispose();
   }
 
@@ -406,25 +417,29 @@ class _QRScannerWidgetState extends State<QRScannerWidget> {
       );
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.blue, width: 2),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: QRView(
-          key: qrKey,
-          onQRViewCreated: _onQRViewCreated,
-          overlay: QrScannerOverlayShape(
-            borderColor: Colors.blue,
-            borderRadius: 10,
-            borderLength: 20,
-            borderWidth: 3,
-            cutOutSize: 140,
-          ),
-        ),
-      ),
-    );
+    return
+    ///ASIF COMMENTED FOR WEB
+
+    Container();
+    //   Container(
+    //   decoration: BoxDecoration(
+    //     border: Border.all(color: Colors.blue, width: 2),
+    //     borderRadius: BorderRadius.circular(10),
+    //   ),
+    //   child: ClipRRect(
+    //     borderRadius: BorderRadius.circular(8),
+    //     child: QRView(
+    //       key: qrKey,
+    //       onQRViewCreated: _onQRViewCreated,
+    //       overlay: QrScannerOverlayShape(
+    //         borderColor: Colors.blue,
+    //         borderRadius: 10,
+    //         borderLength: 20,
+    //         borderWidth: 3,
+    //         cutOutSize: 140,
+    //       ),
+    //     ),
+    //   ),
+    // );
   }
 }

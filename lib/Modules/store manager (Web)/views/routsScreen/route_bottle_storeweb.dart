@@ -22,14 +22,10 @@ import '../Stock Transfer/transfer_storeweb.dart';
 class RouteDetailsPageSM extends StatelessWidget {
   final String? routeNumber;
   final String? executiveName;
+  final String? regionId;
   bool executive = false;
 
-  RouteDetailsPageSM({
-    super.key,
-    this.routeNumber,
-    this.executive = false,
-    this.executiveName
-  }) {
+  RouteDetailsPageSM({super.key, this.routeNumber, this.executive = false, this.executiveName,this.regionId}) {
     print("RouteDetailsPageSM created with routeNumber: $routeNumber");
     print("Executive: $executive, ExecutiveName: $executiveName");
   }
@@ -68,50 +64,46 @@ class RouteDetailsPageSM extends StatelessWidget {
     {
       "image": 'assets/Tissue.png',
 
-    },
-  ];
+      },
+    ];
 
-    @override
-    Widget build(BuildContext context) {
-      final provider = Provider.of<DashboardScreenProviderForStoreManager>(context);
-      final value4 = Provider.of<DriverProvider>(context);
-      // WidgetsBinding.instance.addPostFrameCallback((_) {
-      //
-      //   Provider.of<DbProviderForStoreOperator>(context, listen: false)
-      //       .getOperatorSpecialOrders(routeNumber!);
-      // });
-      var height = MediaQuery.of(context).size.height;
-      var width = MediaQuery.of(context).size.width;
-      return Consumer<StoreManagerWebProvider>(
-        builder: (context1,value,child) {
+      @override
+      Widget build(BuildContext context) {
+        final provider = Provider.of<DashboardScreenProviderForStoreManager>(context);
+        final value4 = Provider.of<DriverProvider>(context);
+        var height = MediaQuery.of(context).size.height;
+        var width = MediaQuery.of(context).size.width;
+        return Consumer<StoreManagerWebProvider>(
+          builder: (context1,value,child) {
 
-          List<Map<String, dynamic>> petBottlesList = [];
-          List<Map<String, dynamic>> accessoriesList = [];
-          List<Map<String, dynamic>> othersList = [];
+            List<Map<String, dynamic>> petBottlesList = [];
+            List<Map<String, dynamic>> accessoriesList = [];
+            List<Map<String, dynamic>> othersList = [];
 
 
-          if (value.selectedRoutee != null && value.selectedRoutee!.otherProducts != null) {
+            if (value.selectedRoutee != null && value.selectedRoutee!.otherProducts != null) {
 
-            if (value.selectedRoutee!.otherProducts!.containsKey('items') &&
-                value.selectedRoutee!.otherProducts!['items'] is List) {
+              if (value.selectedRoutee!.otherProducts!.containsKey('items') &&
+                  value.selectedRoutee!.otherProducts!['items'] is List) {
 
-              List items = value.selectedRoutee!.otherProducts!['items'];
+                List items = value.selectedRoutee!.otherProducts!['items'];
 
-              for (var product in items) {
-                if (product is Map) {
-                  String category = product['productCategory']?.toString() ?? '';
+                for (var product in items) {
+                  if (product is Map) {
+                    String category = product['productCategory']?.toString() ?? '';
 
-                  if (category == 'Pet Bottles') {
-                    petBottlesList.add(Map<String, dynamic>.from(product));
-                  } else if (category == 'Accessories') {
-                    accessoriesList.add(Map<String, dynamic>.from(product));
-                  } else if (category == 'Others') {
-                    othersList.add(Map<String, dynamic>.from(product));
+                    if (category == 'Pet Bottles') {
+                      petBottlesList.add(Map<String, dynamic>.from(product));
+                    } else if (category == 'Accessories') {
+                      accessoriesList.add(Map<String, dynamic>.from(product));
+                    } else if (category == 'Others') {
+                      accessoriesList.add(Map<String, dynamic>.from(product));
+                      othersList.add(Map<String, dynamic>.from(product));
+                    }
                   }
                 }
               }
             }
-          }
 
           return Scaffold(
             backgroundColor: whiteFFFF,
@@ -202,12 +194,12 @@ class RouteDetailsPageSM extends StatelessWidget {
                             ),
                           ),
                           sizedBoxHT15,
-                          SpecialOrderRequestForStoreOperator(),
+                          if (!executive) SpecialOrderRequestForStoreOperator(),
                           Bottlestatus_Web(
                             showDamagedSection: true,
                             title: '5 Gallon Bottles',
-                            filledCount: value.selectedRoutee?.fiveGallonBottle?.abs().toString() ?? '0',
-                            emptyCount: value.selectedRoutee?.emptyFiveGallonBottle?.abs().toString() ?? '0',
+                            filledCount: value.totalFilledCount.toString(),
+                            emptyCount: value.totalEmptyCountt.toString(),
                             damagedCount: '${value4.totalDamagedCount}',
                           ),
                           sizedBoxHT15,
@@ -231,60 +223,58 @@ class RouteDetailsPageSM extends StatelessWidget {
                                   ),
                                 ),
                                 ListView.builder(
-                                    itemCount: petBottlesList.length,
-                                    shrinkWrap: true,
-                                    physics: const NeverScrollableScrollPhysics(),
-                                    itemBuilder: (BuildContext context, int index) {
-                                      final petBottleItem = petBottlesList[index];
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: value.petBottleStockList.length,
+                                  shrinkWrap: true,
+                                  itemBuilder: (BuildContext context, int index) {
 
-                                      return Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: 10, horizontal: 10),
-                                          margin: const EdgeInsets.symmetric(
-                                              vertical: 5),
-                                          width: width,
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(15),
-                                            color: whiteFFFF,
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Container(
-                                                height: height / 19,
-                                                width: 50,
-                                                margin: const EdgeInsets.only(
-                                                    right: 10),
-                                                padding: const EdgeInsets.all(6),
-                                                decoration: BoxDecoration(
-                                                  borderRadius:
-                                                      BorderRadius.circular(10),
-                                                  boxShadow: const [
-                                                    BoxShadow(
-                                                      color: grey0D0D,
-                                                      blurRadius: 1,
-                                                      spreadRadius: 1,
-                                                    ),
-                                                  ],
-                                                  color: whiteFFFF,
+                                    return Container(
+                                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                                      margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                      width: width / 1.1,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(15),
+                                        color: whiteFFFF,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            height: 50,
+                                            width: 50,
+                                            margin: EdgeInsets.only(right: 10),
+                                            padding: EdgeInsets.all(3),
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(10),
+                                              boxShadow: const [
+                                                BoxShadow(
+                                                  color: grey0D0D,
+                                                  blurRadius: 1,
+                                                  spreadRadius: 1,
                                                 ),
-                                                child: Image.asset(
-                                                    'assets/petBottles/petBottle.png'),
-                                              ),
-                                              Text_Widget(
-                                                text: petBottleItem["productName"] ?? "",
-                                                fontSize: font14,
-                                              ),
-                                              const Spacer(),
-                                              Text_Widget(
-                                                text: petBottleItem["quantity"] != null
-                                                    ? petBottleItem["quantity"].toString()
-                                                    : "",
-                                                fontSize: font16,
-                                                fontweight: wt600,
-                                              )
-                                            ],
-                                          ));
-                                    }),
+                                              ],
+                                              color: whiteFFFF,
+                                            ),
+                                            child: Image.asset(
+                                              "assets/petBottles/petBottle.png",
+                                            ),
+                                          ),
+
+                                          Text_Widget(
+                                            text:'${ value.petBottleStockList[index].name}',
+                                            fontSize: font15,
+                                            fontweight: wt600,
+                                          ),
+                                          const Spacer(),
+                                          Text_Widget(
+                                            text:'${ value.petBottleStockList[index].stock}',
+                                            fontSize: font15,
+                                            fontweight: wt600,
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                ),
                               ],
                             ),
                           ),
@@ -306,75 +296,140 @@ class RouteDetailsPageSM extends StatelessWidget {
                                     fontSize: font14,
                                   ),
                                 ),
-                                  ListView.builder(
-                                      itemCount: accessoriesList.length,
-                                      shrinkWrap: true,
-                                      physics: const NeverScrollableScrollPhysics(),
-                                      itemBuilder: (BuildContext context, int index) {
-                                        final accessories = accessoriesList[index];
+                                ListView.builder(
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: value.accessoryStockList.length,
+                                  shrinkWrap: true,
+                                  itemBuilder: (BuildContext context, int index) {
 
-                                        String defaultImage ='assets/petBottles/petBottle.png';
-                                        String imageAsset = defaultImage;
-
-                                        if (index < accessoriesData.length) {
-                                          imageAsset = accessoriesData[index]['image'] ?? defaultImage;
-                                        }
-                                        return Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                vertical: 10, horizontal: 10),
-                                            margin: const EdgeInsets.symmetric(
-                                                vertical: 5),
-                                            width: width,
+                                    return Container(
+                                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                                      margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                      width: width / 1.1,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(15),
+                                        color: whiteFFFF,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            height: 50,
+                                            width: 50,
+                                            margin: EdgeInsets.only(right: 10),
+                                            padding: EdgeInsets.all(3),
                                             decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(15),
+                                              borderRadius: BorderRadius.circular(10),
+                                              boxShadow: const [
+                                                BoxShadow(
+                                                  color: grey0D0D,
+                                                  blurRadius: 1,
+                                                  spreadRadius: 1,
+                                                ),
+                                              ],
                                               color: whiteFFFF,
                                             ),
-                                            child: Row(
-                                              children: [
-                                                Container(
-                                                    height: height / 19,
-                                                    width: 50,
-                                                    margin: const EdgeInsets.only(
-                                                        right: 10),
-                                                    padding: const EdgeInsets.all(6),
-                                                    decoration: BoxDecoration(
-                                                      borderRadius:
-                                                          BorderRadius.circular(10),
-                                                      boxShadow: const [
-                                                        BoxShadow(
-                                                          color: grey0D0D,
-                                                          blurRadius: 1,
-                                                          spreadRadius: 1,
-                                                        ),
-                                                      ],
-                                                      color: whiteFFFF,
-                                                    ),
-                                                    child: Image.asset(
-                                                      imageAsset,
-                                                      fit: BoxFit.contain,
-                                                    )
-                                                ),
-                                                Text_Widget(
-                                                  text: accessories['productName']??'',
-                                                  fontSize: font14,
-                                                ),
-                                                const Spacer(),
-                                                Text_Widget(
-                                                  text: accessories["quantity"] != null
-                                                      ? accessories["quantity"].toString()
-                                                      : "",
-                                                  fontSize: font16,
-                                                  fontweight: wt600,
-                                                )
-                                              ],
-                                            ));
-                                      }),
+                                            child: Image.asset(
+                                              "assets/petBottles/petBottle.png",
+                                            ),
+                                          ),
+                                          Text_Widget(
+                                            text:'${ value.accessoryStockList[index].name}',
+                                            fontSize: font15,
+                                            fontweight: wt600,
+                                          ),
+                                          const Spacer(),
+                                          Text_Widget(
+                                            text:'${ value.accessoryStockList[index].stock}',
+                                            fontSize: font15,
+                                            fontweight: wt600,
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                ),
                               ],
                             ),
                           ),
+
+
                           SizedBox(
                             height: 15,
                           ),
+                    Container(
+                      decoration:
+                      BoxDecoration(border: Border.all(color: greyEBEB)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Text_Widget(
+                              text: 'Others',
+                              color: black1111,
+                              fontweight: FontWeight.w600,
+                              fontSize: font14,
+                            ),
+                          ),
+                          ListView.builder(
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: value.otherStockList.length,
+                            shrinkWrap: true,
+                            itemBuilder: (BuildContext context, int index) {
+
+                              return Container(
+                                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                                margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                width: width / 1.1,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(15),
+                                  color: whiteFFFF,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      height: 50,
+                                      width: 50,
+                                      margin: EdgeInsets.only(right: 10),
+                                      padding: EdgeInsets.all(3),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: grey0D0D,
+                                            blurRadius: 1,
+                                            spreadRadius: 1,
+                                          ),
+                                        ],
+                                        color: whiteFFFF,
+                                      ),
+                                      child: Image.asset(
+                                        "assets/petBottles/petBottle.png",
+                                      ),
+                                    ),
+                                    Text_Widget(
+                                      text: value.otherStockList[index].name,
+                                      fontSize: font15,
+                                      fontweight: wt600,
+                                    ),
+                                    const Spacer(),
+                                    Text_Widget(
+                                      text:'${ value.otherStockList[index].stock}',
+                                      fontSize: font15,
+                                      fontweight: wt600,
+                                    ),
+
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+
+
+                          sizedBoxHT10,
                           Row(
                             children: [
                               Image.asset("assets/icons/shortege_Icon.png", scale: 2),
@@ -392,6 +447,15 @@ class RouteDetailsPageSM extends StatelessWidget {
                           SizedBox(
                             height: 16,
                           ),
+                          Provider.of<DbProviderForStoreOperator>(context).shortageItems.isEmpty?
+                          SizedBox():
+                          Text_Widget(
+                            text: "Shortage Items ",
+                            fontSize: 15,
+                            color: Colors.black,
+                            fontweight: FontWeight.w500,
+                          ),
+                          sizedBoxHT10,
                           Provider.of<DbProviderForStoreOperator>(context).shortageItems.isEmpty
                               ? Text_Widget(
                             text: "No shortage items available",
@@ -402,9 +466,12 @@ class RouteDetailsPageSM extends StatelessWidget {
                               : Wrap(
                             spacing: 5,
                             runSpacing: 5,
-                            children: Provider.of<DriverProvider>(context).shortageItems.map((item) {
+                            children: Provider.of<DbProviderForStoreOperator>(context)
+                                .shortageItems
+                                .map((item) {
                               return Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 5),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(8),
                                   color: Color.fromARGB(255, 255, 232, 229),
@@ -450,7 +517,9 @@ class RouteDetailsPageSM extends StatelessWidget {
                                     text: 'Daily Closing',
                                     height: height / 16,
                                     onPressed: () {
-                                     provider. showDailyClosingPage(executive: provider.isExecutive);
+                                     provider. showDailyClosingPage(executive: provider.isExecutive,regionId: regionId);
+                                     provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: routeNumber!);
+                                     provider.fetchDailyFinalProductsDetailsStoreManager(routeNumber: routeNumber!);
                                       // showDialog(
                                       //   context: context,
                                       //   builder: (BuildContext context) {
@@ -462,7 +531,7 @@ class RouteDetailsPageSM extends StatelessWidget {
                               ),
                             ],
                           ),
-                        ],
+                    ]
                       ),
                     ),
                   ),

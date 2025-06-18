@@ -1622,6 +1622,7 @@ class AdminProvider with ChangeNotifier {
         "ACTIVE_CUSTOMER": "YES",
         "ADDED_BY": '',
         "ADDED_TIME": DateTime.now(),
+        "STATUS":"ACTIVE",
       };
       if (_selectedJobRole == "Salesman") {
         staffDetails["SECTION"] = selectedSection;
@@ -1639,7 +1640,7 @@ class AdminProvider with ChangeNotifier {
         "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
       };
 
-      db.collection("STOCKS").doc(stockId).set(stockData);
+      db.collection("STOCKS").doc(staffId).set(stockData);
       await db.collection("STAFF_DETAILS").doc(staffId).set(
           staffDetails, SetOptions(merge: true));
 
@@ -1650,9 +1651,9 @@ class AdminProvider with ChangeNotifier {
           final productMap = element.data();
           await db
               .collection("STOCKS")
-              .doc(stockId)
+              .doc(staffId)
               .collection("PRODUCTS")
-              .doc(element.id)
+              .doc(productMap["PRODUCT_ID"])
               .set({
             "PRODUCT_ID": productMap["PRODUCT_ID"],
             "LAST_UPDATE": DateTime.now(),
@@ -1908,6 +1909,19 @@ class AdminProvider with ChangeNotifier {
 
   void updateRoute(String newRoute) {
     _selectedRouteNo = newRoute;
+    notifyListeners();
+  }
+  String? selectedNewRouteforCustomerlist;
+  void filterCustomersByRoute(String? newRoute) {
+    selectedNewRouteforCustomerlist = newRoute;
+    if (newRoute == null || newRoute.isEmpty) {
+      _filteredCustomers = _customersList;
+    } else {
+      _filteredCustomers = _customersList
+          .where((customer) => customer.routeNumber == newRoute)
+          .toList();
+    }
+
     notifyListeners();
   }
 
@@ -3047,137 +3061,192 @@ class AdminProvider with ChangeNotifier {
   //   isAddProductLoading = false;
   //   notifyListeners();
   // }
-
-  void addProduct(BuildContext context) async {
-    isAddProductLoading = true;
+  void clearForm() {
+    productNameController.clear();
+    productDescriptionController.clear();
+    selectedProductImage = null;
+    selectedCategoryForProducts = 'Select Category';
+    // Clear region-specific controllers
+    for (var region in regionsList) {
+      getDiscountController(region.regionId).clear();
+      getPriceController(region.regionId).clear();
+      getOfferPriceController(region.regionId).clear();
+    }
     notifyListeners();
+  }
+  void addProduct(BuildContext context, String addedBy, String addedById) async {
+    try {
+      isAddProductLoading = true;
+      notifyListeners();
 
-    // Upload image first
-    productImageUrl = await uploadProductImageToFirebase();
+      // Upload image
+      final productImageUrl = await uploadProductImageToFirebase();
 
-    await getProductCategories();
-    String productId = DateTime.now().millisecondsSinceEpoch.toString();
+      // Fetch product categories
+      await getProductCategories();
 
-    String selectedCategoryId = '';
-    for (ProductCategoriesClass category in productCategoriesList) {
-      if (category.productCategoryName == _selectedCategoryForProducts) {
-        selectedCategoryId = category.productCategoryId;
-        break;
-      }
-    }
+      // Generate product ID
+      final productId = DateTime.now().millisecondsSinceEpoch.toString();
 
-    String selectedSubCategoryId = '';
-    String selectedSubCategoryName = '';
-
-    if (selectedSubCategory != null) {
-
-      try {
-        QuerySnapshot subcategorySnapshot = await db
-            .collection("SUB_CATEGORY")
-            .where("SUB_CATEGORY_NAME", isEqualTo: selectedSubCategory)
-            .where("MAIN_CATEGORY_ID", isEqualTo: selectedCategoryId)
-            .get();
-
-        if (subcategorySnapshot.docs.isNotEmpty) {
-          selectedSubCategoryId = subcategorySnapshot.docs.first.get("SUB_CATEGORY_ID");
-          selectedSubCategoryName = subcategorySnapshot.docs.first.get("SUB_CATEGORY_NAME");
+      // Find selected category ID
+      String selectedCategoryId = '';
+      for (ProductCategoriesClass category in productCategoriesList) {
+        if (category.productCategoryName == _selectedCategoryForProducts) {
+          selectedCategoryId = category.productCategoryId;
+          break;
         }
-      } catch (e) {
-        print("Error fetching subcategory: $e");
       }
-    }
 
-    // Map for region-based prices
-    Map<String, dynamic> productPrices = {};
+      // Fetch subcategory ID and name
+      String selectedSubCategoryId = '';
+      String selectedSubCategoryName = '';
+      if (selectedSubCategory != null && selectedSubCategory!.isNotEmpty) {
+        try {
+          final subcategorySnapshot = await db
+              .collection("SUB_CATEGORY")
+              .where("SUB_CATEGORY_NAME", isEqualTo: selectedSubCategory)
+              .where("MAIN_CATEGORY_ID", isEqualTo: selectedCategoryId)
+              .limit(1)
+              .get();
 
-    for (var region in _regionsList) {
-      final regionId = region.regionId;
-      final regionName = region.regionName;
+          if (subcategorySnapshot.docs.isNotEmpty) {
+            selectedSubCategoryId =
+                subcategorySnapshot.docs.first.get("SUB_CATEGORY_ID");
+            selectedSubCategoryName =
+                subcategorySnapshot.docs.first.get("SUB_CATEGORY_NAME");
+          }
+        } catch (e) {
+          print("Error fetching subcategory: $e");
+        }
+      }
 
-      double offPrice = double.tryParse(getDiscountController(regionId).text) ?? 0.0;
-      double price = double.tryParse(getPriceController(regionId).text) ?? 0.0;
-      double offerPrice = double.tryParse(getOfferPriceController(regionId).text) ?? 0.0;
+      // Prepare region-based prices
+      final productPrices = <String, dynamic>{};
+      for (var region in _regionsList) {
+        final regionId = region.regionId;
+        final regionName = region.regionName;
 
-      productPrices[regionName] = {
-        "OFF_PRICE": offPrice,
-        "PRICE": price,
-        "OFFER_PRICE": offerPrice,
+        final offPrice =
+            double.tryParse(getDiscountController(regionId).text) ?? 0.0;
+        final price = double.tryParse(getPriceController(regionId).text) ?? 0.0;
+        final offerPrice =
+            double.tryParse(getOfferPriceController(regionId).text) ?? 0.0;
+
+        productPrices[regionName] = {
+          "OFF_PRICE": offPrice,
+          "PRICE": price,
+          "OFFER_PRICE": offerPrice,
+        };
+      }
+
+      // Prepare product data
+      final addProduct = {
+        "PRODUCT_ID": productId,
+        "PRODUCT_NAME": productNameController.text,
+        "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+        "PRODUCT_CATEGORY_ID": selectedCategoryId,
+        "SUB_CATEGORY_ID": selectedSubCategoryId,
+        "SUB_CATEGORY_NAME": selectedSubCategoryName,
+        "PRODUCT_IMAGE": productImageUrl,
+        "PRODUCT_DESCRIPTION": productDescriptionController.text,
+        "ADDED_BY": addedById,
+        "ADDED_BY_NAME": addedBy,
+        "ADDED_TIME": DateTime.now(),
+        "PRODUCT_PRICE": productPrices,
       };
-    }
 
-    // Prepare the product data with subcategory information
-    Map<String, dynamic> addProduct = {
-      "PRODUCT_ID": productId,
-      "PRODUCT_NAME": productNameController.text,
-      "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
-      "PRODUCT_CATEGORY_ID": selectedCategoryId,
-      "SUB_CATEGORY_ID": selectedSubCategoryId,
-      "SUB_CATEGORY_NAME": selectedSubCategoryName,
-      "PRODUCT_IMAGE": productImageUrl,
-      "PRODUCT_DESCRIPTION": productDescriptionController.text,
-      "ADDED_BY": "",
-      "ADDED_BY_NAME": "",
-      "ADDED_TIME": DateTime.now(),
-      "PRODUCT_PRICE": productPrices,
-    };
-
-    Future.microtask(() async {
-
+      // Save product data based on subcategory presence
       if (selectedSubCategory == null || selectedSubCategory!.isEmpty) {
-        db.collection("PRODUCTS")
+        // Save to PRODUCTS collection
+        await db
+            .collection("PRODUCTS")
             .doc(productId)
             .set(addProduct, SetOptions(merge: true));
 
-        List<String> stockDocIds = [];
-        try {
-          QuerySnapshot stockSnapshot = await db.collection("STOCKS").get();
+        // Fetch stock document IDs
+        final stockSnapshot = await db.collection("STOCKS").get();
+        final stockDocIds = stockSnapshot.docs.map((doc) => doc.id).toList();
 
-          for (var doc in stockSnapshot.docs) {
-            stockDocIds.add(doc.id);
-          }
-
-          print("Fetched ${stockDocIds.length} stock document IDs");
-        } catch (e) {
-          print("Error fetching stock document IDs: $e");
-        }
-
-        Map<String, dynamic> regionProductData = {
+        // Prepare region product data
+        final regionProductData = {
           "NAME": productNameController.text,
           "PRODUCT_ID": productId,
+          "PRODUCT_CATEGORY_ID": selectedCategoryId,
+          "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
           "STOCK": 0,
-          "LAST_UPDATE": "",
+          "LAST_UPDATE": DateTime.now(),
         };
 
+        // Batch update stock documents
+        final batch = db.batch();
         for (String stockDocId in stockDocIds) {
-          await db
-              .collection("STOCKS")
-              .doc(stockDocId)
-              .collection("PRODUCTS")
-              .doc(productId)
-              .set(regionProductData);
+          batch.set(
+            db
+                .collection("STOCKS")
+                .doc(stockDocId)
+                .collection("PRODUCTS")
+                .doc(productId),
+            regionProductData,
+          );
         }
-
-        print("Product stored in PRODUCTS collection with STOCKS");
-
+        await batch.commit();
       } else {
-        db.collection("SUBCATEGORY_PRODUCTS")
+        // Save to SUBCATEGORY_PRODUCTS collection
+        await db
+            .collection("SUBCATEGORY_PRODUCTS")
             .doc(productId)
             .set(addProduct, SetOptions(merge: true));
-
-        print("Product stored in SUBCATEGORY_PRODUCTS collection");
       }
-    });
 
+      // Show success SnackBar
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Product added successfully!'),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
 
-    // Refresh UI
-    getAllProducts();
-    getProductCategories();
-    getProductsPriceByCategory();
+      // Refresh UI data
+      await Future.wait([
 
-    selectedProductImage = null;
+        getAllProducts(),
+        getProductCategories(),
+        getProductsPriceByCategory(),
+      ]);
 
-    isAddProductLoading = false;
-    notifyListeners();
+      // Reset state before navigation
+      selectedProductImage = null;
+      isAddProductLoading = false;
+      notifyListeners();
+
+      // Delay navigation to allow SnackBar to display
+      if (context.mounted) {
+        await Future.delayed(const Duration(seconds: 1)); // Match SnackBar duration
+        if (context.mounted) {
+
+          finish(context);
+          clearForm();// Or Navigator.pop(context)
+        }
+      }
+    } catch (e) {
+      print("Error adding product: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to add product: $e'),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+      isAddProductLoading = false;
+      notifyListeners();
+    }
   }
 
   // product image pick Function..........
@@ -3394,6 +3463,7 @@ class AdminProvider with ChangeNotifier {
 
 // Controller getters
   TextEditingController getPriceController(String regionId) {
+    print(regionId+"ffffffffffff");
     _regionalControllers.putIfAbsent(regionId, () =>
     {
       'price': TextEditingController(),
@@ -3455,9 +3525,13 @@ class AdminProvider with ChangeNotifier {
     }
     return '';
   }
-
+  bool _isUpdating = false;
+  bool get isUpdating => _isUpdating;
   // edit products........
-  Future<void> editProductDetails(String productId) async {
+  Future<void> editProductDetails(String productId,BuildContext context) async {
+    if (_isUpdating) return; // Prevent multiple calls
+    _isUpdating = true;
+    notifyListeners();
     try {
       // Step 1: Get category ID from selected category name
       String selectedCategoryId = '';
@@ -3508,13 +3582,28 @@ class AdminProvider with ChangeNotifier {
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
         "PRODUCT_PRICE": productPrices, // ✅ Corrected this line
       });
-
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Product edited successfully!'),
+          backgroundColor: Colors.green,
+          behavior: SnackBarBehavior.floating,
+          duration: Duration(seconds: 2),
+        ),
+      );
       await getAllProducts();
       print("Product updated successfully!");
+      if (context.mounted) {
+        await Future.delayed(const Duration(seconds: 1)); // Match SnackBar duration
+        if (context.mounted) {
+          finish(context); // Or Navigator.pop(context)
+          finish(context); // Or Navigator.pop(context)
+        }
+      }
+
     } catch (e) {
       print('Error updating product: $e');
     }
-
+    _isUpdating = false;
     notifyListeners();
   }
 
@@ -3531,39 +3620,42 @@ class AdminProvider with ChangeNotifier {
       petBottlesLocationPrices.clear();
       fiveGallonLocationPrices.clear();
 
-      // Get all products.............
       var productPriceData = await db
           .collection("PRODUCTS")
           .orderBy('PRODUCT_ID', descending: true)
           .get();
 
+      print("Number of documents: ${productPriceData.docs.length}");
+
       if (productPriceData.docs.isNotEmpty) {
         for (var doc in productPriceData.docs) {
           Map<String, dynamic> productData = doc.data();
-
           String productId = productData['PRODUCT_ID'] ?? '';
-
           Map<String, dynamic> priceData = productData['PRODUCT_PRICE'] ?? {};
 
-          // Create location price objects with proper null checking
           LocationPrice getPriceForLocation(String location) {
             var locationData = priceData[location] ?? {};
-
-            return LocationPrice(
-                locationData['OFF_PRICE']?.toString() ?? '0.0',
-                locationData['PRICE']?.toString() ?? '0.0',
-                locationData['OFFER_PRICE']?.toString() ?? '0.0');
+            String offPrice = (locationData['OFF_PRICE'] ?? 0.0)
+                .toStringAsFixed(2);
+            String price = (locationData['PRICE'] ?? 0.0).toStringAsFixed(2);
+            String offerPrice = (locationData['OFFER_PRICE'] ?? 0.0)
+                .toStringAsFixed(2);
+            return LocationPrice(offPrice, price, offerPrice);
           }
 
           LocationPrices prices = LocationPrices(
-              dubai: getPriceForLocation('Dubai'),
-              abuDhabi: getPriceForLocation('Abu Dhabi'),
-              alAin: getPriceForLocation('Al Ain'),
-              sharjah: getPriceForLocation('Sharjah'),
-              ajman: getPriceForLocation('Ajman'));
+            dubai: getPriceForLocation('Dubai'),
+            abuDhabi: getPriceForLocation('Abu Dhabi'),
+            alAin: getPriceForLocation('Al Ain'),
+            sharjah: getPriceForLocation('Sharjah'),
+            ajman: getPriceForLocation('Ajman'),
+          );
 
-          // Add to the appropriate list in the same order as products
-          switch (productData['PRODUCT_CATEGORY_NAME']) {
+          String category = productData['PRODUCT_CATEGORY_NAME'] ?? '';
+          print(
+              "Product ID: $productId, Category: $category, Prices: $prices"); // Added for tracing
+
+          switch (category) {
             case 'Accessories':
               accessoriesLocationPrices.add(prices);
               break;
@@ -3573,13 +3665,20 @@ class AdminProvider with ChangeNotifier {
             case 'Five Gallon Bottle':
               fiveGallonLocationPrices.add(prices);
               break;
+            default:
+              print("Unknown category: $category");
           }
         }
 
+        print("Accessories Prices: $accessoriesLocationPrices");
+        print("Pet Bottles Prices: $petBottlesLocationPrices");
+        print("Five Gallon Prices: $fiveGallonLocationPrices");
+
         notifyListeners();
       }
-    } catch (error) {
+    } catch (error, stackTrace) {
       print("Error fetching products: $error");
+      print("Stack trace: $stackTrace");
     }
   }
 
@@ -3720,6 +3819,21 @@ class AdminProvider with ChangeNotifier {
       Future.microtask(() {
         db.collection("PRODUCTS").doc(productId).delete();
       });
+      await Future.wait([
+
+        getAllProducts(),
+        getProductCategories(),
+        getProductsPriceByCategory(),
+      ]);
+      // Delay navigation to allow SnackBar to display
+      if (context.mounted) {
+        await Future.delayed(const Duration(seconds: 1)); // Match SnackBar duration
+        if (context.mounted) {
+          finish(context);
+          finish(context);// Or Navigator.pop(context)
+        }
+      }
+
 
       notifyListeners();
     }
@@ -4860,7 +4974,20 @@ class AdminProvider with ChangeNotifier {
   List<String> _jobRoles = [];
 
   List<String> get jobRoles => _jobRoles;
-
+  List<String> _jobRolesForCustomer = ['Admin','Sales Executive','Salesman','Customer Care'];
+  String? selectedJobRoleforCustomerlist;
+  void filterCustomersByJobRole(String? jobRole) {
+    selectedJobRoleforCustomerlist = jobRole;
+    if (jobRole == null || jobRole.isEmpty) {
+      _filteredCustomers = _customersList;
+    } else {
+      _filteredCustomers = _customersList
+    .where((customer) => customer.addedAdminType == jobRole)
+        .toList();
+    }
+    notifyListeners();
+  }
+  List<String> get jobRolesForCustomer => _jobRolesForCustomer;
   // List<RegionModel> _regionsList = [];
   // List<RegionModel> get regionsList => _regionsList;
   List<RouteDetails> routeDetailsList = [];
@@ -4935,16 +5062,20 @@ class AdminProvider with ChangeNotifier {
   }
 
   List<String> getRouteNumbersForRegion(String region) {
-    if (region.isEmpty) return [];
-
+    print("Region: $region");
+    print("Route Details List: $routeDetailsList");
+    if (region.isEmpty || region == null) {
+      print("Returning empty list due to empty or null region");
+      return [];
+    }
     if (region == 'All') {
       return routeDetailsList.map((route) => route.routeNo).toList();
     }
-
     return routeDetailsList
         .where((route) => route.region == region)
         .map((route) => route.routeNo)
         .toList();
+    notifyListeners();
   }
 
   List<RegionModel> regionList = [];
@@ -5162,6 +5293,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   void updateRouteForAddCustomer(String newRoute) {
+    print(newRoute+"routeeee");
     _selectedRoute = newRoute;
     _selectedLocation = '';
     _filterLocations();
@@ -5317,9 +5449,10 @@ class AdminProvider with ChangeNotifier {
   }
 
   Future<void> getCustomers() async {
+    print("fvggvvggvvgvg");
     try {
       isLoadingCustomers = true;
-      notifyListeners();
+      // notifyListeners();
 
       final QuerySnapshot snapshot = await db.collection("CUSTOMERS").get();
 
@@ -5328,42 +5461,56 @@ class AdminProvider with ChangeNotifier {
 
         for (var doc in snapshot.docs) {
           final data = doc.data() as Map<String, dynamic>;
+
           _customersList.add(CustomerDetails(
-              customerId: doc.id,
-              customerName: data['CUSTOMER_NAME'] ?? '',
-              region: data['REGION'] ?? '',
-              routeNumber: data['ROUTE'] ?? '',
-              location: data['LOCATION'] ?? '',
-              streetName: data['STREET_NAME'] ?? '',
-              mainRoad: data['MAIN_ROAD'] ?? '',
-              mobileNumber: data['CUSTOMER_PHONE'] ?? '',
-              whatsappNumber: data['WHATSAPP_NUMBER'] ?? '',
-              buildingName: data['BUILDING_NAME'] ?? '',
-              buildingNumber: data['BUILDING_NUMBER'] ?? '',
-              floor: data['FLOOR'] ?? '',
-              roomNumber: data['ROOM_NUMBER'] ?? '',
-              email: data['EMAIL_ID'] ?? '',
-              currentSupplier: data['CURRENT_SUPPLIER'] ?? '',
-              weeklyConsumption: int.tryParse(
-                  data['REQUIRED_BOTTLES']?.toString() ?? '0') ?? 0,
-              currentWeeklyConsumption: int.tryParse(
-                  data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? '0') ?? 0,
-              bottlePrice: (data['BOTTLE_PRICE'] ?? 0.0).toDouble(),
-              numberOfDispensers: int.tryParse(
-                  data['NUMBER_OF_DISPENSER']?.toString() ?? '0') ?? 0,
-              landMark: data['LAND_MARK'] ?? '',
-              remark: data['REMARKS'] ?? '',
-              isBachelor: data['BACHELOR'] == 'YES',
-              isExistingCustomer: data['EXISTING_CUSTOMER'] == 'YES',
-              doNotDisturb: data['DND_STATUS'] == 'YES',
-              addedDate: (data['ADDED_DATE'] as Timestamp?)?.toDate() ??
-                  DateTime.now(),
-              buildingLocation: data['BUILDING_LOCATION'] ?? '',
-              customerType: data['CUSTOMER_CATEGORY'] ?? '',
-              status: data['CUSTOMER_STATUS'] ?? 'ACTIVE',
-              addedAdminType: data['ADDED_ADMIN_TYPE'] ?? ''));
+            customerId: doc.id,
+            customerName: data['CUSTOMER_NAME']?.toString() ?? '',
+            region: data['REGION']?.toString() ?? '',
+            routeNumber: data['ROUTE']?.toString() ?? '',
+            location: data['LOCATION']?.toString() ?? '',
+            streetName: data['STREET_NAME']?.toString() ?? '',
+            mainRoad: data['MAIN_ROAD']?.toString() ?? '',
+
+            // Handle list or single number
+            mobileNumber: (data['CUSTOMER_PHONE'] is List)
+                ? (data['CUSTOMER_PHONE'] as List).join(', ')
+                : data['CUSTOMER_PHONE']?.toString() ?? '',
+
+            whatsappNumber: (data['WHATSAPP_NUMBER'] is List)
+                ? (data['WHATSAPP_NUMBER'] as List).join(', ')
+                : data['WHATSAPP_NUMBER']?.toString() ?? '',
+
+            buildingName: data['BUILDING_NAME']?.toString() ?? '',
+            buildingNumber: data['BUILDING_NUMBER']?.toString() ?? '',
+            floor: data['FLOOR']?.toString() ?? '',
+            roomNumber: data['ROOM_NUMBER']?.toString() ?? '',
+            email: data['EMAIL_ID']?.toString() ?? '',
+            currentSupplier: data['CURRENT_SUPPLIER']?.toString() ?? '',
+
+            weeklyConsumption: int.tryParse(data['REQUIRED_BOTTLES']?.toString() ?? '0') ?? 0,
+            currentWeeklyConsumption: int.tryParse(data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? '0') ?? 0,
+            bottlePrice: double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
+            numberOfDispensers: int.tryParse(data['NUMBER_OF_DISPENSER']?.toString() ?? '0') ?? 0,
+
+            landMark: data['LAND_MARK']?.toString() ?? '',
+            remark: data['REMARKS']?.toString() ?? '',
+
+            isBachelor: data['BACHELOR']?.toString().toUpperCase() == 'YES',
+            isExistingCustomer: data['EXISTING_CUSTOMER']?.toString().toUpperCase() == 'YES',
+            doNotDisturb: data['DND_STATUS']?.toString().toUpperCase() == 'YES',
+
+            addedDate: (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+
+            buildingLocation: data['BUILDING_LOCATION']?.toString() ?? '',
+            customerType: data['CUSTOMER_CATEGORY']?.toString() ?? '',
+            status: data['CUSTOMER_STATUS']?.toString() ?? 'ACTIVE',
+            addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '',
+            serviceDay: data['DELIVERY_DAY']?.toString() ??''
+          ));
         }
+
         _filterCustomers();
+        notifyListeners();
         print('Fetched ${_customersList.length} customers');
       }
     } catch (e) {
@@ -5371,9 +5518,10 @@ class AdminProvider with ChangeNotifier {
       _customersList = [];
     } finally {
       isLoadingCustomers = false;
-      notifyListeners();
+      // notifyListeners();
     }
   }
+
 
   void setSelectedCityForShowCustomer(String city) {
     _selectedCityForShowCustomer = city;
@@ -5390,7 +5538,9 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
   void updateRegionForAddCustomer(String newRegion) {
+    print(newRegion+"dssssssss");
     _selectedRegionForAddCustomer = newRegion;
     _selectedRoute = '';
     _selectedLocation = '';
@@ -5503,7 +5653,7 @@ class AdminProvider with ChangeNotifier {
         'CUSTOMER_CATEGORY': _selectedCustomerType,
         'ADDED_DATE': now,
         'ADDED_BY_DATE': now,
-        'ADDED_ADMIN_TYPE': "ADMIN",
+        'ADDED_ADMIN_TYPE': "Admin",
         'ADDED_BY_NAME': addedByName,
         'ADDED_BY_PHONE': addedByPhone,
         'CUSTOMER_STATUS': "ACTIVE",
@@ -5603,6 +5753,7 @@ class AdminProvider with ChangeNotifier {
           customerType: oldCustomer.customerType,
           status: oldCustomer.status,
           addedAdminType: oldCustomer.addedAdminType,
+          serviceDay: oldCustomer.serviceDay
         );
       }
 
@@ -5626,12 +5777,12 @@ class AdminProvider with ChangeNotifier {
           customer.customerId.toLowerCase().contains(query) ||
           customer.mobileNumber.toLowerCase().contains(query);
     }).toList();
-
+   print(filteredCustomers.length.toString()+"lengthhhhh");
     notifyListeners();
   }
 
   void clearSearch() {
-    searchControllerForAddCustomer.clear();
+    searchController.clear();
     _filterCustomers(); // Reset filters
     notifyListeners();
   }

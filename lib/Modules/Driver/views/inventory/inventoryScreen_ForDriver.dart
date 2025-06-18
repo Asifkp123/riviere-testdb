@@ -88,9 +88,8 @@ class InventoryReport_driver extends StatelessWidget {
   Widget _buildSection(String filter, DriverProvider provider) {
     return Consumer<DriverProvider>(
         builder: (context, providerState, child) {
-          // Get the future here, so it's refreshed when provider state changes
           final stockTransfersFuture = provider.fetchStockTransferData();
-
+        final value =  Provider.of<DriverProvider>(context, listen: false);
           return FutureBuilder<List<StockTransferClass>>(
               future: stockTransfersFuture,
               builder: (context, snapshot) {
@@ -112,9 +111,9 @@ class InventoryReport_driver extends StatelessWidget {
                 switch (filter) {
                   case 'All':
                     filteredTransfers = transfers;
+                    value.selectedRouteForReport = "";
                     break;
                   case 'Route':
-                  // Only Driver added routes
                     filteredTransfers = transfers.where((transfer) =>
                     transfer.addedByType == "Driver" &&
                         transfer.transferTo == "Route").toList();
@@ -123,11 +122,13 @@ class InventoryReport_driver extends StatelessWidget {
                     filteredTransfers = transfers.where((transfer) =>
                     (transfer.addedByType == "Store Manager" ||
                         transfer.addedByType == "Store Operator")).toList();
+                    value.selectedRouteForReport = "";
                     break;
                   case 'Sales Executive':
                     filteredTransfers = transfers.where((transfer) =>
                     transfer.addedByType == "Driver" &&
                         transfer.transferTo == "Sales Executive").toList();
+                    value.selectedRouteForReport = "";
                     break;
                   default:
                     filteredTransfers = transfers;
@@ -147,23 +148,23 @@ class InventoryReport_driver extends StatelessWidget {
                     rowData = [...routeRows, ...executiveRows];
 
                     if (rowData.isEmpty) {
-                      return Center(child: Text('No data available'));
+                      return const Center(child: Text('No data available'));
                     }
 
                     return Column(
                       children: [
                         sizedBoxHT15,
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildCard('Opening Balance', '0'),
-                            ),
-                            sizedBoxWT20,
-                            Expanded(
-                              child: _buildCard('Closing Balance', '0'),
-                            ),
-                          ],
-                        ),
+                        // Row(
+                        //   children: [
+                        //     Expanded(
+                        //       child: _buildCard('Opening Balance', '0'),
+                        //     ),
+                        //     sizedBoxWT20,
+                        //     Expanded(
+                        //       child: _buildCard('Closing Balance', '0'),
+                        //     ),
+                        //   ],
+                        // ),
                         sizedBoxHT10,
                         _buildDataTable(allColumns, rowData),
                       ],
@@ -178,28 +179,27 @@ class InventoryReport_driver extends StatelessWidget {
 
                     return Column(children: [
                       sizedBoxHT15,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildCard('Opening Balance', '0'),
-                          ),
-                          sizedBoxWT20,
-                          Expanded(
-                            child: _buildCard('Closing Balance', '0'),
-                          ),
-                        ],
-                      ),
+                      // Row(
+                      //   children: [
+                      //     Expanded(
+                      //       child: _buildCard('Opening Balance', '0'),
+                      //     ),
+                      //     sizedBoxWT20,
+                      //     Expanded(
+                      //       child: _buildCard('Closing Balance', '0'),
+                      //     ),
+                      //   ],
+                      // ),
                       sizedBoxHT10,
                       _buildDataTable(routeColumns, rowData),
                     ]);
 
-                  case 'Warehouse':  // Added the Warehouse case
+                  case 'Warehouse':
                     List<List<String>> routeRows = provider.prepareRouteData(filteredTransfers);
                     List<List<String>> executiveRows = provider.prepareExecutiveData(filteredTransfers);
 
                     rowData = [...routeRows, ...executiveRows];
 
-                    // Check if warehouse data is empty
                     if (rowData.isEmpty) {
                       return Center(child: Text('No data available'));
                     }

@@ -82,7 +82,7 @@ class AlertBox_ProcessCompletedForStoreOperator extends StatelessWidget {
                     barrierDismissible: false,
                     builder: (BuildContext context) {
                       Future.delayed(Duration(seconds: 1), () {
-                        callNext(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
+                        callNext(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: '',), context);
                       });
 
                       return AlertDialog(

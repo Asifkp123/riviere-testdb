@@ -563,7 +563,7 @@ class CustomerDetails_salesmanSalesManager extends StatelessWidget {
                            DateTime day = DateTime.now();
                            DateTime firstDate = DateTime(day.year, day.month, day.day);
                            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                           customerPro.fetchSalesForCustomer("CT1745991290047",firstDate,endDate);
+                           customerPro.fetchSalesForCustomer(customerData!.customerId??"",firstDate,endDate);
 
                           },
                          child: Container(

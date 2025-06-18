@@ -26,12 +26,13 @@ class BottomNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mainProvider = Provider.of<MainProvider>(context);
+    SalesExecutiveHomeScreenProvider salesExHomePro = Provider.of<SalesExecutiveHomeScreenProvider>(context);
     final List<Widget> pages = [
       HomeScreenForSalesExecutive(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId,),
       ReportScreen(userId:userId, fromWhere: 'SALES_EXECUTIVE',),
       CustomersScreen(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId),
       StockTransferScreen(addedByName: userName,addedById: userId,addedByPhone: userPhone,region: region,regionId: regionId),
-      VehicleStatusScreen(),
+      VehicleStatusScreen(userId:userId,region: region,regionId: regionId),
     ];
 
     return Consumer<SalesExecutiveProvider>(
@@ -294,6 +295,7 @@ class BottomNavigation extends StatelessWidget {
                             DateTime day=DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            salesExHomePro.datePickerDashBoardController.text=DateFormat('dd-MM-yyyy').format(day);
                             saleExPro.fetchSalesReportForSalesExecutive(userId,firstDate,endDate);
                           break;
                           case 2:
@@ -303,6 +305,11 @@ class BottomNavigation extends StatelessWidget {
                         case 3:
                           mainPro.updateStockTransferTab('Pending');
                           saleExPro.fetchStockTransfer(regionId);
+                          break;
+                          case 4:
+                          saleExPro.getDamageData();
+                          saleExPro. fetchVehicleStatus(userId);
+                          saleExPro.fetchUnderExecutives();
                           break;
                         default:
                           break;

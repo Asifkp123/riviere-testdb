@@ -37,7 +37,7 @@ class Pendingfocrequestscreen extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 10),
             child: InkWell(
               onTap: () {
-                callNext(CustomerDetailsForAdmin(), context);
+                callNext(CustomerDetailsForAdmin(adminName: '',adminPhone: '',), context);
               },
               child: Container(
                 padding: const EdgeInsets.all(8),

@@ -534,10 +534,10 @@ String addedByType;
                       titleColor: grey5454,
                       controller: value.buildingNameCt,
                       validator: (value) {
-                        // if (value == null || value.isEmpty) {
-                        //   return 'Please enter your Building Name';
-                        // }
-                        // return null;
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your Building Name';
+                        }
+                        return null;
                       },
                     );
                   }
@@ -550,10 +550,10 @@ String addedByType;
                         titleColor: grey5454,
                         controller:  value.buildingNumberCt,
                         validator: (value) {
-                          // if (value == null || value.isEmpty) {
-                          //   return 'Please enter Building Number';
-                          // }
-                          // return null;
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter Building Number';
+                          }
+                          return null;
                         },
                       );
                     }
@@ -570,10 +570,10 @@ String addedByType;
                               controller: value.floorCt,
                               titleColor: grey5454,
                               validator: (value) {
-                                // if (value == null || value.isEmpty) {
-                                //   return 'Please enter Delivery Day';
-                                // }
-                                // return null;
+                                if (value == null || value.isEmpty) {
+                                  return 'Please enter Floor';
+                                }
+                                return null;
                               },
                             );
                           }
@@ -607,10 +607,10 @@ String addedByType;
                       controller: value.streetNameCt,
                       titleColor: grey5454,
                       validator: (value) {
-                        // if (value == null || value.isEmpty) {
-                        //   return 'Please enter your Landmark';
-                        // }
-                        // return null;
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your Street Name';
+                        }
+                        return null;
                       },
                     );
                   }
@@ -622,10 +622,10 @@ String addedByType;
                       titleColor: grey5454,
                       controller: value.roadNameCt,
                       validator: (value) {
-                        // if (value == null || value.isEmpty) {
-                        //   return 'Please enter your Landmark';
-                        // }
-                        // return null;
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your Road Name';
+                        }
+                        return null;
                       },
                     );
                   }
@@ -683,7 +683,8 @@ String addedByType;
                       ),
                     )
                   ],
-                )
+                ),
+                sizedBoxHT10,
               ],
             ),
           ),

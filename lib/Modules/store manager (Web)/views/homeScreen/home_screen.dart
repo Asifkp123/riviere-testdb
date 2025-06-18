@@ -24,15 +24,29 @@ import '../DeliveryOrderReport/deliveryOrderReportScreen.dart';
 import '../Stock Transfer/dailyClosingPageForStoreManager.dart';
 
 class HomeScreenForStoreManagerWeb extends StatelessWidget {
-  final List<Widget> sections = [
-    RouteStoreweb(),
-    StockTransferTabStoreweb(),
-    InventoryTransferHomeForSMWeb(),
-    InventoryReportForSMWeb(),
-    CurrentStatusStoremanager(),
-    StoreOperatorsScreen(),
-    DeliveryOrderReportScreen(),
-  ];
+  String? regionId;
+  String? routeId;
+  HomeScreenForStoreManagerWeb({Key? key, this.regionId,this.routeId}) : super(key: key);
+  // final List<Widget> sections = [
+  //   RouteStoreweb(),
+  //   StockTransferTabStoreweb(),
+  //   InventoryTransferHomeForSMWeb(),
+  //   InventoryReportForSMWeb(),
+  //   CurrentStatusStoremanager(),
+  //   StoreOperatorsScreen(),
+  //   DeliveryOrderReportScreen(),
+  // ];
+  List<Widget> get sections {
+    return [
+      RouteStoreweb(regionId: regionId),
+      StockTransferTabStoreweb(),
+      InventoryTransferHomeForSMWeb(),
+      InventoryReportForSMWeb(),
+      CurrentStatusStoremanager(),
+      StoreOperatorsScreen(),
+      DeliveryOrderReportScreen(),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,13 +82,15 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
           return StockTransferPageStoreManagerWeb();
         } else if (sidebarProvider.showDailyClosing == true) {
           return DailyClosingPageStoreManagerWeb(
-              executive: sidebarProvider.isExecutiveClosing);
+              executive: sidebarProvider.isExecutiveClosing,regionId: regionId,routeID:
+          routeId,executiveName:sidebarProvider.executiveName,routenumber: sidebarProvider.route,);
         } else if (sidebarProvider.showRouteBottleStoreWeb == true) {
           print("otherProvider.selectedRoute: '${otherProvider.selectedRoute}'");
           return RouteDetailsPageSM(
             routeNumber: otherProvider.selectedRoute,
             executiveName: otherProvider.selectedExecutiveName?.executiveName,
             executive: sidebarProvider.isExecutive,
+            regionId: otherProvider.currentStaffDetails?.staffRegionId,
 
           );
 
@@ -96,6 +112,8 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
         if (sidebarProvider.showInventoryTransfer == true) {
           return wareHouseTransferScreen();
         }
+        break;
+      case 3:
         break;
 
       case 4:

@@ -31,34 +31,38 @@ import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+
 class stockTransferScreenForDriver extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
   String userRoute;
-   stockTransferScreenForDriver({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userRoute});
+
+  stockTransferScreenForDriver({
+    super.key,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.userRoute
+  });
 
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
 
-    return ChangeNotifierProvider(
-      create: (_) => DriverProvider(),
-      child: DefaultTabController(
-        length: 2,
-        child: Consumer<DriverProvider>(
-          builder: (context1,value1,child) {
+    return DefaultTabController(
+      length: 2,
+      child: Consumer<DriverProvider>(
+          builder: (context1, value1, child) {
             return Scaffold(
               backgroundColor: whiteF7F7,
               body: SingleChildScrollView(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   child: Column(
-                    // mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Search bar and Transfer button
+
                       SizedBox(
                         height: 45,
                         child: Row(
@@ -67,11 +71,10 @@ class stockTransferScreenForDriver extends StatelessWidget {
                               length: width / 1.63,
                               label: "Search",
                               onChanged: (value) {
-
-                                 value1.searchStockTransfers(value);
+                                value1.searchStockTransfers(value);
                               },
                             ),
-                            sizedBoxWT5, // Replace with your sized box widget
+                            sizedBoxWT5,
                             Expanded(
                               flex: 1,
                               child: FittedBox(
@@ -80,7 +83,13 @@ class stockTransferScreenForDriver extends StatelessWidget {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                          builder: (context) => Transfer(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userRoute: userRoute,)),
+                                          builder: (context) => Transfer(
+                                            addedByPhone: addedByPhone,
+                                            addedById: addedById,
+                                            addedByName: addedByName,
+                                            userRoute: userRoute,
+                                          )
+                                      ),
                                     );
                                   },
                                   child: PrimaryButtonWithIcon_Widget(
@@ -98,22 +107,17 @@ class stockTransferScreenForDriver extends StatelessWidget {
                         builder: (context, provider, _) {
                           return Container(
                             width: 250,
-                            alignment: Alignment
-                                .topLeft,
+                            alignment: Alignment.topLeft,
                             child: TabBar(
-                              onTap: (index) {
+                              onTap: (index) async{
                                 provider.setTabIndex(index);
 
-
                                 if (index == 0) {
-
-
+                               await   provider.getStockTransferPending();
                                 } else if (index == 1) {
-
-                                  provider.getStockTransferApproved();
+                                  await provider.getStockTransferApproved();
                                 }
                               },
-
                               isScrollable: false,
                               labelColor: Colors.black,
                               unselectedLabelColor: Colors.grey,
@@ -142,8 +146,15 @@ class stockTransferScreenForDriver extends StatelessWidget {
                           );
                         },
                       ),
-                      sizedBoxHT20, // Replace with your sized box widget
-                      // Tab Content based on selected tab index
+                      sizedBoxHT20,
+                      // value1.isFetching
+                      //     ? Center(
+                      //   child: Image.asset(
+                      //     'assets/loading.gif',
+                      //     scale: 5,
+                      //   ),
+                      // )
+                      //     :
                       Consumer<DriverProvider>(
                         builder: (context, provider, _) {
                           return IndexedStack(
@@ -161,12 +172,10 @@ class stockTransferScreenForDriver extends StatelessWidget {
               ),
             );
           }
-        ),
       ),
     );
   }
 }
-
 class SearchBar_Widget extends StatelessWidget {
   final double? length;
   final double? boxHeight;

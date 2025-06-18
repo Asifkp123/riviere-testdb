@@ -14,15 +14,34 @@ import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../controllers/admin_web_controller.dart';
+import '../../controllers/pagination_provider.dart';
 
-class CustomerScreen extends StatelessWidget {
-  CustomerScreen({super.key});
+class CustomerScreen extends StatefulWidget {
+  String adminName;
+  String adminPhone;
+  CustomerScreen({super.key,required this.adminName,required this.adminPhone});
 
+  @override
+  State<CustomerScreen> createState() => _CustomerScreenState();
+}
+
+class _CustomerScreenState extends State<CustomerScreen> {
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final dbProvider = Provider.of<AdminProvider>(context, listen: false);
+      dbProvider.getCustomers();
+    });
+  }
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     final dbProvider = Provider.of<AdminProvider>(context);
-    dbProvider.getCustomers();
+
+    // dbProvider.getCustomers();
     // Update customer count based on filtered customers
     dbProvider.customersCount = dbProvider.filteredCustomers.length;
 
@@ -98,6 +117,7 @@ class CustomerScreen extends StatelessWidget {
                               icon: const Icon(Icons.clear),
                               onPressed: () {
                                 dbProvider.clearSearch();
+                                dbProvider.getCustomers();
                               },
                             )
                           : null,
@@ -132,7 +152,7 @@ class CustomerScreen extends StatelessWidget {
                   fontSize: 19,
                   fontweight: wt500,
                   onPressed: () {
-                    callNext(AddCustomerScreen(), context);
+                    callNext(AddCustomerScreen(adminName:widget.adminName,adminPhone: widget.adminPhone,), context);
                   },
                   height: 50,
                 )
@@ -157,27 +177,43 @@ class CustomerScreen extends StatelessWidget {
               children: [
                 FilterButtons(),
                 SizedBox(
-                  width: 400,
+                  width: 300,
                   child: Row(
                     children: [
                       Expanded(
-                        child: CustomAutocomplete(
-                          showTitle: false,
-                          title: "",
-                          hintText: "Select Routes",
-                          hintTextSize: 16,
-                          // Show all routes regardless of selected region
-                          options: dbProvider.getRouteNumbersForRegion(
-                              dbProvider.selectedRegion),
-                          onSelected: (String selection) {
-                            dbProvider.updateRoute(selection);
+                        child: Consumer<AdminProvider>(
+                          builder: (context, dbProvider, child) {
+                            final options = dbProvider.getRouteNumbersForRegion(dbProvider.selectedCity);
+                            print("CustomAutocomplete options for region ${dbProvider.selectedCity}: $options");
+                            return CustomAutocomplete(
+                              key: ValueKey(dbProvider.selectedCity), // Force rebuild
+                              showTitle: false,
+                              title: "",
+                              hintText: "Select Routes",
+                              hintTextSize: 16,
+                              options: options,
+
+                              onChanged: (String selection) {
+                                // When the text is cleared, reset to the full list
+                                if (selection.isEmpty) {
+                                  dbProvider.updateRoute('All'); // Reset the selected route
+                                  dbProvider.filterCustomersByRoute('All');
+                                  dbProvider.getCustomers();
+                                  dbProvider.notifyListeners();// Reset the filtered customers
+                                }
+                              },
+                              onSelected: (String selection) {
+                                dbProvider.updateRoute(selection);
+                                dbProvider.filterCustomersByRoute(selection);
+                              },
+                              borderRadius: 30,
+                              borderColor: dbProvider.selectedCity == 'All'
+                                  ? Colors.grey.withOpacity(0.5)
+                                  : grey9B9B,
+                              showShadow: true,
+                              // enabled: dbProvider.selectedRegion != 'All',
+                            );
                           },
-                          // Disable when 'All' is selected
-                          borderRadius: 30,
-                          borderColor: dbProvider.selectedRegion == 'All'
-                              ? Colors.grey.withOpacity(0.5)
-                              : grey9B9B,
-                          showShadow: true,
                         ),
                       ),
                       sizedBoxWT10,
@@ -189,13 +225,16 @@ class CustomerScreen extends StatelessWidget {
                               showTitle: false,
                               borderColor: grey9B9B,
                               borderRadius: 30,
-                              width: 200,
-                              label: 'Enquiry By',
+                              width: 350,
+                              label: 'Added By',
                               textColor: grey5454,
-                              fontSize: 16,
-                              fontWeight: wt400,
-                              items: dbProvider.jobRoles,
+                              fontSize: 14,
+                              fontWeight: wt300,
+                              items: dbProvider.jobRolesForCustomer,
                               showShadow: true,
+                              onChanged: (value) {
+                                dbProvider.filterCustomersByJobRole(value);
+                              },
                             );
                           },
                         ),
@@ -220,142 +259,254 @@ class CustomerScreen extends StatelessWidget {
           ),
           SizedBox(height: 16),
           Expanded(
-            child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: dbProvider.filteredCustomers.length,
-                itemBuilder: (context, index) {
-                  final customer = dbProvider.filteredCustomers[index];
+            child:Consumer<PaginationProvider>(
+                builder: (context, paginationProvider, child) {
+                  final paginatedCustomers = paginationProvider.getPaginatedCustomers(dbProvider.filteredCustomers);
+                  print('Paginated customers length: ${paginatedCustomers.length}');
+                return ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: paginatedCustomers.length,
+                    itemBuilder: (context, index) {
+                      final customer = paginatedCustomers[index];
 
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: InkWell(
-                      onTap: () {
-                        provider.showCustomerDetailScreen(index);
-                        // callNext(
-                        //     CustomerDetailsForAdmin(
-                        //       customer: customer,
-                        //     ),
-                        //     context);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: whiteEBEB)),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Image.asset(
-                                          'assets/icons/personWithCircle.png',
-                                          width: 25),
-                                      sizedBoxWT10,
-                                      Text(customer.customerName,
-                                          style: GoogleFonts.poppins(
-                                              textStyle: TextStyle(
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.w500,
-                                                  color: black0000))),
-                                    ],
-                                  ),
-                                  sizedBoxHT10,
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
+
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: InkWell(
+                          onTap: () {
+                            provider.showCustomerDetailScreen(index);
+                            // callNext(
+                            //     CustomerDetailsForAdmin(
+                            //       customer: customer,
+                            //     ),
+                            //     context);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: whiteEBEB)),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Row(
                                         children: [
                                           Image.asset(
-                                              'assets/icons/buildingblackicon.png',
+                                              'assets/icons/personWithCircle.png',
                                               width: 25),
                                           sizedBoxWT10,
-                                          Text(customer.buildingName,
+                                          Text(customer.customerName,
                                               style: GoogleFonts.poppins(
                                                   textStyle: TextStyle(
                                                       fontSize: 16,
-                                                      fontWeight: wt600,
-                                                      color: black1111))),
+                                                      fontWeight: FontWeight.w500,
+                                                      color: black0000))),
                                         ],
                                       ),
+                                      sizedBoxHT10,
                                       Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Image.asset(
-                                              'assets/icons/mage_building-b.png',
-                                              width: 25),
-                                          sizedBoxWT3,
-                                          Text(customer.buildingNumber,
-                                              style: GoogleFonts.poppins(
-                                                  textStyle: TextStyle(
-                                                      fontSize: 14,
-                                                      color: black1111))),
-                                          sizedBoxWT10
+                                          Row(
+                                            children: [
+                                              Image.asset(
+                                                  'assets/icons/buildingblackicon.png',
+                                                  width: 25),
+                                              sizedBoxWT10,
+                                              Text(customer.buildingName,
+                                                  style: GoogleFonts.poppins(
+                                                      textStyle: TextStyle(
+                                                          fontSize: 16,
+                                                          fontWeight: wt600,
+                                                          color: black1111))),
+                                            ],
+                                          ),
+                                          Row(
+                                            children: [
+                                              Image.asset(
+                                                  'assets/icons/mage_building-b.png',
+                                                  width: 25),
+                                              sizedBoxWT3,
+                                              Text(customer.buildingNumber,
+                                                  style: GoogleFonts.poppins(
+                                                      textStyle: TextStyle(
+                                                          fontSize: 14,
+                                                          color: black1111))),
+                                              sizedBoxWT10
+                                            ],
+                                          ),
                                         ],
                                       ),
-                                    ],
-                                  ),
-                                  sizedBoxHT10,
-                                  Row(children: _buildDetailsRow(customer)),
-                                ],
-                              ),
-                            ),
-                            Column(
-                              children: [
-                                Container(
-                                  decoration: BoxDecoration(
-                                      color: blueF3FF,
-                                      borderRadius: BorderRadius.circular(15)),
-                                  padding: EdgeInsets.symmetric(
-                                      vertical: 5, horizontal: 10),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        size: 14,
-                                        Icons.person_outline,
-                                        color: blue3F9D,
-                                      ),
-                                      Text(' ${customer.customerType}',
-                                          style: GoogleFonts.poppins(
-                                              textStyle: TextStyle(
-                                                  fontSize: 11,
-                                                  color: blue3F9D))),
+                                      sizedBoxHT10,
+                                      Row(children: _buildDetailsRow(customer)),
                                     ],
                                   ),
                                 ),
-                                sizedBoxHT25,
-                                Row(
+                                Column(
                                   children: [
-                                    Image.asset(
-                                      'assets/mapButton.png',
-                                      scale: 2.5,
+                                    Container(
+                                      decoration: BoxDecoration(
+                                          color: blueF3FF,
+                                          borderRadius: BorderRadius.circular(15)),
+                                      padding: EdgeInsets.symmetric(
+                                          vertical: 5, horizontal: 10),
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            size: 14,
+                                            Icons.person_outline,
+                                            color: blue3F9D,
+                                          ),
+                                          Text(' ${customer.customerType}',
+                                              style: GoogleFonts.poppins(
+                                                  textStyle: TextStyle(
+                                                      fontSize: 11,
+                                                      color: blue3F9D))),
+                                        ],
+                                      ),
                                     ),
-                                    sizedBoxWT8,
-                                    Image.asset(
-                                      'assets/whatsAppButton.png',
-                                      scale: 2.5,
-                                    ),
-                                    sizedBoxWT8,
-                                    Image.asset(
-                                      'assets/callButton.png',
-                                      scale: 2.5,
+                                    sizedBoxHT25,
+                                    Row(
+                                      children: [
+                                        Image.asset(
+                                          'assets/mapButton.png',
+                                          scale: 2.5,
+                                        ),
+                                        sizedBoxWT8,
+                                        Image.asset(
+                                          'assets/whatsAppButton.png',
+                                          scale: 2.5,
+                                        ),
+                                        sizedBoxWT8,
+                                        Image.asset(
+                                          'assets/callButton.png',
+                                          scale: 2.5,
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
                               ],
                             ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ),
-                  );
-                }),
-          )
+                      );
+                    });
+              }
+            ),
+          ),
+          SizedBox(height: 16),
+          Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: _buildPagination(context)
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildPagination(BuildContext context) {
+    return Consumer<PaginationProvider>(
+      builder: (context, paginationProvider, child) {
+        final dbProvider = Provider.of<AdminProvider>(context);
+        final int totalItems = dbProvider.filteredCustomers.length;
+        final int itemsPerPage = 30;
+        final int totalPages = (totalItems / itemsPerPage).ceil();
+        final int currentPage = paginationProvider.currentPage;
+
+        print('Pagination: Total Items: $totalItems, Total Pages: $totalPages, Current Page: $currentPage');
+
+        return Container(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width - 32,
+          ),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _buildPageButton(
+                  icon: Icons.chevron_left,
+                  onPressed: currentPage > 1
+                      ? () {
+                    print('Previous button pressed, currentPage: $currentPage');
+                    paginationProvider.previousPage(totalItems: totalItems);
+                  }
+                      : null,
+                ),
+                ...List.generate(
+                  totalPages > 5 ? 5 : totalPages,
+                      (index) {
+                    int startPage = currentPage > 3 ? currentPage - 2 : 1;
+                    if (startPage + 4 > totalPages) startPage = (totalPages - 4).clamp(1, totalPages);
+                    final pageNumber = startPage + index;
+                    return _buildPageButton(
+                      text: pageNumber.toString(),
+                      isSelected: pageNumber == currentPage,
+                      onPressed: () {
+                        print('Selecting page: $pageNumber');
+                        paginationProvider.setPage(pageNumber, totalItems: totalItems);
+                      },
+                    );
+                  },
+                ),
+                _buildPageButton(
+                  icon: Icons.chevron_right,
+                  onPressed: currentPage < totalPages
+                      ? () {
+                    print('Next button pressed, currentPage: $currentPage, totalPages: $totalPages');
+                    paginationProvider.nextPage(totalItems);
+                  }
+                      : null,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildPageButton({
+    String? text,
+    IconData? icon,
+    bool isSelected = false,
+    VoidCallback? onPressed,
+  }) {
+    print('Building page button: text=$text, isSelected=$isSelected');
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4.0),
+      child: GestureDetector(
+        onTap: onPressed,
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: isSelected ? blue3F9D : whiteFFFF,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: grey9B9B),
+          ),
+          child: Center(
+            child: text != null
+                ? Text_Widget(
+              text: text,
+              fontSize: 16,
+              fontweight: FontWeight.w500,
+              color: isSelected ? whiteFFFF : black1111,
+            )
+                : Icon(
+              icon,
+              color: isSelected ? whiteFFFF : black1111,
+              size: 24,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -533,7 +684,7 @@ class FilterButtons extends StatelessWidget {
     // final filterProvider =
     //     Provider.of<DashboardScreenProviderForAdmin>(context);
     final dbProvider = Provider.of<AdminProvider>(context);
-    dbProvider.getCustomers();
+    // dbProvider.getCustomers();
 
     // Get regions from the database provider
     final regions = [

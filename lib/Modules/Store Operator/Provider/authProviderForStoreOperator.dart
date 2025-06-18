@@ -629,6 +629,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
                     addedById: operatorId,
                     addedByName: operatorName,
                     addedByPhone: operatorPhone,
+                regionId: operatorRegionId,
                   )));
       // }
     }

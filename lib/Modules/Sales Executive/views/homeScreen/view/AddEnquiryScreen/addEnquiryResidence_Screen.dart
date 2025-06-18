@@ -929,6 +929,7 @@ const SizedBox(height: 10,),
                         text: 'Save',
                         onPressed: () {
                           if (formKey.currentState!.validate()) {
+
                             String key;
                             String customerId;
                             if(fromWhere=="NEW"){
@@ -1000,6 +1001,7 @@ const SizedBox(height: 10,),
                 }
               ) : Consumer3<SalesExecutiveProvider,MainProvider,SalesManProvider>(
                   builder: (context523,value3,mainPro,salesmanPro,child) {
+                    // value3.isEnquiryLoading=false;
                     return value3.isEnquiryLoading?
                     const SizedBox(
                         height: 28,
@@ -1083,9 +1085,9 @@ const SizedBox(height: 10,),
                           child: PrimaryButton_Widget(
                             text: 'Continue',
                             onPressed: () {
-
                               if (formKey.currentState!.validate()) {
                                 value3.continueEnquiryOff();
+                                value3.checkStockAvailable(userId,regionId);
                                 value3.clearSalesDetailsControllers();
                                 salesmanPro.notifySubmitButton(false);
                                 if (loginUserType == "SALESMAN") {

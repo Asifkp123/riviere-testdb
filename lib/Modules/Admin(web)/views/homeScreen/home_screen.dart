@@ -67,63 +67,68 @@ class HomeScreenForAdmin extends StatefulWidget {
 }
 
 class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
-  final List<Widget> sections = [
-    NewEnquiresForAdmin(),
+  late List<Widget> sections;
+  @override
+  void initState() {
+    super.initState();
+     sections = [
+      NewEnquiresForAdmin(),
 
-    PhoneOrdersHomeForAdmin(),
-    RouteHomeScreenForAdmin(),
+      PhoneOrdersHomeForAdmin(),
+      RouteHomeScreenForAdmin(),
 
-    StaffListPage(),
+      StaffListPage(),
 
-    CouponsScreen(),
-    ProductScreen(),
-    CompanyAdjustmentsForAdmin(),
-    FOCRequestScreen(),
-    ManageNotificationsScreen(),
-    Consumer<AdminProvider>(builder: (context, offerValue, child) {
-      offerValue.getAllOffers();
-      return OffersScreen();
-    }),
-    ReportsDashboardScreen(),
-    CustomerScreen(),
-    SubscriptionPrizeScreen(),
-    Consumer<AdminProvider>(builder: (context, value, child) {
-      value.getComplaintCategory();
-      return ComplaintCategoryScreen();
-    }),
-    RefferalScreen(),
-    DispenserQRCodeScreen(),
-    AddRoutesScreen(),
-    Consumer<AdminProvider>(builder: (context, regValue, child) {
-      regValue.getRegionsForAdmin();
-      return AddRegionScreen();
-    }),
-    Consumer<AdminProvider>(builder: (context, locValue, child) {
-      locValue.getLocationsForAdmin();
-      return AddLocationScreen();
-    }),
-    AddBuildingScreen(),
-    Consumer<AdminProvider>(builder: (context, custValue, child) {
-      custValue.getCustomerType();
-      return AddCustomerTypeScreen();
-    }),
-    Consumer<AdminProvider>(builder: (context, regValue, child) {
-      regValue.getJobRollForAdmin();
-      return AddJobRollScreen(
-        // from: 'NEW',
-        // oldId: '',
+      CouponsScreen(),
+      ProductScreen(addedBy: widget.addedByName,addedByid: widget.addedById,addedBynum: widget.addedByPhone,),
+      CompanyAdjustmentsForAdmin(),
+      FOCRequestScreen(),
+      ManageNotificationsScreen(),
+      Consumer<AdminProvider>(builder: (context, offerValue, child) {
+        offerValue.getAllOffers();
+        return OffersScreen();
+      }),
+      ReportsDashboardScreen(),
+      CustomerScreen(
+          adminName: widget.addedByName, adminPhone: widget.addedByPhone),
+      SubscriptionPrizeScreen(),
+      Consumer<AdminProvider>(builder: (context, value, child) {
+        value.getComplaintCategory();
+        return ComplaintCategoryScreen();
+      }),
+      RefferalScreen(),
+      DispenserQRCodeScreen(),
+      AddRoutesScreen(),
+      Consumer<AdminProvider>(builder: (context, regValue, child) {
+        regValue.getRegionsForAdmin();
+        return AddRegionScreen();
+      }),
+      Consumer<AdminProvider>(builder: (context, locValue, child) {
+        locValue.getLocationsForAdmin();
+        return AddLocationScreen();
+      }),
+      AddBuildingScreen(),
+      Consumer<AdminProvider>(builder: (context, custValue, child) {
+        custValue.getCustomerType();
+        return AddCustomerTypeScreen();
+      }),
+      Consumer<AdminProvider>(builder: (context, regValue, child) {
+        regValue.getJobRollForAdmin();
+        return AddJobRollScreen(
+          // from: 'NEW',
+          // oldId: '',
 
-      );
-    }),
-    Consumer<AdminProvider>(builder: (context, sValue, child) {
-      sValue.getSupplierForAdmin();
-      return addSupplierScreen();
-    }),
-    Dsrclearanceforadmin(),
+        );
+      }),
+      Consumer<AdminProvider>(builder: (context, sValue, child) {
+        sValue.getSupplierForAdmin();
+        return addSupplierScreen();
+      }),
+      Dsrclearanceforadmin(),
 
 
-  ];
-
+    ];
+  }
   @override
   Widget build(BuildContext context) {
     final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(
@@ -180,14 +185,14 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
           return sections[4]; // CouponsScreen
         case 5:
           if (adminProvider.showAddProduct == true) {
-            return AddProductScreen();
+            return AddProductScreen(addedBy: widget.addedByName,addedbyNum: widget.addedByPhone,addedById: widget.addedById,);
           }
           return sections[5]; // ProductScreen
         case 11:
           if (sidebarProvider.showCustomerDetails == true) {
             return CustomerDetailsForAdmin(
               customer: adminProvider.filteredCustomers[sidebarProvider
-                  .showCustomerIndex],
+                  .showCustomerIndex],adminName:widget.addedByName ,adminPhone: widget.addedByPhone,
             );
           }
           return sections[11]; // CustomerScreen

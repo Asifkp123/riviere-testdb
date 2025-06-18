@@ -180,7 +180,7 @@ class ProductClass {
       );
 
   factory ProductClass.fromFirestore(Map<String, dynamic> data) {
-    Map<String, dynamic> regionsMap = data["PRODUCTS"] ?? {};
+    Map<String, dynamic> regionsMap = data["PRODUCT_PRICE"] ?? {}; // <-- FIXED
     Map<String, RegionPrice> regionalPrices = {};
 
     for (String regionName in regionsMap.keys) {
@@ -211,7 +211,9 @@ class ProductClass {
   }
 
   RegionPrice? getPriceForRegion(String regionName) {
+    print("Available regions: ${regionalPrices.keys}");
     return regionalPrices[regionName];
+
   }
 
   static double _extractDouble(Map<dynamic, dynamic> data, String key) {
@@ -235,6 +237,9 @@ class LocationPrice {
   String offerPrice;
 
   LocationPrice(this.offPrice, this.price, this.offerPrice);
+
+  @override
+  String toString() => 'LocationPrice(offPrice: $offPrice, price: $price, offerPrice: $offerPrice)';
 }
 
 class LocationPrices {
@@ -251,6 +256,9 @@ class LocationPrices {
     required this.sharjah,
     required this.ajman,
   });
+
+  @override
+  String toString() => 'LocationPrices(dubai: $dubai, abuDhabi: $abuDhabi, alAin: $alAin, sharjah: $sharjah, ajman: $ajman)';
 }
 
 class JobRollModel {
@@ -341,6 +349,7 @@ class CustomerDetails {
   final String customerType;
   final String status;
   final String addedAdminType; // Add this property
+  final String serviceDay; // Add this property
 
   CustomerDetails({
     required this.customerId,
@@ -372,6 +381,7 @@ class CustomerDetails {
     required this.customerType,
     required this.status,
     required this.addedAdminType,
+    required this.serviceDay,
   });
 }
 class DriverAssignmentDetails {

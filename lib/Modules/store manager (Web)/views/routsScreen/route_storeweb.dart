@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -18,7 +19,8 @@ import '../../Controllers/store_manager_web_controller.dart';
 
 
 class RouteStoreweb extends StatelessWidget {
-  RouteStoreweb({super.key});
+  String? regionId;
+  RouteStoreweb({super.key,required this.regionId,});
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +75,7 @@ class RouteStoreweb extends StatelessWidget {
               Expanded(
                 child: TabBarView(
                   children: [
-                    RouteListManager(),
+                    RouteListManager(regionId: regionId,),
                     ExecutiveListManager(),
                   ],
                 ),
@@ -91,7 +93,8 @@ class RouteStoreweb extends StatelessWidget {
 // RouteList..................
 
 class RouteListManager extends StatelessWidget {
-  const RouteListManager({Key? key}) : super(key: key);
+  String? regionId;
+   RouteListManager({Key? key, this.regionId}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -567,14 +570,22 @@ class RouteListManager extends StatelessWidget {
                           child: Consumer<DbProviderForStoreOperator>(
                             builder: (context2,value4,child) {
                               return InkWell(
-                                onTap: () {
+                                onTap: ()async {
                                   value3.setSelectedRouteee(item);
+
                                   print("Route selected in ListView: ${item.routeNumber}");
-                                  print("Route ID: ${item.id}");
+                                  print("what youndo : ${item.regionId}");
+
                                   value3.setSelectedRoute(item.routeNumber ?? "",);
+
                                   if (item.routeNumber != null) {
+
                                     String routeNumber = item.routeNumber ?? "";
+                                    SharedPreferences prefs = await SharedPreferences.getInstance();
+                                    await prefs.setString('staffRouteForPass', routeNumber);
                                     // print("Passing Route Number: $routeNumber");
+
+                                    value3.fetchRouteStocks(routeNumber);
                                     value4. fetchDamageDataForOperator(routeNumber);
                                     value4.getOperatorSpecialOrders(routeNumber);
                                     value4.getExcessShortageData(routeNumber);
@@ -584,7 +595,7 @@ class RouteListManager extends StatelessWidget {
                                   }
 
                                   if (status == "Closed") {
-                                    value2.showDailyClosingPage();
+                                    value2.showDailyClosingPage(regionId: regionId,route: item.routeNumber ?? "");
                                   } else {
                                     value2.showRouteBottleStoreWebScreen();
                                   }
@@ -654,7 +665,8 @@ class RouteListManager extends StatelessWidget {
 
 // Executive list .....
 class ExecutiveListManager extends StatelessWidget {
-  const ExecutiveListManager({Key? key}) : super(key: key);
+  String? regionId;
+   ExecutiveListManager({Key? key,this.regionId}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -1127,14 +1139,22 @@ class ExecutiveListManager extends StatelessWidget {
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 10),
                             child: InkWell(
-                              onTap: () {
+                              onTap: () async{
+
+                                // print("Selected Executive ID: ${item.transferToExecutiveId}");
                                 // value3.getStoreManagerApprovalPendingExecutive();
                                 value3.setSelectedExecutiveName(item);
+                                final String executiveName = item.executiveName ?? "";
+                                await value3.fetchExecutiveStocks(item.executiveName??'');
+
+                                SharedPreferences prefs = await SharedPreferences.getInstance();
+                                await prefs.setString('executiveId', executiveName);
+                                print("Selected Executive Name: $executiveName");
 
                                 if (status == "Closed") {
-                                  value2.showDailyClosingPage();
+                                  value2.showDailyClosingPage(executiveName:executiveName ,regionId: regionId);
                                 } else {
-                                  value2.showRouteBottleStoreWebScreen(executive: true);
+                                  value2.showRouteBottleStoreWebScreen(executive: true,executiveName: executiveName);
                                 }
                               },
                               child: Container(

@@ -256,6 +256,21 @@ class CustomerDetailsProvider with ChangeNotifier {
   TextEditingController floorCt = TextEditingController();
   TextEditingController remarksCt = TextEditingController();
 
+  void clearShiftLocationControllers() {
+    regionCt.clear();
+    routeCt.clear();
+    locationCt.clear();
+    buildingNameCt.clear();
+    buildingNumberCt.clear();
+    roomNumberCt.clear();
+    roadNameCt.clear();
+    streetNameCt.clear();
+    floorCt.clear();
+    remarksCt.clear();
+    notifyListeners();
+  }
+
+
   Future<void> submitShiftLocation(BuildContext context, String requestId,String customerId,
       String regionId,String addedById,String addedByPhone,String addedByType,String addedByName) async {
     try {
@@ -475,6 +490,7 @@ class CustomerDetailsProvider with ChangeNotifier {
       }
       notifyListeners();
     }else{
+      customerSalesList.clear();
     }
   }
 

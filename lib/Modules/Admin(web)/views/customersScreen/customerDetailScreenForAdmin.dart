@@ -11,7 +11,9 @@ import '../../../../Constants/fontWeights.dart';
 import '../../controllers/admin_controllers.dart';
 
 class CustomerDetailsForAdmin extends StatelessWidget {
-  const CustomerDetailsForAdmin({super.key, this.customer});
+  String adminName;
+  String adminPhone;
+   CustomerDetailsForAdmin({super.key, this.customer,required this.adminName,required this.adminPhone});
   final CustomerDetails? customer;
   @override
   Widget build(BuildContext context) {
@@ -75,7 +77,7 @@ class CustomerDetailsForAdmin extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                     builder: (context) => AddCustomerScreen(
-                      existingCustomer: customer,
+                      existingCustomer: customer,adminName:adminName ,adminPhone:adminPhone ,
                       isEditing: true,
                     ),
                   ),
@@ -154,7 +156,7 @@ class CustomerDetailsForAdmin extends StatelessWidget {
     ];
 
     final List<Widget> column2ExpandedItems = [
-      _buildInfoItem(label: 'Service Day', value: 'Not Set'),
+      _buildInfoItem(label: 'Service Day', value: customer!.serviceDay),
       _buildInfoItem(label: 'Region', value: customer!.region),
       _buildInfoItem(label: 'Main Road', value: customer!.mainRoad),
       _buildInfoItem(label: 'Salesman', value: 'Not Set'),
@@ -177,7 +179,7 @@ class CustomerDetailsForAdmin extends StatelessWidget {
     ];
 
     final List<Widget> column3ExpandedItems = [
-      _buildInfoItem(label: 'Next Service Date', value: 'Not Set'),
+      // _buildInfoItem(label: 'Next Service Date', value: 'Not Set'),
       _buildInfoItem(
           label: 'Location', value: customer!.location, valueColor: black1111),
       _buildInfoItem(label: 'Landmark', value: customer!.landMark),

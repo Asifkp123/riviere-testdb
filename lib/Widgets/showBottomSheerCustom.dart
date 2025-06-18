@@ -1212,7 +1212,7 @@ void showWeekBottomSheet(BuildContext context, String weekController) {
       return StatefulBuilder(builder: (context56, setState) {
         return Container(
           width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height * 0.47,
+          height: MediaQuery.of(context).size.height * 0.51,
           decoration: const BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.vertical(top: Radius.circular(20)),

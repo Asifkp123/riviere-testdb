@@ -93,11 +93,16 @@ class NavBarScreen_Driver extends StatelessWidget {
                 child: BottomNavigationBar(
                   currentIndex: driverProvider.selectedIndex,
                   // onTap: driverProvider.setSelectedIndex,
-                  onTap: (index){
+                  onTap: (index)async{
+                   await value.fetchDriverDailyClosingStatus();
+                   await value.getSpecialOrders();
+                   await value.getExcessShortageData();
+                   await value.getDamageDataHome();
                     value.setSelectedIndex(index);
                     switch(index){
                       case 1:
-                        // value. getApprovedStockTransfers();
+                        value.setTabIndex(0);
+                        value.getStockTransferPending();
                         break;
                       case 2:
                         DateTime day = DateTime.now();
@@ -105,6 +110,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                         value.fetchSharedToDriverPendingBuilding(firstDate,endDate,userRouteNumber);
                         value.clearSharedDataCt();
+
                         break;
                       case 3:
                         DateTime day = DateTime.now();

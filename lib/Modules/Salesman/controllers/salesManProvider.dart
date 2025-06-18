@@ -11,6 +11,7 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Constants/NewAgreementOtpScreenForSales_screen.dart';
+import '../../../Constants/myColors.dart';
 import '../../../Models/productModel.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
@@ -558,7 +559,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
          try {
            final data = phoneSnapshot.docs.first.data();
            final id = phoneSnapshot.docs.first.id;
-           debugPrint('Document data: $data'); // Log the document data for debugging
+           // debugPrint('Document data: $data'); // Log the document data for debugging
            return CustomerDetailsModel.fromMap(data, id);
          } catch (e, stackTrace) {
            debugPrint('Error parsing customer data: $e, StackTrace: $stackTrace');
@@ -663,20 +664,60 @@ updateHomeDate(String formattedDate,DateTime dateTime){
 
   int showDSRSaleCount=0;
   int dsrSaleCount=0;
-  void incrementSale() {
-    if(showDSRSaleCount>dsrSaleCount){
-      dsrSaleCount++;
-    }
-    selectedPaymentTypes.clear();
-    notifyListeners();
-  }
-  void decrementSale() {
-    if (dsrSaleCount > 0) {
+  int dsrReturnCount=0;
+   void incrementSale(int activeDsr) {
+
+     int netReturnQty = 0;
+     if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
+       netReturnQty = lostDepositQuantity;
+     } else {
+       netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
+     }
+
+     int salesDsr = activeDsr+extraFiveGallonDepositQty+extraFiveGallonFacilityQty-netReturnQty;
+     int returnDsr = activeDsr-netReturnQty;
+     if(dsrSaleCount<salesDsr){
+       dsrSaleCount++;
+     }
+     if(dsrReturnCount<returnDsr){
+       dsrReturnCount++;
+     }
+     selectedPaymentTypes.clear();
+     notifyListeners();
+   }
+
+  void decrementSale(int activeDsr) {
+    // int salesDsr = activeDsr+extraFiveGallonDepositQty+extraFiveGallonFacilityQty-(fiveGallonReturnQuantity-lostDepositQuantity);
+    // int returnDsr = activeDsr-(fiveGallonReturnQuantity-lostDepositQuantity);
+    if (dsrReturnCount > 0) {
       dsrSaleCount--;
+      dsrReturnCount--;
       selectedPaymentTypes.clear();
       notifyListeners();
     }
   }
+
+   void setSalesAndReturnCount(int activeDsr) {
+     int netReturnQty = 0;
+
+     if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
+       netReturnQty = lostDepositQuantity;
+     } else {
+       netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
+     }
+
+     int salesDsr = activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
+     int returnDsr = activeDsr - netReturnQty;
+
+     print("salesDsr: $salesDsr");
+     print("netReturnQty: $netReturnQty");
+
+     dsrSaleCount = salesDsr.clamp(0, double.infinity).toInt();
+     dsrReturnCount = returnDsr.clamp(0, double.infinity).toInt();
+
+     notifyListeners();
+   }
+
 
    int phoneOrderDsrSaleCount=0;
    void incrementPhoneOrderSale() {
@@ -1224,7 +1265,8 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
      petBottlesWithTissueList.clear();
      petBottlesWithTissueList= salesExecutiveProvider.productsList
          .where((item) => item.productCategory == "Pet Bottles" ||
-         item.productName == "Riviere Tissue")
+         // item.productName == "Fresh Riviere Tissue")
+         item.productName == "Fresh RiviereTissue")
          .toList();
      notifyListeners();
   }
@@ -1276,7 +1318,12 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
   returnAgreementGrandTotal=0;
   lostAgreementGrandTotal=0;
   cancelAgreementGrandTotal=0;
+  extraFiveGallonDepositQty=0;
+  extraFiveGallonFacilityQty=0;
+  fiveGallonReturnQuantity=0;
+  lostDepositQuantity=0;
   dsrSaleCount=0;
+  dsrReturnCount=0;
   isAgreementGenerated=false;
   checkGrandAmountEqual=false;
   for(var element in petBottlesWithTissueList){
@@ -1442,6 +1489,7 @@ notifyAgreementPdf(bool value){
            "COMPLETED_BY_NAME":userData["userName"] ?? "",
            "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",},SetOptions(merge: true));
        }
+
        salesMap["CASH"] = 0.0;
        salesMap["CREDIT"] = 0.0;
        salesMap["CARD"] = 0.0;
@@ -1533,6 +1581,8 @@ notifyAgreementPdf(bool value){
        rethrow;
      }
    }
+
+
 
    void populateBaseSalesData(Map<String, dynamic> salesMap, Map<String, dynamic> userData,
        CustomerDetailsModel customerData, String key) {
@@ -2342,7 +2392,6 @@ clearExtraAgreementControllers(){
      notifyListeners();
    }
    verifyAgreementFixedOtp(BuildContext context,String agreementType,CustomerDetailsModel customerData,String fromWhere,String phoneOrderId, ){
-     dsrSaleCount=0;
      notifyAgreementPdf(true);
      salesDetailsGrandTotalSum(customerData);
      print("entered to verifyAgreementFixedOtp");
@@ -2354,7 +2403,6 @@ clearExtraAgreementControllers(){
          cancelGrandTotal(customerData);
          break;
        case "Extra":
-         dsrSaleCount=extraFiveGallonDepositQty+extraFiveGallonFacilityQty;
         extraGrandTotal();
          break;
        case "Return":
@@ -2806,6 +2854,158 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        debugPrint("Error fetching information: $e");
      }
    }
+
+   /// salesman stock functions
+   List<ProductStockModel> productStockList = [];
+   Future<void> checkStockAvailable(String routeNumber) async {
+     productStockList.clear();
+     try {
+       final query = await db
+           .collection("STAFF_DETAILS")
+           .where("STATUS", isEqualTo: "ACTIVE")
+           .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
+           .where("STAFF_ROUTE", arrayContains: routeNumber)
+           .get();
+
+       if (query.docs.isNotEmpty) {
+         productStockList.clear();
+         final driverDoc = query.docs.first;
+         final driverId = driverDoc.id;
+         print("Driver ID: $driverId");
+
+         final subCollectionQuery = await db
+             .collection("STOCKS")
+             .doc(driverId)
+             .collection("PRODUCTS")
+             .get();
+
+         if (subCollectionQuery.docs.isNotEmpty) {
+
+           for (var doc in subCollectionQuery.docs) {
+             final productMap = doc.data();
+
+             productStockList.add(ProductStockModel(
+               productMap["PRODUCT_ID"] ?? "",
+               productMap["NAME"] ?? "",
+               productMap["PRODUCT_CATEGORY_ID"] ?? "",
+               productMap["PRODUCT_CATEGORY_NAME"] ?? "",
+               (productMap["STOCK"] ?? 0) as int,
+             ));
+           }
+
+           notifyListeners();
+         } else {
+           print("No products found for driver.");
+         }
+       } else {
+         print("No active driver found for this route.");
+       }
+     } catch (e) {
+       print("Error checking stock availability: $e");
+     }
+   }
+
+   Future<bool> checkStockAndShowAlert(BuildContext context) async {
+
+     if (!petBottlesWithTissueList.any((p) => p.productId == '1747818474929')) {
+       petBottlesWithTissueList.add(
+         ProductModel(
+           '1747818474929',
+           '',
+           'Filled Five Gallon Bottle',
+           20.0,
+           dsrSaleCount,
+           true,
+           '',
+           '',
+           0,
+           0,
+           '',
+         ),
+       );
+     }
+     List<String> insufficientMessages = [];
+     for (var product in petBottlesWithTissueList) {
+       final stock = productStockList.firstWhere(
+             (s) => s.productId == product.productId,
+         orElse: () => ProductStockModel("", "", "", "", 0),
+       );
+
+       int remainingStock = stock.stockCount - product.salesCount;
+
+       if (remainingStock < 0) {
+         insufficientMessages.add(
+           "${product.productName} - Available: ${stock.stockCount}, Required: ${product.salesCount}",
+         );
+       }
+     }
+
+     if (insufficientMessages.isNotEmpty) {
+       final message = "Insufficient stock:\n${insufficientMessages.join('\n')}";
+
+       ScaffoldMessenger.of(context).showSnackBar(
+         SnackBar(
+           content: Text(message),
+           backgroundColor: Colors.red,
+           duration: const Duration(seconds: 4),
+         ),
+       );
+       return false;
+     }
+
+     return true;
+   }
+   Future<void> decrementInStocks(String routeNumber) async {
+     print("routeNumber 2222  : $routeNumber");
+     try {
+       final query = await db
+           .collection("STAFF_DETAILS")
+           .where("STATUS", isEqualTo: "ACTIVE")
+           .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
+           .where("STAFF_ROUTE", arrayContains: routeNumber)
+           .get();
+
+       if (query.docs.isNotEmpty) {
+         final driverDoc = query.docs.first;
+         final driverId = driverDoc.id;
+         var selectedProducts = petBottlesWithTissueList
+             .where((e) => e.isSelected && e.salesCount > 0)
+             .toList();
+
+         if (dsrSaleCount > 0) {
+
+           await db
+               .collection("STOCKS")
+               .doc(driverId)
+               .collection("PRODUCTS")
+               .doc('1747818474929')
+               .set({
+             "STOCK": FieldValue.increment(-dsrSaleCount),
+           }, SetOptions(merge: true));
+           await db
+               .collection("STOCKS")
+               .doc(driverId).set({
+             "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-dsrSaleCount),
+           }, SetOptions(merge: true));
+         }
+
+         for (var product in selectedProducts) {
+           await db
+               .collection("STOCKS")
+               .doc(driverId)
+               .collection("PRODUCTS")
+               .doc(product.productId)
+               .set({
+             "STOCK": FieldValue.increment(-product.salesCount),
+           }, SetOptions(merge: true));
+         }
+       }
+     } catch (e) {
+       print("Error while decrementing stock: $e");
+     }
+   }
+
+
 
 
 }

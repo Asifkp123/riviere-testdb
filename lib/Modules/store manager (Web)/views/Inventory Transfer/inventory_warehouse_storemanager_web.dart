@@ -793,6 +793,7 @@ class inventoryPending extends StatelessWidget {
                                 ),
                               ),
                               sizedBoxWT15,
+                  if (!value.isApproving && transfer.transferStatus != "Approved") ...[
                               Expanded(
                                 child: PrimaryButton_Widget(
                                   backgroundColor: value.isCancelling ? Colors.grey : Colors.red,
@@ -820,6 +821,7 @@ class inventoryPending extends StatelessWidget {
                                 ),
                               ),
                             ],
+                              ],
                           )
                       ],
                     ),
