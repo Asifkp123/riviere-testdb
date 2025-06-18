@@ -130,6 +130,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
 
   Widget _buildDataTable(
       List<String> columns, List<List<String>> rows, BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     final double tableWidth = MediaQuery.of(context).size.width - 32;
 
     // Create a copy of the rows to avoid modifying the original list
@@ -152,76 +154,82 @@ class InventoryReportForSMWeb extends StatelessWidget {
     });
 
     return SizedBox(
-      width: double.infinity,
+      height: height*0.55, // Fixed height for the entire table widget
       child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minWidth: tableWidth),
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              dataTableTheme: DataTableThemeData(
-                headingTextStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
+        scrollDirection: Axis.vertical, // Vertical scrolling
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal, // Horizontal scrolling
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: tableWidth,
+              minHeight: height*0.55, // Ensure minimum height for vertical scrolling
+            ),
+            child: Theme(
+              data: Theme.of(context).copyWith(
+                dataTableTheme: DataTableThemeData(
+                  headingTextStyle: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white,
+                  ),
+                  dataTextStyle: const TextStyle(fontSize: 14),
+                  horizontalMargin: 12,
+                  columnSpacing: 20,
+                  dividerThickness: 0.5,
+                  headingRowColor: MaterialStateProperty.all(blueF3FF),
+                ),
+              ),
+              child: DataTable(
+                border: TableBorder.all(
+                  color: Colors.white,
+                  width: 1.5,
+                ),
+                decoration: const BoxDecoration(
                   color: Colors.white,
                 ),
-                dataTextStyle: const TextStyle(fontSize: 14),
-                horizontalMargin: 12,
-                columnSpacing: 20,
-                dividerThickness: 0.5,
-                headingRowColor: MaterialStateProperty.all(blueF3FF),
-              ),
-            ),
-            child: DataTable(
-              border: TableBorder.all(
-                color: Colors.white,
-                width: 1.5,
-              ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-              ),
-              columns: [
-                const DataColumn(
-                  label: Text(
-                    'SL',
-                    style: TextStyle(
-                        color: black1111,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600),
-                  ),
-                ),
-                ...columns.map((column) => DataColumn(
-                  label: Text(
-                    column,
-                    style: const TextStyle(
-                        color: black1111,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600),
-                  ),
-                )),
-              ],
-              rows: List.generate(
-                sortedRows.length,
-                    (index) => DataRow(
-                  color: MaterialStateProperty.all(
-                    index.isEven ? Colors.white : whiteF5F5,
-                  ),
-                  cells: [
-                    DataCell(Text(
-                      '${index + 1}',
-                      style: const TextStyle(
-                          color: Color(0xFF545454),
+                columns: [
+                  const DataColumn(
+                    label: Text(
+                      'SL',
+                      style: TextStyle(
+                          color: black1111,
                           fontSize: 14,
                           fontWeight: FontWeight.w600),
-                    )),
-                    ...sortedRows[index].map((cell) => DataCell(Text(
-                      cell,
+                    ),
+                  ),
+                  ...columns.map((column) => DataColumn(
+                    label: Text(
+                      column,
                       style: const TextStyle(
-                          color: Color(0xFF545454),
+                          color: black1111,
                           fontSize: 14,
                           fontWeight: FontWeight.w600),
-                    ))),
-                  ],
+                    ),
+                  )),
+                ],
+                rows: List.generate(
+                  sortedRows.length,
+                      (index) => DataRow(
+                    color: MaterialStateProperty.all(
+                      index.isEven ? Colors.white : whiteF5F5,
+                    ),
+                    cells: [
+                      DataCell(Text(
+                        '${index + 1}',
+                        style: const TextStyle(
+                            color: Color(0xFF545454),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600),
+                      )),
+                      ...sortedRows[index].map((cell) => DataCell(Text(
+                        cell,
+                        style: const TextStyle(
+                            color: Color(0xFF545454),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600),
+                      ))),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -230,7 +238,6 @@ class InventoryReportForSMWeb extends StatelessWidget {
       ),
     );
   }
-
   Widget _getTableForFilter(String filter, BuildContext context) {
     final value = Provider.of<StoreManagerWebProvider>(context, listen: false);
     switch (filter) {

@@ -5923,6 +5923,7 @@ class AdminProvider with ChangeNotifier {
         } else {
           print("No Job Roles found in Firebase.");
         }
+        notifyListeners();
       },
     ).catchError((error) {
       print("Error fetching Job Roles: $error");
@@ -5967,8 +5968,8 @@ class AdminProvider with ChangeNotifier {
           (value) {
         if (from == "NEW") {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text("Successfully Added New Job Roll"),
-            backgroundColor: Colors.grey,
+            content: Text("Successfully Added New Job Role"),
+            backgroundColor: Colors.green,
           ));
         } else {
           HashMap<String, Object> logmap = HashMap();
@@ -5981,15 +5982,17 @@ class AdminProvider with ChangeNotifier {
               .doc(id)
               .set(logmap, SetOptions(merge: true));
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text("Job Roll Edited successfully"),
-            backgroundColor: Colors.grey,
+            content: Text("Job Role Edited successfully"),
+            backgroundColor: Colors.green,
           ));
+          getJobRollForAdmin();
+          notifyListeners();
         }
       },
+
     );
 
-    // getJobRollForAdmin();
-    notifyListeners();
+
   }
 
   void clearJobRollForAdmin() {

@@ -9,8 +9,9 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class AddJobRollScreen extends StatelessWidget {
+  String addedByName;
   AddJobRollScreen({
-    super.key,
+    super.key,required this.addedByName
   });
 
   @override
@@ -42,7 +43,7 @@ class AddJobRollScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Text_Widget(
-                        text: "Add Job Roll",
+                        text: "Add Job Role",
                         fontSize: 22,
                         fontweight: wt500,
                       ),
@@ -141,7 +142,7 @@ class AddJobRollScreen extends StatelessWidget {
                                                       title: Text(
                                                           "Confirm Delete"),
                                                       content: Text(
-                                                          "Are you sure you want to delete this jobRoll?"),
+                                                          "Are you sure you want to delete this jobRole?"),
                                                       actions: [
                                                         TextButton(
                                                           onPressed: () {
@@ -208,7 +209,7 @@ class AddJobRollScreen extends StatelessWidget {
                           fillColor: greyF4F5,
                           border:
                               OutlineInputBorder(borderSide: BorderSide.none),
-                          hintText: 'Enter New Region',
+                          hintText: 'Enter New JobRole',
                         ),
                       ),
                     ),
@@ -217,6 +218,13 @@ class AddJobRollScreen extends StatelessWidget {
                       child: FloatingActionButton(
                         backgroundColor: whiteFFFF,
                         onPressed: () {
+                          if (value.jobRollNameController.text.trim().isEmpty) {
+
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(backgroundColor:Colors.red,content: Text('Please enter a job role')),
+                            );
+                            return;
+                          }
                           if (value.editingJobRollId?.isNotEmpty ?? false) {
                             value.addJobRollsForAdmin(
                                 context, "EDIT", value.editingJobRollId ?? "");
