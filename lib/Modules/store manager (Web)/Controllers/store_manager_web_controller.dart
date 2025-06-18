@@ -4142,7 +4142,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         bool isNextPage = false,
         bool isJump = false,
       }) async {
-    if (isLoadingInventoryReports || !hasMoreInventoryReports) return [];
+    print(isLoadingInventoryReports.toString()+' FELJRFERJF '+hasMoreInventoryReports.toString());
+    // if (isLoadingInventoryReports || !hasMoreInventoryReports) return [];
 
     try {
       isLoadingInventoryReports = true;
@@ -4223,7 +4224,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
         if (!passesDateFilter) continue;
 
-        final timeFormatter = DateFormat('HH:mm');
+        final timeFormatter = DateFormat('hh:mm a');
         String dateStr = DateFormat('yyyy/MM/dd').format(documentDate);
         String timeStr = timeFormatter.format(documentDate);
         String unitName = data['UNIT_NAME'] ?? '';
@@ -4313,7 +4314,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     bool isJump = false,
     bool isPreviousPage = false, // ✅ NEW
   }) async {
-    if (isLoadingRouteReports || (!hasMoreRouteDocs && isNextPage)) return [];
+    // if (isLoadingRouteReports || (!hasMoreRouteDocs && isNextPage)) return [];
 
     isLoadingRouteReports = true;
 
@@ -4365,7 +4366,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             addedDate.isAfter(DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59))) continue;
 
         String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
-        String formattedTime = DateFormat('HH:mm').format(addedDate);
+        String formattedTime = DateFormat('hh:mm a').format(addedDate);
         String routeNumber = data['ROUTE_NUMBER'] ?? '';
         int filled = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
         int empty = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
@@ -4724,7 +4725,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     bool isJump = false,
     bool isPreviousPage = false,
   }) async {
-    if (isLoadingExecutiveReports || (!hasMoreExecutiveDocs && isNextPage)) return [];
+    // if (isLoadingExecutiveReports || (!hasMoreExecutiveDocs && isNextPage)) return [];
 
     isLoadingExecutiveReports = true;
 
@@ -4784,7 +4785,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         String executiveName = data['SALES_EXECUTIVE_NAME'] ?? '';
         String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
-        String formattedTime = DateFormat('HH:mm').format(addedDate);
+        String formattedTime =DateFormat('hh:mm a').format(addedDate);
 
         int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
         int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
@@ -5204,7 +5205,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     // ✅ Always clear current rows for new page
     wareHouseRow.clear();
 
-    if (!hasMoreWareHouseDocs && isNextPage) return;
+    // if (!hasMoreWareHouseDocs && isNextPage) return;
 
     // Handle page reset if fresh load
     if (!isNextPage && !isPreviousPage && !isJump) {
@@ -5262,7 +5263,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       String transferTo = data['TRANSFER_TO'] ?? '';
       String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
-      String formattedTime = DateFormat('HH:mm').format(addedDate);
+      String formattedTime =DateFormat('hh:mm a').format(addedDate);
 
       int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
       int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
@@ -8360,7 +8361,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<DocumentSnapshot> pageSnapshots = [];
 
   Future<void> fetchAllStoreTransferReport({bool isNextPage = false, bool isJump = false}) async {
-    if (loaderBool || !hasMore) return;
+    // if (loaderBool || !hasMore) return;
 
     loaderBool = true;
 
