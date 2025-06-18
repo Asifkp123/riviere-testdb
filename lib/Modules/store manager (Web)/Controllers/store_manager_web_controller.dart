@@ -4258,7 +4258,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (status == 'Inventory In') {
         inventoryInRows.addAll(rows);
         print(inventoryInRows.length.toString() + ' FKMRMFKRFn  ');
-      } else if (status == 'Inventory Out') {
+      } else if (status == 'Inventory Out'||status == 'OUT') {
         inventoryOutRows.addAll(rows);
       }
 
