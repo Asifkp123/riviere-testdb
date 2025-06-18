@@ -8851,7 +8851,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           lastInventoryReportDoc = currentPage == 1
               ? null
               : inventoryOutPageSnapshots[currentPage - 2];
-          await getInventoryInOutReports('Inventory Out', isNextPage: true);
+          await getInventoryInOutReports('OUT', isNextPage: true);
           break;
       }
 
@@ -8888,7 +8888,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           await getInventoryInOutReports('Inventory In', isNextPage: true);
           break;
         case 'Inventory Out':
-          await getInventoryInOutReports('Inventory Out', isNextPage: true);
+          await getInventoryInOutReports('OUT', isNextPage: true);
           break;
       }
 

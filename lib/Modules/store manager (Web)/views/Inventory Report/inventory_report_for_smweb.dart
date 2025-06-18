@@ -534,6 +534,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
 
                                     switch (index) {
                                       case 0: // All
+                                        value.currentPage=1;
                                         value.allStoreTransferList.clear();
                                         value.allRows.clear();
                                       value.fetchAllStoreTransferReport();
@@ -545,14 +546,17 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                         // value.getWareHouseTransferReports();
                                         break;
                                       case 1: // Inventory In
+                                        value.currentPage=1;
                                         value.getInventoryInOutReports("Inventory In");
                                         value.calculateTotalPagesInvetry('Inventory In');
                                         break;
                                       case 2: // Inventory Out
+                                        value.currentPage=1;
                                         value.getInventoryInOutReports("OUT");
                                         value.calculateTotalPagesInvetry('OUT');
                                         break;
                                       case 3: // Route
+                                        value.currentPage=1;
                                         value.getRouteTransferReports();
                                         break;
                                       case 4: // SalesExecutive
@@ -740,7 +744,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
                         padding: const EdgeInsets.all(16),
                         child: _buildPagination(context),
                       ),
-                    ), Visibility(visible: filterProvider.selectedFilter=='Inventory In',
+                    ), Visibility(visible: filterProvider.selectedFilter=='Inventory In'||
+                        filterProvider.selectedFilter=='Inventory Out',
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: _buildPaginationInventoryReports(context),
