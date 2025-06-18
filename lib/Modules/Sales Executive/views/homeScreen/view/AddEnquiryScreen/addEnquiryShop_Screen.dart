@@ -1144,6 +1144,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           onPressed: () {
                             if (formKey.currentState!.validate()) {
                               value3.continueEnquiryOff();
+                              value3.checkStockAvailable(userId,regionId);
                               salesmanPro.notifySubmitButton(false);
                               value3.clearSalesDetailsControllers();
                               if (loginUserType == "SALESMAN") {

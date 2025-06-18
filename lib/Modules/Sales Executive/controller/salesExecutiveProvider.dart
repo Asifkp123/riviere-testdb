@@ -2805,7 +2805,7 @@ homeListLoaderOn(){
           map["FLOOR"] ?? '',
             bottleCount,
           map["DSR_BOTTLES"] ?? 0,
-          map["CUSTOMER_PRICE"] ?? 0,
+         (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
             enquiryDate,
             followUpDate,
           map["WHATSAPP_NUMBER"]??"",
@@ -3068,7 +3068,8 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
             map["FLOOR"] ?? '',
             map["DSR_BOTTLES"] ?? 0,
             map["DSR_BOTTLES"] ?? 0,
-            map["CUSTOMER_PRICE"] ?? 0, enquiryDate,followUpDate,
+          (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+          enquiryDate,followUpDate,
           map["WHATSAPP_NUMBER"]??"",
           map["DELIVERY_DAY"]??"",
           map["EMAIL_ID"]??"",
@@ -3225,7 +3226,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
           map["FLOOR"] ?? '',
           map["DSR_BOTTLES"] ?? 0,
           map["DSR_BOTTLES"] ?? 0,
-          map["CUSTOMER_PRICE"] ?? 0,
+        (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
           enquiryDate,
           followUpDate,
         map["WHATSAPP_NUMBER"]??"",
@@ -7191,12 +7192,13 @@ notifyListeners();
   List<ProductStockModel> productStockList = [];
   Future<void> checkStockAvailable(String staffId,String regionId) async {
     productStockList.clear();
+    print("entered to checkStockAvailable    .. ");
     try {
       final query = await db
           .collection("STAFF_DETAILS")
           .where("STATUS", isEqualTo: "ACTIVE")
           .where("STAFF_ID", isEqualTo:staffId)
-          .where("STAFF_REGION_ID", arrayContains: regionId)
+          .where("STAFF_REGION_ID", isEqualTo: regionId)
           .get();
 
       if (query.docs.isNotEmpty) {

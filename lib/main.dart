@@ -128,7 +128,7 @@ import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
 import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
 
-
+// const String moduleName = String.fromEnvironment('MODULE_NAME');
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -463,7 +463,7 @@ class MyApp extends StatelessWidget {
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById: '',),
-            // home: SplashScreenForSalesMan(),
+            home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: SplashScreenForSalesManager(),
             // home: SplashScreenForAdmin(),
