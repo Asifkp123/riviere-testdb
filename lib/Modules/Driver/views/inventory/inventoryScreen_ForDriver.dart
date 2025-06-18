@@ -179,28 +179,27 @@ class InventoryReport_driver extends StatelessWidget {
 
                     return Column(children: [
                       sizedBoxHT15,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildCard('Opening Balance', '0'),
-                          ),
-                          sizedBoxWT20,
-                          Expanded(
-                            child: _buildCard('Closing Balance', '0'),
-                          ),
-                        ],
-                      ),
+                      // Row(
+                      //   children: [
+                      //     Expanded(
+                      //       child: _buildCard('Opening Balance', '0'),
+                      //     ),
+                      //     sizedBoxWT20,
+                      //     Expanded(
+                      //       child: _buildCard('Closing Balance', '0'),
+                      //     ),
+                      //   ],
+                      // ),
                       sizedBoxHT10,
                       _buildDataTable(routeColumns, rowData),
                     ]);
 
-                  case 'Warehouse':  // Added the Warehouse case
+                  case 'Warehouse':
                     List<List<String>> routeRows = provider.prepareRouteData(filteredTransfers);
                     List<List<String>> executiveRows = provider.prepareExecutiveData(filteredTransfers);
 
                     rowData = [...routeRows, ...executiveRows];
 
-                    // Check if warehouse data is empty
                     if (rowData.isEmpty) {
                       return Center(child: Text('No data available'));
                     }

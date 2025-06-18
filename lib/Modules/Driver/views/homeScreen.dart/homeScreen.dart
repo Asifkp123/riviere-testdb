@@ -471,8 +471,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                     ],
                                     color: whiteFFFF,
                                   ),
-                                  child: Image.asset(PetBottlesImages[index],
-                                      scale: scales[index]),
+                                  child: Image.asset("assets/petBottles/petBottle.png",),
                                 ),
                                 Text_Widget(
                                   text: petBottle.name,

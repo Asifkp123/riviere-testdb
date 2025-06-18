@@ -572,14 +572,19 @@ class RouteListManager extends StatelessWidget {
                               return InkWell(
                                 onTap: ()async {
                                   value3.setSelectedRouteee(item);
+
                                   print("Route selected in ListView: ${item.routeNumber}");
                                   print("what youndo : ${item.regionId}");
+
                                   value3.setSelectedRoute(item.routeNumber ?? "",);
+
                                   if (item.routeNumber != null) {
+
                                     String routeNumber = item.routeNumber ?? "";
                                     SharedPreferences prefs = await SharedPreferences.getInstance();
                                     await prefs.setString('staffRouteForPass', routeNumber);
                                     // print("Passing Route Number: $routeNumber");
+
                                     value3.fetchRouteStocks(routeNumber);
                                     value4. fetchDamageDataForOperator(routeNumber);
                                     value4.getOperatorSpecialOrders(routeNumber);
