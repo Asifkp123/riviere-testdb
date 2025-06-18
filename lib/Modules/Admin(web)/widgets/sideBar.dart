@@ -170,7 +170,7 @@ class SidebarForAdmin extends StatelessWidget {
             ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/add.png",
-              label: 'Add Routs',
+              label: 'Add Route',
               selected: sidebarProvider.selectedIndex == 16,
               onTap: () => sidebarProvider.setSelectedIndex(16),
             ),
@@ -200,7 +200,7 @@ class SidebarForAdmin extends StatelessWidget {
             ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/add.png",
-              label: 'Add Job Roll',
+              label: 'Add Job Role',
               selected: sidebarProvider.selectedIndex == 21,
               onTap: () => sidebarProvider.setSelectedIndex(21),
             ),

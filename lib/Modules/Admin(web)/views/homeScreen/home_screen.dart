@@ -114,7 +114,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       }),
       Consumer<AdminProvider>(builder: (context, regValue, child) {
         regValue.getJobRollForAdmin();
-        return AddJobRollScreen(
+        return AddJobRollScreen(addedByName:widget.addedByName
           // from: 'NEW',
           // oldId: '',
 
