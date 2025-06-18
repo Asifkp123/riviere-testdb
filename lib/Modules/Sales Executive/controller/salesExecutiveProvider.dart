@@ -7191,12 +7191,13 @@ notifyListeners();
   List<ProductStockModel> productStockList = [];
   Future<void> checkStockAvailable(String staffId,String regionId) async {
     productStockList.clear();
+    print("entered to checkStockAvailable    .. ");
     try {
       final query = await db
           .collection("STAFF_DETAILS")
           .where("STATUS", isEqualTo: "ACTIVE")
           .where("STAFF_ID", isEqualTo:staffId)
-          .where("STAFF_REGION_ID", arrayContains: regionId)
+          .where("STAFF_REGION_ID", isEqualTo: regionId)
           .get();
 
       if (query.docs.isNotEmpty) {

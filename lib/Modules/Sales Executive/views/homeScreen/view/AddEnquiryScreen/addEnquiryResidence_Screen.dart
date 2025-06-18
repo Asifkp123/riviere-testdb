@@ -1088,6 +1088,7 @@ const SizedBox(height: 10,),
                               if (formKey.currentState!.validate()) {
                                 value3.continueEnquiryOff();
                                 value3.checkStockAvailable(userId,regionId);
+                                print("entered to se    .. ");
                                 value3.clearSalesDetailsControllers();
                                 salesmanPro.notifySubmitButton(false);
                                 if (loginUserType == "SALESMAN") {
