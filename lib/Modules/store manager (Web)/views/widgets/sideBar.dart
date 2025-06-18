@@ -233,7 +233,11 @@ class ProfileDialog extends StatelessWidget {
           SizedBox(
             width: 200,
             child: ElevatedButton(
-              onPressed: () => _handleLogout(context),
+              onPressed: ()async {
+                _handleLogout(context);
+                final prefs = await SharedPreferences.getInstance();
+               await prefs.clear();
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.white,
                 foregroundColor: Colors.red,

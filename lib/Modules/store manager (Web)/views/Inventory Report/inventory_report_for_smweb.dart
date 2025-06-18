@@ -260,6 +260,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
       builder: (context, storeProvider, child) {
         int currentPage = storeProvider.currentPage;
         int totalPageStoremanager = storeProvider.totalPageStoremanager;
+        print(storeProvider.totalPageStoremanager.toString()+' FKERJ FERJF ');
         if (totalPageStoremanager == 0) {
           return const SizedBox(); // or show a loading indicator
         }
@@ -514,6 +515,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                   productProvider.getRouteTransferReports();
                                   productProvider.getExecutiveTransferReports();
                                   productProvider.getWareHouseTransferReports();
+                                  productProvider. allStoreTransferList.clear();
+                                  productProvider. allRows.clear();
                                   productProvider. calculateTotalPages();
                                   productProvider.fetchAllStoreTransferReport();
 
