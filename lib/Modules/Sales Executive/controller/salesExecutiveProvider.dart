@@ -2401,6 +2401,7 @@ editFollowUpDate(DateTime followUpDate){
         const SnackBar(content: Text('Follow-up date added successfully'),backgroundColor: green00A82A,),
       );
       clearPickUpControllers();
+      finish(context);
     } catch (e) {
       debugPrint("Error updating follow-up history: $e");
     }
