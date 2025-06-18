@@ -803,6 +803,13 @@ provider.isOrderclicked==true?
                       sizedBoxHT10,
                       const PaymentType_Widget(),
                       const Assigncheckboxforcustomer(),
+                      Consumer<CustomerCareWebMainProvider>(
+                          builder: (context1, provider, child) {
+                            return Align(
+                                alignment: Alignment.bottomLeft,
+                                child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
+                          }
+                      ),
                       sizedBoxHT25,
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
