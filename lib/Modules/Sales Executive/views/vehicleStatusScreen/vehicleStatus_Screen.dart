@@ -332,8 +332,10 @@ class VehicleStatusScreen extends StatelessWidget {
                                         ],
                                         color: whiteFFFF,
                                       ),
-                                      child: Image.asset(PetBottlesImages[index],
-                                          scale: scales[index]),
+                                      child:
+                                      Image.asset('assets/petBottles/petBottle.png',scale: 3,
+                                          // scale: scales[index]
+                                      ),
                                     ),
                                     Text_Widget(
                                       text: petBottle.name,
@@ -620,8 +622,9 @@ class VehicleStatusScreen extends StatelessWidget {
                         DateTime day=DateTime.now();
                         DateTime firstDate = DateTime(day.year, day.month, day.day);
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                        salesExPro.setStockTransferDatesDefault();
                         salesExPro.fetchStockTransferReport(regionId,firstDate,endDate);
-                     callNext(InventoryScreen(), context);
+                     callNext(InventoryScreen(regionId: regionId,), context);
                       },
                       child: Container(
                         padding: const EdgeInsets.only(left: 15),
@@ -659,7 +662,8 @@ class VehicleStatusScreen extends StatelessWidget {
                 sizedBoxHT15,
                 Consumer<SalesExecutiveProvider>(
                     builder: (context23,saleExPro,child) {
-                    return InkWell(
+                    return saleExPro.underSalesExecutivesList.isNotEmpty?
+                      InkWell(
                       onTap: () {
                         saleExPro.clearDistributionControllers();
                     callNext(const ProductDistributionScreen(), context);
@@ -691,25 +695,27 @@ class VehicleStatusScreen extends StatelessWidget {
                               onPressed: () {
                                 // callNext(ProductDistributionScreen(), context);
                               },
-                              icon: Icon(Icons.navigate_next_outlined,
+                              icon: const Icon(Icons.navigate_next_outlined,
                                   color: blue3F9D, size: 17),
                             ),
                           ],
                         ),
                       ),
-                    );
+                    ):const SizedBox();
                   }
                 ),
                 sizedBoxHT15,
                 Consumer<SalesExecutiveProvider>(
                     builder: (context23,saleExPro,child) {
-                    return InkWell(
+                    return saleExPro.underSalesExecutivesList.isNotEmpty?
+                      InkWell(
                       onTap: () {
                         DateTime day=DateTime.now();
                         DateTime firstDate = DateTime(day.year, day.month, day.day);
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                         saleExPro.fetchProductDistributionReport(userId,firstDate,endDate);
-                      callNext(ProductionDistributionReport(), context);
+                        saleExPro.setDistributionDatesDefault();
+                      callNext(ProductionDistributionReport(userId: userId,), context);
                       },
                       child: Container(
                         padding: const EdgeInsets.only(left: 15),
@@ -736,7 +742,7 @@ class VehicleStatusScreen extends StatelessWidget {
                             const Spacer(),
                             IconButton(
                               onPressed: () {
-                                callNext(ProductionDistributionReport(), context);
+                                // callNext(ProductionDistributionReport(), context);
                               },
                               icon: Icon(Icons.navigate_next_outlined,
                                   color: blue3F9D, size: 17),
@@ -744,7 +750,7 @@ class VehicleStatusScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                    );
+                    ):SizedBox();
                   }
                 ),
 

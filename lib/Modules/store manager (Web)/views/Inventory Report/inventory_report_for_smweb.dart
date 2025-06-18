@@ -255,50 +255,116 @@ class InventoryReportForSMWeb extends StatelessWidget {
     }
   }
 
-  Widget _buildPagination() {
-    return Container(
-      decoration: const BoxDecoration(
-        color: whiteFFFF,
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x1F000000),
-            offset: Offset(0, -1),
-            blurRadius: 16.6,
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          IconButton(
-            icon: const Icon(Icons.chevron_left),
-            onPressed: () {},
-            color: Colors.grey,
-          ),
-          for (int i = 1; i <= 5; i++)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: TextButton(
-                onPressed: () {},
-                child: Text(
-                  '$i',
-                  style: TextStyle(
-                    color: i == 1 ? const Color(0xFF3F9DE0) : Colors.grey,
-                  ),
-                ),
+  Widget _buildPagination(BuildContext context) {
+    return Consumer<StoreManagerWebProvider>(
+      builder: (context, storeProvider, child) {
+        int currentPage = storeProvider.currentPage;
+        int totalPageStoremanager = storeProvider.totalPageStoremanager;
+        print(storeProvider.totalPageStoremanager.toString()+' FKERJ FERJF ');
+        if (totalPageStoremanager == 0) {
+          return const SizedBox(); // or show a loading indicator
+        }
+        // Determine the start and end page numbers to show
+        int startPage = (currentPage - 2).clamp(1, totalPageStoremanager);
+        int endPage = (currentPage + 2).clamp(1, totalPageStoremanager);
+
+        if (currentPage <= 2) {
+          endPage = (5).clamp(1, totalPageStoremanager);
+        } else if (currentPage >= totalPageStoremanager - 1) {
+          startPage = (totalPageStoremanager - 4).clamp(1, totalPageStoremanager);
+        }
+
+        List<Widget> pageButtons = [];
+
+        // Add first page + ellipsis if needed
+        if (startPage > 1) {
+          pageButtons.add(_pageButton(storeProvider, 1));
+          if (startPage > 2) {
+            pageButtons.add(const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4),
+              child: Text('...', style: TextStyle(color: Colors.grey)),
+            ));
+          }
+        }
+
+        // Add main page numbers
+        for (int i = startPage; i <= endPage; i++) {
+          pageButtons.add(_pageButton(storeProvider, i));
+        }
+
+        // Add ellipsis + last page if needed
+        if (endPage < totalPageStoremanager) {
+          if (endPage < totalPageStoremanager - 1) {
+            pageButtons.add(const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4),
+              child: Text('...', style: TextStyle(color: Colors.grey)),
+            ));
+          }
+          pageButtons.add(_pageButton(storeProvider, totalPageStoremanager));
+        }
+
+        print(storeProvider.currentPage.toString()+' FL<ERFELF ' + storeProvider.totalPageStoremanager.toString());
+        return Container(
+          decoration: const BoxDecoration(
+            color: whiteFFFF,
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x1F000000),
+                offset: Offset(0, -1),
+                blurRadius: 16.6,
               ),
-            ),
-          const Text('...', style: TextStyle(color: Colors.grey)),
-          TextButton(
-            onPressed: () {},
-            child: const Text('35', style: TextStyle(color: Colors.grey)),
+            ],
           ),
-          IconButton(
-            icon: const Icon(Icons.chevron_right),
-            onPressed: () {},
-            color: Colors.grey,
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.chevron_left),
+                onPressed:(){
+                if(storeProvider.currentPage > 1){
+                  storeProvider.goToPreviousPage();
+                }
+                },
+
+                color: storeProvider.currentPage > 1 ? Colors.black : Colors.grey,
+              ),
+              ...pageButtons,
+              IconButton(
+                icon: const Icon(Icons.chevron_right),
+                onPressed: (){
+                  if(storeProvider.currentPage < storeProvider.totalPageStoremanager){
+                    storeProvider.goToNextPage();
+                    }
+                },
+                color: storeProvider.currentPage < storeProvider.totalPageStoremanager
+                    ? Colors.black
+                    : Colors.grey,
+              ),
+            ],
           ),
-        ],
+        );
+      },
+    );
+  }
+
+// Helper method for page button
+  Widget _pageButton(StoreManagerWebProvider provider, int page) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: TextButton(
+        onPressed: (){
+          print('Clicked on Text ');
+        },
+        // onPressed: () => provider.jumpToPage(page),
+        child: Text(
+          '$page',
+          style: TextStyle(
+            color: provider.currentPage == page
+                ? const Color(0xFF3F9DE0)
+                : Colors.grey,
+          ),
+        ),
       ),
     );
   }
@@ -319,7 +385,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
               ),
             ),
             child: Consumer<StoreManagerWebProvider>(
-              builder: (context, filterProvider, child) {
+              builder: (context11, filterProvider, child) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -329,7 +395,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(16),
                         width: MediaQuery.of(context).size.width - 32,
-                        child: Row(
+                        child:
+                        Row(
                           children: [
                             'All',
                             'Inventory In',
@@ -353,6 +420,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                      value.getExecutiveTransferReports();
                                      value.getWareHouseTransferReports();
                                      filterProvider.setSelectedFilter(filter);
+
+                                     print(' RJEKERKF ');
 
                                   },
                                   child: Container(
@@ -449,6 +518,9 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                   productProvider.getRouteTransferReports();
                                   productProvider.getExecutiveTransferReports();
                                   productProvider.getWareHouseTransferReports();
+                                  productProvider. allStoreTransferList.clear();
+                                  productProvider. allRows.clear();
+                                  productProvider. calculateTotalPages();
                                   productProvider.fetchAllStoreTransferReport();
 
                                   // Apply filters to refresh the table
@@ -531,7 +603,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                     // Pagination
                     Padding(
                       padding: const EdgeInsets.all(16),
-                      child: _buildPagination(),
+                      child: _buildPagination(context),
                     ),
                   ],
                 );
@@ -895,7 +967,6 @@ class InventoryReportForSMWeb extends StatelessWidget {
                     productProvider.setSelectedWarehouseProduct(value!);
                     productProvider.getWareHouseTransferReports(productId: value);
                     break;
-                  case 'All':
                   case 'All':
                     final selectedProduct = productProvider.allProducts.firstWhere(
                           (product) => product.productId == value,

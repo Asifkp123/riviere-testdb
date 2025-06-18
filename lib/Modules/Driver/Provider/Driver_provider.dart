@@ -40,7 +40,7 @@ class DriverProvider with ChangeNotifier {
     // getExcessShortageData();
     fetchDriverDailyClosingStatus();
     getDamageDataHome();
-
+    fetchNotifications();
   }
 
 
@@ -707,6 +707,8 @@ class DriverProvider with ChangeNotifier {
                     : DateTime.now(),
                 regionalPrices,
               );
+
+
               petBottlesList.add(petBottleProduct);
               loadingList.add(loadedProduct);
               unloadedList.add(unloadedProduct);
@@ -851,10 +853,11 @@ class DriverProvider with ChangeNotifier {
   String get selectedExecutiveStock => _selectedExecutiveForStock;
   StaffDetailsClass? get selectedExecutiveDetails => _selectedExecutiveDetails;
 
-  // FIXED: selectExecutive method
+
   void selectExecutive(String name) {
     _selectedExecutiveForStock = name;
     _selectedExecutive = name;
+
     if (name.isEmpty) {
       _selectedExecutiveDetails = null;
       notifyListeners();
@@ -862,35 +865,41 @@ class DriverProvider with ChangeNotifier {
     }
 
     if (currentStaffDetails == null) {
-      // print("Cannot select executive: currentStaffDetails is null");
       _selectedExecutiveDetails = null;
       notifyListeners();
       return;
     }
 
-    String region = currentStaffDetails!.staffRegion;
-    // print("Selecting executive from region: $region");
+    // ⚠️ ഇവിടെ change വേണം - routeId use ചെയ്യുക region അല്ല
+    String routeId = currentStaffDetails!.staffRouteId.isNotEmpty
+        ? currentStaffDetails!.staffRouteId.first
+        : '';
 
-    if (!regionSalesExecutives.containsKey(region) || regionSalesExecutives[region]?.isEmpty == true) {
-      // print("No executives found for region: $region");
+    print("Selecting executive from routeId: $routeId");
+
+    // routeId key ആയി use ചെയ്യുക
+    if (!regionSalesExecutives.containsKey(routeId) ||
+        regionSalesExecutives[routeId]?.isEmpty == true) {
+      print("No executives found for routeId: $routeId");
       _selectedExecutiveDetails = null;
       notifyListeners();
       return;
     }
 
     try {
-      final matchingExecutives = regionSalesExecutives[region]!
+      final matchingExecutives = regionSalesExecutives[routeId]!
           .where((exec) => exec.staffName == name);
 
       if (matchingExecutives.isNotEmpty) {
         _selectedExecutiveDetails = matchingExecutives.first;
-        // print("Selected executive: ${_selectedExecutiveDetails?.staffName}");
+        print("Selected executive: ${_selectedExecutiveDetails?.staffName}");
+        print("Selected executive ID: ${_selectedExecutiveDetails?.staffId}");
       } else {
-        // print("No executive found with name: $name");
+        print("No executive found with name: $name");
         _selectedExecutiveDetails = null;
       }
     } catch (e) {
-      // print("Error selecting executive: $e");
+      print("Error selecting executive: $e");
       _selectedExecutiveDetails = null;
     }
 
@@ -1258,7 +1267,7 @@ class DriverProvider with ChangeNotifier {
 
       try {
         await batch.commit();
-        _clearControllers();
+        clearControllers();
 
         isLoadingStock = false;
         notifyListeners();
@@ -1869,7 +1878,7 @@ class DriverProvider with ChangeNotifier {
 
 
 // Clear controllers
-  void _clearControllers() {
+  void clearControllers() {
     loadingList.forEach((product) => product.controller.clear());
     unloadedList.forEach((product) => product.controller.clear());
 
@@ -1877,6 +1886,26 @@ class DriverProvider with ChangeNotifier {
     loadedEmptyFiveGallonBottleController.clear();
     unloadedFiveGallonBottleController.clear();
     unloadedEmptyFiveGallonBottleController.clear();
+    if (stockTransferData != null) {
+      _stockTransferData = StockTransferClass(
+        fiveGallonBottle: 0,
+        emptyFiveGallonBottle: 0,
+        unloadedFiveGallonBottle: 0,
+        unloadedEmptyFiveGallonBottle: 0,
+        otherProducts: {
+          'LOADED': [],
+          'UNLOADED': []
+        },
+      );
+    }
+
+    // Also clear any expansion states for Others section
+    // If you have expansion tracking for "Other" items, reset them here
+    // For example:
+    // clearItemExpansion("Other", sectionType: "loaded");
+    // clearItemExpansion("Other", sectionType: "unloaded");
+
+    // Notify listeners to refresh UI
     notifyListeners();
   }
 
@@ -4006,14 +4035,17 @@ class DriverProvider with ChangeNotifier {
         notifyListeners();
         return;
       }
-
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
           .where('REGION_ID', isEqualTo: regionId)
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-      .where('DAILY_CLOSING_UPDATED_BY_TYPE', whereIn: ["Store Manager", "Store Operator"])
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
       // Check if any documents are returned
@@ -5476,7 +5508,7 @@ class DriverProvider with ChangeNotifier {
     } catch (error) {
       print("Error fetching special orders: $error");
       isLoadingSpecialOrders = false;
-      _clearControllers();
+      clearControllers();
       notifyListeners();
     }
   }
@@ -5826,75 +5858,52 @@ bool isShortageLoading = false;
 
   List<NotificationModel> notificationList = [];
 
-  Future<void> getNotification() async {
+
+  Future<void> fetchNotifications() async {
     try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? routeNumber = prefs.getString('route');
+      String? regionId = prefs.getString('regionId');
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection('NOTIFICATIONS')
+          .where('NOTIFICATION_ROUTES', arrayContains: routeNumber)
+          .where('NOTIFICATION_JOB_ROLE', isEqualTo: "Driver")
+          .get();
+
+
       notificationList.clear();
-      //  get login user routes.........
-      List<String> currentUserRoutes = [];
-      if (currentStaffDetails != null &&
-          currentStaffDetails!.staffRoute != null) {
-        currentUserRoutes = List<String>.from(currentStaffDetails!.staffRoute!);
-      }
-
-      var notificationsQuery = db
-          .collection("NOTIFICATIONS")
-          .where("NOTIFICATION_JOB_ROLE", whereIn: ["Driver", "All"]);
-
-      var querySnapshot = await notificationsQuery.get();
 
       for (var doc in querySnapshot.docs) {
-        var data = doc.data();
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
+        List<String> regionIds = List<String>.from(data['NOTIFICATION_REGION_ID'] ?? []);
 
-        List<String> notificationRoutes = [];
-        if (data["NOTIFICATION_ROUTES"] != null) {
-          notificationRoutes = List<String>.from(data["NOTIFICATION_ROUTES"]);
-        }
-
-
-        bool routeMatches = false;
-        for (String route in notificationRoutes) {
-          if (currentUserRoutes.contains(route)) {
-            routeMatches = true;
-            break;
-          }
-        }
-
-        if (routeMatches) {
-          DateTime notificationTime;
-          if (data["NOTIFICATION_TIME"] != null) {
-            notificationTime =
-                (data["NOTIFICATION_TIME"] as Timestamp).toDate();
-          } else {
-            notificationTime = DateTime.now();
-          }
-
+        if (regionIds.contains(regionId)) {
           NotificationModel notification = NotificationModel(
-            doc.id,
-            data["NOTIFICATION_TITLE"] ?? "",
-            data["NOTIFICATION_DESCRIPTION"] ?? "",
-            notificationTime,
-            notificationRoutes,
+            data['NOTIFICATION_ID'] ?? '',
+            data['NOTIFICATION_TITLE'] ?? '',
+            data['NOTIFICATION_DESCRIPTION'] ?? '',
+            (data['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ?? DateTime.now(),
+            List<String>.from(data['NOTIFICATION_ROUTES'] ?? []),
           );
-
           notificationList.add(notification);
+
         }
       }
 
-      notificationList.sort((a, b) => b.time!.compareTo(a.time!));
-      notificationList = notificationList;
-
-      print("Found ${notificationList.length} notifications for the operator");
       notifyListeners();
+
     } catch (e) {
-      print("Error fetching notifications: $e");
+      print('Error fetching notifications: $e');
     }
   }
+
 
   void clearShortageAndExcessValue(){
     loadingFiveGallonBottleController.clear();
     loadedEmptyFiveGallonBottleController.clear();
 
   }
+
   }
 

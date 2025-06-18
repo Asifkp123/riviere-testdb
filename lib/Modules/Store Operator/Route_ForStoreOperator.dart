@@ -3794,7 +3794,7 @@ class BottleInputWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -3931,7 +3931,7 @@ class ProductsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),

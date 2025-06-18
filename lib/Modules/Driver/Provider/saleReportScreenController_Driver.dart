@@ -10,7 +10,7 @@ class SaleReportScreenProviderForDriver with ChangeNotifier {
 
   void selectCategory(String category) {
     _selectedCategory = category;
-    notifyListeners(); // Notify the UI of the change
+    notifyListeners();
   }
 
   String currentItem = "Creditors";

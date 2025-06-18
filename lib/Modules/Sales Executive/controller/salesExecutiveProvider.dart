@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:collection';
 import 'dart:core';
 import 'dart:io';
@@ -39,6 +40,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     getAllProducts();
     fetchSuppliers();
     _initPrefs();
+    fetchAllProductForFilter();
     notifyListeners();
   }
   bool is220mlselected = false;
@@ -2883,6 +2885,7 @@ homeListLoaderOn(){
     datePickerController.text=DateFormat('dd-MM-yyyy').format(DateTime.now());
     notifyListeners();
   }
+
   String homeFromDate="";
   DateTime? homeFromDateTime=DateTime.now();
   setHomeFromDate(DateTime date){
@@ -3724,83 +3727,172 @@ loadSalesReport(bool value){
   /// fetch stock transfer
   List<StockTransferModel>stockTransferList=[];
   List<StockTransferModel>filterStockTransferList=[];
+  StreamSubscription<QuerySnapshot>? stockTransferSubscription;
+  // fetchStockTransfer(String regionId) async {
+  //   stockTransferList.clear();
+  //   filterStockTransferList.clear();
+  //   // loadedAndUnloadedList.clear();
+  //
+  //   DateTime day = DateTime.now();
+  //   DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+  //
+  //   final querySnapshot = await db.collection("STOCK_TRANSFER")
+  //       .where("TRANSFER_STATUS", isEqualTo: "Pending")
+  //       .where("REGION_ID", isEqualTo: regionId)
+  //       .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //       .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
+  //       // .where("ROUTE_NUMBER", isEqualTo: "55555555")
+  //       // .where("TRANSFER_TO_ID", isEqualTo: "1742781618131")
+  //       .get();
+  //
+  //   if (querySnapshot.docs.isNotEmpty) {
+  //     stockTransferList.clear();
+  //     filterStockTransferList.clear();
+  //     for (var element in querySnapshot.docs) {
+  //       Map<dynamic, dynamic> map = element.data();
+  //       DateTime addedDate = DateTime.now();
+  //       if (map['ADDED_DATE'] != null) {
+  //         Timestamp timestamp = map['ADDED_DATE'];
+  //         addedDate = timestamp.toDate();
+  //       }
+  //       DateTime approvedDate = DateTime.now();
+  //       if (map['APPROVED_DATE'] != "" && map['APPROVED_DATE'] != null) {
+  //         Timestamp timestamp = map['APPROVED_DATE'];
+  //         approvedDate = timestamp.toDate();
+  //       }
+  //       List<OtherProductModel> loadedProducts = [];
+  //       if (map.containsKey('OTHER_PRODUCTS')) {
+  //         List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
+  //         for (var product in otherProducts) {
+  //           loadedProducts.add(OtherProductModel(
+  //             product['productId'] ?? "",
+  //             product['productName'] ?? "",
+  //             product['productCategory'] ?? "",
+  //             product['quantity'] ?? 0,
+  //             product['transferId'] ?? "",
+  //             product['transferType'] ?? "",
+  //           ));
+  //         }
+  //       }
+  //       List<dynamic> routeNumbers = [];
+  //       if (map["ROUTE_NUMBER"] != null) {
+  //         if (map["ROUTE_NUMBER"] is List) {
+  //           routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
+  //         } else {
+  //           routeNumbers = [map["ROUTE_NUMBER"].toString()];
+  //         }
+  //       }
+  //       stockTransferList.add(StockTransferModel(
+  //         element.id,
+  //         map["TRANSFER_ID"] ?? "",
+  //         map["UNIT_NAME"] ?? "",
+  //         map["ADDED_BY_TYPE"] ?? "",
+  //         map["REGION_NAME"] ?? "",
+  //         map["REGION_ID"] ?? "",
+  //         map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
+  //         routeNumbers,
+  //         map["TRANSFER_STATUS"] ?? "",
+  //         map["TRANSFER_TYPE"] ?? "",
+  //         map["TRANSFER_TO"] ?? "",
+  //         map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
+  //         map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
+  //         addedDate,
+  //         approvedDate,
+  //         loadedProducts,
+  //       ));
+  //     }
+  //
+  //     filterStockTransferList = stockTransferList;
+  //     notifyListeners();
+  //   }
+  // }
   fetchStockTransfer(String regionId) async {
-    stockTransferList.clear();
-    filterStockTransferList.clear();
-    // loadedAndUnloadedList.clear();
+    try {
+      await stockTransferSubscription?.cancel();
 
-    DateTime day = DateTime.now();
-    DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-    final querySnapshot = await db.collection("STOCK_TRANSFER")
-        .where("TRANSFER_STATUS", isEqualTo: "Pending")
-        .where("REGION_ID", isEqualTo: regionId)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
-        // .where("ROUTE_NUMBER", isEqualTo: "55555555")
-        // .where("TRANSFER_TO_ID", isEqualTo: "1742781618131")
-        .get();
-
-    if (querySnapshot.docs.isNotEmpty) {
       stockTransferList.clear();
       filterStockTransferList.clear();
-      for (var element in querySnapshot.docs) {
-        Map<dynamic, dynamic> map = element.data();
-        DateTime addedDate = DateTime.now();
-        if (map['ADDED_DATE'] != null) {
-          Timestamp timestamp = map['ADDED_DATE'];
-          addedDate = timestamp.toDate();
-        }
-        DateTime approvedDate = DateTime.now();
-        if (map['APPROVED_DATE'] != "" && map['APPROVED_DATE'] != null) {
-          Timestamp timestamp = map['APPROVED_DATE'];
-          approvedDate = timestamp.toDate();
-        }
-        List<OtherProductModel> loadedProducts = [];
-        if (map.containsKey('OTHER_PRODUCTS')) {
-          List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
-          for (var product in otherProducts) {
-            loadedProducts.add(OtherProductModel(
-              product['productId'] ?? "",
-              product['productName'] ?? "",
-              product['productCategory'] ?? "",
-              product['quantity'] ?? 0,
-              product['transferId'] ?? "",
-              product['transferType'] ?? "",
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+
+      stockTransferSubscription = db.collection("STOCK_TRANSFER")
+          .where("TRANSFER_STATUS", isEqualTo: "Pending")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .snapshots()
+          .listen((QuerySnapshot querySnapshot) {
+
+        if (querySnapshot.docs.isNotEmpty) {
+          stockTransferList.clear();
+          filterStockTransferList.clear();
+
+          for (var element in querySnapshot.docs) {
+            Map<dynamic, dynamic> map = element.data() as Map<dynamic, dynamic>;
+            DateTime addedDate = DateTime.now();
+            if (map['ADDED_DATE'] != null) {
+              Timestamp timestamp = map['ADDED_DATE'];
+              addedDate = timestamp.toDate();
+            }
+            DateTime approvedDate = DateTime.now();
+            if (map['APPROVED_DATE'] != "" && map['APPROVED_DATE'] != null) {
+              Timestamp timestamp = map['APPROVED_DATE'];
+              approvedDate = timestamp.toDate();
+            }
+            List<OtherProductModel> loadedProducts = [];
+            if (map.containsKey('OTHER_PRODUCTS')) {
+              List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
+              for (var product in otherProducts) {
+                loadedProducts.add(OtherProductModel(
+                  product['productId'] ?? "",
+                  product['productName'] ?? "",
+                  product['productCategory'] ?? "",
+                  product['quantity'] ?? 0,
+                  product['transferId'] ?? "",
+                  product['transferType'] ?? "",
+                ));
+              }
+            }
+            List<dynamic> routeNumbers = [];
+            if (map["ROUTE_NUMBER"] != null) {
+              if (map["ROUTE_NUMBER"] is List) {
+                routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
+              } else {
+                routeNumbers = [map["ROUTE_NUMBER"].toString()];
+              }
+            }
+            stockTransferList.add(StockTransferModel(
+              element.id,
+              map["TRANSFER_ID"] ?? "",
+              map["UNIT_NAME"] ?? "",
+              map["ADDED_BY_TYPE"] ?? "",
+              map["REGION_NAME"] ?? "",
+              map["REGION_ID"] ?? "",
+              map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
+              routeNumbers,
+              map["TRANSFER_STATUS"] ?? "",
+              map["TRANSFER_TYPE"] ?? "",
+              map["TRANSFER_TO"] ?? "",
+              map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
+              map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
+              addedDate,
+              approvedDate,
+              loadedProducts,
             ));
           }
-        }
-        List<dynamic> routeNumbers = [];
-        if (map["ROUTE_NUMBER"] != null) {
-          if (map["ROUTE_NUMBER"] is List) {
-            routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
-          } else {
-            routeNumbers = [map["ROUTE_NUMBER"].toString()];
-          }
-        }
-        stockTransferList.add(StockTransferModel(
-          element.id,
-          map["TRANSFER_ID"] ?? "",
-          map["UNIT_NAME"] ?? "",
-          map["ADDED_BY_TYPE"] ?? "",
-          map["REGION_NAME"] ?? "",
-          map["REGION_ID"] ?? "",
-          map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
-          routeNumbers,
-          map["TRANSFER_STATUS"] ?? "",
-          map["TRANSFER_TYPE"] ?? "",
-          map["TRANSFER_TO"] ?? "",
-          map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
-          map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
-          addedDate,
-          approvedDate,
-          loadedProducts,
-        ));
-      }
 
-      filterStockTransferList = stockTransferList;
-      notifyListeners();
+          filterStockTransferList = stockTransferList;
+          notifyListeners();
+        }
+      });
+
+    } catch (e, stackTrace) {
+      print("Error in fetchStockTransfer: $e");
+      print("Stack trace: $stackTrace");
     }
   }
   String stockTransferDate="";
@@ -4179,7 +4271,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
 
       try {
         await batch.commit();
-        _clearControllers();
+        clearControllers();
 
         isLoadingStock = false;
         notifyListeners();
@@ -4660,7 +4752,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
     await batch.commit();
     print("Batch operations completed successfully!");
     await fetchStockTransfer(userRegionId!);
-    _clearControllers();
+    clearControllers();
     isLoadingStock = false;
     notifyListeners();
   }
@@ -5385,7 +5477,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
     }
   }
 
-  void _clearControllers() {
+  void clearControllers() {
     loadingList.forEach((product) => product.controller.clear());
     unloadedList.forEach((product) => product.controller.clear());
 
@@ -5393,6 +5485,26 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
     loadedEmptyFiveGallonBottleController.clear();
     unloadedFiveGallonBottleController.clear();
     unloadedEmptyFiveGallonBottleController.clear();
+    if (stockTransferData != null) {
+      _stockTransferData = StockTransferClass(
+        fiveGallonBottle: 0,
+        emptyFiveGallonBottle: 0,
+        unloadedFiveGallonBottle: 0,
+        unloadedEmptyFiveGallonBottle: 0,
+        otherProducts: {
+          'LOADED': [],
+          'UNLOADED': []
+        },
+      );
+    }
+
+    // Also clear any expansion states for Others section
+    // If you have expansion tracking for "Other" items, reset them here
+    // For example:
+    // clearItemExpansion("Other", sectionType: "loaded");
+    // clearItemExpansion("Other", sectionType: "unloaded");
+
+    // Notify listeners to refresh UI
     notifyListeners();
   }
 
@@ -5558,6 +5670,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
       returnedList.add({
         'productName': 'FILLED FIVE GALLON BOTTLE',
         'productCategory': 'FIVE GALLON BOTTLE',
+        'productId':"1747818474929",
         'quantity': filledReturnBottle,
       });
     }
@@ -5566,6 +5679,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
       returnedList.add({
         'productName': 'EMPTY FIVE GALLON BOTTLE',
         'productCategory': 'FIVE GALLON BOTTLE',
+        'productId':"1747818651623",
         'quantity': emptyReturnBottle,
       });
     }
@@ -5574,6 +5688,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
       num quantity = num.tryParse(petBottle.controller.text) ?? 0;
       if (quantity > 0) {
         returnedList.add({
+          'productId': petBottle.productId,
           'productName': petBottle.productName,
           'productCategory': petBottle.productCategory,
           'quantity': quantity,
@@ -5584,6 +5699,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
       num quantity = num.tryParse(petBottle.controller.text) ?? 0;
       if (quantity > 0) {
         returnedList.add({
+          'productId': petBottle.productId,
           'productName': petBottle.productName,
           'productCategory': petBottle.productCategory,
           'quantity': quantity,
@@ -5606,6 +5722,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
       providedList.add({
         'productName': 'FILLED FIVE GALLON BOTTLE',
         'productCategory': 'FIVE GALLON BOTTLE',
+        'productId':"1747818474929",
         'quantity': filledFiveGallonBottle,
       });
     }
@@ -5615,6 +5732,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
       providedList.add({
         'productName': 'EMPTY FIVE GALLON BOTTLE',
         'productCategory': 'FIVE GALLON BOTTLE',
+        'productId':"1747818651623",
         'quantity': emptyFiveGallonBottle,
       });
     }
@@ -5623,6 +5741,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
       num quantity = num.tryParse(petBottle.controller.text) ?? 0;
       if (quantity > 0) {
         providedList.add({
+          'productId': petBottle.productId,
           'productName': petBottle.productName,
           'productCategory': petBottle.productCategory,
           'quantity': quantity,
@@ -5635,6 +5754,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
       if (quantity > 0) {
         providedList.add({
           'productName': petBottle.productName,
+          'productId': petBottle.productId,
           'productCategory': petBottle.productCategory,
           'quantity': quantity,
         });
@@ -7597,7 +7717,6 @@ List<SalesExecutiveDetailModel>underSalesExecutivesList=[];
     notifyListeners();
   }
 
-
   Future<void> fetchUnderExecutives() async {
     underSalesExecutivesList.clear();
     if (underSalesExecutiveIdList.isEmpty) return;
@@ -7641,6 +7760,7 @@ fetchProductDistributionReport(String userId,DateTime startDate,DateTime endDate
         final List<dynamic> providedList = map['provided'];
 
         for (var item in providedList) {
+          final productId = item['productId'] ?? '';
           final productName = item['productName'] ?? '';
           final quantity = item['quantity'] ?? 0;
           final productCategory = item['productCategory'] ?? '';
@@ -7648,7 +7768,7 @@ fetchProductDistributionReport(String userId,DateTime startDate,DateTime endDate
           providedProductList.add(DistributionProductModel(
             productCategory: productCategory,
             productName: productName,
-            quantity: quantity,
+            quantity: quantity, productId: productId,
           ));
         }
       }
@@ -7656,11 +7776,13 @@ fetchProductDistributionReport(String userId,DateTime startDate,DateTime endDate
         final List<dynamic> returnedList = map['returned'];
 
         for (var item in returnedList) {
+          final productId = item['productId'] ?? '';
           final productName = item['productName'] ?? '';
           final quantity = item['quantity'] ?? 0;
           final productCategory = item['productCategory'] ?? '';
           // final productId = productName.toString().toLowerCase().replaceAll(' ', '_');
           returnedProductList.add(DistributionProductModel(
+            productId: productId,
             productCategory: productCategory,
             productName: productName,
             quantity: quantity,
@@ -7670,19 +7792,168 @@ fetchProductDistributionReport(String userId,DateTime startDate,DateTime endDate
       distributionReportList.add(DistributionReportModel(
           element.id,
         outputDateTimeFormat.format(addedDate),
-          map["SALES_EXECUTIVE_ID"]??"",
           map["SALES_EXECUTIVE_NAME"]??"",
+          map["SALES_EXECUTIVE_ID"]??"",
           map["SALES_EXECUTIVE_PHONE"]??"",
           providedProductList,returnedProductList
       ));
   }
 
-   filterDistributionReportList = distributionReportList
-        .where((report) => report.providedProductList.any((product) => product.productName == 'FILLED FIVE GALLON BOTTLE')).toList();
+   filterDistributionReportList = distributionReportList;
     notifyListeners();
 }
 
 }
+
+/// stock transfer report for se
+
+  String stockTransferFromDate="";
+  DateTime stockTransferFromDateTime=DateTime.now();
+  setStockTransferFromDate(DateTime date){
+    stockTransferToDate="";
+    stockTransferFromDateTime=date;
+    stockTransferFromDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  String stockTransferToDate="";
+  setStockTransferToDate(DateTime date){
+    stockTransferToDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+
+
+  String selectedFilter = 'All';
+
+  // String get selectedFilter => _selectedFilter;
+
+  void setSelectedFilter(String filter) {
+    selectedRouteInStockTransfer="";
+    selectedFilter = filter;
+
+    switch (filter) {
+      case "All":
+        filterTransfersReportList = transfersReportList;
+        break;
+      case "Route":
+        filterTransfersReportList =
+            transfersReportList.where((e) => e.addedByType == "Driver").toList();
+        break;
+      case "Warehouse":
+        filterTransfersReportList =
+            transfersReportList.where((e) => e.addedByType != "Driver").toList();
+        break;
+      default:
+        filterTransfersReportList = transfersReportList; // fallback
+    }
+
+    notifyListeners();
+  }
+
+  String selectedRouteInStockTransfer="";
+  routeSelection(String routeNumber){
+    selectedRouteInStockTransfer=routeNumber;
+    notifyListeners();
+  }
+
+
+  setStockTransferDatesDefault(){
+    DateTime date=DateTime.now();
+    stockTransferFromDateTime=date;
+    stockTransferToDate=DateFormat('dd-MM-yyyy').format(date);
+    stockTransferFromDate=DateFormat('dd-MM-yyyy').format(date);
+    selectedProduct=AllProductDetailsModel(
+'Filled Five Gallon Bottle','1747818474929','1739006942247','Five Gallon Bottle','','');
+    notifyListeners();
+  }
+
+List<AllProductDetailsModel>allProductDetailsList=[];
+  AllProductDetailsModel? selectedProduct;
+  updateProductSelection(AllProductDetailsModel items){
+    selectedProduct=items;
+    notifyListeners();
+  }
+  Future<void> fetchAllProductForFilter() async {
+    try {
+      allProductDetailsList.clear();
+
+      final querySnapshot = await db.collection("PRODUCTS").get();
+
+      for (var doc in querySnapshot.docs) {
+        final Map<String, dynamic> map = doc.data();
+
+        allProductDetailsList.add(AllProductDetailsModel(
+          map["PRODUCT_NAME"] ?? "",
+          map["PRODUCT_ID"] ?? "",
+          map["PRODUCT_CATEGORY_NAME"] ?? "",
+          map["PRODUCT_CATEGORY_ID"] ?? "",
+          map["SUB_CATEGORY_ID"] ?? "",
+          map["SUB_CATEGORY_NAME"] ?? "",
+        ));
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching products: $e");
+    }
+  }
+
+  /// product distribution report
+
+  String distributionFromDate="";
+  DateTime distributionFromDateTime=DateTime.now();
+  setDistributionFromDate(DateTime date){
+    distributionToDate="";
+    distributionFromDateTime=date;
+    distributionFromDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  String  distributionToDate="";
+  setDistributionToDate(DateTime date){
+    distributionToDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+
+  setDistributionDatesDefault(){
+    DateTime date=DateTime.now();
+    selectedProductStatus="All";
+    distributionFromDateTime=date;
+    distributionFromDate=DateFormat('dd-MM-yyyy').format(date);
+    distributionToDate=DateFormat('dd-MM-yyyy').format(date);
+    filterDistributionReportList = distributionReportList;
+    selectedProduct=AllProductDetailsModel(
+        'Filled Five Gallon Bottle','1747818474929','1739006942247','Five Gallon Bottle','','');
+    notifyListeners();
+  }
+
+  /// product distribution report
+  String selectedProductStatus = 'All';
+  void setSelectedSalesFilter(String filter) {
+    selectedExecutive=null;
+    selectedProductStatus = filter;
+    filterStatusWise(filter);
+    notifyListeners();
+  }
+  void filterStatusWise(String type) {
+    if (type != "All") {
+      filterDistributionReportList = distributionReportList.where((report) {
+        if (type == 'Provide') {
+          return report.providedProductList.isNotEmpty;
+        } else if (type == 'Return') {
+          return report.returnedProductList.isNotEmpty;
+        }
+        return false;
+      }).toList();
+    } else {
+      filterDistributionReportList = List.from(distributionReportList);
+    }
+    notifyListeners();
+  }
+  void filterExecutivesWise(String executiveId) {
+    filterDistributionReportList = distributionReportList.where((e)=>e.salesExecutiveId==executiveId).toSet().toList();
+    notifyListeners();
+  }
+
+
 }
   class UpdateButtonState {
     static bool isProcessing = false;

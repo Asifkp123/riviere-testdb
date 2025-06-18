@@ -807,7 +807,7 @@ class SalesExecutiveDropdown extends StatelessWidget {
                   ),
                   hintText: "Select Sales Executive",
                   hintStyle: TextStyle(
-                    color: Colors.grey, // Replaced grey5454
+                    color: Colors.black, 
                     fontSize: 14,
                     fontFamily: 'Poppins',
                     fontWeight: FontWeight.w500,
@@ -871,7 +871,7 @@ class SalesExecutiveDropdown extends StatelessWidget {
                                 Text(option,
                                     style: TextStyle(
                                         fontWeight: FontWeight.w500,
-                                        color: Colors.grey)),
+                                        color: Colors.black.withOpacity(0.67))),
                                 const SizedBox(height: 10),
                               ],
                             ),

@@ -600,6 +600,7 @@ class AuthProviderForDriver with ChangeNotifier {
 print("jcnjnusuvbsuhvbshub ");
       driverProvider.getDamageData(driverRouteNumber);
         driverProvider.loadSalesExecutives(driverRouteId);
+        driverProvider. fetchNotifications();
       salesExecutiveProvider.fetchFiveGallonBottlePrice(driverRegion);
       await salesExecutiveProvider.fetchPetBottlesAndAccessories(driverRegion);
       salesManProvider.fetchBuildingsRouteWise(driverRegionId,driverRouteNumber);
@@ -710,8 +711,10 @@ print("jcnjnusuvbsuhvbshub ");
                 child: TextButton(
                     child:
                         const Text('No', style: TextStyle(color: Colors.black)),
-                    onPressed: () {
+                    onPressed: () async{
                       Navigator.pop(context);
+                      final prefs = await SharedPreferences.getInstance();
+                      await prefs.clear();
                     }),
               ),
               Container(

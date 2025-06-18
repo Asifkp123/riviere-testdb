@@ -20,6 +20,7 @@ import '../../../Constants/my_functions.dart';
 import '../../Customer Care (Web)/modalClass/Ticket.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
 import '../models/adminModels.dart';
+import '../models/phoneOrderModel.dart';
 import 'dashboardScreenControllerForAdmin.dart';
 
 class AdminProvider with ChangeNotifier {
@@ -47,6 +48,7 @@ class AdminProvider with ChangeNotifier {
     _filterCustomers();
     getBuildingNamesForSelectedLocationRouteAndRegion();
     getRegion();
+    fetchAllPhoneOrdersForAdmin();
 
     // Initialize FocusNodes
     customerNameFocus = FocusNode();
@@ -160,10 +162,10 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void setSelectedCity(String city) {
-    _selectedCity = city;
-    notifyListeners();
-  }
+  // void setSelectedCity(String city) {
+  //   _selectedCity = city;
+  //   notifyListeners();
+  // }
 
   // String _selectedRegion = 'Dubai';
   //
@@ -3059,137 +3061,192 @@ class AdminProvider with ChangeNotifier {
   //   isAddProductLoading = false;
   //   notifyListeners();
   // }
-
-  void addProduct(BuildContext context) async {
-    isAddProductLoading = true;
+  void clearForm() {
+    productNameController.clear();
+    productDescriptionController.clear();
+    selectedProductImage = null;
+    selectedCategoryForProducts = 'Select Category';
+    // Clear region-specific controllers
+    for (var region in regionsList) {
+      getDiscountController(region.regionId).clear();
+      getPriceController(region.regionId).clear();
+      getOfferPriceController(region.regionId).clear();
+    }
     notifyListeners();
+  }
+  void addProduct(BuildContext context, String addedBy, String addedById) async {
+    try {
+      isAddProductLoading = true;
+      notifyListeners();
 
-    // Upload image first
-    productImageUrl = await uploadProductImageToFirebase();
+      // Upload image
+      final productImageUrl = await uploadProductImageToFirebase();
 
-    await getProductCategories();
-    String productId = DateTime.now().millisecondsSinceEpoch.toString();
+      // Fetch product categories
+      await getProductCategories();
 
-    String selectedCategoryId = '';
-    for (ProductCategoriesClass category in productCategoriesList) {
-      if (category.productCategoryName == _selectedCategoryForProducts) {
-        selectedCategoryId = category.productCategoryId;
-        break;
-      }
-    }
+      // Generate product ID
+      final productId = DateTime.now().millisecondsSinceEpoch.toString();
 
-    String selectedSubCategoryId = '';
-    String selectedSubCategoryName = '';
-
-    if (selectedSubCategory != null) {
-
-      try {
-        QuerySnapshot subcategorySnapshot = await db
-            .collection("SUB_CATEGORY")
-            .where("SUB_CATEGORY_NAME", isEqualTo: selectedSubCategory)
-            .where("MAIN_CATEGORY_ID", isEqualTo: selectedCategoryId)
-            .get();
-
-        if (subcategorySnapshot.docs.isNotEmpty) {
-          selectedSubCategoryId = subcategorySnapshot.docs.first.get("SUB_CATEGORY_ID");
-          selectedSubCategoryName = subcategorySnapshot.docs.first.get("SUB_CATEGORY_NAME");
+      // Find selected category ID
+      String selectedCategoryId = '';
+      for (ProductCategoriesClass category in productCategoriesList) {
+        if (category.productCategoryName == _selectedCategoryForProducts) {
+          selectedCategoryId = category.productCategoryId;
+          break;
         }
-      } catch (e) {
-        print("Error fetching subcategory: $e");
       }
-    }
 
-    // Map for region-based prices
-    Map<String, dynamic> productPrices = {};
+      // Fetch subcategory ID and name
+      String selectedSubCategoryId = '';
+      String selectedSubCategoryName = '';
+      if (selectedSubCategory != null && selectedSubCategory!.isNotEmpty) {
+        try {
+          final subcategorySnapshot = await db
+              .collection("SUB_CATEGORY")
+              .where("SUB_CATEGORY_NAME", isEqualTo: selectedSubCategory)
+              .where("MAIN_CATEGORY_ID", isEqualTo: selectedCategoryId)
+              .limit(1)
+              .get();
 
-    for (var region in _regionsList) {
-      final regionId = region.regionId;
-      final regionName = region.regionName;
+          if (subcategorySnapshot.docs.isNotEmpty) {
+            selectedSubCategoryId =
+                subcategorySnapshot.docs.first.get("SUB_CATEGORY_ID");
+            selectedSubCategoryName =
+                subcategorySnapshot.docs.first.get("SUB_CATEGORY_NAME");
+          }
+        } catch (e) {
+          print("Error fetching subcategory: $e");
+        }
+      }
 
-      double offPrice = double.tryParse(getDiscountController(regionId).text) ?? 0.0;
-      double price = double.tryParse(getPriceController(regionId).text) ?? 0.0;
-      double offerPrice = double.tryParse(getOfferPriceController(regionId).text) ?? 0.0;
+      // Prepare region-based prices
+      final productPrices = <String, dynamic>{};
+      for (var region in _regionsList) {
+        final regionId = region.regionId;
+        final regionName = region.regionName;
 
-      productPrices[regionName] = {
-        "OFF_PRICE": offPrice,
-        "PRICE": price,
-        "OFFER_PRICE": offerPrice,
+        final offPrice =
+            double.tryParse(getDiscountController(regionId).text) ?? 0.0;
+        final price = double.tryParse(getPriceController(regionId).text) ?? 0.0;
+        final offerPrice =
+            double.tryParse(getOfferPriceController(regionId).text) ?? 0.0;
+
+        productPrices[regionName] = {
+          "OFF_PRICE": offPrice,
+          "PRICE": price,
+          "OFFER_PRICE": offerPrice,
+        };
+      }
+
+      // Prepare product data
+      final addProduct = {
+        "PRODUCT_ID": productId,
+        "PRODUCT_NAME": productNameController.text,
+        "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+        "PRODUCT_CATEGORY_ID": selectedCategoryId,
+        "SUB_CATEGORY_ID": selectedSubCategoryId,
+        "SUB_CATEGORY_NAME": selectedSubCategoryName,
+        "PRODUCT_IMAGE": productImageUrl,
+        "PRODUCT_DESCRIPTION": productDescriptionController.text,
+        "ADDED_BY": addedById,
+        "ADDED_BY_NAME": addedBy,
+        "ADDED_TIME": DateTime.now(),
+        "PRODUCT_PRICE": productPrices,
       };
-    }
 
-    // Prepare the product data with subcategory information
-    Map<String, dynamic> addProduct = {
-      "PRODUCT_ID": productId,
-      "PRODUCT_NAME": productNameController.text,
-      "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
-      "PRODUCT_CATEGORY_ID": selectedCategoryId,
-      "SUB_CATEGORY_ID": selectedSubCategoryId,
-      "SUB_CATEGORY_NAME": selectedSubCategoryName,
-      "PRODUCT_IMAGE": productImageUrl,
-      "PRODUCT_DESCRIPTION": productDescriptionController.text,
-      "ADDED_BY": "",
-      "ADDED_BY_NAME": "",
-      "ADDED_TIME": DateTime.now(),
-      "PRODUCT_PRICE": productPrices,
-    };
-
-    Future.microtask(() async {
-
+      // Save product data based on subcategory presence
       if (selectedSubCategory == null || selectedSubCategory!.isEmpty) {
-        db.collection("PRODUCTS")
+        // Save to PRODUCTS collection
+        await db
+            .collection("PRODUCTS")
             .doc(productId)
             .set(addProduct, SetOptions(merge: true));
 
-        List<String> stockDocIds = [];
-        try {
-          QuerySnapshot stockSnapshot = await db.collection("STOCKS").get();
+        // Fetch stock document IDs
+        final stockSnapshot = await db.collection("STOCKS").get();
+        final stockDocIds = stockSnapshot.docs.map((doc) => doc.id).toList();
 
-          for (var doc in stockSnapshot.docs) {
-            stockDocIds.add(doc.id);
-          }
-
-          print("Fetched ${stockDocIds.length} stock document IDs");
-        } catch (e) {
-          print("Error fetching stock document IDs: $e");
-        }
-
-        Map<String, dynamic> regionProductData = {
+        // Prepare region product data
+        final regionProductData = {
           "NAME": productNameController.text,
           "PRODUCT_ID": productId,
+          "PRODUCT_CATEGORY_ID": selectedCategoryId,
+          "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
           "STOCK": 0,
-          "LAST_UPDATE": "",
+          "LAST_UPDATE": DateTime.now(),
         };
 
+        // Batch update stock documents
+        final batch = db.batch();
         for (String stockDocId in stockDocIds) {
-          await db
-              .collection("STOCKS")
-              .doc(stockDocId)
-              .collection("PRODUCTS")
-              .doc(productId)
-              .set(regionProductData);
+          batch.set(
+            db
+                .collection("STOCKS")
+                .doc(stockDocId)
+                .collection("PRODUCTS")
+                .doc(productId),
+            regionProductData,
+          );
         }
-
-        print("Product stored in PRODUCTS collection with STOCKS");
-
+        await batch.commit();
       } else {
-        db.collection("SUBCATEGORY_PRODUCTS")
+        // Save to SUBCATEGORY_PRODUCTS collection
+        await db
+            .collection("SUBCATEGORY_PRODUCTS")
             .doc(productId)
             .set(addProduct, SetOptions(merge: true));
-
-        print("Product stored in SUBCATEGORY_PRODUCTS collection");
       }
-    });
 
+      // Show success SnackBar
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Product added successfully!'),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
 
-    // Refresh UI
-    getAllProducts();
-    getProductCategories();
-    getProductsPriceByCategory();
+      // Refresh UI data
+      await Future.wait([
 
-    selectedProductImage = null;
+        getAllProducts(),
+        getProductCategories(),
+        getProductsPriceByCategory(),
+      ]);
 
-    isAddProductLoading = false;
-    notifyListeners();
+      // Reset state before navigation
+      selectedProductImage = null;
+      isAddProductLoading = false;
+      notifyListeners();
+
+      // Delay navigation to allow SnackBar to display
+      if (context.mounted) {
+        await Future.delayed(const Duration(seconds: 1)); // Match SnackBar duration
+        if (context.mounted) {
+
+          finish(context);
+          clearForm();// Or Navigator.pop(context)
+        }
+      }
+    } catch (e) {
+      print("Error adding product: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to add product: $e'),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+      isAddProductLoading = false;
+      notifyListeners();
+    }
   }
 
   // product image pick Function..........
@@ -3406,6 +3463,7 @@ class AdminProvider with ChangeNotifier {
 
 // Controller getters
   TextEditingController getPriceController(String regionId) {
+    print(regionId+"ffffffffffff");
     _regionalControllers.putIfAbsent(regionId, () =>
     {
       'price': TextEditingController(),
@@ -3467,9 +3525,13 @@ class AdminProvider with ChangeNotifier {
     }
     return '';
   }
-
+  bool _isUpdating = false;
+  bool get isUpdating => _isUpdating;
   // edit products........
-  Future<void> editProductDetails(String productId) async {
+  Future<void> editProductDetails(String productId,BuildContext context) async {
+    if (_isUpdating) return; // Prevent multiple calls
+    _isUpdating = true;
+    notifyListeners();
     try {
       // Step 1: Get category ID from selected category name
       String selectedCategoryId = '';
@@ -3520,13 +3582,28 @@ class AdminProvider with ChangeNotifier {
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
         "PRODUCT_PRICE": productPrices, // ✅ Corrected this line
       });
-
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Product edited successfully!'),
+          backgroundColor: Colors.green,
+          behavior: SnackBarBehavior.floating,
+          duration: Duration(seconds: 2),
+        ),
+      );
       await getAllProducts();
       print("Product updated successfully!");
+      if (context.mounted) {
+        await Future.delayed(const Duration(seconds: 1)); // Match SnackBar duration
+        if (context.mounted) {
+          finish(context); // Or Navigator.pop(context)
+          finish(context); // Or Navigator.pop(context)
+        }
+      }
+
     } catch (e) {
       print('Error updating product: $e');
     }
-
+    _isUpdating = false;
     notifyListeners();
   }
 
@@ -3543,39 +3620,42 @@ class AdminProvider with ChangeNotifier {
       petBottlesLocationPrices.clear();
       fiveGallonLocationPrices.clear();
 
-      // Get all products.............
       var productPriceData = await db
           .collection("PRODUCTS")
           .orderBy('PRODUCT_ID', descending: true)
           .get();
 
+      print("Number of documents: ${productPriceData.docs.length}");
+
       if (productPriceData.docs.isNotEmpty) {
         for (var doc in productPriceData.docs) {
           Map<String, dynamic> productData = doc.data();
-
           String productId = productData['PRODUCT_ID'] ?? '';
-
           Map<String, dynamic> priceData = productData['PRODUCT_PRICE'] ?? {};
 
-          // Create location price objects with proper null checking
           LocationPrice getPriceForLocation(String location) {
             var locationData = priceData[location] ?? {};
-
-            return LocationPrice(
-                locationData['OFF_PRICE']?.toString() ?? '0.0',
-                locationData['PRICE']?.toString() ?? '0.0',
-                locationData['OFFER_PRICE']?.toString() ?? '0.0');
+            String offPrice = (locationData['OFF_PRICE'] ?? 0.0)
+                .toStringAsFixed(2);
+            String price = (locationData['PRICE'] ?? 0.0).toStringAsFixed(2);
+            String offerPrice = (locationData['OFFER_PRICE'] ?? 0.0)
+                .toStringAsFixed(2);
+            return LocationPrice(offPrice, price, offerPrice);
           }
 
           LocationPrices prices = LocationPrices(
-              dubai: getPriceForLocation('Dubai'),
-              abuDhabi: getPriceForLocation('Abu Dhabi'),
-              alAin: getPriceForLocation('Al Ain'),
-              sharjah: getPriceForLocation('Sharjah'),
-              ajman: getPriceForLocation('Ajman'));
+            dubai: getPriceForLocation('Dubai'),
+            abuDhabi: getPriceForLocation('Abu Dhabi'),
+            alAin: getPriceForLocation('Al Ain'),
+            sharjah: getPriceForLocation('Sharjah'),
+            ajman: getPriceForLocation('Ajman'),
+          );
 
-          // Add to the appropriate list in the same order as products
-          switch (productData['PRODUCT_CATEGORY_NAME']) {
+          String category = productData['PRODUCT_CATEGORY_NAME'] ?? '';
+          print(
+              "Product ID: $productId, Category: $category, Prices: $prices"); // Added for tracing
+
+          switch (category) {
             case 'Accessories':
               accessoriesLocationPrices.add(prices);
               break;
@@ -3585,13 +3665,20 @@ class AdminProvider with ChangeNotifier {
             case 'Five Gallon Bottle':
               fiveGallonLocationPrices.add(prices);
               break;
+            default:
+              print("Unknown category: $category");
           }
         }
 
+        print("Accessories Prices: $accessoriesLocationPrices");
+        print("Pet Bottles Prices: $petBottlesLocationPrices");
+        print("Five Gallon Prices: $fiveGallonLocationPrices");
+
         notifyListeners();
       }
-    } catch (error) {
+    } catch (error, stackTrace) {
       print("Error fetching products: $error");
+      print("Stack trace: $stackTrace");
     }
   }
 
@@ -3732,6 +3819,21 @@ class AdminProvider with ChangeNotifier {
       Future.microtask(() {
         db.collection("PRODUCTS").doc(productId).delete();
       });
+      await Future.wait([
+
+        getAllProducts(),
+        getProductCategories(),
+        getProductsPriceByCategory(),
+      ]);
+      // Delay navigation to allow SnackBar to display
+      if (context.mounted) {
+        await Future.delayed(const Duration(seconds: 1)); // Match SnackBar duration
+        if (context.mounted) {
+          finish(context);
+          finish(context);// Or Navigator.pop(context)
+        }
+      }
+
 
       notifyListeners();
     }
@@ -6289,6 +6391,213 @@ class AdminProvider with ChangeNotifier {
       return false;
     }
   }
+
+  List<PhoneOrderModelAdmin>adminPhoneOrdersList=[];
+  List<PhoneOrderModelAdmin>filterAdminPhoneOrdersList=[];
+
+
+  bool isLoadingPhoneOrder=false;
+  String _selectedStatus = "Pending"; // Default to "Pending" to match your initial filter
+  String get selectedStatus => _selectedStatus;
+
+
+
+  fetchAllPhoneOrdersForAdmin( ) async {
+    print("Admin fetching phone orders for status: ");
+    isLoadingPhoneOrder = true;
+    adminPhoneOrdersList.clear();
+    filterAdminPhoneOrdersList.clear();
+    // notifyListeners(); // Show loader
+
+    DateTime now = DateTime.now();
+    DateTime firstDate = DateTime(now.year, now.month, now.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    try {
+      final querySnapshot;
+      String dateField = "";
+
+
+      querySnapshot = await db
+          .collection("PHONE_ORDERS")
+          // .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+          // .where(dateField, isGreaterThanOrEqualTo: firstDate)
+          // .where(dateField, isLessThanOrEqualTo: endDate)
+          // .orderBy(dateField, descending: true)
+          .get();
+
+      print("Fetched ${querySnapshot.docs.length} orders");
+
+      for (var element in querySnapshot.docs) {
+        Map<dynamic, dynamic> map = element.data();
+
+        DateTime orderDate = map['ORDER_BY_DATE'] != null
+            ? (map['ORDER_BY_DATE'] as Timestamp).toDate()
+            : DateTime.now();
+
+        DateTime dateTime = map[dateField] != null
+            ? (map[dateField] as Timestamp).toDate()
+            : DateTime.now();
+
+        adminPhoneOrdersList.add(PhoneOrderModelAdmin(
+          map["PHONE_ORDER_ID"] ?? "",
+          map["CUSTOMER_ID"] ?? "",
+          map["CUSTOMER_NAME"] ?? "",
+          map["CUSTOMER_CATEGORY"] ?? "",
+          map["CUSTOMER_PHONE"] ?? "",
+          map["PHONE_ORDER_STATUS"] ?? "",
+          map["REGION"] ?? "",
+          map["REGION_ID"] ?? "",
+          map["BUILDING_NAME"] ?? "",
+          map["BUILDING_NUMBER"] ?? "",
+          map["BUILDING_ID"] ?? "",
+          map["ROOM_NUMBER"] ?? "",
+          map["ROUTE_NUMBER"] ?? "",
+          map["FLOOR"] ?? "",
+          map["DELIVERY_TIME"] ?? "",
+          map["CUSTOMER_STATUS"] ?? "",
+          map["DND_STATUS"] ?? "",
+          orderDate,
+          map['FIVE_GALLON_BOTTLE'] ?? 0,
+          (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+          map["REASON"] ?? '',
+          map["CANCELLATION_TYPE"] ?? '',
+          dateTime,
+          map["WHATSAPP"] ?? '',
+          map["LOCATION"] ?? '',
+          map["BUILDING_STREET"] ?? '',
+          map["EMAIL"] ?? '',
+          map["MAIN_ROAD"] ?? '',
+          map["ADDED_BY"] ?? '',
+          map["LATITUDE"]?.toString() ?? '',
+          map["LONGITUDE"]?.toString() ?? '',
+          map["ORDER_BY_NAME"]?.toString() ?? '',
+          map["ORDER_BY_DESIGNATION"]?.toString() ?? '',
+          map["DSR_BOTTLE"] ?? 0,
+        ));
+      }
+
+      filterAdminPhoneOrdersList = adminPhoneOrdersList;
+      print("Final list count: ${adminPhoneOrdersList.length}");
+    } catch (e) {
+      print("Error in admin fetch: $e");
+    }
+
+    isLoadingPhoneOrder = false;
+    notifyListeners();
+  }
+  int selectedPhoneOrderStatusIndex = 0;
+  int selectedCityIndex = 0;
+
+  String selectedStatusNew = "Pending";
+  String selectedCitys = "All";
+
+  void setSelectedPhoneOrderStatusIndex(int index, String status) {
+    selectedPhoneOrderStatusIndex = index;
+    selectedStatusNew = status.toUpperCase().trim(); // important
+    filterPhoneOrdersByCityAndStatus();
+    notifyListeners(); // combined filter
+  }
+
+  void setSelectedCityIndex(int index, String city) {
+    selectedCityIndex = index;
+    selectedCitys = city.trim(); // important
+    filterPhoneOrdersByCityAndStatus();
+    notifyListeners(); // combined filter
+  }
+  void filterPhoneOrdersByCityAndStatus() {
+    filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
+      final region = (order.region ?? "").trim().toLowerCase();
+      final status = (order.phoneOrderStatus ?? "").trim().toUpperCase();
+
+      final matchesCity = selectedCitys == "All" ||
+          region == selectedCitys.toLowerCase();
+
+      final matchesStatus =
+          status == selectedStatusNew;
+
+      return matchesCity && matchesStatus;
+    }).toList();
+
+    notifyListeners();
+  }
+
+  void filterPhoneOrders() {
+    filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
+      print(order.region+"djgdlkfj");
+      final cityMatch = selectedCity == "All" || order.region.toLowerCase() == selectedCity.toLowerCase();
+      final statusMatch = order.phoneOrderStatus.toLowerCase() == selectedStatus.toLowerCase();
+      return cityMatch && statusMatch;
+    }).toList();
+
+    notifyListeners();
+  }
+
+    void filterPhoneOrdersByStatus(String status) {
+    print(status+"fsahdgh");
+
+    filterAdminPhoneOrdersList = adminPhoneOrdersList
+        .where((order) => order.phoneOrderStatus.toString().toUpperCase() == status.toUpperCase())
+        .toList();
+
+    notifyListeners();
+  }
+  // void setSelectedStatus(String status) {
+  //   _selectedStatus = status;
+  //   notifyListeners();
+  // }
+
+
+
+  Map<String, int> getStatusCounts() {
+    Map<String, int> counts = {
+      'Pending': 0,
+      'Delivered': 0,
+      'Cancelled': 0,
+      'Rescheduled': 0,
+    };
+
+    for (var order in adminPhoneOrdersList) {
+      String status = order.phoneOrderStatus;
+      if (counts.containsKey(status)) {
+        counts[status] = counts[status]! + 1;
+      }
+    }
+
+    return counts;
+  }
+
+  void applyFilters() {
+    List<PhoneOrderModelAdmin> filteredList = adminPhoneOrdersList;
+
+    // Filter by city
+    if (selectedCity != "All") {
+      filteredList = filteredList.where((order) =>
+      order.region.toLowerCase() == selectedCity.toLowerCase()
+      ).toList();
+    }
+
+    // Filter by status
+    if (selectedStatus != "All") {
+      filteredList = filteredList.where((order) =>
+      order.phoneOrderStatus.toLowerCase() == selectedStatus.toLowerCase()
+      ).toList();
+    }
+
+    filterAdminPhoneOrdersList = filteredList;
+    print("Filtered list count: ${filterAdminPhoneOrdersList.length}");
+  }
+  void setSelectedCity(String city) {
+    _selectedCity = city; // Assuming you have this property
+    applyFilters();
+    notifyListeners();
+  }
+  void updateFilters() {
+    applyFilters();
+    notifyListeners();
+  }
+
+
 
 
 
