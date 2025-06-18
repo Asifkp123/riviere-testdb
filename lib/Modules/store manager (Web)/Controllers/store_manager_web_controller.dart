@@ -4131,6 +4131,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   DocumentSnapshot? lastInventoryReportDoc;
   bool hasMoreInventoryReports = true;
   bool isLoadingInventoryReports = false;
+  List<DocumentSnapshot> inventoryInPageSnapshots = [];
+  List<DocumentSnapshot> inventoryOutPageSnapshots = [];
 
   Future<List<List<String>>> getInventoryInOutReports(
       String status, {
@@ -4158,11 +4160,21 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where('INVENTORY_STATUS', isEqualTo: status)
           .where('REGION_ID', isEqualTo: staffRegionId)
           .orderBy('ADDED_DATE', descending: true)
-          .limit(1);
+          .limit(10); // Set to appropriate page size
 
-      // Paginate using startAfterDocument
+      // Determine snapshot history list
+      List<DocumentSnapshot> pageSnapshotList =
+      status == 'Inventory In' ? inventoryInPageSnapshots : inventoryOutPageSnapshots;
+
+      // Paginate forward
       if ((isNextPage || isJump) && lastInventoryReportDoc != null) {
         query = query.startAfterDocument(lastInventoryReportDoc!);
+      }
+      // Paginate backward
+      else if (!isNextPage && isJump && pageSnapshotList.length >= 2) {
+        // Go to previous page's first document
+        final prevDoc = pageSnapshotList[pageSnapshotList.length - 2];
+        query = query.startAtDocument(prevDoc);
       }
 
       QuerySnapshot querySnapshot = await query.get();
@@ -4171,11 +4183,19 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Pagination control
       if (docs.isNotEmpty) {
         lastInventoryReportDoc = docs.last;
+
+        // Only push the first doc of this page if navigating forward
+        if (isNextPage || (!isNextPage && !isJump)) {
+          pageSnapshotList.add(docs.first);
+        } else if (!isNextPage && isJump && pageSnapshotList.length > 1) {
+          // If moving back, remove the last snapshot
+          pageSnapshotList.removeLast();
+        }
       } else {
         hasMoreInventoryReports = false;
       }
 
-      // Clear previous rows if not paginating
+      // Clear rows if not paginating
       if (!isNextPage && !isJump) {
         if (status == 'Inventory In') {
           inventoryInRows.clear();
@@ -4187,7 +4207,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       List<List<String>> rows = [];
 
       for (var doc in docs) {
-        print(doc.id+' FKNFERJKFE ');
+        print(doc.id + ' FKNFERJKFE ');
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         DateTime documentDate = (data['ADDED_DATE'] as Timestamp).toDate();
 
@@ -4236,13 +4256,12 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Append rows to correct list
       if (status == 'Inventory In') {
         inventoryInRows.addAll(rows);
-        print(inventoryInRows.length.toString()+' FKMRMFKRFn  ');
+        print(inventoryInRows.length.toString() + ' FKMRMFKRFn  ');
       } else if (status == 'Inventory Out') {
         inventoryOutRows.addAll(rows);
       }
 
       notifyListeners();
-
       return rows;
     } catch (e) {
       print('Error fetching $status reports: $e');
@@ -4251,6 +4270,29 @@ class StoreManagerWebProvider with ChangeNotifier {
       isLoadingInventoryReports = false;
     }
   }
+
+  Future<void> calculateTotalPages() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? staffRegionId = prefs.getString('staffRegionId');
+
+    try {
+      final countSnapshot = await db
+          .collection('STOCK_TRANSFER')
+          .where('ADDED_BY_TYPE', whereIn: ["Store Manager",'Store Operator'])
+          .where('REGION_ID', isEqualTo: staffRegionId)
+          .count()
+          .get();
+
+      int? totalDocs = countSnapshot.count;
+      totalPageStoremanager = (totalDocs! / perPageLimit).ceil();
+
+      print('📄 Total documents: $totalDocs → Total pages: $totalPageStoremanager');
+      notifyListeners();
+    } catch (e) {
+      print('❌ Error getting document count: $e');
+    }
+  }
+
 
   // Routes.....
 
@@ -8406,35 +8448,48 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-  void goToNextPage() {
-    print(selectedFilter+' KFJERKFERF ');
+  Future<void> goToNextPage() async {
+    print('$selectedFilter KFJERKFERF');
+
     if (currentPage < totalPageStoremanager) {
       currentPage++;
-      switch(selectedFilter){
+
+      switch (selectedFilter) {
         case 'All':
-          fetchAllStoreTransferReport(isNextPage: true);
+          await fetchAllStoreTransferReport(isNextPage: true); // ✅ make sure this supports pageSnapshots internally
           break;
-        case 'Inventory In'  :
-
+        case 'Inventory In':
+          await getInventoryInOutReports(
+            'Inventory In',
+            isNextPage: true,
+          );
           break;
-
-
+        case 'Inventory Out':
+          await getInventoryInOutReports(
+            'Inventory Out',
+            isNextPage: true,
+          );
+          break;
       }
 
       notifyListeners();
     }
   }
 
-  void goToPreviousPage() {
+  Future<void> goToPreviousPage() async {
     if (currentPage > 1) {
       currentPage--;
       lastDocument = currentPage == 1 ? null : pageSnapshots[currentPage - 2];
-      switch(selectedFilter){
+      switch (selectedFilter) {
         case 'All':
           fetchAllStoreTransferReport(isNextPage: true);
           break;
-
-
+        case 'Inventory In':
+          await getInventoryInOutReports(
+            'Inventory In',
+            isNextPage: true,
+          );
+          break;
       }
 
       notifyListeners();
@@ -8758,14 +8813,14 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   int totalPageStoremanager=0;
   int perPageLimit=5;
-  Future<void> calculateTotalPages() async {
+  Future<void> calculateTotalPagesInvetry(String status) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
 
     try {
-      final countSnapshot = await db
+      final countSnapshot = await  db
           .collection('STOCK_TRANSFER')
-          .where('ADDED_BY_TYPE', whereIn: ["Store Manager",'Store Operator'])
+          .where('INVENTORY_STATUS', isEqualTo: status)
           .where('REGION_ID', isEqualTo: staffRegionId)
           .count()
           .get();
