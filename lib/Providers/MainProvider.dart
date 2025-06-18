@@ -2830,5 +2830,33 @@ class MainProvider with ChangeNotifier {
         Navigator.pop(context);
       });
     }
+
   }
+
+
+
+  ValueNotifier<String?> selectedCategoryNotifier = ValueNotifier<String?>( null);
+  ValueNotifier<String?> selectedSecondNotifier = ValueNotifier<String?>( null);
+
+  List<String> firstDropDownList = ["Call Back","Assigned to Call Center","Cancelled Orders"];
+
+  int selectedFirstTabIndex = 0;
+  int selectedTabIndex = 0;
+
+
+  setFirstFilter(String category){
+    selectedCategoryNotifier.value = category;
+    notifyListeners();
+
+  }
+
+
+  setSecondFilter(String category,int index){
+    selectedTabIndex= index;
+    selectedSecondNotifier.value = category;
+
+    notifyListeners();
+
+  }
+
 }
