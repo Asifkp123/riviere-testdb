@@ -369,16 +369,16 @@ notifyListeners();
      notifyListeners();
      return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
    }
-   Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate) async {
+   Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate,String routeNumber) async {
      buildingCustomersCount=0;
-     filterSalesBuildingsData = await fetchCompletedBuildingFloorEnquiry(startDate,endDate);
+     filterSalesBuildingsData = await fetchCompletedBuildingFloorEnquiry(startDate,endDate,routeNumber);
      buildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
          return floorTotal + floor.enquiries.length;});})?? 0;
      notifyListeners();
      debugPrint("buildingCustomersCount : $buildingCustomersCount");
    }
-   Future<BuildingsData> fetchCompletedBuildingFloorEnquiry(var startDate, var endDate) async {
+   Future<BuildingsData> fetchCompletedBuildingFloorEnquiry(var startDate, var endDate,String routeNumber) async {
      isBuildingLoad = true;
      notifyListeners();
 
@@ -386,6 +386,7 @@ notifyListeners();
 
      final querySnapshot = await db.collection('CUSTOMERS')
          .where("DELIVERY_DAY", isEqualTo: today)
+         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
          .get();
 
      List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {

@@ -70,7 +70,9 @@ class CustomTabBar extends StatelessWidget {
                   text: "Completed",
                   fontSize: font12,
                   text1: listLength,
-                  onPressed: () {
+                  onPressed: () async {
+                    final prefs = await SharedPreferences.getInstance();
+                    String? route =  prefs.getString('route');
                     salesmanPro.buildingSearchClear();
                     homeProvider.selectCategory("Completed");
                     onCategorySelected("Completed");
@@ -80,7 +82,7 @@ class CustomTabBar extends StatelessWidget {
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                     String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                     salesmanPro.updateHomeDate(formattedDate,day);
-                    salesmanPro.fetchRequiredBottlesForCompleteBuilding(firstDate,endDate);
+                    salesmanPro.fetchRequiredBottlesForCompleteBuilding(firstDate,endDate,route!);
                   },
                   backgroundColor: homeProvider.selectedStatusCategory == "Completed"
                       ? blue3F9D

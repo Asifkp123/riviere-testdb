@@ -71,7 +71,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                                 }
                                                 break;
                                               case "Completed":
-                                                await salesManPro.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate);
+                                                await salesManPro.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate,route);
                                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   salesManPro.collapseAllBuildings();
                                                 }
