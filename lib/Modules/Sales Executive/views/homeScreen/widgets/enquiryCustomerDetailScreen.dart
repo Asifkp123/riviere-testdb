@@ -642,6 +642,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
             //                       onPressed: () {
             //                         if(provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty){
             //                           provider.updateFollowUpHistory(customerData,context);
+            //
             //                         }else{
             //                           ScaffoldMessenger.of(context).showSnackBar(
             //                             const SnackBar(
@@ -658,6 +659,8 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
             //     ],
             //   ),
             // ),
+            
+
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),

@@ -1379,9 +1379,9 @@ class SalesDetailsScreen extends StatelessWidget {
 
                                 if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.classification=="Corporate Customer"){
                                 // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
-
-                                  bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
-                                  if (isStockSufficient) {
+                                  salesManProvider.checkStockAndShowAlert(context);
+                                  // bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
+                                  // if (isStockSufficient) {
                                     final prefs = await SharedPreferences.getInstance();
                                     String? route =  prefs.getString('route');
                                     salesManProvider.decrementInStocks(route!);
@@ -1406,7 +1406,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                       back(context);
                                       callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
                                     });
-                                  }
+
 
                                 }else{
                                   salesExPro.showSnackbar(context, "Please select payment type");
