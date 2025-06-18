@@ -4131,6 +4131,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   DocumentSnapshot? lastInventoryReportDoc;
   bool hasMoreInventoryReports = true;
   bool isLoadingInventoryReports = false;
+  List<DocumentSnapshot> inventoryInPageSnapshots = [];
+  List<DocumentSnapshot> inventoryOutPageSnapshots = [];
 
   Future<List<List<String>>> getInventoryInOutReports(
       String status, {
@@ -4158,11 +4160,21 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where('INVENTORY_STATUS', isEqualTo: status)
           .where('REGION_ID', isEqualTo: staffRegionId)
           .orderBy('ADDED_DATE', descending: true)
-          .limit(1);
+          .limit(perPageLimit); // Set to appropriate page size
 
-      // Paginate using startAfterDocument
+      // Determine snapshot history list
+      List<DocumentSnapshot> pageSnapshotList =
+      status == 'Inventory In' ? inventoryInPageSnapshots : inventoryOutPageSnapshots;
+
+      // Paginate forward
       if ((isNextPage || isJump) && lastInventoryReportDoc != null) {
         query = query.startAfterDocument(lastInventoryReportDoc!);
+      }
+      // Paginate backward
+      else if (!isNextPage && isJump && pageSnapshotList.length >= 2) {
+        // Go to previous page's first document
+        final prevDoc = pageSnapshotList[pageSnapshotList.length - 2];
+        query = query.startAtDocument(prevDoc);
       }
 
       QuerySnapshot querySnapshot = await query.get();
@@ -4171,23 +4183,32 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Pagination control
       if (docs.isNotEmpty) {
         lastInventoryReportDoc = docs.last;
+
+        // Only push the first doc of this page if navigating forward
+        if (isNextPage || (!isNextPage && !isJump)) {
+          pageSnapshotList.add(docs.first);
+        } else if (!isNextPage && isJump && pageSnapshotList.length > 1) {
+          // If moving back, remove the last snapshot
+          pageSnapshotList.removeLast();
+        }
       } else {
         hasMoreInventoryReports = false;
       }
 
-      // Clear previous rows if not paginating
-      if (!isNextPage && !isJump) {
-        if (status == 'Inventory In') {
-          inventoryInRows.clear();
-        } else {
-          inventoryOutRows.clear();
-        }
+      // Clear rows if not paginating
+// Clear rows if not paginating
+      // ✅ Clear rows on ANY navigation (next, previous, jump, etc.)
+      if (status == 'Inventory In') {
+        inventoryInRows.clear();
+      } else {
+        inventoryOutRows.clear();
       }
+
 
       List<List<String>> rows = [];
 
       for (var doc in docs) {
-        print(doc.id+' FKNFERJKFE ');
+        print(doc.id + ' FKNFERJKFE ');
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         DateTime documentDate = (data['ADDED_DATE'] as Timestamp).toDate();
 
@@ -4236,13 +4257,12 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Append rows to correct list
       if (status == 'Inventory In') {
         inventoryInRows.addAll(rows);
-        print(inventoryInRows.length.toString()+' FKMRMFKRFn  ');
-      } else if (status == 'Inventory Out') {
+        print(inventoryInRows.length.toString() + ' FKMRMFKRFn  ');
+      } else if (status == 'Inventory Out'||status == 'OUT') {
         inventoryOutRows.addAll(rows);
       }
 
       notifyListeners();
-
       return rows;
     } catch (e) {
       print('Error fetching $status reports: $e');
@@ -4251,6 +4271,29 @@ class StoreManagerWebProvider with ChangeNotifier {
       isLoadingInventoryReports = false;
     }
   }
+
+  Future<void> calculateTotalPages() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? staffRegionId = prefs.getString('staffRegionId');
+
+    try {
+      final countSnapshot = await db
+          .collection('STOCK_TRANSFER')
+          .where('ADDED_BY_TYPE', whereIn: ["Store Manager",'Store Operator'])
+          .where('REGION_ID', isEqualTo: staffRegionId)
+          .count()
+          .get();
+
+      int? totalDocs = countSnapshot.count;
+      totalPageStoremanager = (totalDocs! / perPageLimit).ceil();
+
+      print('📄 Total documents: $totalDocs → Total pages: $totalPageStoremanager');
+      notifyListeners();
+    } catch (e) {
+      print('❌ Error getting document count: $e');
+    }
+  }
+
 
   // Routes.....
 
@@ -5111,55 +5154,85 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 // ware house.........
 
-  Future<List<List<String>>> getWareHouseTransferReports({
+// Inside your provider class
+  DocumentSnapshot? lastDocument;
+  bool hasMoreWareHouseDocs = true;
+  int pageSize = 10;
+  List<DocumentSnapshot> warehousePageSnapshots = [];
+
+  Future<void> getWareHouseTransferReports({
     String? productId,
     DateTime? fromDate,
     DateTime? toDate,
+    bool isNextPage = false,
+    bool isJump = false,
+    bool isPreviousPage = false, // ← Added for backward pagination
   }) async {
+    // ✅ Always clear current rows for new page
+    wareHouseRow.clear();
+
+    if (!hasMoreWareHouseDocs && isNextPage) return;
+
+    // Handle page reset if fresh load
+    if (!isNextPage && !isPreviousPage && !isJump) {
+      lastDocument = null;
+      hasMoreWareHouseDocs = true;
+      currentPageWareHouse = 1;
+      warehousePageSnapshots.clear();
+    }
+
     Query query = FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
-        .where("TYPE", isEqualTo: 'wareHouse');
+        .where("TYPE", isEqualTo: 'wareHouse')
+        .orderBy("ADDED_DATE", descending: true)
+        .limit(pageSize);
 
+    // Pagination logic
+    if (isNextPage && warehousePageSnapshots.isNotEmpty) {
+      query = query.startAfterDocument(warehousePageSnapshots.last);
+    } else if (isPreviousPage && warehousePageSnapshots.length >= 2) {
+      final prevDoc = warehousePageSnapshots[warehousePageSnapshots.length - 2];
+      query = query.startAtDocument(prevDoc);
+      warehousePageSnapshots.removeLast(); // Remove current page snapshot
+    }
 
     QuerySnapshot stockTransferSnapshot = await query.get();
+    final docs = stockTransferSnapshot.docs;
 
-    List<QueryDocumentSnapshot> combinedDocs = stockTransferSnapshot.docs;
-    List<List<String>> wareHouseRow = [];
+    if (docs.isEmpty) {
+      hasMoreWareHouseDocs = false;
+      notifyListeners();
+      return;
+    }
 
-    for (var doc in combinedDocs) {
+    // 🔄 Save snapshot only when going forward or first time
+    if (!isPreviousPage && docs.isNotEmpty) {
+      warehousePageSnapshots.add(docs.first);
+    }
+
+    lastDocument = docs.last;
+
+    for (var doc in docs) {
       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
       DateTime addedDate = data['ADDED_DATE'] is Timestamp
           ? (data['ADDED_DATE'] as Timestamp).toDate()
-          : DateTime.tryParse(
-          data['ADDED_DATE']?.toString() ?? DateTime.now().toString())
-          ?? DateTime.now();
+          : DateTime.tryParse(data['ADDED_DATE']?.toString() ?? '') ?? DateTime.now();
 
-
-      if (fromDate != null && addedDate.isBefore(fromDate)) {
-        continue;
-      }
+      if (fromDate != null && addedDate.isBefore(fromDate)) continue;
 
       if (toDate != null) {
-        DateTime endDate = DateTime(
-            toDate.year, toDate.month, toDate.day, 23, 59, 59);
-        if (addedDate.isAfter(endDate)) {
-          continue;
-        }
+        DateTime endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+        if (addedDate.isAfter(endDate)) continue;
       }
 
       String transferTo = data['TRANSFER_TO'] ?? '';
-      final timeFormatter = DateFormat(
-          'HH:mm'); // Format as HH:mm (24-hour) or use 'hh:mm a' for 12-hour with AM/PM
-      String formattedDate = DateFormat('yyyy/MM/dd').format(
-          addedDate); // Consistent date format
-      String formattedTime = timeFormatter.format(addedDate);
-
+      String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
+      String formattedTime = DateFormat('HH:mm').format(addedDate);
 
       int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
       int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
-
 
       if (productId == null || productId == "5_GALLON_BOTTLE") {
         wareHouseRow.add([
@@ -5172,16 +5245,10 @@ class StoreManagerWebProvider with ChangeNotifier {
         ]);
       }
 
-      // Process other products
       List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
       for (var product in otherProducts) {
         String productID = product['productId'] ?? '';
-
-        // Apply product filter
-        if (productId != null && productId != "5_GALLON_BOTTLE" &&
-            productId != productID) {
-          continue;
-        }
+        if (productId != null && productId != "5_GALLON_BOTTLE" && productId != productID) continue;
 
         int quantity = product['quantity'] ?? 0;
         String transferType = product['transferType'] ?? '';
@@ -5198,10 +5265,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
     }
 
-    this.wareHouseRow = wareHouseRow;
     notifyListeners();
-
-    return wareHouseRow;
   }
 
 
@@ -8258,7 +8322,6 @@ class StoreManagerWebProvider with ChangeNotifier {
   var outputTimeFormate = DateFormat("h:mm a");
   List<List<String>> allRows = [];
   List<AllStoreDetailModel> allStoreTransferList=[];
-  DocumentSnapshot? lastDocument;
   bool hasMore = true;
   bool loaderBool=false;
   List<DocumentSnapshot> pageSnapshots = [];
@@ -8276,7 +8339,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         .where('REGION_ID', isEqualTo: staffRegionId)
         .where('ADDED_BY_TYPE', whereIn: ["Store Manager",'Store Operator'])
         .orderBy('ADDED_DATE', descending: true)
-        .limit(5); // 🔁 You may increase this from 1 to 10 or 20 for real pagination
+        .limit(perPageLimit); // 🔁 You may increase this from 1 to 10 or 20 for real pagination
 
     // 🔁 Decide the query start point
     if ((isNextPage || isJump) && lastDocument != null) {
@@ -8406,41 +8469,52 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-  void goToNextPage() {
-    print(selectedFilter+' KFJERKFERF ');
+  Future<void> goToNextPage() async {
     if (currentPage < totalPageStoremanager) {
       currentPage++;
-      switch(selectedFilter){
+
+      switch (selectedFilter) {
         case 'All':
-          fetchAllStoreTransferReport(isNextPage: true);
+          await fetchAllStoreTransferReport(isNextPage: true);
           break;
-        case 'Inventory In'  :
-
+        case 'Inventory In':
+          await getInventoryInOutReports('Inventory In', isNextPage: true);
           break;
-
-
+        case 'Inventory Out':
+          await getInventoryInOutReports('Inventory Out', isNextPage: true);
+          break;
       }
 
       notifyListeners();
     }
   }
 
-  void goToPreviousPage() {
+  Future<void> goToPreviousPage() async {
     if (currentPage > 1) {
       currentPage--;
-      lastDocument = currentPage == 1 ? null : pageSnapshots[currentPage - 2];
-      switch(selectedFilter){
+
+      switch (selectedFilter) {
         case 'All':
-          fetchAllStoreTransferReport(isNextPage: true);
+          lastDocument = currentPage == 1 ? null : pageSnapshots[currentPage - 2];
+          await fetchAllStoreTransferReport(isNextPage: true);
           break;
-
-
+        case 'Inventory In':
+          lastInventoryReportDoc = currentPage == 1
+              ? null
+              : inventoryInPageSnapshots[currentPage - 2];
+          await getInventoryInOutReports('Inventory In', isNextPage: true);
+          break;
+        case 'Inventory Out':
+          lastInventoryReportDoc = currentPage == 1
+              ? null
+              : inventoryOutPageSnapshots[currentPage - 2];
+          await getInventoryInOutReports('Inventory Out', isNextPage: true);
+          break;
       }
 
       notifyListeners();
     }
   }
-
   void jumpToPage(int page) {
     if (page >= 1 && page <= totalPageStoremanager) {
       currentPage = page;
@@ -8756,16 +8830,17 @@ class StoreManagerWebProvider with ChangeNotifier {
     });
   }
 
-  int totalPageStoremanager=0;
-  int perPageLimit=5;
-  Future<void> calculateTotalPages() async {
+  int perPageLimit = 10;
+  int totalPageStoremanager = 0;
+
+  Future<void> calculateTotalPagesInvetry(String status) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
 
     try {
       final countSnapshot = await db
           .collection('STOCK_TRANSFER')
-          .where('ADDED_BY_TYPE', whereIn: ["Store Manager",'Store Operator'])
+          .where('INVENTORY_STATUS', isEqualTo: status)
           .where('REGION_ID', isEqualTo: staffRegionId)
           .count()
           .get();
@@ -8778,6 +8853,124 @@ class StoreManagerWebProvider with ChangeNotifier {
     } catch (e) {
       print('❌ Error getting document count: $e');
     }
+  }
+
+
+  Future<void> goToPreviousPageForInventoryReports() async {
+    if (currentPage > 1) {
+      currentPage--;
+
+      switch (selectedFilter) {
+        case 'Inventory In':
+          lastInventoryReportDoc = currentPage == 1
+              ? null
+              : inventoryInPageSnapshots[currentPage - 2];
+          await getInventoryInOutReports('Inventory In', isNextPage: true);
+          break;
+        case 'Inventory Out':
+          lastInventoryReportDoc = currentPage == 1
+              ? null
+              : inventoryOutPageSnapshots[currentPage - 2];
+          await getInventoryInOutReports('OUT', isNextPage: true);
+          break;
+      }
+
+      notifyListeners();
+    }
+  }
+  void jumpToPageForInventoryReports(int page) {
+    if (page >= 1 && page <= totalPageStoremanager) {
+      currentPage = page;
+
+      switch (selectedFilter) {
+        case 'Inventory In':
+          lastInventoryReportDoc =
+          page == 1 ? null : inventoryInPageSnapshots[page - 2];
+          getInventoryInOutReports('Inventory In', isNextPage: true);
+          break;
+        case 'Inventory Out':
+          lastInventoryReportDoc =
+          page == 1 ? null : inventoryOutPageSnapshots[page - 2];
+          getInventoryInOutReports('Inventory Out', isNextPage: true);
+          break;
+      }
+
+      notifyListeners();
+    }
+  }
+
+  Future<void> goToNextPageForInventoryReports() async {
+    if (currentPage < totalPageStoremanager) {
+      currentPage++;
+
+      switch (selectedFilter) {
+        case 'Inventory In':
+          await getInventoryInOutReports('Inventory In', isNextPage: true);
+          break;
+        case 'Inventory Out':
+          await getInventoryInOutReports('OUT', isNextPage: true);
+          break;
+      }
+
+      notifyListeners();
+    }
+  }
+
+  int currentPageWareHouse = 1;
+  int totalPageWareHouse = 1;
+
+  void setTotalPageWareHouse(int total) {
+    totalPageWareHouse = total;
+    notifyListeners();
+  }
+
+  void goToNextPageForWareHouseReports() {
+    if (currentPageWareHouse < totalPageWareHouse) {
+      currentPageWareHouse++;
+      notifyListeners();
+      getWareHouseTransferReports(isNextPage: true);
+    }
+  }
+
+  void goToPreviousPageForWareHouseReports() {
+    if (currentPageWareHouse > 1) {
+      currentPageWareHouse--;
+      notifyListeners();
+      getWareHouseTransferReports(isPreviousPage: true);
+    }
+  }
+  bool isWareHousePaginationReady = false;
+
+  Future<void> calculateTotalPagesWareHouseReports() async {
+    try {
+      Query query = FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where('ADDED_BY_TYPE', isEqualTo: 'Store Manager')
+          .where('TYPE', isEqualTo: 'wareHouse');
+
+      AggregateQuerySnapshot countSnapshot = await query.count().get();
+      int? totalDocs = countSnapshot.count;
+
+      totalPageWareHouse = (totalDocs! / pageSize).ceil();
+      isWareHousePaginationReady = true;
+      print('🏷️ Total warehouse docs: $totalDocs → Pages: $totalPageWareHouse');
+
+      notifyListeners();
+    } catch (e) {
+      print('❌ Error counting warehouse reports: $e');
+    }
+  }
+
+  int currentPageStoreManager = 1;
+  void setCurrentPageStoreManager(int page) {
+    currentPageStoreManager = page;
+    notifyListeners();
+    fetchAllStoreTransferReport(); // or a related function
+  }
+  void setCurrentPageWareHouse(int page) {
+    currentPageWareHouse = page;
+    notifyListeners();
+    getWareHouseTransferReports(isNextPage: false); // Reload warehouse data for selected page
   }
 
 
