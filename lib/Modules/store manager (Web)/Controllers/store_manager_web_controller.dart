@@ -5154,55 +5154,85 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 // ware house.........
 
-  Future<List<List<String>>> getWareHouseTransferReports({
+// Inside your provider class
+  DocumentSnapshot? lastDocument;
+  bool hasMoreWareHouseDocs = true;
+  int pageSize = 10;
+  List<DocumentSnapshot> warehousePageSnapshots = [];
+
+  Future<void> getWareHouseTransferReports({
     String? productId,
     DateTime? fromDate,
     DateTime? toDate,
+    bool isNextPage = false,
+    bool isJump = false,
+    bool isPreviousPage = false, // ← Added for backward pagination
   }) async {
+    // ✅ Always clear current rows for new page
+    wareHouseRow.clear();
+
+    if (!hasMoreWareHouseDocs && isNextPage) return;
+
+    // Handle page reset if fresh load
+    if (!isNextPage && !isPreviousPage && !isJump) {
+      lastDocument = null;
+      hasMoreWareHouseDocs = true;
+      currentPageWareHouse = 1;
+      warehousePageSnapshots.clear();
+    }
+
     Query query = FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
-        .where("TYPE", isEqualTo: 'wareHouse');
+        .where("TYPE", isEqualTo: 'wareHouse')
+        .orderBy("ADDED_DATE", descending: true)
+        .limit(pageSize);
 
+    // Pagination logic
+    if (isNextPage && warehousePageSnapshots.isNotEmpty) {
+      query = query.startAfterDocument(warehousePageSnapshots.last);
+    } else if (isPreviousPage && warehousePageSnapshots.length >= 2) {
+      final prevDoc = warehousePageSnapshots[warehousePageSnapshots.length - 2];
+      query = query.startAtDocument(prevDoc);
+      warehousePageSnapshots.removeLast(); // Remove current page snapshot
+    }
 
     QuerySnapshot stockTransferSnapshot = await query.get();
+    final docs = stockTransferSnapshot.docs;
 
-    List<QueryDocumentSnapshot> combinedDocs = stockTransferSnapshot.docs;
-    List<List<String>> wareHouseRow = [];
+    if (docs.isEmpty) {
+      hasMoreWareHouseDocs = false;
+      notifyListeners();
+      return;
+    }
 
-    for (var doc in combinedDocs) {
+    // 🔄 Save snapshot only when going forward or first time
+    if (!isPreviousPage && docs.isNotEmpty) {
+      warehousePageSnapshots.add(docs.first);
+    }
+
+    lastDocument = docs.last;
+
+    for (var doc in docs) {
       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
       DateTime addedDate = data['ADDED_DATE'] is Timestamp
           ? (data['ADDED_DATE'] as Timestamp).toDate()
-          : DateTime.tryParse(
-          data['ADDED_DATE']?.toString() ?? DateTime.now().toString())
-          ?? DateTime.now();
+          : DateTime.tryParse(data['ADDED_DATE']?.toString() ?? '') ?? DateTime.now();
 
-
-      if (fromDate != null && addedDate.isBefore(fromDate)) {
-        continue;
-      }
+      if (fromDate != null && addedDate.isBefore(fromDate)) continue;
 
       if (toDate != null) {
-        DateTime endDate = DateTime(
-            toDate.year, toDate.month, toDate.day, 23, 59, 59);
-        if (addedDate.isAfter(endDate)) {
-          continue;
-        }
+        DateTime endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+        if (addedDate.isAfter(endDate)) continue;
       }
 
       String transferTo = data['TRANSFER_TO'] ?? '';
-      final timeFormatter = DateFormat(
-          'HH:mm'); // Format as HH:mm (24-hour) or use 'hh:mm a' for 12-hour with AM/PM
-      String formattedDate = DateFormat('yyyy/MM/dd').format(
-          addedDate); // Consistent date format
-      String formattedTime = timeFormatter.format(addedDate);
-
+      String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
+      String formattedTime = DateFormat('HH:mm').format(addedDate);
 
       int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
       int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
-
 
       if (productId == null || productId == "5_GALLON_BOTTLE") {
         wareHouseRow.add([
@@ -5215,16 +5245,10 @@ class StoreManagerWebProvider with ChangeNotifier {
         ]);
       }
 
-      // Process other products
       List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
       for (var product in otherProducts) {
         String productID = product['productId'] ?? '';
-
-        // Apply product filter
-        if (productId != null && productId != "5_GALLON_BOTTLE" &&
-            productId != productID) {
-          continue;
-        }
+        if (productId != null && productId != "5_GALLON_BOTTLE" && productId != productID) continue;
 
         int quantity = product['quantity'] ?? 0;
         String transferType = product['transferType'] ?? '';
@@ -5241,10 +5265,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
     }
 
-    this.wareHouseRow = wareHouseRow;
     notifyListeners();
-
-    return wareHouseRow;
   }
 
 
@@ -8301,7 +8322,6 @@ class StoreManagerWebProvider with ChangeNotifier {
   var outputTimeFormate = DateFormat("h:mm a");
   List<List<String>> allRows = [];
   List<AllStoreDetailModel> allStoreTransferList=[];
-  DocumentSnapshot? lastDocument;
   bool hasMore = true;
   bool loaderBool=false;
   List<DocumentSnapshot> pageSnapshots = [];
@@ -8894,6 +8914,63 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       notifyListeners();
     }
+  }
+
+  int currentPageWareHouse = 1;
+  int totalPageWareHouse = 1;
+
+  void setTotalPageWareHouse(int total) {
+    totalPageWareHouse = total;
+    notifyListeners();
+  }
+
+  void goToNextPageForWareHouseReports() {
+    if (currentPageWareHouse < totalPageWareHouse) {
+      currentPageWareHouse++;
+      notifyListeners();
+      getWareHouseTransferReports(isNextPage: true);
+    }
+  }
+
+  void goToPreviousPageForWareHouseReports() {
+    if (currentPageWareHouse > 1) {
+      currentPageWareHouse--;
+      notifyListeners();
+      getWareHouseTransferReports(isPreviousPage: true);
+    }
+  }
+  bool isWareHousePaginationReady = false;
+
+  Future<void> calculateTotalPagesWareHouseReports() async {
+    try {
+      Query query = FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where('ADDED_BY_TYPE', isEqualTo: 'Store Manager')
+          .where('TYPE', isEqualTo: 'wareHouse');
+
+      AggregateQuerySnapshot countSnapshot = await query.count().get();
+      int? totalDocs = countSnapshot.count;
+
+      totalPageWareHouse = (totalDocs! / pageSize).ceil();
+      isWareHousePaginationReady = true;
+      print('🏷️ Total warehouse docs: $totalDocs → Pages: $totalPageWareHouse');
+
+      notifyListeners();
+    } catch (e) {
+      print('❌ Error counting warehouse reports: $e');
+    }
+  }
+
+  int currentPageStoreManager = 1;
+  void setCurrentPageStoreManager(int page) {
+    currentPageStoreManager = page;
+    notifyListeners();
+    fetchAllStoreTransferReport(); // or a related function
+  }
+  void setCurrentPageWareHouse(int page) {
+    currentPageWareHouse = page;
+    notifyListeners();
+    getWareHouseTransferReports(isNextPage: false); // Reload warehouse data for selected page
   }
 
 

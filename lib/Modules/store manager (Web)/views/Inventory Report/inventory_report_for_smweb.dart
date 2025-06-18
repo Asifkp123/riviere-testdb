@@ -436,6 +436,90 @@ class InventoryReportForSMWeb extends StatelessWidget {
     );
   }
 
+  Widget _buildPaginationWareHouseReports(BuildContext context) {
+    return Consumer<StoreManagerWebProvider>(
+      builder: (context, storeProvider, child) {
+        if (!storeProvider.isWareHousePaginationReady ||
+            storeProvider.totalPageWareHouse <= 1) {
+          return const SizedBox(); // or a spinner
+        }
+
+        int currentPage = storeProvider.currentPageWareHouse;
+        int totalPages = storeProvider.totalPageWareHouse;
+
+        int startPage = (currentPage - 2).clamp(1, totalPages);
+        int endPage = (currentPage + 2).clamp(1, totalPages);
+
+        if (currentPage <= 2) {
+          endPage = 5.clamp(1, totalPages);
+        } else if (currentPage >= totalPages - 1) {
+          startPage = (totalPages - 4).clamp(1, totalPages);
+        }
+
+        List<Widget> pageButtons = [];
+
+        if (startPage > 1) {
+          pageButtons.add(_pageButtonInvetryWareHouse(storeProvider, 1, forWareHouse: true));
+          if (startPage > 2) {
+            pageButtons.add(const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4),
+              child: Text('...', style: TextStyle(color: Colors.grey)),
+            ));
+          }
+        }
+
+        for (int i = startPage; i <= endPage; i++) {
+          pageButtons.add(_pageButtonInvetryWareHouse(storeProvider, i, forWareHouse: true));
+        }
+
+        if (endPage < totalPages) {
+          if (endPage < totalPages - 1) {
+            pageButtons.add(const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4),
+              child: Text('...', style: TextStyle(color: Colors.grey)),
+            ));
+          }
+          pageButtons.add(_pageButtonInvetryWareHouse(storeProvider, totalPages, forWareHouse: true));
+        }
+
+        return Container(
+          decoration: const BoxDecoration(
+            color: whiteFFFF,
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x1F000000),
+                offset: Offset(0, -1),
+                blurRadius: 16.6,
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.chevron_left),
+                onPressed: currentPage > 1
+                    ? () => storeProvider.goToPreviousPageForWareHouseReports()
+                    : null,
+                color: currentPage > 1 ? Colors.black : Colors.grey,
+              ),
+              ...pageButtons,
+              IconButton(
+                icon: const Icon(Icons.chevron_right),
+                onPressed: currentPage < totalPages
+                    ? () => storeProvider.goToNextPageForWareHouseReports()
+                    : null,
+                color: currentPage < totalPages ? Colors.black : Colors.grey,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+
   Widget _pageButtonInvetry(StoreManagerWebProvider storeProvider, int page, {bool forInventory = false}) {
     return InkWell(
       onTap: () {
@@ -463,6 +547,33 @@ class InventoryReportForSMWeb extends StatelessWidget {
       ),
     );
   }
+
+    Widget _pageButtonInvetryWareHouse(StoreManagerWebProvider provider, int pageNumber, {bool forWareHouse = false}) {
+      final bool isSelected = forWareHouse
+          ? provider.currentPageWareHouse == pageNumber
+          : provider.currentPageStoreManager == pageNumber;
+
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: isSelected ? Colors.blue : Colors.white,
+            foregroundColor: isSelected ? Colors.white : Colors.black,
+            minimumSize: const Size(40, 36),
+            padding: EdgeInsets.zero,
+          ),
+          onPressed: () {
+            if (forWareHouse) {
+              provider.setCurrentPageWareHouse(pageNumber);
+            } else {
+              provider.setCurrentPageStoreManager(pageNumber);
+            }
+          },
+          child: Text(pageNumber.toString()),
+        ),
+      );
+    }
+
 
 // Helper method for page button
   Widget _pageButton(StoreManagerWebProvider provider, int page) {
@@ -563,6 +674,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                         value.getExecutiveTransferReports();
                                         break;
                                       case 5: // Warehouse
+                                        value.calculateTotalPagesWareHouseReports();
                                         value.getWareHouseTransferReports();
                                         break;
                                     }
@@ -749,6 +861,11 @@ class InventoryReportForSMWeb extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: _buildPaginationInventoryReports(context),
+                      ),
+                    ),Visibility(visible: filterProvider.selectedFilter=='Warehouse',
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: _buildPaginationWareHouseReports(context),
                       ),
                     ),
                   ],
