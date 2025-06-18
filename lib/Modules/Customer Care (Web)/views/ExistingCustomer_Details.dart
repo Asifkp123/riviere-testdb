@@ -212,8 +212,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       Consumer<CustomerCareWebMainProvider>(
                                           builder: (context1,provider,child) {
                                           return InkWell(
-                                            onTap: () {
-                                              provider.fetchAgentsData('',context);
+                                            onTap: () async {
+                                             await provider.fetchAgentsData('',context);
                                               print("hereeeeeee "+customer);
                                               provider.searchControllerForCallback.clear();
                                               provider.clearSelectedAgentsList();

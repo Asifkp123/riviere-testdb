@@ -837,6 +837,17 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                           ),
                                         ),
                                         SizedBox(
+                                          width: width / 7,
+                                          child: Text(
+                                            "Customer Message",
+                                            style: GoogleFonts.poppins(
+                                              color:Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width/ 120,
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(
                                           width: width / 9,
                                           child: Text(
                                             "Edit",
@@ -911,9 +922,10 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                               19: FixedColumnWidth(width / 9),
                                               20: FixedColumnWidth(width / 9),
                                               21: FixedColumnWidth(width / 9),
-                                              22: FixedColumnWidth(width / 10),
-                                              23: FixedColumnWidth(width / 9),
+                                              22: FixedColumnWidth(width / 9),
+                                              23: FixedColumnWidth(width / 10),
                                               24: FixedColumnWidth(width / 9),
+                                              25: FixedColumnWidth(width / 9),
                                             },
                                             children: List.generate(tval.activityList.length, (index) {
                                               var activity = tval.activityList[index];
@@ -961,12 +973,12 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                   tableCellText(activity.shiftedFloor, width, height),
                                                   tableCellText(activity.shiftedRoomNo, width, height),
                                                   tableCellText(activity.assignedTo, width, height),
+                                                  tableCellText(activity.customerMessage, width, height),
+
                                                   TableCell(
                                                     child: InkWell(
                                                       onTap: () async {
-                                                        print("Tapped  shiftlocation ");
-                                                        print("dddddd+${activity.id}");
-                                                        print("dddddd-----------+${activity.customerId}");
+
                                                         val.updateShiftLocation(activity);
 
                                                         val.isEditing = true;
@@ -1018,12 +1030,12 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                         width: width / 18,
                                                         height: height / 26,
                                                         decoration: BoxDecoration(
-                                                          color: activity.customerStatus.trim().toLowerCase() == "verified" ? webFC7 : webBC8,
+                                                          color: activity.shiftedStatus.trim().toLowerCase() == "pending" ? webBC8 : webFC7,
                                                           borderRadius: BorderRadius.circular(12),
                                                         ),
                                                         child: Center(
                                                           child: Text_Widget(
-                                                            text: activity.customerStatus,
+                                                            text: activity.shiftedStatus,
                                                             fontSize: width / 135,
                                                             color: Colors.black,
                                                             fontweight: FontWeight.w500,

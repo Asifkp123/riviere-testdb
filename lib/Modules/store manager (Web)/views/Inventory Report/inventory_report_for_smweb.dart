@@ -395,7 +395,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(16),
                         width: MediaQuery.of(context).size.width - 32,
-                        child: Row(
+                        child:
+                        Row(
                           children: [
                             'All',
                             'Inventory In',
@@ -419,6 +420,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                      value.getExecutiveTransferReports();
                                      value.getWareHouseTransferReports();
                                      filterProvider.setSelectedFilter(filter);
+
+                                     print(' RJEKERKF ');
 
                                   },
                                   child: Container(
