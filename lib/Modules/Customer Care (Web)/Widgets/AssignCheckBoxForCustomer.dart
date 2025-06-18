@@ -58,13 +58,15 @@ class Assigncheckboxforcustomer extends StatelessWidget {
 
                 provider.selectSingleRole(index);
                 if(provider.jobRollsList[index].jobRollName=='Sales Manager'){
-                  await provider.fetchAgentsData('',context);
+                  await provider.fetchSalesMangerData('',context);
                   print("im seletceddddddd ");
+                  provider.selectedAgents.clear();
+                  provider. selectedAll = false;
 
                   selectStaffList(context,'');
                 }
 
-                print("vmbjdd "+provider.jobRollsList[index].jobRollName.toString());// Call method to select only this role
+                print("vmbjdd "+provider.jobRollsList[index].jobRollID.toString());// Call method to select only this role
               }
             },
           ),
@@ -127,7 +129,7 @@ void selectStaffList(BuildContext context, String customer) {
                     child: ListView.builder(
                       shrinkWrap: true,
                       physics: const ScrollPhysics(),
-                      itemCount: provider.agentsList.length + 1, // +1 for "All"
+                      itemCount: provider.salesAgentList.length + 1, // +1 for "All"
                       itemBuilder: (context, index) {
                         if (index == 0) {
                           // All Option
@@ -149,7 +151,7 @@ void selectStaffList(BuildContext context, String customer) {
                             ),
                           );
                         } else {
-                          final agent = provider.agentsList[index - 1];
+                          final agent = provider.salesAgentList[index - 1];
                           final isSelected = provider.isAgentSelected(agent);
 
                           return GestureDetector(

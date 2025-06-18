@@ -276,6 +276,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> changePendingTaskStatus(String docId) async {
+    await db.collection('CUSTOMER_CARE_LOGS').doc("PHORD$docId").update({
+      'CUSTOMER_STATUS': 'COMPLETED',
+      'PHONE_ORDER_STATUS': 'COMPLETED',
+    });
+    notifyListeners();
+  }
+
+
   // selected Product add.........
 
   Future<void> addCustomerPhoneOrder(
@@ -294,6 +303,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             (role) => role.isJobRollSelected,
         orElse: () => JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
       );
+
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
 
       // Generate or use existing phone order ID
       final phoneOrderId = isEdit ? docID : DateTime.now().millisecondsSinceEpoch.toString();
@@ -392,24 +403,38 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final batch = db.batch();
       final collections = [
         'PHONE_ORDER_CUSTOMER',
-        'PHONE_ORDERS',
-        'CUSTOMER_CARE_LOGS',
-        'CUSTOMER_CARE_PENDING_TASKS',
         'CUSTOMER_LOGS',
       ];
 
       for (var collection in collections) {
         batch.set(db.collection(collection).doc("PHORD"+phoneOrderId), phoneOrderData, SetOptions(merge: true));
       }
-      db.collection('PHONE_ORDERS').doc("CCE_PHORD"+phoneOrderId). set(phoneOrderData, SetOptions(merge: true));
+      db.collection('PHONE_ORDERS').doc("CCE_PHORD$phoneOrderId"). set(phoneOrderData, SetOptions(merge: true));
 
+
+
+      print(designationID + selectedJobRoll.jobRollID);
+      if (designationID == selectedJobRoll.jobRollID) {
+        db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(phoneOrderId)
+            .set(phoneOrderData, SetOptions(merge: true));
+      } else {
+        db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(phoneOrderId)
+            .set(phoneOrderData, SetOptions(merge: true));
+      }
       await batch.commit();
 
       // Update pending tasks and activities
+
       if (isEdit) {
         Provider.of<PendingTasksProvider>(context, listen: false).fetchInitalPendingTasks('PHONEORDER');
       }
       activityLogsPro.fetchLastThreeActivityLogs(activityLogsPro.selectedCustomerID);
+
+
 
       // fetchInitalActivities('PHONEORDER');
       // Clear form data
@@ -506,6 +531,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     compressedImage=null;
     messageController.clear();
     _selectedDate = null;
+
+    selectedPhoneOrderImage=null;
     // selectedProducts.clear();
     setAllQuantitiesToOne();
     // _counters = List.generate(10, (index) => 0);
@@ -9360,9 +9387,12 @@ print(item.phoneOrderDeliveryDate);
 
   bool isLoadingAgents = false;
   List<Callbackmodel> agentsList = [];
+  List<Callbackmodel> salesAgentList = [];
   bool selectedAll = false;
   Callbackmodel? selectedAgent;
+
 // Fetch agents using the new function
+
   void setSelectedAgent(Callbackmodel? agent) {
     selectedAgent = agent;
     notifyListeners();
@@ -9412,6 +9442,41 @@ print(item.phoneOrderDeliveryDate);
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           agentsList.add(Callbackmodel(
+            agentName: data['STAFF_NAME'] ?? '',
+            agentID: doc.id,
+            agentPhone: data['STAFF_PHONE'] ?? '',
+          ));
+        }
+      }
+    }
+    catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error fetching agents: $e')),
+      );
+      print(e);
+      print("asdaaa");
+    }
+    isLoadingAgents = false;
+  }
+
+
+
+  Future<void> fetchSalesMangerData(String query, BuildContext context) async {
+    try {
+      CollectionReference users = db.collection('STAFF_DETAILS');
+      QuerySnapshot querySnapshot = await users
+          // .where('STAFF_NAME', isGreaterThanOrEqualTo: query)
+          // .where('STAFF_NAME', isLessThanOrEqualTo: '$query\uf8ff')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Manager')
+          .get();
+      print("lkenbwrknbtrb");
+      isLoadingAgents = true;
+
+      salesAgentList.clear();
+      if (querySnapshot.docs.isNotEmpty) {
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          salesAgentList.add(Callbackmodel(
             agentName: data['STAFF_NAME'] ?? '',
             agentID: doc.id,
             agentPhone: data['STAFF_PHONE'] ?? '',
