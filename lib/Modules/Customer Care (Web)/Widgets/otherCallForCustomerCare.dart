@@ -39,9 +39,14 @@ class OtherCallForCustomerCare extends StatelessWidget {
           sizedBoxHT10,
           Consumer<CustomerCareWebMainProvider>(
             builder: (context, value14, child) {
-              return SizedBox(
+              return Container(
                 height: height / 14,
                 width: width / 2,
+                decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: Colors.black45,width: 1),
+                borderRadius: BorderRadius.circular(13),
+              ),
                 child: TextFormField(
                   controller: value14.messageController,
                   decoration: InputDecoration(
@@ -170,6 +175,14 @@ class OtherCallForCustomerCare extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(25),
+                  boxShadow: [
+                    BoxShadow(
+                        color: Colors.black12,
+                        blurStyle: BlurStyle.outer,
+                        blurRadius: 5
+
+                    )
+                  ],
                   border: Border.all(
                     color: black0000.withAlpha(20),
                   ),
@@ -239,6 +252,14 @@ class OtherCallForCustomerCare extends StatelessWidget {
                       width: formElementWidth / 3 , // Half of form width minus spacing
                       decoration: BoxDecoration(
                         color: blue3F9D,
+                        boxShadow: [
+                          BoxShadow(
+                              color: Colors.black12,
+                              blurStyle: BlurStyle.outer,
+                              blurRadius: 5
+
+                          )
+                        ],
                         borderRadius: BorderRadius.circular(25),
                       ),
                       child: Center(

@@ -28,7 +28,7 @@ class AddOtherProductDropDown extends StatelessWidget {
                       width: provider.isDropdownVisible ? width : 150,
                       decoration: BoxDecoration(
                         color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(15),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withOpacity(0.1),
@@ -103,15 +103,15 @@ class AddOtherProductDropDown extends StatelessWidget {
                         height: 40,
                         decoration: BoxDecoration(
                           color: blueF3FF,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text_Widget(
                               text: "Add other product",
-                              fontSize: font12,
-                              fontweight: wt400,
+                              fontSize: font13,
+                              fontweight: wt500,
                               color: blue3F9D,
                             ),
                             sizedBoxWT5,

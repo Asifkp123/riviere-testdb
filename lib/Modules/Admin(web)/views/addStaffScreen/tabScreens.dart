@@ -360,50 +360,51 @@ class EmployeeDetailScreen extends StatelessWidget {
                                   children: [
                                     Row(
                                       children: [
-                                        Container(
-                                          margin: EdgeInsets.only(top: 5),
-                                          height: 100,
-                                          width: 100,
-                                          child: ClipRRect(
-                                            borderRadius: BorderRadius.circular(17),
-                                            child: staff.staffImage != null &&
-                                                    staff.staffImage.isNotEmpty
-                                                ? Image.network(
-                                                    "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${staff.staffImage}",
-                                                    fit: BoxFit.contain,
-                                                    loadingBuilder: (context, child,
-                                                        loadingProgress) {
-                                                      if (loadingProgress == null)
-                                                        return child;
-                                                      return Center(
-                                                        child:
-                                                            CircularProgressIndicator(
-                                                          value: loadingProgress
-                                                                      .expectedTotalBytes !=
-                                                                  null
-                                                              ? loadingProgress
-                                                                      .cumulativeBytesLoaded /
-                                                                  loadingProgress
-                                                                      .expectedTotalBytes!
-                                                              : null,
-                                                        ),
-                                                      );
-                                                    },
-                                                    errorBuilder: (context, error, stackTrace) {
-                                                      // print("Error loading image for staff ${staff.staffName}: $error");
-                                                      // print("Stack trace: $stackTrace");
-                                                      return Image.asset(
-                                                        "assets/person.png",
-                                                        fit: BoxFit.cover,
-                                                      );
-                                                    },
-                                                  )
-                                                : Image.asset(
-                                                    "assets/person.png",
-                                                    fit: BoxFit.cover,
-                                                  ),
-                                          ),
+                                Container(
+                                margin: const EdgeInsets.only(top: 5),
+                                height: 100,
+                                width: 100,
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(17),
+                                  child: staff.settingsimage != null
+                                      ? Image(
+                                    image: staff.settingsimage!,
+                                    fit: BoxFit.contain,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Image.asset(
+                                        "assets/person.png",
+                                        fit: BoxFit.cover,
+                                      );
+                                    },
+                                  )
+                                      : (staff.staffImage.isNotEmpty
+                                      ? Image.network(
+                                    staff.staffImage,
+                                    fit: BoxFit.contain,
+                                    loadingBuilder: (context, child, loadingProgress) {
+                                      if (loadingProgress == null) return child;
+                                      return Center(
+                                        child: CircularProgressIndicator(
+                                          value: loadingProgress.expectedTotalBytes != null
+                                              ? loadingProgress.cumulativeBytesLoaded /
+                                              loadingProgress.expectedTotalBytes!
+                                              : null,
                                         ),
+                                      );
+                                    },
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Image.asset(
+                                        "assets/person.png",
+                                        fit: BoxFit.cover,
+                                      );
+                                    },
+                                  )
+                                      : Image.asset(
+                                    "assets/person.png",
+                                    fit: BoxFit.cover,
+                                  )),
+                                ),
+                              ),
                                         sizedBoxWT5,
                                         Expanded(
                                           child: Column(

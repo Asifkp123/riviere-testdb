@@ -959,7 +959,7 @@ class _IconDropDownState extends State<IconDropDown> {
     Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     return Container(
       height: 40,
-      width: 160,
+      width: 165,
       padding: EdgeInsets.all(5),
       decoration: BoxDecoration(
         border: Border.all(color: Colors.grey.shade400),
@@ -1016,6 +1016,7 @@ class _IconDropDownState extends State<IconDropDown> {
                     SizedBox(width: 5,),
 
                     Text(
+
                       option['label'],
                       style: GoogleFonts.poppins(
                         fontSize: 14,
