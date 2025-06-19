@@ -20,6 +20,7 @@ import 'package:riviere/Widgets/enableSwitch_Widget.dart';
 import 'package:riviere/Widgets/locationTextfield_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../GoogleMapLocation/locationPicker.dart';
@@ -1085,15 +1086,18 @@ const SizedBox(height: 10,),
                         Expanded(
                           child: PrimaryButton_Widget(
                             text: 'Continue',
-                            onPressed: () {
+                            onPressed: () async {
                               if (formKey.currentState!.validate()) {
                                 value3.continueEnquiryOff();
-                                value3.checkStockAvailable(userId,regionId);
                                 print("entered to se    .. ");
+
                                 value3.clearSalesDetailsControllers();
                                 salesmanPro.notifySubmitButton(false);
                                 if (loginUserType == "SALESMAN") {
                                   if (value3.selectedCustomerCategory.isNotEmpty) {
+                                    final prefs = await SharedPreferences.getInstance();
+                                    List<String>? staffRouteId = prefs.getStringList('routeId');
+                                    value3.checkStockAvailable(staffRouteId!.join()!);
                                     String key;
                                     String customerId;
                                     if(fromWhere=="NEW"){
@@ -1115,6 +1119,7 @@ const SizedBox(height: 10,),
                                 else{
                                   if (value3.selectedRoute.isNotEmpty) {
                                     if (value3.selectedCustomerCategory.isNotEmpty) {
+                                      value3.checkStockAvailable(userId);
                                       String key;
                                       String customerId;
                                       if(fromWhere=="NEW"){

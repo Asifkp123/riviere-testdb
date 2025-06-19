@@ -44,6 +44,7 @@ class PendingOrderDetailCard extends StatelessWidget {
       builder: (context12,salesmanPro,salesmanHomePro,child) {
         return InkWell(
           onTap: () async {
+
             if (salesmanPro.customerDetailsLoading) {
               showCustomSnackBar(context);
               return;
@@ -55,8 +56,9 @@ class PendingOrderDetailCard extends StatelessWidget {
               switch (salesmanHomePro.selectedStatusCategory) {
                 case "Pending":
                   final prefs = await SharedPreferences.getInstance();
-                  String? route =  prefs.getString('route');
-                  salesmanPro.checkStockAvailable(route!);
+                  List<String>? staffRouteId = prefs.getStringList('routeId');
+                  print("route idd      .   ${staffRouteId?.join()}");
+                  salesmanPro.checkStockAvailable(staffRouteId!.join()!);
                   salesmanPro.toggleDismiss();
                   salesmanPro.clearExtraAgreementControllers();
                   salesmanPro.clearReturnControllers();
@@ -66,10 +68,9 @@ class PendingOrderDetailCard extends StatelessWidget {
                   salesmanPro.notifyAgreementPdf(false);
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                   if (customerDetailsModel != null) {
-                    final prefs = await SharedPreferences.getInstance();
-                    var regionId = prefs.getString("regionId");
+
                     salesExecutivePro.clearQrControllers();
-                    salesExecutivePro.checkStockAvailable(addedById,regionId!);
+
                     salesmanPro.showOtherProducts(customerDetailsModel);
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                     salesmanPro.notifySalesShowCount(customerDetailsModel);
@@ -259,9 +260,9 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                   if (customerDetailsModel != null) {
                     final prefs = await SharedPreferences.getInstance();
-                    var regionId = prefs.getString("regionId");
+                    List<String>? staffRouteId = prefs.getStringList('routeId');
+                    salesmanPro.checkStockAvailable(staffRouteId!.join()!);
                     salesExecutivePro.clearQrControllers();
-                    salesExecutivePro.checkStockAvailable(addedById,regionId!);
                     salesmanPro.showOtherProducts(customerDetailsModel);
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                     salesmanPro.notifySalesShowCount(customerDetailsModel);
@@ -455,9 +456,10 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId);
             if (customerDetailsModel != null) {
               final prefs = await SharedPreferences.getInstance();
-              var regionId = prefs.getString("regionId");
+              List<String>? staffRouteId = prefs.getStringList('routeId');
+              salesmanPro.checkStockAvailable(staffRouteId!.join()!);
+              print("eeeeeeeeeeeeeee : "+staffRouteId!.join()!);
               salesExecutivePro.clearQrControllers();
-              salesExecutivePro.checkStockAvailable(addedById,regionId!);
               salesmanPro.showOtherProducts(customerDetailsModel);
               salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
               salesmanPro.notifySalesShowCount(customerDetailsModel);
