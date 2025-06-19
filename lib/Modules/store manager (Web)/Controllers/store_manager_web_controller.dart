@@ -7782,7 +7782,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           int filledIncrement = isDecrement ? -filledBottles : filledBottles;
           int emptyIncrement = isDecrement ? -emptyBottles : emptyBottles;
 
-          await FirebaseFirestore.instance.collection("STOCKS")
+          await db.collection("STOCKS")
               .doc(stockId)
               .update({
             "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledIncrement),

@@ -5294,7 +5294,7 @@ class AdminProvider with ChangeNotifier {
           final productMap = element.data();
           await db
               .collection("STOCKS")
-              .doc(stockId)
+              .doc(routeId)
               .collection("PRODUCTS")
               .doc(productMap["PRODUCT_ID"])
               .set({

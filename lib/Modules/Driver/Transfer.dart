@@ -343,7 +343,7 @@ class Transfer extends StatelessWidget {
                       //     ),
                       //   ],
                       // ),
-                      sizedBoxHT15,
+                      // sizedBoxHT15,
                       // BottleInputWidget(
                       //   controller: value.unloadedFiveGallonBottleController,
                       //   backgroundColor: redD0CA,
@@ -472,7 +472,7 @@ class Transfer extends StatelessWidget {
                       //       ),
                       //     ],
                       //   ),
-                      sizedBoxHT40
+                      // sizedBoxHT40
                     ],
                   ]),
                 ),
