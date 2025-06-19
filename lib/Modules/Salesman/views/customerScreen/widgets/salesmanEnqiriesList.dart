@@ -205,7 +205,7 @@ class SalesmanEnquiriesList extends StatelessWidget {
                       if(item.enquiryStatus!="SALE"){
                         salesExPro.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
-                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
+                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'UPDATE',), context);
 
                           }else{
                             ScaffoldMessenger.of(context).showSnackBar(

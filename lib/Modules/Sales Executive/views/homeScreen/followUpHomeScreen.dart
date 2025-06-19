@@ -60,7 +60,7 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                           if (customerDetailsModel != null) {
                             provider.setFollowupNotRequired(false);
                             // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
-                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
+                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'UPDATE',), context);
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(content: Text('Customer details not found'))
@@ -104,7 +104,7 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                           if (customerDetailsModel != null) {
                             provider.setFollowupNotRequired(false);
                             // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
-                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
+                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'EDIT',), context);
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(content: Text('Customer details not found'))
