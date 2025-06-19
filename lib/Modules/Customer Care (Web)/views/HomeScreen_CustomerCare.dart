@@ -314,8 +314,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                   const PendingTasksHomeForCustomerCare(),
                                                   context);
                                             },
-                                            child: Container(
-                                              width: width / 7.1,
+                                            child: Container(width: width / 7.1,
                                               height: height / 16,
                                               decoration: BoxDecoration(
                                                   color: whiteFFFF,
