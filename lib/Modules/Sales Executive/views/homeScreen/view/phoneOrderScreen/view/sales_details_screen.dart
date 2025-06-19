@@ -1380,9 +1380,9 @@ class SalesDetailsScreen extends StatelessWidget {
 
                                 if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.classification=="Corporate Customer"){
     // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
-
-    bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
-    if (!isStockSufficient) {
+         bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
+    print("ddddddddddddddd : $isStockSufficient");
+              if (!isStockSufficient) {
       showStockWarningDialog(
         context: context,
         message: "Low stock warning!",
