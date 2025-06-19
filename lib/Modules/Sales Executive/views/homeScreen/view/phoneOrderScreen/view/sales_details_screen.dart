@@ -1382,7 +1382,7 @@ class SalesDetailsScreen extends StatelessWidget {
     // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
 
     bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
-    if (isStockSufficient) {
+    if (!isStockSufficient) {
       showStockWarningDialog(
         context: context,
         message: "Low stock warning!",
@@ -1415,6 +1415,34 @@ class SalesDetailsScreen extends StatelessWidget {
 
         },
       );
+
+    }else{
+
+      final prefs = await SharedPreferences.getInstance();
+      List<String>? staffRouteId = prefs.getStringList('routeId');
+      String? route = prefs.getString('route');
+      salesManProvider.decrementInStocks(staffRouteId!.join()!);
+      String key = DateTime.now().microsecondsSinceEpoch.toString();
+      salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
+
+      if(salesExPro.localSerialNumbers.isNotEmpty){
+        await salesExPro.allSerialNumbersAdd(
+          customerId: customerData.customerId,
+          customerName: customerData.customerName,
+          customerPhone: customerData.customerPhone,
+          route: route,
+          routeId: staffRouteId!.join()!,
+          region: customerData.region,
+          regionId: customerData.regionId,
+          saleDate: DateTime.now().toString(),
+          saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+        );
+      }
+      showConfirmationDialog(context);
+      Future.delayed(const Duration(seconds:2), () {
+        back(context);
+        callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+      });
 
     }
                                 }else{

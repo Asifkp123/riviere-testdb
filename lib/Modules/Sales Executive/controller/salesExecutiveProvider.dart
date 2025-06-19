@@ -1946,6 +1946,8 @@ if(fromWhere == "NEW"){
     HashMap<String, Object> enquiryMap = HashMap();
     final prefs = await SharedPreferences.getInstance();
     String? loginUserId = prefs.getString('userId');
+    String? loginUserJobRole = prefs.getString('job_role');
+    List<String>? staffRouteId = prefs.getStringList('routeId');
      Map<String, dynamic> productsMap = {};
      Map<String, dynamic> couponMap = {};
     String newCode = key.replaceFirst("EN", "");
@@ -1968,14 +1970,24 @@ if(fromWhere == "NEW"){
         "FACILITY_PRICE":waterPrice,
       };
 
-    db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
-        .doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
+      if(loginUserJobRole=="Sales Executive"){
+        await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS").doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
+        await db
+            .collection("STOCKS")
+            .doc(loginUserId).set({
+          "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-(facilityQuantity+depositQuantity)),
+        }, SetOptions(merge: true));
 
-    await db
-        .collection("STOCKS")
-        .doc(loginUserId).set({
-      "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-(facilityQuantity+depositQuantity)),
-    }, SetOptions(merge: true));
+      }else{
+        await db.collection("STOCKS").doc(staffRouteId!.join()!).collection("PRODUCTS").doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
+        await db
+            .collection("STOCKS")
+            .doc(staffRouteId!.join()!).set({
+          "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-(facilityQuantity+depositQuantity)),
+        }, SetOptions(merge: true));
+      }
+
+
 
       // enquiryMap["PRODUCTS"]={
       //   "DEPOSIT":depositQuantity,
@@ -1992,8 +2004,14 @@ if(fromWhere == "NEW"){
           'PLAN': petBottle.plans,
           'CATEGORY': petBottle.productCategory,
         };
-       await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
-            .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
+        if(loginUserJobRole=="Sales Executive"){
+          await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
+              .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
+        }else{
+          await db.collection("STOCKS").doc(staffRouteId!.join()!).collection("PRODUCTS")
+              .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
+        }
+
       }
       for (var accessories in accessoriesList.where((product) => product.isSelected).toSet().toList()) {
         productsMap[accessories.productName] = {
@@ -2004,9 +2022,16 @@ if(fromWhere == "NEW"){
           'PLAN': accessories.plans,
           'CATEGORY': accessories.productCategory,
         };
-        await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
-            .doc(accessories.productId).
-        set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
+        if(loginUserJobRole=="Sales Executive"){
+          await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
+              .doc(accessories.productId).
+          set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
+        }else {
+          await db.collection("STOCKS").doc(staffRouteId!.join()!).collection("PRODUCTS")
+              .doc(accessories.productId).
+          set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
+        }
+
       }
     // for (var coupon in manualCouponList.where((product) => product.isSelected!).toSet().toList()) {
     //   couponMap[coupon.name] = {
@@ -7297,7 +7322,7 @@ notifyListeners();
 
   Future<void> checkStockAvailable(String routeId) async {
     productStockListForSe.clear();
-    print("entered to checkStockAvailable    .. ");
+    print("entered to checkStockAvailable    .. "+routeId);
     try {
       final subCollectionQuery = await db
           .collection("STOCKS")
