@@ -500,6 +500,7 @@ userAuthorizedForSE(phoneNumber, context);
            String staffRegionId= map["STAFF_REGION_ID"]??"";
            String staffJobRole= map["STAFF_JOB_ROLE"]??"";
             staffEmployeeId= map["STAFF_EMPLOYEE_ID"]??"";
+      List<String> staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
       prefs.setString('userName', staffName);
       prefs.setString('userId', staffId);
       prefs.setString('employeeId', staffEmployeeId);
@@ -507,7 +508,7 @@ userAuthorizedForSE(phoneNumber, context);
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
-
+      await prefs.setStringList('routeId', staffRouteId);
       salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
           ? List<dynamic>.from(map['STAFF_ROUTE']) : [];
 

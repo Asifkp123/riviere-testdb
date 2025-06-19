@@ -68,6 +68,8 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
 
   // Region selection row
   Widget _buildRegionSelector() {
+    const formElementWidth = 800.0;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -855,6 +857,9 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    const formElementWidth = 800.0;
+    var height = MediaQuery.of(context).size.height;
+
     CustomerCareWebMainProvider log =
     Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     return KeyboardListener(
@@ -2716,12 +2721,44 @@ SizedBox(height: 5,),
                                       mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Expanded(
-                                          child: SecondaryButton_Widget(
-                                            text: 'Cancel',
-                                            onPressed: () {
-                                              Navigator.pop(context);
-                                            },
+                                        // Expanded(
+                                        //   child: SecondaryButton_Widget(
+                                        //     text: 'Cancel',
+                                        //     onPressed: () {
+                                        //       Navigator.pop(context);
+                                        //     },
+                                        //   ),
+                                        // ),
+                                        GestureDetector(
+                                          onTap: () {
+                                            Navigator.pop(context);
+                                          },
+                                          child: Container(
+                                            height: height / 23,
+                                            width: formElementWidth / 3,
+                                            decoration: BoxDecoration(
+                                              boxShadow: [
+                                                BoxShadow(
+                                                    color: Colors.black12,
+                                                    blurStyle: BlurStyle.outer,
+                                                    blurRadius: 5
+
+                                                )
+                                              ],
+                                              color: whiteFFFF,
+                                              borderRadius: BorderRadius.circular(25),
+                                              border: Border.all(
+                                                color: black0000.withAlpha(20),
+                                              ),
+                                            ),
+                                            child: Center(
+                                              child: Text_Widget(
+                                                text: "Cancel",
+                                                fontSize: font11,
+                                                fontweight: wt600,
+                                                color: blue3F9D,
+                                              ),
+                                            ),
                                           ),
                                         ),
                                         const SizedBox(
@@ -2729,7 +2766,7 @@ SizedBox(height: 5,),
                                         ),
                                         Consumer<ActivityLogsProvider>(
                                           builder: (context,value100,child) {
-                                            return Expanded(
+                                            return log.addNewCustomerForCCloader?CircularProgressIndicator(color: Colors.blue,):Expanded(
                                               child: PrimaryButton_Widget(
                                                   text: 'Submit',
                                                   onPressed: () {

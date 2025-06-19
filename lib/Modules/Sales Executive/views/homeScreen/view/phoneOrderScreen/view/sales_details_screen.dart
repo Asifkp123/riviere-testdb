@@ -26,6 +26,7 @@ import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../../../../Constants/myAlerts.dart';
 import '../../../../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../../../controller/serviceAgreementControllerForSE.dart';
@@ -1378,36 +1379,72 @@ class SalesDetailsScreen extends StatelessWidget {
                                 }
 
                                 if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.classification=="Corporate Customer"){
-                                // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
-                                  salesManProvider.checkStockAndShowAlert(context);
-                                  // bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
-                                  // if (isStockSufficient) {
-                                    final prefs = await SharedPreferences.getInstance();
-                                    String? route =  prefs.getString('route');
-                                    salesManProvider.decrementInStocks(route!);
-                                    String key = DateTime.now().microsecondsSinceEpoch.toString();
-                                    salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
+    // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
 
-                                    if(salesExPro.localSerialNumbers.isNotEmpty){
-                                      await salesExPro.allSerialNumbersAdd(
-                                        customerId: customerData.customerId,
-                                        customerName: customerData.customerName,
-                                        customerPhone: customerData.customerPhone,
-                                        route: route,
-                                        routeId: route,
-                                        region: customerData.region,
-                                        regionId:  customerData.regionId,
-                                        saleDate: DateTime.now().toString(),
-                                        saleDateMilli: DateTime.now().millisecondsSinceEpoch,
-                                      );
-                                    }
-                                    showConfirmationDialog(context);
-                                    Future.delayed(const Duration(seconds:2), () {
-                                      back(context);
-                                      callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
-                                    });
+    bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
+    if (!isStockSufficient) {
+      showStockWarningDialog(
+        context: context,
+        message: "Low stock warning!",
+        onContinue: () async {
+          final prefs = await SharedPreferences.getInstance();
+          List<String>? staffRouteId = prefs.getStringList('routeId');
+          String? route = prefs.getString('route');
+          salesManProvider.decrementInStocks(staffRouteId!.join()!);
+          String key = DateTime.now().microsecondsSinceEpoch.toString();
+          salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
 
+          if(salesExPro.localSerialNumbers.isNotEmpty){
+            await salesExPro.allSerialNumbersAdd(
+              customerId: customerData.customerId,
+              customerName: customerData.customerName,
+              customerPhone: customerData.customerPhone,
+              route: route,
+              routeId: staffRouteId!.join()!,
+              region: customerData.region,
+              regionId: customerData.regionId,
+              saleDate: DateTime.now().toString(),
+              saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+            );
+          }
+          showConfirmationDialog(context);
+          Future.delayed(const Duration(seconds:2), () {
+            back(context);
+            callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+          });
 
+        },
+      );
+
+    }else{
+
+      final prefs = await SharedPreferences.getInstance();
+      List<String>? staffRouteId = prefs.getStringList('routeId');
+      String? route = prefs.getString('route');
+      salesManProvider.decrementInStocks(staffRouteId!.join()!);
+      String key = DateTime.now().microsecondsSinceEpoch.toString();
+      salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
+
+      if(salesExPro.localSerialNumbers.isNotEmpty){
+        await salesExPro.allSerialNumbersAdd(
+          customerId: customerData.customerId,
+          customerName: customerData.customerName,
+          customerPhone: customerData.customerPhone,
+          route: route,
+          routeId: staffRouteId!.join()!,
+          region: customerData.region,
+          regionId: customerData.regionId,
+          saleDate: DateTime.now().toString(),
+          saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+        );
+      }
+      showConfirmationDialog(context);
+      Future.delayed(const Duration(seconds:2), () {
+        back(context);
+        callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+      });
+
+    }
                                 }else{
                                   salesExPro.showSnackbar(context, "Please select payment type");
                                 }

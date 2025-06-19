@@ -1946,6 +1946,8 @@ if(fromWhere == "NEW"){
     HashMap<String, Object> enquiryMap = HashMap();
     final prefs = await SharedPreferences.getInstance();
     String? loginUserId = prefs.getString('userId');
+    String? loginUserJobRole = prefs.getString('job_role');
+    List<String>? staffRouteId = prefs.getStringList('routeId');
      Map<String, dynamic> productsMap = {};
      Map<String, dynamic> couponMap = {};
     String newCode = key.replaceFirst("EN", "");
@@ -1968,14 +1970,24 @@ if(fromWhere == "NEW"){
         "FACILITY_PRICE":waterPrice,
       };
 
-    db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
-        .doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
+      if(loginUserJobRole=="Sales Executive"){
+        await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS").doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
+        await db
+            .collection("STOCKS")
+            .doc(loginUserId).set({
+          "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-(facilityQuantity+depositQuantity)),
+        }, SetOptions(merge: true));
 
-    await db
-        .collection("STOCKS")
-        .doc(loginUserId).set({
-      "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-(facilityQuantity+depositQuantity)),
-    }, SetOptions(merge: true));
+      }else{
+        await db.collection("STOCKS").doc(staffRouteId!.join()!).collection("PRODUCTS").doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
+        await db
+            .collection("STOCKS")
+            .doc(staffRouteId!.join()!).set({
+          "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-(facilityQuantity+depositQuantity)),
+        }, SetOptions(merge: true));
+      }
+
+
 
       // enquiryMap["PRODUCTS"]={
       //   "DEPOSIT":depositQuantity,
@@ -1992,8 +2004,14 @@ if(fromWhere == "NEW"){
           'PLAN': petBottle.plans,
           'CATEGORY': petBottle.productCategory,
         };
-       await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
-            .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
+        if(loginUserJobRole=="Sales Executive"){
+          await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
+              .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
+        }else{
+          await db.collection("STOCKS").doc(staffRouteId!.join()!).collection("PRODUCTS")
+              .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
+        }
+
       }
       for (var accessories in accessoriesList.where((product) => product.isSelected).toSet().toList()) {
         productsMap[accessories.productName] = {
@@ -2004,9 +2022,16 @@ if(fromWhere == "NEW"){
           'PLAN': accessories.plans,
           'CATEGORY': accessories.productCategory,
         };
-        await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
-            .doc(accessories.productId).
-        set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
+        if(loginUserJobRole=="Sales Executive"){
+          await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
+              .doc(accessories.productId).
+          set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
+        }else {
+          await db.collection("STOCKS").doc(staffRouteId!.join()!).collection("PRODUCTS")
+              .doc(accessories.productId).
+          set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
+        }
+
       }
     // for (var coupon in manualCouponList.where((product) => product.isSelected!).toSet().toList()) {
     //   couponMap[coupon.name] = {
@@ -7086,7 +7111,7 @@ notifyListeners();
     }
     List<String> insufficientMessages = [];
     for (var product in extraAgreementAccessoriesList) {
-      final stock = productStockList.firstWhere(
+      final stock = productStockListForSe.firstWhere(
             (s) => s.productId == product.productId,
         orElse: () => ProductStockModel("", "", "", "", 0),
       );
@@ -7245,51 +7270,83 @@ notifyListeners();
   }
 
   /// slesExecutive stock functions
-  List<ProductStockModel> productStockList = [];
-  Future<void> checkStockAvailable(String staffId,String regionId) async {
-    productStockList.clear();
-    print("entered to checkStockAvailable    .. ");
+  List<ProductStockModel> productStockListForSe = [];
+  // Future<void> checkStockAvailable(String staffId,String regionId,String fromWhere) async {
+  //   productStockList.clear();
+  //   print("entered to checkStockAvailable    .. ");
+  //
+  //   try {
+  //     final query = await db
+  //         .collection("STAFF_DETAILS")
+  //         .where("STATUS", isEqualTo: "ACTIVE")
+  //         .where("STAFF_ID", isEqualTo:staffId)
+  //         .where("STAFF_REGION_ID", isEqualTo: regionId)
+  //         .get();
+  //
+  //     if (query.docs.isNotEmpty) {
+  //       productStockList.clear();
+  //       final driverDoc = query.docs.first;
+  //       final driverId = driverDoc.id;
+  //       print("Driver ID: $driverId");
+  //
+  //       final subCollectionQuery = await db
+  //           .collection("STOCKS")
+  //           .doc(driverId)
+  //           .collection("PRODUCTS")
+  //           .get();
+  //
+  //       if (subCollectionQuery.docs.isNotEmpty) {
+  //         for (var doc in subCollectionQuery.docs) {
+  //           final productMap = doc.data();
+  //
+  //           productStockList.add(ProductStockModel(
+  //             productMap["PRODUCT_ID"] ?? "",
+  //             productMap["NAME"] ?? "",
+  //             productMap["PRODUCT_CATEGORY_ID"] ?? "",
+  //             productMap["PRODUCT_CATEGORY_NAME"] ?? "",
+  //             (productMap["STOCK"] ?? 0) as int,
+  //           ));
+  //         }
+  //
+  //         notifyListeners();
+  //       } else {
+  //         print("No products found for driver.");
+  //       }
+  //     } else {
+  //       print("No active driver found for this route.");
+  //     }
+  //   } catch (e) {
+  //     print("Error checking stock availability: $e");
+  //   }
+  // }
+
+  Future<void> checkStockAvailable(String routeId) async {
+    productStockListForSe.clear();
+    print("entered to checkStockAvailable    .. "+routeId);
     try {
-      final query = await db
-          .collection("STAFF_DETAILS")
-          .where("STATUS", isEqualTo: "ACTIVE")
-          .where("STAFF_ID", isEqualTo:staffId)
-          .where("STAFF_REGION_ID", isEqualTo: regionId)
+      final subCollectionQuery = await db
+          .collection("STOCKS")
+          .doc(routeId)
+          .collection("PRODUCTS")
           .get();
+      if (subCollectionQuery.docs.isNotEmpty) {
+        for (var doc in subCollectionQuery.docs) {
+          final productMap = doc.data();
 
-      if (query.docs.isNotEmpty) {
-        productStockList.clear();
-        final driverDoc = query.docs.first;
-        final driverId = driverDoc.id;
-        print("Driver ID: $driverId");
-
-        final subCollectionQuery = await db
-            .collection("STOCKS")
-            .doc(driverId)
-            .collection("PRODUCTS")
-            .get();
-
-        if (subCollectionQuery.docs.isNotEmpty) {
-
-          for (var doc in subCollectionQuery.docs) {
-            final productMap = doc.data();
-
-            productStockList.add(ProductStockModel(
-              productMap["PRODUCT_ID"] ?? "",
-              productMap["NAME"] ?? "",
-              productMap["PRODUCT_CATEGORY_ID"] ?? "",
-              productMap["PRODUCT_CATEGORY_NAME"] ?? "",
-              (productMap["STOCK"] ?? 0) as int,
-            ));
-          }
-
-          notifyListeners();
-        } else {
-          print("No products found for driver.");
+          productStockListForSe.add(ProductStockModel(
+            productMap["PRODUCT_ID"] ?? "",
+            productMap["NAME"] ?? "",
+            productMap["PRODUCT_CATEGORY_ID"] ?? "",
+            productMap["PRODUCT_CATEGORY_NAME"] ?? "",
+            (productMap["STOCK"] ?? 0) as int,
+          ));
         }
+
+        notifyListeners();
       } else {
-        print("No active driver found for this route.");
+        print("No products found for driver.");
       }
+
     } catch (e) {
       print("Error checking stock availability: $e");
     }
@@ -7319,7 +7376,7 @@ notifyListeners();
     }
     List<String> insufficientMessages = [];
     for (var product in selectedProductList) {
-      final stock = productStockList.firstWhere(
+      final stock = productStockListForSe.firstWhere(
             (s) => s.productId == product.productId,
         orElse: () => ProductStockModel("", "", "", "", 0),
       );
@@ -7339,7 +7396,7 @@ notifyListeners();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: Colors.red,
+          backgroundColor: Colors.orange,
           duration: const Duration(seconds: 6),
         ),
       );

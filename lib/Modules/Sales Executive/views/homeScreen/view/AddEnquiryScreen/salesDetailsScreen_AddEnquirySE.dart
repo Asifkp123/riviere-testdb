@@ -23,6 +23,7 @@ import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../Constants/NewAgreementOtpScreenForSales_screen.dart';
+import '../../../../../../Constants/myAlerts.dart';
 import '../../../../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../../../../../Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
 import '../../../../controller/serviceAgreementControllerForSE.dart';
@@ -34,7 +35,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
      required this.userPhone,required this.region,required this.regionId,required this.route,required this.fromWhere,required this.loginUserType,required this.customerId,required this.fromAddedEnquiry,});
   @override
   Widget build(BuildContext context) {
-    print(customerId+"idssssddddddddddddddddddddddssssssssssssssssssssssss");
+    print("${customerId}idssssddddddddddddddddddddddssssssssssssssssssssssss");
     final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -1584,16 +1585,29 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                 provider.showSnackbar(context, "Please select payment type");
                                 hasValidationErrors = true;
                               }
-                             provider.checkStockAndShowAlert(context);
-                              // bool isStockSufficient = await provider.checkStockAndShowAlert(context);
+                              bool isStockSufficient = await provider.checkStockAndShowAlert(context);
                             if (!hasValidationErrors) {
-                             // if (isStockSufficient) {
-                              if (authPro.fixedOtpList.contains("9048521267")){
-                                callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
-                              }else{
-                                salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,fromWhere,userId,userName,userPhone,region,regionId,route);
-                              }
-                            }}
+                             if (!isStockSufficient) {
+                               showStockWarningDialog(
+                                 context: context,
+                                 message: "Low stock warning!",
+                                 onContinue: () {
+                                   if (authPro.fixedOtpList.contains("9048521267")){
+                                     callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
+                                   }else{
+                                     salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,fromWhere,userId,userName,userPhone,region,regionId,route);
+                                   }
+                                 },
+                               );
+                            }else{
+                               if (authPro.fixedOtpList.contains("9048521267")){
+                                 callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
+                               }else{
+                                 salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,fromWhere,userId,userName,userPhone,region,regionId,route);
+                               }
+                             }
+                            }
+                            }
                         ),
                       ):const SizedBox.shrink();
                     }
