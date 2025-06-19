@@ -7611,7 +7611,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       isApprovingDriverStoreManager = true;
       notifyListeners();
-      QuerySnapshot transferDocs = await FirebaseFirestore.instance
+      QuerySnapshot transferDocs = await db
           .collection("STOCK_TRANSFER")
           .where("TRANSFER_ID", isEqualTo: transferId)
           .get();
@@ -7621,16 +7621,14 @@ class StoreManagerWebProvider with ChangeNotifier {
         String transferType = data["TRANSFER_TYPE"] ?? "";
 
         if (transferType == "LOADED") {
-          // LOADED: Manager decrement, Driver increment
-          await updateStoreManagerStock(data, isDecrement: true);  // Manager stock decrement
-          await updateDriverStock(data, isDecrement: false);        // Driver stock increment
-          print("LOADED transfer processed - Manager decreased, Driver increased");
+          await updateStoreManagerStock(data, isDecrement: true);  // Manager stock decrement....
+          await updateDriverStock(data, isDecrement: false);        // Driver stock increment.....
+          // print("LOADED transfer processed - Manager decreased, Driver increased");
 
         } else if (transferType == "UNLOADED") {
-          // UNLOADED: Driver
-          await updateDriverStock(data, isDecrement: true);         // Driver stock decrement
-          await updateStoreManagerStock(data, isDecrement: false);  // Manager stock increment
-          print("UNLOADED transfer processed - Driver decreased, Manager increased");
+          await updateDriverStock(data, isDecrement: true);         // Driver stock decrement.....
+          await updateStoreManagerStock(data, isDecrement: false);  // Manager stock increment.....
+          // print("UNLOADED transfer processed - Driver decreased, Manager increased");
         }
         final driverProvider = Provider.of<DriverProvider>(context, listen: false);
         await driverProvider.getStockTransferPending();
@@ -7652,7 +7650,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       String regionId = transferData["REGION_ID"];
 
-      QuerySnapshot storeManagerStock = await FirebaseFirestore.instance
+      QuerySnapshot storeManagerStock = await db
           .collection("STOCKS")
           .where("TYPE", isEqualTo: "WAREHOUSE")
           .where("REGION_ID", isEqualTo: regionId)
@@ -7666,12 +7664,11 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         if (filledBottles > 0 || emptyBottles > 0) {
 
-          // Increment/Decrement based on operation type...
 
           int filledIncrement = isDecrement ? -filledBottles : filledBottles;
           int emptyIncrement = isDecrement ? -emptyBottles : emptyBottles;
 
-          await FirebaseFirestore.instance.collection("STOCKS")
+          await db.collection("STOCKS")
               .doc(stockId)
               .update({
             "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledIncrement),
@@ -7687,8 +7684,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             );
 
             if (filledProductId != null) {
-              QuerySnapshot filledProductQuery = await FirebaseFirestore
-                  .instance
+              QuerySnapshot filledProductQuery = await db
                   .collection("STOCKS")
                   .doc(stockId)
                   .collection("PRODUCTS")
@@ -7713,7 +7709,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             );
 
             if (emptyProductId != null) {
-              QuerySnapshot emptyProductQuery = await FirebaseFirestore.instance
+              QuerySnapshot emptyProductQuery = await db
                   .collection("STOCKS")
                   .doc(stockId)
                   .collection("PRODUCTS")
@@ -7726,7 +7722,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   "LAST_UPDATE": Timestamp.now()
                 });
                 String operation = isDecrement ? "Reduced" : "Added";
-                print("$operation $emptyBottles empty bottles ${isDecrement ? 'from' : 'to'} Store Manager");
+                // print("$operation $emptyBottles empty bottles ${isDecrement ? 'from' : 'to'} Store Manager");
               }
             }
           }
@@ -7738,7 +7734,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           int quantity = product["quantity"];
           int quantityIncrement = isDecrement ? -quantity : quantity;
 
-          QuerySnapshot productQuery = await FirebaseFirestore.instance
+          QuerySnapshot productQuery = await db
               .collection("STOCKS")
               .doc(stockId)
               .collection("PRODUCTS")
@@ -7751,7 +7747,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               "LAST_UPDATE": Timestamp.now()
             });
             String operation = isDecrement ? "Reduced" : "Added";
-            print("$operation $quantity of ${product["productName"]} ${isDecrement ? 'from' : 'to'} Store Manager");
+            // print("$operation $quantity of ${product["productName"]} ${isDecrement ? 'from' : 'to'} Store Manager");
           }
         }
       } else {
@@ -7767,14 +7763,14 @@ class StoreManagerWebProvider with ChangeNotifier {
       String regionId = transferData["REGION_ID"];
       String routeNumber = transferData["ROUTE_NUMBER"];
 
-      QuerySnapshot routeStock = await FirebaseFirestore.instance
+      QuerySnapshot routeStock = await db
           .collection("STOCKS")
-          .where("TYPE", isEqualTo: "Driver")
+          .where("TYPE", isEqualTo: "Route")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE", arrayContains: routeNumber)
+          .where("TYPE_NAME", isEqualTo: routeNumber)
           .get();
 
-      print("Driver stock query returned ${routeStock.docs.length} documents");
+      // print("Driver stock query returned ${routeStock.docs.length} documents");
 
       if (routeStock.docs.isNotEmpty) {
         String stockId = routeStock.docs.first.id;
@@ -7783,7 +7779,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
 
         if (filledBottles > 0 || emptyBottles > 0) {
-          // Increment/Decrement based on operation type
           int filledIncrement = isDecrement ? -filledBottles : filledBottles;
           int emptyIncrement = isDecrement ? -emptyBottles : emptyBottles;
 
@@ -7795,7 +7790,6 @@ class StoreManagerWebProvider with ChangeNotifier {
             "LAST_UPDATED": Timestamp.now()
           });
 
-          // Update filled bottles in PRODUCTS subcollection
           if (filledBottles > 0) {
             String? filledProductId = await getProductId(
                 stockId,
@@ -7804,7 +7798,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             );
 
             if (filledProductId != null) {
-              QuerySnapshot filledProductQuery = await FirebaseFirestore.instance
+              QuerySnapshot filledProductQuery = await db
                   .collection("STOCKS")
                   .doc(stockId)
                   .collection("PRODUCTS")
@@ -7817,7 +7811,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   "LAST_UPDATE": Timestamp.now()
                 });
                 String operation = isDecrement ? "Reduced" : "Added";
-                print("$operation $filledBottles filled bottles ${isDecrement ? 'from' : 'to'} Driver stock");
+                // print("$operation $filledBottles filled bottles ${isDecrement ? 'from' : 'to'} Driver stock");
               } else {
                 print("Filled bottle product not found in Driver stock - needs to be created");
               }
@@ -7826,7 +7820,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             }
           }
 
-          // Update empty bottles in PRODUCTS subcollection
+
           if (emptyBottles > 0) {
             String? emptyProductId = await getProductId(
                 stockId,
@@ -7835,7 +7829,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             );
 
             if (emptyProductId != null) {
-              QuerySnapshot emptyProductQuery = await FirebaseFirestore.instance
+              QuerySnapshot emptyProductQuery = await db
                   .collection("STOCKS")
                   .doc(stockId)
                   .collection("PRODUCTS")
@@ -7848,7 +7842,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   "LAST_UPDATE": Timestamp.now()
                 });
                 String operation = isDecrement ? "Reduced" : "Added";
-                print("$operation $emptyBottles empty bottles ${isDecrement ? 'from' : 'to'} Driver stock");
+                // print("$operation $emptyBottles empty bottles ${isDecrement ? 'from' : 'to'} Driver stock");
               } else {
                 print("Empty bottle product not found in Driver stock - needs to be created");
               }
@@ -7858,7 +7852,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
         }
 
-        // Handle other products
         List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
         for (var product in otherProducts) {
           String productId = product["productId"];
@@ -7878,7 +7871,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               "LAST_UPDATE": Timestamp.now()
             });
             String operation = isDecrement ? "Reduced" : "Added";
-            print("$operation $quantity of ${product["productName"]} ${isDecrement ? 'from' : 'to'} Driver stock");
+            // print("$operation $quantity of ${product["productName"]} ${isDecrement ? 'from' : 'to'} Driver stock");
           } else {
             print("${product["productName"]} not found in Driver stock - needs to be created");
           }
@@ -7899,19 +7892,18 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
 
 
-      QuerySnapshot transferDocs = await FirebaseFirestore.instance
+      QuerySnapshot transferDocs = await db
           .collection("STOCK_TRANSFER")
           .where("TRANSFER_ID", isEqualTo: transferId)
           .get();
 
-      WriteBatch batch = FirebaseFirestore.instance.batch();
+      WriteBatch batch = db.batch();
 
       for (var doc in transferDocs.docs) {
         batch.delete(doc.reference);
       }
 
       await batch.commit();
-      ////////////////////////////////////
 
       isCancellingDriverStoreManager = false;
       notifyListeners();
