@@ -5251,7 +5251,7 @@ class AdminProvider with ChangeNotifier {
       "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
     };
 
-    db.collection("STOCKS").doc(stockId).set(stockData);
+    db.collection("STOCKS").doc(routeId).set(stockData);
     try {
       final QuerySnapshot<Map<String, dynamic>> snapshot =
           await db.collection("PRODUCTS").get();
