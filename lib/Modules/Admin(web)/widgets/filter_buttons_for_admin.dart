@@ -498,3 +498,123 @@ class FilterButtonsForWithUnderline extends StatelessWidget {
     );
   }
 }
+class FilterButtonsForAdminZone extends StatelessWidget {
+  final List<FilterItem> items;
+  final Function(FilterItem) onItemSelected;
+  final double borderRadius;
+  final Color unSelectedColor;
+  final Color borderColor;
+  final Color unSelectedTextColor;
+  final bool isStatusFilter;
+
+  const FilterButtonsForAdminZone({
+    super.key,
+    required this.items,
+    required this.onItemSelected,
+    this.borderRadius = 30,
+    required this.unSelectedColor,
+    required this.borderColor,
+    required this.unSelectedTextColor,
+    this.isStatusFilter = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final adminController = Provider.of<AdminProvider>(context);
+    final width = MediaQuery.of(context).size.width;
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: items.map((item) {
+          final bool isSelected = isStatusFilter
+              ? adminController.selectedIndex == items.indexOf(item)
+              : adminController.selectedRegion == item.name;
+          print("${isSelected} - ${item.name} - Selected Region: ${adminController.selectedRegion}");
+          return GestureDetector(
+            onTap: () {
+              if (isStatusFilter) {
+                Provider.of<AdminProvider>(context, listen: false)
+                    .setSelectedIndex(items.indexOf(item));
+              } else {
+                Provider.of<AdminProvider>(context, listen: false)
+                    .setSelectedZonesRegions(item.name, context);
+              }
+              onItemSelected(item);
+            },
+            child: Padding(
+              padding: EdgeInsets.only(right: width / 80),
+              child: Container(
+                height: 41,
+                padding: EdgeInsets.symmetric(horizontal: width / 80),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(borderRadius),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x1A000000),
+                      offset: Offset(0, 4),
+                      blurRadius: 10,
+                      spreadRadius: -2,
+                    ),
+                    BoxShadow(
+                      color: Color(0x33000000),
+                      offset: Offset(0, 4),
+                      blurRadius: 10,
+                      spreadRadius: -2,
+                    ),
+                  ],
+                  border: Border.all(
+                    color: isSelected ? blue3F9D : borderColor,
+                    width: 1,
+                  ),
+                  color: isSelected ? blue3F9D : unSelectedColor,
+                ),
+                child: Center(
+                  child: Row(
+                    children: [
+                      Text(
+                        item.name,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            fontSize: 15,
+                            color: isSelected ? whiteFFFF : unSelectedTextColor,
+                            fontWeight: wt400,
+                          ),
+                        ),
+                      ),
+                      if (isSelected) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          width: 22, // Simplified to a fixed size for consistency
+                          height: 22,
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(18),
+                            color: const Color(0x26FFFFFF),
+                          ),
+                          child: Center(
+                            child: Text(
+                              '${item.count}',
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: whiteFFFF,
+                                  fontSize: 13, // Slightly smaller for better fit
+                                  fontWeight: wt400,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+}

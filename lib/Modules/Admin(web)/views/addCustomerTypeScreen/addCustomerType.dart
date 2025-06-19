@@ -139,7 +139,7 @@ class AddCustomerTypeScreen extends StatelessWidget {
                                                 showDeleteConfirmationDialog(
                                                     context,
                                                     customer.custId,
-                                                    "deleteCustomer");
+                                                    "deleteCustomer",'');
                                               },
                                               icon: Image.asset(
                                                   "assets/icons/deletebutton.png",

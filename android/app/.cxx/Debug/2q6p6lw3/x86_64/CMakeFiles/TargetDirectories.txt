@@ -1,0 +1,2 @@
+C:/Users/91812/projects/riviere/android/app/.cxx/Debug/2q6p6lw3/x86_64/CMakeFiles/edit_cache.dir
+C:/Users/91812/projects/riviere/android/app/.cxx/Debug/2q6p6lw3/x86_64/CMakeFiles/rebuild_cache.dir

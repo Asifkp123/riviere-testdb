@@ -52,6 +52,8 @@ class AdminProvider with ChangeNotifier {
     getBuildingNamesForSelectedLocationRouteAndRegion();
     getRegion();
     fetchAllPhoneOrdersForAdmin();
+    getZonesForAdmin();
+    initializeZoneFilteredList();
 
     // Initialize FocusNodes
     customerNameFocus = FocusNode();
@@ -1303,6 +1305,225 @@ class AdminProvider with ChangeNotifier {
       },
     );
   }
+  ///zone functions////
+  TextEditingController zoneNameController = TextEditingController();
+  String _selectedZoneRegion = '';
+  List<ZonesModel> zoneModelList = [];
+  String get selectedZoneRegion => _selectedZoneRegion;
+  List<ZonesModel> _filteredZonesModelList = [];
+  void updateZoneRegion(String newRegion) {
+    _selectedRegion = newRegion;
+
+    notifyListeners();
+  }
+  void resetSelectionZones() {
+    _selectedRegion = 'All';
+    searchControllerZones.clear();
+    _filteredZonesModelList = List.from(zoneModelList);
+    notifyListeners();
+  }
+
+  void addZoneForAdmin(BuildContext context, String from, String oldId,String addedBy) {
+    String id = oldId;
+    HashMap<String, Object> addLoc = HashMap();
+
+    if (from == "NEW") {
+      id = DateTime
+          .now()
+          .microsecondsSinceEpoch
+          .toString();
+      addLoc["ZONE_ID"] = "Z" + id;
+      addLoc["ADDED_DATE"] = DateTime.now();
+    }
+
+    addLoc["ZONE_NAME"] = zoneNameController.text;
+    addLoc["ZONE_REGION"] = _selectedRegion;
+
+    addLoc["ADDED_BY"] = addedBy;
+
+    // Use async/await to ensure proper synchronization
+    db
+        .collection("ZONES")
+        .doc(id)
+        .set(addLoc, SetOptions(merge: true))
+        .then((_) async {
+      if (from == "NEW") {
+        // Add the new location to the lists immediately
+        ZonesModel newZone = ZonesModel(
+          id,
+          zoneNameController.text,
+          _selectedRegion,
+
+        );
+
+        // Update main list
+        zoneModelList.insert(0, newZone);
+
+        // Update filtered list based on current region selection
+        if (_selectedRegions == "All" ||
+            _selectedRegions == _selectedRegion) {
+          _filteredZonesModelList.insert(0, newZone);
+        }
+
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text("Successfully Added"),
+          backgroundColor: Colors.green,
+        ));
+
+        // Refresh the data from Firebase to ensure consistency
+        await getZonesForAdmin();
+
+        // Update filtered list after refresh
+        // searchLocations();
+
+        back(context);
+      } else {
+        // Handle edit case
+        HashMap<String, Object> logmap = HashMap();
+        logmap["EDITED_BY"] = addedBy;
+        logmap["EDITED_TIME"] = DateTime.now();
+        await db
+            .collection("ZONES")
+            .doc(oldId)
+            .collection("LOGS")
+            .doc(id)
+            .set(logmap, SetOptions(merge: true));
+
+        // Refresh data and update UI
+        await getZonesForAdmin();
+        searchZones();
+
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text("Edited successfully"),
+          backgroundColor: Colors.green,
+        ));
+        back(context);
+      }
+
+      notifyListeners();
+    });
+  }
+  int get selectedRegionZonesCount {
+    if (_selectedRegions == "All") {
+      return zoneModelList.length;
+    }
+    return regionCountsZones[_selectedRegions] ?? 0;
+  }
+
+  ///-----Get Count for Each Region
+  Map<String, int> get regionCountsZones {
+    Map<String, int> countMap = {};
+    for (var zones in zoneModelList) {
+      countMap[zones.regionName] = (countMap[zones.regionName] ?? 0) + 1;
+    }
+    return countMap;
+  }
+  void setSelectedZonesRegions(String region, BuildContext context) {
+    _selectedRegion = region;
+    ZoneSearch(searchControllerZones.text);
+    notifyListeners();
+  }
+  void searchZones() {
+    _filteredZonesModelList = zoneModelList.where((loc) {
+      bool matchesRegion =
+          _selectedRegions == "All" || loc.regionName == _selectedRegions;
+      return matchesRegion;
+    }).toList();
+    notifyListeners();
+  }
+
+  void ZoneSearch(String query) {
+    final queryLower = query.toLowerCase();
+    _filteredZonesModelList = zoneModelList.where((zone) {
+      final zoneName = zone.zoneName.toLowerCase();
+      final regionName = zone.regionName.toLowerCase();
+      final matchesQuery = query.isEmpty || zoneName.contains(queryLower) || regionName.contains(queryLower);
+      final matchesRegion = _selectedRegion == 'All' || zone.regionName == _selectedRegion;
+      return matchesQuery && matchesRegion;
+    }).toList();
+    notifyListeners();
+  }
+  Future<void> getZonesForAdmin() async {
+    try {
+      var value = await db
+          .collection("ZONES")
+          .orderBy("ADDED_DATE", descending: true)
+          .get();
+
+      if (value.docs.isNotEmpty) {
+        zoneModelList.clear();
+        for (var element in value.docs) {
+          Map<String, dynamic> zones = element.data();
+          zoneModelList.add(ZonesModel(
+            element.id,
+            zones["ZONE_NAME"].toString(),
+            zones["ZONE_REGION"].toString(),
+          ));
+        }
+        // Refresh filtered list with current search query
+        ZoneSearch(searchControllerZones.text);
+      }
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching zones: $e");
+    }
+  }
+  void clearZonesForAdmin() {
+    zoneNameController.clear();
+    _selectedRegion = "";
+    notifyListeners();
+  }
+  void initializeZoneFilteredList() {
+    if (_filteredZonesModelList.isEmpty) {
+      _filteredZonesModelList = List.from(zoneModelList);
+    }
+  }
+
+// Getter for the filtered list
+  List<ZonesModel> get filteredZoneModelList {
+    // Initialize if empty
+    if (_filteredZonesModelList.isEmpty) {
+      initializeZoneFilteredList();
+    }
+    return _filteredZonesModelList;
+  }
+  void deleteZonesForAdmin(BuildContext context, String zoneId,String delBy) async {
+    DocumentSnapshot value = await db.collection("ZONES").doc(zoneId).get();
+
+    if (value.exists) {
+      Map<String, dynamic> delZone =
+      Map<String, dynamic>.from(value.data() as Map);
+      delZone["DELETED_BY"] = delBy;
+      delZone["DELETED_TIME"] = DateTime.now();
+
+      // Start a batch write to ensure atomicity
+      WriteBatch batch = db.batch();
+      batch.set(db.collection("DELETED_ZONES").doc(zoneId), delZone);
+      batch.delete(db.collection("ZONES").doc(zoneId));
+      await batch.commit();
+
+      // Update local lists immediately
+      zoneModelList
+          .removeWhere((zone) => zone.zoneId == zoneId);
+      filteredZoneModelList
+          .removeWhere((zone) => zone.zoneId == zoneId);
+
+      notifyListeners();
+    }
+  }
+
+  void editZoneForAdmin(String zoneId) {
+    db.collection("ZONES").doc(zoneId).get().then(
+          (value) {
+        Map<dynamic, dynamic> loc = value.data() as Map;
+        if (value.exists) {
+          zoneNameController.text = loc["ZONE_NAME"].toString();
+          _selectedRegion = loc["ZONE_REGION"].toString();
+
+        }
+      },
+    );
+  }
 
   ///---------------------------------------------------------------------------------------------------------------
   // Enable/Disable Region Editing
@@ -2099,6 +2320,7 @@ class AdminProvider with ChangeNotifier {
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
 
+          print(map["STAFF_IMAGE_BASE64"].toString()+' FKERFJER F');
 
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
@@ -3182,6 +3404,7 @@ class AdminProvider with ChangeNotifier {
         };
       }
 
+      log(selectedProductImage.toString()+' KFEKRF ');
       // Prepare product data
       final addProduct = {
         "PRODUCT_ID": productId,
@@ -3191,6 +3414,7 @@ class AdminProvider with ChangeNotifier {
         "SUB_CATEGORY_ID": selectedSubCategoryId,
         "SUB_CATEGORY_NAME": selectedSubCategoryName,
         "PRODUCT_IMAGE": productImageUrl,
+        "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
         "ADDED_BY": addedById,
         "ADDED_BY_NAME": addedBy,
@@ -3297,6 +3521,8 @@ class AdminProvider with ChangeNotifier {
   Uint8List? selectedProductImage;
   String? productImageUrl;
 
+  String base64CompressedProductImage = "";
+
   Future<void> pickProductImage(BuildContext context) async {
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
@@ -3311,6 +3537,23 @@ class AdminProvider with ChangeNotifier {
 
         if (extension == 'jpg' || extension == 'jpeg' || extension == 'png') {
           selectedProductImage = Uint8List.fromList(result.files.first.bytes!);
+
+          // ✅ Decode the image using 'image' package
+          img.Image? image = img.decodeImage(selectedProductImage!);
+
+          if (image != null) {
+            // ✅ Optionally resize or compress the image (e.g., reduce quality or resize)
+            img.Image resized = img.copyResize(image, width: 512); // example resize
+
+            // ✅ Encode as JPEG with quality (0-100)
+            Uint8List compressedBytes = Uint8List.fromList(
+              img.encodeJpg(resized, quality: 70),
+            );
+
+            // ✅ Convert to Base64
+            base64CompressedProductImage = base64Encode(compressedBytes);
+            log(base64CompressedStaffImage.toString()+' MFKRMFKRFM ');
+          }
           notifyListeners();
         } else {
           print("Invalid image format. Please select JPG or PNG files only");
@@ -3912,6 +4155,7 @@ class AdminProvider with ChangeNotifier {
 
   //Staff Search Controller........
   TextEditingController searchController = TextEditingController();
+  TextEditingController searchControllerZones = TextEditingController();
   TextEditingController searchControllerProduct = TextEditingController();
 
   // product controllers.......
@@ -6707,10 +6951,52 @@ class AdminProvider with ChangeNotifier {
     applyFilters();
     notifyListeners();
   }
+  Future<void> uploadBase64Images() async {
+    final firestore = FirebaseFirestore.instance;
+    final value = await firestore.collection('STAFF_DETAILS').get();
+
+    if (value.docs.isNotEmpty) {
+      for (var ee in value.docs) {
+        Map<dynamic, dynamic> map = ee.data() as Map;
+        // if (ee.id == '1742612216242') {
+          String? base64 = await convertImageToBase64New(map['STAFF_IMAGE'].toString());
+          HashMap<String,Object> mapppppp = HashMap();
+          log((base64 ?? 'null') + ' FRELKMFERLF');
+        mapppppp['STAFF_IMAGE_BASE64']=base64.toString();
+        await  db.collection('STAFF_DETAILS').doc(ee.id).set(mapppppp,SetOptions(merge: true));
+        // }
+      }
+    }
+  }
 
 
 
+  Future<String?> convertImageToBase64New(String imageUrl) async {
+    try {
+      if (imageUrl.isNotEmpty) {
+        http.Response response = await http.get(Uri.parse(imageUrl));
 
+        if (response.statusCode == 200) {
+          Uint8List imageBytes = response.bodyBytes;
+
+          // Decode image
+          img.Image? image = img.decodeImage(imageBytes);
+          if (image != null) {
+            // Resize & compress
+            img.Image resizedImage = img.copyResize(image, width: 300);
+            Uint8List compressedBytes =
+            Uint8List.fromList(img.encodeJpg(resizedImage, quality: 70));
+
+            // Convert to Base64
+            return base64Encode(compressedBytes);
+          }
+        }
+      }
+    } catch (e) {
+      print("Error converting image: $e");
+    }
+    return null;
+  }
 
 
 }

@@ -779,10 +779,10 @@ class CreateBuildingScreen extends StatelessWidget {
                                   fontSize: 12,
                                   fontweight: wt400,
                                 ),
-                                Text(
-                                  ' *',
-                                  style: TextStyle(color: Colors.red),
-                                )
+                                // Text(
+                                //   ' *',
+                                //   style: TextStyle(color: Colors.red),
+                                // )
                               ],
                             ),
                           ),
@@ -913,10 +913,10 @@ class CreateBuildingScreen extends StatelessWidget {
                                   fontSize: 12,
                                   fontweight: wt400,
                                 ),
-                                Text(
-                                  ' *',
-                                  style: TextStyle(color: Colors.red),
-                                )
+                                // Text(
+                                //   ' *',
+                                //   style: TextStyle(color: Colors.red),
+                                // )
                               ],
                             ),
                           ),
@@ -1107,10 +1107,10 @@ class CreateBuildingScreen extends StatelessWidget {
                               addBuilding.selectedBuildingRegion.isEmpty ||
                               addBuilding.selectedBuildingRoute.isEmpty ||
                               addBuilding.selectedBuildingLocation.isEmpty ||
-                              addBuilding
-                                  .buildingLatitudeController.text.isEmpty ||
-                              addBuilding
-                                  .buildingLongitudeController.text.isEmpty ||
+                              // addBuilding
+                              //     .buildingLatitudeController.text.isEmpty ||
+                              // addBuilding
+                              //     .buildingLongitudeController.text.isEmpty ||
                               addBuilding
                                   .buildingStreetNameController.text.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -1414,10 +1414,10 @@ class UpdateBuildings extends StatelessWidget {
                                   fontSize: 12,
                                   fontweight: wt400,
                                 ),
-                                Text(
-                                  ' *',
-                                  style: TextStyle(color: Colors.red),
-                                )
+                                // Text(
+                                //   ' *',
+                                //   style: TextStyle(color: Colors.red),
+                                // )
                               ],
                             ),
                           ),
@@ -1492,10 +1492,10 @@ class UpdateBuildings extends StatelessWidget {
                                   fontSize: 12,
                                   fontweight: wt400,
                                 ),
-                                Text(
-                                  ' *',
-                                  style: TextStyle(color: Colors.red),
-                                )
+                                // Text(
+                                //   ' *',
+                                //   style: TextStyle(color: Colors.red),
+                                // )
                               ],
                             ),
                           ),
@@ -1605,11 +1605,11 @@ class UpdateBuildings extends StatelessWidget {
                         onPressed: () async {
                           if (building.buildingNameController.text.isEmpty ||
                               building.buildingNumberController.text.isEmpty ||
-                              building
-                                  .buildingLatitudeController.text.isEmpty ||
-                              building
-                                  .buildingLongitudeController.text.isEmpty ||
                               // building
+                              //     .buildingLatitudeController.text.isEmpty ||
+                              // building
+                              //     .buildingLongitudeController.text.isEmpty ||
+                              // // building
                               //     .buildingStreetNameController.text.isEmpty ||
                               building.selectedBuildingRegion.isEmpty ||
                               building.selectedBuildingRoute.isEmpty ||
