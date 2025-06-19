@@ -2851,6 +2851,8 @@ class MainProvider with ChangeNotifier {
   }
 
 
+
+
   setSecondFilter(String category,int index){
     selectedTabIndex= index;
     selectedSecondNotifier.value = category;
