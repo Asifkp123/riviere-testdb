@@ -220,6 +220,7 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                             );
                             print("cliked.......");
                             print("Debug: executive value = $executive");
+                            print("Debug: root value = $routenumber");
                             SharedPreferences prefs = await SharedPreferences.getInstance();
                             String? routeNumber = prefs.getString('staffRouteForPass');
                             String? executiveId = prefs.getString('executiveId');
@@ -242,7 +243,7 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                                 print("Error: routeNumber or regionId is null, skipping route closing");
                               }
                             }
-
+                            Navigator.pop(context);
                             await prefs.remove('staffRouteForPass');
                             print("Cleared staffRouteForPass from SharedPreferences");
 

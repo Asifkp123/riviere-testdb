@@ -1856,7 +1856,7 @@ getSpecialOrders();
 
             if (productQuery.docs.isNotEmpty) {
               await productQuery.docs.first.reference.update({
-                "STOCK": FieldValue.increment(-quantity), // Executive decrement
+                "STOCK": FieldValue.increment(-quantity),
                 "LAST_UPDATE": Timestamp.now()
               });
             } else {
@@ -1871,7 +1871,6 @@ getSpecialOrders();
       print("Error updating sender executive stock: $e");
     }
   }
-
 
 // Clear controllers
   void clearControllers() {
@@ -2223,7 +2222,7 @@ getSpecialOrders();
 
       bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
       if (!isLoggedIn) {
-        print("User not logged in - RETURNING");
+        // print("User not logged in - RETURNING");
         return;
       }
 
@@ -5789,7 +5788,7 @@ bool isShortageLoading = false;
           const Duration(hours: 23, minutes: 59, seconds: 59));
 
       if (currentStaffDetails == null || currentStaffDetails!.staffRoute.isEmpty) {
-        print("ERROR: currentStaffDetails is null or staffRoute is empty");
+        // print("ERROR: currentStaffDetails is null or staffRoute is empty");
         isLoadingExcessShortage = false;
         notifyListeners();
         return;

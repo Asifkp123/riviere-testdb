@@ -132,7 +132,7 @@ class FollowUpHomeContainerCustomer_Widget extends StatelessWidget {
                             backgroundColor: blue3F9D,
                             fontSize: font10,
                             onPressed: onPressed ?? () {
-                              saleExPro.editFollowUpDate(customerData.followUpDate);
+                              saleExPro.editFollowUpDate(customerData.followUpDate,customerData.remark);
                               showFollowUpDateDialog(context,customerData.enquiryId,customerData.followUpDate);
                             },
                           ),
