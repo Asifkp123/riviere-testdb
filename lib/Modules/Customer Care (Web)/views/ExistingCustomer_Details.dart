@@ -747,9 +747,12 @@ class ExistingCustomer_Details extends StatelessWidget {
                                 sizedBoxWT25,
                                 InkWell(
                                   onTap: () {
+                                    value.setSelectedIndex();
+                                    value.cleardata();
                                     showDialog(
                                       context: context,
                                       builder: (BuildContext context) {
+
                                         return ServiceRequestForCustomerCare(
                                           cusID: value123.selectedCustomerID,
                                         );

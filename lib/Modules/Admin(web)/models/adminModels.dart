@@ -226,7 +226,7 @@ class ProductClass {
       data["PRODUCT_NAME"] ?? "",
       data["PRODUCT_CATEGORY_NAME"] ?? "",
       data["PRODUCT_CATEGORY_ID"] ?? "",
-      data["PRODUCT_IMAGE"] ?? "",
+      data["PRODUCT_IMAGE_BASE64"] ?? "",
       data["PRODUCT_DESCRIPTION"] ?? "",
       data["ADDED_BY"] ?? "",
       data["ADDED_BY_NAME"] ?? "",
