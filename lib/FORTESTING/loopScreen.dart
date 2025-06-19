@@ -2,7 +2,10 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+
+import '../Modules/Admin(web)/controllers/admin_controllers.dart';
 
 class LoopScreen extends StatefulWidget {
   const LoopScreen({super.key});
@@ -522,6 +525,17 @@ class _LoopScreenState extends State<LoopScreen> {
               child: const Text('Import Predefined Data',style: TextStyle(
                 color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
               ),),
+            ),
+          ),
+          SizedBox(height: 20,),
+          InkWell(onTap: (){
+            final provider = Provider.of<AdminProvider>(context, listen: false);
+            provider.uploadBase64Images();
+          },
+            child: Container(height:
+              50,width: 150,
+            color: Colors.red,
+              child: Text('Loop Base 64'),
             ),
           )
         ],

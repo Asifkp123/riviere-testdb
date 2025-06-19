@@ -2099,6 +2099,7 @@ class AdminProvider with ChangeNotifier {
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
 
+          print(map["STAFF_IMAGE_BASE64"].toString()+' FKERFJER F');
 
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
@@ -3182,6 +3183,7 @@ class AdminProvider with ChangeNotifier {
         };
       }
 
+      log(selectedProductImage.toString()+' KFEKRF ');
       // Prepare product data
       final addProduct = {
         "PRODUCT_ID": productId,
@@ -3191,6 +3193,7 @@ class AdminProvider with ChangeNotifier {
         "SUB_CATEGORY_ID": selectedSubCategoryId,
         "SUB_CATEGORY_NAME": selectedSubCategoryName,
         "PRODUCT_IMAGE": productImageUrl,
+        "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
         "ADDED_BY": addedById,
         "ADDED_BY_NAME": addedBy,
@@ -3297,6 +3300,8 @@ class AdminProvider with ChangeNotifier {
   Uint8List? selectedProductImage;
   String? productImageUrl;
 
+  String base64CompressedProductImage = "";
+
   Future<void> pickProductImage(BuildContext context) async {
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
@@ -3311,6 +3316,23 @@ class AdminProvider with ChangeNotifier {
 
         if (extension == 'jpg' || extension == 'jpeg' || extension == 'png') {
           selectedProductImage = Uint8List.fromList(result.files.first.bytes!);
+
+          // ✅ Decode the image using 'image' package
+          img.Image? image = img.decodeImage(selectedProductImage!);
+
+          if (image != null) {
+            // ✅ Optionally resize or compress the image (e.g., reduce quality or resize)
+            img.Image resized = img.copyResize(image, width: 512); // example resize
+
+            // ✅ Encode as JPEG with quality (0-100)
+            Uint8List compressedBytes = Uint8List.fromList(
+              img.encodeJpg(resized, quality: 70),
+            );
+
+            // ✅ Convert to Base64
+            base64CompressedProductImage = base64Encode(compressedBytes);
+            log(base64CompressedStaffImage.toString()+' MFKRMFKRFM ');
+          }
           notifyListeners();
         } else {
           print("Invalid image format. Please select JPG or PNG files only");
@@ -6707,10 +6729,52 @@ class AdminProvider with ChangeNotifier {
     applyFilters();
     notifyListeners();
   }
+  Future<void> uploadBase64Images() async {
+    final firestore = FirebaseFirestore.instance;
+    final value = await firestore.collection('STAFF_DETAILS').get();
+
+    if (value.docs.isNotEmpty) {
+      for (var ee in value.docs) {
+        Map<dynamic, dynamic> map = ee.data() as Map;
+        // if (ee.id == '1742612216242') {
+          String? base64 = await convertImageToBase64New(map['STAFF_IMAGE'].toString());
+          HashMap<String,Object> mapppppp = HashMap();
+          log((base64 ?? 'null') + ' FRELKMFERLF');
+        mapppppp['STAFF_IMAGE_BASE64']=base64.toString();
+        await  db.collection('STAFF_DETAILS').doc(ee.id).set(mapppppp,SetOptions(merge: true));
+        // }
+      }
+    }
+  }
 
 
 
+  Future<String?> convertImageToBase64New(String imageUrl) async {
+    try {
+      if (imageUrl.isNotEmpty) {
+        http.Response response = await http.get(Uri.parse(imageUrl));
 
+        if (response.statusCode == 200) {
+          Uint8List imageBytes = response.bodyBytes;
+
+          // Decode image
+          img.Image? image = img.decodeImage(imageBytes);
+          if (image != null) {
+            // Resize & compress
+            img.Image resizedImage = img.copyResize(image, width: 300);
+            Uint8List compressedBytes =
+            Uint8List.fromList(img.encodeJpg(resizedImage, quality: 70));
+
+            // Convert to Base64
+            return base64Encode(compressedBytes);
+          }
+        }
+      }
+    } catch (e) {
+      print("Error converting image: $e");
+    }
+    return null;
+  }
 
 
 }
