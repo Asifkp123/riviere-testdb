@@ -14,9 +14,16 @@ class ContainerWithBackButton extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Container(
       height:height/14,
-      width: width/1,
+      width: width,
       margin:  EdgeInsets.only(top: 5,left: 16,right: 16),
       decoration: BoxDecoration(
+        boxShadow: const [
+          BoxShadow(
+              color: Colors.black12,
+              blurStyle: BlurStyle.outer,
+              blurRadius: 5
+          )
+        ],
           borderRadius: BorderRadius.circular(18),
         color: whiteFFFF,
       ),
@@ -27,7 +34,7 @@ class ContainerWithBackButton extends StatelessWidget {
           children: [
             InkWell(onTap:(){Navigator.pop(context, false);},child: Icon(Icons.arrow_back_ios,size: 12,)),
             sizedBoxWT15,
-            Text_Widget(text: " Advanced Search ", fontSize: font10,fontweight: wt600,color: black1111,)
+            Text_Widget(text: " Advanced Search ", fontSize: font16,fontweight: wt600,color: black1111,)
           ],
         ),
       ),

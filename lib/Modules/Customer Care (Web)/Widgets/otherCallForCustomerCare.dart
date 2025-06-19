@@ -28,42 +28,56 @@ class OtherCallForCustomerCare extends StatelessWidget {
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text_Widget(
-            text: "Other Call",
-            fontSize: font12,
-            fontweight: wt600,
-            color: black1111,
+          sizedBoxHT10,
+          Center(
+            child: Text_Widget(
+              text: "Other Call",
+              fontSize: font12,
+              fontweight: wt600,
+              color: black1111,
+            ),
           ),
           sizedBoxHT10,
-          sizedBoxHT10,
+
           Consumer<CustomerCareWebMainProvider>(
             builder: (context, value14, child) {
               return Container(
-                height: height / 14,
+                // height: height / 14,
                 width: width / 2,
                 decoration: BoxDecoration(
                 color: Colors.white,
                 border: Border.all(color: Colors.black45,width: 1),
                 borderRadius: BorderRadius.circular(13),
               ),
-                child: TextFormField(
-                  controller: value14.messageController,
-                  decoration: InputDecoration(
-                    hintText: "Customer Message",
-                    hintStyle: TextStyle(
-                      fontSize: font11,
-                      fontWeight: wt400,
-                      color: black1111,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(left: 5,top: 5,),
+                      child: Text_Widget(
+                        text: "   Customer Message",
+                        fontSize: font13,
+                        fontweight: wt500,
+                        color: Colors.black,
+                      ),
                     ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
+                    TextFormField(
+                      controller: value14.messageController,
+                      decoration: InputDecoration(
+
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
+                        ),
+                        filled: true,
+                        fillColor: whiteFFFF,
+                        contentPadding: const EdgeInsets.only(left: 10, top: 7),
+                      ),
                     ),
-                    filled: true,
-                    fillColor: whiteFFFF,
-                    contentPadding: const EdgeInsets.only(left: 10, top: 7),
-                  ),
+                  ],
                 ),
               );
             },
@@ -78,10 +92,10 @@ class OtherCallForCustomerCare extends StatelessWidget {
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 10),
-                  height: height / 4,
-                  width: width / 2,
+                  height: 50,
+                  width: 500,
                   decoration: BoxDecoration(
-                    color: whiteF4F4,
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Image.memory(
@@ -96,8 +110,8 @@ class OtherCallForCustomerCare extends StatelessWidget {
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
-                  height: height / 23,
-                  width: width / 2,
+                  height:50,
+                  width: 500,
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(12),
@@ -108,13 +122,13 @@ class OtherCallForCustomerCare extends StatelessWidget {
                       Text_Widget(
                         text: "Upload Photo",
                         fontSize: font11,
-                        fontweight: wt400,
+                        fontweight: wt500,
                         color: black1111,
                       ),
                       const Icon(
                         Icons.add_photo_alternate_outlined,
                         color: blue3F9D,
-                        size: 17,
+                        size: 18,
                       ),
                     ],
                   ),
@@ -134,7 +148,15 @@ class OtherCallForCustomerCare extends StatelessWidget {
             ],
           ),
           const Assigncheckboxforcustomer(),
-          sizedBoxHT10,
+
+          Consumer<CustomerCareWebMainProvider>(
+              builder: (context1, provider, child) {
+                return Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
+              }
+          ),
+          sizedBoxHT5,
           Consumer<CustomerCareWebMainProvider>(
             builder: (context, value, child) {
               return SizedBox(
@@ -161,7 +183,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
               );
             },
           ),
-          sizedBoxHT15,
+          sizedBoxHT10,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

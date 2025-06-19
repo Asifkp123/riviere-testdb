@@ -2839,6 +2839,11 @@ class MainProvider with ChangeNotifier {
   ValueNotifier<String?> selectedSecondNotifier = ValueNotifier<String?>( null);
 
   List<String> firstDropDownList = ["Call Back","Assigned to Call Center","Cancelled Orders"];
+  List<IconData> firstDropDownListImage = [
+    Icons.call_outlined,
+    Icons.headset_mic_outlined,
+    Icons.cancel_outlined,
+  ];
 
   int selectedFirstTabIndex = 0;
   int selectedTabIndex = 0;
@@ -2849,6 +2854,8 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
 
   }
+
+
 
 
   setSecondFilter(String category,int index){

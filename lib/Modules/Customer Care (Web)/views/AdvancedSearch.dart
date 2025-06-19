@@ -9,9 +9,13 @@ import 'package:provider/provider.dart'; // Add provider import
 
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
+import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Salesman/controllers/customerDetailScreenController.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
+import '../Controllers/activityLogsProvider.dart';
 import '../Controllers/customer.dart';
+import 'ExistingCustomer_Details.dart';
 
 class AdvancedSearch extends StatefulWidget {
   const AdvancedSearch({super.key});
@@ -200,7 +204,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
           ),
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Color(0xFFFF4F4F4),
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
@@ -356,7 +360,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                       BoxShadow(
                         color: Colors.grey.withOpacity(0.5),
                         spreadRadius: -4,
-                        blurRadius: 13,
+                        blurRadius: 5,
                         offset: const Offset(0, 5),
                       ),
                     ],
@@ -366,7 +370,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                     children: [
                       Text_Widget(
                         text: "Customer Message",
-                        fontSize: font10,
+                        fontSize: font13,
                         fontweight: wt600,
                         color: blue3F9D,
                       ),
@@ -382,8 +386,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                           contentPadding: EdgeInsets.zero,
                           hintStyle: TextStyle(
                             color: grey9B9B,
-                            fontSize: font10,
-                            fontWeight: wt400,
+                            fontSize: font12,
+                            fontWeight: wt500,
                           ),
                         ),
                         onSubmitted: (_) {
@@ -393,7 +397,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                     ],
                   ),
                 ),
-                sizedBoxHT10,
+                sizedBoxHT15,
 
                 // Search Form Container
                 Container(
@@ -406,7 +410,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                       BoxShadow(
                         color: Colors.grey.withOpacity(0.3),
                         spreadRadius: -4,
-                        blurRadius: 10,
+                        blurRadius: 5,
+                        blurStyle: BlurStyle.outer,
                         offset: const Offset(0, 4),
                       ),
                     ],
@@ -442,6 +447,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   _customerFormData.buildingNameFocus,
                                   nextFocus: _customerFormData.floorNumberFocus,
                                   isRequired: true,
+
                                   width: formWidth,
                                 ),
                                 // _buildFormField(
@@ -854,6 +860,14 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                               width: width / 2.18,
                               height: 50,
                               decoration: BoxDecoration(
+                                boxShadow: [
+                                  BoxShadow(
+                                      color: Colors.black12,
+                                      blurStyle: BlurStyle.outer,
+                                      blurRadius: 5
+
+                                  )
+                                ],
                                 color: whiteFFFF,
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(color: greyE9E9),
@@ -868,7 +882,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   const SizedBox(width: 8),
                                   Text_Widget(
                                     text: "Clear all",
-                                    fontSize: font12,
+                                    fontSize: font18,
                                     fontweight: wt600,
                                     color: grey5454,
                                   )
@@ -880,61 +894,73 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                           sizedBoxWT20,
 
                           // Search Button
-                          InkWell(
-                            onTap: () async {
-                              await _performSearch();
-                              // showGeneralDialog(
-                              //   barrierLabel: "Label",
-                              //   barrierDismissible: true,
-                              //   barrierColor: Colors.black.withOpacity(0.5),
-                              //   transitionDuration:
-                              //   const Duration(milliseconds: 700),
-                              //   context: context,
-                              //   pageBuilder: (context, anim1, anim2) {
-                              //     return Align(
-                              //       alignment: Alignment.bottomCenter,
-                              //       child: Results_advancedsearch_transparent(
-                              //         results: searchResults,
-                              //       ),
-                              //     );
-                              //   },
-                              //   transitionBuilder:
-                              //       (context, anim1, anim2, child) {
-                              //     return SlideTransition(
-                              //       position: Tween(
-                              //         begin: const Offset(0, 1),
-                              //         end: const Offset(0, 0),
-                              //       ).animate(anim1),
-                              //       child: child,
-                              //     );
-                              //   },
-                              // );
-                            },
-                            child: Container(
-                              width: width / 2.18,
-                              height: 50,
-                              decoration: BoxDecoration(
-                                color: blue3F9D,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(
-                                    Icons.search,
-                                    size: 15,
-                                    color: Colors.white,
+                          Consumer<CustomerCareWebMainProvider>(
+                            builder: (context,value,child) {
+                              return value.searchLoader?Center(child: CircularProgressIndicator(color: Colors.blue,)): InkWell(
+                                onTap: () async {
+                                  await _performSearch();
+                                  // showGeneralDialog(
+                                  //   barrierLabel: "Label",
+                                  //   barrierDismissible: true,
+                                  //   barrierColor: Colors.black.withOpacity(0.5),
+                                  //   transitionDuration:
+                                  //   const Duration(milliseconds: 700),
+                                  //   context: context,
+                                  //   pageBuilder: (context, anim1, anim2) {
+                                  //     return Align(
+                                  //       alignment: Alignment.bottomCenter,
+                                  //       child: Results_advancedsearch_transparent(
+                                  //         results: searchResults,
+                                  //       ),
+                                  //     );
+                                  //   },
+                                  //   transitionBuilder:
+                                  //       (context, anim1, anim2, child) {
+                                  //     return SlideTransition(
+                                  //       position: Tween(
+                                  //         begin: const Offset(0, 1),
+                                  //         end: const Offset(0, 0),
+                                  //       ).animate(anim1),
+                                  //       child: child,
+                                  //     );
+                                  //   },
+                                  // );
+                                },
+                                child: Container(
+                                  width: width / 2.18,
+                                  height: 50,
+                                  decoration: BoxDecoration(
+                                    color: blue3F9D,
+                                    boxShadow: [
+                                      BoxShadow(
+                                          color: Colors.black12,
+                                          blurStyle: BlurStyle.outer,
+                                          blurRadius: 5
+
+                                      )
+                                    ],
+                                    borderRadius: BorderRadius.circular(20),
                                   ),
-                                  const SizedBox(width: 8),
-                                  Text_Widget(
-                                    text: "Search",
-                                    fontSize: font12,
-                                    fontweight: wt600,
-                                    color: whiteFFFF,
-                                  )
-                                ],
-                              ),
-                            ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Icon(
+                                        Icons.search,
+                                        size: 15,
+                                        color: Colors.white,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text_Widget(
+                                        text: "Search",
+                                        fontSize: font18,
+                                        fontweight: wt600,
+                                        color: whiteFFFF,
+                                      )
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }
                           ),
                         ],
                       ),
@@ -977,32 +1003,65 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                 //     SizedBox()
                 //   ],
                 // ),
-                SizedBox(
-                  height: MediaQuery.of(context).size.height / 2 + 20, // Height to fit the grid
-                  child: searchResults.isNotEmpty
-                      ? GridView.builder(
-                    physics: NeverScrollableScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10), // Padding around the grid
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2, // 2 cards per row
-                      crossAxisSpacing: 16, // Horizontal spacing between cards
-                      mainAxisSpacing: 16, // Vertical spacing between cards
-                      childAspectRatio: 0.8, // Adjust the aspect ratio to fit the card content
-                    ),
-                    itemCount: searchResults.length,
-                    itemBuilder: (context, index) {
-                      final customer = searchResults[index];
-                      return resultContainerWidget(customer: customer);
-                    },
-                  )
-                      : Center(
-                    child: Text_Widget(
-                      text: "No data found",
-                      fontSize: font16, // Slightly larger for visibility
-                      fontweight: wt500,
-                      color: black1111,
-                    ),
-                  ),
+                Consumer3<CustomerCareWebMainProvider,ActivityLogsProvider,CustomerDetailsProvider>(
+                    builder: (context1,carePro,activityLogPro,customerPro,value) {
+                    return SizedBox(
+                      height: MediaQuery.of(context).size.height / 2 + 60, // Height to fit the grid
+                      child: searchResults.isNotEmpty
+                          ? GridView.builder(
+                        physics: NeverScrollableScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10), // Padding around the grid
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2, // 2 cards per row
+                          crossAxisSpacing: 16, // Horizontal spacing between cards
+                          mainAxisSpacing: 16, // Vertical spacing between cards
+                          childAspectRatio: 0.8, // Adjust the aspect ratio to fit the card content
+                        ),
+                        itemCount: searchResults.length,
+                        itemBuilder: (context, index) {
+                          final customer = searchResults[index];
+                          return GestureDetector(
+                            onTap: () async {
+                              carePro.tempCustomerMessageController.clear();
+                              carePro.messageController.clear();
+                              carePro.notifyListeners();
+                              var customers = await carePro.fetchCustomerDetailsNewStructure(customer.customerPhone!,context);
+                              if (customers != null) {
+                                String? region = customers.first['REGION']; // Use first customer's region
+                                String? cusID = customers.first['CUSTOMER_ID'];
+                                print("customer id ... ${customer.id}");
+                                carePro.fetchConsumptionHistory(customer.id);
+                                carePro.getGreetingMessage();
+                                carePro.getAllProducts(region);
+                                activityLogPro.applyInitalActivityLogs("");
+                                activityLogPro.fetchLastThreeActivityLogs(customer.id);
+                                activityLogPro.getUserName();
+                                await customerPro.loadInHandProductData(customer.id);
+                                callNext(
+                                  ExistingCustomer_Details(
+                                    customer: customer.id,
+                                    region: customer.region!,
+                                    customers:customers ,
+
+                                  ),
+                                  context,
+                                );
+                              }
+                            },
+
+                              child: resultContainerWidget(customer: customer));
+                        },
+                      )
+                          : Center(
+                        child: Text_Widget(
+                          text: "No data found",
+                          fontSize: font16, // Slightly larger for visibility
+                          fontweight: wt500,
+                          color: black1111,
+                        ),
+                      ),
+                    );
+                  }
                 ),
                 sizedBoxHT120,
               ],
