@@ -208,6 +208,14 @@ class RaiseATicketForCustomer extends StatelessWidget {
                       height: height / 23,
                       width: formElementWidth / 3,
                       decoration: BoxDecoration(
+                        boxShadow: [
+                          BoxShadow(
+                              color: Colors.black12,
+                              blurStyle: BlurStyle.outer,
+                              blurRadius: 5
+
+                          )
+                        ],
                         color: whiteFFFF,
                         borderRadius: BorderRadius.circular(25),
                         border: Border.all(
@@ -226,7 +234,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                   ),
                   Consumer<CustomerCareWebMainProvider>(
                     builder: (context1, value10, child) {
-                      return GestureDetector(
+                      return  value10.addTicketToloader?CircularProgressIndicator(color: Colors.blue,):GestureDetector(
                         onTap: () async {
                           final jobRoleError = value10.jobRollValidation(selectedAgents: value10.selectedAgents);
 
@@ -271,6 +279,14 @@ class RaiseATicketForCustomer extends StatelessWidget {
                           height: height / 23,
                           width: formElementWidth / 3,
                           decoration: BoxDecoration(
+                            boxShadow: [
+                              BoxShadow(
+                                  color: Colors.black12,
+                                  blurStyle: BlurStyle.outer,
+                                  blurRadius: 5
+
+                              )
+                            ],
                             color: blue3F9D,
                             borderRadius: BorderRadius.circular(25),
                           ),

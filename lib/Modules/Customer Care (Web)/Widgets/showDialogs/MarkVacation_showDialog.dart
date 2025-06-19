@@ -181,16 +181,24 @@ class MarkVacation_showDialog extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    GestureDetector(
+                    InkWell(
                       onTap: () {
-                        back(context);
+                        finish(context);
                       },
                       child: Container(
                         height: height / 23,
-                        width: width / 5,
+                        width: width / 3.9,
                         decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(25),
+                          boxShadow: [
+                            BoxShadow(
+                                color: Colors.black12,
+                                blurStyle: BlurStyle.outer,
+                                blurRadius: 5
+
+                            )
+                          ],
                           border: Border.all(
                             color: black0000.withAlpha(20),
                           ),
@@ -232,20 +240,28 @@ class MarkVacation_showDialog extends StatelessWidget {
                               : null,
                           child: Container(
                             height: height / 23,
-                            width: width / 5,
+                            width: width / 3.9,
                             decoration: BoxDecoration(
-                              color: isEnabled ? blue3F9D : Colors.grey,
+                              color: blue3F9D,
+                              boxShadow: [
+                                BoxShadow(
+                                    color: Colors.black12,
+                                    blurStyle: BlurStyle.outer,
+                                    blurRadius: 5
+
+                                )
+                              ],
                               borderRadius: BorderRadius.circular(25),
                             ),
                             child: Center(
                               child: Text_Widget(
-                                text: isEdit ? "Update" : "Submit",
+                                text: "Submit",
                                 fontSize: font11,
                                 fontweight: wt600,
                                 color: whiteFFFF,
                               ),
                             ),
-                          ),
+                          )
                         );
                       },
                     ),
