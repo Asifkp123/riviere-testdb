@@ -139,7 +139,7 @@ class ComplaintCategoryScreen extends StatelessWidget {
                                                 showDeleteConfirmationDialog(
                                                     context,
                                                     complaint.complaintId,
-                                                    "deleteComplaint");
+                                                    "deleteComplaint",'');
                                               },
                                               icon: Image.asset(
                                                   "assets/icons/deletebutton.png",

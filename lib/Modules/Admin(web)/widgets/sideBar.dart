@@ -211,15 +211,21 @@ class SidebarForAdmin extends StatelessWidget {
               onTap: () => sidebarProvider.setSelectedIndex(22),
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/unavailable.png",
-              label: 'DSR CLEARANCE ',
+              unselectedicon: "assets/adminImages/add.png",
+              label: 'Add Zone',
               selected: sidebarProvider.selectedIndex == 23,
               onTap: () => sidebarProvider.setSelectedIndex(23),
             ),
             SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/unavailable.png",
+              label: 'DSR CLEARANCE ',
+              selected: sidebarProvider.selectedIndex == 24,
+              onTap: () => sidebarProvider.setSelectedIndex(24),
+            ),
+            SidebarItemForAdmin(
                unselectedicon: "assets/adminImages/log-out (1).png",// Add a logout icon to your assets
                label: 'Logout',
-                    selected: sidebarProvider.selectedIndex == 24, // Adjust index as needed
+                    selected: sidebarProvider.selectedIndex == 25, // Adjust index as needed
              onTap: () {
           authProvider.otpController.clear();
           if (!_isTapped) {
@@ -393,10 +399,16 @@ class IconSidebarForAdmin extends StatelessWidget {
               onTap: () => sidebarProvider.setSelectedIndex(22),
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/route.png",
+              unselectedicon: "assets/adminImages/add.png",
               selected: sidebarProvider.selectedIndex == 23,
               onTap: () => sidebarProvider.setSelectedIndex(23),
             ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/route.png",
+              selected: sidebarProvider.selectedIndex == 24,
+              onTap: () => sidebarProvider.setSelectedIndex(24),
+            ),
+
 
           ],
         ),

@@ -127,7 +127,7 @@ class addSupplierScreen extends StatelessWidget {
                                                     backgroundColor: whiteFFFF,
                                                   ),
                                                   onPressed: () {
-                                                    showDeleteConfirmationDialog( context, suppiler.supplierId,"deleteSupplier");
+                                                    showDeleteConfirmationDialog( context, suppiler.supplierId,"deleteSupplier",'');
                                                     // value.deleteRegionForAdmin(region.id);
                                                   },
                                                   icon: Image.asset("assets/icons/deletebutton.png", scale: 4),
