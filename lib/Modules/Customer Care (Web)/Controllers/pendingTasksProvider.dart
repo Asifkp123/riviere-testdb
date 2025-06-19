@@ -2207,8 +2207,9 @@ finish(context);
     );
   }
   void resetAndFetchPendingTaskProvider(String callType) {
+    print("jajsdaskdmalsdmlads");
     resetPendingFilters();
-    // fetchInitalPendingTasks(callType);
+    fetchInitalPendingTasks(callType);
   }
 
 
@@ -2281,5 +2282,10 @@ finish(context);
     notifyListeners();
   }
 
+
+  void setCallBackAsselectedCallTypeNotifier() {
+    selectedCallTypeNotifier.value = "CALL_BACK";
+    notifyListeners();
+  }
 
 }
