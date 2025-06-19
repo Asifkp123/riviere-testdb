@@ -7,6 +7,7 @@ import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
+import '../../../Constants/my_functions.dart';
 import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../Widgets/textWidget/dropDownButton_Widget.dart';
@@ -38,58 +39,68 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              SizedBox(height: 5,),
               Text_Widget(
-                text: 'Service',
-                fontSize: font13,
+                text: 'Service Request',
+                fontSize: font16,
                 fontweight: wt600,
                 color: black1111,
               ),
-              sizedBoxHT20,
+              sizedBoxHT15,
 
-
-              sizedBoxHT10,
+              // sizedBoxHT10,
               Consumer<CustomerCareWebMainProvider>(
                   builder: (context,value32,child) {
                     return Container(
-                      height: height / 15,
+                      // height: height / 15,
                       width: width / 1.1,
                       decoration: BoxDecoration(
+                        border: Border.all(color: Colors.black12,width: 1),
                         borderRadius: BorderRadius.circular(14),
                         color: whiteFFFF,
                       ),
-                      child: TextFormField(
-                        controller: value32.messageController,
-                        keyboardType: TextInputType.name,
-                        decoration: InputDecoration(
-                          hintText: 'Customer Message',
-                          hintStyle: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              color: grey9B9B,
-                              fontSize: font12,
-                              fontWeight: wt400,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(left: 5,top: 5,),
+                            child: Text_Widget(
+                              text: "Customer Message",
+                              fontSize: font13,
+                              fontweight: wt500,
+                              color: Colors.black,
                             ),
                           ),
-                          labelStyle: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              fontSize: font14,
-                              color: black0000,
+                          TextFormField(
+                            controller: value32.messageController,
+                            keyboardType: TextInputType.name,
+                            decoration: InputDecoration(
+                              hintText: '',
+
+                              labelStyle: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  fontSize: font14,
+                                  color: black0000,
+                                ),
+                              ),
+                              floatingLabelBehavior: FloatingLabelBehavior.always,
+                              border: const OutlineInputBorder(
+                                borderSide: BorderSide.none,
+                              ),
                             ),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter Customer Message ';
+                              }
+                              return null;
+                            },
                           ),
-                          floatingLabelBehavior: FloatingLabelBehavior.always,
-                          border: const OutlineInputBorder(
-                            borderSide: BorderSide.none,
-                          ),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter Customer Message ';
-                          }
-                          return null;
-                        },
+                        ],
                       ),
                     );
                   }
               ),
+              SizedBox(height: 10,),
               Row(
                 children: [
                   const SizedBox(
@@ -163,7 +174,7 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                       controller:value12.briefTheComplaintCT,
                       keyboardType: TextInputType.name,
                       decoration: InputDecoration(
-                        hintText: 'Brief the Complaint',
+                        hintText: '',
                         hintStyle: GoogleFonts.poppins(
                           textStyle: TextStyle(
                             color: grey9B9B,
@@ -192,6 +203,9 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                   );
                 }
               ),
+              const SizedBox(
+                height: 10,
+              ),
 
               Row(
                 children: [
@@ -204,7 +218,7 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                 ],
               ),
               Assigncheckboxforcustomer(),
-              sizedBoxHT10,
+              sizedBoxHT5,
               Consumer<CustomerCareWebMainProvider>(
                   builder: (context1, provider, child) {
                     return Align(
@@ -212,22 +226,44 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                         child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
                   }
               ),
-              sizedBoxHT20,
+              sizedBoxHT5,
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                    child: SecondaryButton_Widget(
-                      text: 'Cancel',
-                      fontSize: font12,
-                      onPressed: () {
-                        Navigator.pop(context);
+                    child: InkWell(
+                      onTap: () {
+                        back(context);
                       },
+                      child: Container(
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          boxShadow: [
+                            BoxShadow(
+                                color: Colors.black12,
+                                blurStyle: BlurStyle.outer,
+                                blurRadius: 5
+
+                            )
+                          ],
+                          borderRadius: BorderRadius.circular(25),
+                          border: Border.all(
+                            color: black0000.withAlpha(20),
+                          ),
+                        ),
+                        child: Center(
+                          child: Text_Widget(
+                            text: "Cancel",
+                            fontSize: font11,
+                            fontweight: wt600,
+                            color: blue3F9D,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                  const SizedBox(
-                    width: 5,
-                  ),
+                  sizedBoxWT10,
                   Consumer<CustomerCareWebMainProvider>(
                     builder: (context1,value34,child) {
                       return value34.submitServiceRequestloader?CircularProgressIndicator(color: Colors.blue,):Expanded(

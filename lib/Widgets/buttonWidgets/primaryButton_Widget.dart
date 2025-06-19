@@ -39,9 +39,11 @@ class PrimaryButton_Widget extends StatelessWidget {
     return ElevatedButton(
       autofocus: true,
       focusNode: focusNode,
+
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
-          elevation: 0,
+
+          elevation: 2,
           backgroundColor: backgroundColor ?? blue3F9D,
           fixedSize: Size(width ?? 177, height ?? 41),
           shape: shapeBorder,
