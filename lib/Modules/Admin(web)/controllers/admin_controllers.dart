@@ -5711,6 +5711,8 @@ class AdminProvider with ChangeNotifier {
 
       await db.collection('CUSTOMERS').doc(customerId).set(customerData);
       print('Customer added successfully');
+      getCustomers();
+      notifyListeners();
     } catch (e) {
       print('Error adding customer: $e');
       rethrow;
