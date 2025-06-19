@@ -1499,10 +1499,12 @@ getSpecialOrders();
     try {
       String senderDriverId = transferData["ADDED_BY"] ?? "";
       String senderRegionId = transferData["REGION_ID"] ?? "";
-      String senderRouteNumber = transferData["ROUTE_NUMBER"] ?? "";
+      String routeNumber = transferData['ROUTE_NUMBER'] is List
+          ? (transferData['ROUTE_NUMBER'] as List).first.toString()
+          : transferData['ROUTE_NUMBER'].toString();
 
       if (senderDriverId.isEmpty || senderRegionId.isEmpty) {
-        // print("Sender driver ID or region ID is empty");
+        print("Sender driver ID or region ID is empty");
         return;
       }
 
@@ -1510,7 +1512,7 @@ getSpecialOrders();
           .collection("STOCKS")
           .where("TYPE", isEqualTo: "Route")
           .where("REGION_ID", isEqualTo: senderRegionId)
-          .where("TYPE_NAME", isEqualTo: senderRouteNumber)
+          .where("TYPE_NAME", isEqualTo: routeNumber)
           .get();
 
       if (senderDriverStock.docs.isNotEmpty) {
@@ -1626,7 +1628,7 @@ getSpecialOrders();
           .collection("STOCKS")
           .where("TYPE", isEqualTo: "Route")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("TYPE_NAME", arrayContains: receiverRouteNumber)
+          .where("TYPE_NAME", isEqualTo: receiverRouteNumber)
           .get();
 
       if (receiverDriverStock.docs.isNotEmpty) {
