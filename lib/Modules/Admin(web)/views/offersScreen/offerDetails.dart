@@ -79,7 +79,7 @@ class OfferDetails extends StatelessWidget {
                           sizedBoxWT15,
                           InkWell(
                             onTap: () {
-                              showDeleteConfirmationDialog(context,offerId,"deleteOffer");
+                              showDeleteConfirmationDialog(context,offerId,"deleteOffer",'');
                             },
                             child: Container(
                               padding: EdgeInsets.symmetric(

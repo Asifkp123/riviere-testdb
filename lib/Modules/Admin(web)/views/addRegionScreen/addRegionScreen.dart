@@ -139,7 +139,7 @@ class AddRegionScreen extends StatelessWidget {
                                                 showDeleteConfirmationDialog(
                                                     context,
                                                     region.regionId,
-                                                    "deleteRegion");
+                                                    "deleteRegion",'');
                                                 // value.deleteRegionForAdmin(region.id);
                                               },
                                               icon: Image.asset(

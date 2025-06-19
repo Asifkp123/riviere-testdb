@@ -409,7 +409,7 @@ class AddLocationScreen extends StatelessWidget {
                                                 ),
                                                 InkWell(
                                                   onTap: () {
-                                                    showDeleteConfirmationDialog(context, loc.locationId, "deleteLocation");
+                                                    showDeleteConfirmationDialog(context, loc.locationId, "deleteLocation",addedBy);
 
                                                   },
                                                   child:
