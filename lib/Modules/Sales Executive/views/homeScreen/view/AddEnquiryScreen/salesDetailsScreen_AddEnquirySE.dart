@@ -1593,7 +1593,6 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                               }else{
                                 salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,fromWhere,userId,userName,userPhone,region,regionId,route);
                               }
-
                             }}
                         ),
                       ):const SizedBox.shrink();

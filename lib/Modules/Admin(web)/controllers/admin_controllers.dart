@@ -5214,7 +5214,7 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  void addRoute() {
+  Future<void> addRoute() async {
     String routeId = 'Route${DateTime
         .now()
         .millisecondsSinceEpoch
@@ -5251,7 +5251,31 @@ class AdminProvider with ChangeNotifier {
       "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
     };
 
-    // db.collection("STOCKS").doc(stockId).set(stockData);
+    db.collection("STOCKS").doc(routeId).set(stockData);
+    try {
+      final QuerySnapshot<Map<String, dynamic>> snapshot =
+          await db.collection("PRODUCTS").get();
+      if (snapshot.docs.isNotEmpty) {
+        for (var element in snapshot.docs) {
+          final productMap = element.data();
+          await db
+              .collection("STOCKS")
+              .doc(stockId)
+              .collection("PRODUCTS")
+              .doc(productMap["PRODUCT_ID"])
+              .set({
+            "PRODUCT_ID": productMap["PRODUCT_ID"],
+            "LAST_UPDATE": DateTime.now(),
+            "NAME": productMap["PRODUCT_NAME"],
+            "PRODUCT_CATEGORY_ID": productMap["PRODUCT_CATEGORY_ID"],
+            "PRODUCT_CATEGORY_NAME": productMap["PRODUCT_CATEGORY_NAME"],
+            "STOCK": 0,
+          }, SetOptions(merge: true));
+        }
+      }
+    } catch (e) {
+    print("Error adding products to stock: $e");
+    }
     db.collection("ROUTES").doc(routeId).set(RouteData);
     getRouteDetails();
     notifyListeners();
@@ -5711,6 +5735,8 @@ class AdminProvider with ChangeNotifier {
 
       await db.collection('CUSTOMERS').doc(customerId).set(customerData);
       print('Customer added successfully');
+      getCustomers();
+      notifyListeners();
     } catch (e) {
       print('Error adding customer: $e');
       rethrow;
