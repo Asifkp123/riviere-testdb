@@ -500,7 +500,7 @@ getSpecialOrders();
           data['STAFF_EMPLOYEE_ID'] ?? '',
           data['STAFF_EMIRATES_ID'] ?? '',
           data['STAFF_NAME'] ?? '',
-          data['STAFF_IMAGE'] ?? '',
+          data['STAFF_IMAGE_BASE64'] ?? '',
           data['STAFF_PHONE_NUMBER'] ?? '',
           data['STAFF_WHATSAPP_NUMBER'] ?? '',
           data["STAFF_LATITUDE"]?.toString() ?? '',
@@ -568,7 +568,7 @@ getSpecialOrders();
             data['STAFF_EMPLOYEE_ID'] ?? '',
             data['STAFF_EMIRATES_ID'] ?? '',
             data['STAFF_NAME'] ?? '',
-            data['STAFF_IMAGE'] ?? '',
+            data['STAFF_IMAGE_BASE64'] ?? '',
             data['STAFF_PHONE_NUMBER'] ?? '',
             data['STAFF_WHATSAPP_NUMBER'] ?? '',
             data['STAFF_LATITUDE']?.toString() ?? '',
@@ -972,7 +972,7 @@ getSpecialOrders();
           staffData['STAFF_EMPLOYEE_ID'] ?? "",
           staffData['STAFF_EMIRATES_ID'] ?? "",
           staffData['STAFF_NAME'] ?? "",
-          staffData['STAFF_IMAGE'] ?? "",
+          staffData['STAFF_IMAGE_BASE64'] ?? "",
           staffData['STAFF_PHONE_NUMBER'] ?? "",
           staffData['STAFF_WHATSAPP_NUMBER'] ?? "",
           latitude,
@@ -1856,7 +1856,7 @@ getSpecialOrders();
 
             if (productQuery.docs.isNotEmpty) {
               await productQuery.docs.first.reference.update({
-                "STOCK": FieldValue.increment(-quantity), // Executive decrement
+                "STOCK": FieldValue.increment(-quantity),
                 "LAST_UPDATE": Timestamp.now()
               });
             } else {
@@ -1871,7 +1871,6 @@ getSpecialOrders();
       print("Error updating sender executive stock: $e");
     }
   }
-
 
 // Clear controllers
   void clearControllers() {
@@ -2223,7 +2222,7 @@ getSpecialOrders();
 
       bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
       if (!isLoggedIn) {
-        print("User not logged in - RETURNING");
+        // print("User not logged in - RETURNING");
         return;
       }
 
@@ -5789,7 +5788,7 @@ bool isShortageLoading = false;
           const Duration(hours: 23, minutes: 59, seconds: 59));
 
       if (currentStaffDetails == null || currentStaffDetails!.staffRoute.isEmpty) {
-        print("ERROR: currentStaffDetails is null or staffRoute is empty");
+        // print("ERROR: currentStaffDetails is null or staffRoute is empty");
         isLoadingExcessShortage = false;
         notifyListeners();
         return;

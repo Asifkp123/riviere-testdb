@@ -36,7 +36,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
               children: [
                 sizedBoxHT10,
                 Container(
-                  height: 70,
+                  height: 50,
                   padding: const EdgeInsets.symmetric(),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
@@ -78,6 +78,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                       horizontal: 7, vertical: 13),
                   decoration: BoxDecoration(
                     color: Colors.white,
+                    border: Border.all(color: Colors.black45,width: 1),
                     borderRadius: BorderRadius.circular(13),
                   ),
                   child: TextFormField(
@@ -92,8 +93,11 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                       hintStyle: TextStyle(color: Colors.black),
                       contentPadding: EdgeInsets.only(top: 0, left: 0),
                     ),
+
                   ),
                 ),
+
+
                 sizedBoxHT10,
 
                 Container(
@@ -134,7 +138,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                     : "Delivery Date",
                                 style: const TextStyle(
                                     fontSize: 12,
-                                    fontWeight: FontWeight.w400,
+                                    fontWeight: FontWeight.w500,
                                     color: Colors.black),
                               ),
                               GestureDetector(
@@ -152,7 +156,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                 child: const Icon(
                                   Icons.calendar_month,
                                   color: Colors.blue,
-                                  size: 15,
+                                  size: 18,
                                 ),
                               ),
                             ],
@@ -187,14 +191,14 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                           children: [
                                             Text_Widget(
                                               text: product.productName!,
-                                              fontSize: font12,
-                                              fontweight: wt400,
+                                              fontSize: 14,
+                                              fontweight: wt500,
                                               color: blue3F9D,
                                             ),
                                             Text_Widget(
                                               text: product.displayPrice,
-                                              fontSize: font12,
-                                              fontweight: wt400,
+                                              fontSize: 14,
+                                              fontweight: wt500,
                                               color: blue3F9D,
                                             ),
                                           ],
@@ -396,8 +400,8 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                       children: [
                                         Text_Widget(
                                           text: "Upload Transaction Document",
-                                          fontSize: font11,
-                                          fontweight: wt400,
+                                          fontSize: font12,
+                                          fontweight: wt500,
                                           color: black1111,
                                         ),
                                         const Icon(
@@ -438,6 +442,14 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                 height: 40,
                                 decoration: BoxDecoration(
                                   color: whiteFFFF,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black12,
+                                      blurStyle: BlurStyle.outer,
+                                      blurRadius: 5
+
+                                    )
+                                  ],
                                   borderRadius: BorderRadius.circular(25),
                                   border: Border.all(
                                     color: black0000.withAlpha(20),
@@ -458,7 +470,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                           Expanded(
                             child: Consumer<CustomerCareWebMainProvider>(
                               builder: (context1,value1,child) {
-                                return InkWell(
+                                return value1.addCustomerPhoneOrderLoading? CircularProgressIndicator(color: Colors.blue,):InkWell(
                                   onTap: () {
                                     final selectedJobRoll = value1.jobRollsList.firstWhere(
                                           (role) => role.isJobRollSelected == true,
@@ -525,6 +537,14 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                     height: 40,
                                     decoration: BoxDecoration(
                                       color: blue3F9D,
+                                      boxShadow: [
+                                        BoxShadow(
+                                            color: Colors.black12,
+                                            blurStyle: BlurStyle.outer,
+                                            blurRadius: 5
+
+                                        )
+                                      ],
                                       borderRadius: BorderRadius.circular(25),
                                     ),
                                     child: Center(

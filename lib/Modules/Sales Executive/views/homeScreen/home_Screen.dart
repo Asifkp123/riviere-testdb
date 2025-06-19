@@ -278,9 +278,11 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                           flex: 1,
                           child: InkWell(
                             onTap: (){
+                              DateTime now = DateTime.now();
+                              DateTime tomorrow = now.add(const Duration(days: 1));
                               selectDateDialogue(
                                 context: context,
-                                lastDate: DateTime.now(),
+                                lastDate:  mainPro.currentTabHome == 'Follow-Up'?tomorrow:now,
                                 firstDate: DateTime(2015),
                                 initialDate:DateTime.now() ,
                                 iconColor: blue3F9D,

@@ -1,6 +1,7 @@
 import 'dart:collection';
+import 'dart:convert';
 import 'dart:typed_data';
-
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -9,13 +10,14 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:http/http.dart' as http;
+import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'dart:developer';
 import '../../../Constants/my_functions.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Customer Care (Web)/modalClass/Ticket.dart';
@@ -1842,6 +1844,7 @@ class AdminProvider with ChangeNotifier {
         "STAFF_NAME": staffNameController.text,
         "STAFF_NAME_LOWERCASE": staffNameController.text.toLowerCase(),
         "STAFF_IMAGE": staffImageUrl,
+        "STAFF_IMAGE_BASE64": base64CompressedStaffImage,
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
         "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
         "STAFF_ROUTE": _selectedRoutes,
@@ -1869,6 +1872,8 @@ class AdminProvider with ChangeNotifier {
         "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
         "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
       };
+
+      print(staffId+' FKJERFMKERJF ');
 
       db.collection("STOCKS").doc(staffId).set(stockData);
       await db.collection("STAFF_DETAILS").doc(staffId).set(
@@ -1944,6 +1949,9 @@ class AdminProvider with ChangeNotifier {
   Uint8List? selectedStaffImage;
   String? staffImageUrl;
 
+
+  String base64CompressedStaffImage = "";
+
   Future<void> pickStaffImage(BuildContext context) async {
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
@@ -1957,6 +1965,24 @@ class AdminProvider with ChangeNotifier {
 
         if (extension == 'jpg' || extension == 'jpeg' || extension == 'png') {
           selectedStaffImage = Uint8List.fromList(result.files.first.bytes!);
+
+          // ✅ Decode the image using 'image' package
+          img.Image? image = img.decodeImage(selectedStaffImage!);
+
+          if (image != null) {
+            // ✅ Optionally resize or compress the image (e.g., reduce quality or resize)
+            img.Image resized = img.copyResize(image, width: 512); // example resize
+
+            // ✅ Encode as JPEG with quality (0-100)
+            Uint8List compressedBytes = Uint8List.fromList(
+              img.encodeJpg(resized, quality: 70),
+            );
+
+            // ✅ Convert to Base64
+            base64CompressedStaffImage = base64Encode(compressedBytes);
+            log(base64CompressedStaffImage.toString()+' MFKRMFKRFM ');
+          }
+
           notifyListeners();
         } else {
           print("Invalid image format. Please select JPG or PNG files only");
@@ -1966,6 +1992,7 @@ class AdminProvider with ChangeNotifier {
       print("Error picking staff image: $e");
     }
   }
+
 
   // Upload Staff Image to Firebase
   Future<String> uploadStaffImageToFirebase() async {
@@ -2291,6 +2318,10 @@ class AdminProvider with ChangeNotifier {
             region = "Al Ain"; // default value if null or empty
           }
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
+
+
+          print(map["STAFF_IMAGE_BASE64"].toString()+' FKERFJER F');
+
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
             map['SECTION'] ?? '',
@@ -2302,7 +2333,7 @@ class AdminProvider with ChangeNotifier {
             map["STAFF_EMPLOYEE_ID"]?.toString() ?? '',
             map["STAFF_EMIRATES_ID"]?.toString() ?? '',
             map["STAFF_NAME"]?.toString() ?? '',
-            map["STAFF_IMAGE"]?.toString() ?? '',
+            map["STAFF_IMAGE_BASE64"]?.toString() ?? '',
             map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
             map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
             map["STAFF_LATITUDE"]?.toString() ?? '',
@@ -2740,6 +2771,9 @@ class AdminProvider with ChangeNotifier {
         "ADDED_TIME": DateTime.now(),
       };
 
+      if (selectedStaffImage != null) {
+        editStaff['STAFF_IMAGE_BASE64']=base64CompressedStaffImage;
+      }
       await db
           .collection("STAFF_DETAILS")
           .doc(staffId)
@@ -2896,6 +2930,7 @@ class AdminProvider with ChangeNotifier {
     _selectedRoutes.clear();
     isSameAsMobileTwo = false;
     selectedStaffImage=null;
+    base64CompressedStaffImage='';
     staffImageUrl='';
     notifyListeners();
   }
@@ -3369,6 +3404,7 @@ class AdminProvider with ChangeNotifier {
         };
       }
 
+      log(selectedProductImage.toString()+' KFEKRF ');
       // Prepare product data
       final addProduct = {
         "PRODUCT_ID": productId,
@@ -3378,6 +3414,7 @@ class AdminProvider with ChangeNotifier {
         "SUB_CATEGORY_ID": selectedSubCategoryId,
         "SUB_CATEGORY_NAME": selectedSubCategoryName,
         "PRODUCT_IMAGE": productImageUrl,
+        "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
         "ADDED_BY": addedById,
         "ADDED_BY_NAME": addedBy,
@@ -3484,6 +3521,8 @@ class AdminProvider with ChangeNotifier {
   Uint8List? selectedProductImage;
   String? productImageUrl;
 
+  String base64CompressedProductImage = "";
+
   Future<void> pickProductImage(BuildContext context) async {
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
@@ -3498,6 +3537,23 @@ class AdminProvider with ChangeNotifier {
 
         if (extension == 'jpg' || extension == 'jpeg' || extension == 'png') {
           selectedProductImage = Uint8List.fromList(result.files.first.bytes!);
+
+          // ✅ Decode the image using 'image' package
+          img.Image? image = img.decodeImage(selectedProductImage!);
+
+          if (image != null) {
+            // ✅ Optionally resize or compress the image (e.g., reduce quality or resize)
+            img.Image resized = img.copyResize(image, width: 512); // example resize
+
+            // ✅ Encode as JPEG with quality (0-100)
+            Uint8List compressedBytes = Uint8List.fromList(
+              img.encodeJpg(resized, quality: 70),
+            );
+
+            // ✅ Convert to Base64
+            base64CompressedProductImage = base64Encode(compressedBytes);
+            log(base64CompressedStaffImage.toString()+' MFKRMFKRFM ');
+          }
           notifyListeners();
         } else {
           print("Invalid image format. Please select JPG or PNG files only");
@@ -5436,7 +5492,7 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  void addRoute() {
+  Future<void> addRoute() async {
     String routeId = 'Route${DateTime
         .now()
         .millisecondsSinceEpoch
@@ -5473,7 +5529,31 @@ class AdminProvider with ChangeNotifier {
       "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
     };
 
-    // db.collection("STOCKS").doc(stockId).set(stockData);
+    db.collection("STOCKS").doc(routeId).set(stockData);
+    try {
+      final QuerySnapshot<Map<String, dynamic>> snapshot =
+          await db.collection("PRODUCTS").get();
+      if (snapshot.docs.isNotEmpty) {
+        for (var element in snapshot.docs) {
+          final productMap = element.data();
+          await db
+              .collection("STOCKS")
+              .doc(stockId)
+              .collection("PRODUCTS")
+              .doc(productMap["PRODUCT_ID"])
+              .set({
+            "PRODUCT_ID": productMap["PRODUCT_ID"],
+            "LAST_UPDATE": DateTime.now(),
+            "NAME": productMap["PRODUCT_NAME"],
+            "PRODUCT_CATEGORY_ID": productMap["PRODUCT_CATEGORY_ID"],
+            "PRODUCT_CATEGORY_NAME": productMap["PRODUCT_CATEGORY_NAME"],
+            "STOCK": 0,
+          }, SetOptions(merge: true));
+        }
+      }
+    } catch (e) {
+    print("Error adding products to stock: $e");
+    }
     db.collection("ROUTES").doc(routeId).set(RouteData);
     getRouteDetails();
     notifyListeners();
@@ -6871,10 +6951,52 @@ class AdminProvider with ChangeNotifier {
     applyFilters();
     notifyListeners();
   }
+  Future<void> uploadBase64Images() async {
+    final firestore = FirebaseFirestore.instance;
+    final value = await firestore.collection('STAFF_DETAILS').get();
+
+    if (value.docs.isNotEmpty) {
+      for (var ee in value.docs) {
+        Map<dynamic, dynamic> map = ee.data() as Map;
+        // if (ee.id == '1742612216242') {
+          String? base64 = await convertImageToBase64New(map['STAFF_IMAGE'].toString());
+          HashMap<String,Object> mapppppp = HashMap();
+          log((base64 ?? 'null') + ' FRELKMFERLF');
+        mapppppp['STAFF_IMAGE_BASE64']=base64.toString();
+        await  db.collection('STAFF_DETAILS').doc(ee.id).set(mapppppp,SetOptions(merge: true));
+        // }
+      }
+    }
+  }
 
 
 
+  Future<String?> convertImageToBase64New(String imageUrl) async {
+    try {
+      if (imageUrl.isNotEmpty) {
+        http.Response response = await http.get(Uri.parse(imageUrl));
 
+        if (response.statusCode == 200) {
+          Uint8List imageBytes = response.bodyBytes;
+
+          // Decode image
+          img.Image? image = img.decodeImage(imageBytes);
+          if (image != null) {
+            // Resize & compress
+            img.Image resizedImage = img.copyResize(image, width: 300);
+            Uint8List compressedBytes =
+            Uint8List.fromList(img.encodeJpg(resizedImage, quality: 70));
+
+            // Convert to Base64
+            return base64Encode(compressedBytes);
+          }
+        }
+      }
+    } catch (e) {
+      print("Error converting image: $e");
+    }
+    return null;
+  }
 
 
 }

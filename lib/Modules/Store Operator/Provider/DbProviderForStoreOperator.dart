@@ -2706,7 +2706,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           data['STAFF_EMPLOYEE_ID'] ?? '',
           data['STAFF_EMIRATES_ID'] ?? '',
           data['STAFF_NAME'] ?? '',
-          data['STAFF_IMAGE'] ?? '',
+          data['STAFF_IMAGE_BASE64'] ?? '',
           data['STAFF_PHONE_NUMBER'] ?? '',
           data['STAFF_WHATSAPP_NUMBER'] ?? '',
           data['STAFF_LATITUDE']?.toString() ?? '',
@@ -2783,7 +2783,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
             data['STAFF_EMPLOYEE_ID'] ?? '',
             data['STAFF_EMIRATES_ID'] ?? '',
             data['STAFF_NAME'] ?? '',
-            data['STAFF_IMAGE'] ?? '',
+            data['STAFF_IMAGE_BASE64'] ?? '',
             data['STAFF_PHONE_NUMBER'] ?? '',
             data['STAFF_WHATSAPP_NUMBER'] ?? '',
             data['STAFF_LATITUDE']?.toString() ?? '',
@@ -4299,8 +4299,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   int returnAgreementCount = 0;
   int lostAgreementCount = 0;
 
-  Future<void> fetchDailyFinalClosingCounts({required String routeNumber,
-  }) async {
+  Future<void> fetchDailyFinalClosingCounts({required String routeNumber,}) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? operatorRegionId = prefs.getString('operatorRegionId');
     print("Starting update for route: $routeNumber, region: $operatorRegionId");
@@ -4430,13 +4429,202 @@ class DbProviderForStoreOperator with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> fetchDailyFinalClosingCountsExecutive({required String executive,required String routeNumber,}) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? operatorRegionId = prefs.getString('operatorRegionId');
+    print("Starting update for executive: $executive, region: $operatorRegionId");
+    print("Function called with executive: $executive, region: $operatorRegionId");
+    final now = DateTime.now();
+    final startOfDay = DateTime(now.year, now.month, now.day);
+    final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    int loaded = 0;
+    int empty = 0;
+    int emptybottle = 0;
+    int damaged = 0;
+    int shortage = 0;
+    int excess = 0;
+    int sales = 0;
+    int newAgreement = 0;
+    int extraAgreement = 0;
+    int returnAgreement = 0;
+    int cancelAgreement = 0;
+    int lostAgreement = 0;
+
+    final snapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('SALES_EXECUTIVE_NAME', isEqualTo: executive)
+        .where('REGION_ID', isEqualTo: operatorRegionId)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .get();
+
+    for (var doc in snapshot.docs) {
+      final data = doc.data();
+      final status = data['TRANSFER_TYPE']?.toString().toUpperCase() ?? '';
+      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+      final emp = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+
+      if (status == 'LOADED') {
+        loaded += (filled + emp);
+        print(emp.toString()+"emotyyyyyyyy");
+        print(filled.toString()+"filllledddd");
+        empty += emp;
+      }
+
+      if (status == 'UNLOADED') {
+        emptybottle += emp;
+      }
+    }
+
+    final damageSnapshot = await FirebaseFirestore.instance
+        .collection('MARK_DAMAGE')
+        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        .where('REGION_ID', isEqualTo: operatorRegionId).where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .get();
+
+    for (var doc in damageSnapshot.docs) {
+      final data = doc.data();
+      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+      final emp = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+      damaged += (filled + emp);
+
+      final status = data['TYPE']?.toString().toUpperCase() ?? '';
+      if (status == 'SHORTAGE') {
+        shortage += (filled + emp);
+      }
+      if (status == 'EXCESS') {
+        excess += (filled + emp);
+      }
+    }
+    final salesSnapshot = await FirebaseFirestore.instance
+        .collection('BILLS')
+        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        .where('REGION_ID', isEqualTo: operatorRegionId).where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .get();
+
+    for (var doc in salesSnapshot.docs) {
+      final data = doc.data();
+      final bottleCount = int.tryParse(data['DSR_BOTTLES'].toString()) ?? 0;
+
+      sales += bottleCount ;
+
+
+    }
+    // final agreementSnapshot = await FirebaseFirestore.instance
+    //     .collection('SERVICE_AGREEMENTS')
+    //     .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+    //     .where('REGION_ID', isEqualTo: operatorRegionId)
+    //     .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+    //     .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+    //     .get();
+    //
+    // for (var doc in agreementSnapshot.docs) {
+    //   final data = doc.data();
+    //   final bottleCount = int.tryParse(data['DSR_BOTTLES'].toString()) ?? 0;
+    //   final type = data['AGREEMENT_TYPE']?.toString().toUpperCase() ?? '';
+    //
+    //   if (type == 'NEW') newAgreement += bottleCount;
+    //   if (type == 'EXTRA') extraAgreement += bottleCount;
+    //   if (type == 'RETURN') returnAgreement += bottleCount;
+    //   if (type == 'CANCEL') cancelAgreement += bottleCount;
+    //   if (type == 'LOST') lostAgreement += bottleCount;
+    // }
+
+
+
+
+
+    // Now assign to class variables used in the UI
+    totalLoadedCount = loaded;
+    totalEmptyCount = empty;
+    damagedCount = damaged;
+    shortageCount = shortage;
+    excessCount = excess;
+    totalSalesCount=sales;
+    newAgreementCount=newAgreement;
+    extraAgreementCount=extraAgreement;
+    returnAgreementCount=returnAgreement;
+    cancelAgreementCount=cancelAgreement;
+    lostAgreementCount=lostAgreement;
+    totalEmptybottleCount=emptybottle;
+
+    print("Total Loaded: $totalLoadedCount");
+    print("Total Empty: $totalEmptyCount");
+    print("Total Damaged: $damagedCount");
+    print("Total shortage: $shortageCount");
+    print("Total add: $excessCount");
+    print("Total sales: $totalSalesCount");
+
+    notifyListeners();
+  }
+
+  Future<void> fetchDailyFinalProductsDetailsExecutive({required String executive, required String regionId,}) async {
+    dailyProductSummaryList.clear(); // Clear previous data
+
+    final now = DateTime.now();
+    final startOfDay = DateTime(now.year, now.month, now.day);
+    final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+    Map<String, int> productLoadedCountMap = {};
+    Map<String, int> productUnloadedCountMap = {};
+
+    final snapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('SALES_EXECUTIVE_NAME', isEqualTo: executive)
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .get();
+
+    for (var doc in snapshot.docs) {
+      final data = doc.data();
+
+      if (data.containsKey('OTHER_PRODUCTS')) {
+        final List<dynamic> products = data['OTHER_PRODUCTS'];
+
+        for (var item in products) {
+          final productName = item['productName']?.toString().trim().toUpperCase() ?? 'UNKNOWN';
+          final transferType = item['transferType']?.toString().trim().toUpperCase() ?? '';
+          final quantityStr = item['quantity']?.toString() ?? '0';
+          final quantity = int.tryParse(quantityStr) ?? 0;
+
+          if (quantity == 0) {
+            debugPrint("⚠️ Invalid or zero quantity: $quantityStr for product $productName");
+          }
+
+          if (transferType == 'LOADED') {
+            productLoadedCountMap[productName] =
+                (productLoadedCountMap[productName] ?? 0) + quantity;
+          } else if (transferType == 'UNLOADED') {
+            productUnloadedCountMap[productName] =
+                (productUnloadedCountMap[productName] ?? 0) + quantity;
+          }
+        }
+      }
+    }
+
+    final allProductNames = {
+      ...productLoadedCountMap.keys,
+      ...productUnloadedCountMap.keys,
+    };
+
+    for (var name in allProductNames) {
+      final loaded = productLoadedCountMap[name] ?? 0;
+      final unloaded = productUnloadedCountMap[name] ?? 0;
+      dailyProductSummaryList.add(
+        ProductSummary(name: name, loaded: loaded, unloaded: unloaded),
+      );
+    }
+
+    notifyListeners();
+  }
+
 
   List<ProductSummary> dailyProductSummaryList = [];
 
-  Future<void> fetchDailyFinalProductsDetails({
-    required String routeNumber,
-    required String regionId,
-  }) async {
+  Future<void> fetchDailyFinalProductsDetails({required String routeNumber, required String regionId,}) async {
     dailyProductSummaryList.clear(); // Clear previous data
 
     final now = DateTime.now();

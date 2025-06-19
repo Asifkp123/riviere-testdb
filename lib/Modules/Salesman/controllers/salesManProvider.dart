@@ -649,7 +649,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
             map["ADDED_BY_NAME"]??"",
             "", map["LATITUDE"]??"",
             map["LONGITUDE"]??"", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
-            map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",
+            map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",
           ));
         }
         print("nfjnfienin : ${advancedSearchList.length}");
@@ -2860,55 +2860,40 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
    }
 
    /// salesman stock functions
-   List<ProductStockModel> productStockList = [];
-   Future<void> checkStockAvailable(String routeNumber) async {
-     productStockList.clear();
+
+   List<ProductStockModel> productStockListForRoute = [];
+   Future<void> checkStockAvailable(String routeId) async {
+     productStockListForRoute.clear();
+     print("entered to checkStockAvailable    .. ");
      try {
-       final query = await db
-           .collection("STAFF_DETAILS")
-           .where("STATUS", isEqualTo: "ACTIVE")
-           .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
-           .where("STAFF_ROUTE", arrayContains: routeNumber)
+       final subCollectionQuery = await db
+           .collection("STOCKS")
+           .doc(routeId)
+           .collection("PRODUCTS")
            .get();
+       if (subCollectionQuery.docs.isNotEmpty) {
+         for (var doc in subCollectionQuery.docs) {
+           final productMap = doc.data();
 
-       if (query.docs.isNotEmpty) {
-         productStockList.clear();
-         final driverDoc = query.docs.first;
-         final driverId = driverDoc.id;
-         print("Driver ID: $driverId");
-
-         final subCollectionQuery = await db
-             .collection("STOCKS")
-             .doc(driverId)
-             .collection("PRODUCTS")
-             .get();
-
-         if (subCollectionQuery.docs.isNotEmpty) {
-
-           for (var doc in subCollectionQuery.docs) {
-             final productMap = doc.data();
-
-             productStockList.add(ProductStockModel(
-               productMap["PRODUCT_ID"] ?? "",
-               productMap["NAME"] ?? "",
-               productMap["PRODUCT_CATEGORY_ID"] ?? "",
-               productMap["PRODUCT_CATEGORY_NAME"] ?? "",
-               (productMap["STOCK"] ?? 0) as int,
-             ));
-           }
-
-           notifyListeners();
-         } else {
-           print("No products found for driver.");
+           productStockListForRoute.add(ProductStockModel(
+             productMap["PRODUCT_ID"] ?? "",
+             productMap["NAME"] ?? "",
+             productMap["PRODUCT_CATEGORY_ID"] ?? "",
+             productMap["PRODUCT_CATEGORY_NAME"] ?? "",
+             (productMap["STOCK"] ?? 0) as int,
+           ));
          }
+
+         notifyListeners();
        } else {
-         print("No active driver found for this route.");
+         productStockListForRoute.clear();
+         print("No products found for route.");
        }
+
      } catch (e) {
        print("Error checking stock availability: $e");
      }
    }
-
    Future<bool> checkStockAndShowAlert(BuildContext context) async {
 
      if (!petBottlesWithTissueList.any((p) => p.productId == '1747818474929')) {
@@ -2930,7 +2915,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
      }
      List<String> insufficientMessages = [];
      for (var product in petBottlesWithTissueList) {
-       final stock = productStockList.firstWhere(
+       final stock = productStockListForRoute.firstWhere(
              (s) => s.productId == product.productId,
          orElse: () => ProductStockModel("", "", "", "", 0),
        );
@@ -2951,7 +2936,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
          SnackBar(
            content: Text(message),
            backgroundColor: Colors.orange,
-           duration: const Duration(seconds: 4),
+           duration: const Duration(seconds: 7),
          ),
        );
        return false;
@@ -2959,50 +2944,39 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
 
      return true;
    }
-   Future<void> decrementInStocks(String routeNumber) async {
-     print("routeNumber 2222  : $routeNumber");
+   Future<void> decrementInStocks(String routeId) async {
+     print("routeNumber 2222  : $routeId");
      try {
-       final query = await db
-           .collection("STAFF_DETAILS")
-           .where("STATUS", isEqualTo: "ACTIVE")
-           .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
-           .where("STAFF_ROUTE", arrayContains: routeNumber)
-           .get();
+       var selectedProducts = petBottlesWithTissueList
+           .where((e) => e.isSelected && e.salesCount > 0)
+           .toList();
 
-       if (query.docs.isNotEmpty) {
-         final driverDoc = query.docs.first;
-         final driverId = driverDoc.id;
-         var selectedProducts = petBottlesWithTissueList
-             .where((e) => e.isSelected && e.salesCount > 0)
-             .toList();
+       if (dsrSaleCount > 0) {
 
-         if (dsrSaleCount > 0) {
+         await db
+             .collection("STOCKS")
+             .doc(routeId)
+             .collection("PRODUCTS")
+             .doc('1747818474929')
+             .set({
+           "STOCK": FieldValue.increment(-dsrSaleCount),
+         }, SetOptions(merge: true));
+         await db
+             .collection("STOCKS")
+             .doc(routeId).set({
+           "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-dsrSaleCount),
+         }, SetOptions(merge: true));
+       }
 
-           await db
-               .collection("STOCKS")
-               .doc(driverId)
-               .collection("PRODUCTS")
-               .doc('1747818474929')
-               .set({
-             "STOCK": FieldValue.increment(-dsrSaleCount),
-           }, SetOptions(merge: true));
-           await db
-               .collection("STOCKS")
-               .doc(driverId).set({
-             "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-dsrSaleCount),
-           }, SetOptions(merge: true));
-         }
-
-         for (var product in selectedProducts) {
-           await db
-               .collection("STOCKS")
-               .doc(driverId)
-               .collection("PRODUCTS")
-               .doc(product.productId)
-               .set({
-             "STOCK": FieldValue.increment(-product.salesCount),
-           }, SetOptions(merge: true));
-         }
+       for (var product in selectedProducts) {
+         await db
+             .collection("STOCKS")
+             .doc(routeId)
+             .collection("PRODUCTS")
+             .doc(product.productId)
+             .set({
+           "STOCK": FieldValue.increment(-product.salesCount),
+         }, SetOptions(merge: true));
        }
      } catch (e) {
        print("Error while decrementing stock: $e");

@@ -286,7 +286,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 
   // selected Product add.........
-
+  bool addCustomerPhoneOrderLoading = false;
   Future<void> addCustomerPhoneOrder(
       bool isEdit,
       String docID,
@@ -294,6 +294,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       BuildContext context,
       ) async {
     try {
+      addCustomerPhoneOrderLoading = true;
+      notifyListeners(); //
       // Providers and dependencies
       final activityLogsPro = Provider.of<ActivityLogsProvider>(context, listen: false);
       final prefs = await SharedPreferences.getInstance();
@@ -446,6 +448,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to save phone order: $e')),
       );
+    }finally{
+      addCustomerPhoneOrderLoading = false;
+      notifyListeners();
     }
   }
 
@@ -2188,10 +2193,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 //     }
 //   }
 
+  bool addNewCustomerForCCloader=false;
 
   Future<void>  addNewCustomerForCC(
       BuildContext context, String connectionAddedBy, String fromWhere) async {
     try {
+      addNewCustomerForCCloader=true;
+      notifyListeners();
+
       String id = "CCE" + DateTime.now().millisecondsSinceEpoch.toString();
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userName = prefs.getString('user_name');
@@ -2412,6 +2421,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("Failed to add the customer: $e");
+    }finally{
+      addNewCustomerForCCloader=false;
+      notifyListeners();
     }
   }
 
@@ -3344,6 +3356,24 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
       notifyListeners();
     }
   }
+
+  /// customerdetails screen time
+
+  String getGreetingMessage() {
+    final hour = DateTime.now().hour;
+
+    if (hour >= 5 && hour < 12) {
+      return "Good morning!";
+    } else if (hour >= 12 && hour < 17) {
+      return "Good afternoon!";
+    } else if (hour >= 17 && hour < 21) {
+      return "Good evening!";
+    } else {
+      return "Good night!";
+    }
+  }
+
+
 
 
   void setCustomerID(String cutomerID,BuildContext context,String region){
@@ -7256,13 +7286,16 @@ print("here activityPhoneOrder");
   //     }
   //
   // }
-
+bool addTicketToloader=false;
   Future<TicketResult> addTicketToFirestore({
     required String customerId,
     String? complaintBrief,
     String? customerMessage,
     required  BuildContext context
   }) async {
+    addTicketToloader=true;
+    notifyListeners();
+
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
 
@@ -7370,6 +7403,9 @@ print("here activityPhoneOrder");
     } catch (e) {
       return TicketResult(
           success: false, message: 'Failed to raise ticket: $e');
+    }finally {
+      addTicketToloader=false;
+      notifyListeners();
     }
   }
 
@@ -7588,9 +7624,11 @@ print("here activityPhoneOrder");
   //   selectedComplaintForComplaintForm = complaint;
   //   notifyListeners();
   // }
-
+bool submitServiceRequestloader=false;
   Future<TicketResult> submitServiceRequest(BuildContext context,
       String customerId) async {
+    submitServiceRequestloader=true;
+    notifyListeners();
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
 
@@ -7714,6 +7752,9 @@ print("pro.selectedCustomerID");
     } catch (e) {
       return TicketResult(
           success: false, message: 'Failed to add service request ticket: $e');
+    }finally{
+      submitServiceRequestloader=false;
+      notifyListeners();
     }
   }
 

@@ -825,6 +825,14 @@ provider.isOrderclicked==true?
                               decoration: BoxDecoration(
                                 color: whiteFFFF,
                                 borderRadius: BorderRadius.circular(25),
+                                boxShadow: [
+                                  BoxShadow(
+                                      color: Colors.black12,
+                                      blurStyle: BlurStyle.outer,
+                                      blurRadius: 5
+
+                                  )
+                                ],
                                 border: Border.all(
                                   color: black0000.withAlpha(20),
                                 ),
@@ -880,6 +888,14 @@ provider.isOrderclicked==true?
                                   width: width / 3.9,
                                   decoration: BoxDecoration(
                                     color: blue3F9D,
+                                    boxShadow: [
+                                      BoxShadow(
+                                          color: Colors.black12,
+                                          blurStyle: BlurStyle.outer,
+                                          blurRadius: 5
+
+                                      )
+                                    ],
                                     borderRadius: BorderRadius.circular(25),
                                   ),
                                   child: Center(

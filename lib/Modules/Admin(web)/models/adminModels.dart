@@ -1,4 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/cupertino.dart';
+import 'dart:typed_data';
+import 'dart:convert';
+import 'package:flutter/material.dart';
 
 class RegionModel {
   String regionId;
@@ -67,7 +71,7 @@ class StaffDetailsClass {
   String staffEmployeeId;
   String staffEmiratesId;
   String staffName;
-  String staffImage;
+  String staffImage; // Base64 string
   String staffPhoneNumber;
   String staffWhatsappNumber;
   String stafflatitude;
@@ -79,10 +83,9 @@ class StaffDetailsClass {
   String addedDate;
   String vacationFrom;
   String vacationTo;
-  bool isDeactivated = false;
+  bool isDeactivated;
   double creditLimit;
-
-
+  MemoryImage? settingsimage;
 
   StaffDetailsClass(
       this.transferToRouteNumber,
@@ -107,9 +110,33 @@ class StaffDetailsClass {
       this.addedDate,
       this.vacationFrom,
       this.vacationTo,
-  this.creditLimit,
-      {this.isDeactivated = false});
+      this.creditLimit, {
+        this.isDeactivated = false,
+      }) {
+    _generateMemoryImage();
+  }
+
+  /// Helper to decode base64 image and create MemoryImage
+  void _generateMemoryImage() {
+    try {
+      if (staffImage.isNotEmpty) {
+        final Uint8List bytes = base64Decode(staffImage);
+        if (bytes.isNotEmpty) {
+          settingsimage = MemoryImage(bytes);
+        } else {
+          settingsimage = null;
+        }
+      } else {
+        settingsimage = null;
+      }
+    } catch (e) {
+      debugPrint('Invalid base64 image for staff $staffName $staffId : $e');
+      settingsimage = null;
+    }
+  }
 }
+
+
 class RouteDetails {
   String routeId;
   String routeNo;

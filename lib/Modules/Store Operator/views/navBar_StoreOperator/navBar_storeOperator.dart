@@ -1,5 +1,6 @@
 
 ///updated
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -82,10 +83,11 @@ class NavBar_storeOparator extends StatelessWidget {
                   radius: 15,
                   backgroundColor: Colors.white,
                   backgroundImage: value.currentStaffDetails != null &&
-                          value.currentStaffDetails!.staffImage.isNotEmpty
-                      ? NetworkImage(value.currentStaffDetails!.staffImage)
-                      : AssetImage('assets/person.png') as ImageProvider,
+                      value.currentStaffDetails!.staffImage.isNotEmpty
+                      ? MemoryImage(base64Decode(value.currentStaffDetails!.staffImage))
+                      : const AssetImage('assets/person.png') as ImageProvider,
                 ),
+
               ),
             ),
             title: Row(
