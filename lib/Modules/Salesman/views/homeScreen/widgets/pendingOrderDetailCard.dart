@@ -57,7 +57,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                 case "Pending":
                   final prefs = await SharedPreferences.getInstance();
                   List<String>? staffRouteId = prefs.getStringList('routeId');
-                  print("route idd      .   ${staffRouteId?.join()}");
+                  print("eeeeeeeeeeeeeee : "+staffRouteId!.join()!);
                   salesmanPro.checkStockAvailable(staffRouteId!.join()!);
                   salesmanPro.toggleDismiss();
                   salesmanPro.clearExtraAgreementControllers();

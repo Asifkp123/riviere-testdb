@@ -230,7 +230,7 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                   ),
                   Consumer<CustomerCareWebMainProvider>(
                     builder: (context1,value34,child) {
-                      return Expanded(
+                      return value34.submitServiceRequestloader?CircularProgressIndicator(color: Colors.blue,):Expanded(
                         child: PrimaryButton_Widget(
                           onPressed: () async {
                             final jobRoleError = value34.jobRollValidation(selectedAgents: value34.selectedAgents);

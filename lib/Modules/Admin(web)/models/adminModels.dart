@@ -130,7 +130,7 @@ class StaffDetailsClass {
         settingsimage = null;
       }
     } catch (e) {
-      debugPrint('Invalid base64 image for staff $staffName: $e');
+      debugPrint('Invalid base64 image for staff $staffName $staffId : $e');
       settingsimage = null;
     }
   }
