@@ -61,7 +61,7 @@ final bool? enabled;
                   style: GoogleFonts.poppins(
                       textStyle: TextStyle(
                           color: titleColor ?? grey5454,
-                          fontSize: font13,
+                          fontSize: font12,
                           fontWeight: wt400)),
                 ),
                 showMandatoryIcon == true
@@ -97,11 +97,11 @@ final bool? enabled;
                 contentPadding: const EdgeInsets.symmetric(vertical: 1, horizontal: 10),
                 hintText: hintText,
                 hintStyle: TextStyle(
-                    fontSize: font12, fontWeight: wt400, color: grey9B9B),
+                    fontSize: font11, fontWeight: wt400, color: grey9B9B),
                 // hintText: hintText,
                 labelStyle: GoogleFonts.poppins(
                   textStyle: TextStyle(
-                    fontSize: font14,
+                    fontSize: font12,
                     color: black0000,
                   ),
                 ),

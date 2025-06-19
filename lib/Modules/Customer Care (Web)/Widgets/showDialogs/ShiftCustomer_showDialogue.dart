@@ -804,6 +804,13 @@ provider.isOrderclicked==true?
                       sizedBoxHT10,
                       const PaymentType_Widget(),
                       const Assigncheckboxforcustomer(),
+                      Consumer<CustomerCareWebMainProvider>(
+                          builder: (context1, provider, child) {
+                            return Align(
+                                alignment: Alignment.bottomLeft,
+                                child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
+                          }
+                      ),
                       sizedBoxHT25,
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -836,35 +843,36 @@ provider.isOrderclicked==true?
                             builder: (context1, value10, child) {
                               return InkWell(
                                 onTap: () async {
-                                  if(value10.jobRollValidation()){
-                                  TicketResult result;
-                                  if (isEditing) {
-                                    result = await value10.editShiftLocation(cusID, "SHIFT_LOCATION", docId!, context);
-                                  } else {
-                                    result = await value10.addShiftLocation(cusID,context);
-                                  }
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(result.message),
-                                      backgroundColor: result.success ? Colors.green : Colors.red,
-                                      duration: const Duration(seconds: 2),
-                                    ),
-                                  );
-                                  if (result.success) {
-                                    value10.clearShiftCustomer();
-                                    Navigator.of(context).pop();
-                                  }
-                                }
-                                else{
+                                  String? error = value10.jobRollValidation(selectedAgents: provider.selectedAgents);
+
+                                  if (error == null) {
+                                    TicketResult result;
+                                    if (isEditing) {
+                                      result = await value10.editShiftLocation(cusID, "SHIFT_LOCATION", docId!, context);
+                                    } else {
+                                      result = await value10.addShiftLocation(cusID, context);
+                                    }
 
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text("Please select a job role."),
-                                        backgroundColor:  Colors.red,
-                                        duration: Duration(seconds: 2),
+                                      SnackBar(
+                                        content: Text(result.message),
+                                        backgroundColor: result.success ? Colors.green : Colors.red,
+                                        duration: const Duration(seconds: 2),
                                       ),
                                     );
 
+                                    if (result.success) {
+                                      value10.clearShiftCustomer();
+                                      Navigator.of(context).pop();
+                                    }
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(error),
+                                        backgroundColor: Colors.red,
+                                        duration: const Duration(seconds: 2),
+                                      ),
+                                    );
                                   }
     },
                                 child: Container(

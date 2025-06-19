@@ -146,17 +146,15 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                     child: TextFormField_Widget(
                       controller: provider.customerPhoneControllers[0],
                       showMandatoryIcon: true,
-                      title: "Mobile Number 1",
+                      title: "Primary Mobile Number",
                       keyboardType: TextInputType.phone,
                       inputFormatters: [
                         FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(10),
+                        // LengthLimitingTextInputFormatter(10),
                       ],
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Please enter your phone number';
-                        } else if (value.length != 10) {
-                          return 'Phone number must be 10 digits long';
+                          return 'Please enter your Primary Mobile Number';
                         }
                         return null;
                       },
@@ -194,18 +192,20 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                         child: TextFormField_Widget(
                           controller: provider.customerPhoneControllers[realIndex],
                           showMandatoryIcon: true,
-                          title: "Mobile Number ${realIndex + 1}",
+                          // title: realIndex==1?"Primary number":"Alternative Number",
+                          title: "Alternate Mobile Number($realIndex)",
                           keyboardType: TextInputType.phone,
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(10),
+                            // LengthLimitingTextInputFormatter(10),
                           ],
                           validator: (value) {
                             if (value == null || value.isEmpty) {
                               return 'Please enter your phone number';
-                            } else if (value.length != 10) {
-                              return 'Phone number must be 10 digits long';
                             }
+                            // else if (value.length != 10) {
+                            //   return 'Phone number must be 10 digits long';
+                            // }
                             return null;
                           },
                         ),
@@ -226,7 +226,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CheckboxListTile(
-                    title: const Text('Same as Mobile Number '),
+                    title: const Text('Same as Primary Number '),
                     value: provider.isSameAsMobile,
                     onChanged: (value) => provider.toggleSameAsMobileNumber(value ?? false),
                   ),
@@ -238,14 +238,15 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                     enabled: !provider.isSameAsMobile, // Disable when checkbox is checked
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
-                      LengthLimitingTextInputFormatter(10),
+                      // LengthLimitingTextInputFormatter(10),
                     ],
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'Please enter your phone number';
-                      } else if (value.length != 10) {
-                        return 'Phone number must be 10 digits long';
                       }
+                      // else if (value.length != 10) {
+                      //   return 'Phone number must be 10 digits long';
+                      // }
                       return null;
                     },
                   ),
@@ -1088,6 +1089,7 @@ const SizedBox(height: 10,),
                               if (formKey.currentState!.validate()) {
                                 value3.continueEnquiryOff();
                                 value3.checkStockAvailable(userId,regionId);
+                                print("entered to se    .. ");
                                 value3.clearSalesDetailsControllers();
                                 salesmanPro.notifySubmitButton(false);
                                 if (loginUserType == "SALESMAN") {

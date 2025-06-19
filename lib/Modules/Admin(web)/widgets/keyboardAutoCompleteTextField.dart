@@ -246,8 +246,10 @@ class _KeyboardAutocompleteTextFieldState extends State<KeyboardAutocompleteText
   }
 
   void _removeOverlay() {
-    _overlayEntry?.remove();
-    _overlayEntry = null;
+    if (_overlayEntry != null) {
+      _overlayEntry!.remove();
+      _overlayEntry = null;
+    }
   }
 
   @override

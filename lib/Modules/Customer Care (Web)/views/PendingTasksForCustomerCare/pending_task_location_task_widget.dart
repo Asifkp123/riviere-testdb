@@ -29,9 +29,7 @@ class PendingTaskLocationTaskWidget extends StatelessWidget {
     double basePadding = (screenWidth / 1920) * 10;
     var height=MediaQuery.of(context).size.height;
     var width=MediaQuery.of(context).size.width;
-    return Scaffold(
-      backgroundColor: whiteF4F4,
-      body: Column(
+    return Column(
         children: [
           Consumer<PendingTasksProvider>(
             builder: (context, provider, child) {
@@ -1094,7 +1092,7 @@ class PendingTaskLocationTaskWidget extends StatelessWidget {
             ),
           ),
         ],
-      ),
+      // ),
     );
   }
   Widget tableCellText(String text, double width, double height, {double? customHeight}) {

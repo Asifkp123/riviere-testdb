@@ -105,7 +105,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       }),
       Consumer<AdminProvider>(builder: (context, locValue, child) {
         locValue.getLocationsForAdmin();
-        return AddLocationScreen();
+        return AddLocationScreen(addedBy: widget.addedByName,);
       }),
       AddBuildingScreen(),
       Consumer<AdminProvider>(builder: (context, custValue, child) {
@@ -114,7 +114,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       }),
       Consumer<AdminProvider>(builder: (context, regValue, child) {
         regValue.getJobRollForAdmin();
-        return AddJobRollScreen(
+        return AddJobRollScreen(addedByName:widget.addedByName
           // from: 'NEW',
           // oldId: '',
 

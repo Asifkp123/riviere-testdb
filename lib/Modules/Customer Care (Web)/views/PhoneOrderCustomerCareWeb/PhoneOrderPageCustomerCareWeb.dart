@@ -23,6 +23,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print(docID+" fvfvkfmvkfmv "+cusID);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<AdminProvider>(builder: (context2, admin, child) {
@@ -462,7 +463,10 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                     final selectedJobRoll = value1.jobRollsList.firstWhere(
                                           (role) => role.isJobRollSelected == true,
                                       orElse: () => JobRolls(
-                                          isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
+                                        isJobRollSelected: false,
+                                        jobRollID: "",
+                                        jobRollName: 'No Role',
+                                      ),
                                     );
 
                                     if (!selectedJobRoll.isJobRollSelected) {
@@ -472,15 +476,15 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                           backgroundColor: Colors.red,
                                         ),
                                       );
-                                    } else if (value.selectedProducts.isEmpty) {
+                                    }
+                                    else if (value.selectedProducts.isEmpty) {
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(
                                           content: Text("Please add at least one product"),
                                           backgroundColor: Colors.red,
                                         ),
                                       );
-                                    } else if (value.selectedDate == null ||
-                                        value.selectedDate.toString().isEmpty) {
+                                    } else if (value.selectedDate == null || value.selectedDate.toString().isEmpty) {
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(
                                           content: Text("Please select a date"),
@@ -494,7 +498,18 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                           backgroundColor: Colors.red,
                                         ),
                                       );
-                                    } else {
+                                    }
+
+                                    else if (selectedJobRoll.jobRollName == 'Sales Manager' &&
+                                        value.selectedAgents.isEmpty) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text("Please assign to at least one staff"),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                    }
+                                    else {
                                       value.addCustomerPhoneOrder(isEdit, docID, cusID, context);
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(
@@ -504,6 +519,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                       );
                                       back(context);
                                     }
+
                                   },
                                   child: Container(
                                     height: 40,

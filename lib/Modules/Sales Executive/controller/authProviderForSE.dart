@@ -19,7 +19,11 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/myColors.dart';
+import '../../../Providers/MainProvider.dart';
 import '../../../updateScreen.dart';
+import '../../Admin(web)/controllers/pagination_provider.dart';
+import '../../Salesman/controllers/salesmanHomeScreenController.dart';
+import '../../Salesman/controllers/serviceAgreementController.dart';
 import '../loginScreen.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -614,6 +618,7 @@ userAuthorizedForSE(phoneNumber, context);
                       final authProvider = Provider.of<AuthProviderForSE>(context, listen: false);
                       authProvider._isLoading = false;
                       authProvider.otpController.clear();
+                      authProvider.mobileController.clear();
                       SharedPreferences prefs =
                       await SharedPreferences.getInstance();
                       prefs.clear();
@@ -636,11 +641,12 @@ userAuthorizedForSE(phoneNumber, context);
       },
     );
   }
+
   void lockApp() {
     mRoot.child("0").onValue.listen((event) {
       if (event.snapshot.value != null) {
         Map<dynamic, dynamic> map = event.snapshot.value as Map;
-        List<String> versions = map[!Platform.isIOS ? 'AppVersion' : 'iOSVersion'].toString().split(',');
+        List<String> versions = map[!Platform.isIOS ? 'SALES_EXECUTIVE_VERSION' : 'iOSVersion'].toString().split(',');
         print(versions);
         print(appVersion.toString()+"app version");
         if (!versions.contains(appVersion)) {
@@ -659,6 +665,9 @@ userAuthorizedForSE(phoneNumber, context);
       }
     });
   }
+
+
+
   String? appVersion;
   String currentVersion='';
   String buildNumber="";
@@ -667,7 +676,6 @@ userAuthorizedForSE(phoneNumber, context);
       currentVersion=value.version;
       buildNumber = value.buildNumber;
       appVersion=buildNumber;
-
       print(appVersion.toString()+"edfesappversion");
 
 

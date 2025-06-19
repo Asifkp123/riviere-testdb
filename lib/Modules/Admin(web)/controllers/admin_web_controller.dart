@@ -366,7 +366,7 @@ class AdminWebProvider with ChangeNotifier {
   map["LONGITUDE"] ?? "",
   map["ADDED_ADMIN_TYPE"] ?? "",
   map["REGION"] ?? "",
-  map["LAND_MARK"] ?? "", map["ADDED_BY_NAME"]??"",
+  map["LAND_MARK"] ?? "", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",
   ));
   print('Added EnquiryModel for doc ${element.id} to enquiriesList');
   print('REGION for doc ${element.id}: ${map["REGION"]}');
@@ -678,11 +678,12 @@ class AdminWebProvider with ChangeNotifier {
 
   String get selectedFilter => _selectedFilter;
 
-  void setSelectedFilter(String filter) {
-    _selectedFilter = filter;
+  void setSelectedFilter(String region) {
+    print("DEBUG: Setting selected filter to: $region, previous: $_selectedFilter");
+    _selectedFilter = region;
     notifyListeners();
+    print("DEBUG: notifyListeners called for filter: $_selectedFilter");
   }
-
 
   String _selectedAccessoriesFilter = 'Hot & Cool Dispenser';
 

@@ -129,7 +129,7 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
     final List<Widget> column3BaseItems = [
       _buildInfoItem(
           label: 'Customer Price',
-          value: '6.5 AED',
+          value: '${enquiry.customerPrice} AED',
           valueColor: blue3F9D,
           valueWeight: wt700),
       _buildInfoItem(label: 'Phone Number 3', value: '+054 839 2339'),

@@ -131,8 +131,9 @@ class FollowUpHomeContainer_Widget extends StatelessWidget {
                                 backgroundColor: blue3F9D,
                                 fontSize: font10,
                                 onPressed: onPressed ?? () {
-                                     saleExPro.editFollowUpDate(data!.followUpDate);
-                                      showFollowUpDateDialog(context,data!.enquiryId,data!.followUpDate);
+                                     saleExPro.editFollowUpDate(data!.followUpDate,data!.remark);
+                                      // showFollowUpDateDialog(context,data!.enquiryId,data!.followUpDate);
+                                     showEditFollowUpDateDialog(context,data!.enquiryId,data!.followUpDate);
                                     },
                               ),
                             )
@@ -332,6 +333,156 @@ void showFollowUpDateDialog(BuildContext context,String enquiryId,var initialDat
                             onPressed: () {
                               if(provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty){
                                 provider.updateNextFollowUpDate(enquiryId,context);
+                                back(context);
+                              }else{
+                                ScaffoldMessenger.of(context).clearSnackBars();
+                                final screenHeight = MediaQuery.of(context).size.height;
+                                final safeBottomMargin = screenHeight * 0.7;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    duration: const Duration(seconds: 3),
+                                    content: const Text(
+                                      'Please pick date',
+                                      style: TextStyle(fontSize: 15),
+                                    ),
+                                    backgroundColor: Colors.red,
+                                    dismissDirection: DismissDirection.up,
+                                    behavior: SnackBarBehavior.floating,
+                                    margin: EdgeInsets.only(
+                                      bottom: safeBottomMargin,
+                                      left: 10,
+                                      right: 10,
+                                    ),
+                                  ),
+                                );
+                              }
+
+                            }
+                            );
+                      }
+                  ))
+            ],
+          )
+        ],
+      ),
+    ),
+  );
+}
+
+void showEditFollowUpDateDialog(BuildContext context,String enquiryId,var initialDate) {
+  showDialog(
+    context: context,
+    builder: (BuildContext context56) => AlertDialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 15),
+      backgroundColor: const Color(0xFFF4F4F4), // whiteF4F4
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Align(
+            alignment: Alignment.center,
+            child: Text(
+              "Edit Follow-Up",
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(height: 15),
+          Padding(
+            padding: const EdgeInsets.only(left: 8.0),
+            child: Text(
+              "Next Up Date",
+              style: TextStyle(
+                color: Colors.grey[600],
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ),
+          Consumer<SalesExecutiveProvider>(
+            builder: (context45, provider, child) {
+              return TextFormField(
+                readOnly: true,
+                onTap: () => provider.followupPickDate(context,initialDate),
+                controller: provider.enquiryCustomerFollowUpDateCt,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14,
+                ),
+                decoration: InputDecoration(
+                  fillColor: Colors.white,
+                  filled: true,
+                  hintText: 'Select Date',
+                  suffixIcon: InkWell(
+                    onTap: () => provider.followupPickDate(context,initialDate),
+                    child: const Icon(
+                      Icons.calendar_month_outlined,
+                      color: Colors.black,
+                    ),
+                  ),
+                  border: OutlineInputBorder(
+                    borderSide: BorderSide.none,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.only(left: 8.0),
+            child: Text(
+              "Remark",
+              style: TextStyle(
+                color: Colors.grey[600],
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ),
+          Consumer<SalesExecutiveProvider>(
+              builder: (context58, provider, child) {
+              return TextField(
+                controller:provider.enquiryCustomerRemarkCt,
+                decoration: InputDecoration(
+                  fillColor: Colors.white,
+                  filled: true,
+                  hintStyle: TextStyle(
+                    color: Colors.grey[600],
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                  ),
+                  hintText: 'Remark',
+                  border: OutlineInputBorder(
+                    borderSide: BorderSide.none,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              );
+            }
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                  child: SecondaryButton_Widget(
+                      text: 'Cancel',
+                      onPressed: () {
+                        back(context);
+                      })),
+              sizedBoxWT10,
+              Expanded(
+                  child:  Consumer<SalesExecutiveProvider>(
+                      builder: (context234,provider,child) {
+                        return PrimaryButton_Widget(
+                            text: 'Update',
+                            onPressed: () {
+                              if(provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty){
+                                // provider.updateNextFollowUpDate(enquiryId,context);
+                                provider.editNextFollowUpDate(enquiryId,context);
+
                                 back(context);
                               }else{
                                 ScaffoldMessenger.of(context).clearSnackBars();

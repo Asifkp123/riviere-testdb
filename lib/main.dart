@@ -128,7 +128,7 @@ import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
 import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
 
-
+// const String moduleName = String.fromEnvironment('MODULE_NAME');
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
