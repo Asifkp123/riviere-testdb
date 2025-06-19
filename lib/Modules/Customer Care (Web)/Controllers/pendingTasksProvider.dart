@@ -99,6 +99,16 @@ class PendingTasksProvider with ChangeNotifier {
   DateTime? monthEnd;
 
   // Firestore instance
+  void setActivityAllDate(dynamic args) {
+    fromDate = args.value.startDate;
+    toDate = args.value.endDate;
+    notifyListeners();
+  }
+  void setActivityAllDateClear() {
+    fromDate = null;
+    toDate = null;
+    notifyListeners();
+  }
 
   // Methods to set filter values
   void setFromDate(DateTime? date) {

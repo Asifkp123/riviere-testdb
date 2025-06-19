@@ -366,7 +366,7 @@ class AdminWebProvider with ChangeNotifier {
   map["LONGITUDE"] ?? "",
   map["ADDED_ADMIN_TYPE"] ?? "",
   map["REGION"] ?? "",
-  map["LAND_MARK"] ?? "", map["ADDED_BY_NAME"]??"",
+  map["LAND_MARK"] ?? "", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",
   ));
   print('Added EnquiryModel for doc ${element.id} to enquiriesList');
   print('REGION for doc ${element.id}: ${map["REGION"]}');

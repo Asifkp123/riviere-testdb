@@ -649,7 +649,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
             map["ADDED_BY_NAME"]??"",
             "", map["LATITUDE"]??"",
             map["LONGITUDE"]??"", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
-            map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",
+            map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",
           ));
         }
         print("nfjnfienin : ${advancedSearchList.length}");
@@ -2950,7 +2950,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        ScaffoldMessenger.of(context).showSnackBar(
          SnackBar(
            content: Text(message),
-           backgroundColor: Colors.red,
+           backgroundColor: Colors.orange,
            duration: const Duration(seconds: 4),
          ),
        );

@@ -1212,7 +1212,7 @@ if(addedType=="Continue"){
       enquiryCustomerStreetCt.text,
       enquiryCustomerMainRoadCt.text,
       '',
-      '',0,0,loginJobRole!,region,enquiryCustomerLandmarkCt.text,''
+      '',0,0,loginJobRole!,region,enquiryCustomerLandmarkCt.text,'',enquiryCustomerRemarkCt.text
     );
 if(fromWhere == "NEW"){
   if (filterEnquiriesList.isEmpty || filterEnquiriesList.any((enquiry) => enquiry.route == route)) {
@@ -1679,7 +1679,7 @@ if(fromWhere == "NEW"){
       enquiryCustomerStreetCt.text,
       enquiryCustomerMainRoadCt.text,
       '',
-          '',0,0,userData["job_role"] ?? "",region,enquiryCustomerLandmarkCt.text,''
+          '',0,0,userData["job_role"] ?? "",region,enquiryCustomerLandmarkCt.text,'',enquiryCustomerRemarkCt.text
 
     );
     if(fromWhere == "NEW"){
@@ -2286,9 +2286,10 @@ if(fromWhere == "NEW"){
 
   }
 
-editFollowUpDate(DateTime followUpDate){
-  enquiryCustomerRemarkCt.clear();
-  enquiryCustomerFollowUpDateCt.text=outputDateFormat.format(followUpDate);
+editFollowUpDate(DateTime followUpDateNew,String remark){
+  followUpDate=followUpDateNew;
+  enquiryCustomerRemarkCt.text=remark;
+  enquiryCustomerFollowUpDateCt.text=outputDateFormat.format(followUpDateNew);
   notifyListeners();
 }
   updateNextFollowUpDate(String enquiryId,BuildContext context) async {
@@ -2300,6 +2301,7 @@ editFollowUpDate(DateTime followUpDate){
       "DATE_MILLI":followUpDate!.millisecondsSinceEpoch,
       "REMARKS":enquiryCustomerRemarkCt.text,
     };
+
     await db.collection("ENQUIRIES").doc(enquiryId).update({
       "REMARKS":enquiryCustomerRemarkCt.text,
       "ENQUIRY_STATUS":"FOLLOW_UP",
@@ -2322,6 +2324,59 @@ editFollowUpDate(DateTime followUpDate){
       const SnackBar(content: Text('Follow-up date added successfully'),backgroundColor: green00A82A,),
     );
   }
+  editNextFollowUpDate(String enquiryId,BuildContext context) async {
+    int dateMillis = DateTime.now().millisecondsSinceEpoch;
+    Map<String, dynamic> newFollowUp = {
+      "ADDED_DATE_MILLI": dateMillis,
+      "ADDED_DATE": DateTime.now(),
+      "DATE":followUpDate,
+      // "DATE_MILLI":followUpDate!.millisecondsSinceEpoch,
+      "DATE_MILLI": (followUpDate ?? DateTime.now()).millisecondsSinceEpoch,
+      "REMARKS":enquiryCustomerRemarkCt.text,
+    };
+    // 1. Read the existing FOLLOWUP_HISTORY list
+    DocumentSnapshot doc = await db.collection("ENQUIRIES").doc(enquiryId).get();
+    List<dynamic> history = List.from(doc['FOLLOWUP_HISTORY']);
+
+// 2. Replace the last item
+    if (history.isNotEmpty) {
+      history[history.length - 1] = newFollowUp; // your edited follow-up map
+    }
+
+// 3. Update the document with the new history list and other fields
+    await db.collection("ENQUIRIES").doc(enquiryId).update({
+      "REMARKS": enquiryCustomerRemarkCt.text,
+      "ENQUIRY_STATUS": "FOLLOW_UP",
+      "FOLLOWUP_STATUS": "VIEWED",
+      "FOLLOWUP_STATUS_DATE": DateTime.now(),
+      "FOLLOW_UP_DATE": followUpDate,
+      // "FOLLOW_UP_DATE_MILLIS": followUpDate!.millisecondsSinceEpoch,
+      "FOLLOW_UP_DATE_MILLIS": (followUpDate ?? DateTime.now()).millisecondsSinceEpoch,
+      "FOLLOWUP_HISTORY": history
+    });
+
+
+    await db.collection("ENQUIRIES").doc(enquiryId).update({
+      "REMARKS":enquiryCustomerRemarkCt.text,
+      "ENQUIRY_STATUS":"FOLLOW_UP",
+      "FOLLOWUP_STATUS":"VIEWED",
+      "FOLLOWUP_STATUS_DATE":DateTime.now(),
+      "FOLLOW_UP_DATE":followUpDate,
+      "FOLLOW_UP_DATE_MILLIS": (followUpDate ?? DateTime.now()).millisecondsSinceEpoch,
+      "FOLLOWUP_HISTORY": FieldValue.arrayUnion([newFollowUp])
+    },);
+    filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryId);
+    int index = enquiriesList.indexWhere((element) => element.enquiryId == enquiryId);
+    if(index!=-1){
+      enquiriesList[index].enquiryStatus="FOLLOW_UP";
+      enquiriesList[index].followUpStatus="VIEWED";
+      enquiriesList[index].followUpDate=followUpDate!;
+    }
+    followedUpEnquiriesList=enquiriesList.where((element)=>element.followUpStatus=="VIEWED").toSet().toList();
+    notifyListeners();
+
+  }
+
   updateFollowUpHistory(CustomerDetailsModel enquiryData,BuildContext context) async {
     try {
       bool shouldProceed = await showDialog(
@@ -2401,6 +2456,7 @@ editFollowUpDate(DateTime followUpDate){
         const SnackBar(content: Text('Follow-up date added successfully'),backgroundColor: green00A82A,),
       );
       clearPickUpControllers();
+      finish(context);
     } catch (e) {
       debugPrint("Error updating follow-up history: $e");
     }
@@ -2818,7 +2874,7 @@ homeListLoaderOn(){
           "",
           map["LATITUDE"]??"",
           map["LONGITUDE"]??"", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
-          map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",
+          map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",
         ));
       }
 
@@ -3079,7 +3135,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
           map["ADDED_BY_NAME"]??"",
           "", map["LATITUDE"]??"",
           map["LONGITUDE"]??"", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
-          map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",
+          map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",
         ));
       }
       filterCustomersList = List<EnquiryModel>.from(customersList);
@@ -3238,7 +3294,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
         map["ADDED_BY_NAME"]??"",
         "", map["LATITUDE"]??"",
         map["LONGITUDE"]??"", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
-        map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",
+        map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",
       ));
     }
 
@@ -7284,7 +7340,7 @@ notifyListeners();
         SnackBar(
           content: Text(message),
           backgroundColor: Colors.red,
-          duration: const Duration(seconds: 4),
+          duration: const Duration(seconds: 6),
         ),
       );
       return false;

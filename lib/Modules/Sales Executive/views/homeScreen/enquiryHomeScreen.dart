@@ -63,7 +63,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                     provider.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                       if (customerDetailsModel != null) {
                         if(item.enquiryStatus!="SALE"){
-                          callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
+                          callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY',), context);
                         }else{
                           callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
                           provider.downloadLoaderOff();
