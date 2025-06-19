@@ -7,6 +7,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCare
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
+import 'package:flutter/scheduler.dart';
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
@@ -39,10 +40,11 @@ class _ActivitiesCustomTabCareWebState
   DateTime? followUpDate;
   TextEditingController searchController = TextEditingController();
 
-  // List of tab options with labels and their corresponding actions
+
   final List<Map<String, dynamic>> tabOptions = [
     {
       'label': 'Tickets Raised',
+      'icon': Icons.shield,
       'tab': 'TICKET',
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
@@ -52,8 +54,8 @@ class _ActivitiesCustomTabCareWebState
     },
     {
       'label': 'Phone Orders',
+      'icon': Icons.phone,
       'tab': 'PHONEORDER',
-
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
         carePro.fetchInitalActivities("PHONEORDER");
@@ -61,8 +63,8 @@ class _ActivitiesCustomTabCareWebState
     },
     {
       'label': 'Location Shifted',
+      'icon': Icons.swap_horiz,
       'tab': 'SHIFT_LOCATION',
-
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
         carePro.fetchInitalActivities("SHIFT_LOCATION");
@@ -70,26 +72,53 @@ class _ActivitiesCustomTabCareWebState
     },
     {
       'label': 'On vacation',
+      'icon': Icons.beach_access,
       'tab': 'MARK VACATION',
-
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
         carePro.fetchInitalActivities("MARK VACATION");
       },
     },
     {
+      'label': 'Split Account',
+      'icon': Icons.call_split,
+      'tab': 'SPLIT_ACCOUNT',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("SPLIT_ACCOUNT");
+      },
+    },
+    {
       'label': 'Other',
+      'icon': Icons.more_horiz,
       'tab': 'OTHERCALL',
-
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
         carePro.fetchInitalActivities("OTHERCALL");
       },
     },
     {
+      'label': 'New Connection',
+      'icon': Icons.link,
+      'tab': 'NEW_CONNECTION',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("NEW_CONNECTION");
+      },
+    },
+    {
+      'label': 'Service Request',
+      'icon': Icons.build,
+      'tab': 'SERVICE_REQUEST',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("SERVICE_REQUEST");
+      },
+    },
+    {
       'label': 'New Customer',
+      'icon': Icons.person_add,
       'tab': 'NEW CUSTOMER',
-
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
         carePro.fetchInitalActivities("NEW CUSTOMER");
@@ -97,33 +126,14 @@ class _ActivitiesCustomTabCareWebState
     },
     {
       'label': 'Existing Customer',
+      'icon': Icons.person,
       'tab': 'EXISTING CUSTOMER',
-
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
         carePro.fetchInitalActivities("EXISTING CUSTOMER");
       },
     },
-    {
-      'label': 'Service Request',
-      'tab': 'SERVICE_REQUEST',
-
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("SERVICE_REQUEST");
-      },
-    },
-    {
-      'label': 'New Connection',
-      'tab': 'NEW_CONNECTION',
-
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("NEW_CONNECTION");
-      },
-    },
   ];
-
   @override
   void dispose() {
     searchController.dispose();
@@ -207,43 +217,32 @@ class _ActivitiesCustomTabCareWebState
                       ),
                       const SizedBox(width: 20),
                       // Dropdown for selecting the tab (Activity Type)
-                      Container(
-                        height: 40,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: Colors.grey.shade400),
-                        ),
-                        child: DropdownButton<int>(
-                          value: selectedTabIndex,
-                          underline: const SizedBox(),
-                          icon: const Icon(Icons.keyboard_arrow_down, color: cl000000),
-                          items: tabOptions.asMap().entries.map((entry) {
-                            int index = entry.key;
-                            String label = entry.value['label'];
-                            return DropdownMenuItem<int>(
-                              value: index,
-                              child: Text(
-                                label,
-                                style: GoogleFonts.poppins(
-                                  fontSize: 14,
-                                  color: Colors.black,
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                          onChanged: (int? newIndex) {
-                            if (newIndex != null) {
-                              setState(() {
-                                selectedTabIndex = newIndex;
-                                tabOptions[newIndex]['action'](carePro);
-                              });
-                            }
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 10),
+                      // Container(
+                      //   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      //   decoration: BoxDecoration(
+                      //     color: Colors.white,
+                      //     borderRadius: BorderRadius.circular(30),
+                      //     border: Border.all(color: Colors.grey.shade400),
+                      //   ),
+                      //   child: Column(
+                      //     crossAxisAlignment: CrossAxisAlignment.start,
+                      //     children: [
+                      //       Padding(
+                      //         padding: const EdgeInsets.symmetric(vertical: 4.0),
+                      //         child: Text(
+                      //           'Tickets Raised',
+                      //           style: GoogleFonts.poppins(
+                      //             fontSize: 14,
+                      //             color: Colors.black,
+                      //             fontWeight: FontWeight.bold,
+                      //           ),
+                      //         ),
+                      //       ),
+                      //     ],
+                      //   ),
+                      // ),
+                      IconDropDown(),
+                       SizedBox(width: 10),
                       // Search Customer Name/ID
                       SizedBox(
                         height: 40,
@@ -810,6 +809,7 @@ class _ActivitiesCustomTabCareWebState
     );
   }
 
+
   // Helper method to build summary cards
 }
 
@@ -844,3 +844,199 @@ class TabContent extends StatelessWidget {
         : ActivitesTicketraisedTabScreenForCare();
   }
 }
+
+
+
+class IconDropDown extends StatefulWidget {
+  IconDropDown({super.key});
+
+  @override
+  State<IconDropDown> createState() => _IconDropDownState();
+}
+
+class _IconDropDownState extends State<IconDropDown> {
+  final List<Map<String, dynamic>> tabOptions = [
+    {
+      'label': 'Tickets Raised',
+      'Image': 'assets/icons/ticketRaiseBlackColor.png',
+      'tab': 'TICKET',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchTicketCounts();
+        carePro.fetchInitalActivities("TICKET");
+      },// Replace with actual function
+    },
+    {
+      'label': 'Phone Orders',
+      'Image': 'assets/icons/phoneoRDERbLACKcOLOR.png',
+      'tab': 'PHONEORDER',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("PHONEORDER");
+      },
+    },
+    {
+      'label': 'Location Shifted',
+      'Image': 'assets/icons/locationShiftedBlbColor.jpg',
+      'tab': 'SHIFT_LOCATION',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("SHIFT_LOCATION");
+      },
+    },
+    {
+      'label': 'On vacation',
+      'Image': 'assets/icons/onVactionBlkColor.jpg',
+      'tab': 'MARK VACATION',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("MARK VACATION");
+      },
+    },
+    {
+      'label': 'Split Account',
+      'Image': 'assets/icons/splitAcountBlkColor.png',
+      'tab': 'SPLIT_ACCOUNT',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("SPLIT_ACCOUNT");
+      },
+    },
+    {
+      'label': 'Other',
+      'Image': 'assets/icons/otherIconBlkColor.png',
+      'tab': 'OTHERCALL',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("OTHERCALL");
+      },
+    },
+    {
+      'label': 'New Connection',
+      'Image': 'assets/icons/newCustomerBlkColor.png',
+      'tab': 'NEW_CONNECTION',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("NEW_CONNECTION");
+      },
+    },
+    {
+      'label': 'Service Request',
+      'Image':'assets/icons/serviceBlKcOLORIcons.jpg',
+      'tab': 'SERVICE_REQUEST',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("SERVICE_REQUEST");
+      },
+    },
+    {
+      'label': 'New Customer',
+      'Image': 'assets/icons/newCusBlkColor.jpg',
+      'tab': 'NEW CUSTOMER',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("NEW CUSTOMER");
+      },
+    },
+    {
+      'label': 'Existing Customer',
+      'Image': 'assets/icons/personBlkColor.jpg',
+      'tab': 'EXISTING CUSTOMER',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("EXISTING CUSTOMER");
+      },
+    },
+  ];
+
+  int selectedTabIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    CustomerCareWebMainProvider pro =
+    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    return Container(
+      height: 40,
+      width: 160,
+      padding: EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey.shade400),
+        borderRadius: BorderRadius.circular(30),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<int>(
+          value: selectedTabIndex,
+          icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
+          isExpanded: true,
+          items: [
+            // Custom Header Row - not selectable
+            DropdownMenuItem<int>(
+              value: -1,
+              enabled: false,
+              child: SizedBox(
+                width: double.infinity,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Call Type',
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: Colors.black,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () {back(context);
+                      },
+
+                        child: const Icon(Icons.close, size: 16, color: Colors.black)),
+                  ],
+                ),
+              ),
+            ),
+
+            // Actual Dropdown Items
+            ...tabOptions.asMap().entries.map((entry) {
+              int index = entry.key;
+              Map<String, dynamic> option = entry.value;
+              return DropdownMenuItem<int>(
+                value: index,
+                child: Row(
+                  children: [
+                    Image.asset(
+                      option['Image'], // Correct key
+                      width: 14,
+                      height: 14,color: Colors.grey,
+
+                      fit: BoxFit.contain,
+                    ),
+                    SizedBox(width: 5,),
+
+                    Text(
+                      option['label'],
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),          ],
+          onChanged: (int? newIndex) {
+            if (newIndex != null && newIndex != -1) {
+              setState(() {
+                selectedTabIndex = newIndex;
+                // Execute action if needed:
+                tabOptions[newIndex]['action'](pro);
+              });
+            }
+          },
+        ),
+      ),
+    );
+  }
+}
+
+

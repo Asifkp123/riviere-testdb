@@ -635,7 +635,7 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                       addedByName: addedByName,
                       addedById: addedById,
                       addedByPhone: addedByPhone,
-                      regionId: addedByPhone,
+                      regionId: regionId,
                     ),
                   ],
                 ),
@@ -1202,6 +1202,9 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
         );
       } else if (status == "Approval Pending") {
         // await provider.getStockTransferForExecutive(executiveName);
+        await provider.fetchDailyFinalClosingCountsExecutive(executive: executiveName,routeNumber:executiveName);
+        await provider.fetchDailyFinalProductsDetailsExecutive(executive: executiveName,regionId: widget.regionId);
+        // print("region.................."+widget.regionId);
         await provider.fetchExecutiveStocks(widget.regionId, widget.addedById);
         Navigator.pop(context);
         Navigator.push(

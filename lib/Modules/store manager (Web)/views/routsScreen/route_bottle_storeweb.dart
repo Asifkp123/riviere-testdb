@@ -200,7 +200,7 @@ class RouteDetailsPageSM extends StatelessWidget {
                             title: '5 Gallon Bottles',
                             filledCount: value.totalFilledCount.toString(),
                             emptyCount: value.totalEmptyCountt.toString(),
-                            damagedCount: '${value4.totalDamagedCount}',
+                            damagedCount: '${value.totalDamagedCount}',
                           ),
                           sizedBoxHT15,
 
