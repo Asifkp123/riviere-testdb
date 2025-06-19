@@ -1742,29 +1742,54 @@ class AdminProvider with ChangeNotifier {
       if (result != null && result.files.first.bytes != null) {
         String? extension = result.files.first.extension?.toLowerCase();
 
+        print('$extension FKERJERKF');
+
         if (extension == 'jpg' || extension == 'jpeg' || extension == 'png') {
-          selectedStaffImage = Uint8List.fromList(result.files.first.bytes!);
+          Uint8List originalBytes = Uint8List.fromList(result.files.first.bytes!);
 
           // ✅ Decode the image using 'image' package
-          img.Image? image = img.decodeImage(selectedStaffImage!);
+          img.Image? image = img.decodeImage(originalBytes);
 
           if (image != null) {
-            // ✅ Optionally resize or compress the image (e.g., reduce quality or resize)
-            img.Image resized = img.copyResize(image, width: 512); // example resize
+            img.Image processedImage;
 
-            // ✅ Encode as JPEG with quality (0-100)
-            Uint8List compressedBytes = Uint8List.fromList(
-              img.encodeJpg(resized, quality: 70),
+            if (extension == 'png') {
+              // ✅ Handle PNG transparency by creating a white background
+              img.Image whiteBackground = img.Image(
+                width: image.width,
+                height: image.height,
+              );
+
+              // Fill the background with white color
+              img.fill(whiteBackground, color: img.ColorRgb8(255, 255, 255));
+
+              // Composite the original PNG image onto the white background
+              img.compositeImage(whiteBackground, image);
+
+              // Resize the image with white background
+              processedImage = img.copyResize(whiteBackground, width: 512);
+              print('PNG converted to JPEG with white background successfully');
+            } else {
+              // For JPEG images, just resize normally
+              processedImage = img.copyResize(image, width: 512);
+              print('Image resized without conversion');
+            }
+
+            // ✅ Encode as JPEG with quality (0-100) and store as selectedStaffImage
+            selectedStaffImage = Uint8List.fromList(
+              img.encodeJpg(processedImage, quality: 70),
             );
 
-            // ✅ Convert to Base64
-            base64CompressedStaffImage = base64Encode(compressedBytes);
-            log(base64CompressedStaffImage.toString()+' MFKRMFKRFM ');
-          }
+            // ✅ Convert to Base64 for storage
+            base64CompressedStaffImage = base64Encode(selectedStaffImage!);
+            print('Base64 encoded: ${base64CompressedStaffImage.substring(0, 50)}...');
 
+            log('$base64CompressedStaffImage MFKRMFKRFM');
+          }
           notifyListeners();
         } else {
           print("Invalid image format. Please select JPG or PNG files only");
+          // Show error message to user
         }
       }
     } catch (e) {
