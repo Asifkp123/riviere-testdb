@@ -2286,9 +2286,10 @@ if(fromWhere == "NEW"){
 
   }
 
-editFollowUpDate(DateTime followUpDate,String remark){
-  enquiryCustomerRemarkCt.clear();
-  enquiryCustomerFollowUpDateCt.text=outputDateFormat.format(followUpDate);
+editFollowUpDate(DateTime followUpDateNew,String remark){
+  followUpDate=followUpDateNew;
+  enquiryCustomerRemarkCt.text=remark;
+  enquiryCustomerFollowUpDateCt.text=outputDateFormat.format(followUpDateNew);
   notifyListeners();
 }
   updateNextFollowUpDate(String enquiryId,BuildContext context) async {
@@ -2329,7 +2330,8 @@ editFollowUpDate(DateTime followUpDate,String remark){
       "ADDED_DATE_MILLI": dateMillis,
       "ADDED_DATE": DateTime.now(),
       "DATE":followUpDate,
-      "DATE_MILLI":followUpDate!.millisecondsSinceEpoch,
+      // "DATE_MILLI":followUpDate!.millisecondsSinceEpoch,
+      "DATE_MILLI": (followUpDate ?? DateTime.now()).millisecondsSinceEpoch,
       "REMARKS":enquiryCustomerRemarkCt.text,
     };
     // 1. Read the existing FOLLOWUP_HISTORY list
@@ -2348,7 +2350,8 @@ editFollowUpDate(DateTime followUpDate,String remark){
       "FOLLOWUP_STATUS": "VIEWED",
       "FOLLOWUP_STATUS_DATE": DateTime.now(),
       "FOLLOW_UP_DATE": followUpDate,
-      "FOLLOW_UP_DATE_MILLIS": followUpDate!.millisecondsSinceEpoch,
+      // "FOLLOW_UP_DATE_MILLIS": followUpDate!.millisecondsSinceEpoch,
+      "FOLLOW_UP_DATE_MILLIS": (followUpDate ?? DateTime.now()).millisecondsSinceEpoch,
       "FOLLOWUP_HISTORY": history
     });
 
@@ -2359,7 +2362,7 @@ editFollowUpDate(DateTime followUpDate,String remark){
       "FOLLOWUP_STATUS":"VIEWED",
       "FOLLOWUP_STATUS_DATE":DateTime.now(),
       "FOLLOW_UP_DATE":followUpDate,
-      "FOLLOW_UP_DATE_MILLIS":followUpDate!.millisecondsSinceEpoch,
+      "FOLLOW_UP_DATE_MILLIS": (followUpDate ?? DateTime.now()).millisecondsSinceEpoch,
       "FOLLOWUP_HISTORY": FieldValue.arrayUnion([newFollowUp])
     },);
     filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryId);
