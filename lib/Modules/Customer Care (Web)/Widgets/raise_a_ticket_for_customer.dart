@@ -44,35 +44,45 @@ class RaiseATicketForCustomer extends StatelessWidget {
                 ),
               ),
               sizedBoxHT10,
-              Text_Widget(
-                text: "Customer Message",
-                fontSize: font11,
-                color: grey5454,
-                fontweight: wt400,
-              ),
-              sizedBoxHT5,
+
+
               Consumer<CustomerCareWebMainProvider>(
                 builder: (context, value14, child) {
-                  return SizedBox(
-                    height: height / 14,
-                    width: formElementWidth,
-                    child: TextFormField(
-                      controller: value14.messageController,
-                      decoration: InputDecoration(
-                        hintText: "Customer Message",
-                        hintStyle: TextStyle(
-                          fontSize: font11,
-                          fontWeight: wt400,
-                          color: grey5454,
+                  return Container(
+                    // height: height / 18.7,
+                    width: width / 1.1,
+                    decoration: BoxDecoration(
+                      border: Border.all(width: 1,color: Colors.black12),
+                      borderRadius: BorderRadius.circular(14),
+                      color: whiteFFFF,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(left: 15,top: 5,),
+                          child: Text_Widget(
+                            text: "Customer Message",
+                            fontSize: font11,
+                            color: grey5454,
+                            fontweight: wt400,
+                          ),
                         ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none,
+                        TextFormField(
+                          controller: value14.messageController,
+                          decoration: InputDecoration(
+                            hintText: "",
+
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
+                            filled: true,
+                            fillColor: whiteFFFF,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                          ),
                         ),
-                        filled: true,
-                        fillColor: whiteFFFF,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                      ),
+                      ],
                     ),
                   );
                 },
@@ -145,42 +155,51 @@ class RaiseATicketForCustomer extends StatelessWidget {
                 },
               ),
               sizedBoxHT10,
-              Text_Widget(
-                text: "Brief the Complaint",
-                fontSize: font11,
-                color: grey5454,
-                fontweight: wt400,
-              ),
-              sizedBoxHT5,
+
+
               Consumer<CustomerCareWebMainProvider>(
                 builder: (context, value10, child) {
-                  return SizedBox(
-                    height: height / 14,
+                  return Container(
+                    // height: height / 14,
                     width: formElementWidth,
-                    child: TextFormField(
-                      controller: value10.briefForTicketsController,
-                      decoration: InputDecoration(
-                        hintText: "Brief the Complaint",
-                        hintStyle: TextStyle(
-                          fontSize: font11,
-                          fontWeight: wt400,
-                          color: grey5454,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: whiteFFFF,
+                    ),
+
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(left: 15,top: 5,),
+                          child: Text_Widget(
+                            text: "Brief the Complaint",
+                            fontSize: font11,
+                            color: grey5454,
+                            fontweight: wt400,
+                          ),
                         ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none,
+                        TextFormField(
+                          controller: value10.briefForTicketsController,
+                          decoration: InputDecoration(
+
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
+                            filled: true,
+                            fillColor: whiteFFFF,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                          ),
                         ),
-                        filled: true,
-                        fillColor: whiteFFFF,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                      ),
+                      ],
                     ),
                   );
                 },
               ),
               sizedBoxHT10,
 
-              sizedBoxHT10,
+
               Text_Widget(
                 text: "Assign to",
                 fontSize: font11,
@@ -196,7 +215,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                         child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
                   }
               ),
-              sizedBoxHT15,
+              sizedBoxHT5,
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -205,7 +224,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                       Navigator.pop(context);
                     },
                     child: Container(
-                      height: height / 23,
+                      height: 48,
                       width: formElementWidth / 3,
                       decoration: BoxDecoration(
                         boxShadow: [
@@ -276,7 +295,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
 
                         },
                         child: Container(
-                          height: height / 23,
+                          height:48,
                           width: formElementWidth / 3,
                           decoration: BoxDecoration(
                             boxShadow: [
