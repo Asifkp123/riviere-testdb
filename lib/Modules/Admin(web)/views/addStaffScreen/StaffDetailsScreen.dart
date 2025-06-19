@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
 import 'package:multi_select_flutter/util/multi_select_item.dart';
@@ -69,15 +71,28 @@ class StaffDetailsPage extends StatelessWidget {
                           width: 120,
                           child: Center(
                               child: staffImage.isNotEmpty
-                                  ? ClipRRect(
-                                      borderRadius: BorderRadius.circular(30),
-                                      child: Image.network(
-                                        "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$staffImage",
-                                        width: 120,
-                                        height: 120,
-                                        fit: BoxFit.cover,
-                                      ),
-                                    )
+                                  ?Image.memory(
+                                base64Decode(staffImage),
+                                width: 120,
+                                height: 120,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) => Icon(
+                                  Icons.person,
+                                  size: 55,
+                                  color: greyEAED,
+                                ),
+                              )
+
+
+                              // ClipRRect(
+                              //         borderRadius: BorderRadius.circular(30),
+                              //         child: Image.network(
+                              //           "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$staffImage",
+                              //           width: 120,
+                              //           height: 120,
+                              //           fit: BoxFit.cover,
+                              //         ),
+                              //       )
                                   : Icon(
                                       size: 55,
                                       Icons.person,
