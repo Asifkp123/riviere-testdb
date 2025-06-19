@@ -642,6 +642,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
             //                       onPressed: () {
             //                         if(provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty){
             //                           provider.updateFollowUpHistory(customerData,context);
+            //
             //                         }else{
             //                           ScaffoldMessenger.of(context).showSnackBar(
             //                             const SnackBar(
@@ -658,6 +659,8 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
             //     ],
             //   ),
             // ),
+            
+
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -788,7 +791,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                     // callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
 
                     ///ASIF COMMENTED FOR WEB
-                    callNext(CustomerSalesDetailsScreen(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '', customerCategory: customerData.classification,), context);
+                    // callNext(CustomerSalesDetailsScreen(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '', customerCategory: customerData.classification,), context);
 
                   }else{
                     showDialog(
