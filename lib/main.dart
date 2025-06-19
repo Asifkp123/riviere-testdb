@@ -477,7 +477,7 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForCashier(),
             // home: LoopScreen(),
             // home: SplashScreenForCashier(),
-            home: const SplashScreenForSE(),
+            // home: const SplashScreenForSE(),
             // home: SplashScreenForServiceTechnician(),
             // home: SplashScreenForHeadCashier(),
             // home: LoginScreenForHC(),
