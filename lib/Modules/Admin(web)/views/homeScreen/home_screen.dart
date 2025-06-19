@@ -46,6 +46,7 @@ import '../DSRclearanceForAdmin.dart';
 import '../LoginScreen/loginScreen.dart';
 import '../addStaffScreen/StaffListScreen.dart';
 import '../addSupplierScreen/addSupplierScreen.dart';
+import '../addZoneScreen.dart';
 import '../companyAdjustmentScreen/companyAdjustmentScreen.dart';
 import '../customersScreen/customerScreen.dart';
 import '../dispenserQRcode/dispenserQRcodeScreen.dart';
@@ -124,6 +125,12 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         sValue.getSupplierForAdmin();
         return addSupplierScreen();
       }),
+       Consumer<AdminProvider>(builder: (context, sValue, child) {
+
+         sValue.getZonesForAdmin();
+         sValue.getRegionsForAdmin();
+         return AddZoneScreen(addedBy: widget.addedByName,);
+       }),
       Dsrclearanceforadmin(),
 
 

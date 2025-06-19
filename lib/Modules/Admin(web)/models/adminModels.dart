@@ -620,3 +620,12 @@ class ProductConstants {
   static const String EMPTY_FIVE_GALLON_NAME = "Empty Five Gallon Bottle";
   static const String FIVE_GALLON_CATEGORY = "Five Gallon Bottle";
 }
+class ZonesModel {
+  String zoneId;
+  String zoneName;
+  String regionName;
+
+
+  ZonesModel(
+      this.zoneId, this.zoneName, this.regionName, );
+}
