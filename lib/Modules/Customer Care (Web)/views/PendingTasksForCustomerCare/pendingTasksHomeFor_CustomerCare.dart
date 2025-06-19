@@ -140,9 +140,6 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                             ),
                           ),
                         ),
-
-
-
                         SizedBox(width: standardPadding),
                         FittedBox(
                           fit: BoxFit.scaleDown,
@@ -154,11 +151,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                             color: myColors.black1111,
                           ),
                         ),
-                        const SizedBox(width: 10,),
-
-
-
-
+                        const SizedBox(width: 5,),
                         CallBackIconAlert(),
                         // Consumer<MainProvider>(
                         //   builder: (context, mProvider, child) {
@@ -200,7 +193,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                         //   },
                         // ),
 
-                        SizedBox(width: 10,),
+                        SizedBox(width: 5,),
                         mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" ?
                         // Container(
                         //   height: 40,
@@ -244,8 +237,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                         // )
                         IconDropDown()
                             :SizedBox(),
-
-
+                        SizedBox(width: 5,),
                         Consumer<PendingTasksProvider>(
                             builder: (context,provider,child) {
                               return Row(
@@ -535,7 +527,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                               ),
                                             ),
                                           ),
-                                          const SizedBox(width: 10),
+                                          const SizedBox(width: 5),
                                           // Region Dropdown
                                           Container(
                                             width: 142,
@@ -616,7 +608,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                               ],
                                             ),
                                             child: Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                                              padding: const EdgeInsets.symmetric(horizontal: 2),
                                               child: Center(
                                                 child: DropdownButtonHideUnderline(
                                                   child: DropdownButton2<dynamic>(
@@ -721,7 +713,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                           //     );
                                           //   },
                                           // ),
-                                          const SizedBox(width: 10),
+                                          const SizedBox(width: 5),
                                           // Search Button
                                           Row (
                                             children: [
@@ -745,9 +737,9 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                                   );
                                                 },
                                               ),
-                                              sizedBoxWT5,
+                                              // sizedBoxWT5,
 
-                                              const SizedBox(width: 10),
+                                              const SizedBox(width: 5),
                                               Consumer<PendingTasksProvider>(
                                                 builder: (context, value123, child) {
                                                   return buildDropdownField(
@@ -936,8 +928,8 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                   //           });
                                   //     }),
 
-                                  sizedBoxWT5,
-                                  sizedBoxWT5,
+                                  // sizedBoxWT5,
+                                  // sizedBoxWT5,
                                   // Consumer<PendingTasksProvider>(
                                   //   builder: (context, value100, child) {
                                   //     return buildDropdownField(
@@ -956,7 +948,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                   //     );
                                   //   },
                                   // ),
-                                  sizedBoxWT5,
+                                  // sizedBoxWT5,
                                   // Consumer<PendingTasksProvider>(
                                   //   builder: (context, value123, child) {
                                   //     return buildDropdownField(
@@ -973,8 +965,8 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                   //     );
                                   //   },
                                   // ),
-                                  sizedBoxWT5,
-                                  const SizedBox(width: 5),
+                                  // sizedBoxWT5,
+                                  // const SizedBox(width: 5),
                                   // Consumer<PendingTasksProvider>(
                                   //     builder: (context,value100,child) {
                                   //       return ElevatedButton(
@@ -1045,7 +1037,69 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                               );
                             }
                         ),
-
+                        Row(
+                          children: [
+                            // sizedBoxWT5,
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                elevation: 0,
+                                padding: EdgeInsets.zero,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                              ),
+                              onPressed: () {
+                                carePro.fetchInitalPendingTasks( carePro.selectedCallTypeNotifier.value!);
+                              },
+                              child: Container(
+                                width: 80,
+                                height: height / 17,
+                                decoration: BoxDecoration(
+                                  color: myColors.blue3F9D,
+                                  borderRadius: BorderRadius.circular(28),
+                                  boxShadow: [
+                                    BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                                    BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.search, color: whiteFFFF,size: 10, ),
+                                    sizedBoxWT5,
+                                    Text_Widget(text: "Search", fontSize: width / 118, fontweight: wt500, color: Colors.white),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            sizedBoxWT5,
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                elevation: 0,
+                                padding: EdgeInsets.zero,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                              ),
+                              onPressed: () {
+                                try {
+                                  carePro.resetAndFetchPendingTaskProvider( carePro.selectedCallTypeNotifier.value!);
+                                } catch (e, stack) {
+                                  print('Error in resetPendingFilters: $e\n$stack');
+                                }
+                              },
+                              child: Container(
+                                width:50,
+                                height: height / 17,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: myColors.blue3F9D,
+                                  boxShadow: [
+                                    BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                                    BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                                  ],
+                                ),
+                                child: Icon(Icons.replay, color: whiteFFFF, size: width / 50),
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -1065,69 +1119,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                   //   Provider.of<MainProvider>(context),
                   // ),
 
-                  Row(
-                    children: [
-                      sizedBoxWT5,
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          elevation: 0,
-                          padding: EdgeInsets.zero,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                        ),
-                        onPressed: () {
-                          carePro.fetchInitalPendingTasks( carePro.selectedCallTypeNotifier.value!);
-                        },
-                        child: Container(
-                          width: 80,
-                          height: height / 17,
-                          decoration: BoxDecoration(
-                            color: myColors.blue3F9D,
-                            borderRadius: BorderRadius.circular(28),
-                            boxShadow: [
-                              BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                              BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.search, color: whiteFFFF,size: 10, ),
-                              sizedBoxWT5,
-                              Text_Widget(text: "Search", fontSize: width / 118, fontweight: wt500, color: Colors.white),
-                            ],
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT5,
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          elevation: 0,
-                          padding: EdgeInsets.zero,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                        ),
-                        onPressed: () {
-                          try {
-                            carePro.resetAndFetchPendingTaskProvider( carePro.selectedCallTypeNotifier.value!);
-                          } catch (e, stack) {
-                            print('Error in resetPendingFilters: $e\n$stack');
-                          }
-                        },
-                        child: Container(
-                          width:50,
-                          height: height / 17,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: myColors.blue3F9D,
-                            boxShadow: [
-                              BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                              BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                            ],
-                          ),
-                          child: Icon(Icons.replay, color: whiteFFFF, size: width / 50),
-                        ),
-                      ),
-                    ],
-                  ),
+
 
                   mProvider.selectedCategoryNotifier.value != "Assigned to Call Center" ?
                   ValueListenableBuilder<String?>(
@@ -1211,7 +1203,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
     return Container(
       height: height,
       width: width,
-      margin: const EdgeInsets.symmetric(horizontal: 4),
+      margin: const EdgeInsets.symmetric(horizontal: 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(30),
         color: myColors.whiteFFFF,
