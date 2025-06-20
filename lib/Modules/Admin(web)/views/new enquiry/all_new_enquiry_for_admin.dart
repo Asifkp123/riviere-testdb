@@ -15,7 +15,7 @@ import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/pagination_provider.dart';
 
-Widget allContent(BuildContext context, String selectedCity, List<EnquiryModel> enquiries) {
+Widget allContent(BuildContext context, String selectedCity, List<AdminEnquiryModel> enquiries) {
   final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
   final adminPro = Provider.of<AdminWebProvider>(context);
   final paginationProvider = Provider.of<PaginationProvider>(context);
@@ -153,13 +153,15 @@ Widget allContent(BuildContext context, String selectedCity, List<EnquiryModel> 
                                 child: Image.asset('assets/mapButton.png', scale: 3)),
                             sizedBoxWT8,
                             InkWell(
-                              onTap:(){
-                                whatsappLaunch(number: enquiry.whatsappNumber, message: '');
-                              },child: Image.asset('assets/whatsAppButton.png', scale: 3)),
+                                onTap:(){
+                                  whatsappLaunch(number: enquiry.whatsappNumber, message: '');
+                                },child: Image.asset('assets/whatsAppButton.png', scale: 3)),
                             sizedBoxWT8,
                             InkWell(
                                 onTap:(){
-                                  launchUrl(Uri.parse("tel://${enquiry.customerPhone}"));
+                                  // Convert List<String> to String for phone call
+                                  String phoneNumber = enquiry.customerPhone.isNotEmpty ? enquiry.customerPhone[0] : '';
+                                  launchUrl(Uri.parse("tel://$phoneNumber"));
                                 },child: Image.asset('assets/callButton.png', scale: 3)),
                           ],
                         ),
@@ -201,27 +203,27 @@ List<Widget> _buildHeaderItems(double width) {
 
   return items
       .expand((item) => [
-            Row(
-              children: [
-                Image.asset(item['icon']!, width: width / 67.36),
-                sizedBoxWT5,
-                Text(item['text']!,
-                    style: GoogleFonts.poppins(
-                        textStyle: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                                fontSize: 14, fontWeight: FontWeight.w400)))),
-                sizedBoxWT5,
-              ],
-            ),
-          ])
+    Row(
+      children: [
+        Image.asset(item['icon']!, width: width / 67.36),
+        sizedBoxWT5,
+        Text(item['text']!,
+            style: GoogleFonts.poppins(
+                textStyle: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                        fontSize: 14, fontWeight: FontWeight.w400)))),
+        sizedBoxWT5,
+      ],
+    ),
+  ])
       .toList();
 }
 
-List<Widget> _buildDetailsRow(double width, EnquiryModel enquiry) {
+List<Widget> _buildDetailsRow(double width, AdminEnquiryModel enquiry) {
   final List<Map<String, dynamic>> details = [
     {
       'icon': 'assets/icons/call.png',
-      'text': enquiry.customerPhone ?? 'N/A',
+      'text': enquiry.customerPhone.isNotEmpty ? enquiry.customerPhone.join(', ') : 'N/A', // Join list into string
       'isBlue': false,
     },
     {

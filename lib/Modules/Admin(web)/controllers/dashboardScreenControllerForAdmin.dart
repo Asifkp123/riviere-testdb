@@ -244,12 +244,12 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
   bool? showAddProduct;
   bool? ProductDetalPage;
   bool? showAddCoupon;
-  EnquiryModel? selectedEnquirysss; // Assuming Enquiry is your model class
+  AdminEnquiryModel? selectedEnquirysss; // Assuming Enquiry is your model class
   bool _showEnquiryDetail = false;
-  EnquiryModel? get selectedEnquiry => selectedEnquirysss;
+  AdminEnquiryModel? get selectedEnquiry => selectedEnquirysss;
   bool get showEnquiryDetail => _showEnquiryDetail;
 
-  void setSelectedEnquiry(EnquiryModel enquiry) {
+  void setSelectedEnquiry(AdminEnquiryModel enquiry) {
     selectedEnquirysss = enquiry;
     notifyListeners();
   }
