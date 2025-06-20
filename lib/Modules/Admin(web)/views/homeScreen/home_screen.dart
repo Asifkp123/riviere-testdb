@@ -144,6 +144,19 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         context, listen: false);
     final adminProvider = Provider.of<AdminProvider>(context, listen: false);
 
+    // ✅ Place this block here
+    if (sidebarProvider.selectedIndex == 2) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        print("Navigated to RouteHomeScreenForAdmin");
+
+        adminProvider.fetchAllRegions();
+        adminProvider.fetchAdminRoutes(isInitial: true);
+        // Example function call:
+        // adminWebProvider.fetchRouteData();
+      });
+    }
+
+
     // Call fetchEnquiries when the NewEnquiriesForAdmin tab is selected
     if (sidebarProvider.selectedIndex == 0 &&
         !adminWebProvider.isenquiryListLoading) {
@@ -155,6 +168,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         );
       });
     }
+
 
     Widget getMainContent() {
       switch (sidebarProvider.selectedIndex) {
