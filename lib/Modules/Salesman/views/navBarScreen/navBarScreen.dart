@@ -42,7 +42,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print(userId);
+
     final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     DriverProvider driverProvider = Provider.of<DriverProvider>(context);
     final List<Widget> pages = [

@@ -158,7 +158,7 @@ class SalesmanSalesList extends StatelessWidget {
               child: Consumer<SalesExecutiveProvider>(
                   builder: (context02,salesExProv,child) {
                     return Padding(
-                      padding: const EdgeInsets.only(left: 5,right: 10),
+                      padding: const EdgeInsets.only(left: 5,right: 3),
                       child: CalendarDateTextFieldWidget(
                         controller:salesExProv.customerToDateCt,
                         label:salesExProv.customerToDateCt.text.isEmpty?'To Date':"",
