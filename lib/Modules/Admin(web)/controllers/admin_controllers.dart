@@ -53,7 +53,7 @@ class AdminProvider with ChangeNotifier {
     getRegion();
     fetchAllPhoneOrdersForAdmin();
     getZonesForAdmin();
-    initializeZoneFilteredList();
+
 
     // Initialize FocusNodes
     customerNameFocus = FocusNode();
@@ -1306,224 +1306,215 @@ class AdminProvider with ChangeNotifier {
     );
   }
   ///zone functions////
+
   TextEditingController zoneNameController = TextEditingController();
-  String _selectedZoneRegion = '';
+  TextEditingController searchControllerZones = TextEditingController();
+  String _selectedRegion = 'All'; // Default to 'All'
   List<ZonesModel> zoneModelList = [];
-  String get selectedZoneRegion => _selectedZoneRegion;
   List<ZonesModel> _filteredZonesModelList = [];
-  void updateZoneRegion(String newRegion) {
-    _selectedRegion = newRegion;
 
-    notifyListeners();
-  }
-  void resetSelectionZones() {
-    _selectedRegion = 'All';
-    searchControllerZones.clear();
-    _filteredZonesModelList = List.from(zoneModelList);
-    notifyListeners();
-  }
+  // Getter for selected region
+  String get selectedRegion => _selectedRegion;
 
-  void addZoneForAdmin(BuildContext context, String from, String oldId,String addedBy) {
-    String id = oldId;
-    HashMap<String, Object> addLoc = HashMap();
+  // Getter for filtered list
+  List<ZonesModel> get filteredZoneModelList => _filteredZonesModelList;
 
-    if (from == "NEW") {
-      id = DateTime
-          .now()
-          .microsecondsSinceEpoch
-          .toString();
-      addLoc["ZONE_ID"] = "Z" + id;
-      addLoc["ADDED_DATE"] = DateTime.now();
-    }
-
-    addLoc["ZONE_NAME"] = zoneNameController.text;
-    addLoc["ZONE_REGION"] = _selectedRegion;
-
-    addLoc["ADDED_BY"] = addedBy;
-
-    // Use async/await to ensure proper synchronization
-    db
-        .collection("ZONES")
-        .doc(id)
-        .set(addLoc, SetOptions(merge: true))
-        .then((_) async {
-      if (from == "NEW") {
-        // Add the new location to the lists immediately
-        ZonesModel newZone = ZonesModel(
-          id,
-          zoneNameController.text,
-          _selectedRegion,
-
-        );
-
-        // Update main list
-        zoneModelList.insert(0, newZone);
-
-        // Update filtered list based on current region selection
-        if (_selectedRegions == "All" ||
-            _selectedRegions == _selectedRegion) {
-          _filteredZonesModelList.insert(0, newZone);
-        }
-
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text("Successfully Added"),
-          backgroundColor: Colors.green,
-        ));
-
-        // Refresh the data from Firebase to ensure consistency
-        await getZonesForAdmin();
-
-        // Update filtered list after refresh
-        // searchLocations();
-
-        back(context);
-      } else {
-        // Handle edit case
-        HashMap<String, Object> logmap = HashMap();
-        logmap["EDITED_BY"] = addedBy;
-        logmap["EDITED_TIME"] = DateTime.now();
-        await db
-            .collection("ZONES")
-            .doc(oldId)
-            .collection("LOGS")
-            .doc(id)
-            .set(logmap, SetOptions(merge: true));
-
-        // Refresh data and update UI
-        await getZonesForAdmin();
-        searchZones();
-
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text("Edited successfully"),
-          backgroundColor: Colors.green,
-        ));
-        back(context);
-      }
-
-      notifyListeners();
-    });
-  }
-  int get selectedRegionZonesCount {
-    if (_selectedRegions == "All") {
-      return zoneModelList.length;
-    }
-    return regionCountsZones[_selectedRegions] ?? 0;
-  }
-
-  ///-----Get Count for Each Region
-  Map<String, int> get regionCountsZones {
-    Map<String, int> countMap = {};
-    for (var zones in zoneModelList) {
-      countMap[zones.regionName] = (countMap[zones.regionName] ?? 0) + 1;
-    }
-    return countMap;
-  }
+  // Update selected region for filtering
   void setSelectedZonesRegions(String region, BuildContext context) {
-    _selectedRegion = region;
-    ZoneSearch(searchControllerZones.text);
-    notifyListeners();
-  }
-  void searchZones() {
-    _filteredZonesModelList = zoneModelList.where((loc) {
-      bool matchesRegion =
-          _selectedRegions == "All" || loc.regionName == _selectedRegions;
-      return matchesRegion;
-    }).toList();
-    notifyListeners();
+  print('Setting selected region: $region');
+  _selectedRegion = region;
+  ZoneSearch(searchControllerZones.text); // Re-apply search with new region
+  notifyListeners();
   }
 
+  // Update region for zone creation/editing
+  void updateZoneRegion(String newRegion) {
+  _selectedRegion = newRegion;
+  notifyListeners();
+  }
+
+  // Search and filter zones
   void ZoneSearch(String query) {
-    final queryLower = query.toLowerCase();
-    _filteredZonesModelList = zoneModelList.where((zone) {
-      final zoneName = zone.zoneName.toLowerCase();
-      final regionName = zone.regionName.toLowerCase();
-      final matchesQuery = query.isEmpty || zoneName.contains(queryLower) || regionName.contains(queryLower);
-      final matchesRegion = _selectedRegion == 'All' || zone.regionName == _selectedRegion;
-      return matchesQuery && matchesRegion;
-    }).toList();
-    notifyListeners();
+  print('ZoneSearch called with query: $query, selectedRegion: $_selectedRegion');
+  final queryLower = query.toLowerCase();
+
+  _filteredZonesModelList = zoneModelList.where((zone) {
+  final zoneName = zone.zoneName.toLowerCase();
+  final regionName = zone.regionName.toLowerCase();
+  final matchesQuery = query.isEmpty || zoneName.contains(queryLower) || regionName.contains(queryLower);
+  final matchesRegion = _selectedRegion == 'All' || zone.regionName == _selectedRegion;
+  final result = matchesQuery && matchesRegion;
+  print('Zone ${zone.zoneName} matches: $result (query: $matchesQuery, region: $matchesRegion)');
+  return result;
+  }).toList();
+
+  print('Filtered list length: ${_filteredZonesModelList.length}');
+  notifyListeners();
   }
+
+  // Reset filter and search
+  void resetSelectionZones() {
+  print('Resetting selection');
+  _selectedRegion = 'All';
+  searchControllerZones.clear();
+  _filteredZonesModelList = List.from(zoneModelList); // Show all zones
+  notifyListeners();
+  }
+
+  // Get count for each region
+  Map<String, int> get regionCountsZones {
+  Map<String, int> countMap = {'All': zoneModelList.length};
+  for (var zone in zoneModelList) {
+  countMap[zone.regionName] = (countMap[zone.regionName] ?? 0) + 1;
+  }
+  return countMap;
+  }
+
+  // Fetch zones from Firestore
   Future<void> getZonesForAdmin() async {
-    try {
-      var value = await db
-          .collection("ZONES")
-          .orderBy("ADDED_DATE", descending: true)
-          .get();
+  try {
+  print('Fetching zones from Firestore...');
+  var value = await db
+      .collection("ZONES")
+      .orderBy("ADDED_DATE", descending: true)
+      .get();
 
-      if (value.docs.isNotEmpty) {
-        zoneModelList.clear();
-        for (var element in value.docs) {
-          Map<String, dynamic> zones = element.data();
-          zoneModelList.add(ZonesModel(
-            element.id,
-            zones["ZONE_NAME"].toString(),
-            zones["ZONE_REGION"].toString(),
-          ));
-        }
-        // Refresh filtered list with current search query
-        ZoneSearch(searchControllerZones.text);
-      }
-      notifyListeners();
-    } catch (e) {
-      print("Error fetching zones: $e");
-    }
+  zoneModelList.clear();
+  print('Firestore docs retrieved: ${value.docs.length}');
+
+  if (value.docs.isNotEmpty) {
+  for (var element in value.docs) {
+  Map<String, dynamic> zones = element.data();
+  print('Adding zone: ${zones["ZONE_NAME"]}, ${zones["ZONE_REGION"]}');
+  zoneModelList.add(ZonesModel(
+  element.id,
+  zones["ZONE_NAME"]?.toString() ?? '',
+  zones["ZONE_REGION"]?.toString() ?? '',
+  ));
   }
+  } else {
+  print('No zones found in Firestore');
+  }
+
+  // Initialize filtered list based on current search and region
+  ZoneSearch(searchControllerZones.text);
+  notifyListeners();
+  } catch (e) {
+  print('Error fetching zones: $e');
+  zoneModelList.clear();
+  _filteredZonesModelList.clear();
+  notifyListeners();
+  }
+  }
+
+  // Add or edit zone
+  Future<void> addZoneForAdmin(BuildContext context, String from, String oldId, String addedBy) async {
+  String id = oldId;
+  HashMap<String, Object> addLoc = HashMap();
+
+  if (from == "NEW") {
+  id = DateTime.now().microsecondsSinceEpoch.toString();
+  addLoc["ZONE_ID"] = "Z$id";
+  addLoc["ADDED_DATE"] = DateTime.now();
+  }
+
+  addLoc["ZONE_NAME"] = zoneNameController.text.trim();
+  addLoc["ZONE_REGION"] = _selectedRegion;
+  addLoc["ADDED_BY"] = addedBy;
+
+  try {
+  print('Saving zone to Firestore: $addLoc');
+  await db.collection("ZONES").doc(id).set(addLoc, SetOptions(merge: true));
+
+  if (from == "NEW") {
+  ScaffoldMessenger.of(context).showSnackBar(
+  SnackBar(
+  content: Text("Successfully Added"),
+  backgroundColor: Colors.green,
+  ),
+  );
+  } else {
+  HashMap<String, Object> logMap = HashMap();
+  logMap["EDITED_BY"] = addedBy;
+  logMap["EDITED_TIME"] = DateTime.now();
+  await db
+      .collection("ZONES")
+      .doc(oldId)
+      .collection("LOGS")
+      .doc(id)
+      .set(logMap, SetOptions(merge: true));
+
+  ScaffoldMessenger.of(context).showSnackBar(
+  SnackBar(
+  content: Text("Edited successfully"),
+  backgroundColor: Colors.green,
+  ),
+  );
+  }
+
+  // Refresh data
+  await getZonesForAdmin();
+  Navigator.pop(context);
+  } catch (e) {
+  print('Error adding/editing zone: $e');
+  ScaffoldMessenger.of(context).showSnackBar(
+  SnackBar(
+  content: Text("Error: $e"),
+  backgroundColor: Colors.red,
+  ),
+  );
+  }
+  }
+
+  // Clear form fields
   void clearZonesForAdmin() {
-    zoneNameController.clear();
-    _selectedRegion = "";
-    notifyListeners();
-  }
-  void initializeZoneFilteredList() {
-    if (_filteredZonesModelList.isEmpty) {
-      _filteredZonesModelList = List.from(zoneModelList);
-    }
+  zoneNameController.clear();
+  _selectedRegion = 'All';
+  notifyListeners();
   }
 
-// Getter for the filtered list
-  List<ZonesModel> get filteredZoneModelList {
-    // Initialize if empty
-    if (_filteredZonesModelList.isEmpty) {
-      initializeZoneFilteredList();
-    }
-    return _filteredZonesModelList;
-  }
-  void deleteZonesForAdmin(BuildContext context, String zoneId,String delBy) async {
-    DocumentSnapshot value = await db.collection("ZONES").doc(zoneId).get();
+  // Delete zone
+  void deleteZoneForAdmin(BuildContext context, String locId, String delBy) async {
+    DocumentSnapshot value = await db.collection("ZONES").doc(locId).get();
 
     if (value.exists) {
-      Map<String, dynamic> delZone =
+      Map<String, dynamic> delzone =
       Map<String, dynamic>.from(value.data() as Map);
-      delZone["DELETED_BY"] = delBy;
-      delZone["DELETED_TIME"] = DateTime.now();
+      delzone["DELETED_BY"] = delBy;
+      delzone["DELETED_TIME"] = DateTime.now();
 
       // Start a batch write to ensure atomicity
       WriteBatch batch = db.batch();
-      batch.set(db.collection("DELETED_ZONES").doc(zoneId), delZone);
-      batch.delete(db.collection("ZONES").doc(zoneId));
+      batch.set(db.collection("DELETED_ZONES").doc(locId), delzone);
+      batch.delete(db.collection("ZONES").doc(locId));
       await batch.commit();
 
       // Update local lists immediately
       zoneModelList
-          .removeWhere((zone) => zone.zoneId == zoneId);
+          .removeWhere((location) => location.zoneId == locId);
       filteredZoneModelList
-          .removeWhere((zone) => zone.zoneId == zoneId);
+          .removeWhere((location) => location.zoneId == locId);
 
       notifyListeners();
     }
   }
 
-  void editZoneForAdmin(String zoneId) {
-    db.collection("ZONES").doc(zoneId).get().then(
-          (value) {
-        Map<dynamic, dynamic> loc = value.data() as Map;
-        if (value.exists) {
-          zoneNameController.text = loc["ZONE_NAME"].toString();
-          _selectedRegion = loc["ZONE_REGION"].toString();
-
-        }
-      },
-    );
+  // Edit zone
+  Future<void> editZoneForAdmin(String zoneId) async {
+    try {
+      DocumentSnapshot value = await db.collection("ZONES").doc(zoneId).get();
+      if (value.exists) {
+        // Cast the document data to Map<String, dynamic>
+        Map<String, dynamic> zones = (value.data() as Map).cast<String, dynamic>();
+        zoneNameController.text = zones["ZONE_NAME"]?.toString() ?? '';
+        _selectedRegion = zones["ZONE_REGION"]?.toString() ?? 'All';
+        notifyListeners();
+      }
+    } catch (e) {
+      print('Error fetching zone: $e');
+    }
   }
+
 
   ///---------------------------------------------------------------------------------------------------------------
   // Enable/Disable Region Editing
@@ -1963,29 +1954,54 @@ class AdminProvider with ChangeNotifier {
       if (result != null && result.files.first.bytes != null) {
         String? extension = result.files.first.extension?.toLowerCase();
 
+        print('$extension FKERJERKF');
+
         if (extension == 'jpg' || extension == 'jpeg' || extension == 'png') {
-          selectedStaffImage = Uint8List.fromList(result.files.first.bytes!);
+          Uint8List originalBytes = Uint8List.fromList(result.files.first.bytes!);
 
           // ✅ Decode the image using 'image' package
-          img.Image? image = img.decodeImage(selectedStaffImage!);
+          img.Image? image = img.decodeImage(originalBytes);
 
           if (image != null) {
-            // ✅ Optionally resize or compress the image (e.g., reduce quality or resize)
-            img.Image resized = img.copyResize(image, width: 512); // example resize
+            img.Image processedImage;
 
-            // ✅ Encode as JPEG with quality (0-100)
-            Uint8List compressedBytes = Uint8List.fromList(
-              img.encodeJpg(resized, quality: 70),
+            if (extension == 'png') {
+              // ✅ Handle PNG transparency by creating a white background
+              img.Image whiteBackground = img.Image(
+                width: image.width,
+                height: image.height,
+              );
+
+              // Fill the background with white color
+              img.fill(whiteBackground, color: img.ColorRgb8(255, 255, 255));
+
+              // Composite the original PNG image onto the white background
+              img.compositeImage(whiteBackground, image);
+
+              // Resize the image with white background
+              processedImage = img.copyResize(whiteBackground, width: 512);
+              print('PNG converted to JPEG with white background successfully');
+            } else {
+              // For JPEG images, just resize normally
+              processedImage = img.copyResize(image, width: 512);
+              print('Image resized without conversion');
+            }
+
+            // ✅ Encode as JPEG with quality (0-100) and store as selectedStaffImage
+            selectedStaffImage = Uint8List.fromList(
+              img.encodeJpg(processedImage, quality: 70),
             );
 
-            // ✅ Convert to Base64
-            base64CompressedStaffImage = base64Encode(compressedBytes);
-            log(base64CompressedStaffImage.toString()+' MFKRMFKRFM ');
-          }
+            // ✅ Convert to Base64 for storage
+            base64CompressedStaffImage = base64Encode(selectedStaffImage!);
+            print('Base64 encoded: ${base64CompressedStaffImage.substring(0, 50)}...');
 
+            log('$base64CompressedStaffImage MFKRMFKRFM');
+          }
           notifyListeners();
         } else {
           print("Invalid image format. Please select JPG or PNG files only");
+          // Show error message to user
         }
       }
     } catch (e) {
@@ -2194,11 +2210,11 @@ class AdminProvider with ChangeNotifier {
 
   // region selection Function...........
 
-  String _selectedRegion = '';
+
   bool _regionEditable = true;
   bool _showAllStaff = true;
 
-  String get selectedRegion => _selectedRegion;
+
 
   bool get regionEditable => _regionEditable;
 
@@ -3535,6 +3551,7 @@ class AdminProvider with ChangeNotifier {
         // Get file extension
         String? extension = result.files.first.extension?.toLowerCase();
 
+        print(extension.toString() + ' FKERJERKF ');
         if (extension == 'jpg' || extension == 'jpeg' || extension == 'png') {
           selectedProductImage = Uint8List.fromList(result.files.first.bytes!);
 
@@ -3542,17 +3559,43 @@ class AdminProvider with ChangeNotifier {
           img.Image? image = img.decodeImage(selectedProductImage!);
 
           if (image != null) {
-            // ✅ Optionally resize or compress the image (e.g., reduce quality or resize)
-            img.Image resized = img.copyResize(image, width: 512); // example resize
+            img.Image processedImage;
+
+            if (extension == 'png') {
+              // ✅ Handle PNG transparency by creating a white background
+              // Create a white background image with the same dimensions
+              img.Image whiteBackground = img.Image(
+                width: image.width,
+                height: image.height,
+              );
+
+              // Fill the background with white color
+              img.fill(whiteBackground, color: img.ColorRgb8(255, 255, 255));
+
+              // Composite the original PNG image onto the white background
+              img.compositeImage(whiteBackground, image);
+
+              // Now resize the image with white background
+              processedImage = img.copyResize(whiteBackground, width: 512);
+
+              print('PNG converted to JPEG with white background successfully');
+            } else {
+              // For JPEG images, just resize normally
+              processedImage = img.copyResize(image, width: 512);
+              print('Image resized without conversion');
+            }
 
             // ✅ Encode as JPEG with quality (0-100)
             Uint8List compressedBytes = Uint8List.fromList(
-              img.encodeJpg(resized, quality: 70),
+              img.encodeJpg(processedImage, quality: 70),
             );
 
             // ✅ Convert to Base64
             base64CompressedProductImage = base64Encode(compressedBytes);
-            log(base64CompressedStaffImage.toString()+' MFKRMFKRFM ');
+            print('Base64 encoded: ${base64CompressedProductImage.substring(0, 50)}...');
+
+            // Fix: Changed variable name from base64CompressedStaffImage to base64CompressedProductImage
+            log(base64CompressedProductImage.toString() + ' MFKRMFKRFM ');
           }
           notifyListeners();
         } else {
@@ -3603,38 +3646,47 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> updateProductImage(String productId) async {
     try {
-      if (selectedProductImage == null) {
-        print("No new image selected");
+      if (selectedProductImage == null || base64CompressedProductImage == null) {
+        print("No new image selected or processed");
         return;
       }
 
-      DocumentSnapshot productDoc =
-      await db.collection("PRODUCTS").doc(productId).get();
+      // Delete old image from Firebase Storage
+      DocumentSnapshot productDoc = await db.collection("PRODUCTS").doc(productId).get();
       if (productDoc.exists) {
         String? oldImageUrl = productDoc["PRODUCT_IMAGE"];
         if (oldImageUrl != null && oldImageUrl.isNotEmpty) {
-          await FirebaseStorage.instance.refFromURL(oldImageUrl).delete();
+          try {
+            await FirebaseStorage.instance.refFromURL(oldImageUrl).delete();
+            print("Old image deleted successfully");
+          } catch (e) {
+            print("Error deleting old image: $e");
+          }
         }
       }
 
-      String fileName = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
-      Reference ref =
-      FirebaseStorage.instance.ref().child("products/$fileName.jpg");
+      // Upload new processed image
+      String fileName = DateTime.now().millisecondsSinceEpoch.toString();
+      Reference ref = FirebaseStorage.instance.ref().child("products/$fileName.jpg");
 
       UploadTask uploadTask = ref.putData(
-          selectedProductImage!, SettableMetadata(contentType: 'image/jpeg'));
+          selectedProductImage!,
+          SettableMetadata(contentType: 'image/jpeg')
+      );
 
       TaskSnapshot taskSnapshot = await uploadTask;
       String newImageUrl = await taskSnapshot.ref.getDownloadURL();
 
+      // Update Firestore document
       await db.collection("PRODUCTS").doc(productId).update({
         "PRODUCT_IMAGE": newImageUrl,
+        'PRODUCT_IMAGE_BASE64': base64CompressedProductImage
       });
 
+      // Clear the selected image data
       selectedProductImage = null;
+      base64CompressedProductImage = '';
+
       await getAllProducts();
       notifyListeners();
 
@@ -3865,6 +3917,7 @@ class AdminProvider with ChangeNotifier {
         "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
         "PRODUCT_CATEGORY_ID": selectedCategoryId,
         "PRODUCT_IMAGE": updatedImageUrl,
+        "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
         "PRODUCT_PRICE": productPrices, // ✅ Corrected this line
       });
@@ -4155,7 +4208,7 @@ class AdminProvider with ChangeNotifier {
 
   //Staff Search Controller........
   TextEditingController searchController = TextEditingController();
-  TextEditingController searchControllerZones = TextEditingController();
+
   TextEditingController searchControllerProduct = TextEditingController();
 
   // product controllers.......
@@ -5538,7 +5591,7 @@ class AdminProvider with ChangeNotifier {
           final productMap = element.data();
           await db
               .collection("STOCKS")
-              .doc(stockId)
+              .doc(routeId)
               .collection("PRODUCTS")
               .doc(productMap["PRODUCT_ID"])
               .set({

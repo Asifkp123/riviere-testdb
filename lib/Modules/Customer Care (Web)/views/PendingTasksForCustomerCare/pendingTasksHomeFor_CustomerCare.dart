@@ -40,89 +40,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
     var height =MediaQuery.of(context).size.height;
     var width =MediaQuery.of(context).size.width;
 
-    final List<Map<String, dynamic>> tabOptions = [
-      {
-        'label': 'Tickets Raised',
-        'tab': 'TICKET',
-        'action': (CustomerCareWebMainProvider carePro) {
-          carePro.fetchActivityRegions();
-          carePro.fetchTicketCounts();
-          carePro.fetchInitalActivities("TICKET");
-        },
-      },
-      {
-        'label': 'Phone Orders',
-        'tab': 'PHONEORDER',
 
-        'action': (CustomerCareWebMainProvider carePro) {
-          carePro.fetchActivityRegions();
-          carePro.fetchInitalActivities("PHONEORDER");
-        },
-      },
-      {
-        'label': 'Location Shifted',
-        'tab': 'SHIFT_LOCATION',
-
-        'action': (CustomerCareWebMainProvider carePro) {
-          carePro.fetchActivityRegions();
-          carePro.fetchInitalActivities("SHIFT_LOCATION");
-        },
-      },
-      {
-        'label': 'On vacation',
-        'tab': 'MARK VACATION',
-
-        'action': (CustomerCareWebMainProvider carePro) {
-          carePro.fetchActivityRegions();
-          carePro.fetchInitalActivities("MARK VACATION");
-        },
-      },
-      {
-        'label': 'Other',
-        'tab': 'OTHERCALL',
-
-        'action': (CustomerCareWebMainProvider carePro) {
-          carePro.fetchActivityRegions();
-          carePro.fetchInitalActivities("OTHERCALL");
-        },
-      },
-      {
-        'label': 'New Customer',
-        'tab': 'NEW CUSTOMER',
-
-        'action': (CustomerCareWebMainProvider carePro) {
-          carePro.fetchActivityRegions();
-          carePro.fetchInitalActivities("NEW CUSTOMER");
-        },
-      },
-      {
-        'label': 'Existing Customer',
-        'tab': 'EXISTING CUSTOMER',
-
-        'action': (CustomerCareWebMainProvider carePro) {
-          carePro.fetchActivityRegions();
-          carePro.fetchInitalActivities("EXISTING CUSTOMER");
-        },
-      },
-      {
-        'label': 'Service Request',
-        'tab': 'SERVICE_REQUEST',
-
-        'action': (CustomerCareWebMainProvider carePro) {
-          carePro.fetchActivityRegions();
-          carePro.fetchInitalActivities("SERVICE_REQUEST");
-        },
-      },
-      {
-        'label': 'New Connection',
-        'tab': 'NEW_CONNECTION',
-
-        'action': (CustomerCareWebMainProvider carePro) {
-          carePro.fetchActivityRegions();
-          carePro.fetchInitalActivities("NEW_CONNECTION");
-        },
-      },
-    ];
 
     final size = MediaQuery.of(context);
     double screenWidth = size.size.width;
@@ -222,9 +140,6 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                             ),
                           ),
                         ),
-
-
-
                         SizedBox(width: standardPadding),
                         FittedBox(
                           fit: BoxFit.scaleDown,
@@ -236,97 +151,93 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                             color: myColors.black1111,
                           ),
                         ),
-                        const SizedBox(width: 20,),
+                        const SizedBox(width: 5,),
+                        CallBackIconAlert(),
+                        // Consumer<MainProvider>(
+                        //   builder: (context, mProvider, child) {
+                        //     return Container(
+                        //       height: 40,
+                        //       padding: const EdgeInsets.symmetric(horizontal: 10),
+                        //       decoration: BoxDecoration(
+                        //         color: Colors.white,
+                        //         borderRadius: BorderRadius.circular(30),
+                        //         border: Border.all(color: Colors.grey.shade400),
+                        //       ),
+                        //       child: DropdownButton<int>(
+                        //         value: mProvider.selectedFirstTabIndex,
+                        //         underline: const SizedBox(),
+                        //         icon: const Icon(Icons.keyboard_arrow_down, color: myColors.cl000000),
+                        //         items: mProvider.firstDropDownList.asMap().entries.map((entry) {
+                        //           int index = entry.key;
+                        //           String label = entry.value;
+                        //           return DropdownMenuItem<int>(
+                        //             value: index,
+                        //             child: Text(
+                        //               label,
+                        //               style: GoogleFonts.poppins(
+                        //                 fontSize: 14,
+                        //                 color: Colors.black,
+                        //               ),
+                        //             ),
+                        //           );
+                        //         }).toList(),
+                        //         onChanged: (int? newIndex) {
+                        //           if (newIndex != null) {
+                        //             mProvider.selectedFirstTabIndex = newIndex;
+                        //             mProvider.setFirstFilter(mProvider.firstDropDownList[newIndex]);
+                        //             carePro.callTypeSelection(mProvider.firstDropDownList[newIndex]);
+                        //           }
+                        //         },
+                        //       ),
+                        //     );
+                        //   },
+                        // ),
 
-
-
-
-
-                        Consumer<MainProvider>(
-                          builder: (context, mProvider, child) {
-                            return Container(
-                              height: 40,
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: Colors.grey.shade400),
-                              ),
-                              child: DropdownButton<int>(
-                                value: mProvider.selectedFirstTabIndex,
-                                underline: const SizedBox(),
-                                icon: const Icon(Icons.keyboard_arrow_down, color: myColors.cl000000),
-                                items: mProvider.firstDropDownList.asMap().entries.map((entry) {
-                                  int index = entry.key;
-                                  String label = entry.value;
-                                  return DropdownMenuItem<int>(
-                                    value: index,
-                                    child: Text(
-                                      label,
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 14,
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                  );
-                                }).toList(),
-                                onChanged: (int? newIndex) {
-                                  if (newIndex != null) {
-                                    mProvider.selectedFirstTabIndex = newIndex;
-                                    mProvider.setFirstFilter(mProvider.firstDropDownList[newIndex]);
-                                    carePro.callTypeSelection(mProvider.firstDropDownList[newIndex]);
-                                  }
-                                },
-                              ),
-                            );
-                          },
-                        ),
-                        SizedBox(width: 10,),
+                        SizedBox(width: 5,),
                         mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" ?
-                        Container(
-                          height: 40,
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(color: Colors.grey.shade400),
-                          ),
-                          child: DropdownButton<int>(
-                            value: mProvider.selectedTabIndex,
-                            underline: const SizedBox(),
-                            icon: Icon(Icons.keyboard_arrow_down, color: myColors.cl000000),
-                            items: tabOptions.asMap().entries.map((entry) {
-                              int index = entry.key;
-                              String label = entry.value['label'];
-                              return DropdownMenuItem<int>(
-                                value: index,
-                                child: Text(
-                                  label,
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 14,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                            onChanged: (int? newIndex) {
-                              if (newIndex != null) {
-                                setState(() {
-
-                                  // mProvider.selectedTabIndex = newIndex;
-                                  print("selectedTabIndex");
-                                  tabOptions[newIndex]['label'];
-                                  mProvider.setSecondFilter(tabOptions[newIndex]['label'],newIndex);
-                                  carePro.callTypeSelection(tabOptions[newIndex]['label']);
-
-
-                                });
-                              }
-                            },
-                          ),
-                        ):SizedBox(),
-
-
+                        // Container(
+                        //   height: 40,
+                        //   padding: const EdgeInsets.symmetric(horizontal: 10),
+                        //   decoration: BoxDecoration(
+                        //     color: Colors.white,
+                        //     borderRadius: BorderRadius.circular(30),
+                        //     border: Border.all(color: Colors.grey.shade400),
+                        //   ),
+                        //   child: DropdownButton<int>(
+                        //     value: mProvider.selectedTabIndex,
+                        //     underline: const SizedBox(),
+                        //     icon: Icon(Icons.keyboard_arrow_down, color: myColors.cl000000),
+                        //     items: tabOptions.asMap().entries.map((entry) {
+                        //       int index = entry.key;
+                        //       String label = entry.value['label'];
+                        //       return DropdownMenuItem<int>(
+                        //         value: index,
+                        //         child: Text(
+                        //           label,
+                        //           style: GoogleFonts.poppins(
+                        //             fontSize: 14,
+                        //             color: Colors.black,
+                        //           ),
+                        //         ),
+                        //       );
+                        //     }).toList(),
+                        //     onChanged: (int? newIndex) {
+                        //       if (newIndex != null) {
+                        //         setState(() {
+                        //
+                        //           // mProvider.selectedTabIndex = newIndex;
+                        //           print("selectedTabIndex");
+                        //           tabOptions[newIndex]['label'];
+                        //           mProvider.setSecondFilter(tabOptions[newIndex]['label'],newIndex);
+                        //
+                        //         });
+                        //       }
+                        //     },
+                        //   ),
+                        // )
+                        IconDropDown()
+                            :SizedBox(),
+                        SizedBox(width: 5,),
                         Consumer<PendingTasksProvider>(
                             builder: (context,provider,child) {
                               return Row(
@@ -616,7 +527,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                               ),
                                             ),
                                           ),
-                                          const SizedBox(width: 10),
+                                          const SizedBox(width: 5),
                                           // Region Dropdown
                                           Container(
                                             width: 142,
@@ -697,7 +608,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                               ],
                                             ),
                                             child: Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                                              padding: const EdgeInsets.symmetric(horizontal: 2),
                                               child: Center(
                                                 child: DropdownButtonHideUnderline(
                                                   child: DropdownButton2<dynamic>(
@@ -802,7 +713,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                           //     );
                                           //   },
                                           // ),
-                                          const SizedBox(width: 10),
+                                          const SizedBox(width: 5),
                                           // Search Button
                                           Row (
                                             children: [
@@ -826,9 +737,9 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                                   );
                                                 },
                                               ),
-                                              sizedBoxWT5,
+                                              // sizedBoxWT5,
 
-                                              const SizedBox(width: 10),
+                                              const SizedBox(width: 5),
                                               Consumer<PendingTasksProvider>(
                                                 builder: (context, value123, child) {
                                                   return buildDropdownField(
@@ -1017,8 +928,8 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                   //           });
                                   //     }),
 
-                                  sizedBoxWT5,
-                                  sizedBoxWT5,
+                                  // sizedBoxWT5,
+                                  // sizedBoxWT5,
                                   // Consumer<PendingTasksProvider>(
                                   //   builder: (context, value100, child) {
                                   //     return buildDropdownField(
@@ -1037,7 +948,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                   //     );
                                   //   },
                                   // ),
-                                  sizedBoxWT5,
+                                  // sizedBoxWT5,
                                   // Consumer<PendingTasksProvider>(
                                   //   builder: (context, value123, child) {
                                   //     return buildDropdownField(
@@ -1054,8 +965,8 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                   //     );
                                   //   },
                                   // ),
-                                  sizedBoxWT5,
-                                  const SizedBox(width: 5),
+                                  // sizedBoxWT5,
+                                  // const SizedBox(width: 5),
                                   // Consumer<PendingTasksProvider>(
                                   //     builder: (context,value100,child) {
                                   //       return ElevatedButton(
@@ -1126,7 +1037,69 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                               );
                             }
                         ),
-
+                        Row(
+                          children: [
+                            // sizedBoxWT5,
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                elevation: 0,
+                                padding: EdgeInsets.zero,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                              ),
+                              onPressed: () {
+                                carePro.fetchInitalPendingTasks( carePro.selectedCallTypeNotifier.value!);
+                              },
+                              child: Container(
+                                width: 80,
+                                height: height / 17,
+                                decoration: BoxDecoration(
+                                  color: myColors.blue3F9D,
+                                  borderRadius: BorderRadius.circular(28),
+                                  boxShadow: [
+                                    BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                                    BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.search, color: whiteFFFF,size: 10, ),
+                                    sizedBoxWT5,
+                                    Text_Widget(text: "Search", fontSize: width / 118, fontweight: wt500, color: Colors.white),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            sizedBoxWT5,
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                elevation: 0,
+                                padding: EdgeInsets.zero,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                              ),
+                              onPressed: () {
+                                try {
+                                  carePro.resetAndFetchPendingTaskProvider( carePro.selectedCallTypeNotifier.value!);
+                                } catch (e, stack) {
+                                  print('Error in resetPendingFilters: $e\n$stack');
+                                }
+                              },
+                              child: Container(
+                                width:50,
+                                height: height / 17,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: myColors.blue3F9D,
+                                  boxShadow: [
+                                    BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                                    BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                                  ],
+                                ),
+                                child: Icon(Icons.replay, color: whiteFFFF, size: width / 50),
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -1146,69 +1119,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                   //   Provider.of<MainProvider>(context),
                   // ),
 
-                  Row(
-                    children: [
-                      sizedBoxWT5,
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          elevation: 0,
-                          padding: EdgeInsets.zero,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                        ),
-                        onPressed: () {
-                          carePro.fetchInitalPendingTasks( carePro.selectedCallTypeNotifier.value!);
-                        },
-                        child: Container(
-                          width: 80,
-                          height: height / 17,
-                          decoration: BoxDecoration(
-                            color: myColors.blue3F9D,
-                            borderRadius: BorderRadius.circular(28),
-                            boxShadow: [
-                              BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                              BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.search, color: whiteFFFF,size: 10, ),
-                              sizedBoxWT5,
-                              Text_Widget(text: "Search", fontSize: width / 118, fontweight: wt500, color: Colors.white),
-                            ],
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT5,
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          elevation: 0,
-                          padding: EdgeInsets.zero,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                        ),
-                        onPressed: () {
-                          try {
-                            carePro.resetAndFetchPendingTaskProvider( carePro.selectedCallTypeNotifier.value!);
-                          } catch (e, stack) {
-                            print('Error in resetPendingFilters: $e\n$stack');
-                          }
-                        },
-                        child: Container(
-                          width:50,
-                          height: height / 17,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: myColors.blue3F9D,
-                            boxShadow: [
-                              BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                              BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                            ],
-                          ),
-                          child: Icon(Icons.replay, color: whiteFFFF, size: width / 50),
-                        ),
-                      ),
-                    ],
-                  ),
+
 
                   mProvider.selectedCategoryNotifier.value != "Assigned to Call Center" ?
                   ValueListenableBuilder<String?>(
@@ -1292,7 +1203,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
     return Container(
       height: height,
       width: width,
-      margin: const EdgeInsets.symmetric(horizontal: 4),
+      margin: const EdgeInsets.symmetric(horizontal: 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(30),
         color: myColors.whiteFFFF,
@@ -1685,4 +1596,296 @@ class TestClass extends StatelessWidget {
       color: Colors.red,
     );
   }
+}
+
+class IconDropDown extends StatefulWidget {
+  IconDropDown({super.key});
+
+  @override
+  State<IconDropDown> createState() => _IconDropDownState();
+}
+
+class _IconDropDownState extends State<IconDropDown> {
+  final List<Map<String, dynamic>> tabOptions = [
+    {
+      'label': 'Tickets Raised',
+      'Image': 'assets/icons/ticketRaiseBlackColor.png',
+      'tab': 'TICKET',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchTicketCounts();
+        carePro.fetchInitalActivities("TICKET");
+      },
+    },
+    {
+      'label': 'Phone Orders',
+      'Image': 'assets/icons/phoneoRDERbLACKcOLOR.png',
+      'tab': 'PHONEORDER',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("PHONEORDER");
+      },
+    },
+    {
+      'label': 'Location Shifted',
+      'Image': 'assets/icons/locationShiftedBlbColor.jpg',
+      'tab': 'SHIFT_LOCATION',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("SHIFT_LOCATION");
+      },
+    },
+    {
+      'label': 'On vacation',
+      'Image': 'assets/icons/onVactionBlkColor.jpg',
+      'tab': 'MARK VACATION',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("MARK VACATION");
+      },
+    },
+    {
+      'label': 'Other',
+      'Image': 'assets/icons/otherIconBlkColor.png',
+      'tab': 'OTHERCALL',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("OTHERCALL");
+      },
+    },
+    {
+      'label': 'New Customer',
+      'Image': 'assets/icons/newCusBlkColor.jpg',
+      'tab': 'NEW CUSTOMER',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("NEW CUSTOMER");
+      },
+    },
+    {
+      'label': 'Existing Customer',
+      'Image': 'assets/icons/personBlkColor.jpg',
+      'tab': 'EXISTING CUSTOMER',
+
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("EXISTING CUSTOMER");
+      },
+    },
+    {
+      'label': 'Service Request',
+      'Image':'assets/icons/serviceBlKcOLORIcons.jpg',
+      'tab': 'SERVICE_REQUEST',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("SERVICE_REQUEST");
+      },
+    },
+    {
+      'label': 'New Connection',
+      'Image': 'assets/icons/newCustomerBlkColor.png',
+      'tab': 'NEW_CONNECTION',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("NEW_CONNECTION");
+      },
+    },
+  ];
+  int selectedTabIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final mProvider = Provider.of<MainProvider>(context);
+
+    return Container(
+      height: 40,
+      width: 165,
+      padding: EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey.shade400),
+        borderRadius: BorderRadius.circular(30),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<int>(
+          value: selectedTabIndex,
+          style: GoogleFonts.poppins(
+            fontSize: 12,
+            color: Colors.black,
+          ),
+          icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
+          isExpanded: true,
+          items: [
+            // Custom Header Row - not selectable
+            DropdownMenuItem<int>(
+              value: -1,
+              enabled: false,
+              child: SizedBox(
+                width: double.infinity,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Call Type',
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: Colors.black,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    GestureDetector(
+                        onTap: () {back(context);
+                        },
+
+                        child: const Icon(Icons.close, size: 16, color: Colors.black)),
+                  ],
+                ),
+              ),
+            ),
+
+            // Actual Dropdown Items
+            ...tabOptions.asMap().entries.map((entry) {
+              int index = entry.key;
+              Map<String, dynamic> option = entry.value;
+              return DropdownMenuItem<int>(
+                value: index,
+                child: Row(
+                  children: [
+                    Image.asset(
+                      option['Image'], // Correct key
+                      width: 14,
+                      height: 14,color: Colors.grey,
+
+                      fit: BoxFit.contain,
+                    ),
+                    SizedBox(width: 5,),
+
+                    Text(
+
+                      option['label'],
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),          ],
+          onChanged: (int? newIndex) {
+            if (newIndex != null && newIndex != -1) {
+              setState(() {
+
+                // selectedTabIndex = newIndex;
+                // // Execute action if needed:
+                // tabOptions[newIndex]['action'](pro);
+
+                mProvider.selectedTabIndex = newIndex;
+                          print("selectedTabIndex");
+                          tabOptions[newIndex]['label'];
+                          mProvider.setSecondFilter(tabOptions[newIndex]['label'],newIndex);
+              });
+            }
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class CallBackIconAlert extends StatefulWidget {
+  const CallBackIconAlert({super.key});
+
+  @override
+  State<CallBackIconAlert> createState() => _CallBackIconAlertState();
+}
+
+class _CallBackIconAlertState extends State<CallBackIconAlert> {
+  @override
+  Widget build(BuildContext context) {
+    final mProvider = Provider.of<MainProvider>(context);
+    final pro = Provider.of<PendingTasksProvider>(context, listen: false);
+
+    return Container(
+      height: 40,
+      width: 180,
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey.shade400),
+        borderRadius: BorderRadius.circular(30),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<int>(
+          value: mProvider.selectedFirstTabIndex,
+          style: GoogleFonts.poppins(
+          fontSize: 12,
+
+          color: Colors.black,
+        ),
+          icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
+          isExpanded: true,
+          items: [
+            // Header
+            DropdownMenuItem<int>(
+              value: -1,
+              enabled: false,
+              child: SizedBox(
+                width: double.infinity,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Task Type',
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () => Navigator.of(context).pop(),
+                      child: const Icon(Icons.close, size: 16, color: Colors.black),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Dropdown Items with icons
+            ...mProvider.firstDropDownList.asMap().entries.map((entry) {
+              int index = entry.key;
+              String label = entry.value;
+              IconData icon = mProvider.firstDropDownListImage[index];
+
+              return DropdownMenuItem<int>(
+                value: index,
+                child: Row(
+                  children: [
+                    Icon(icon, size: 16, color: Colors.grey),
+                    const SizedBox(width: 3),
+                    Text(
+                      label,
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ],
+          onChanged: (int? newIndex) {
+            if (newIndex != null && newIndex != -1) {
+              mProvider.selectedFirstTabIndex = newIndex;
+              mProvider.setFirstFilter(mProvider.firstDropDownList[newIndex]);
+
+              // Optional callback
+              pro.callTypeSelection(mProvider.firstDropDownList[newIndex]);
+            }
+          },
+        ),
+      ),
+    );
+  }
+
 }

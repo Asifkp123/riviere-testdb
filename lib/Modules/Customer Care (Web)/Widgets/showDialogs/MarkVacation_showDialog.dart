@@ -47,7 +47,9 @@ class MarkVacation_showDialog extends StatelessWidget {
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          SizedBox(height: 5,),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -59,6 +61,60 @@ class MarkVacation_showDialog extends StatelessWidget {
               ),
             ],
           ),
+          sizedBoxHT10,
+
+          Consumer<CustomerCareWebMainProvider>(
+            builder: (context, value2, child) {
+              return Container(
+                // height: height / 18.7,
+                width: width / 1.1,
+                decoration: BoxDecoration(
+                  border: Border.all(width: 1,color: Colors.black12),
+                  borderRadius: BorderRadius.circular(14),
+                  color: whiteFFFF,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(left: 15,top: 5,),
+                      child: Text_Widget(
+                        text: "Remark",
+                        fontSize: font13,
+                        fontweight: wt500,
+                        color: Colors.black,
+                      ),
+                    ),
+                    TextFormField(
+
+                      controller: value2.vacationRemarkController,
+                      keyboardType: TextInputType.name,
+                      decoration: InputDecoration(
+
+                        labelStyle: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            fontSize: font14,
+                            color: black0000,
+                          ),
+                        ),
+                        floatingLabelBehavior: FloatingLabelBehavior.always,
+                        border: const OutlineInputBorder(
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter Remarks';
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+
           sizedBoxHT10,
           Row(
             children: [
@@ -76,45 +132,34 @@ class MarkVacation_showDialog extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text_Widget(
-                    text: 'From Date',
-                    fontSize: font12,
-                    color: grey9B9B,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.only(left: 12, top: 2),
+                      height: height / 15,
+                      width: width / 3.9,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: whiteFFFF,
+                      ),
+                      child: VacationStartDateWidget(),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.only(left: 12, top: 2),
+                      height: height / 15,
+                      width: width / 3.9,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: whiteFFFF,
+                      ),
+                      child: VacationEndDateWidget(),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Container(
-                  padding: const EdgeInsets.only(left: 12, top: 2),
-                  height: height / 18.7,
-                  width: width / 1.1,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color: whiteFFFF,
-                  ),
-                  child: VacationStartDateWidget(),
-                ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text_Widget(
-                    text: 'To Date',
-                    fontSize: font12,
-                    color: grey9B9B,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Container(
-                  padding: const EdgeInsets.only(left: 12, top: 2),
-                  height: height / 18.7,
-                  width: width / 1.1,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color: whiteFFFF,
-                  ),
-                  child: VacationEndDateWidget(),
-                ),
-                sizedBoxHT20,
+
+
+                sizedBoxHT10,
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text_Widget(
@@ -134,49 +179,7 @@ class MarkVacation_showDialog extends StatelessWidget {
                   ),
                   child: VacationNextDeliveryDateWidget(),
                 ),
-                sizedBoxHT15,
-                Consumer<CustomerCareWebMainProvider>(
-                  builder: (context, value2, child) {
-                    return Container(
-                      height: height / 18.7,
-                      width: width / 1.1,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-                      child: TextFormField(
-                        controller: value2.vacationRemarkController,
-                        keyboardType: TextInputType.name,
-                        decoration: InputDecoration(
-                          hintText: 'Remarks',
-                          hintStyle: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              color: grey9B9B,
-                              fontSize: font12,
-                              fontWeight: wt400,
-                            ),
-                          ),
-                          labelStyle: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              fontSize: font14,
-                              color: black0000,
-                            ),
-                          ),
-                          floatingLabelBehavior: FloatingLabelBehavior.always,
-                          border: const OutlineInputBorder(
-                            borderSide: BorderSide.none,
-                          ),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter Remarks';
-                          }
-                          return null;
-                        },
-                      ),
-                    );
-                  },
-                ),
+
                 sizedBoxHT15,
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -186,7 +189,7 @@ class MarkVacation_showDialog extends StatelessWidget {
                         finish(context);
                       },
                       child: Container(
-                        height: height / 23,
+                        height: 48,
                         width: width / 3.9,
                         decoration: BoxDecoration(
                           color: whiteFFFF,
@@ -239,7 +242,7 @@ class MarkVacation_showDialog extends StatelessWidget {
                           }
                               : null,
                           child: Container(
-                            height: height / 23,
+                            height: 48,
                             width: width / 3.9,
                             decoration: BoxDecoration(
                               color: blue3F9D,

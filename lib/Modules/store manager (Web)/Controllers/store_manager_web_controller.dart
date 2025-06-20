@@ -12,6 +12,7 @@ import '../../Driver/Provider/Driver_provider.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../SalesManager/modalClass/deliveryOrdelModel.dart';
 import '../../Store Operator/modals/class.dart';
+import '../../Store Operator/modals/staffDetails.dart';
 import '../modal/modalClass.dart';
 import 'authProviderForStoreManager.dart';
 
@@ -3806,11 +3807,10 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   // update Closed Status ..........
 
-  Future<void> closedStockTranferRoute(String routeNumber,
-      String regionId) async {
+  Future<void> closedStockTranferRoute(String routeNumber,) async {
     try {
       await loadSavedStaffDetails();
-      print("Starting update for route: $routeNumber, region: $regionId");
+
       WriteBatch batch = FirebaseFirestore.instance.batch();
       int documentsFound = 0;
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -3820,7 +3820,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       String? staffPhoneNumber = prefs.getString('staffPhoneNumber');
       String? staffRegion = prefs.getString('staffRegionName');
       String? staffRegionId = prefs.getString('staffRegionId');
-
+      print("Starting update for route: $routeNumber, region: $staffRegionId");
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(
@@ -3829,7 +3829,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-          .where("REGION_ID", isEqualTo: regionId)
+          .where("REGION_ID", isEqualTo: staffRegionId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
@@ -3851,7 +3851,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           documentsFound++;
         }
       } else {
-        print("No documents found for route: $routeNumber, region: $regionId");
+        print("No documents found for route: $routeNumber, region: $staffRegionId");
       }
 
       if (documentsFound > 0) {
@@ -7761,7 +7761,10 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<void> updateDriverStock(Map<String, dynamic> transferData, {required bool isDecrement}) async {
     try {
       String regionId = transferData["REGION_ID"];
-      String routeNumber = transferData["ROUTE_NUMBER"];
+      String routeNumber = transferData['ROUTE_NUMBER'] is List
+          ? (transferData['ROUTE_NUMBER'] as List).first.toString()
+          : transferData['ROUTE_NUMBER'].toString();
+
 
       QuerySnapshot routeStock = await db
           .collection("STOCKS")
@@ -7782,7 +7785,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           int filledIncrement = isDecrement ? -filledBottles : filledBottles;
           int emptyIncrement = isDecrement ? -emptyBottles : emptyBottles;
 
-          await FirebaseFirestore.instance.collection("STOCKS")
+          await db.collection("STOCKS")
               .doc(stockId)
               .update({
             "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledIncrement),
@@ -8155,8 +8158,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       QuerySnapshot stockSnapshot = await FirebaseFirestore.instance
           .collection("STOCKS")
-          .where('TYPE', isEqualTo: "Driver")
-          .where('ROUTE', arrayContains: routeName)
+          .where('TYPE', isEqualTo: "Route")
+          .where('TYPE_NAME', isEqualTo: routeName)
           .where('REGION_ID', isEqualTo: staffRegionId)
           .get();
 
@@ -9254,5 +9257,24 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
     getWareHouseTransferReports(isNextPage: false); // Reload warehouse data for selected page
   }
+
+  int totalLoadedCount = 0;
+  int totalEmptyCount = 0;
+  int totalEmptybottleCount = 0;
+  int damagedCount = 0;
+  int shortageCount = 0;
+  int excessCount = 0;
+  int totalSalesCount = 0;
+  int newAgreementCount = 0;
+  int extraAgreementCount = 0;
+  int cancelAgreementCount = 0;
+  int returnAgreementCount = 0;
+  int lostAgreementCount = 0;
+  List<ProductSummary> dailyProductSummaryList = [];
+
+
+
+
+
 }
 

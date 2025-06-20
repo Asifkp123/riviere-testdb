@@ -571,6 +571,7 @@ class RouteListManager extends StatelessWidget {
                             builder: (context2,value4,child) {
                               return InkWell(
                                 onTap: ()async {
+                                  final provider = Provider.of<DashboardScreenProviderForStoreManager>(context, listen: false);
                                   value3.setSelectedRouteee(item);
 
                                   print("Route selected in ListView: ${item.routeNumber}");
@@ -585,19 +586,21 @@ class RouteListManager extends StatelessWidget {
                                     await prefs.setString('staffRouteForPass', routeNumber);
                                     print("Passing Route Number: $routeNumber");
 
-                                    value3.fetchRouteStocks(routeNumber);
-                                    value3. fetchDamageData(routeNumber);
-                                    value4.getOperatorSpecialOrders(routeNumber);
-                                    value4.getExcessShortageData(routeNumber);
+                                    value3.fetchRouteStocks(item.routeNumber ?? "");
+                                    value3. fetchDamageData(item.routeNumber ?? "");
+                                    value4.getOperatorSpecialOrders(item.routeNumber ?? "");
+                                    value4.getExcessShortageData(item.routeNumber ?? "");
 
                                   } else {
 
                                   }
 
                                   if (status == "Closed") {
+                                    provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: item.routeNumber??'');
+                                    provider.fetchDailyFinalProductsDetailsStoreManager(routeNumber: item.routeNumber??'');
                                     value2.showDailyClosingPage(regionId: regionId,route: item.routeNumber ?? "");
                                   } else {
-                                    value2.showRouteBottleStoreWebScreen();
+                                    value2.showRouteBottleStoreWebScreen(routeNumber: item.routeNumber ?? "");
                                   }
                                 },
                                 child: Container(
@@ -1140,19 +1143,17 @@ class ExecutiveListManager extends StatelessWidget {
                             padding: const EdgeInsets.only(bottom: 10),
                             child: InkWell(
                               onTap: () async{
-
+                                final provider = Provider.of<DashboardScreenProviderForStoreManager>(context, listen: false);
                                 // print("Selected Executive ID: ${item.transferToExecutiveId}");
                                 // value3.getStoreManagerApprovalPendingExecutive();
                                 value3.setSelectedExecutiveName(item);
                                 final String executiveName = item.executiveName ?? "";
                                 await value3.fetchExecutiveStocks(item.executiveName??'');
-
-                                SharedPreferences prefs = await SharedPreferences.getInstance();
-                                await prefs.setString('executiveId', executiveName);
                                 print("Selected Executive Name: $executiveName");
-
                                 if (status == "Closed") {
-                                  value2.showDailyClosingPage(executiveName:executiveName ,regionId: regionId);
+                                  provider.fetchDailyFinalClosingCountsExecutive(executive: executiveName,routeNumber: '');
+                                  provider.fetchDailyFinalProductsDetailsExecutive(executive: executiveName,);
+                                  value2.showDailyClosingPage(executiveName:executiveName ,regionId: regionId,executive: true);
                                 } else {
                                   value2.showRouteBottleStoreWebScreen(executive: true,executiveName: executiveName);
                                 }

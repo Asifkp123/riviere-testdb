@@ -44,7 +44,10 @@ class PendingOrderDetailCard extends StatelessWidget {
       builder: (context12,salesmanPro,salesmanHomePro,child) {
         return InkWell(
           onTap: () async {
-
+            final prefs = await SharedPreferences.getInstance();
+            List<String>? staffRouteId = prefs.getStringList('routeId');
+            debugPrint("eeeeeeeeeeeeeee : ${staffRouteId!.join()!}");
+            salesmanPro.checkStockAvailable(staffRouteId!.join()!);
             if (salesmanPro.customerDetailsLoading) {
               showCustomSnackBar(context);
               return;
@@ -55,10 +58,6 @@ class PendingOrderDetailCard extends StatelessWidget {
             try {
               switch (salesmanHomePro.selectedStatusCategory) {
                 case "Pending":
-                  final prefs = await SharedPreferences.getInstance();
-                  List<String>? staffRouteId = prefs.getStringList('routeId');
-                  print("eeeeeeeeeeeeeee : "+staffRouteId!.join()!);
-                  salesmanPro.checkStockAvailable(staffRouteId!.join()!);
                   salesmanPro.toggleDismiss();
                   salesmanPro.clearExtraAgreementControllers();
                   salesmanPro.clearReturnControllers();
@@ -68,14 +67,13 @@ class PendingOrderDetailCard extends StatelessWidget {
                   salesmanPro.notifyAgreementPdf(false);
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                   if (customerDetailsModel != null) {
-
                     salesExecutivePro.clearQrControllers();
-
                     salesmanPro.showOtherProducts(customerDetailsModel);
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                     salesmanPro.notifySalesShowCount(customerDetailsModel);
-
-                  if(from!='salesman'&&from!='driver')  {callNext(
+                    print("pssssssssssssssssss : "+from);
+                  if(from!='salesman'&&from!='driver')  {
+                    callNext(
                       SalesDetailsScreen(
                         customerData: customerDetailsModel,
                         addedByPhone: addedByPhone,

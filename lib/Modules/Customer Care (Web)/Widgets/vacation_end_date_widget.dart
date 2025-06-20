@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import '../../../Constants/myColors.dart';
 import '../../../Modules/Salesman/controllers/salesManProvider.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 
@@ -13,11 +14,17 @@ class VacationEndDateWidget extends StatelessWidget {
       builder: (context, provider, child) {
         return TextFormField(
           readOnly: true,
+
           decoration: InputDecoration(
+            suffixIcon: Icon(
+              Icons.calendar_month,
+              color: blue3F9D,
+              size: 21,
+            ),
             border: InputBorder.none,
             hintText: provider.vacationToDate != null
                 ? DateFormat('dd-MM-yyyy').format(provider.vacationToDate!)
-                : 'Select To Date',
+                : ' To Date',
           ),
           onTap: () async {
             if (provider.vacationFromDate == null) {

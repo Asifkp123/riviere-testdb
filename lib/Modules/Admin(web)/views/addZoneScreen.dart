@@ -80,49 +80,33 @@ class AddZoneScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       SizedBox(
-                        width:800,
+                        width: 800,
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Consumer<AdminProvider>(
-                              builder: (context,value,child) {
-                                return FilterButtonsForAdminZone(
-                                  unSelectedColor: whiteFFFF,
-                                  borderColor: grey9B9B,
-                                  unSelectedTextColor: grey5454,
-                                  items:
-                                  [
-                                    ///  "All" Button: Displays Total Count
-                                    FilterItem(name: "All", count: value.filteredZoneModelList.length),
-                                    /// Region Buttons: Shows Filtered Count per Region
-                                    ...value.regionCountsZones.entries.map((entry) {
-                                      return FilterItem(
-                                        name: entry.key,
-                                        count: entry.value,
-                                      );
-                                    }).toList(),
-                                  ],
-                                    onItemSelected: (item) {
-                                      value.setSelectedZonesRegions(item.name, context);
-                                    },
-
-
-
-                                  // items: [
-                                  //   FilterItem(name: 'All',
-                                  //       count: value.locationsModelList.length
-                                  //           ),
-                                  //   FilterItem(name: 'Abu Dhabi',
-                                  //       count: value.locationsModelList.length),
-                                  //   FilterItem(name: 'Dubai',
-                                  //       count: value.locationsModelList.length),
-                                  //   FilterItem(name: 'Ajman',
-                                  //       count: value.locationsModelList.length),
-                                  //   FilterItem(name: 'Al Ain',
-                                  //       count: value.locationsModelList.length),
-                                  // ],
-
-                                );
-                              }
+                            builder: (context, value, child) {
+                              return FilterButtonsForAdminZone(
+                                unSelectedColor: whiteFFFF,
+                                borderColor: grey9B9B,
+                                unSelectedTextColor: grey5454,
+                                items: [
+                                  /// "All" Button: Displays Total Count
+                                  FilterItem(name: "All", count: value.zoneModelList.length),
+                                  /// Region Buttons: Shows Filtered Count per Region, excluding "All"
+                                  ...value.regionCountsZones.entries
+                                      .where((entry) => entry.key != "All") // Exclude "All" entry
+                                      .map((entry) {
+                                    return FilterItem(
+                                      name: entry.key,
+                                      count: entry.value,
+                                    );
+                                  }).toList(),
+                                ],
+                                onItemSelected: (item) {
+                                  value.setSelectedZonesRegions(item.name, context);
+                                },
+                              );
+                            },
                           ),
                         ),
                       ),
@@ -495,40 +479,46 @@ class CreateZoneScreen extends StatelessWidget {
                           Container(
                             padding: EdgeInsets.symmetric(horizontal: 10),
                             decoration: BoxDecoration(
-                                color: greyEBEB,
-                                borderRadius: BorderRadius.circular(10)),
+                              color: greyEBEB,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                             height: 50,
                             width: 420,
-                            child: Consumer<AdminProvider>(
-                              builder: (context, categoryProvider, child) {
-                                return DropdownButtonHideUnderline(
-                                  child: DropdownButton<String>(
-                                    value: categoryProvider.selectedRegion.isNotEmpty
-                                        ? categoryProvider.selectedRegion
-                                        : null,
-                                    hint: Text_Widget(
-                                        text: "Select Region",
-                                        color: grey5454,
-                                        fontSize: 12,
-                                        fontweight: FontWeight.w400),
-                                    items: categoryProvider.regionModelList.map((region) {
-                                      return DropdownMenuItem<String>(
-                                        value: region.regionName,
-                                        child: Text(
-                                          region.regionName,
-                                          style: TextStyle(fontSize: 16, color: Colors.black),
-                                        ),
-                                      );
-                                    }).toList(),
-                                    onChanged: (value) {
-                                      categoryProvider.updateZoneRegion(value!);
-                                    },
-                                    icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
-                                  ),
-                                );
-                              },
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<String>(
+                                value: addBuilding.regionModelList.any((region) =>
+                                region.regionName == addBuilding.selectedRegion)
+                                    ? addBuilding.selectedRegion
+                                    : null,
+                                hint: Text_Widget(
+                                  text: addBuilding.regionModelList.isEmpty
+                                      ? "No regions available"
+                                      : "Select Region",
+                                  color: grey5454,
+                                  fontSize: 12,
+                                  fontweight: FontWeight.w400,
+                                ),
+                                items: addBuilding.regionModelList.isEmpty
+                                    ? []
+                                    : addBuilding.regionModelList.map((region) {
+                                  return DropdownMenuItem<String>(
+                                    value: region.regionName,
+                                    child: Text(
+                                      region.regionName,
+                                      style: TextStyle(fontSize: 16, color: Colors.black),
+                                    ),
+                                  );
+                                }).toList(),
+                                onChanged: addBuilding.regionModelList.isEmpty
+                                    ? null // Disable dropdown if no regions
+                                    : (value) {
+                                  addBuilding.updateZoneRegion(value!);
+                                },
+                                icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
+                              ),
                             ),
                           ),
+
                         ],
                       ),
                     ),
