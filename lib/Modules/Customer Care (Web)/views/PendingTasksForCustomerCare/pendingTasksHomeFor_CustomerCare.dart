@@ -1172,13 +1172,13 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
         return PhoneordersForAssignedtabs();
       case 'Location Shifted':
         return PendingTaskLocationTaskWidget();
-      case 'On Vacation':
+      case 'On vacation':
         return PendingTaskOnvacations();
       case 'Existing Customer':
         return PendingTaskExistingCustomer();
       case 'Split Account':
         return splitAccountForAssignedTabs(context);
-      case 'Other Calls':
+      case 'Other':
         return PendingTaskOtherCalls();
       case 'Service Request':
         return PendingServiceRequest();
@@ -1696,6 +1696,7 @@ class _IconDropDownState extends State<IconDropDown> {
   @override
   Widget build(BuildContext context) {
     final mProvider = Provider.of<MainProvider>(context);
+    final carepro = Provider.of<PendingTasksProvider>(context);
 
     return Container(
       height: 40,
@@ -1779,10 +1780,15 @@ class _IconDropDownState extends State<IconDropDown> {
                 // // Execute action if needed:
                 // tabOptions[newIndex]['action'](pro);
 
+                // tabOptions[newIndex]['label'];
+                // mProvider.setSecondFilter(tabOptions[newIndex]['label'],newIndex);
+
+
                 mProvider.selectedTabIndex = newIndex;
                           print("selectedTabIndex");
                           tabOptions[newIndex]['label'];
                           mProvider.setSecondFilter(tabOptions[newIndex]['label'],newIndex);
+                carepro.callTypeSelection(tabOptions[newIndex]['label']);
               });
             }
           },

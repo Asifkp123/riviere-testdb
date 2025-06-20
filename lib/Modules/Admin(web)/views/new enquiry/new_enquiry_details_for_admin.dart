@@ -10,7 +10,7 @@ import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../controllers/admin_controllers.dart';
 
 class NewEnquiryDetailsForAdmin extends StatelessWidget {
-  final EnquiryModel enquiry;
+  final AdminEnquiryModel enquiry;
    NewEnquiryDetailsForAdmin({super.key,required this.enquiry});
 
   @override
@@ -66,7 +66,7 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
     );
   }
 
-  Widget _buildCustomerDetailsCard(BuildContext context, bool isExpanded,EnquiryModel enquiry) {
+  Widget _buildCustomerDetailsCard(BuildContext context, bool isExpanded,AdminEnquiryModel enquiry) {
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Column(
@@ -77,7 +77,7 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
             _buildInfoItem(
               label: 'Remarks',
               value:
-                  'Business customer - deliver during office hours (10 AM - 4 PM)',
+               displayValue( enquiry.remark)  ,
             ),
           sizedBoxHT10,
           _buildViewToggleButton(),
@@ -87,43 +87,52 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
     );
   }
 
-  Widget _buildCustomerInfoGrid(bool isExpanded,EnquiryModel enquiry) {
+  Widget _buildCustomerInfoGrid(bool isExpanded, AdminEnquiryModel enquiry) {
+    final List<String> phoneNumbers = enquiry.customerPhone ?? [];
     final List<Widget> column1BaseItems = [
-      _buildInfoItem(
-          label: 'Customer Status',
-          value: 'Active',
-          valueColor: greenCB00,
-          valueWeight: wt700),
-      _buildInfoItem(label: 'Phone Number 1', value: enquiry.customerPhone),
-      _buildInfoItem(label: 'Phone Number 4', value:enquiry.whatsappNumber),
+      // _buildInfoItem(
+      //     label: 'Customer Status',
+      //     value: displayValue(enquiry.customerStatus),
+      //     valueColor: greenCB00,
+      //     valueWeight: wt700),
+      phoneNumbers.length > 0
+          ? _buildInfoItem(label: 'Phone Number 1', value: phoneNumbers[0])
+          : const SizedBox(),
+      phoneNumbers.length > 3
+          ? _buildInfoItem(label: 'Phone Number 4', value: phoneNumbers[3])
+          : const SizedBox(),
     ];
 
     final List<Widget> column1ExpandedItems = [
-      _buildInfoItem(label: 'Customer ID', value: enquiry.customerId),
-      _buildInfoItem(label: 'Email', value: enquiry.email),
-      _buildInfoItem(label: 'Street Name', value: enquiry.street),
-      _buildInfoItem(label: 'Sales Executive', value: enquiry.salesexecutive??"-"),
-      _buildInfoItem(label: 'Building Number', value: enquiry.buildingNumber),
-      _buildInfoItem(label: 'Previous Supplier', value: 'Rainbow Water LLC'),
+      _buildInfoItem(label: 'Customer ID', value:displayValue(enquiry.customerId) ),
+      _buildInfoItem(label: 'Email', value:displayValue(enquiry.email) ),
+      _buildInfoItem(label: 'Street Name',value:displayValue(enquiry.street) ),
+      _buildInfoItem(label: 'Building Number', value: displayValue(enquiry.buildingNumber)),
+      _buildInfoItem(label: 'Previous Supplier', value: '-'),
+      enquiry.addedType=='salesman'?_buildInfoItem(label: 'Salesman', value:displayValue(enquiry.salesman)):
+      enquiry.addedType=='sales executive'?_buildInfoItem(label: 'Sales Executive', value:displayValue(enquiry.salesexecutive)):SizedBox(),
+
     ];
 
     final List<Widget> column2BaseItems = [
       _buildInfoItem(
           label: 'Weekly Average Consumption',
-          value: '14',
+          value: '-',
           valueColor: blue8ED0,
           valueWeight: wt700),
-      _buildInfoItem(label: 'Phone Number 2', value: enquiry.customerPhone),
-      _buildInfoItem(label: 'WhatsApp Number', value: enquiry.whatsappNumber),
+      phoneNumbers.length > 1
+          ? _buildInfoItem(label: 'Phone Number 2', value: phoneNumbers[1])
+          : const SizedBox(),
+      _buildInfoItem(label: 'WhatsApp Number', value: displayValue(enquiry.whatsappNumber)),
     ];
 
     final List<Widget> column2ExpandedItems = [
-      _buildInfoItem(label: 'Service Day', value: enquiry.serviceDay),
-      _buildInfoItem(label: 'Region', value: enquiry.region),
-      _buildInfoItem(label: 'Main Road', value:enquiry.road),
-      _buildInfoItem(label: 'Salesman', value: enquiry.salesman??"-"),
-      _buildInfoItem(label: 'Floor', value: enquiry.floor),
-      _buildInfoItem(label: 'Previous Weekly Consumption', value: '5'),
+      _buildInfoItem(label: 'Service Day', value:  displayValue(enquiry.serviceDay)),
+      _buildInfoItem(label: 'Region', value:displayValue(enquiry.region) ),
+      _buildInfoItem(label: 'Main Road', value:displayValue(enquiry.road) ),
+      _buildInfoItem(label: 'Previous Weekly Consumption', value: '-'),
+      _buildInfoItem(label: 'Floor', value: displayValue(enquiry.floor)),
+
     ];
 
     final List<Widget> column3BaseItems = [
@@ -132,17 +141,22 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
           value: '${enquiry.customerPrice} AED',
           valueColor: blue3F9D,
           valueWeight: wt700),
-      _buildInfoItem(label: 'Phone Number 3', value: '+054 839 2339'),
+      phoneNumbers.length > 2
+          ? _buildInfoItem(label: 'Phone Number 3', value: phoneNumbers[2])
+          : const SizedBox(),
       _buildInfoItem(label: 'Joined Date', value: '12-02-2022'),
     ];
 
     final List<Widget> column3ExpandedItems = [
-      _buildInfoItem(label: 'Next Service Date', value:enquiry.serviceDay),
-      _buildInfoItem(label: 'Location', value:enquiry.location, valueColor: black1111),
-      _buildInfoItem(label: 'Landmark', value: enquiry.landmark),
-      _buildInfoItem(label: 'Building Name', value: enquiry.buildingName),
-      _buildInfoItem(label: 'Room Number', value: enquiry.roomNumber),
+      _buildInfoItem(label: 'Next Service Date', value: displayValue(enquiry.serviceDay)),
+      _buildInfoItem(label: 'Location', value: displayValue(enquiry.location), valueColor: black1111),
+      _buildInfoItem(label: 'Landmark', value: displayValue(enquiry.landmark)),
+      _buildInfoItem(label: 'Building Name', value: displayValue(enquiry.buildingName)),
+      _buildInfoItem(label: 'Room Number', value: displayValue(enquiry.roomNumber)),
     ];
+
+
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -242,4 +256,7 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
       ),
     );
   }
+}
+String displayValue(String? value) {
+  return value?.trim().isNotEmpty == true ? value! : '-';
 }
