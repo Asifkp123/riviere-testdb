@@ -283,9 +283,107 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     });
     notifyListeners();
   }
+/// activities web tab call type list
 
+  int selectedTabIndex = 0;
+
+
+  final List<Map<String, dynamic>> tabOptions = [
+    {
+      'label': 'Tickets Raised',
+      'Image': 'assets/icons/ticketRaiseBlackColor.png',
+      'tab': 'TICKET',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchTicketCounts();
+        carePro.fetchInitalActivities("TICKET");
+      },// Replace with actual function
+    },
+    {
+      'label': 'Phone Orders',
+      'Image': 'assets/icons/phoneoRDERbLACKcOLOR.png',
+      'tab': 'PHONEORDER',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("PHONEORDER");
+      },
+    },
+    {
+      'label': 'Location Shifted',
+      'Image': 'assets/icons/locationShiftedBlbColor.jpg',
+      'tab': 'SHIFT_LOCATION',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("SHIFT_LOCATION");
+      },
+    },
+    {
+      'label': 'On vacation',
+      'Image': 'assets/icons/onVactionBlkColor.jpg',
+      'tab': 'MARK VACATION',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("MARK VACATION");
+      },
+    },
+    {
+      'label': 'Split Account',
+      'Image': 'assets/icons/splitAcountBlkColor.png',
+      'tab': 'SPLIT_ACCOUNT',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("SPLIT_ACCOUNT");
+      },
+    },
+    {
+      'label': 'Other',
+      'Image': 'assets/icons/otherIconBlkColor.png',
+      'tab': 'OTHERCALL',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("OTHERCALL");
+      },
+    },
+    {
+      'label': 'New Connection',
+      'Image': 'assets/icons/newCustomerBlkColor.png',
+      'tab': 'NEW_CONNECTION',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("NEW_CONNECTION");
+      },
+    },
+    {
+      'label': 'Service Request',
+      'Image':'assets/icons/serviceBlKcOLORIcons.jpg',
+      'tab': 'SERVICE_REQUEST',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("SERVICE_REQUEST");
+      },
+    },
+    {
+      'label': 'New Customer',
+      'Image': 'assets/icons/newCusBlkColor.jpg',
+      'tab': 'NEW CUSTOMER',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("NEW CUSTOMER");
+      },
+    },
+    {
+      'label': 'Existing Customer',
+      'Image': 'assets/icons/personBlkColor.jpg',
+      'tab': 'EXISTING CUSTOMER',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("EXISTING CUSTOMER");
+      },
+    },
+  ];
 
   // selected Product add.........
+
   bool addCustomerPhoneOrderLoading = false;
   Future<void> addCustomerPhoneOrder(
       bool isEdit,

@@ -536,7 +536,7 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                       children: [
                                         CountCard(
                                           title: "Total Tickets Raised",
-                                          value: "120",
+                                          value: provider.activityList.length.toString(),
                                         ),
                                         CountCard(
                                           title: "Resolved",
