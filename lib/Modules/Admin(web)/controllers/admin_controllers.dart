@@ -1967,29 +1967,54 @@ class AdminProvider with ChangeNotifier {
       if (result != null && result.files.first.bytes != null) {
         String? extension = result.files.first.extension?.toLowerCase();
 
+        print('$extension FKERJERKF');
+
         if (extension == 'jpg' || extension == 'jpeg' || extension == 'png') {
-          selectedStaffImage = Uint8List.fromList(result.files.first.bytes!);
+          Uint8List originalBytes = Uint8List.fromList(result.files.first.bytes!);
 
           // ✅ Decode the image using 'image' package
-          img.Image? image = img.decodeImage(selectedStaffImage!);
+          img.Image? image = img.decodeImage(originalBytes);
 
           if (image != null) {
-            // ✅ Optionally resize or compress the image (e.g., reduce quality or resize)
-            img.Image resized = img.copyResize(image, width: 512); // example resize
+            img.Image processedImage;
 
-            // ✅ Encode as JPEG with quality (0-100)
-            Uint8List compressedBytes = Uint8List.fromList(
-              img.encodeJpg(resized, quality: 70),
+            if (extension == 'png') {
+              // ✅ Handle PNG transparency by creating a white background
+              img.Image whiteBackground = img.Image(
+                width: image.width,
+                height: image.height,
+              );
+
+              // Fill the background with white color
+              img.fill(whiteBackground, color: img.ColorRgb8(255, 255, 255));
+
+              // Composite the original PNG image onto the white background
+              img.compositeImage(whiteBackground, image);
+
+              // Resize the image with white background
+              processedImage = img.copyResize(whiteBackground, width: 512);
+              print('PNG converted to JPEG with white background successfully');
+            } else {
+              // For JPEG images, just resize normally
+              processedImage = img.copyResize(image, width: 512);
+              print('Image resized without conversion');
+            }
+
+            // ✅ Encode as JPEG with quality (0-100) and store as selectedStaffImage
+            selectedStaffImage = Uint8List.fromList(
+              img.encodeJpg(processedImage, quality: 70),
             );
 
-            // ✅ Convert to Base64
-            base64CompressedStaffImage = base64Encode(compressedBytes);
-            log(base64CompressedStaffImage.toString()+' MFKRMFKRFM ');
-          }
+            // ✅ Convert to Base64 for storage
+            base64CompressedStaffImage = base64Encode(selectedStaffImage!);
+            print('Base64 encoded: ${base64CompressedStaffImage.substring(0, 50)}...');
 
+            log('$base64CompressedStaffImage MFKRMFKRFM');
+          }
           notifyListeners();
         } else {
           print("Invalid image format. Please select JPG or PNG files only");
+          // Show error message to user
         }
       }
     } catch (e) {
@@ -3539,6 +3564,7 @@ class AdminProvider with ChangeNotifier {
         // Get file extension
         String? extension = result.files.first.extension?.toLowerCase();
 
+        print(extension.toString() + ' FKERJERKF ');
         if (extension == 'jpg' || extension == 'jpeg' || extension == 'png') {
           selectedProductImage = Uint8List.fromList(result.files.first.bytes!);
 
@@ -3546,17 +3572,43 @@ class AdminProvider with ChangeNotifier {
           img.Image? image = img.decodeImage(selectedProductImage!);
 
           if (image != null) {
-            // ✅ Optionally resize or compress the image (e.g., reduce quality or resize)
-            img.Image resized = img.copyResize(image, width: 512); // example resize
+            img.Image processedImage;
+
+            if (extension == 'png') {
+              // ✅ Handle PNG transparency by creating a white background
+              // Create a white background image with the same dimensions
+              img.Image whiteBackground = img.Image(
+                width: image.width,
+                height: image.height,
+              );
+
+              // Fill the background with white color
+              img.fill(whiteBackground, color: img.ColorRgb8(255, 255, 255));
+
+              // Composite the original PNG image onto the white background
+              img.compositeImage(whiteBackground, image);
+
+              // Now resize the image with white background
+              processedImage = img.copyResize(whiteBackground, width: 512);
+
+              print('PNG converted to JPEG with white background successfully');
+            } else {
+              // For JPEG images, just resize normally
+              processedImage = img.copyResize(image, width: 512);
+              print('Image resized without conversion');
+            }
 
             // ✅ Encode as JPEG with quality (0-100)
             Uint8List compressedBytes = Uint8List.fromList(
-              img.encodeJpg(resized, quality: 70),
+              img.encodeJpg(processedImage, quality: 70),
             );
 
             // ✅ Convert to Base64
             base64CompressedProductImage = base64Encode(compressedBytes);
-            log(base64CompressedStaffImage.toString()+' MFKRMFKRFM ');
+            print('Base64 encoded: ${base64CompressedProductImage.substring(0, 50)}...');
+
+            // Fix: Changed variable name from base64CompressedStaffImage to base64CompressedProductImage
+            log(base64CompressedProductImage.toString() + ' MFKRMFKRFM ');
           }
           notifyListeners();
         } else {
@@ -3607,38 +3659,47 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> updateProductImage(String productId) async {
     try {
-      if (selectedProductImage == null) {
-        print("No new image selected");
+      if (selectedProductImage == null || base64CompressedProductImage == null) {
+        print("No new image selected or processed");
         return;
       }
 
-      DocumentSnapshot productDoc =
-      await db.collection("PRODUCTS").doc(productId).get();
+      // Delete old image from Firebase Storage
+      DocumentSnapshot productDoc = await db.collection("PRODUCTS").doc(productId).get();
       if (productDoc.exists) {
         String? oldImageUrl = productDoc["PRODUCT_IMAGE"];
         if (oldImageUrl != null && oldImageUrl.isNotEmpty) {
-          await FirebaseStorage.instance.refFromURL(oldImageUrl).delete();
+          try {
+            await FirebaseStorage.instance.refFromURL(oldImageUrl).delete();
+            print("Old image deleted successfully");
+          } catch (e) {
+            print("Error deleting old image: $e");
+          }
         }
       }
 
-      String fileName = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
-      Reference ref =
-      FirebaseStorage.instance.ref().child("products/$fileName.jpg");
+      // Upload new processed image
+      String fileName = DateTime.now().millisecondsSinceEpoch.toString();
+      Reference ref = FirebaseStorage.instance.ref().child("products/$fileName.jpg");
 
       UploadTask uploadTask = ref.putData(
-          selectedProductImage!, SettableMetadata(contentType: 'image/jpeg'));
+          selectedProductImage!,
+          SettableMetadata(contentType: 'image/jpeg')
+      );
 
       TaskSnapshot taskSnapshot = await uploadTask;
       String newImageUrl = await taskSnapshot.ref.getDownloadURL();
 
+      // Update Firestore document
       await db.collection("PRODUCTS").doc(productId).update({
         "PRODUCT_IMAGE": newImageUrl,
+        'PRODUCT_IMAGE_BASE64': base64CompressedProductImage
       });
 
+      // Clear the selected image data
       selectedProductImage = null;
+      base64CompressedProductImage = '';
+
       await getAllProducts();
       notifyListeners();
 
@@ -3869,6 +3930,7 @@ class AdminProvider with ChangeNotifier {
         "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
         "PRODUCT_CATEGORY_ID": selectedCategoryId,
         "PRODUCT_IMAGE": updatedImageUrl,
+        "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
         "PRODUCT_PRICE": productPrices, // ✅ Corrected this line
       });
@@ -5542,7 +5604,7 @@ class AdminProvider with ChangeNotifier {
           final productMap = element.data();
           await db
               .collection("STOCKS")
-              .doc(stockId)
+              .doc(routeId)
               .collection("PRODUCTS")
               .doc(productMap["PRODUCT_ID"])
               .set({

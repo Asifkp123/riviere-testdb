@@ -7353,29 +7353,38 @@ notifyListeners();
   }
 
   Future<bool> checkStockAndShowAlert(BuildContext context) async {
-    List<ProductModel> selectedProductList =
-        petBottleList.where((e) => e.isSelected).toSet().toList() +
-            accessoriesList.where((e) => e.isSelected).toSet().toList();
+    // Get selected products from both lists, handling duplicates properly
+    Map<String, ProductModel> selectedProductMap = {};
 
-    if (!selectedProductList.any((p) => p.productId == '1747818474929')) {
-      selectedProductList.add(
-        ProductModel(
-          '1747818474929',
-          '',
-          'Filled Five Gallon Bottle',
-          20.0,
-          depositQuantity+facilityQuantity,
-          true,
-          '',
-          '',
-          0,
-          0,
-          '',
-        ),
-      );
+    // Add selected pet bottles
+    for (var product in petBottleList.where((e) => e.isSelected)) {
+      selectedProductMap[product.productId] = product;
     }
+
+    // Add selected accessories
+    for (var product in accessoriesList.where((e) => e.isSelected)) {
+      selectedProductMap[product.productId] = product;
+    }
+
+    // Always add the Five Gallon Bottle (will overwrite if already exists)
+    selectedProductMap['1747818474929'] = ProductModel(
+      '1747818474929',
+      '',
+      'Filled Five Gallon Bottle',
+      20.0,
+      depositQuantity + facilityQuantity,
+      true,
+      '',
+      '',
+      0,
+      0,
+      '',
+    );
+
     List<String> insufficientMessages = [];
-    for (var product in selectedProductList) {
+
+    // Check stock only for products with salesCount > 0
+    for (var product in selectedProductMap.values.where((e) => e.salesCount > 0)) {
       final stock = productStockListForSe.firstWhere(
             (s) => s.productId == product.productId,
         orElse: () => ProductStockModel("", "", "", "", 0),
@@ -7391,21 +7400,11 @@ notifyListeners();
     }
 
     if (insufficientMessages.isNotEmpty) {
-      final message = "Insufficient stock:\n${insufficientMessages.join('\n')}";
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Colors.orange,
-          duration: const Duration(seconds: 6),
-        ),
-      );
       return false;
     }
 
     return true;
   }
-
 
 
   /// Increment and decrement funcitons STOCKS............

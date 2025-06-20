@@ -626,6 +626,8 @@ class _ActivitiesCustomTabCareWebState
                                 carePro.selectedActivityRoute,
                                     (value) {
                                       carePro.selectedActivityRoutee = value;
+
+
                                 },
                                 100,
                                 height / 17,
@@ -966,6 +968,11 @@ class _IconDropDownState extends State<IconDropDown> {
       child: DropdownButtonHideUnderline(
         child: DropdownButton<int>(
           value: selectedTabIndex,
+          style: GoogleFonts.poppins(
+            fontSize: 12,
+
+            color: Colors.black,
+          ),
           icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
           isExpanded: true,
           items: [
@@ -983,7 +990,7 @@ class _IconDropDownState extends State<IconDropDown> {
                       style: GoogleFonts.poppins(
                         fontSize: 14,
                         color: Colors.black,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     GestureDetector(
