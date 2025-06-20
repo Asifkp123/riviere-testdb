@@ -13,6 +13,7 @@ class BuildingModel {
   String regionId;
   double latitude;
   double longitude;
+  String section;
   BuildingModel(
       this.buildingId,
       this.buildingName,
@@ -24,6 +25,7 @@ class BuildingModel {
       this.regionId,
       this.latitude,
       this.longitude,
+      this.section,
       );
 
 }

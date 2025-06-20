@@ -821,6 +821,7 @@ fetchCustomerCategory(){
   TextEditingController enquiryCustomerCurrentWeeklyConsumptionCt = TextEditingController();
   TextEditingController enquiryCustomerBuildingNameCt = TextEditingController();
   TextEditingController enquiryCustomerBuildingIdCt = TextEditingController();
+  TextEditingController enquiryCustomerBuildingSectionCt = TextEditingController();
   TextEditingController enquiryCustomerBuildingNumberCt = TextEditingController();
   TextEditingController enquiryCustomerCurrentSupplierCt = TextEditingController();
   TextEditingController enquiryCustomerDeliveryDayCt = TextEditingController();
@@ -2563,7 +2564,7 @@ editFollowUpDate(DateTime followUpDateNew,String remark){
             data["REGION"] ?? "",
             data["REGION_ID"] ?? "",
             data["LATITUDE"].toDouble()??0,
-            data["LONGITUDE"].toDouble()??0,
+            data["LONGITUDE"].toDouble()??0, data["SECTION"] ?? "",
           );
         }).toList();
         filteredBuildingsList=buildingsList;
@@ -2625,7 +2626,7 @@ addNewBuildingName(String route,String region,String regionId,String userId,Stri
   String key = DateTime.now().millisecondsSinceEpoch.toString();
   enquiryCustomerBuildingIdCt.text=key;
   buildingsList.add(BuildingModel(key, enquiryCustomerBuildingNameCt.text,enquiryCustomerBuildingNumberCt.text,
-      route,enquiryCustomerBuildingLocationCt.text,enquiryCustomerDeliveryDayCt.text,region, regionId,enquiryBuildingLocationLatitude,enquiryBuildingLocationLongitude));
+      route,enquiryCustomerBuildingLocationCt.text,enquiryCustomerDeliveryDayCt.text,region, regionId,enquiryBuildingLocationLatitude,enquiryBuildingLocationLongitude,enquiryCustomerBuildingSectionCt.text));
   filteredBuildingsList = List.from(buildingsList);
   final userData = await getUserData();
   addMap["BUILDING_ID"] ="B$key";
@@ -2639,6 +2640,7 @@ addNewBuildingName(String route,String region,String regionId,String userId,Stri
   addMap["BUILDING_NAME"] =enquiryCustomerBuildingNameCt.text;
   addMap["BUILDING_NUMBER"] =enquiryCustomerBuildingNumberCt.text;
   addMap["BUILDING_ID"] =enquiryCustomerBuildingIdCt.text;
+  addMap["SECTION"] =enquiryCustomerBuildingSectionCt.text;
   addMap["REGION"] =region;
   addMap["REGION_ID"] =regionId;
   addMap["ROUTE_NUMBER"] =route;
