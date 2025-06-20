@@ -521,7 +521,7 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-
+                                    SizedBox(height: 10,),
                                     // Summary Cards (Total Enquiry, Active, Pending)
                                     // Row(
                                     //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -536,7 +536,8 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                       children: [
                                         CountCard(
                                           title: "Total Tickets Raised",
-                                          value: "120",
+                                          value: provider.activityList.length.toString(),
+
                                         ),
                                         CountCard(
                                           title: "Resolved",
@@ -548,6 +549,7 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                         ),
                                       ],
                                     ),
+                                    SizedBox(height: 10,),
                                     Container(
                                       decoration: BoxDecoration(color: tableblue, borderRadius: BorderRadius.circular(8)),
                                       height: 54,

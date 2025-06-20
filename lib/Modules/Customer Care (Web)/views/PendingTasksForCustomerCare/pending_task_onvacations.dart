@@ -23,6 +23,7 @@ class PendingTaskOnvacations extends StatelessWidget {
   ScrollController verticalScrollCT= ScrollController();
   @override
   Widget build(BuildContext context) {
+
     double screenWidth = MediaQuery.of(context).size.width;
     double screenHeight = MediaQuery.of(context).size.height;
     double baseFontSize = (screenWidth / 1920) * 14;
@@ -30,6 +31,7 @@ class PendingTaskOnvacations extends StatelessWidget {
     double basePadding = (screenWidth / 1920) * 10;
     var height=MediaQuery.of(context).size.height;
     var width=MediaQuery.of(context).size.width;
+
     return Expanded(
       child: Column(
           children: [

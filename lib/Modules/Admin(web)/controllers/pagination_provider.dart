@@ -6,31 +6,34 @@ import '../models/adminModels.dart';
 class PaginationProvider extends ChangeNotifier {
 
   int _currentPage = 1;
-  int _itemsPerPage = 20;
+  int _itemsPerPage = 10;
   String _currentTableType = 'Sales';
 
   int get currentPage => _currentPage;
   int get itemsPerPage => _itemsPerPage;
   String get currentTableType => _currentTableType;
-
-  void setTableType(String tableType) {
-    if (_currentTableType != tableType) {
-      _currentTableType = tableType;
-      _currentPage = 1;
+  void nextPages(int totalPages) {
+    print('NextPage called: currentPage=$_currentPage, totalPages=$totalPages');
+    if (_currentPage < totalPages) {
+      _currentPage++;
+      print('Moving to page: $_currentPage');
       notifyListeners();
+    } else {
+      print('Already at last page');
     }
   }
-
   void setPage(int page, {int? totalItems}) {
-    print('Setting page to: $page, totalItems: $totalItems');
+    print('Setting page to: $page, totalItems: $totalItems, itemsPerPage: $_itemsPerPage');
     if (totalItems != null) {
       final totalPages = (totalItems / _itemsPerPage).ceil();
+      print('Total pages: $totalPages');
       _currentPage = page.clamp(1, totalPages);
     } else {
       _currentPage = page;
     }
     print('New currentPage: $_currentPage');
     notifyListeners();
+    print('currentPage after notify: $_currentPage');
   }
 
   void nextPage(int totalItems) {
@@ -38,14 +41,6 @@ class PaginationProvider extends ChangeNotifier {
     print('Next page called, currentPage: $_currentPage, totalPages: $totalPages, totalItems: $totalItems');
     if (_currentPage < totalPages) {
       _currentPage++;
-      notifyListeners();
-    }
-  }
-  void nextPages(int totalPages) {
-    print('NextPage called: currentPage=$_currentPage, totalPages=$totalPages');
-    if (_currentPage < totalPages) {
-      _currentPage++;
-      print('Moving to page: $_currentPage');
       notifyListeners();
     } else {
       print('Already at last page');
@@ -64,6 +59,13 @@ class PaginationProvider extends ChangeNotifier {
     }
   }
 
+  void setTableType(String tableType) {
+    if (_currentTableType != tableType) {
+      _currentTableType = tableType;
+      _currentPage = 1;
+      notifyListeners();
+    }
+  }
 
   void adjustPageForEnquiries(List<AdminEnquiryModel> enquiries) {
     print('Adjusting page for enquiries: length=${enquiries.length}, currentPage: $_currentPage');
@@ -72,7 +74,6 @@ class PaginationProvider extends ChangeNotifier {
       notifyListeners();
       return;
     }
-
     final totalPages = (enquiries.length / _itemsPerPage).ceil();
     if (_currentPage > totalPages && totalPages > 0) {
       _currentPage = totalPages;
@@ -85,19 +86,19 @@ class PaginationProvider extends ChangeNotifier {
 
   List<AdminEnquiryModel> getPaginatedEnquiries(List<AdminEnquiryModel> enquiries) {
     print('getPaginatedEnquiries: Current Page: $_currentPage, Items per Page: $_itemsPerPage, Enquiries Length: ${enquiries.length}');
-
     if (enquiries.isEmpty) {
       return [];
     }
-
     final startIndex = (_currentPage - 1) * _itemsPerPage;
     if (startIndex >= enquiries.length) {
-      return enquiries.take(_itemsPerPage).toList();
+      print('startIndex ($startIndex) exceeds enquiries length, returning empty list');
+      return   enquiries.take(_itemsPerPage).toList();
     }
-
     final endIndex = math.min(startIndex + _itemsPerPage, enquiries.length);
+    print('Slicing from startIndex: $startIndex to endIndex: $endIndex');
     return enquiries.sublist(startIndex, endIndex);
   }
+
   List<CustomerDetails> getPaginatedCustomers(List<CustomerDetails> customers) {
     print('getPaginatedEnquiries: Current Page: $_currentPage, Items per Page: $_itemsPerPage, Enquiries Length: ${customers.length}');
 

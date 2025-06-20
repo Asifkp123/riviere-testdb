@@ -155,11 +155,12 @@ class SalesmanEnquiriesList extends StatelessWidget {
               child: Consumer<SalesExecutiveProvider>(
                   builder: (context02,salesExProv,child) {
                     return Padding(
-                      padding: const EdgeInsets.only(left: 5,right: 10),
+                      padding: const EdgeInsets.only(left: 5,right: 3),
                       child: CalendarDateTextFieldWidget(
                         controller:salesExProv.customerToDateCt,
                         label:salesExProv.customerToDateCt.text.isEmpty?'To Date':"",
-                        iconColor: black0000, onPressed: () {
+                        iconColor: black0000,
+                        onPressed: () {
                         salesExProv.customerFilterDateWise(context,"TO_DATE","SAVED",userId,salesExProv.selectedRoute,regionId,'salesMan');
                       },
                       ),

@@ -546,7 +546,6 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                   ),
                   Column(
                     children: [
-
                       sizedBoxHT20,
                       InkWell(
                         onTap: () {
@@ -570,19 +569,16 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                   fontweight: wt700,
                                   color: black1111,
                                 ),
-
                                 provider.isOrderclicked?
                                 const Icon(Icons.keyboard_arrow_up_sharp)
-                                    :
-                                const Icon(Icons.keyboard_arrow_down)
-
+                                    : const Icon(Icons.keyboard_arrow_down)
                               ],
                             ),
                           ),
                         ),
                       ),
                       sizedBoxHT10,
-provider.isOrderclicked==true?
+                      provider.isOrderclicked==true?
                       Container(
                         width: width,
                         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),

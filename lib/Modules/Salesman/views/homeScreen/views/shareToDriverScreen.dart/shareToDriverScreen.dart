@@ -72,10 +72,11 @@ class ShareToDriverScreen extends StatelessWidget {
                           onPressed: () async {
                             final prefs = await SharedPreferences.getInstance();
                             String? route =  prefs.getString('route');
+                            String? section = prefs.getString('section');
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                            salesmanPro.fetchRequiredBottlesForPendingBuilding(firstDate,endDate,route!);
+                            salesmanPro.fetchRequiredBottlesForPendingBuilding(firstDate,endDate,route!,section!);
                             salesmanPro.shareToDriverSalesBuildings(building.buildingId,building.name);
                            _showCustomBottomSheetAndNavigate(context,from);
 

@@ -35,105 +35,11 @@ class ActivitiesCustomTabCareWeb extends StatefulWidget {
 
 class _ActivitiesCustomTabCareWebState
     extends State<ActivitiesCustomTabCareWeb> {
-  int selectedTabIndex = 0;
   DateTime? enquiryDate;
   DateTime? followUpDate;
   TextEditingController searchController = TextEditingController();
 
 
-  final List<Map<String, dynamic>> tabOptions = [
-    {
-      'label': 'Tickets Raised',
-      'icon': Icons.shield,
-      'tab': 'TICKET',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchTicketCounts();
-        carePro.fetchInitalActivities("TICKET");
-      },
-    },
-    {
-      'label': 'Phone Orders',
-      'icon': Icons.phone,
-      'tab': 'PHONEORDER',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("PHONEORDER");
-      },
-    },
-    {
-      'label': 'Location Shifted',
-      'icon': Icons.swap_horiz,
-      'tab': 'SHIFT_LOCATION',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("SHIFT_LOCATION");
-      },
-    },
-    {
-      'label': 'On vacation',
-      'icon': Icons.beach_access,
-      'tab': 'MARK VACATION',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("MARK VACATION");
-      },
-    },
-    {
-      'label': 'Split Account',
-      'icon': Icons.call_split,
-      'tab': 'SPLIT_ACCOUNT',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("SPLIT_ACCOUNT");
-      },
-    },
-    {
-      'label': 'Other',
-      'icon': Icons.more_horiz,
-      'tab': 'OTHERCALL',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("OTHERCALL");
-      },
-    },
-    {
-      'label': 'New Connection',
-      'icon': Icons.link,
-      'tab': 'NEW_CONNECTION',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("NEW_CONNECTION");
-      },
-    },
-    {
-      'label': 'Service Request',
-      'icon': Icons.build,
-      'tab': 'SERVICE_REQUEST',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("SERVICE_REQUEST");
-      },
-    },
-    {
-      'label': 'New Customer',
-      'icon': Icons.person_add,
-      'tab': 'NEW CUSTOMER',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("NEW CUSTOMER");
-      },
-    },
-    {
-      'label': 'Existing Customer',
-      'icon': Icons.person,
-      'tab': 'EXISTING CUSTOMER',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("EXISTING CUSTOMER");
-      },
-    },
-  ];
   @override
   void dispose() {
     searchController.dispose();
@@ -215,7 +121,7 @@ class _ActivitiesCustomTabCareWebState
                         fontweight: FontWeight.w600,
                         color: black1111,
                       ),
-                      const SizedBox(width: 20),
+                      const SizedBox(width: 10),
                       // Dropdown for selecting the tab (Activity Type)
                       // Container(
                       //   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -246,9 +152,8 @@ class _ActivitiesCustomTabCareWebState
                       // Search Customer Name/ID
                       SizedBox(
                         height: 40,
-                        width: 160,
+                        width: 210,
                         child: TextFormField(
-
                           controller: searchController,
                           onChanged: (value) {
                             carePro.activitySearchController.text = value;
@@ -273,9 +178,6 @@ class _ActivitiesCustomTabCareWebState
                           ),
                         ),
                       ),
-
-
-
                       const SizedBox(width: 10),
                       // Enquiry Date Picker
                       // GestureDetector(
@@ -350,7 +252,7 @@ class _ActivitiesCustomTabCareWebState
                           showDialog(
                             context: context,
                             builder: (context) => AlertDialog(
-                              title: const Text("Select Date Range"),
+                              title: const Text(" Date  "),
                               content: SizedBox(
                                 height: 300,
                                 width: 300,
@@ -358,12 +260,7 @@ class _ActivitiesCustomTabCareWebState
                                   selectionMode: DateRangePickerSelectionMode.range,
                                   onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
                                     if (args.value is PickerDateRange) {
-
-
                                       carePro.setActivityAllDate(args);
-
-
-
                                     }
                                   },
                                   initialSelectedRange: PickerDateRange(carePro.fromDate, carePro.toDate),
@@ -388,20 +285,20 @@ class _ActivitiesCustomTabCareWebState
                           height: 40,
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                           decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey.shade400),
+                            border: Border.all(color: Colors.grey.shade400,width: 1),
                             borderRadius: BorderRadius.circular(30),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
+                              const Icon(Icons.calendar_month, size: 16, color: Colors.black),
                               const SizedBox(width: 5),
                               Text(
                                 carePro.fromDate != null && carePro.toDate != null
                                     ? "${carePro.fromDate!.day}/${carePro.fromDate!.month}/${carePro.fromDate!.year} - ${carePro.toDate!.day}/${carePro.toDate!.month}/${carePro.toDate!.year}"
-                                    : "Select Date Range",
+                                    : " Date ",
                                 style: TextStyle(
                                   fontSize: 14,
-                                  color: carePro.fromDate != null && carePro.toDate != null ? Colors.black : Colors.grey,
+                                  color: carePro.fromDate != null && carePro.toDate != null ? Colors.black : Colors.black,
                                 ),
                               ),
                             ],
@@ -412,15 +309,15 @@ class _ActivitiesCustomTabCareWebState
                       // Region Dropdown
                       Container(
                         width: 142,
-                        height: height / 17,
+                        height: 40,
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: Colors.grey),
-                          boxShadow: [
-                            BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                            BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                          ],
+                          border: Border.all(color: Colors.grey.shade400,width: 1),
+                          // boxShadow: [
+                          //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                          //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                          // ],
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -428,7 +325,7 @@ class _ActivitiesCustomTabCareWebState
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton2<dynamic>(
                                 iconStyleData: IconStyleData(
-                                  icon: Icon(Icons.keyboard_arrow_down_outlined, color: cl000000, size: width / 123.42857),
+                                  icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
                                 ),
                                 isExpanded: true,
                                 items: carePro.dateRanges.map((item) {
@@ -459,7 +356,7 @@ class _ActivitiesCustomTabCareWebState
                                       child: Text(
                                         item,
                                         style: GoogleFonts.poppins(
-                                          color: carePro.selectedWeek == "Select Week" ? clB4B4B4 : cl000000,
+                                          color: carePro.selectedWeek == " Week" ? Colors.black : Colors.black,
                                           fontWeight: FontWeight.w500,
                                           fontSize: width / 125,
                                         ),
@@ -475,18 +372,18 @@ class _ActivitiesCustomTabCareWebState
                           ),
                         ),
                       ),
-                      sizedBoxWT5,
+                      sizedBoxWT10,
                       Container(
                         width: width / 9.3,
-                        height: height / 17,
+                        height:40,
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: Colors.grey),
-                          boxShadow: [
-                            BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                            BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                          ],
+                          border: Border.all(color: Colors.grey.shade400,width: 1),
+                          // boxShadow: [
+                          //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                          //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                          // ],
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -494,7 +391,7 @@ class _ActivitiesCustomTabCareWebState
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton2<dynamic>(
                                 iconStyleData: IconStyleData(
-                                  icon: Icon(Icons.keyboard_arrow_down_outlined, color: cl000000, size: width / 120),
+                                  icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
                                 ),
                                 isExpanded: true,
                                 items: [
@@ -518,7 +415,7 @@ class _ActivitiesCustomTabCareWebState
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
+                                        Text(item, style: TextStyle(fontSize: width / 125, color: Colors.black)),
                                         const Divider(color: clF2F2F2, thickness: 1),
                                       ],
                                     ),
@@ -554,7 +451,7 @@ class _ActivitiesCustomTabCareWebState
                                       child: Text(
                                         item,
                                         style: GoogleFonts.poppins(
-                                          color: carePro.selectedActivityMonth == "Select Month" ? clB4B4B4 : cl000000,
+                                          color: carePro.selectedActivityMonth == "Select Month" ? Colors.black : Colors.black,
                                           fontWeight: FontWeight.w500,
                                           fontSize: width / 125,
                                         ),
@@ -617,7 +514,7 @@ class _ActivitiesCustomTabCareWebState
                                 width / 9.3,
                                 height / 17,
                                 baseIconSize,
-                                baseFontSize,
+                                16,
                               ),
                               sizedBoxWT5,
                               buildDropdownField(
@@ -632,12 +529,12 @@ class _ActivitiesCustomTabCareWebState
                                 100,
                                 height / 17,
                                 baseIconSize,
-                                baseFontSize,
+                                16,
                               ),
 
                               const SizedBox(width: 10),
 
-                              tabOptions[selectedTabIndex]['label']=="Phone Orders"?
+                              carePro. tabOptions[ carePro. selectedTabIndex]['label']=="Phone Orders"?
                               buildProductDropdownField(
                                 'Products',
                                 carePro.allProductNames, // List of categories
@@ -646,12 +543,12 @@ class _ActivitiesCustomTabCareWebState
                                   carePro.selectedProductName.value = value; // Update selected category
                                 },
                                 110, // Width
-                                height / 17, // Height
+                                40, // Height
                                 baseFontSize, // Font size
-                                baseIconSize, // Icon size
+                                16, // Icon size
                               ):const SizedBox(),
 
-                              tabOptions[selectedTabIndex]['label']=="Tickets Raised"?
+                              carePro.tabOptions[ carePro. selectedTabIndex]['label']=="Tickets Raised"?
                               // Call the widget
                               buildComplaintTypeDropdownField(
                                 'Complaint',
@@ -661,7 +558,7 @@ class _ActivitiesCustomTabCareWebState
                                       carePro.selectedComplaintType.value = value; // Update selected complaint type
                                 },
                                 110, // Width
-                                height / 17, // Height
+                                40, // Height
                                 baseFontSize, // Font size
                                 baseIconSize, // Icon size
                               ):SizedBox(),
@@ -669,7 +566,7 @@ class _ActivitiesCustomTabCareWebState
                           ),
                           Row(
                             children: [
-                              sizedBoxWT5,
+                              sizedBoxWT10,
                               ElevatedButton(
                                 style: ElevatedButton.styleFrom(
                                   elevation: 0,
@@ -677,11 +574,11 @@ class _ActivitiesCustomTabCareWebState
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                                 ),
                                 onPressed: () {
-                                  carePro.fetchInitalActivitySearch(tabOptions[selectedTabIndex]['tab']);
+                                  carePro.fetchInitalActivitySearch(carePro.tabOptions[ carePro. selectedTabIndex]['tab']);
                                 },
                                 child: Container(
                                   width: 80,
-                                  height: height / 17,
+                                  height: 40,
                                   decoration: BoxDecoration(
                                     color: blue3F9D,
                                     borderRadius: BorderRadius.circular(28),
@@ -700,7 +597,7 @@ class _ActivitiesCustomTabCareWebState
                                   ),
                                 ),
                               ),
-                              sizedBoxWT5,
+                              sizedBoxWT10,
                               ElevatedButton(
                                 style: ElevatedButton.styleFrom(
                                   elevation: 0,
@@ -708,18 +605,18 @@ class _ActivitiesCustomTabCareWebState
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                                 ),
                                 onPressed: () {
-                                  carePro.resetAndFetchActivities(tabOptions[selectedTabIndex]['tab']);
+                                  carePro.resetAndFetchActivities(carePro.tabOptions[ carePro. selectedTabIndex]['tab']);
                                 },
                                 child: Container(
                                   width:50,
-                                  height: height / 17,
+                                  height: 40,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     color: blue3F9D,
-                                    boxShadow: [
-                                      BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                      BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                    ],
+                                    // boxShadow: [
+                                    //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                                    //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                                    // ],
                                   ),
                                   child: Icon(Icons.replay, color: whiteFFFF, size: width / 50),
                                 ),
@@ -789,7 +686,7 @@ class _ActivitiesCustomTabCareWebState
                 // sizedBoxHT26,
                 Expanded(
                   child: IndexedStack(
-                    index: selectedTabIndex,
+                    index:  carePro. selectedTabIndex,
                     children: const [
                       TabContent(tabName: "Tickets Raised"),
                       TabContent(tabName: "Phone Orders"),
@@ -800,6 +697,7 @@ class _ActivitiesCustomTabCareWebState
                       TabContent(tabName: "Existing Customer"),
                       TabContent(tabName: "Service Request"),
                       TabContent(tabName: "New Connection"),
+                      TabContent(tabName: "Existing Customer"),
                     ],
                   ),
                 ),
@@ -810,15 +708,11 @@ class _ActivitiesCustomTabCareWebState
       ),
     );
   }
-
-
-  // Helper method to build summary cards
 }
 
-
 class TabContent extends StatelessWidget {
-  final String tabName;
 
+  final String tabName;
   const TabContent({required this.tabName});
 
   @override
@@ -857,126 +751,28 @@ class IconDropDown extends StatefulWidget {
 }
 
 class _IconDropDownState extends State<IconDropDown> {
-  final List<Map<String, dynamic>> tabOptions = [
-    {
-      'label': 'Tickets Raised',
-      'Image': 'assets/icons/ticketRaiseBlackColor.png',
-      'tab': 'TICKET',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchTicketCounts();
-        carePro.fetchInitalActivities("TICKET");
-      },// Replace with actual function
-    },
-    {
-      'label': 'Phone Orders',
-      'Image': 'assets/icons/phoneoRDERbLACKcOLOR.png',
-      'tab': 'PHONEORDER',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("PHONEORDER");
-      },
-    },
-    {
-      'label': 'Location Shifted',
-      'Image': 'assets/icons/locationShiftedBlbColor.jpg',
-      'tab': 'SHIFT_LOCATION',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("SHIFT_LOCATION");
-      },
-    },
-    {
-      'label': 'On vacation',
-      'Image': 'assets/icons/onVactionBlkColor.jpg',
-      'tab': 'MARK VACATION',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("MARK VACATION");
-      },
-    },
-    {
-      'label': 'Split Account',
-      'Image': 'assets/icons/splitAcountBlkColor.png',
-      'tab': 'SPLIT_ACCOUNT',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("SPLIT_ACCOUNT");
-      },
-    },
-    {
-      'label': 'Other',
-      'Image': 'assets/icons/otherIconBlkColor.png',
-      'tab': 'OTHERCALL',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("OTHERCALL");
-      },
-    },
-    {
-      'label': 'New Connection',
-      'Image': 'assets/icons/newCustomerBlkColor.png',
-      'tab': 'NEW_CONNECTION',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("NEW_CONNECTION");
-      },
-    },
-    {
-      'label': 'Service Request',
-      'Image':'assets/icons/serviceBlKcOLORIcons.jpg',
-      'tab': 'SERVICE_REQUEST',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("SERVICE_REQUEST");
-      },
-    },
-    {
-      'label': 'New Customer',
-      'Image': 'assets/icons/newCusBlkColor.jpg',
-      'tab': 'NEW CUSTOMER',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("NEW CUSTOMER");
-      },
-    },
-    {
-      'label': 'Existing Customer',
-      'Image': 'assets/icons/personBlkColor.jpg',
-      'tab': 'EXISTING CUSTOMER',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("EXISTING CUSTOMER");
-      },
-    },
-  ];
-
-  int selectedTabIndex = 0;
-
   @override
   Widget build(BuildContext context) {
-    CustomerCareWebMainProvider pro =
-    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    CustomerCareWebMainProvider pro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     return Container(
       height: 40,
-      width: 165,
+      width: 180,
       padding: EdgeInsets.all(5),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade400),
+        border: Border.all(color: Colors.grey.shade400,width: 1),
         borderRadius: BorderRadius.circular(30),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<int>(
-          value: selectedTabIndex,
+          value: pro.selectedTabIndex,
           style: GoogleFonts.poppins(
             fontSize: 12,
-
+            fontWeight: wt400,
             color: Colors.black,
           ),
           icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
           isExpanded: true,
           items: [
-            // Custom Header Row - not selectable
             DropdownMenuItem<int>(
               value: -1,
               enabled: false,
@@ -996,15 +792,12 @@ class _IconDropDownState extends State<IconDropDown> {
                     GestureDetector(
                       onTap: () {back(context);
                       },
-
                         child: const Icon(Icons.close, size: 16, color: Colors.black)),
                   ],
                 ),
               ),
             ),
-
-            // Actual Dropdown Items
-            ...tabOptions.asMap().entries.map((entry) {
+            ...pro.tabOptions.asMap().entries.map((entry) {
               int index = entry.key;
               Map<String, dynamic> option = entry.value;
               return DropdownMenuItem<int>(
@@ -1035,9 +828,9 @@ class _IconDropDownState extends State<IconDropDown> {
           onChanged: (int? newIndex) {
             if (newIndex != null && newIndex != -1) {
               setState(() {
-                selectedTabIndex = newIndex;
+                pro.selectedTabIndex = newIndex;
                 // Execute action if needed:
-                tabOptions[newIndex]['action'](pro);
+                pro.tabOptions[newIndex]['action'](pro);
               });
             }
           },
