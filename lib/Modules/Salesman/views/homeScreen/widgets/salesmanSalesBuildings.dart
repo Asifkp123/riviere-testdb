@@ -161,7 +161,7 @@ class BuildingTile extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          building.name+" ",
+                          "${building.routeNumber} ${building.section.replaceFirst('Section ', '')} - "+building.name,
                           style: const TextStyle(color: Colors.white, fontSize: 14),
                         ),
                         const SizedBox(height: 10),
