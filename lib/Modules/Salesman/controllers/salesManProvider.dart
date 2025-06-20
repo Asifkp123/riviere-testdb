@@ -213,6 +213,7 @@ class SalesManProvider extends ChangeNotifier{
       'BILL_ID': "${customerData.route}_$key",
       'CUSTOMER_ID': customerData.customerId,
       'BUILDING_NAME': customerData.buildingName,
+      'SECTION': customerData.section??"",
       'CUSTOMER_CATEGORY': customerData.classification,
       'DELIVERY_DAY': customerData.serviceDay,
       'FLOOR': customerData.floor,
@@ -278,9 +279,11 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["CUSTOMER_ID"]=customerData.customerId;
     cancelMap["CUSTOMER_PHONE"]=customerData.customerPhone;
     cancelMap["CUSTOMER_NAME"]=customerData.customerName;
+    cancelMap["CUSTOMER_NAME"]=customerData.customerName;
     cancelMap["ROUTE_NUMBER"]=customerData.route;
     cancelMap["BUILDING_NAME"]=customerData.buildingName;
     cancelMap["BUILDING_NUMBER"]=customerData.buildingNumber;
+    cancelMap["SECTION"]=customerData.section??"";
     cancelMap["BUILDING_ID"]=customerData.buildingId;
     cancelMap["BUILDING_LOCATION"]=customerData.buildingLocation;
     cancelMap["REGION"]=customerData.region;
@@ -298,7 +301,6 @@ class SalesManProvider extends ChangeNotifier{
     }else{
       cancelMap["ORDER_TYPE"]='DSR';
       db.collection("BILLS").doc("${customerData.route}_$key").set(cancelMap);
-
       db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set(cancelMapForCustomerCare,SetOptions(merge: true));
       if(customerData.lastServiceDate!=null){
         bool inactive = isCustomerInactive(customerData.lastServiceDate!);
@@ -453,11 +455,16 @@ setSalesmanSection(String value) async {
      notifyListeners();
    }
 
-   Future<BuildingsData> fetchCancelledBuildingFloorEnquiry(DateTime startDate, DateTime endDate,String routeNumber,String section) async {
+   Future<BuildingsData> fetchCancelledBuildingFloorEnquiry(
+       DateTime startDate,
+       DateTime endDate,
+       String routeNumber,
+       String section,
+       ) async {
      isBuildingLoad = true;
      notifyListeners();
 
-     // Step 1: Fetch all CANCELLED bills within date range
+     // Step 1: Fetch CANCELLED bills
      final querySnapshot = await db
          .collection('BILLS')
          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
@@ -469,11 +476,12 @@ setSalesmanSection(String value) async {
 
      List<Map<String, dynamic>> filteredData = [];
 
-     // Step 2: Check for corresponding COMPLETED bills for same CUSTOMER_ID
+     // Step 2: Filter out CANCELLED bills that have a COMPLETED counterpart
      for (var doc in querySnapshot.docs) {
        final data = doc.data();
        final customerId = data["CUSTOMER_ID"];
 
+       // Check if COMPLETED bill exists
        final completedQuery = await db
            .collection('BILLS')
            .where("CUSTOMER_ID", isEqualTo: customerId)
@@ -481,8 +489,10 @@ setSalesmanSection(String value) async {
            .where("SECTION", isEqualTo: section)
            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+           .limit(1)
            .get();
 
+       // If no COMPLETED bill found, add the CANCELLED one
        if (completedQuery.docs.isEmpty) {
          data['id'] = doc.id;
          filteredData.add(data);
@@ -1645,10 +1655,9 @@ notifyAgreementPdf(bool value){
        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
        updateHomeDate(DateFormat('E,dd MMM').format(day),day);
 
-       // fetchRequiredBottlesForPendingBuilding(firstDate,endDate,customerData.route);
        fetchRequiredBottlesForPendingBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
-       fetchCancelledForBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
-       fetchRequiredBottlesForCompleteBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "");
+       // fetchCancelledForBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
+       // fetchRequiredBottlesForCompleteBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "");
        debugPrint("Sales added successfully for customer: ${customerData.customerId}");
        loadingSales(false);
        notifyListeners();
@@ -2505,7 +2514,6 @@ clearExtraAgreementControllers(){
 
      notifyListeners();
    }
-
    bool showSubmitButton=false;
    notifySubmitButton(bool value){
      showSubmitButton=value;
