@@ -21,7 +21,9 @@ import 'dart:developer';
 import '../../../Constants/my_functions.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Customer Care (Web)/modalClass/Ticket.dart';
+import '../../Sales Executive/models/routessModel.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
+import '../models/RoutesModel.dart';
 import '../models/adminModels.dart';
 import '../models/phoneOrderModel.dart';
 import 'dashboardScreenControllerForAdmin.dart';
@@ -2336,7 +2338,6 @@ class AdminProvider with ChangeNotifier {
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
 
-          print(map["STAFF_IMAGE_BASE64"].toString()+' FKERFJER F');
 
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
@@ -7049,6 +7050,146 @@ class AdminProvider with ChangeNotifier {
       print("Error converting image: $e");
     }
     return null;
+  }
+
+  List<AdminViewRoutesModel> adminViewRoutesList = [];
+  DocumentSnapshot? _lastRouteDoc;
+  bool _hasMoreRoutes = true;
+  bool isLoadingRoutes = false;
+
+
+  Future<void> fetchAdminRoutes({
+    bool isInitial = false,
+    String? regionId, // 🔥 New parameter to filter by REGION_ID
+  }) async {
+    // if (isLoadingRoutes || (!_hasMoreRoutes && !isInitial)) return;
+
+    isLoadingRoutes = true;
+    notifyListeners();
+
+    try {
+      Query query = db
+          .collection('ROUTES')
+          .orderBy('ADDED_DATE', descending: true)
+          .limit(10);
+
+      // 👇 Apply REGION_ID filter if passed
+      if (regionId != null && regionId.isNotEmpty) {
+        print(regionId+' FERKJERKF ');
+        query = query.where('REGION_ID', isEqualTo: regionId);
+      }
+
+      // 👇 Handle pagination
+      if (!isInitial && _lastRouteDoc != null) {
+        query = query.startAfterDocument(_lastRouteDoc!);
+      }
+
+      final routeSnapshot = await query.get();
+
+      if (isInitial) {
+        print(' JKFNERJKERF ');
+        adminViewRoutesList.clear();
+        _hasMoreRoutes = true;
+        _lastRouteDoc = null;
+      }
+
+      if (routeSnapshot.docs.isNotEmpty) {
+        _lastRouteDoc = routeSnapshot.docs.last;
+
+        await Future.wait(routeSnapshot.docs.map((routeDoc) async {
+          Map<String, dynamic> routeData = routeDoc.data() as Map<String, dynamic>;
+          String regionIdFromDoc = routeData['REGION_ID'];
+
+          DateTime addedDate = routeData['ADDED_DATE'] != null
+              ? (routeData['ADDED_DATE'] as Timestamp).toDate()
+              : DateTime.now();
+
+          final results = await Future.wait([
+            getStaffNamesByRole(regionIdFromDoc, 'Driver'),
+            getStaffNamesByRole(regionIdFromDoc, 'Salesman'),
+            getStaffNamesByRole(regionIdFromDoc, 'Sales Executive'),
+          ]);
+
+          adminViewRoutesList.add(AdminViewRoutesModel(
+            regionIdFromDoc,
+            routeData['ROUTE_NAME'] ?? "",
+            routeData['ROUTE_ID'] ?? "",
+            routeData['REGION_ID'] ?? "",
+            routeData['REGION_NAME'] ?? "",
+            routeData['ROUTE_NO'] ?? "",
+            addedDate,
+            results[0],
+            results[1],
+            results[2],
+          ));
+        }));
+
+        if (routeSnapshot.docs.length < 10) {
+          _hasMoreRoutes = false;
+        }
+      } else {
+        _hasMoreRoutes = false;
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching routes: $e');
+    } finally {
+      isLoadingRoutes = false;
+    }
+  }
+
+
+  Future<List<dynamic>> getStaffNamesByRole(String regionId, String role) async {
+    final staffSnapshot = await db
+        .collection('STAFF_DETAILS')
+        .where('STAFF_REGION_ID', isEqualTo: regionId)
+        .where('STAFF_JOB_ROLE', isEqualTo: role)
+        .get();
+
+    return staffSnapshot.docs
+        .map((doc) => (doc.data() as Map<String, dynamic>)['STAFF_NAME'])
+        .toList();
+  }
+
+    List<RegionModelNew> allRegionsList=[];
+  void fetchAllRegions() {
+    allRegionsList.clear();
+    db.collection('REGIONS').get().then((value) async {
+      if (value.docs.isNotEmpty) {
+        for (var ee in value.docs) {
+          Map<dynamic, dynamic> detailsMap = ee.data() as Map;
+          String noOfRoutes = await regionWiseTotalRoutes(detailsMap['REGION_ID']);
+          allRegionsList.add(
+            RegionModelNew(
+              detailsMap['REGION_ID'],
+              detailsMap['REGION_NAME'],
+              noOfRoutes,
+            ),
+          );
+        }
+        notifyListeners(); // ✅ Add this after the loop
+      }
+    });
+  }
+
+  Future<String> regionWiseTotalRoutes(String regionID) async {
+    String totalRountCount = '0';
+    try {
+      final countSnapshot = await db
+          .collection('ROUTES')
+          .where('REGION_ID', isEqualTo: regionID)
+          .count()
+          .get();
+
+      totalRountCount = countSnapshot.count.toString(); // ✅ No re-declaration
+
+      print('📄 Total documents: $totalRountCount ');
+      notifyListeners();
+    } catch (e) {
+      print('❌ Error getting document count: $e');
+    }
+    return totalRountCount;
   }
 
 
