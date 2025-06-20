@@ -83,11 +83,10 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
         } else if (sidebarProvider.showDailyClosing == true) {
           return DailyClosingPageStoreManagerWeb(
               executive: sidebarProvider.isExecutiveClosing,regionId: regionId,routeID:
-          routeId,executiveName:sidebarProvider.executiveName,routenumber: sidebarProvider.route,);
+          routeId,executiveName:sidebarProvider.selectedExecutiveName,routenumber: sidebarProvider.routeNo,);
         } else if (sidebarProvider.showRouteBottleStoreWeb == true) {
-          print("otherProvider.selectedRoute: '${otherProvider.selectedRoute}'");
           return RouteDetailsPageSM(
-            routeNumber: otherProvider.selectedRoute,
+            routeNumber: sidebarProvider.routeNo,
             executiveName: otherProvider.selectedExecutiveName?.executiveName,
             executive: sidebarProvider.isExecutive,
             regionId: otherProvider.currentStaffDetails?.staffRegionId,
