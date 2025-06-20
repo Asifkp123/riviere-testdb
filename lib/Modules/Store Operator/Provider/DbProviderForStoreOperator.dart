@@ -4710,7 +4710,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     print("routeId: $routeId");
 
     try {
-      QuerySnapshot stockSnapshot = await FirebaseFirestore.instance
+      QuerySnapshot stockSnapshot = await db
           .collection("STOCKS")
           .where('TYPE', isEqualTo: "Route")
           .where('TYPE_ID', isEqualTo: routeId)
@@ -4726,7 +4726,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       DocumentSnapshot? correctDriverDoc = stockSnapshot.docs.first;
 
-      print("Driver found: ${(correctDriverDoc.data() as Map<String, dynamic>)['TYPE_NAME']}");
+      // print("Driver found: ${(correctDriverDoc.data() as Map<String, dynamic>)['TYPE_NAME']}");
 
       print("Products fetch ...");
 

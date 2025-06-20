@@ -26,7 +26,7 @@ class RouteDetailsPageSM extends StatelessWidget {
   bool executive = false;
 
   RouteDetailsPageSM({super.key, this.routeNumber, this.executive = false, this.executiveName,this.regionId}) {
-    print("RouteDetailsPageSM created with routeNumber: $routeNumber");
+    // print("RouteDetailsPageSM created with routeNumber: $routeNumber");
     print("Executive: $executive, ExecutiveName: $executiveName");
   }
 
@@ -517,16 +517,24 @@ class RouteDetailsPageSM extends StatelessWidget {
                                     text: 'Daily Closing',
                                     height: height / 16,
                                     onPressed: () {
-                                     provider. showDailyClosingPage(executive: provider.isExecutive,regionId: regionId);
-                                     provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: routeNumber!);
-                                     provider.fetchDailyFinalProductsDetailsStoreManager(routeNumber: routeNumber!);
-                                      // showDialog(
-                                      //   context: context,
-                                      //   builder: (BuildContext context) {
-                                      //     // return AlertBox_ProcessCompleted();
-                                      //     return const AlertBox_ClosingCompleted(fromRouteScreen: true,);
-                                      //   },
-                                      // );
+
+                                      print("cliked................");
+
+                                     provider. showDailyClosingPage(executive: provider.isExecutive,regionId:
+                                     regionId,route: routeNumber, executiveName: executiveName,);
+                                      print("routeNumber: $routeNumber");
+                                      print("executiveName: $executiveName");
+                                      print("isExecutive: ${provider.isExecutive}");
+
+                                      if (provider.isExecutive) {
+                                        provider.fetchDailyFinalClosingCountsExecutive(executive: executiveName??'',routeNumber: routeNumber??'');
+                                        provider.fetchDailyFinalProductsDetailsExecutive(executive: executiveName??'');
+                                      } else {
+                                        provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: routeNumber??'');
+                                        provider.fetchDailyFinalProductsDetailsStoreManager(routeNumber: routeNumber??'');
+                                      }
+
+
                                     }),
                               ),
                             ],
