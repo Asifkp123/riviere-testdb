@@ -52,7 +52,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                             color: blueF3FF,
                             borderRadius: BorderRadius.circular(8)),
                         child: Padding(
-                          padding: const EdgeInsets.all(5),
+                          padding: const EdgeInsets.only(bottom: 5,top: 5,left: 10),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,7 +79,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                             color: blueF3FF,
                             borderRadius: BorderRadius.circular(8)),
                         child: Padding(
-                          padding: const EdgeInsets.all(5),
+                          padding: const EdgeInsets.only(bottom: 5,top: 5,left: 10),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,7 +106,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                             color: blueF3FF,
                             borderRadius: BorderRadius.circular(8)),
                         child: Padding(
-                          padding: const EdgeInsets.all(5),
+                          padding: const EdgeInsets.only(bottom: 5,top: 5,left: 10),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -203,7 +203,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                                         SizedBox(
                                           width: width / 19,
                                           child: Text(
-                                            "SL.No",
+                                            "  SL.No",
                                             style: GoogleFonts.poppins(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
@@ -470,203 +470,214 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                                       child:
                                           Consumer<CustomerCareWebMainProvider>(
                                         builder: (context, tVal, _) {
-                                          if (tVal.activityList.isEmpty) {
+                                          if (tVal.isLoadingFetchActivity) {
+                                            return Container(
+                                              height: height / 2,
+                                              width: width,
+                                              alignment: Alignment.center,
+                                              child: const Column(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Center(
+                                                    child: CircularProgressIndicator(color: Colors.blue,),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          }
+                                          else if (tVal.activityList.isEmpty) {
                                             return Container(
                                               height: height / 2,
                                               width: width,
                                               alignment: Alignment.center,
                                               child: Column(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
+                                                mainAxisAlignment: MainAxisAlignment.center,
                                                 children: [
                                                   Text(
                                                     "No records found",
                                                     style: GoogleFonts.poppins(
                                                       color: Colors.black54,
-                                                      fontWeight:
-                                                          FontWeight.w500,
+                                                      fontWeight: FontWeight.w500,
                                                       fontSize: width / 80,
                                                     ),
                                                   ),
                                                 ],
                                               ),
                                             );
-                                          }
-                                          return Table(
-                                            columnWidths: {
-                                              0: FixedColumnWidth(width / 19),
-                                              1: FixedColumnWidth(width / 8),
-                                              2: FixedColumnWidth(width / 9),
-                                              3: FixedColumnWidth(width / 9),
-                                              4: FixedColumnWidth(width / 7),
-                                              5: FixedColumnWidth(width / 10),
-                                              6: FixedColumnWidth(width / 9),
-                                              7: FixedColumnWidth(width / 9),
-                                              8: FixedColumnWidth(width / 9.5),
-                                              9: FixedColumnWidth(width / 9.5),
-                                              10: FixedColumnWidth(width / 9),
-                                              11: FixedColumnWidth(width / 8),
-                                              12: FixedColumnWidth(width / 9),
-                                              13: FixedColumnWidth(width / 7),
-                                              14: FixedColumnWidth(width / 9),
-                                              15: FixedColumnWidth(width / 8.5),
-                                              16: FixedColumnWidth(width / 9),
-                                              17: FixedColumnWidth(width / 10),
-                                              18: FixedColumnWidth(width / 10),
-                                              19: FixedColumnWidth(width / 10),
-                                            },
-                                            children: List.generate(
-                                                tVal.activityList.length,
-                                                (index) {
-                                              var activity =
-                                                  tVal.activityList[index];
-                                              Color colorRow = index.isEven
-                                                  ? Colors.white
-                                                  : whiteF4F4;
-                                              return TableRow(
-                                                decoration: BoxDecoration(
-                                                  color: colorRow,
-                                                ),
-                                                children: [
-                                                  tableCellText(
-                                                      (activity.sl).toString(),
-                                                      width,
-                                                      height,
-                                                      customHeight:
-                                                          height / 20),
-                                                  tableCellText(
-                                                      activity.agentName,
-                                                      width,
-                                                      height),
-                                                  tableCellText(
-                                                      activity.customerRegion,
-                                                      width,
-                                                      height),
-                                                  tableCellText(
-                                                      activity.customerRoute,
-                                                      width,
-                                                      height),
-                                                  tableCellText(
-                                                      activity.customerName,
-                                                      width,
-                                                      height),
-                                                  tableCellText(
-                                                      activity.customerId,
-                                                      width,
-                                                      height),
-                                                  // tableCellText(
-                                                  //     "+ ${activity.customerPhoneNumber}",
-                                                  //     width,
-                                                  //     height),
-                                                  tableCellText("${activity.customerPhoneNumber[0]}", width, height),
+                                          } else {
+                                            return Table(
+                                              columnWidths: {
+                                                0: FixedColumnWidth(width / 19),
+                                                1: FixedColumnWidth(width / 8),
+                                                2: FixedColumnWidth(width / 9),
+                                                3: FixedColumnWidth(width / 9),
+                                                4: FixedColumnWidth(width / 7),
+                                                5: FixedColumnWidth(width / 10),
+                                                6: FixedColumnWidth(width / 9),
+                                                7: FixedColumnWidth(width / 9),
+                                                8: FixedColumnWidth(width / 9.5),
+                                                9: FixedColumnWidth(width / 9.5),
+                                                10: FixedColumnWidth(width / 9),
+                                                11: FixedColumnWidth(width / 8),
+                                                12: FixedColumnWidth(width / 9),
+                                                13: FixedColumnWidth(width / 7),
+                                                14: FixedColumnWidth(width / 9),
+                                                15: FixedColumnWidth(width / 8.5),
+                                                16: FixedColumnWidth(width / 9),
+                                                17: FixedColumnWidth(width / 10),
+                                                18: FixedColumnWidth(width / 10),
+                                                19: FixedColumnWidth(width / 10),
+                                              },
+                                              children: List.generate(
+                                                  tVal.activityList.length,
+                                                      (index) {
+                                                    var activity =
+                                                    tVal.activityList[index];
+                                                    Color colorRow = index.isEven
+                                                        ? Colors.white
+                                                        : whiteF4F4;
+                                                    return TableRow(
+                                                      decoration: BoxDecoration(
+                                                        color: colorRow,
+                                                      ),
+                                                      children: [
+                                                        tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
 
-                                                  tableCellText(
-                                                      activity.deliveryDay,
-                                                      width,
-                                                      height),
-                                                  tableCellText(
-                                                      activity.dsrBottles,
-                                                      width,
-                                                      height),
-                                                  tableCellText(
-                                                      "${activity.streetName},${activity.mainRoad},${activity.landMark}",
-                                                      width,
-                                                      height),
-                                                  tableCellText(
-                                                      activity
-                                                          .customerBuildingName,
-                                                      width,
-                                                      height),
-                                                  tableCellText(
-                                                      activity.customerFloorNo,
-                                                      width,
-                                                      height),
-                                                  tableCellText(
-                                                      activity.customerRoomNo,
-                                                      width,
-                                                      height),
-                                                  tableCellText(activity.date,
-                                                      width, height),
-                                                  tableCellText(
-                                                      activity.deliveryDate,
-                                                      width,
-                                                      height),
-                                                  tableCellText(
-                                                      activity.fiveGallon,
-                                                      width,
-                                                      height),
-                                                  tableCellText(
-                                                      activity.minidispenser,
-                                                      width,
-                                                      height),
-                                                  tableCellText(
-                                                      activity.assignedTo,
-                                                      width,
-                                                      height),
-                                                  TableCell(
-                                                    child: Container(
-                                                      alignment:
-                                                          Alignment.centerLeft,
-                                                      height: height / 15,
-                                                      child: Container(
-                                                        width: width / 18,
-                                                        height: height / 26,
-                                                        decoration:
-                                                            BoxDecoration(
-                                                          color: activity
-                                                                      .customerStatus
-                                                                      .toLowerCase() ==
-                                                                  "active"
-                                                              ? webFC7
-                                                              : webBC8,
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(12),
-                                                        ),
-                                                        child: Center(
-                                                          child: Text_Widget(
-                                                            text: activity
-                                                                .customerStatus,
-                                                            fontSize:
-                                                                width / 135,
-                                                            color: Colors.black,
-                                                            fontweight:
-                                                                FontWeight.w500,
+                                                        tableCellText(
+                                                            activity.agentName,
+                                                            width,
+                                                            height),
+                                                        tableCellText(
+                                                            activity.customerRegion,
+                                                            width,
+                                                            height),
+                                                        tableCellText(
+                                                            activity.customerRoute,
+                                                            width,
+                                                            height),
+                                                        tableCellText(
+                                                            activity.customerName,
+                                                            width,
+                                                            height),
+                                                        tableCellText(
+                                                            activity.customerId,
+                                                            width,
+                                                            height),
+                                                        // tableCellText(
+                                                        //     "+ ${activity.customerPhoneNumber}",
+                                                        //     width,
+                                                        //     height),
+                                                        tableCellText("${activity.customerPhoneNumber[0]}", width, height),
+
+                                                        tableCellText(
+                                                            activity.deliveryDay,
+                                                            width,
+                                                            height),
+                                                        tableCellText(
+                                                            activity.dsrBottles,
+                                                            width,
+                                                            height),
+                                                        tableCellText(
+                                                            "${activity.streetName},${activity.mainRoad},${activity.landMark}",
+                                                            width,
+                                                            height),
+                                                        tableCellText(
+                                                            activity
+                                                                .customerBuildingName,
+                                                            width,
+                                                            height),
+                                                        tableCellText(
+                                                            activity.customerFloorNo,
+                                                            width,
+                                                            height),
+                                                        tableCellText(
+                                                            activity.customerRoomNo,
+                                                            width,
+                                                            height),
+                                                        tableCellText(activity.date,
+                                                            width, height),
+                                                        tableCellText(
+                                                            activity.deliveryDate,
+                                                            width,
+                                                            height),
+                                                        tableCellText(
+                                                            activity.fiveGallon,
+                                                            width,
+                                                            height),
+                                                        tableCellText(
+                                                            activity.minidispenser,
+                                                            width,
+                                                            height),
+                                                        tableCellText(
+                                                            activity.assignedTo,
+                                                            width,
+                                                            height),
+                                                        TableCell(
+                                                          child: Container(
+                                                            alignment:
+                                                            Alignment.centerLeft,
+                                                            height: height / 15,
+                                                            child: Container(
+                                                              width: width / 18,
+                                                              height: height / 26,
+                                                              decoration:
+                                                              BoxDecoration(
+                                                                color: activity
+                                                                    .customerStatus
+                                                                    .toLowerCase() ==
+                                                                    "active"
+                                                                    ? webFC7
+                                                                    : webBC8,
+                                                                borderRadius:
+                                                                BorderRadius
+                                                                    .circular(12),
+                                                              ),
+                                                              child: Center(
+                                                                child: Text_Widget(
+                                                                  text: activity
+                                                                      .customerStatus,
+                                                                  fontSize:
+                                                                  width / 135,
+                                                                  color: Colors.black,
+                                                                  fontweight:
+                                                                  FontWeight.w500,
+                                                                ),
+                                                              ),
+                                                            ),
                                                           ),
                                                         ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  TableCell(
-                                                    child: Container(
-                                                      alignment: Alignment.centerLeft,
-                                                      height: height / 15,
-                                                      child: Container(
-                                                        width: width / 18,
-                                                        height: height / 26,
-                                                        decoration:
-                                                            BoxDecoration(
-                                                          color:
-                                                              Colors.blueAccent,
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(8),
-                                                        ),
-                                                        child: Center(
-                                                          child: Text_Widget(
-                                                            text: "Call",
-                                                            fontSize:
-                                                                width / 135,
-                                                            color: Colors.white,
+                                                        TableCell(
+                                                          child: Container(
+                                                            alignment: Alignment.centerLeft,
+                                                            height: height / 15,
+                                                            child: Container(
+                                                              width: width / 18,
+                                                              height: height / 26,
+                                                              decoration:
+                                                              BoxDecoration(
+                                                                color:
+                                                                Colors.blueAccent,
+                                                                borderRadius:
+                                                                BorderRadius
+                                                                    .circular(8),
+                                                              ),
+                                                              child: Center(
+                                                                child: Text_Widget(
+                                                                  text: "Call",
+                                                                  fontSize:
+                                                                  width / 135,
+                                                                  color: Colors.white,
+                                                                ),
+                                                              ),
+                                                            ),
                                                           ),
                                                         ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              );
-                                            }),
-                                          );
+                                                      ],
+                                                    );
+                                                  }),
+                                            );
+                                          }
+
                                         },
                                       ),
                                     ),
@@ -677,7 +688,10 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                           },
                         ),
                       ),
-                      PaginationWidget(callType: "NEW CUSTOMER"),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: PaginationWidget(callType: "NEW CUSTOMER"),
+                      ),
                     ],
                   ),
                 ),

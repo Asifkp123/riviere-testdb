@@ -60,53 +60,56 @@ class PaginationWidget extends StatelessWidget {
         }
 
         return Container(
-          height: height / 12,
+          // height: height / 12,
           padding: EdgeInsets.only(left: height / 97),
           decoration: BoxDecoration(
             color: Colors.white,
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Back button
-              InkWell(
-                onTap: () {
-                  if (currentPage > 1) {
-                    val.fetchPreviousActivity();
-                  }
-                },
-                child: Icon(
-                  Icons.arrow_back_ios_rounded,
-                  size: 15,
-                  color: currentPage > 1 ? Colors.black : Colors.grey,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Back button
+                InkWell(
+                  onTap: () {
+                    if (currentPage > 1) {
+                      val.fetchPreviousActivity();
+                    }
+                  },
+                  child: Icon(
+                    Icons.arrow_back_ios_rounded,
+                    size: 15,
+                    color: currentPage > 1 ? Colors.black : Colors.grey,
+                  ),
                 ),
-              ),
 
-              SizedBox(width: 20),
+                SizedBox(width: 20),
 
-              // Page numbers
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: pageNumbers,
-              ),
-
-              SizedBox(width: 20),
-
-              // Forward button
-              InkWell(
-        onTap: val.isFetching || currentPage >= totalPages
-        ? null // Disable tap when fetching or at the last page
-            : () {
-        val.fetchNextActivity(callType);
-        },
-
-                child: Icon(
-                  Icons.arrow_forward_ios_outlined,
-                  size: 15,
-                  color: currentPage < totalPages ? Colors.black : Colors.grey,
+                // Page numbers
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: pageNumbers,
                 ),
-              ),
-            ],
+
+                SizedBox(width: 20),
+
+                // Forward button
+                InkWell(
+                    onTap: val.isFetching || currentPage >= totalPages
+                    ? null // Disable tap when fetching or at the last page
+              : () {
+                    val.fetchNextActivity(callType);
+                    },
+
+                  child: Icon(
+                    Icons.arrow_forward_ios_outlined,
+                    size: 15,
+                    color: currentPage < totalPages ? Colors.black : Colors.grey,
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
