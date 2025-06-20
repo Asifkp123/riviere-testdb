@@ -821,6 +821,7 @@ fetchCustomerCategory(){
   TextEditingController enquiryCustomerCurrentWeeklyConsumptionCt = TextEditingController();
   TextEditingController enquiryCustomerBuildingNameCt = TextEditingController();
   TextEditingController enquiryCustomerBuildingIdCt = TextEditingController();
+  TextEditingController enquiryCustomerBuildingSectionCt = TextEditingController();
   TextEditingController enquiryCustomerBuildingNumberCt = TextEditingController();
   TextEditingController enquiryCustomerCurrentSupplierCt = TextEditingController();
   TextEditingController enquiryCustomerDeliveryDayCt = TextEditingController();
@@ -1212,7 +1213,7 @@ if(addedType=="Continue"){
       enquiryCustomerStreetCt.text,
       enquiryCustomerMainRoadCt.text,
       '',
-      '',0,0,loginJobRole!,region,enquiryCustomerLandmarkCt.text,'',enquiryCustomerRemarkCt.text
+      '',0,0,loginJobRole!,region,enquiryCustomerLandmarkCt.text,'',enquiryCustomerRemarkCt.text,enquiryCustomerBuildingSectionCt.text
     );
 if(fromWhere == "NEW"){
   if (filterEnquiriesList.isEmpty || filterEnquiriesList.any((enquiry) => enquiry.route == route)) {
@@ -1679,7 +1680,7 @@ if(fromWhere == "NEW"){
       enquiryCustomerStreetCt.text,
       enquiryCustomerMainRoadCt.text,
       '',
-          '',0,0,userData["job_role"] ?? "",region,enquiryCustomerLandmarkCt.text,'',enquiryCustomerRemarkCt.text
+          '',0,0,userData["job_role"] ?? "",region,enquiryCustomerLandmarkCt.text,'',enquiryCustomerRemarkCt.text,enquiryCustomerBuildingSectionCt.text
 
     );
     if(fromWhere == "NEW"){
@@ -2563,7 +2564,7 @@ editFollowUpDate(DateTime followUpDateNew,String remark){
             data["REGION"] ?? "",
             data["REGION_ID"] ?? "",
             data["LATITUDE"].toDouble()??0,
-            data["LONGITUDE"].toDouble()??0,
+            data["LONGITUDE"].toDouble()??0, data["SECTION"] ?? "",
           );
         }).toList();
         filteredBuildingsList=buildingsList;
@@ -2625,7 +2626,7 @@ addNewBuildingName(String route,String region,String regionId,String userId,Stri
   String key = DateTime.now().millisecondsSinceEpoch.toString();
   enquiryCustomerBuildingIdCt.text=key;
   buildingsList.add(BuildingModel(key, enquiryCustomerBuildingNameCt.text,enquiryCustomerBuildingNumberCt.text,
-      route,enquiryCustomerBuildingLocationCt.text,enquiryCustomerDeliveryDayCt.text,region, regionId,enquiryBuildingLocationLatitude,enquiryBuildingLocationLongitude));
+      route,enquiryCustomerBuildingLocationCt.text,enquiryCustomerDeliveryDayCt.text,region, regionId,enquiryBuildingLocationLatitude,enquiryBuildingLocationLongitude,enquiryCustomerBuildingSectionCt.text));
   filteredBuildingsList = List.from(buildingsList);
   final userData = await getUserData();
   addMap["BUILDING_ID"] ="B$key";
@@ -2639,6 +2640,7 @@ addNewBuildingName(String route,String region,String regionId,String userId,Stri
   addMap["BUILDING_NAME"] =enquiryCustomerBuildingNameCt.text;
   addMap["BUILDING_NUMBER"] =enquiryCustomerBuildingNumberCt.text;
   addMap["BUILDING_ID"] =enquiryCustomerBuildingIdCt.text;
+  addMap["SECTION"] =enquiryCustomerBuildingSectionCt.text;
   addMap["REGION"] =region;
   addMap["REGION_ID"] =regionId;
   addMap["ROUTE_NUMBER"] =route;
@@ -2899,7 +2901,7 @@ homeListLoaderOn(){
           "",
           map["LATITUDE"]??"",
           map["LONGITUDE"]??"", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
-          map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",
+          map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
         ));
       }
 
@@ -3160,7 +3162,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
           map["ADDED_BY_NAME"]??"",
           "", map["LATITUDE"]??"",
           map["LONGITUDE"]??"", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
-          map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",
+          map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
         ));
       }
       filterCustomersList = List<EnquiryModel>.from(customersList);
@@ -3319,7 +3321,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
         map["ADDED_BY_NAME"]??"",
         "", map["LATITUDE"]??"",
         map["LONGITUDE"]??"", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
-        map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",
+        map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
       ));
     }
 

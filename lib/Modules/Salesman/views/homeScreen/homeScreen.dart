@@ -50,7 +50,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                   builder: (context23,salesManPro,homeProvider,child) {
                                     bool isPending = homeProvider.selectedStatusCategory == "Pending";
                                     return InkWell(
-                                      onTap: () {
+                                      onTap: ()  {
                                         salesManPro.selectDateDialogue(
                                           context: context,
                                           lastDate: isPending ? DateTime(2100) : DateTime.now(),
@@ -58,6 +58,8 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                           initialDate:DateTime.now() ,
                                           iconColor: blue3F9D,
                                           onDateSelected: (DateTime selectedDate) async {
+                                            final prefs = await SharedPreferences.getInstance();
+                                            String? section = prefs.getString('section');
                                             DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                             DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                             // DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
@@ -65,19 +67,19 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                             salesManPro.buildingSearchClear();
                                             switch(homeProvider.selectedStatusCategory){
                                               case "Pending":
-                                                await salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate, endDate,route);
+                                                await salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate, endDate,route,section!);
                                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   salesManPro.collapseAllBuildings();
                                                 }
                                                 break;
                                               case "Completed":
-                                                await salesManPro.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate,route);
+                                                await salesManPro.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate,route,section!);
                                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   salesManPro.collapseAllBuildings();
                                                 }
                                                 break;
                                               default:
-                                                await salesManPro.fetchCancelledForBuilding(firstDate, endDate,route);
+                                                await salesManPro.fetchCancelledForBuilding(firstDate, endDate,route,section!);
                                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   salesManPro.collapseAllBuildings();
                                                 }

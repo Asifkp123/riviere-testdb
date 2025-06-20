@@ -43,10 +43,14 @@ class BuildingsData {
       });
       // String buildingId = floorsMap.values.first.first.buildingId;
       String buildingId = floorsMap.values.first.first.buildingId;
+      String section = floorsMap.values.first.first.section;
+      String routeNumber = floorsMap.values.first.first.route;
       bool hasYes = buildingIdsWithYesStatus.contains(buildingId);
       buildings[buildingName] = Building(
         name: buildingName,
         buildingId: buildingId,
+        section: section,
+        routeNumber:routeNumber,
         hasYesStatus: hasYes,
         isExpanded: false,
         floors: floors,
@@ -98,6 +102,8 @@ class BuildingsData {
 class Building {
   final String name;
   final String buildingId;
+  final String section;
+  final String routeNumber;
   final bool hasYesStatus;
   final bool isExpanded;
   final Map<String, Floor> floors;
@@ -105,6 +111,8 @@ class Building {
   Building({
     required this.name,
     required this.buildingId,
+    required this.section,
+    required this.routeNumber,
     required this.hasYesStatus,
     required this.isExpanded,
     required this.floors,
@@ -130,6 +138,8 @@ class Building {
   Building copyWith({
     String? name,
     String? buildingId,
+    String? section,
+    String? routeNumber,
     bool? hasYesStatus,
     bool? isExpanded,
     Map<String, Floor>? floors,
@@ -137,6 +147,8 @@ class Building {
     return Building(
       name: name ?? this.name,
       buildingId: buildingId ?? this.buildingId,
+      section: section?? this.section,
+      routeNumber: routeNumber?? this.section,
       hasYesStatus: hasYesStatus ?? this.hasYesStatus,
       isExpanded: isExpanded ?? this.isExpanded,
       floors: floors ?? this.floors,

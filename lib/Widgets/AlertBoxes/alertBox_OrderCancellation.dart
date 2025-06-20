@@ -12,6 +12,7 @@ import '../../Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart'
 import '../../Modules/Sales Executive/models/customerDetailsModel.dart';
 import '../../Modules/Sales Executive/views/navBar/bottomNavigation_Widget.dart';
 import '../../Modules/Salesman/controllers/salesManProvider.dart';
+import '../../Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import '../buttonWidgets/primaryButton_Widget.dart';
 import '../buttonWidgets/secondaryButton_Widget.dart';
@@ -124,6 +125,8 @@ class OrderCancellationConfirmation extends StatelessWidget {
                       }else if(fromWhere=="SALES_EXECUTIVE"||(userDesignation=="Sales Executive"&&fromWhere=="PHONE_ORDER")){
                         pushAndRemoveUntil(BottomNavigation(userId: userId!, userName: userName!, userPhone: phoneNumber!, region: region!, regionId: regionId!,), context);
                       } else{
+                        final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context);
+                        categoryProvider.selectCategory("Pending");
                         pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userId!, userName: userName!, userPhone: phoneNumber!, region:region!, regionId: regionId!, route: route!, userDesignation: jobRole!,), context);
                       }
 
