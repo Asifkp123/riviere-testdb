@@ -17,6 +17,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/my_functions.dart';
+import '../../../Driver/Provider/authProviderForDriver.dart';
 import '../../../Sales Executive/views/notifications/notification_main_screen.dart';
 import '../../controllers/ServiceRequestControllers.dart';
 import '../../controllers/customerStatusScreenController.dart';
@@ -402,7 +403,52 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                       Icons.info_outline,
                       color: blue3F9D,
                     ));
-              })
+              }),
+
+              Consumer2<AuthProviderForDriver, SalesManProvider>(
+                builder: (context45, driverAuthPro, salesManPro, child) {
+                  return IconButton(
+                    onPressed: () async {
+                      // Show loader
+                      showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (BuildContext context) {
+                          return  Center(
+                            // child: CircularProgressIndicator(),
+                            child:Image.asset('assets/loading.gif', scale: 4.5,)
+                          );
+                        },
+                      );
+
+                      try {
+                        String? phoneNumber = await salesManPro.fetchActiveDriverNumber(route, regionId);
+
+                        if (phoneNumber != null) {
+                          await salesManPro.copySharedPrefsToSM();
+                          await driverAuthPro.userAuthorizedForDriver(phoneNumber, context);
+                        } else {
+                          showSnackbar(context, 'No active driver found for this route');
+                          print("No active driver found for this route and region.");
+                          if (context.mounted) Navigator.of(context).pop();
+                        }
+                      } catch (e) {
+                        debugPrint("Error: $e");
+                        if (context.mounted) Navigator.of(context).pop();
+                      } finally {
+                        // Close loader
+                        // if (context.mounted) Navigator.of(context).pop();
+                      }
+                    },
+                    icon: const Icon(
+                      Icons.drive_eta_rounded,
+                      color: blue3F9D,
+                    ),
+                  );
+                },
+              )
+
+
             ],
           ),
           body: pages[homeProvider.selectedIndex],

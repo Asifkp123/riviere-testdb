@@ -240,7 +240,24 @@ class SalesManProvider extends ChangeNotifier{
       'CALL_TYPE': "CANCELLED_ORDER",
     };
 
+    final smData = await fetchSMSharedPrefs();
+    if( smData['SM_userId']!=null){
+      cancelMap.addAll({
+        "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
+        "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
+        "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
+        "SM_ADDED_BY_DESIGNATION": smData["SM_job_role"]??"".toUpperCase(),
+        "SM_SECTION": smData["SM_section"]??"",
+      });
+      phoneOrderMap.addAll({
+        "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
+        "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
+        "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
+        "SM_ADDED_BY_DESIGNATION": smData["SM_job_role"]??"".toUpperCase(),
+        "SM_SECTION": smData["SM_section"]??"",
+      });
 
+    }
 
     cancelMap["BILL_ID"]="${customerData.route}_$key";
     cancelMap["ADDED_BY_ID"]=userData["userId"]??"";
@@ -1007,7 +1024,16 @@ bool customerDetailsLoading=false;
   phoneMap['CALL_TYPE']= 'PHONEORDER';
   phoneMap['CREATED_AT']=  FieldValue.serverTimestamp();
   phoneMap['PHONE_ORDER_DELIVERY_DATE']= phoneOrderSelectDatetime!;
-
+  final smData = await fetchSMSharedPrefs();
+  if( smData['SM_userId']!=null){
+    phoneMap.addAll({
+      "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
+      "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
+      "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
+      "SM_ADDED_BY_DESIGNATION": smData["SM_job_role"]??"".toUpperCase(),
+      "SM_SECTION": smData["SM_section"]??"",
+    });
+  }
 
      await db.collection("PHONE_ORDERS").doc(key).set({...phoneMap, "VIEWED_BY": null,});
   await db.collection("PHONE_ORDER_CUSTOMER").doc(key).set(phoneMap,SetOptions(merge: true));
@@ -1671,8 +1697,8 @@ notifyAgreementPdf(bool value){
 
 
 
-   void populateBaseSalesData(Map<String, dynamic> salesMap, Map<String, dynamic> userData,
-       CustomerDetailsModel customerData, String key) {
+   Future<void> populateBaseSalesData(Map<String, dynamic> salesMap, Map<String, dynamic> userData,
+       CustomerDetailsModel customerData, String key) async {
      salesMap.addAll({
        "ADDED_BY_ID": userData["userId"] ?? "",
        "ADDED_BY_NAME": userData["userName"] ?? "",
@@ -1703,6 +1729,18 @@ notifyAgreementPdf(bool value){
        "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
        "GRAND_TOTAL": salesDetailsGrandTotal,
      });
+
+     final smData = await fetchSMSharedPrefs();
+   if( smData['SM_userId']!=null){
+     salesMap.addAll({
+       "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
+       "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
+       "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
+       "SM_ADDED_BY_DESIGNATION": smData["SM_job_role"]??"".toUpperCase(),
+       "SM_SECTION": smData["SM_section"]??"",
+     });
+   }
+
    }
 
    Future<void> processExtraAgreement(Map<String, dynamic> salesMap,
@@ -3111,8 +3149,67 @@ try{
        }
      }
    }
+/// go to driver function
 
+   Future<String?> fetchActiveDriverNumber(String routeNumber, String regionId) async {
+     final query = await db.collection("STAFF_DETAILS")
+         .where("STAFF_REGION_ID", isEqualTo: regionId)
+         .where("STATUS", isEqualTo: "ACTIVE")
+         .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
+         .where("STAFF_ROUTE", arrayContains: routeNumber)
+         .get();
 
+     if (query.docs.isNotEmpty) {
+       Map<String, dynamic> map = query.docs.first.data() as Map<String, dynamic>;
+       return map["STAFF_PHONE_NUMBER"];
+     }
+
+     return null;
+   }
+   Future<void> copySharedPrefsToSM() async {
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+
+     String? userId = prefs.getString('userId');
+     String? userName = prefs.getString('userName');
+     String? phoneNumber = prefs.getString('phoneNumber');
+     String? route = prefs.getString('route');
+     String? region = prefs.getString('region');
+     String? regionId = prefs.getString('regionId');
+     String? jobRole = prefs.getString('job_role');
+     String? section = prefs.getString('section');
+
+     if (userId != null) await prefs.setString('SM_userId', userId);
+     if (userName != null) await prefs.setString('SM_userName', userName);
+     if (phoneNumber != null) await prefs.setString('SM_phoneNumber', phoneNumber);
+     if (route != null) await prefs.setString('SM_route', route);
+     if (region != null) await prefs.setString('SM_region', region);
+     if (regionId != null) await prefs.setString('SM_regionId', regionId);
+     if (jobRole != null) await prefs.setString('SM_job_role', jobRole);
+     if (section != null) await prefs.setString('SM_section', section);
+   }
+
+   Future<Map<String, String?>> fetchSMSharedPrefs() async {
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+     String? smUserId = prefs.getString('SM_userId');
+     String? smUserName = prefs.getString('SM_userName');
+     String? smPhoneNumber = prefs.getString('SM_phoneNumber');
+     String? smRoute = prefs.getString('SM_route');
+     String? smRegion = prefs.getString('SM_region');
+     String? smRegionId = prefs.getString('SM_regionId');
+     String? smJobRole = prefs.getString('SM_job_role');
+     String? smSection = prefs.getString('SM_section');
+
+     return {
+       'SM_userId': smUserId,
+       'SM_userName': smUserName,
+       'SM_phoneNumber': smPhoneNumber,
+       'SM_route': smRoute,
+       'SM_region': smRegion,
+       'SM_regionId': smRegionId,
+       'SM_job_role': smJobRole,
+       'SM_section': smSection,
+     };
+   }
 
 
 }

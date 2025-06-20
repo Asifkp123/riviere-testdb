@@ -494,8 +494,7 @@ class AuthProviderForDriver with ChangeNotifier {
   }
 
   // Authorize driver and load their data
-    Future<void> userAuthorizedForDriver(
-        String? phoneNumber, BuildContext context) async {
+    Future<void> userAuthorizedForDriver(String? phoneNumber, BuildContext context) async {
       driverId = "";
       driverName = "";
       driverPhone = "";
@@ -520,7 +519,6 @@ class AuthProviderForDriver with ChangeNotifier {
         print("Found driver record");
         Map<dynamic, dynamic> map = driverSnapshot.docs.first.data() as Map;
         SharedPreferences prefs = await SharedPreferences.getInstance();
-
         driverId = map["STAFF_ID"] ?? "";
         driverName = map["STAFF_NAME"] ?? "";
         driverPhone = map["STAFF_PHONE_NUMBER"] ?? "";
