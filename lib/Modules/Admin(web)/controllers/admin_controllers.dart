@@ -53,7 +53,7 @@ class AdminProvider with ChangeNotifier {
     getRegion();
     fetchAllPhoneOrdersForAdmin();
     getZonesForAdmin();
-    initializeZoneFilteredList();
+
 
     // Initialize FocusNodes
     customerNameFocus = FocusNode();
@@ -1306,224 +1306,228 @@ class AdminProvider with ChangeNotifier {
     );
   }
   ///zone functions////
+
   TextEditingController zoneNameController = TextEditingController();
-  String _selectedZoneRegion = '';
+  TextEditingController searchControllerZones = TextEditingController();
+  String _selectedRegion = 'All'; // Default to 'All'
   List<ZonesModel> zoneModelList = [];
-  String get selectedZoneRegion => _selectedZoneRegion;
   List<ZonesModel> _filteredZonesModelList = [];
-  void updateZoneRegion(String newRegion) {
-    _selectedRegion = newRegion;
 
-    notifyListeners();
-  }
-  void resetSelectionZones() {
-    _selectedRegion = 'All';
-    searchControllerZones.clear();
-    _filteredZonesModelList = List.from(zoneModelList);
-    notifyListeners();
-  }
+  // Getter for selected region
+  String get selectedRegion => _selectedRegion;
 
-  void addZoneForAdmin(BuildContext context, String from, String oldId,String addedBy) {
-    String id = oldId;
-    HashMap<String, Object> addLoc = HashMap();
+  // Getter for filtered list
+  List<ZonesModel> get filteredZoneModelList => _filteredZonesModelList;
 
-    if (from == "NEW") {
-      id = DateTime
-          .now()
-          .microsecondsSinceEpoch
-          .toString();
-      addLoc["ZONE_ID"] = "Z" + id;
-      addLoc["ADDED_DATE"] = DateTime.now();
-    }
-
-    addLoc["ZONE_NAME"] = zoneNameController.text;
-    addLoc["ZONE_REGION"] = _selectedRegion;
-
-    addLoc["ADDED_BY"] = addedBy;
-
-    // Use async/await to ensure proper synchronization
-    db
-        .collection("ZONES")
-        .doc(id)
-        .set(addLoc, SetOptions(merge: true))
-        .then((_) async {
-      if (from == "NEW") {
-        // Add the new location to the lists immediately
-        ZonesModel newZone = ZonesModel(
-          id,
-          zoneNameController.text,
-          _selectedRegion,
-
-        );
-
-        // Update main list
-        zoneModelList.insert(0, newZone);
-
-        // Update filtered list based on current region selection
-        if (_selectedRegions == "All" ||
-            _selectedRegions == _selectedRegion) {
-          _filteredZonesModelList.insert(0, newZone);
-        }
-
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text("Successfully Added"),
-          backgroundColor: Colors.green,
-        ));
-
-        // Refresh the data from Firebase to ensure consistency
-        await getZonesForAdmin();
-
-        // Update filtered list after refresh
-        // searchLocations();
-
-        back(context);
-      } else {
-        // Handle edit case
-        HashMap<String, Object> logmap = HashMap();
-        logmap["EDITED_BY"] = addedBy;
-        logmap["EDITED_TIME"] = DateTime.now();
-        await db
-            .collection("ZONES")
-            .doc(oldId)
-            .collection("LOGS")
-            .doc(id)
-            .set(logmap, SetOptions(merge: true));
-
-        // Refresh data and update UI
-        await getZonesForAdmin();
-        searchZones();
-
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text("Edited successfully"),
-          backgroundColor: Colors.green,
-        ));
-        back(context);
-      }
-
-      notifyListeners();
-    });
-  }
-  int get selectedRegionZonesCount {
-    if (_selectedRegions == "All") {
-      return zoneModelList.length;
-    }
-    return regionCountsZones[_selectedRegions] ?? 0;
-  }
-
-  ///-----Get Count for Each Region
-  Map<String, int> get regionCountsZones {
-    Map<String, int> countMap = {};
-    for (var zones in zoneModelList) {
-      countMap[zones.regionName] = (countMap[zones.regionName] ?? 0) + 1;
-    }
-    return countMap;
-  }
+  // Update selected region for filtering
   void setSelectedZonesRegions(String region, BuildContext context) {
-    _selectedRegion = region;
-    ZoneSearch(searchControllerZones.text);
-    notifyListeners();
-  }
-  void searchZones() {
-    _filteredZonesModelList = zoneModelList.where((loc) {
-      bool matchesRegion =
-          _selectedRegions == "All" || loc.regionName == _selectedRegions;
-      return matchesRegion;
-    }).toList();
-    notifyListeners();
+  print('Setting selected region: $region');
+  _selectedRegion = region;
+  ZoneSearch(searchControllerZones.text); // Re-apply search with new region
+  notifyListeners();
   }
 
+  // Update region for zone creation/editing
+  void updateZoneRegion(String newRegion) {
+  _selectedRegion = newRegion;
+  notifyListeners();
+  }
+
+  // Search and filter zones
   void ZoneSearch(String query) {
-    final queryLower = query.toLowerCase();
-    _filteredZonesModelList = zoneModelList.where((zone) {
-      final zoneName = zone.zoneName.toLowerCase();
-      final regionName = zone.regionName.toLowerCase();
-      final matchesQuery = query.isEmpty || zoneName.contains(queryLower) || regionName.contains(queryLower);
-      final matchesRegion = _selectedRegion == 'All' || zone.regionName == _selectedRegion;
-      return matchesQuery && matchesRegion;
-    }).toList();
-    notifyListeners();
+  print('ZoneSearch called with query: $query, selectedRegion: $_selectedRegion');
+  final queryLower = query.toLowerCase();
+
+  _filteredZonesModelList = zoneModelList.where((zone) {
+  final zoneName = zone.zoneName.toLowerCase();
+  final regionName = zone.regionName.toLowerCase();
+  final matchesQuery = query.isEmpty || zoneName.contains(queryLower) || regionName.contains(queryLower);
+  final matchesRegion = _selectedRegion == 'All' || zone.regionName == _selectedRegion;
+  final result = matchesQuery && matchesRegion;
+  print('Zone ${zone.zoneName} matches: $result (query: $matchesQuery, region: $matchesRegion)');
+  return result;
+  }).toList();
+
+  print('Filtered list length: ${_filteredZonesModelList.length}');
+  notifyListeners();
   }
+
+  // Reset filter and search
+  void resetSelectionZones() {
+  print('Resetting selection');
+  _selectedRegion = 'All';
+  searchControllerZones.clear();
+  _filteredZonesModelList = List.from(zoneModelList); // Show all zones
+  notifyListeners();
+  }
+
+  // Get count for each region
+  Map<String, int> get regionCountsZones {
+  Map<String, int> countMap = {'All': zoneModelList.length};
+  for (var zone in zoneModelList) {
+  countMap[zone.regionName] = (countMap[zone.regionName] ?? 0) + 1;
+  }
+  return countMap;
+  }
+
+  // Fetch zones from Firestore
   Future<void> getZonesForAdmin() async {
-    try {
-      var value = await db
-          .collection("ZONES")
-          .orderBy("ADDED_DATE", descending: true)
-          .get();
+  try {
+  print('Fetching zones from Firestore...');
+  var value = await db
+      .collection("ZONES")
+      .orderBy("ADDED_DATE", descending: true)
+      .get();
 
-      if (value.docs.isNotEmpty) {
-        zoneModelList.clear();
-        for (var element in value.docs) {
-          Map<String, dynamic> zones = element.data();
-          zoneModelList.add(ZonesModel(
-            element.id,
-            zones["ZONE_NAME"].toString(),
-            zones["ZONE_REGION"].toString(),
-          ));
-        }
-        // Refresh filtered list with current search query
-        ZoneSearch(searchControllerZones.text);
-      }
-      notifyListeners();
-    } catch (e) {
-      print("Error fetching zones: $e");
-    }
+  zoneModelList.clear();
+  print('Firestore docs retrieved: ${value.docs.length}');
+
+  if (value.docs.isNotEmpty) {
+  for (var element in value.docs) {
+  Map<String, dynamic> zones = element.data();
+  print('Adding zone: ${zones["ZONE_NAME"]}, ${zones["ZONE_REGION"]}');
+  zoneModelList.add(ZonesModel(
+  element.id,
+  zones["ZONE_NAME"]?.toString() ?? '',
+  zones["ZONE_REGION"]?.toString() ?? '',
+  ));
   }
+  } else {
+  print('No zones found in Firestore');
+  }
+
+  // Initialize filtered list based on current search and region
+  ZoneSearch(searchControllerZones.text);
+  notifyListeners();
+  } catch (e) {
+  print('Error fetching zones: $e');
+  zoneModelList.clear();
+  _filteredZonesModelList.clear();
+  notifyListeners();
+  }
+  }
+
+  // Add or edit zone
+  Future<void> addZoneForAdmin(BuildContext context, String from, String oldId, String addedBy) async {
+  String id = oldId;
+  HashMap<String, Object> addLoc = HashMap();
+
+  if (from == "NEW") {
+  id = DateTime.now().microsecondsSinceEpoch.toString();
+  addLoc["ZONE_ID"] = "Z$id";
+  addLoc["ADDED_DATE"] = DateTime.now();
+  }
+
+  addLoc["ZONE_NAME"] = zoneNameController.text.trim();
+  addLoc["ZONE_REGION"] = _selectedRegion;
+  addLoc["ADDED_BY"] = addedBy;
+
+  try {
+  print('Saving zone to Firestore: $addLoc');
+  await db.collection("ZONES").doc(id).set(addLoc, SetOptions(merge: true));
+
+  if (from == "NEW") {
+  ScaffoldMessenger.of(context).showSnackBar(
+  SnackBar(
+  content: Text("Successfully Added"),
+  backgroundColor: Colors.green,
+  ),
+  );
+  } else {
+  HashMap<String, Object> logMap = HashMap();
+  logMap["EDITED_BY"] = addedBy;
+  logMap["EDITED_TIME"] = DateTime.now();
+  await db
+      .collection("ZONES")
+      .doc(oldId)
+      .collection("LOGS")
+      .doc(id)
+      .set(logMap, SetOptions(merge: true));
+
+  ScaffoldMessenger.of(context).showSnackBar(
+  SnackBar(
+  content: Text("Edited successfully"),
+  backgroundColor: Colors.green,
+  ),
+  );
+  }
+
+  // Refresh data
+  await getZonesForAdmin();
+  Navigator.pop(context);
+  } catch (e) {
+  print('Error adding/editing zone: $e');
+  ScaffoldMessenger.of(context).showSnackBar(
+  SnackBar(
+  content: Text("Error: $e"),
+  backgroundColor: Colors.red,
+  ),
+  );
+  }
+  }
+
+  // Clear form fields
   void clearZonesForAdmin() {
-    zoneNameController.clear();
-    _selectedRegion = "";
-    notifyListeners();
+  zoneNameController.clear();
+  _selectedRegion = 'All';
+  notifyListeners();
   }
-  void initializeZoneFilteredList() {
-    if (_filteredZonesModelList.isEmpty) {
-      _filteredZonesModelList = List.from(zoneModelList);
+
+  // Delete zone
+  Future<void> deleteZonesForAdmin(BuildContext context, String zoneId, String delBy) async {
+  try {
+  DocumentSnapshot value = await db.collection("ZONES").doc(zoneId).get();
+
+  if (value.exists) {
+  Map<String, dynamic> delZone = Map.from(value.data() as Map);
+  delZone["DELETED_BY"] = delBy;
+  delZone["DELETED_TIME"] = DateTime.now();
+
+  WriteBatch batch = db.batch();
+  batch.set(db.collection("DELETED_ZONES").doc(zoneId), delZone);
+  batch.delete(db.collection("ZONES").doc(zoneId));
+  await batch.commit();
+
+  // Update local lists
+  zoneModelList.removeWhere((zone) => zone.zoneId == zoneId);
+  ZoneSearch(searchControllerZones.text); // Re-apply filter
+  getZonesForAdmin();
+  notifyListeners();
+
+  ScaffoldMessenger.of(context).showSnackBar(
+  SnackBar(
+  content: Text("Zone deleted successfully"),
+  backgroundColor: Colors.green,
+  ),
+  );
+  }
+  } catch (e) {
+  print('Error deleting zone: $e');
+  ScaffoldMessenger.of(context).showSnackBar(
+  SnackBar(
+  content: Text("Error: $e"),
+  backgroundColor: Colors.red,
+  ),
+  );
+  }
+  }
+
+  // Edit zone
+  Future<void> editZoneForAdmin(String zoneId) async {
+    try {
+      DocumentSnapshot value = await db.collection("ZONES").doc(zoneId).get();
+      if (value.exists) {
+        // Cast the document data to Map<String, dynamic>
+        Map<String, dynamic> zones = (value.data() as Map).cast<String, dynamic>();
+        zoneNameController.text = zones["ZONE_NAME"]?.toString() ?? '';
+        _selectedRegion = zones["ZONE_REGION"]?.toString() ?? 'All';
+        notifyListeners();
+      }
+    } catch (e) {
+      print('Error fetching zone: $e');
     }
   }
 
-// Getter for the filtered list
-  List<ZonesModel> get filteredZoneModelList {
-    // Initialize if empty
-    if (_filteredZonesModelList.isEmpty) {
-      initializeZoneFilteredList();
-    }
-    return _filteredZonesModelList;
-  }
-  void deleteZonesForAdmin(BuildContext context, String zoneId,String delBy) async {
-    DocumentSnapshot value = await db.collection("ZONES").doc(zoneId).get();
-
-    if (value.exists) {
-      Map<String, dynamic> delZone =
-      Map<String, dynamic>.from(value.data() as Map);
-      delZone["DELETED_BY"] = delBy;
-      delZone["DELETED_TIME"] = DateTime.now();
-
-      // Start a batch write to ensure atomicity
-      WriteBatch batch = db.batch();
-      batch.set(db.collection("DELETED_ZONES").doc(zoneId), delZone);
-      batch.delete(db.collection("ZONES").doc(zoneId));
-      await batch.commit();
-
-      // Update local lists immediately
-      zoneModelList
-          .removeWhere((zone) => zone.zoneId == zoneId);
-      filteredZoneModelList
-          .removeWhere((zone) => zone.zoneId == zoneId);
-
-      notifyListeners();
-    }
-  }
-
-  void editZoneForAdmin(String zoneId) {
-    db.collection("ZONES").doc(zoneId).get().then(
-          (value) {
-        Map<dynamic, dynamic> loc = value.data() as Map;
-        if (value.exists) {
-          zoneNameController.text = loc["ZONE_NAME"].toString();
-          _selectedRegion = loc["ZONE_REGION"].toString();
-
-        }
-      },
-    );
-  }
 
   ///---------------------------------------------------------------------------------------------------------------
   // Enable/Disable Region Editing
@@ -2194,11 +2198,11 @@ class AdminProvider with ChangeNotifier {
 
   // region selection Function...........
 
-  String _selectedRegion = '';
+
   bool _regionEditable = true;
   bool _showAllStaff = true;
 
-  String get selectedRegion => _selectedRegion;
+
 
   bool get regionEditable => _regionEditable;
 
@@ -4155,7 +4159,7 @@ class AdminProvider with ChangeNotifier {
 
   //Staff Search Controller........
   TextEditingController searchController = TextEditingController();
-  TextEditingController searchControllerZones = TextEditingController();
+
   TextEditingController searchControllerProduct = TextEditingController();
 
   // product controllers.......
