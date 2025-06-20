@@ -7080,6 +7080,7 @@ class AdminProvider with ChangeNotifier {
    TextEditingController remarkController=TextEditingController();
 ///                    ///
 
+  List<AdminViewRoutesModel> filteradminViewRoutesList = [];
   List<AdminViewRoutesModel> adminViewRoutesList = [];
   DocumentSnapshot? _lastRouteDoc;
   bool _hasMoreRoutes = true;
@@ -7150,6 +7151,8 @@ class AdminProvider with ChangeNotifier {
             results[1],
             results[2],
           ));
+
+          filteradminViewRoutesList=adminViewRoutesList;
         }));
 
         if (routeSnapshot.docs.length < 10) {
@@ -7180,6 +7183,16 @@ class AdminProvider with ChangeNotifier {
         .toList();
   }
 
+  void filterWithRouteNo(String routeNo){
+    filteradminViewRoutesList=adminViewRoutesList.where((e)=>e.routeNo==routeNo).toSet().toList();
+    notifyListeners();
+  }
+  void resetRouteFilter() {
+    filteradminViewRoutesList = List.from(adminViewRoutesList);
+    notifyListeners();
+  }
+
+
     List<RegionModelNew> allRegionsList=[];
   void fetchAllRegions() {
     allRegionsList.clear();
@@ -7188,13 +7201,16 @@ class AdminProvider with ChangeNotifier {
         for (var ee in value.docs) {
           Map<dynamic, dynamic> detailsMap = ee.data() as Map;
           String noOfRoutes = await regionWiseTotalRoutes(detailsMap['REGION_ID']);
-          allRegionsList.add(
-            RegionModelNew(
-              detailsMap['REGION_ID'],
-              detailsMap['REGION_NAME'],
-              noOfRoutes,
-            ),
-          );
+          if(!allRegionsList.map((e)=>e.regionID).contains(detailsMap['REGION_ID'])){
+            allRegionsList.add(
+              RegionModelNew(
+                detailsMap['REGION_ID'],
+                detailsMap['REGION_NAME'],
+                noOfRoutes,
+              ),
+            );
+          }
+
         }
         notifyListeners(); // ✅ Add this after the loop
       }
