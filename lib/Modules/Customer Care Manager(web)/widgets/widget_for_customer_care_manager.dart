@@ -220,7 +220,8 @@ Widget buildProductDropdownField(
                     label,
                     style: TextStyle(
                       fontSize: fontSize,
-                      color: Colors.black,
+                      color: Colors.black,fontWeight: FontWeight.w400
+
                     ),
                   ),
                   value: selectedValue,
@@ -302,6 +303,7 @@ Widget buildComplaintTypeDropdownField(
                     style: TextStyle(
                       fontSize: fontSize,
                       color: Colors.black,
+                      fontWeight: FontWeight.w400
                     ),
                   ),
                   value: selectedValue,
