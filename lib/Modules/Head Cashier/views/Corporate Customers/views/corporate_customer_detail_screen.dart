@@ -13,7 +13,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class CorporateCustomer2DetailScreenForHeadCashier extends StatefulWidget {
     final String customerId;
-  CorporateCustomer2DetailScreenForHeadCashier({super.key, required this.customerId});
+    final CorporateCustomerModel? customer;
+  CorporateCustomer2DetailScreenForHeadCashier({super.key, required this.customerId,required this.customer,});
 
  
   @override
@@ -98,7 +99,7 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
               sizedBoxHT10,
               _buildViewLessButton(),
               sizedBoxHT10,
-              _buildPaymentMethod(context),
+              _buildPaymentMethod(context,customer),
               sizedBoxHT10,
               _buildCashReceivedButton(context),
             ],
@@ -471,11 +472,11 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
     );
   }
 
-  Widget _buildPaymentMethod(BuildContext context) {
+  Widget _buildPaymentMethod(BuildContext context, CorporateCustomerModel customer) {
     return Row(
       children: [
         Expanded(
-          child: _buildReceivedAmountCard(),
+          child: _buildReceivedAmountCard(customer,context),
         ),
         sizedBoxWT10,
         Expanded(
@@ -485,7 +486,7 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
     );
   }
 
-  Widget _buildReceivedAmountCard() {
+  Widget _buildReceivedAmountCard( CorporateCustomerModel customer,BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 30),
       decoration: BoxDecoration(
@@ -509,7 +510,7 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
       child: Column(
         children: [
           Text_Widget(
-            text: '1500.00 AED',
+            text: 'AED ${customer.totalPrice.abs().toString()}',
             fontSize: 24,
             fontweight: wt500,
             color: black1111,

@@ -27,8 +27,10 @@ class _PaymentHistoryForHeadCashierState
   @override
   void initState() {
     super.initState();
-    _fetchCustomerDetails();
-    _fetchPaymentDetails();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _fetchCustomerDetails();
+      _fetchPaymentDetails();
+    });
   }
 
   void _fetchCustomerDetails() {

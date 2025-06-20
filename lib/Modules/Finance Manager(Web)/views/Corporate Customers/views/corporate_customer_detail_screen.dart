@@ -11,11 +11,11 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Head Cashier/model/CorpurateCustomerListModel.dart';
 
-class CorporateCustomer2DetailScreen extends StatelessWidget {
+class CorporateCustomer2DetailScreenFinanace extends StatelessWidget {
   CorporateCustomerModel customer;
   String staffId;
   String staffJobRole;
-  CorporateCustomer2DetailScreen({super.key,required this.customer,required this.staffId,required this.staffJobRole});
+  CorporateCustomer2DetailScreenFinanace({super.key,required this.customer,required this.staffId,required this.staffJobRole});
 
   @override
   Widget build(BuildContext context) {
