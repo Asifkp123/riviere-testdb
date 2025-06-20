@@ -195,7 +195,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                                                 ),
                                                 child: Center(
                                                   child: Text(
-                                                    '${value.adminViewRoutesList.length}',
+                                                    '${value.filteradminViewRoutesList.length}',
                                                     style: GoogleFonts.poppins(
                                                       textStyle: TextStyle(
                                                         color: whiteFFFF,
@@ -308,19 +308,54 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                       ),
                     ),
                     sizedBoxWT5,
-                    SizedBox(
-                      width: width / 9.21,
-                      child: CustomAutocomplete(
-                        height: 44,
-                        title: "",
-                        hintText: "Select Routes",
-                        options: generateRoutes(),
-                        onSelected: (String selection) {},
-                        borderRadius: 30,
-                        borderColor: grey9B9B,
-                        showShadow: true,
-                        showTitle: false,
-                      ),
+                    Consumer<AdminProvider>(
+                      builder: (context, value, child) {
+                        List<String> routeOptions = [];
+                        if (value.selectedRegions.trim().isNotEmpty) {
+                          if (value.selectedRegions == 'All') {
+                            routeOptions = value.filteradminViewRoutesList
+                                .map((e) => 'Route ${e.routeNo}')
+                                .toSet()
+                                .toList();
+                          } else {
+                            routeOptions = value.filteradminViewRoutesList
+                                .where((e) =>
+                            e.regionName.trim().toLowerCase() ==
+                                value.selectedRegions.trim().toLowerCase())
+                                .map((e) => 'Route ${e.routeNo}')
+                                .toSet()
+                                .toList();
+                          }
+                        }
+
+                        return SizedBox(
+                          width: width / 9.21,
+                          child: CustomAutocomplete(
+
+                            onChanged: (val) {
+                              if (val == '') {
+                                // Reset to original route list (based on selected region)
+                                value.resetRouteFilter();
+                              }
+                            },
+                            height: 44,
+                            title: "",
+                            hintText: "Select Routes",
+                            options: routeOptions,
+                            onSelected: (String selection) {
+                              print("Selected Route: $selection");
+                              // Remove the 'Route ' prefix before filtering
+                              final actualRouteNo = selection.replaceFirst('Route ', '');
+                              value.filterWithRouteNo(actualRouteNo);
+                              print("Filtered by Route No: $actualRouteNo");
+                            },
+                            borderRadius: 30,
+                            borderColor: grey9B9B,
+                            showShadow: true,
+                            showTitle: false,
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -391,9 +426,9 @@ Widget abuDhabiContent(BuildContext context) {
             ListView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: value.adminViewRoutesList.length,
+            itemCount: value.filteradminViewRoutesList.length,
             itemBuilder: (context, index) {
-              final routeData = value.adminViewRoutesList[index];
+              final routeData = value.filteradminViewRoutesList[index];
               //   var route = routeData[index];
 
               return InkWell(
