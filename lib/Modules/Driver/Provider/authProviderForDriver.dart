@@ -429,10 +429,7 @@ class AuthProviderForDriver with ChangeNotifier {
           }, SetOptions(merge: true));
 
           // Save the user data and proceed to home screen
-          await userAuthorizedForDriver(
-            _mobileNumber,
-            context,
-          );
+          await userAuthorizedForDriver(_mobileNumber, "DRIVER",context,);
 
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -461,7 +458,7 @@ class AuthProviderForDriver with ChangeNotifier {
           }, SetOptions(merge: true));
 
           // Save the user data and proceed to home screen
-          await userAuthorizedForDriver(_mobileNumber, context);
+          await userAuthorizedForDriver(_mobileNumber,'DRIVER', context);
 
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -494,7 +491,7 @@ class AuthProviderForDriver with ChangeNotifier {
   }
 
   // Authorize driver and load their data
-    Future<void> userAuthorizedForDriver(String? phoneNumber, BuildContext context) async {
+    Future<void> userAuthorizedForDriver(String? phoneNumber,String fromWhere, BuildContext context) async {
       driverId = "";
       driverName = "";
       driverPhone = "";
@@ -609,11 +606,20 @@ print("jcnjnusuvbsuhvbshub ");
       bool loginSuccess = await driverProvider.checkDriverLogin(context, driverPhone);
 
       if (loginSuccess) {
-       callNextReplacement(NavBarScreen_Driver(
-         userPhone: driverPhone,
-         userId: driverId,
-         userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion, userDesignation: staffDesignation,
-       ), context);
+        if(fromWhere=="SALESMAN"){
+          callNextReplacement(NavBarScreen_Driver(
+            userPhone: driverPhone,
+            userId: driverId,
+            userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion, userDesignation: staffDesignation,
+          ), context);
+        }else{
+          callNext(NavBarScreen_Driver(
+            userPhone: driverPhone,
+            userId: driverId,
+            userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion, userDesignation: staffDesignation,
+          ), context);
+        }
+
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(

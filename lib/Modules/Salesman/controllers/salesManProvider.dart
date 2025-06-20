@@ -3166,7 +3166,7 @@ try{
 
      return null;
    }
-   Future<void> copySharedPrefsToSM() async {
+   Future<void> switchToDriver() async {
      SharedPreferences prefs = await SharedPreferences.getInstance();
 
      String? userId = prefs.getString('userId');
@@ -3210,6 +3210,29 @@ try{
        'SM_section': smSection,
      };
    }
+
+   Future<void> switchToSalesman() async {
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+
+     String? userId = prefs.getString('SM_userId');
+     String? userName = prefs.getString('SM_userName');
+     String? phoneNumber = prefs.getString('SM_phoneNumber');
+     String? route = prefs.getString('SM_route');
+     String? region = prefs.getString('SM_region');
+     String? regionId = prefs.getString('SM_regionId');
+     String? jobRole = prefs.getString('SM_job_role');
+     String? section = prefs.getString('SM_section');
+
+     if (userId != null) await prefs.setString('userId', userId);
+     if (userName != null) await prefs.setString('userName', userName);
+     if (phoneNumber != null) await prefs.setString('phoneNumber', phoneNumber);
+     if (route != null) await prefs.setString('route', route);
+     if (region != null) await prefs.setString('region', region);
+     if (regionId != null) await prefs.setString('regionId', regionId);
+     if (jobRole != null) await prefs.setString('job_role', jobRole);
+     if (section != null) await prefs.setString('section', section);
+   }
+
 
 
 }

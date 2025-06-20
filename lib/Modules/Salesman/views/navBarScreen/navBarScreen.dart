@@ -425,8 +425,8 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                         String? phoneNumber = await salesManPro.fetchActiveDriverNumber(route, regionId);
 
                         if (phoneNumber != null) {
-                          await salesManPro.copySharedPrefsToSM();
-                          await driverAuthPro.userAuthorizedForDriver(phoneNumber, context);
+                          await salesManPro.switchToDriver();
+                          await driverAuthPro.userAuthorizedForDriver(phoneNumber,'SALESMAN',context);
                         } else {
                           showSnackbar(context, 'No active driver found for this route');
                           print("No active driver found for this route and region.");
