@@ -17,6 +17,8 @@ import 'Widget/AjmanTextFieldGroup.dart';
 import 'Widget/AlAlinTextfieldGroup.dart';
 import 'Widget/DubaiTextFieldFroup.dart';
 import 'Widget/SharjaTextFieldGroup.dart';
+import 'dart:convert';
+import 'dart:typed_data';
 
 class ProductEditPage extends StatelessWidget {
   final String productId;
@@ -101,15 +103,37 @@ class ProductEditPage extends StatelessWidget {
                                   fit: BoxFit.contain,
                                 )
                                     : productImage.isNotEmpty
-                                    ? Image.network(
-                                  "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$productImage",
-                                  fit: BoxFit.contain,
-                                  errorBuilder: (context, error, stackTrace) {
-                                    return Icon(
-                                      Icons.image_not_supported,
-                                      size: 50,
-                                      color: Colors.grey,
-                                    );
+                                    ? Builder(
+                                  builder: (context) {
+                                    try {
+                                      if (productImage.isNotEmpty) {
+                                        Uint8List imageBytes = base64Decode(productImage);
+
+                                        return Image.memory(
+                                          imageBytes,
+                                          fit: BoxFit.contain,
+                                          errorBuilder: (context, error, stackTrace) {
+                                            return Icon(
+                                              Icons.image_not_supported,
+                                              size: 50,
+                                              color: Colors.grey,
+                                            );
+                                          },
+                                        );
+                                      } else {
+                                        return Icon(
+                                          Icons.image_not_supported,
+                                          size: 50,
+                                          color: Colors.grey,
+                                        );
+                                      }
+                                    } catch (e) {
+                                      return Icon(
+                                        Icons.broken_image,
+                                        size: 50,
+                                        color: Colors.red,
+                                      );
+                                    }
                                   },
                                 )
                                     : Icon(

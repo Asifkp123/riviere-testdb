@@ -1499,17 +1499,20 @@ getSpecialOrders();
     try {
       String senderDriverId = transferData["ADDED_BY"] ?? "";
       String senderRegionId = transferData["REGION_ID"] ?? "";
+      String routeNumber = transferData['ROUTE_NUMBER'] is List
+          ? (transferData['ROUTE_NUMBER'] as List).first.toString()
+          : transferData['ROUTE_NUMBER'].toString();
 
       if (senderDriverId.isEmpty || senderRegionId.isEmpty) {
-        // print("Sender driver ID or region ID is empty");
+        print("Sender driver ID or region ID is empty");
         return;
       }
 
       QuerySnapshot senderDriverStock = await FirebaseFirestore.instance
           .collection("STOCKS")
-          .where("TYPE", isEqualTo: "Driver")
-          .where("TYPE_ID", isEqualTo: senderDriverId)
+          .where("TYPE", isEqualTo: "Route")
           .where("REGION_ID", isEqualTo: senderRegionId)
+          .where("TYPE_NAME", isEqualTo: routeNumber)
           .get();
 
       if (senderDriverStock.docs.isNotEmpty) {
@@ -1623,9 +1626,9 @@ getSpecialOrders();
 
       QuerySnapshot receiverDriverStock = await FirebaseFirestore.instance
           .collection("STOCKS")
-          .where("TYPE", isEqualTo: "Driver")
+          .where("TYPE", isEqualTo: "Route")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE", arrayContains: receiverRouteNumber)
+          .where("TYPE_NAME", isEqualTo: receiverRouteNumber)
           .get();
 
       if (receiverDriverStock.docs.isNotEmpty) {
@@ -3932,11 +3935,13 @@ getSpecialOrders();
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? routeNumber = prefs.getString('route');
+      print("Route Number.....: $routeNumber");
+      String? regionIdDriver = prefs.getString('regionId');
       QuerySnapshot stockSnapshot = await db
           .collection("STOCKS")
-          .where("TYPE", isEqualTo: "Driver")
-      // .where("TYPE_ID", isEqualTo: staffId)
-          .where("ROUTE", arrayContains: routeNumber)
+          .where("TYPE", isEqualTo: "Route")
+          .where("REGION_ID", isEqualTo: regionIdDriver)
+          .where("TYPE_NAME", isEqualTo:routeNumber)
           .get();
 
       if (stockSnapshot.docs.isEmpty) {

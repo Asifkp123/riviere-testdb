@@ -77,7 +77,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                                 }
                                                 break;
                                               default:
-                                                await salesManPro.fetchCancelledForBuilding(firstDate, endDate);
+                                                await salesManPro.fetchCancelledForBuilding(firstDate, endDate,route);
                                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   salesManPro.collapseAllBuildings();
                                                 }

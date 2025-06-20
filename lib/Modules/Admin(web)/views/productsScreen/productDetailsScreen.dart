@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -109,8 +111,8 @@ class ProductDetailsScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: productImage.isNotEmpty
-                                ? Image.network(
-                              "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$productImage",
+                                ? Image.memory(
+                              base64Decode(productImage),
                               fit: BoxFit.contain,
                               errorBuilder: (context, error, stackTrace) {
                                 return Icon(

@@ -4694,7 +4694,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<ProductStock> otherStockList = [];
   int totalFilledCount = 0;
   int totalEmptyCountt = 0;
-  Future<bool> fetchRouteStocks(String routeId) async {
+  Future<bool> fetchRouteStocks(String routeId,String routeNumber) async {
     petBottleStockList.clear();
     accessoryStockList.clear();
     otherStockList.clear();
@@ -4710,10 +4710,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
     print("routeId: $routeId");
 
     try {
-      QuerySnapshot stockSnapshot = await FirebaseFirestore.instance
+      QuerySnapshot stockSnapshot = await db
           .collection("STOCKS")
-          .where('TYPE', isEqualTo: "Driver")
-          .where('ROUTE_ID', arrayContains: routeId)
+          .where('TYPE', isEqualTo: "Route")
+          .where('TYPE_ID', isEqualTo: routeId)
+          .where('TYPE_NAME', isEqualTo: routeNumber)
           .get();
 
       print("Total drivers found: ${stockSnapshot.docs.length}");
@@ -4725,7 +4726,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       DocumentSnapshot? correctDriverDoc = stockSnapshot.docs.first;
 
-      print("Driver found: ${(correctDriverDoc.data() as Map<String, dynamic>)['TYPE_NAME']}");
+      // print("Driver found: ${(correctDriverDoc.data() as Map<String, dynamic>)['TYPE_NAME']}");
 
       print("Products fetch ...");
 

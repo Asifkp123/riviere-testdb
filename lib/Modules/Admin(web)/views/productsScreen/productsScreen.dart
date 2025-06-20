@@ -9,7 +9,8 @@ import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Admin(web)/views/productsScreen/productDetailsScreen.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
+import 'dart:typed_data';
+import 'dart:convert';
 import '../../controllers/dashboardScreenControllerForAdmin.dart';
 import 'addProductScreen.dart';
 
@@ -681,29 +682,49 @@ class Productcard extends StatelessWidget {
             children: [
 
               productImage != null && productImage.isNotEmpty
-                  ? Image.network(
-                "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$productImage",
-                height: 120,
-                width: 130,
-                fit: BoxFit.contain,
-                loadingBuilder: (context, child, loadingProgress) {
-                  if (loadingProgress == null) return child;
-                  return Center(
-                    child: CircularProgressIndicator(
-                      value: loadingProgress.expectedTotalBytes != null
-                          ? loadingProgress.cumulativeBytesLoaded /
-                          (loadingProgress.expectedTotalBytes ?? 1)
-                          : null,
-                    ),
-                  );
-                },
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    height: 100,
-                    width: 100,
-                    color: Colors.grey[300],
-                    child: Icon(Icons.image_not_supported, color: Colors.grey[600]),
-                  );
+                  ?
+              Builder(
+                builder: (context) {
+                  try {
+                    if (productImage.isNotEmpty) {
+                      Uint8List imageBytes = base64Decode(productImage);
+
+                      return Container(
+                        height: 120,
+                        width: 130,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Container(color: Colors.white), // white background
+                            Image.memory(
+                              imageBytes,
+                              fit: BoxFit.contain,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Container(
+                                  color: Colors.grey[300],
+                                  child: Icon(Icons.image_not_supported, color: Colors.grey[600]),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      );
+                    } else {
+                      return Container(
+                        height: 100,
+                        width: 100,
+                        color: Colors.grey[300],
+                        child: Icon(Icons.image_not_supported, color: Colors.grey[600]),
+                      );
+                    }
+                  } catch (e) {
+                    return Container(
+                      height: 100,
+                      width: 100,
+                      color: Colors.grey[300],
+                      child: Icon(Icons.broken_image, color: Colors.grey[600]),
+                    );
+                  }
                 },
               )
                   : Container(
@@ -762,3 +783,4 @@ class Productcard extends StatelessWidget {
     );
   }
 }
+

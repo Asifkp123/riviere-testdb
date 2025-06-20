@@ -759,22 +759,7 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                     },
                   ),
                 ),
-                // Expanded(
-                //   child: PrimaryButton_Widget(
-                //     text: "Ok",
-                //     onPressed: () async {
-                //       await driverProv.approveTransfer(item);
-                //       if (item.addedByType == "Driver") {
-                //
-                //         await driverProv.updateDriverApproval(item.transferId ?? '');
-                //       } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
-                //         await storeManagerProv.updateDriverApproval(item.transferId ?? '',context);
-                //       }
-                //
-                //       Navigator.pop(context);
-                //     },
-                //   ),
-                // ),
+
               ],
             );
           },
