@@ -5292,6 +5292,7 @@ class AdminProvider with ChangeNotifier {
   TextEditingController();
 
   final TextEditingController addNewRouteController = TextEditingController();
+  final TextEditingController addNewRouteDescriptionController = TextEditingController();
   TextEditingController jobRollNameController = TextEditingController();
   final TextEditingController _locationController = TextEditingController();
   final TextEditingController currentSupplierController =
@@ -5545,7 +5546,7 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  Future<void> addRoute() async {
+  Future<void> addRoute(String addedBy) async {
     String routeId = 'Route${DateTime
         .now()
         .millisecondsSinceEpoch
@@ -5566,8 +5567,8 @@ class AdminProvider with ChangeNotifier {
       "ROUTE_NO": addNewRouteController.text.trim(),
       "REGION_NAME": _selectedRegionForAddRoute,
       "REGION_ID": regionId,
-      "ROUTE_NAME": "",
-      "ADDED_BY": "",
+      "ROUTE_DESCRIPTION": addNewRouteDescriptionController.text.trim(),
+      "ADDED_BY": addedBy,
       "ADDED_DATE": DateTime.now()
       //"Region_Name": _selectedRegionForAddCustomer,
     };
@@ -5611,7 +5612,12 @@ class AdminProvider with ChangeNotifier {
     getRouteDetails();
     notifyListeners();
   }
-
+  void clearRouteControllers(){
+    addNewRouteDescriptionController.clear();
+    addNewRouteController.clear();
+    _selectedRegionForAddRoute='';
+    notifyListeners();
+  }
   Future<void> getRouteDetails() async {
     try {
       QuerySnapshot querySnapshot = await db.collection("ROUTES").get();
@@ -5903,7 +5909,6 @@ class AdminProvider with ChangeNotifier {
     print(_selectedRegionForAddRoute);
     notifyListeners();
   }
-
 
   void updateRegionForAddCustomer(String newRegion) {
     print(newRegion+"dssssssss");
