@@ -126,20 +126,185 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                   children: [
                     Align(
                       alignment: Alignment.centerLeft,
-                      child: FilterButtonsForAdmin(
-                        unSelectedColor: whiteFFFF,
-                        borderColor: grey9B9B,
-                        unSelectedTextColor: grey5454,
-                        items: [
-                          FilterItem(name: 'All', count: 15),
-                          FilterItem(name: 'Abu Dhabi', count: 10),
-                          FilterItem(name: 'Sharjah', count: 5),
-                          FilterItem(name: 'Ajman', count: 5),
-                          FilterItem(name: 'Al Ain', count: 5),
-                        ],
-                        onItemSelected: (item) {
-                          selectedCategory.setSelectedCity(item.name);
-                        },
+                      child: Container(
+                        height: 80,
+                        padding: const EdgeInsets.all(16),
+                        child: Consumer<AdminProvider>(
+                          builder: (context, value, child) {
+                            final selectedRegion = value.selectedRegions;
+                            var width = MediaQuery.of(context).size.width;
+
+                            return Row(
+                              children: [
+                                /// ✅ Manually added "All" button
+                                Padding(
+                                  padding: EdgeInsets.only(right: width / 80),
+                                  child: InkWell(
+                                    onTap: () async {
+                                      value.setSelectedLocRegions("All", context);
+                                      await value.fetchAdminRoutes(isInitial: true,);
+                                    },
+                                    child: Container(
+                                      height: 41,
+                                      padding: EdgeInsets.symmetric(horizontal: width / 80),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(30),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: Color(0x1A000000),
+                                            offset: Offset(0, 4),
+                                            blurRadius: 10,
+                                            spreadRadius: -2,
+                                          ),
+                                          BoxShadow(
+                                            color: Color(0x33000000),
+                                            offset: Offset(0, 4),
+                                            blurRadius: 10,
+                                            spreadRadius: -2,
+                                          ),
+                                        ],
+                                        border: Border.all(
+                                          color: selectedRegion == "All" ? blue3F9D : grey9B9B,
+                                          width: 1,
+                                        ),
+                                        color: selectedRegion == "All" ? blue3F9D : whiteFFFF,
+                                      ),
+                                      child: Center(
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              "All",
+                                              style: GoogleFonts.poppins(
+                                                textStyle: TextStyle(
+                                                  fontSize: 15,
+                                                  color: selectedRegion == "All" ? whiteFFFF : grey5454,
+                                                  fontWeight: wt400,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Visibility(visible: selectedRegion == "All",
+                                              child: Container(
+                                                width: width / 41.23,
+                                                height: 22,
+                                                padding: const EdgeInsets.symmetric(horizontal: 2),
+                                                decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(18),
+                                                  color: const Color(0x26FFFFFF),
+                                                ),
+                                                child: Center(
+                                                  child: Text(
+                                                    '${value.adminViewRoutesList.length}',
+                                                    style: GoogleFonts.poppins(
+                                                      textStyle: TextStyle(
+                                                        color: whiteFFFF,
+                                                        fontSize: 15,
+                                                        fontWeight: wt400,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            )
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+
+                                /// ✅ List of dynamic region buttons
+                                ListView.builder(
+                                  shrinkWrap: true,
+                                  scrollDirection: Axis.horizontal,
+                                  itemCount: value.allRegionsList.length,
+                                  itemBuilder: (context, index) {
+                                    final item = value.allRegionsList[index];
+                                    final bool isSelected = selectedRegion == item.regionName;
+
+                                    return Padding(
+                                      padding: EdgeInsets.only(right: width / 80),
+                                      child: InkWell(
+                                        onTap: () async {
+                                          value.setSelectedLocRegions(item.regionName, context);
+                                          await value.fetchAdminRoutes(isInitial: true, regionId: item.regionID);
+                                        },
+                                        child: Container(
+                                          height: 41,
+                                          padding: EdgeInsets.symmetric(horizontal: width / 80),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(30),
+                                            boxShadow: const [
+                                              BoxShadow(
+                                                color: Color(0x1A000000),
+                                                offset: Offset(0, 4),
+                                                blurRadius: 10,
+                                                spreadRadius: -2,
+                                              ),
+                                              BoxShadow(
+                                                color: Color(0x33000000),
+                                                offset: Offset(0, 4),
+                                                blurRadius: 10,
+                                                spreadRadius: -2,
+                                              ),
+                                            ],
+                                            border: Border.all(
+                                              color: isSelected ? blue3F9D : grey9B9B,
+                                              width: 1,
+                                            ),
+                                            color: isSelected ? blue3F9D : whiteFFFF,
+                                          ),
+                                          child: Center(
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  item.regionName,
+                                                  style: GoogleFonts.poppins(
+                                                    textStyle: TextStyle(
+                                                      fontSize: 15,
+                                                      color: isSelected ? whiteFFFF : grey5454,
+                                                      fontWeight: wt400,
+                                                    ),
+                                                  ),
+                                                ),
+                                                if (isSelected) ...[
+                                                  const SizedBox(width: 8),
+                                                  Container(
+                                                    width: width / 41.23,
+                                                    height: 22,
+                                                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                                                    decoration: BoxDecoration(
+                                                      borderRadius: BorderRadius.circular(18),
+                                                      color: const Color(0x26FFFFFF),
+                                                    ),
+                                                    child: Center(
+                                                      child: Text(
+                                                        '${item.routesCount}',
+                                                        style: GoogleFonts.poppins(
+                                                          textStyle: TextStyle(
+                                                            color: whiteFFFF,
+                                                            fontSize: 15,
+                                                            fontWeight: wt400,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ]
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ],
+                            );
+                          },
+                        ),
                       ),
                     ),
                     sizedBoxWT5,
@@ -160,6 +325,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                   ],
                 ),
               ),
+    // allRegionsList
               sizedBoxHT10,
               Expanded(
                 child: SingleChildScrollView(
@@ -205,300 +371,226 @@ Widget abuDhabiContent(BuildContext context) {
   final adminProvider = Provider.of<AdminProvider>(context);
 
   var width = MediaQuery.of(context).size.width;
-
-  if (adminProvider.routeDetailsList.isEmpty) {
-    return Center(child: Text("No routes found"));
-  }
   return Column(
     children: [
-      ListView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: adminProvider.routeDetailsList.length,
-        itemBuilder: (context, index) {
-          final routeData = adminProvider.routeDetailsList[index];
-          //   var route = routeData[index];
-
-          return InkWell(
-            onTap: () {
-              provider.showRouteScreen();
-            },
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.grey.shade200),
-                ),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: blueF3FF,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          children: [
-                            _buildInfoItem(
-                              icon: 'assets/icons/routeIcon.png',
-                              label: 'Route ${routeData.routeNo}',
-                              width: width,
-                            ),
-                            _buildInfoItem(
-                              icon: 'assets/images/location.png',
-                              label: '${routeData.region}',
-                              width: width,
-                            ),
-                            _buildInfoItem(
-                              icon: 'assets/icons/buildingblackicon.png',
-                              label: 'Buildings',
-                              value: 'buildings',
-                              width: width,
-                            ),
-                            _buildInfoItem(
-                              icon: 'assets/icons/personWithCircle.png',
-                              label: 'Customers',
-                              value: 'customers',
-                              width: width,
-                            ),
-                            Spacer(),
-                            IconButton(
-                                onPressed: () {
-                                  showDialog(
-                                    context: context,
-                                    builder: (BuildContext context) {
-                                      return AlertDialog(
-                                        title: Text('Delete Route'),
-                                        content: Text(
-                                            'Are you sure you want to delete this route?'),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () {
-                                              adminProvider.deleteRoute(
-                                                  routeData.routeId);
-                                              Navigator.of(context)
-                                                  .pop(); // Close the dialog
-                                            },
-                                            child: Text('Delete'),
-                                          ),
-                                          TextButton(
-                                            onPressed: () {
-                                              Navigator.of(context)
-                                                  .pop(); // Close the dialog
-                                            },
-                                            child: Text('Cancel'),
-                                          ),
-                                        ],
-                                      );
-                                    },
-                                  );
-                                },
-                                icon: Icon(Icons.delete))
-                          ],
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Text_Widget(text: 'Driver', fontSize: 12),
-                                sizedBoxWT15,
-                                Expanded(
-                                  child: Container(
-                                    height: 33,
-                                    decoration: BoxDecoration(
-                                        color: whiteFAFA,
-                                        borderRadius:
-                                            BorderRadius.circular(18)),
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(
-                                          left: 8, top: 6, bottom: 6),
-                                      child: Text_Widget(
-                                        text: 'Driver Name',
-                                        fontSize: 14,
-                                        fontweight: wt500,
-                                        color: black0000,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          sizedBoxWT20,
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Text_Widget(text: 'Salesman 1', fontSize: 12),
-                                sizedBoxWT15,
-                                Expanded(
-                                  child: Container(
-                                    height: 33,
-                                    decoration: BoxDecoration(
-                                        color: whiteFAFA,
-                                        borderRadius:
-                                            BorderRadius.circular(18)),
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(
-                                          left: 8, top: 6, bottom: 6),
-                                      child: Text_Widget(
-                                        text: 'Salesman Name',
-                                        fontSize: 14,
-                                        fontweight: wt500,
-                                        color: black0000,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Text_Widget(text: 'Salesman 2', fontSize: 12),
-                                sizedBoxWT15,
-                                Expanded(
-                                  child: Container(
-                                    height: 33,
-                                    decoration: BoxDecoration(
-                                        color: whiteFAFA,
-                                        borderRadius:
-                                            BorderRadius.circular(18)),
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(
-                                          left: 8, top: 6, bottom: 6),
-                                      child: Text_Widget(
-                                        text: 'Salesman Name',
-                                        fontSize: 14,
-                                        fontweight: wt500,
-                                        color: black0000,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          sizedBoxWT20,
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Text_Widget(
-                                    text: 'Sales Executive 1', fontSize: 12),
-                                sizedBoxWT15,
-                                Expanded(
-                                  child: Container(
-                                    height: 33,
-                                    decoration: BoxDecoration(
-                                        color: whiteFAFA,
-                                        borderRadius:
-                                            BorderRadius.circular(18)),
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(
-                                          left: 10, top: 6, bottom: 6),
-                                      child: Text_Widget(
-                                        text: 'SalesExecutive Name',
-                                        fontSize: 14,
-                                        fontweight: wt500,
-                                        color: black0000,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Text_Widget(
-                                    text: 'Sales Executive 2', fontSize: 12),
-                                sizedBoxWT15,
-                                Expanded(
-                                  child: Container(
-                                    height: 33,
-                                    decoration: BoxDecoration(
-                                        color: whiteFAFA,
-                                        borderRadius:
-                                            BorderRadius.circular(18)),
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(
-                                          left: 8, top: 6, bottom: 6),
-                                      child: Text_Widget(
-                                        text: 'Sales Executive Name',
-                                        fontSize: 14,
-                                        fontweight: wt500,
-                                        color: black0000,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          sizedBoxWT20,
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Text_Widget(
-                                    text: 'Sales Executive 3', fontSize: 12),
-                                sizedBoxWT15,
-                                Expanded(
-                                  child: Container(
-                                    height: 33,
-                                    decoration: BoxDecoration(
-                                        color: whiteFAFA,
-                                        borderRadius:
-                                            BorderRadius.circular(18)),
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(
-                                          left: 8, top: 6, bottom: 6),
-                                      child: Text_Widget(
-                                        text: 'Sales Executive b Name',
-                                        fontSize: 14,
-                                        fontweight: wt500,
-                                        color: black0000,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-
-                    // Team information
-                  ],
+      Consumer<AdminProvider>(
+        builder: (context,value,child) {
+          return
+            value.isLoadingRoutes?
+            Center(
+              child: SizedBox(
+                height: 200,width: 200,
+                child: Center(
+                  child: SizedBox(
+                      width: 50,
+                      height: 50,
+                      child: CircularProgressIndicator(color: blue0DED,)),
                 ),
               ),
-            ),
+            ):
+            ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: value.adminViewRoutesList.length,
+            itemBuilder: (context, index) {
+              final routeData = value.adminViewRoutesList[index];
+              //   var route = routeData[index];
+
+              return InkWell(
+                onTap: () {
+                  provider.showRouteScreen();
+                },
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.grey.shade200),
+                    ),
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: blueF3FF,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              children: [
+                                _buildInfoItem(
+                                  icon: 'assets/icons/routeIcon.png',
+                                  label: 'Route ${routeData.routeNo}',
+                                  width: width,
+                                ),
+                                _buildInfoItem(
+                                  icon: 'assets/images/location.png',
+                                  label: '${routeData.regionName}',
+                                  width: width,
+                                ),
+                                _buildInfoItem(
+                                  icon: 'assets/icons/buildingblackicon.png',
+                                  label: 'Buildings',
+                                  value: 'buildings',
+                                  width: width,
+                                ),
+                                _buildInfoItem(
+                                  icon: 'assets/icons/personWithCircle.png',
+                                  label: 'Customers',
+                                  value: 'customers',
+                                  width: width,
+                                ),
+                                Spacer(),
+                                IconButton(
+                                    onPressed: () {
+                                      showDialog(
+                                        context: context,
+                                        builder: (BuildContext context) {
+                                          return AlertDialog(
+                                            title: Text('Delete Route'),
+                                            content: Text(
+                                                'Are you sure you want to delete this route?'),
+                                            actions: [
+                                              TextButton(
+                                                onPressed: () {
+                                                  adminProvider.deleteRoute(
+                                                      routeData.routID);
+                                                  Navigator.of(context)
+                                                      .pop(); // Close the dialog
+                                                },
+                                                child: Text('Delete'),
+                                              ),
+                                              TextButton(
+                                                onPressed: () {
+                                                  Navigator.of(context)
+                                                      .pop(); // Close the dialog
+                                                },
+                                                child: Text('Cancel'),
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                      );
+                                    },
+                                    icon: Icon(Icons.delete))
+                              ],
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    Text_Widget(text: 'Driver', fontSize: 12),
+                                    sizedBoxWT15,
+                                    Expanded(
+                                      child: Container(
+                                        height: 33,
+                                        decoration: BoxDecoration(
+                                            color: whiteFAFA,
+                                            borderRadius:
+                                                BorderRadius.circular(18)),
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(
+                                              left: 8, top: 6, bottom: 6),
+                                          child: Text_Widget(
+                                            text: routeData.driversList.join(', '),
+                                            fontSize: 14,
+                                            fontweight: wt500,
+                                            color: black0000,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    Text_Widget(text: 'Salesman ', fontSize: 12),
+                                    sizedBoxWT15,
+                                    Expanded(
+                                      child: Container(
+                                        height: 33,
+                                        decoration: BoxDecoration(
+                                            color: whiteFAFA,
+                                            borderRadius:
+                                                BorderRadius.circular(18)),
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(
+                                              left: 8, top: 6, bottom: 6),
+                                          child: Text_Widget(
+                                            text: routeData.salesmanList.join(', '),
+                                            fontSize: 14,
+                                            fontweight: wt500,
+                                            color: black0000,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    Text_Widget(text: 'Sales Executive', fontSize: 12),
+                                    sizedBoxWT15,
+                                    Expanded(
+                                      child: Container(
+                                        height: 33,
+                                        decoration: BoxDecoration(
+                                            color: whiteFAFA,
+                                            borderRadius:
+                                            BorderRadius.circular(18)),
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(
+                                              left: 8, top: 6, bottom: 6),
+                                          child: Text_Widget(
+                                            text: routeData.salesExecutiveList.join(', '),
+                                            fontSize: 14,
+                                            fontweight: wt500,
+                                            color: black0000,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        // Team information
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
           );
-        },
+        }
       ),
     ],
   );
