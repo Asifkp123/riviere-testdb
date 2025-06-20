@@ -317,6 +317,8 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                   print("selectedTabIndex");
                                   tabOptions[newIndex]['label'];
                                   mProvider.setSecondFilter(tabOptions[newIndex]['label'],newIndex);
+                                  carePro.callTypeSelection(tabOptions[newIndex]['label']);
+
 
                                 });
                               }
@@ -1259,13 +1261,13 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
         return PhoneordersForAssignedtabs();
       case 'Location Shifted':
         return PendingTaskLocationTaskWidget();
-      case 'On Vacation':
+      case 'On vacation':
         return PendingTaskOnvacations();
       case 'Existing Customer':
         return PendingTaskExistingCustomer();
       case 'Split Account':
         return splitAccountForAssignedTabs(context);
-      case 'Other Calls':
+      case 'Other':
         return PendingTaskOtherCalls();
       case 'Service Request':
         return PendingServiceRequest();
