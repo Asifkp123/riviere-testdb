@@ -13,7 +13,7 @@ import 'package:riviere/Constants/myColors.dart';
 
     return Container(
       width: width/3,
-      height: height / 12.5,
+      // height: height / 12.5,
       margin: const EdgeInsets.symmetric(horizontal: 10),
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(

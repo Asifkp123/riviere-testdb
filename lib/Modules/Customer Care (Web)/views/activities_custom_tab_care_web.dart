@@ -693,11 +693,12 @@ class _ActivitiesCustomTabCareWebState
                       TabContent(tabName: "Location Shifted"),
                       TabContent(tabName: "On vacation"),
                       TabContent(tabName: "Other"),
+                      TabContent(tabName: "New Connection"),
+                      TabContent(tabName: "Service Request"),
                       TabContent(tabName: "New Customer"),
                       TabContent(tabName: "Existing Customer"),
-                      TabContent(tabName: "Service Request"),
-                      TabContent(tabName: "New Connection"),
-                      TabContent(tabName: "Existing Customer"),
+
+
                     ],
                   ),
                 ),
@@ -717,6 +718,8 @@ class TabContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+print(tabName);
+print("tabNametabName");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return tabName == "Tickets Raised"
@@ -729,14 +732,14 @@ class TabContent extends StatelessWidget {
         ? ActivitiesOnvacationTabScreenForCare()
         : tabName == "Other"
         ? ActivitiesOtherTabScreenForCare()
+        : tabName == "New Connection"
+        ? ActivityNewConnectionTabScreenForCare()
+        : tabName == "Service Request"
+        ? ActivityServicerequestTabScreenForCare()
         : tabName == "New Customer"
         ? ActivitiesNewcustomerTabScreenForCare()
         : tabName == "Existing Customer"
         ? ActivitiesExistingTabScreenForCare()
-        : tabName == "Service Request"
-        ? ActivityServicerequestTabScreenForCare()
-        : tabName == "New Connection"
-        ? ActivityNewConnectionTabScreenForCare()
         : ActivitesTicketraisedTabScreenForCare();
   }
 }
@@ -807,11 +810,11 @@ class _IconDropDownState extends State<IconDropDown> {
                     Image.asset(
                       option['Image'], // Correct key
                       width: 14,
-                      height: 14,color: Colors.grey,
+                      height: 14,color: Colors.black,
 
                       fit: BoxFit.contain,
                     ),
-                    SizedBox(width: 5,),
+                    SizedBox(width: 8,),
 
                     Text(
 

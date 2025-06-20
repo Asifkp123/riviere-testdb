@@ -575,7 +575,7 @@ class ActivitiesOnvacationTabScreenForCare extends StatelessWidget {
                                         SizedBox(
                                           width: width / 19,
                                           child: Text(
-                                            "SL.No",
+                                            " SL.No",
                                             style: GoogleFonts.poppins(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
@@ -757,7 +757,22 @@ class ActivitiesOnvacationTabScreenForCare extends StatelessWidget {
                                       scrollDirection: Axis.vertical,
                                       child: Consumer<CustomerCareWebMainProvider>(
                                         builder: (context, tValue, _) {
-                                          if (tValue.activityList.isEmpty) {
+                                          if (tValue.isLoadingFetchActivity) {
+                                            return Container(
+                                              height: height / 2,
+                                              width: width,
+                                              alignment: Alignment.center,
+                                              child: const Column(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Center(
+                                                    child: CircularProgressIndicator(color: Colors.blue,),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          }
+                                          else if (tValue.activityList.isEmpty) {
                                             return Container(
                                               height: height / 2,
                                               width: width,
@@ -776,8 +791,7 @@ class ActivitiesOnvacationTabScreenForCare extends StatelessWidget {
                                                 ],
                                               ),
                                             );
-                                          }
-                                          return Table(
+                                          } else { return Table(
                                             columnWidths: {
                                               0: FixedColumnWidth(width / 19),
                                               1: FixedColumnWidth(width / 10),
@@ -856,6 +870,8 @@ class ActivitiesOnvacationTabScreenForCare extends StatelessWidget {
                                               );
                                             }),
                                           );
+                                          }
+
                                         },
                                       ),
                                     ),
@@ -866,7 +882,10 @@ class ActivitiesOnvacationTabScreenForCare extends StatelessWidget {
                           },
                         ),
                       ),
-                      PaginationWidget(callType: "MARK VACATION"),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: PaginationWidget(callType: "MARK VACATION"),
+                      ),
                     ],
                   ),
                 ),
