@@ -2505,7 +2505,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
+bool searchLoader=false;
 
   Future<List<Customer>> searchCustomers({
     String? nameQuery,
@@ -2552,6 +2552,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         .trim();
 
     if (combinedQuery.isEmpty) return [];
+
+    try{
+    searchLoader=true;
+    notifyListeners();
 
     // Generate trigrams for the search query
     final searchTrigrams = _generateTrigrams(combinedQuery);
@@ -2677,6 +2681,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     return snapshot.docs
         .map((doc) => Customer.fromMap(doc.data() as Map<String, dynamic>))
         .toList();
+
+  } catch (e) {
+      print("Search failed: $e");
+      return [];
+    } finally {
+      searchLoader = false;
+      notifyListeners();
+    }
   }
 
 

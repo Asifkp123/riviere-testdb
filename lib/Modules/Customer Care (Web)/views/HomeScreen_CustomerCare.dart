@@ -309,13 +309,13 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                               pendingTaskPro. getPendingTasksHeaderCount();
                                               pendingTaskPro.fetchInitalPendingTasks("CALL_BACK");
                                               mainPro.setSecondFilter("Tickets Raised",0);
+                                              pendingTaskPro.setCallBackAsselectedCallTypeNotifier();
 
                                               callNext(
                                                   const PendingTasksHomeForCustomerCare(),
                                                   context);
                                             },
-                                            child: Container(
-                                              width: width / 7.1,
+                                            child: Container(width: width / 7.1,
                                               height: height / 16,
                                               decoration: BoxDecoration(
                                                   color: whiteFFFF,

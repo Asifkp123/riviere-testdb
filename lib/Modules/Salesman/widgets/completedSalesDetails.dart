@@ -12,7 +12,9 @@ import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Constants/my_functions.dart';
+import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart' show SalesDetailsScreen;
 import '../controllers/salesManProvider.dart';
 import '../controllers/serviceAgreementController.dart';
 import '../models/salesDetailsModel.dart';
@@ -24,13 +26,16 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   final CustomerDetailsModel customerData;
-  final SummaryDetailsModel summaryData;
-  CompletedSalesDetailsScreen({super.key, required this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone,required this.summaryData});
+  List <SummaryDetailsModel> summaryData;
+  String from;
+  CompletedSalesDetailsScreen({super.key, required this.customerData,required this.addedById,
+    required this.addedByName,required this.addedByPhone,required this.summaryData,required this.from});
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -48,333 +53,739 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
             children: [
               SalesDetailsContainer_Widget(customerData: customerData,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
               sizedBoxHT10,
+              // Consumer<SalesManProvider>(
+              //   builder: (context32,salesmanPro,child) {
+              //     return Column(
+              //       children: [
+              //         summaryData.agreementType.isNotEmpty?
+              //         Container(
+              //           margin: const EdgeInsets.only(top: 15),
+              //           padding: const EdgeInsets.symmetric(
+              //               horizontal: 11, vertical: 18),
+              //           decoration: BoxDecoration(
+              //               color: whiteFFFF,
+              //               borderRadius: BorderRadius.circular(24)),
+              //           child: Column(
+              //             crossAxisAlignment: CrossAxisAlignment.start,
+              //             children: [
+              //               Text_Widget(
+              //                 text: summaryData.agreementType.isNotEmpty?"${summaryData.agreementType[0] + summaryData.agreementType.substring(1).toLowerCase()} Agreement":"",
+              //                 // text: "New Agreement",
+              //                 fontSize: 15,
+              //                 color: blue3F9D,
+              //                 fontweight: wt500,
+              //               ),
+              //               sizedBoxHT10,
+              //               Consumer2<SalesManProvider,ServiceAgreementProviderForSalesMan>(
+              //                   builder: (context23,salesManPro,serviceProvider,child) {
+              //                     return InkWell(
+              //                       onTap: salesManPro.isLoadingAgreement?null:() async {
+              //                         salesManPro.agreementLoader(true);
+              //                         await ServiceAgreementsPdfExportInDb.shareServiceAgreementForCompletedSale(
+              //                           agreementType:summaryData.agreementType.isNotEmpty? summaryData.agreementType[0] + summaryData.agreementType.substring(1).toLowerCase():"",
+              //                           customerData: ServiceAgreementModelForSalesman.fromCustomerModel(customerData),
+              //                           serviceProvider: serviceProvider,
+              //                           totalAmount: summaryData.agreementPrice,
+              //                           userPhone: addedByPhone,
+              //                             context: context, summaryData: summaryData
+              //                         );
+              //                       },
+              //                       child: Container(
+              //                         height: height / 19,
+              //                         width: width,
+              //                         alignment: Alignment.center,
+              //                         decoration: BoxDecoration(
+              //                           color: Colors.white,
+              //                           borderRadius: BorderRadius.circular(10),
+              //                           border: Border.all(
+              //                               color: Colors.black, width: 0.5),
+              //                         ),
+              //                         child:salesManPro.isLoadingAgreement?const SizedBox(
+              //                             height: 18,
+              //                             width: 18,
+              //                             child: CircularProgressIndicator(color: blue2C3F,)):
+              //                         Row(
+              //                           mainAxisAlignment: MainAxisAlignment.center,
+              //                           children: [
+              //                             Image.asset(
+              //                               "assets/images/export.png",
+              //                               scale: 3,
+              //                             ),
+              //                             const SizedBox(
+              //                               width: 7,
+              //                             ),
+              //                             Text_Widget(
+              //                               text: "Share Agreement",
+              //                               fontSize: 13,
+              //                               fontweight: wt500,
+              //                             )
+              //                           ],
+              //                         ),
+              //                       ),
+              //                     );
+              //                   }
+              //               )
+              //             ],
+              //           ),
+              //         ):const SizedBox.shrink(),
+              //         Container(
+              //           margin: const EdgeInsets.only(top: 15),
+              //           padding: const EdgeInsets.symmetric(
+              //               horizontal: 11, vertical: 18),
+              //           decoration: BoxDecoration(
+              //               color: whiteFFFF,
+              //               borderRadius: BorderRadius.circular(24)),
+              //           child: Column(
+              //             crossAxisAlignment: CrossAxisAlignment.start,
+              //             children: [
+              //               Text_Widget(
+              //                 text: "Invoice",
+              //                 fontSize: 15,
+              //                 color: blue3F9D,
+              //                 fontweight: wt500,
+              //               ),
+              //               sizedBoxHT10,
+              //               Consumer2<SalesManProvider,ServiceAgreementProviderForSalesMan>(
+              //                   builder: (context23,salesManPro,serviceProvider,child) {
+              //                     return
+              //                       InkWell(
+              //                       onTap: salesManPro.isLoadingInvoice?null:() async {
+              //                         salesManPro.invoiceLoader(true);
+              //                         await ServiceAgreementsPdfExportInDb.downloadInvoiceForCompleteSale(
+              //                           agreementType: summaryData.agreementType.isNotEmpty?summaryData.agreementType[0] + summaryData.agreementType.substring(1).toLowerCase():'',
+              //                           customerData:customerData,
+              //                           totalAmount: summaryData.grandTotal,
+              //                           context: context,
+              //                           billId: summaryData.billId,
+              //                           summaryData: summaryData,
+              //                         );
+              //                       },
+              //                       child: Container(
+              //                         height: height / 19,
+              //                         width: width,
+              //                         alignment: Alignment.center,
+              //                         decoration: BoxDecoration(
+              //                           color: Colors.white,
+              //                           borderRadius: BorderRadius.circular(10),
+              //                           border: Border.all(
+              //                               color: Colors.black, width: 0.5),
+              //                         ),
+              //                         child:salesManPro.isLoadingInvoice? const SizedBox(
+              //                             height: 18,
+              //                             width: 18,
+              //                             child: CircularProgressIndicator(color: blue2C3F,)):
+              //                         Row(
+              //                           mainAxisAlignment: MainAxisAlignment.center,
+              //                           children: [
+              //                             Image.asset(
+              //                               "assets/images/export.png",
+              //                               scale: 3,
+              //                             ),
+              //                             const SizedBox(
+              //                               width: 7,
+              //                             ),
+              //                             Text_Widget(
+              //                               text: "Share Invoice",
+              //                               fontSize: 13,
+              //                               fontweight: wt500,
+              //                             )
+              //                           ],
+              //                         ),
+              //                       ),
+              //                     );
+              //                   }
+              //               )
+              //             ],
+              //           ),
+              //         ),
+              //       ],
+              //     );
+              //   }
+              // ),
+              // sizedBoxHT10,
+              // Container(
+              //   margin: const EdgeInsets.only(top: 16),
+              //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+              //   decoration: BoxDecoration(
+              //     color: whiteFFFF,
+              //     borderRadius: BorderRadius.circular(24),
+              //   ),
+              //   child: Column(
+              //     children: [
+              //       sizedBoxHT3,
+              //       Row(
+              //         children: [
+              //           Text_Widget(
+              //             text: 'Order Summary ',
+              //             fontSize: font14,
+              //             fontweight: wt500,
+              //           ),
+              //         ],
+              //       ),
+              //       sizedBoxHT5,
+              //       (summaryData.agreementType!="LOST"&&summaryData.agreementType!="CANCEL")? Row(
+              //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //         children: [
+              //           Text_Widget(
+              //             text: 'Water (${summaryData.dsrBottles})',
+              //             fontSize: font14,
+              //           ),
+              //           Text_Widget(
+              //             text:"${summaryData.customerPrice*summaryData.dsrBottles} AED",
+              //             fontSize: font14,
+              //           ),
+              //         ],
+              //       ):const SizedBox.shrink(),
+              //       summaryData.products.values.where((e)=>e.productCategory == "Pet Bottles").toList().isNotEmpty?
+              //       Padding(
+              //         padding: const EdgeInsets.only(top: 5),
+              //         child: Row(
+              //           children: [
+              //             Container(
+              //               padding: const EdgeInsets.symmetric(horizontal: 4),
+              //               decoration: BoxDecoration(
+              //                   color: blueF3FF,
+              //                   borderRadius: BorderRadius.circular(26)),
+              //               child: Text_Widget(
+              //                 text: 'Other Items',
+              //                 fontSize: font10,
+              //                 color: blue3F9D,
+              //               ),
+              //             ),
+              //           ],
+              //         ),
+              //       ):const SizedBox.shrink(),
+              //       summaryData.products.values.where((e)=>e.productCategory == "Pet Bottles").toList().isNotEmpty?
+              //       Padding(
+              //         padding: const EdgeInsets.only(top: 8),
+              //         child: ListView.builder(
+              //             itemCount:summaryData.products.values.where((e)=>e.productCategory == "Pet Bottles").length,
+              //             physics: const NeverScrollableScrollPhysics(),
+              //             shrinkWrap: true,
+              //             itemBuilder: (BuildContext context5,int index){
+              //               var item=summaryData.products.values.where((e)=>e.productCategory == "Pet Bottles").toSet().toList()[index];
+              //               return  Row(
+              //                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //                 children: [
+              //                   Text_Widget(
+              //                     text: '${item.productName}(${item.quantity})',
+              //                     fontSize: font13,
+              //                   ),
+              //                   Text_Widget(
+              //                     text: '${item.price*item.quantity} AED',
+              //                     fontSize: font13,
+              //                   )
+              //                 ],
+              //               );
+              //
+              //             }),
+              //       ):const SizedBox.shrink(),
+              //       summaryData.agreementType.isNotEmpty?
+              //       Padding(
+              //         padding: const EdgeInsets.only(top: 8),
+              //         child: Row(
+              //           children: [
+              //             Container(
+              //               padding: const EdgeInsets.symmetric(horizontal: 4),
+              //               decoration: BoxDecoration(
+              //                   color: blueF3FF,
+              //                   borderRadius: BorderRadius.circular(26)),
+              //               child: Text_Widget(
+              //                 text: '${capitalizeFirstLetter(summaryData.agreementType)} Agreement',
+              //                 fontSize: font10,
+              //                 color: blue3F9D,
+              //               ),
+              //             ),
+              //           ],
+              //         ),
+              //       ):const SizedBox.shrink(),
+              //       summaryData.fiveGallonBottle.deposit!=0?Padding(
+              //         padding: const EdgeInsets.only(top: 5),
+              //         child: Row(
+              //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //           children: [
+              //             Text_Widget(
+              //               text: 'Five Gallon - Deposit (${summaryData.fiveGallonBottle.deposit})',
+              //               fontSize: font13,
+              //             ),
+              //             Text_Widget(
+              //               text: '${summaryData.fiveGallonBottle.deposit*summaryData.fiveGallonBottle.depositPrice} AED',
+              //               fontSize: font13,
+              //             )
+              //           ],
+              //         ),
+              //       ):const SizedBox.shrink(),
+              //       summaryData.fiveGallonBottle.facility!=0?Padding(
+              //         padding: const EdgeInsets.only(top: 5),
+              //         child: Row(
+              //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //           children: [
+              //             Text_Widget(
+              //               text: 'Five Gallon - Facility (${summaryData.fiveGallonBottle.facility})',
+              //               fontSize: font13,
+              //             ),
+              //             Text_Widget(
+              //               // text: '0 AED',
+              //               text:summaryData.agreementType=="LOST"?summaryData.fiveGallonBottle.depositPrice.toString():"0 AED",
+              //               fontSize: font13,
+              //             )
+              //           ],
+              //         ),
+              //       ):const SizedBox.shrink(),
+              //       summaryData.products.values.where((e)=>e.productCategory == "Accessories").toList().isNotEmpty?
+              //       ListView.builder(
+              //           itemCount:summaryData.products.values.where((e)=>e.productCategory == "Accessories").length,
+              //           physics: const NeverScrollableScrollPhysics(),
+              //           shrinkWrap: true,
+              //           itemBuilder: (BuildContext context5,int index){
+              //             var item=summaryData.products.values.where((e)=>e.productCategory == "Accessories").toSet().toList()[index];
+              //             return  Padding(
+              //               padding: const EdgeInsets.only(top: 5),
+              //               child: Row(
+              //                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //                 children: [
+              //                   Text_Widget(
+              //                     text: '${item.productName}(${item.quantity})',
+              //                     fontSize: font13,
+              //                   ),
+              //                   Text_Widget(
+              //                     text: '${item.price*item.quantity} AED',
+              //                     fontSize: font13,
+              //                   )
+              //                 ],
+              //               ),
+              //             );
+              //
+              //           }):const SizedBox.shrink(),
+              //       const Divider(
+              //         color: grey9B9B,
+              //         thickness: 1,
+              //       ),
+              //       sizedBoxHT3,
+              //       Row(
+              //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //         children: [
+              //           Text_Widget(
+              //             text: 'Total ',
+              //             fontSize: font14,
+              //             fontweight: wt600,
+              //           ),
+              //           Text_Widget(
+              //             text: '${summaryData.grandTotal} AED',
+              //             fontSize: font14,
+              //             fontweight: wt600,
+              //           ),
+              //         ],
+              //       ),
+              //     ],
+              //   ),
+              // ),
+
               Consumer<SalesManProvider>(
-                builder: (context32,salesmanPro,child) {
-                  return Column(
-                    children: [
-                      summaryData.agreementType.isNotEmpty?
-                      Container(
-                        margin: const EdgeInsets.only(top: 15),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 11, vertical: 18),
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(24)),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                  builder: (context32, salesmanPro, child) {
+                    return ListView.builder(
+                      itemCount: summaryData.length,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context, index) {
+                        final summary = summaryData[index];
+                        return Column(
                           children: [
-                            Text_Widget(
-                              text: summaryData.agreementType.isNotEmpty?"${summaryData.agreementType[0] + summaryData.agreementType.substring(1).toLowerCase()} Agreement":"",
-                              // text: "New Agreement",
-                              fontSize: 15,
-                              color: blue3F9D,
-                              fontweight: wt500,
-                            ),
-                            sizedBoxHT10,
-                            Consumer2<SalesManProvider,ServiceAgreementProviderForSalesMan>(
-                                builder: (context23,salesManPro,serviceProvider,child) {
-                                  return InkWell(
-                                    onTap: salesManPro.isLoadingAgreement?null:() async {
-                                      salesManPro.agreementLoader(true);
-                                      await ServiceAgreementsPdfExportInDb.shareServiceAgreementForCompletedSale(
-                                        agreementType:summaryData.agreementType.isNotEmpty? summaryData.agreementType[0] + summaryData.agreementType.substring(1).toLowerCase():"",
-                                        customerData: ServiceAgreementModelForSalesman.fromCustomerModel(customerData),
-                                        serviceProvider: serviceProvider,
-                                        totalAmount: summaryData.agreementPrice,
-                                        userPhone: addedByPhone,
-                                          context: context, summaryData: summaryData
-                                      );
-                                    },
-                                    child: Container(
-                                      height: height / 19,
-                                      width: width,
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(
-                                            color: Colors.black, width: 0.5),
-                                      ),
-                                      child:salesManPro.isLoadingAgreement?const SizedBox(
-                                          height: 18,
-                                          width: 18,
-                                          child: CircularProgressIndicator(color: blue2C3F,)):
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Image.asset(
-                                            "assets/images/export.png",
-                                            scale: 3,
+                            // Agreement Section
+                            summary.agreementType.isNotEmpty
+                                ? Container(
+                              margin: const EdgeInsets.only(top: 15),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 11, vertical: 18),
+                              decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(24)),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                    text: summary.agreementType.isNotEmpty
+                                        ? "${summary.agreementType[0] + summary.agreementType.substring(1).toLowerCase()} Agreement"
+                                        : "",
+                                    fontSize: 15,
+                                    color: blue3F9D,
+                                    fontweight: wt500,
+                                  ),
+                                  sizedBoxHT10,
+                                  Consumer2<SalesManProvider, ServiceAgreementProviderForSalesMan>(
+                                      builder: (context23, salesManPro, serviceProvider, child) {
+                                        return InkWell(
+                                          onTap:(salesManPro.agreementLoadingStates[index]??false)
+                                              ? null
+                                              : () async {
+                                            salesManPro.agreementLoaderAt(index,true);
+                                            await ServiceAgreementsPdfExportInDb
+                                                .shareServiceAgreementForCompletedSale(
+                                              agreementType: summary.agreementType.isNotEmpty
+                                                  ? summary.agreementType[0] +
+                                                  summary.agreementType
+                                                      .substring(1)
+                                                      .toLowerCase()
+                                                  : "",
+                                              customerData:
+                                              ServiceAgreementModelForSalesman
+                                                  .fromCustomerModel(customerData),
+                                              serviceProvider: serviceProvider,
+                                              totalAmount: summary.agreementPrice,
+                                              userPhone: addedByPhone,
+                                              context: context,
+                                              summaryData: summary,
+                                            );
+                                            salesManPro.agreementLoaderAt(index,false);
+                                          },
+                                          child: Container(
+                                            height: height / 19,
+                                            width: width,
+                                            alignment: Alignment.center,
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius: BorderRadius.circular(10),
+                                              border: Border.all(
+                                                  color: Colors.black, width: 0.5),
+                                            ),
+                                            child:(salesManPro.agreementLoadingStates[index]??false)
+                                                ? const SizedBox(
+                                                height: 18,
+                                                width: 18,
+                                                child: CircularProgressIndicator(
+                                                    color: blue2C3F))
+                                                : Row(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Image.asset(
+                                                  "assets/images/export.png",
+                                                  scale: 3,
+                                                ),
+                                                const SizedBox(width: 7),
+                                                Text_Widget(
+                                                  text: "Share Agreement",
+                                                  fontSize: 13,
+                                                  fontweight: wt500,
+                                                )
+                                              ],
+                                            ),
                                           ),
-                                          const SizedBox(
-                                            width: 7,
-                                          ),
-                                          Text_Widget(
-                                            text: "Share Agreement",
-                                            fontSize: 13,
-                                            fontweight: wt500,
-                                          )
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                }
+                                        );
+                                      })
+                                ],
+                              ),
                             )
-                          ],
-                        ),
-                      ):const SizedBox.shrink(),
-                      Container(
-                        margin: const EdgeInsets.only(top: 15),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 11, vertical: 18),
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(24)),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text_Widget(
-                              text: "Invoice",
-                              fontSize: 15,
-                              color: blue3F9D,
-                              fontweight: wt500,
+                                : const SizedBox.shrink(),
+
+                            // Invoice Section
+                            Container(
+                              margin: const EdgeInsets.only(top: 15),
+                              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 18),
+                              decoration: BoxDecoration(
+                                  color: whiteFFFF, borderRadius: BorderRadius.circular(24)),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                    text: "Invoice",
+                                    fontSize: 15,
+                                    color: blue3F9D,
+                                    fontweight: wt500,
+                                  ),
+                                  sizedBoxHT10,
+                                  Consumer2<SalesManProvider, ServiceAgreementProviderForSalesMan>(
+                                      builder: (context23, salesManPro, serviceProvider, child) {
+                                        return InkWell(
+                                          onTap: (salesManPro.invoiceLoadingStates [index]??false)
+                                              ? null
+                                              : () async {
+                                            salesManPro.invoiceLoaderAt(index,true);
+                                            await ServiceAgreementsPdfExportInDb.downloadInvoiceForCompleteSale(
+                                              agreementType: summary.agreementType.isNotEmpty
+                                                  ? summary.agreementType[0] +
+                                                  summary.agreementType
+                                                      .substring(1)
+                                                      .toLowerCase()
+                                                  : '',
+                                              customerData: customerData,
+                                              totalAmount: summary.grandTotal,
+                                              context: context,
+                                              billId: summary.billId,
+                                              summaryData: summary,
+                                            );
+                                            salesManPro.invoiceLoaderAt(index,false);
+                                          },
+                                          child: Container(
+                                            height: height / 19,
+                                            width: width,
+                                            alignment: Alignment.center,
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius: BorderRadius.circular(10),
+                                              border: Border.all(color: Colors.black, width: 0.5),
+                                            ),
+                                            child:(salesManPro.invoiceLoadingStates [index]??false)
+                                            // salesManPro.isLoadingInvoice
+                                                ? const SizedBox(
+                                                height: 18,
+                                                width: 18,
+                                                child: CircularProgressIndicator(color: blue2C3F))
+                                                : Row(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Image.asset(
+                                                  "assets/images/export.png",
+                                                  scale: 3,
+                                                ),
+                                                const SizedBox(width: 7),
+                                                Text_Widget(
+                                                  text: "Share Invoice",
+                                                  fontSize: 13,
+                                                  fontweight: wt500,
+                                                )
+                                              ],
+                                            ),
+                                          ),
+                                        );
+                                      })
+                                ],
+                              ),
                             ),
+
                             sizedBoxHT10,
-                            Consumer2<SalesManProvider,ServiceAgreementProviderForSalesMan>(
-                                builder: (context23,salesManPro,serviceProvider,child) {
-                                  return
-                                    InkWell(
-                                    onTap: salesManPro.isLoadingInvoice?null:() async {
-                                      salesManPro.invoiceLoader(true);
-                                      await ServiceAgreementsPdfExportInDb.downloadInvoiceForCompleteSale(
-                                        agreementType: summaryData.agreementType.isNotEmpty?summaryData.agreementType[0] + summaryData.agreementType.substring(1).toLowerCase():'',
-                                        customerData:customerData,
-                                        totalAmount: summaryData.grandTotal,
-                                        context: context,
-                                        billId: summaryData.billId,
-                                        summaryData: summaryData,
-                                      );
-                                    },
-                                    child: Container(
-                                      height: height / 19,
-                                      width: width,
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(
-                                            color: Colors.black, width: 0.5),
+
+                            // Order Summary Section
+                            Container(
+                              margin: const EdgeInsets.only(top: 16),
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                              child: Column(
+                                children: [
+                                  sizedBoxHT3,
+                                  Row(
+                                    children: [
+                                      Text_Widget(
+                                        text: 'Order Summary ',
+                                        fontSize: font14,
+                                        fontweight: wt500,
                                       ),
-                                      child:salesManPro.isLoadingInvoice? const SizedBox(
-                                          height: 18,
-                                          width: 18,
-                                          child: CircularProgressIndicator(color: blue2C3F,)):
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Image.asset(
-                                            "assets/images/export.png",
-                                            scale: 3,
-                                          ),
-                                          const SizedBox(
-                                            width: 7,
-                                          ),
-                                          Text_Widget(
-                                            text: "Share Invoice",
-                                            fontSize: 13,
-                                            fontweight: wt500,
-                                          )
-                                        ],
+                                    ],
+                                  ),
+                                  sizedBoxHT5,
+
+                                  // Water Section
+                                  (summary.agreementType != "LOST" && summary.agreementType != "CANCEL")
+                                      ? Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: 'Water (${summary.dsrBottles})',
+                                        fontSize: font14,
                                       ),
+                                      Text_Widget(
+                                        text: "${summary.customerPrice * summary.dsrBottles} AED",
+                                        fontSize: font14,
+                                      ),
+                                    ],
+                                  )
+                                      : const SizedBox.shrink(),
+
+                                  // Pet Bottles Section
+                                  summary.products.values
+                                      .where((e) => e.productCategory == "Pet Bottles")
+                                      .toList()
+                                      .isNotEmpty
+                                      ? Padding(
+                                    padding: const EdgeInsets.only(top: 5),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                                          decoration: BoxDecoration(
+                                              color: blueF3FF,
+                                              borderRadius: BorderRadius.circular(26)),
+                                          child: Text_Widget(
+                                            text: 'Other Items',
+                                            fontSize: font10,
+                                            color: blue3F9D,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  );
-                                }
-                            )
+                                  )
+                                      : const SizedBox.shrink(),
+
+                                  summary.products.values
+                                      .where((e) => e.productCategory == "Pet Bottles")
+                                      .toList()
+                                      .isNotEmpty
+                                      ? Padding(
+                                    padding: const EdgeInsets.only(top: 8),
+                                    child: ListView.builder(
+                                        itemCount: summary.products.values
+                                            .where((e) => e.productCategory == "Pet Bottles")
+                                            .length,
+                                        physics: const NeverScrollableScrollPhysics(),
+                                        shrinkWrap: true,
+                                        itemBuilder: (BuildContext context5, int index) {
+                                          var item = summary.products.values
+                                              .where((e) => e.productCategory == "Pet Bottles")
+                                              .toSet()
+                                              .toList()[index];
+                                          return Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text_Widget(
+                                                text: '${item.productName}(${item.quantity})',
+                                                fontSize: font13,
+                                              ),
+                                              Text_Widget(
+                                                text: '${item.price * item.quantity} AED',
+                                                fontSize: font13,
+                                              )
+                                            ],
+                                          );
+                                        }),
+                                  )
+                                      : const SizedBox.shrink(),
+
+                                  // Agreement Type Section
+                                  summary.agreementType.isNotEmpty
+                                      ? Padding(
+                                    padding: const EdgeInsets.only(top: 8),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                                          decoration: BoxDecoration(
+                                              color: blueF3FF,
+                                              borderRadius: BorderRadius.circular(26)),
+                                          child: Text_Widget(
+                                            text: '${capitalizeFirstLetter(summary.agreementType)} Agreement',
+                                            fontSize: font10,
+                                            color: blue3F9D,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                      : const SizedBox.shrink(),
+
+                                  // Five Gallon Deposit
+                                  summary.fiveGallonBottle.deposit != 0
+                                      ? Padding(
+                                    padding: const EdgeInsets.only(top: 5),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text: 'Five Gallon - Deposit (${summary.fiveGallonBottle.deposit})',
+                                          fontSize: font13,
+                                        ),
+                                        Text_Widget(
+                                          text: '${summary.fiveGallonBottle.deposit * summary.fiveGallonBottle.depositPrice} AED',
+                                          fontSize: font13,
+                                        )
+                                      ],
+                                    ),
+                                  )
+                                      : const SizedBox.shrink(),
+
+                                  // Five Gallon Facility
+                                  summary.fiveGallonBottle.facility != 0
+                                      ? Padding(
+                                    padding: const EdgeInsets.only(top: 5),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text: 'Five Gallon - Facility (${summary.fiveGallonBottle.facility})',
+                                          fontSize: font13,
+                                        ),
+                                        Text_Widget(
+                                          text: summary.agreementType == "LOST"
+                                              ? summary.fiveGallonBottle.depositPrice.toString()
+                                              : "0 AED",
+                                          fontSize: font13,
+                                        )
+                                      ],
+                                    ),
+                                  )
+                                      : const SizedBox.shrink(),
+
+                                  // Accessories Section
+                                  summary.products.values
+                                      .where((e) => e.productCategory == "Accessories")
+                                      .toList()
+                                      .isNotEmpty
+                                      ? ListView.builder(
+                                      itemCount: summary.products.values
+                                          .where((e) => e.productCategory == "Accessories")
+                                          .length,
+                                      physics: const NeverScrollableScrollPhysics(),
+                                      shrinkWrap: true,
+                                      itemBuilder: (BuildContext context5, int index) {
+                                        var item = summary.products.values
+                                            .where((e) => e.productCategory == "Accessories")
+                                            .toSet()
+                                            .toList()[index];
+                                        return Padding(
+                                          padding: const EdgeInsets.only(top: 5),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text_Widget(
+                                                text: '${item.productName}(${item.quantity})',
+                                                fontSize: font13,
+                                              ),
+                                              Text_Widget(
+                                                text: '${item.price * item.quantity} AED',
+                                                fontSize: font13,
+                                              )
+                                            ],
+                                          ),
+                                        );
+                                      })
+                                      : const SizedBox.shrink(),
+
+                                  const Divider(
+                                    color: grey9B9B,
+                                    thickness: 1,
+                                  ),
+                                  sizedBoxHT3,
+
+                                  // Total Section
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: 'Total ',
+                                        fontSize: font14,
+                                        fontweight: wt600,
+                                      ),
+                                      Text_Widget(
+                                        text: '${summary.grandTotal} AED',
+                                        fontSize: font14,
+                                        fontweight: wt600,
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // Add some spacing between each summary item
+                            if (index < summaryData.length - 1) const SizedBox(height: 20),
                           ],
-                        ),
-                      ),
-                    ],
-                  );
-                }
+                        );
+                      },
+                    );
+                  }
               ),
-              sizedBoxHT10,
-              Container(
-                margin: const EdgeInsets.only(top: 16),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: Column(
-                  children: [
-                    sizedBoxHT3,
-                    Row(
-                      children: [
-                        Text_Widget(
-                          text: 'Order Summary ',
-                          fontSize: font14,
-                          fontweight: wt500,
-                        ),
-                      ],
-                    ),
-                    sizedBoxHT5,
-                    (summaryData.agreementType!="LOST"&&summaryData.agreementType!="CANCEL")? Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: 'Water (${summaryData.dsrBottles})',
-                          fontSize: font14,
-                        ),
-                        Text_Widget(
-                          text:"${summaryData.customerPrice*summaryData.dsrBottles} AED",
-                          fontSize: font14,
-                        ),
-                      ],
-                    ):const SizedBox.shrink(),
-                    summaryData.products.values.where((e)=>e.productCategory == "Pet Bottles").toList().isNotEmpty?
-                    Padding(
-                      padding: const EdgeInsets.only(top: 5),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            decoration: BoxDecoration(
-                                color: blueF3FF,
-                                borderRadius: BorderRadius.circular(26)),
-                            child: Text_Widget(
-                              text: 'Other Items',
-                              fontSize: font10,
-                              color: blue3F9D,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ):const SizedBox.shrink(),
-                    summaryData.products.values.where((e)=>e.productCategory == "Pet Bottles").toList().isNotEmpty?
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: ListView.builder(
-                          itemCount:summaryData.products.values.where((e)=>e.productCategory == "Pet Bottles").length,
-                          physics: const NeverScrollableScrollPhysics(),
-                          shrinkWrap: true,
-                          itemBuilder: (BuildContext context5,int index){
-                            var item=summaryData.products.values.where((e)=>e.productCategory == "Pet Bottles").toSet().toList()[index];
-                            return  Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: '${item.productName}(${item.quantity})',
-                                  fontSize: font13,
-                                ),
-                                Text_Widget(
-                                  text: '${item.price*item.quantity} AED',
-                                  fontSize: font13,
-                                )
-                              ],
-                            );
-
-                          }),
-                    ):const SizedBox.shrink(),
-                    summaryData.agreementType.isNotEmpty?
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            decoration: BoxDecoration(
-                                color: blueF3FF,
-                                borderRadius: BorderRadius.circular(26)),
-                            child: Text_Widget(
-                              text: '${capitalizeFirstLetter(summaryData.agreementType)} Agreement',
-                              fontSize: font10,
-                              color: blue3F9D,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ):const SizedBox.shrink(),
-                    summaryData.fiveGallonBottle.deposit!=0?Padding(
-                      padding: const EdgeInsets.only(top: 5),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text_Widget(
-                            text: 'Five Gallon - Deposit (${summaryData.fiveGallonBottle.deposit})',
-                            fontSize: font13,
-                          ),
-                          Text_Widget(
-                            text: '${summaryData.fiveGallonBottle.deposit*summaryData.fiveGallonBottle.depositPrice} AED',
-                            fontSize: font13,
-                          )
-                        ],
-                      ),
-                    ):const SizedBox.shrink(),
-                    summaryData.fiveGallonBottle.facility!=0?Padding(
-                      padding: const EdgeInsets.only(top: 5),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text_Widget(
-                            text: 'Five Gallon - Facility (${summaryData.fiveGallonBottle.facility})',
-                            fontSize: font13,
-                          ),
-                          Text_Widget(
-                            // text: '0 AED',
-                            text:summaryData.agreementType=="LOST"?summaryData.fiveGallonBottle.depositPrice.toString():"0 AED",
-                            fontSize: font13,
-                          )
-                        ],
-                      ),
-                    ):const SizedBox.shrink(),
-                    summaryData.products.values.where((e)=>e.productCategory == "Accessories").toList().isNotEmpty?
-                    ListView.builder(
-                        itemCount:summaryData.products.values.where((e)=>e.productCategory == "Accessories").length,
-                        physics: const NeverScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        itemBuilder: (BuildContext context5,int index){
-                          var item=summaryData.products.values.where((e)=>e.productCategory == "Accessories").toSet().toList()[index];
-                          return  Padding(
-                            padding: const EdgeInsets.only(top: 5),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: '${item.productName}(${item.quantity})',
-                                  fontSize: font13,
-                                ),
-                                Text_Widget(
-                                  text: '${item.price*item.quantity} AED',
-                                  fontSize: font13,
-                                )
-                              ],
-                            ),
-                          );
-
-                        }):const SizedBox.shrink(),
-                    const Divider(
-                      color: grey9B9B,
-                      thickness: 1,
-                    ),
-                    sizedBoxHT3,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: 'Total ',
-                          fontSize: font14,
-                          fontweight: wt600,
-                        ),
-                        Text_Widget(
-                          text: '${summaryData.grandTotal} AED',
-                          fontSize: font14,
-                          fontweight: wt600,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+              sizedBoxHT30,
               // sizedBoxHT20,
               // PrimaryButtonWithIcon_Widget(
               //     text: 'Scan Barcode and Redeem',
@@ -404,6 +815,81 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
           ),
         ),
       ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+          builder: (context12,salesmanPro,salesmanHomePro,child) {
+          return Container(
+            height: 45,
+            width: width,
+            margin: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius:BorderRadius.circular(25),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  spreadRadius: 1,
+                  blurRadius: 3,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+            ),
+            child: ElevatedButton(
+              onPressed: () async {
+                salesmanPro.toggleDismiss();
+                salesmanPro.clearExtraAgreementControllers();
+                salesmanPro.clearReturnControllers();
+                salesmanPro.clearLostControllers();
+                salesmanPro.clearCancelAgreement();
+                salesmanPro.clearSaleDetailsControllers();
+                salesmanPro.notifyAgreementPdf(false);
+                var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId);
+                if (customerDetailsModel != null) {
+                  salesExecutivePro.clearQrControllers();
+                  salesmanPro.showOtherProducts(customerDetailsModel);
+                  salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                  salesmanPro.notifySalesShowCount(customerDetailsModel);
+                  print("pssssssssssssssssss : "+from);
+                  if(from!='salesman'&&from!='driver')  {
+                    callNext(
+                      SalesDetailsScreen(
+                        customerData: customerDetailsModel,
+                        addedByPhone: addedByPhone,
+                        addedById: addedById,
+                        addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: '',
+                      ),
+                      context,
+                    );
+                  }}
+                else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Customer details not found')),
+                  );
+                }
+
+              },
+              style: ElevatedButton.styleFrom(
+                  side: BorderSide(color: violet3F9D),
+                backgroundColor: Colors.white,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                elevation: 0,
+              ),
+              child: const Text(
+                'Sale Again',
+                style: TextStyle(
+                  fontSize: 16,
+                   color: violet3F9D,
+                  fontFamily: "Poppins",
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          );
+        }
+      ) ,
     );
   }
 

@@ -304,6 +304,12 @@ class SalesManProvider extends ChangeNotifier{
           await db.collection("CUSTOMERS").doc(customerData.customerId).set({"CUSTOMER_STATUS":"INACTIVE","INACTIVE_DATE":DateTime.now()},SetOptions(merge: true));
         }
       }
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      final prefs = await SharedPreferences.getInstance();
+      String? route = prefs.getString('route');
+      fetchRequiredBottlesForPendingBuilding(firstDate,endDate,route!);
     }
 
 
@@ -369,6 +375,7 @@ notifyListeners();
      notifyListeners();
      return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
    }
+
    Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate,String routeNumber) async {
      buildingCustomersCount=0;
      filterSalesBuildingsData = await fetchCompletedBuildingFloorEnquiry(startDate,endDate,routeNumber);
@@ -422,30 +429,56 @@ notifyListeners();
      // Return only customers that don't have bill records
      return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
    }
-   Future<void> fetchCancelledForBuilding (var startDate,var endDate) async {
+   Future<void> fetchCancelledForBuilding (var startDate,var endDate,String routeNumber) async {
      buildingCustomersCount=0;
-     filterSalesBuildingsData = await fetchCancelledBuildingFloorEnquiry(startDate,endDate);
+     filterSalesBuildingsData = await fetchCancelledBuildingFloorEnquiry(startDate,endDate,routeNumber);
      buildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
          return floorTotal + floor.enquiries.length;});})?? 0;
      notifyListeners();
    }
-   Future<BuildingsData> fetchCancelledBuildingFloorEnquiry(var startDate,var endDate) async {
+
+   Future<BuildingsData> fetchCancelledBuildingFloorEnquiry(DateTime startDate, DateTime endDate,String routeNumber) async {
      isBuildingLoad = true;
      notifyListeners();
-     final querySnapshot = await db.collection('BILLS').where("STATUS",isEqualTo:"CANCELLED")
+
+     // Step 1: Fetch all CANCELLED bills within date range
+     final querySnapshot = await db
+         .collection('BILLS')
+         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+         .where("STATUS", isEqualTo: "CANCELLED")
          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
-     List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
-       Map<String, dynamic> data = doc.data();
-       data['id'] = doc.id; // Add the document ID
-       return data;
-     }).toList();
+         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+         .get();
+
+     List<Map<String, dynamic>> filteredData = [];
+
+     // Step 2: Check for corresponding COMPLETED bills for same CUSTOMER_ID
+     for (var doc in querySnapshot.docs) {
+       final data = doc.data();
+       final customerId = data["CUSTOMER_ID"];
+
+       final completedQuery = await db
+           .collection('BILLS')
+           .where("CUSTOMER_ID", isEqualTo: customerId)
+           .where("STATUS", isEqualTo: "COMPLETED")
+           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+           .get();
+
+       if (completedQuery.docs.isEmpty) {
+         data['id'] = doc.id;
+         filteredData.add(data);
+       }
+     }
+
      isBuildingLoad = false;
      notifyListeners();
-     return BuildingsData.fromEnquiries(rawData,[]);
 
+     return BuildingsData.fromEnquiries(filteredData, []);
    }
+
+
    shareToDriverSalesBuildings(String buildingId,String buildingName,) async {
      HashMap<String, Object> shareMap = HashMap();
      final userData = await getUserData();
@@ -800,29 +833,30 @@ bool customerDetailsLoading=false;
      }
    }
 
-   Future<SummaryDetailsModel?> getCompletedSalesSummaryDetails(String customerId,var startDate,var endDate) async {
+   Future<List<SummaryDetailsModel>> fetchBillsForCustomer({
+     required String customerId,
+     required DateTime startDate,
+     required DateTime endDate,
+   }) async {
      try {
-       debugPrint('Fetching details for Customer ID: $customerId');
-       final querySnapshot = await db
+       final snapshot = await db
            .collection("BILLS")
            .where('CUSTOMER_ID', isEqualTo: customerId)
-           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+           .where('STATUS', isEqualTo: "COMPLETED")
+           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+           .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
            .get();
-       if (querySnapshot.docs.isNotEmpty) {
-         debugPrint('Customer with ID $customerId exists');
-         // Get the first document (or loop through all if needed)
-         final doc = querySnapshot.docs.first;
-         return SummaryDetailsModel.fromMap(doc.data(), doc.id);
-       } else {
-         debugPrint('Customer with ID $customerId does not exist');
-         return null;
-       }
+       List<SummaryDetailsModel> bills = snapshot.docs
+           .map((doc) => SummaryDetailsModel.fromMap(doc.data(),doc.id))
+           .toList();
+       bills.sort((b, a) => a.addedDate.compareTo(b.addedDate));
+       return bills;
      } catch (e) {
-       debugPrint('Error fetching customer details: $e');
-       return null;
+       print("Error: $e");
+       return [];
      }
    }
+
 
    Future<void> fetchSalesCompletedDetails(BuildContext context, String customerId, String addedByPhone, String addedById, String addedByName) async {
      try {
@@ -835,15 +869,16 @@ bool customerDetailsLoading=false;
          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Customer details not found')));
          return;
        }
-       final completedDetails = await getCompletedSalesSummaryDetails(customerId, firstDate, endDate);
-       if (completedDetails != null) {
+       final completedDetails = await fetchBillsForCustomer(customerId: customerId, startDate: firstDate, endDate: endDate);
+       if (completedDetails.isNotEmpty) {
+         clearLoadingStates();
          toggleDismiss();
          callNext(
            CompletedSalesDetailsScreen(
              addedByPhone: addedByPhone,
              addedById: addedById,
              addedByName: addedByName,
-             customerData: customerDetailsModel, summaryData: completedDetails,
+             customerData: customerDetailsModel, summaryData: completedDetails, from: '',
            ),
            context,
          );
@@ -982,11 +1017,28 @@ bool isLoadingInvoice=false;
     isLoadingInvoice=value;
     notifyListeners();
   }
+   void clearLoadingStates() {
+     agreementLoadingStates.clear();
+     invoiceLoadingStates.clear();
+     notifyListeners();
+   }
    bool isLoadingAgreement=false;
   agreementLoader(bool value){
     isLoadingAgreement=value;
     notifyListeners();
   }
+   Map<int, bool> agreementLoadingStates = {};
+   Map<int, bool> invoiceLoadingStates = {};
+
+   void agreementLoaderAt(int index, bool loading) {
+     agreementLoadingStates[index] = loading;
+     notifyListeners();
+   }
+
+   void invoiceLoaderAt(int index, bool loading) {
+     invoiceLoadingStates[index] = loading;
+     notifyListeners();
+   }
    Future<void> fetchPhoneOrderCompletedDetails(BuildContext context, String customerId,String phoneOrderId, String addedByPhone, String addedById, String addedByName) async {
      try {
        ServiceAgreementProviderForSalesMan serviceProvider=Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
@@ -999,15 +1051,16 @@ print("njcfncnsnfncdnu : "+customerId);
          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Customer details not found')));
          return;
        }
-       final completedDetails = await getCompletedPhoneOrderSummaryDetails(phoneOrderId, firstDate, endDate);
-       if (completedDetails != null) {
+       final completedDetails = await fetchBillsForCustomer(customerId: customerId, startDate: firstDate, endDate: endDate);
+       if (completedDetails.isNotEmpty) {
          toggleDismiss();
+         clearLoadingStates();
          callNext(
            CompletedSalesDetailsScreen(
              addedByPhone: addedByPhone,
              addedById: addedById,
              addedByName: addedByName,
-             customerData: customerDetailsModel, summaryData: completedDetails,
+             customerData: customerDetailsModel, summaryData: completedDetails, from: '',
            ),
            context,
          );
@@ -1574,7 +1627,11 @@ notifyAgreementPdf(bool value){
        DateTime firstDate = DateTime(day.year, day.month, day.day);
        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
        updateHomeDate(DateFormat('E,dd MMM').format(day),day);
-       fetchRequiredBottlesForPendingBuilding(firstDate,endDate,customerData.route);
+
+       // fetchRequiredBottlesForPendingBuilding(firstDate,endDate,customerData.route);
+       fetchRequiredBottlesForPendingBuilding(firstDate,endDate,userData["route"] ?? "");
+       fetchCancelledForBuilding(firstDate,endDate,userData["route"] ?? "");
+       fetchRequiredBottlesForCompleteBuilding(firstDate,endDate,userData["route"] ?? "");
        debugPrint("Sales added successfully for customer: ${customerData.customerId}");
        loadingSales(false);
        notifyListeners();
@@ -2883,7 +2940,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
              (productMap["STOCK"] ?? 0) as int,
            ));
          }
-
+         print("entered to checkStockAvailable    .. ${productStockListForRoute.length}");
          notifyListeners();
        } else {
          productStockListForRoute.clear();
@@ -2894,33 +2951,46 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        print("Error checking stock availability: $e");
      }
    }
+
    Future<bool> checkStockAndShowAlert(BuildContext context) async {
 
-     if (!petBottlesWithTissueList.any((p) => p.productId == '1747818474929')) {
-       petBottlesWithTissueList.add(
-         ProductModel(
-           '1747818474929',
-           '',
-           'Filled Five Gallon Bottle',
-           20.0,
-           dsrSaleCount,
-           true,
-           '',
-           '',
-           0,
-           0,
-           '',
-         ),
-       );
-     }
+     petBottlesWithTissueList.add(
+       ProductModel(
+         '1747818474929',
+         '',
+         'Filled Five Gallon Bottle',
+         20.0,
+         dsrSaleCount,
+         true,
+         '',
+         '',
+         0,
+         0,
+         '',
+       ),
+     );
      List<String> insufficientMessages = [];
-     for (var product in petBottlesWithTissueList) {
+     print("Product stock list length: ${productStockListForRoute.length}");
+
+     // Get products with sales count > 0, removing duplicates properly
+     List<ProductModel> productsToCheck = petBottlesWithTissueList
+         .where((e) => e.salesCount > 0)
+         .toList();
+
+     // Remove duplicates by productId if needed
+     Map<String, ProductModel> uniqueProducts = {};
+     for (var product in productsToCheck) {
+       uniqueProducts[product.productId] = product;
+     }
+
+     for (var product in uniqueProducts.values) {
        final stock = productStockListForRoute.firstWhere(
              (s) => s.productId == product.productId,
          orElse: () => ProductStockModel("", "", "", "", 0),
        );
 
        int remainingStock = stock.stockCount - product.salesCount;
+       print("Product: ${product.productName}, Remaining stock: $remainingStock");
 
        if (remainingStock < 0) {
          insufficientMessages.add(
@@ -2929,21 +2999,15 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        }
      }
 
-     if (insufficientMessages.isNotEmpty) {
-       final message = "Insufficient stock:\n${insufficientMessages.join('\n')}";
+     print("Insufficient messages count: ${insufficientMessages.length}");
 
-       ScaffoldMessenger.of(context).showSnackBar(
-         SnackBar(
-           content: Text(message),
-           backgroundColor: Colors.orange,
-           duration: const Duration(seconds: 7),
-         ),
-       );
+     if (insufficientMessages.isNotEmpty) {
        return false;
      }
 
      return true;
    }
+
    Future<void> decrementInStocks(String routeId) async {
      print("routeNumber 2222  : $routeId");
      try {
