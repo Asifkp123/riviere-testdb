@@ -65,7 +65,7 @@ class PaginationProvider extends ChangeNotifier {
   }
 
 
-  void adjustPageForEnquiries(List<EnquiryModel> enquiries) {
+  void adjustPageForEnquiries(List<AdminEnquiryModel> enquiries) {
     print('Adjusting page for enquiries: length=${enquiries.length}, currentPage: $_currentPage');
     if (enquiries.isEmpty && _currentPage != 1) {
       _currentPage = 1;
@@ -83,7 +83,7 @@ class PaginationProvider extends ChangeNotifier {
     }
   }
 
-  List<EnquiryModel> getPaginatedEnquiries(List<EnquiryModel> enquiries) {
+  List<AdminEnquiryModel> getPaginatedEnquiries(List<AdminEnquiryModel> enquiries) {
     print('getPaginatedEnquiries: Current Page: $_currentPage, Items per Page: $_itemsPerPage, Enquiries Length: ${enquiries.length}');
 
     if (enquiries.isEmpty) {

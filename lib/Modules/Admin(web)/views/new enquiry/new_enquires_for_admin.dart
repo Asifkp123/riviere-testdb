@@ -112,19 +112,19 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                     unSelectedTextColor: grey5454,
                                     items: [
                                       FilterItem(name: 'All',
-                                          count: adminController.enquiriesList
+                                          count: adminController.adminenquiriesList
                                               .length),
                                       FilterItem(name: 'Abu Dhabi',
-                                          count: adminController.enquiriesList
+                                          count: adminController.adminenquiriesList
                                               .length),
                                       FilterItem(name: 'Dubai',
-                                          count: adminController.enquiriesList
+                                          count: adminController.adminenquiriesList
                                               .length),
                                       FilterItem(name: 'Ajman',
-                                          count: adminController.enquiriesList
+                                          count: adminController.adminenquiriesList
                                               .length),
                                       FilterItem(name: 'Al Ain',
-                                          count: adminController.enquiriesList
+                                          count: adminController.adminenquiriesList
                                               .length),
                                     ],
                                     onItemSelected: (item) {
@@ -561,7 +561,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
   Widget getContentForSelectedCategory(BuildContext context, String category, double width) {
     final adminController = Provider.of<AdminWebProvider>(context);
     final paginationProvider = Provider.of<PaginationProvider>(context);
-    final paginatedEnquiries = paginationProvider.getPaginatedEnquiries(adminController.filterEnquiriesList);
+    final paginatedEnquiries = paginationProvider.getPaginatedEnquiries(adminController.filteradminEnquiriesList);
 
     print('getContentForSelectedCategory called with category: $category');
 
@@ -585,7 +585,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
     return Consumer<PaginationProvider>(
       builder: (context, paginationProvider, child) {
         final adminController = Provider.of<AdminWebProvider>(context);
-        final int totalItems = adminController.filterEnquiriesList.length;
+        final int totalItems = adminController.filteradminEnquiriesList.length;
         final int itemsPerPage = 10;
         final int totalPages = (totalItems / itemsPerPage).ceil();
         final int currentPage = paginationProvider.currentPage;

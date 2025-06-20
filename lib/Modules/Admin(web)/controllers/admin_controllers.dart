@@ -1474,42 +1474,29 @@ class AdminProvider with ChangeNotifier {
   }
 
   // Delete zone
-  Future<void> deleteZonesForAdmin(BuildContext context, String zoneId, String delBy) async {
-  try {
-  DocumentSnapshot value = await db.collection("ZONES").doc(zoneId).get();
+  void deleteZoneForAdmin(BuildContext context, String locId, String delBy) async {
+    DocumentSnapshot value = await db.collection("ZONES").doc(locId).get();
 
-  if (value.exists) {
-  Map<String, dynamic> delZone = Map.from(value.data() as Map);
-  delZone["DELETED_BY"] = delBy;
-  delZone["DELETED_TIME"] = DateTime.now();
+    if (value.exists) {
+      Map<String, dynamic> delzone =
+      Map<String, dynamic>.from(value.data() as Map);
+      delzone["DELETED_BY"] = delBy;
+      delzone["DELETED_TIME"] = DateTime.now();
 
-  WriteBatch batch = db.batch();
-  batch.set(db.collection("DELETED_ZONES").doc(zoneId), delZone);
-  batch.delete(db.collection("ZONES").doc(zoneId));
-  await batch.commit();
+      // Start a batch write to ensure atomicity
+      WriteBatch batch = db.batch();
+      batch.set(db.collection("DELETED_ZONES").doc(locId), delzone);
+      batch.delete(db.collection("ZONES").doc(locId));
+      await batch.commit();
 
-  // Update local lists
-  zoneModelList.removeWhere((zone) => zone.zoneId == zoneId);
-  ZoneSearch(searchControllerZones.text); // Re-apply filter
-  getZonesForAdmin();
-  notifyListeners();
+      // Update local lists immediately
+      zoneModelList
+          .removeWhere((location) => location.zoneId == locId);
+      filteredZoneModelList
+          .removeWhere((location) => location.zoneId == locId);
 
-  ScaffoldMessenger.of(context).showSnackBar(
-  SnackBar(
-  content: Text("Zone deleted successfully"),
-  backgroundColor: Colors.green,
-  ),
-  );
-  }
-  } catch (e) {
-  print('Error deleting zone: $e');
-  ScaffoldMessenger.of(context).showSnackBar(
-  SnackBar(
-  content: Text("Error: $e"),
-  backgroundColor: Colors.red,
-  ),
-  );
-  }
+      notifyListeners();
+    }
   }
 
   // Edit zone
