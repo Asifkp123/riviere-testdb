@@ -241,11 +241,13 @@ class AuthProviderForSalesMan with ChangeNotifier {
        staffRegionId= map["STAFF_REGION_ID"]??"";
       staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
       staffEmployeeId= map["STAFF_EMPLOYEE_ID"]??"";
+     String staffSection= map["SECTION"]??"";
+     print("salesman section : $staffSection");
       prefs.setString('userId', staffId);
       prefs.setString('userName', staffName);
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
-      prefs.setString('regionId', staffRegionId);
+      prefs.setString('section', staffSection);
       await prefs.setStringList('routeId', staffRouteId);
       prefs.setString('job_role', map["STAFF_JOB_ROLE"]??"");
 
@@ -293,7 +295,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
           await salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
           salesmanHomeProvider.toggleModeBuildingList();
          await salesManProvider.fetchPetBottlesAndTissue();
-          salesManProvider.fetchRequiredBottlesForPendingBuilding(firstDate,endDate,staffRoute);
+          salesManProvider.fetchRequiredBottlesForPendingBuilding(firstDate,endDate,staffRoute,staffSection);
       salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsRouteWise(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsFloorsWise(staffRegionId,staffRoute);

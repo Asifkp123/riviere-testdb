@@ -64,6 +64,7 @@ class CustomerDetailsModel {
   int dsrBottles;
   final DateTime? lastServiceDate;
   final DateTime? inActiveDate;
+  final String? section;
 
   CustomerDetailsModel({
     required this.addedByName,
@@ -126,6 +127,7 @@ class CustomerDetailsModel {
     this.dsrBottles = 0,
     this.lastServiceDate,
     this.inActiveDate,
+     this.section,
   });
 
   factory CustomerDetailsModel.fromAgreement(ServiceAgreementModelForSalesman order) {
@@ -252,7 +254,8 @@ class CustomerDetailsModel {
       dsrBottles: 1,
       regionId: 'R1739871714485000',
       lastServiceDate: DateTime.now(),
-      inActiveDate:DateTime.now()
+      inActiveDate:DateTime.now(),
+      section: "Section A"
     );
   }
 
@@ -318,6 +321,7 @@ class CustomerDetailsModel {
     int? dsrBottles,
     DateTime? lastServiceDate,
     DateTime? inActiveDate,
+    final String? section,
   }) {
     return CustomerDetailsModel(
       addedByName: addedByName ?? this.addedByName,
@@ -380,6 +384,7 @@ class CustomerDetailsModel {
       dsrBottles: dsrBottles ?? this.dsrBottles,
       lastServiceDate: lastServiceDate ?? this.lastServiceDate,
       inActiveDate:lastServiceDate ?? this.lastServiceDate,
+      section: section?? this.section
     );
   }
 
@@ -510,6 +515,7 @@ class CustomerDetailsModel {
       inActiveDate: lastServiceDate != null
           ? DateTime.fromMillisecondsSinceEpoch(lastServiceDate!.millisecondsSinceEpoch)
           : null,
+      section: section
     );
   }
 
@@ -643,7 +649,8 @@ class CustomerDetailsModel {
       dsrBottles:(map["DSR_BOTTLES"]??0).toInt(),
       regionId:  map['REGION_ID'] ?? '',
       lastServiceDate:  map['LAST_SERVICE_DATE'] != null ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate():null,
-      inActiveDate:  map['INACTIVE_DATE'] != null ? (map['INACTIVE_DATE'] as Timestamp).toDate():null
+      inActiveDate:  map['INACTIVE_DATE'] != null ? (map['INACTIVE_DATE'] as Timestamp).toDate():null,
+      section: map["SECTION"]??""
     );
   }
 
@@ -717,6 +724,7 @@ class CustomerDetailsModel {
       'INACTIVE_DATE':  inActiveDate != null
     ? Timestamp.fromDate(inActiveDate!)
         : FieldValue.serverTimestamp(),
+      "SECTION":section
     };
   }
 }

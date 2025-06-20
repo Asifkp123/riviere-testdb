@@ -119,8 +119,6 @@ class _OrderCancellationForSalesmanState extends State<OrderCancellationForSales
               builder: (context32,salesmanPro,child) {
                 return PrimaryButton_Widget(text: 'Continue',
                   onPressed: () {
-                  print("widget.userDesignation : "+widget.userDesignation);
-                  print("widget.fromWhere : "+widget.fromWhere);
                     showDialog(
                       barrierDismissible:true,
                       context: context,

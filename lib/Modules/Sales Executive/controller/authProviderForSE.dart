@@ -679,7 +679,6 @@ userAuthorizedForSE(phoneNumber, context);
       appVersion=buildNumber;
       print(appVersion.toString()+"edfesappversion");
 
-
       notifyListeners();
     });
 

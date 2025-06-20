@@ -114,20 +114,20 @@ Widget buildDropdownField(
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(30),
       color: Colors.white,
-      border: Border.all(color: const Color(0xFF9B9B9B)),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withOpacity(0.1),
-          blurRadius: 4,
-          offset: const Offset(0, 2),
-        ),
-        BoxShadow(
-          color: Colors.black.withOpacity(0.2),
-          blurRadius: 6,
-          spreadRadius: -0.25,
-          offset: const Offset(0, 4),
-        ),
-      ],
+      border: Border.all(color: const Color(0xFF9B9B9B),width: 1),
+      // boxShadow: [
+      //   BoxShadow(
+      //     color: Colors.black.withOpacity(0.1),
+      //     blurRadius: 4,
+      //     offset: const Offset(0, 2),
+      //   ),
+      //   BoxShadow(
+      //     color: Colors.black.withOpacity(0.2),
+      //     blurRadius: 6,
+      //     spreadRadius: -0.25,
+      //     offset: const Offset(0, 4),
+      //   ),
+      // ],
     ),
     child: Row(
       children: [
@@ -143,6 +143,7 @@ Widget buildDropdownField(
                     style: TextStyle(
                       fontSize: fontSize,
                       color: Colors.black,
+                      fontWeight: FontWeight.w400
                     ),
                   ),
                   value: selectedValue,
@@ -161,6 +162,7 @@ Widget buildDropdownField(
                         style: TextStyle(
                           fontSize: fontSize,
                           color: Colors.black,
+                          fontWeight: FontWeight.w400
                         ),
                       ),
                     );
@@ -190,20 +192,20 @@ Widget buildProductDropdownField(
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(30),
       color: Colors.white,
-      border: Border.all(color: const Color(0xFF9B9B9B)),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withOpacity(0.1),
-          blurRadius: 4,
-          offset: const Offset(0, 2),
-        ),
-        BoxShadow(
-          color: Colors.black.withOpacity(0.2),
-          blurRadius: 6,
-          spreadRadius: -0.25,
-          offset: const Offset(0, 4),
-        ),
-      ],
+      border: Border.all(color: const Color(0xFF9B9B9B),width: 1),
+      // boxShadow: [
+      //   BoxShadow(
+      //     color: Colors.black.withOpacity(0.1),
+      //     blurRadius: 4,
+      //     offset: const Offset(0, 2),
+      //   ),
+      //   BoxShadow(
+      //     color: Colors.black.withOpacity(0.2),
+      //     blurRadius: 6,
+      //     spreadRadius: -0.25,
+      //     offset: const Offset(0, 4),
+      //   ),
+      // ],
     ),
     child: Row(
       children: [
@@ -218,7 +220,8 @@ Widget buildProductDropdownField(
                     label,
                     style: TextStyle(
                       fontSize: fontSize,
-                      color: Colors.black,
+                      color: Colors.black,fontWeight: FontWeight.w400
+
                     ),
                   ),
                   value: selectedValue,
@@ -271,20 +274,20 @@ Widget buildComplaintTypeDropdownField(
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(30),
       color: Colors.white,
-      border: Border.all(color: const Color(0xFF9B9B9B)),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withOpacity(0.1),
-          blurRadius: 4,
-          offset: const Offset(0, 2),
-        ),
-        BoxShadow(
-          color: Colors.black.withOpacity(0.2),
-          blurRadius: 6,
-          spreadRadius: -0.25,
-          offset: const Offset(0, 4),
-        ),
-      ],
+      border: Border.all(color: const Color(0xFF9B9B9B),width: 1),
+      // boxShadow: [
+      //   BoxShadow(
+      //     color: Colors.black.withOpacity(0.1),
+      //     blurRadius: 4,
+      //     offset: const Offset(0, 2),
+      //   ),
+      //   BoxShadow(
+      //     color: Colors.black.withOpacity(0.2),
+      //     blurRadius: 6,
+      //     spreadRadius: -0.25,
+      //     offset: const Offset(0, 4),
+      //   ),
+      // ],
     ),
     child: Row(
       children: [
@@ -300,6 +303,7 @@ Widget buildComplaintTypeDropdownField(
                     style: TextStyle(
                       fontSize: fontSize,
                       color: Colors.black,
+                      fontWeight: FontWeight.w400
                     ),
                   ),
                   value: selectedValue,

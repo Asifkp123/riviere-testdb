@@ -2207,7 +2207,6 @@ finish(context);
     );
   }
   void resetAndFetchPendingTaskProvider(String callType) {
-    print("jajsdaskdmalsdmlads");
     resetPendingFilters();
     fetchInitalPendingTasks(callType);
   }
@@ -2219,39 +2218,39 @@ finish(context);
     // Reset date filters
     fromDate = null;
     toDate = null;
-    // selectedWeek = "Select Week";
-    // selectedMonth = "Select Month";
-    //
-    // // Reset region and route selections
-    // if (selectedPendingTaskRegion != null) {
-    //   selectedPendingTaskRegion.value = null;
-    // }
-    // if (selectedPendingTaskRoute != null) {
-    //   selectedPendingTaskRoute.value = null;
-    // }
-    // routeList ??= []; // Initialize if null
-    // routeList.clear();
-    //
-    // // Clear search text
-    // pendingSearchController ??= TextEditingController(); // Initialize if null
-    // pendingSearchController.clear();
-    //
-    // // Reset pagination
-    // pendingTaskLastDocument = null;
-    // pendingTaskPages ??= []; // Initialize if null
-    // pendingTaskPages.clear();
-    // pendingTaskCurrentPageIndex = -1;
-    //
-    // // Reset counters
-    // pendingTaskDocCount = 0;
-    //
-    // // Clear lists
-    // pendingTaskList ??= []; // Initialize if null
-    // pendingTaskList.clear();
-    // filterpendingTaskList ??= []; // Initialize if null
-    // filterpendingTaskList.clear();
-    //
-    // print("All activity filters have been reset");
+    selectedWeek = "Select Week";
+    selectedMonth = "Select Month";
+
+    // Reset region and route selections
+    if (selectedPendingTaskRegion != null) {
+      selectedPendingTaskRegion.value = null;
+    }
+    if (selectedPendingTaskRoute != null) {
+      selectedPendingTaskRoute.value = null;
+    }
+    routeList ??= []; // Initialize if null
+    routeList.clear();
+
+    // Clear search text
+    pendingSearchController ??= TextEditingController(); // Initialize if null
+    pendingSearchController.clear();
+
+    // Reset pagination
+    pendingTaskLastDocument = null;
+    pendingTaskPages ??= []; // Initialize if null
+    pendingTaskPages.clear();
+    pendingTaskCurrentPageIndex = -1;
+
+    // Reset counters
+    pendingTaskDocCount = 0;
+
+    // Clear lists
+    pendingTaskList ??= []; // Initialize if null
+    pendingTaskList.clear();
+    filterpendingTaskList ??= []; // Initialize if null
+    filterpendingTaskList.clear();
+
+    print("All activity filters have been reset");
 
     // Notify listeners to update UI
     notifyListeners();
@@ -2262,6 +2261,8 @@ finish(context);
   ValueNotifier<String?> selectedCallTypeNotifier = ValueNotifier<String?>( null);
 
   void callTypeSelection(String category) {
+    print(category);
+    print("categorycategorycategorycategory");
     switch (category) {
       case "Call Back":
         selectedCallTypeNotifier.value = "CALL_BACK";
@@ -2272,6 +2273,21 @@ finish(context);
       case "Cancelled Orders":
         selectedCallTypeNotifier.value = "CANCELLED_ORDER";
         break;
+
+        case "Tickets Raised":
+        selectedCallTypeNotifier.value = "TICKET";
+        break;
+
+        case "Phone Orders":
+        selectedCallTypeNotifier.value = "PHONEORDER";
+        break;
+        case "Phone Orders":
+        selectedCallTypeNotifier.value = "PHONEORDER";
+        break;
+
+
+
+
       default:
         selectedCallTypeNotifier.value = "UNKNOWN"; // Handle unexpected input
         break;
