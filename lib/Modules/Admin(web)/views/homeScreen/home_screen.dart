@@ -160,7 +160,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       switch (sidebarProvider.selectedIndex) {
         case 0:
           if (sidebarProvider.showEnquiryDetail == true) {
-            return NewEnquiryDetailsForAdmin(enquiry:  sidebarProvider.selectedEnquirysss!,);
+            return NewEnquiryDetailsForAdmin(enquiry:  sidebarProvider.selectedEnquirysss!,addedBy: widget.addedByName,);
           }
           return sections[0]; // NewEnquiriesForAdmin
         case 2:
