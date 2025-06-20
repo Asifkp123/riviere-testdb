@@ -7056,6 +7056,29 @@ class AdminProvider with ChangeNotifier {
     }
     return null;
   }
+///edit enquiry ///
+   TextEditingController enqcustomerNameController=TextEditingController();
+   TextEditingController phoneNumber1Controller=TextEditingController();
+   TextEditingController phoneNumber2Controller=TextEditingController();
+   TextEditingController phoneNumber3Controller=TextEditingController();
+   TextEditingController phoneNumber4Controller=TextEditingController();
+   TextEditingController whatsappNumberController=TextEditingController();
+   TextEditingController emailController=TextEditingController();
+   TextEditingController streetNameController=TextEditingController();
+   TextEditingController buildingNumbersController=TextEditingController();
+   TextEditingController floorController=TextEditingController();
+   TextEditingController roomNumberController=TextEditingController();
+   TextEditingController requiredBottlesController=TextEditingController();
+   TextEditingController customerPriceController=TextEditingController();
+   TextEditingController customerTypeController=TextEditingController();
+   TextEditingController regionController=TextEditingController();
+   TextEditingController locationController=TextEditingController();
+   TextEditingController buildingNamesController=TextEditingController();
+   TextEditingController landmarkController=TextEditingController();
+   TextEditingController mainRoadController=TextEditingController();
+   TextEditingController serviceDayController=TextEditingController();
+   TextEditingController remarkController=TextEditingController();
+///                    ///
 
   List<AdminViewRoutesModel> adminViewRoutesList = [];
   DocumentSnapshot? _lastRouteDoc;

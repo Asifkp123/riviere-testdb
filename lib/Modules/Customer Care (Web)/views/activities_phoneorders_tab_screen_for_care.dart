@@ -40,98 +40,103 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
         builder: (context, provider, child) {
           return Column(
             children: [
-              Consumer<CustomerCareWebMainProvider>(
-                builder: (context, value, child) {
-                  int deliveredCount = value.activityList
-                      .where((activity) => activity.customerStatus.trim().toLowerCase() == "delivered")
-                      .length;
-                  int cancelledCount = value.activityList
-                      .where((activity) => activity.customerStatus.trim().toLowerCase() == "cancelled")
-                      .length;
-                  int pendingCount = value.activityList
-                      .where((activity) => activity.customerStatus.trim().toLowerCase() == "pending")
-                      .length;
+              SizedBox(height: 10,),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
 
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        height: height / 12.5,
-                        width: width / 4.8,
-                        decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(text: "Total Orders", fontSize: width / 138, fontweight: FontWeight.w500),
-                              sizedBoxHT5,
-                              Text_Widget(text: value.activityDocCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
-                            ],
+                child: Consumer<CustomerCareWebMainProvider>(
+                  builder: (context, value, child) {
+                    int deliveredCount = value.activityList
+                        .where((activity) => activity.customerStatus.trim().toLowerCase() == "delivered")
+                        .length;
+                    int cancelledCount = value.activityList
+                        .where((activity) => activity.customerStatus.trim().toLowerCase() == "cancelled")
+                        .length;
+                    int pendingCount = value.activityList
+                        .where((activity) => activity.customerStatus.trim().toLowerCase() == "pending")
+                        .length;
+
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          height: height / 12.5,
+                          width: width / 4.10,
+                          decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                          child: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(text: "Total Orders", fontSize: width / 138, fontweight: FontWeight.w500),
+                                sizedBoxHT5,
+                                Text_Widget(text: value.activityDocCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      sizedBoxWT5,
-                      Container(
-                        height: height / 12.5,
-                        width: width / 4.8,
-                        decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(text: "Delivered Orders", fontSize: width / 138, fontweight: FontWeight.w500),
-                              sizedBoxHT5,
-                              Text_Widget(text: deliveredCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
-                            ],
+                        sizedBoxWT5,
+                        Container(
+                          height: height / 12.5,
+                          width: width / 4.10,
+                          decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                          child: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(text: "Delivered Orders", fontSize: width / 138, fontweight: FontWeight.w500),
+                                sizedBoxHT5,
+                                Text_Widget(text: deliveredCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      sizedBoxWT5,
-                      Container(
-                        height: height / 12.5,
-                        width: width / 4.8,
-                        decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(text: "Pending Orders", fontSize: width / 138, fontweight: FontWeight.w500),
-                              sizedBoxHT5,
-                              Text_Widget(text: pendingCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
-                            ],
+                        sizedBoxWT5,
+                        Container(
+                          height: height / 12.5,
+                          width: width / 4.10,
+                          decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                          child: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(text: "Pending Orders", fontSize: width / 138, fontweight: FontWeight.w500),
+                                sizedBoxHT5,
+                                Text_Widget(text: pendingCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      sizedBoxWT5,
-                      Container(
-                        height: height / 12.5,
-                        width: width / 4.8,
-                        decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(text: "Cancelled Orders", fontSize: width / 138, fontweight: FontWeight.w500),
-                              sizedBoxHT5,
-                              Text_Widget(text: cancelledCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
-                            ],
+                        sizedBoxWT5,
+                        Container(
+                          height: height / 12.5,
+                          width: width / 4.10,
+                          decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                          child: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(text: "Cancelled Orders", fontSize: width / 138, fontweight: FontWeight.w500),
+                                sizedBoxHT5,
+                                Text_Widget(text: cancelledCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      sizedBoxWT5,
-                    ],
-                  );
-                },
+                        sizedBoxWT5,
+                      ],
+                    );
+                  },
+                ),
               ),
-              sizedBoxHT20,
+              sizedBoxHT10,
               Flexible(
                 fit: FlexFit.tight,
                 child: Container(
@@ -163,7 +168,7 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                         SizedBox(
                                           width: width / 19,
                                           child: Text(
-                                            "SL.No",
+                                            " SL.No",
                                             style: GoogleFonts.poppins(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
@@ -443,6 +448,32 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                       scrollDirection: Axis.vertical,
                                       child: Consumer<CustomerCareWebMainProvider>(
                                         builder: (context, tValue, _) {
+                                          if (tValue.isLoadingFetchActivity) {
+                                            return SizedBox(
+                                              height: height / 2,
+                                              width: width,
+                                              child: const Center(
+                                                child: CircularProgressIndicator(color: Colors.blue),
+                                              ),
+                                            );
+                                          }
+
+                                          if (tValue.activityList.isEmpty) {
+                                            return SizedBox(
+                                              height: height / 2,
+                                              width: width,
+                                              child: Center(
+                                                child: Text(
+                                                  "No records found",
+                                                  style: GoogleFonts.poppins(
+                                                    color: Colors.black54,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: width / 80,
+                                                  ),
+                                                ),
+                                              ),
+                                            );
+                                          }
                                           return Table(
                                             columnWidths: {
                                               0: FixedColumnWidth(width / 19), // SL.No
@@ -522,7 +553,7 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                               return TableRow(
                                                 decoration: BoxDecoration(color: colorRow),
                                                 children: [
-                                                  tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
+                                                  tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
                                                   tableCellText(activity.customerRegion, width, height),
                                                   tableCellText(activity.customerRoute, width, height),
                                                   tableCellText(activity.agentName, width, height),
@@ -699,7 +730,10 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                           },
                         ),
                       ),
-                      const PaginationWidget(callType: "PHONEORDER"),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: const PaginationWidget(callType: "PHONEORDER"),
+                      ),
                     ],
                   ),
                 ),
