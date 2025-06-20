@@ -697,6 +697,7 @@ class _ActivitiesCustomTabCareWebState
                       TabContent(tabName: "Existing Customer"),
                       TabContent(tabName: "Service Request"),
                       TabContent(tabName: "New Connection"),
+                      TabContent(tabName: "Existing Customer"),
                     ],
                   ),
                 ),

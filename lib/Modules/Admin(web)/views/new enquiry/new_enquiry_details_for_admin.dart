@@ -6,6 +6,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/fontWeights.dart';
+import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../controllers/admin_controllers.dart';
 
@@ -62,6 +63,46 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
             child: Icon(Icons.arrow_back_ios_new, size: width / 53.33)),
         sizedBoxWT5,
         Text_Widget(text: 'New Enquiry', fontSize: width / 58.18),
+        Container(
+          height: 50,
+          // width: 200,
+          padding: EdgeInsets.symmetric(
+              horizontal:
+              MediaQuery
+                  .of(context)
+                  .size
+                  .width / 106.6),
+          decoration: BoxDecoration(
+            color: blue3F9D,
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0xFF333333),
+                offset: Offset(0, 4),
+                blurRadius: 10,
+                spreadRadius: -2,
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.edit,color: Colors.white,),
+              SizedBox(
+                  width: MediaQuery
+                      .of(context)
+                      .size
+                      .width /
+                      300),
+              Text_Widget(
+                text: "Edit",
+                fontSize: 18,
+                fontweight: wt500,
+                color: whiteFFFF,
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -90,11 +131,11 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
   Widget _buildCustomerInfoGrid(bool isExpanded, AdminEnquiryModel enquiry) {
     final List<String> phoneNumbers = enquiry.customerPhone ?? [];
     final List<Widget> column1BaseItems = [
-      // _buildInfoItem(
-      //     label: 'Customer Status',
-      //     value: displayValue(enquiry.customerStatus),
-      //     valueColor: greenCB00,
-      //     valueWeight: wt700),
+      _buildInfoItem(
+          label: 'Customer Name',
+          value: displayValue(enquiry.customerName),
+          valueColor: blue3F9D,
+          valueWeight: wt700),
       phoneNumbers.length > 0
           ? _buildInfoItem(label: 'Phone Number 1', value: phoneNumbers[0])
           : const SizedBox(),
@@ -104,7 +145,7 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
     ];
 
     final List<Widget> column1ExpandedItems = [
-      _buildInfoItem(label: 'Customer ID', value:displayValue(enquiry.customerId) ),
+      _buildInfoItem(label: 'Required Bottles', value:displayValue(enquiry.dsrBottles.toString()) ),
       _buildInfoItem(label: 'Email', value:displayValue(enquiry.email) ),
       _buildInfoItem(label: 'Street Name',value:displayValue(enquiry.street) ),
       _buildInfoItem(label: 'Building Number', value: displayValue(enquiry.buildingNumber)),
@@ -116,9 +157,9 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
 
     final List<Widget> column2BaseItems = [
       _buildInfoItem(
-          label: 'Weekly Average Consumption',
-          value: '-',
-          valueColor: blue8ED0,
+          label: 'Customer Price',
+          value: '${enquiry.customerPrice} AED',
+          valueColor: blue3F9D,
           valueWeight: wt700),
       phoneNumbers.length > 1
           ? _buildInfoItem(label: 'Phone Number 2', value: phoneNumbers[1])
@@ -137,8 +178,8 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
 
     final List<Widget> column3BaseItems = [
       _buildInfoItem(
-          label: 'Customer Price',
-          value: '${enquiry.customerPrice} AED',
+          label: 'Customer type',
+          value: enquiry.customerCategory,
           valueColor: blue3F9D,
           valueWeight: wt700),
       phoneNumbers.length > 2
