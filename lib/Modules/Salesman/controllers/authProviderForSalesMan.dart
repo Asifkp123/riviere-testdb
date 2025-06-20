@@ -311,8 +311,10 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
 
     }else{
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      prefs.clear();
+      callNextReplacement(const LoginScreenForSalesMan(), context);
       debugPrint("not exist  "+phoneNumber);
-
     }
 
   }
