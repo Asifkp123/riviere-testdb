@@ -68,7 +68,7 @@ class HeadCashierMainProvider with ChangeNotifier {
     }
   }
   ///  cashier fetch function ........
-
+  final TextEditingController checkNumberController = TextEditingController();
   List<StaffDetailsClass> cashierList = [];
   List<StaffDetailsClass> filteredList = [];
 
@@ -1525,7 +1525,9 @@ DateTime selectedDateForCashier=DateTime.now();
   bool corporatesCustomerLoader=false;
 
   void fetchCorporateCustomerHead(DateTime startDate, DateTime endDate) async {
-    // Adjust the range to include the entire endDate
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? savedRegionId = prefs.getString('staffRegionId');
+    print("Saved Region ID: $savedRegionId");
     DateTime start = DateTime(startDate.year, startDate.month, startDate.day);
     DateTime end = DateTime(endDate.year, endDate.month, endDate.day).add(Duration(days: 1));
 
@@ -1540,8 +1542,8 @@ DateTime selectedDateForCashier=DateTime.now();
       final snapshot = await db
           .collection("CUSTOMERS")
           .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
-          .where('ADDED_BY_DATE', isLessThan:  end)
+          .where('REGION_ID', isEqualTo: savedRegionId)
+          .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 
       if (snapshot.docs.isNotEmpty) {
@@ -1578,14 +1580,14 @@ DateTime selectedDateForCashier=DateTime.now();
           if (map["timestamp"] != null && map["timestamp"] is Timestamp) {
             timestamp = (map["timestamp"] as Timestamp).toDate();
           } else {
-            print("Warning: 'timestamp' field is missing or invalid for document ${element.id}");
+            // print("Warning: 'timestamp' field is missing or invalid for document ${element.id}");
           }
 
           DateTime followUpDate = DateTime.now();
           if (map["FOLLOW_UP_DATE"] != null && map["FOLLOW_UP_DATE"] is Timestamp) {
             followUpDate = (map["FOLLOW_UP_DATE"] as Timestamp).toDate();
           } else {
-            print("Warning: 'FOLLOW_UP_DATE' field is missing or invalid for document ${element.id}");
+            // print("Warning: 'FOLLOW_UP_DATE' field is missing or invalid for document ${element.id}");
           }
           double totalAmount = 0.0;
           if (map["TOTAL_AMOUNT"] != null) {
@@ -1595,7 +1597,7 @@ DateTime selectedDateForCashier=DateTime.now();
           if (map["PAYMENT_UPDATED_DATE"] != null && map["PAYMENT_UPDATED_DATE"] is Timestamp) {
             paymentUpdatedDate = (map["PAYMENT_UPDATED_DATE"] as Timestamp).toDate();
           } else {
-            print("Warning: 'PAYMENT_UPDATED_DATE' field is missing or invalid for document ${element.id}");
+            // print("Warning: 'PAYMENT_UPDATED_DATE' field is missing or invalid for document ${element.id}");
           }
           DateTime? lastServiceDate;
           if (map["LAST_SERVICE_DATE"] != null && map["LAST_SERVICE_DATE"] is Timestamp) {

@@ -452,4 +452,81 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
   }
 }
 
+
+  /// customer payment method update funciton...........
+  ///paymentMethod
+  int _selectedIndexForPayment = 0;
+
+  int get selectedIndexForPayment => _selectedIndexForPayment;
+
+  void updateSelectedIndexForPaymnet(int index) {
+    _selectedIndexForPayment = index;
+    notifyListeners();
+  }
+
+  bool isSelectedForPayment(int index) {
+    return _selectedIndexForPayment == index;
+  }
+  String getSelectedPaymentMethod() {
+    switch (_selectedIndexForPayment) {
+      case 0:
+        return 'Check';
+      case 1:
+        return 'Bank Transfer';
+      default:
+        return '';
+    }
+  }
+  bool isUpdatingPayment = false;
+  final TextEditingController checkNumberController = TextEditingController();
+  Future<void> updatePaymentFunction(
+      String customerId,
+      BuildContext context,
+      double amount,
+      String staffId,
+      String staffJobRole,
+      String customerName,
+      String customerPhone,
+      String customerRegion,
+      String customerRegionId,
+      String customerRouteNumber,
+      ) async {
+    try {
+
+      isUpdatingPayment = true;
+      notifyListeners();
+
+      String id = DateTime.now().millisecondsSinceEpoch.toString();
+      Map<String, dynamic> paymentUpdateData = {
+        'CUSTOMER_ID': customerId,
+        'CUSTOMER_NAME':customerName,
+        'CUSTOMER_PHONE':customerPhone,
+        "REGION":customerRegion,
+        "REGION_ID":customerRegionId,
+        "ROUTE_NUMBER":customerRouteNumber,
+        'PAYMENT_METHOD': getSelectedPaymentMethod(),
+        'PAYMENT_STATUS': 'Paid',
+        'AMOUNT': amount,
+        'PAYMENT_UPDATED_DATE': DateTime.now(),
+        'UPDATED_BY_NAME': staffId,
+        'UPDATED_BY_ID': staffJobRole,
+      };
+
+      if (_selectedIndex == 0 && checkNumberController.text.isNotEmpty) {
+        paymentUpdateData['CHECK_NUMBER'] = checkNumberController.text.trim();
+      }
+      await FirebaseFirestore.instance
+          .collection('BILLS')
+          .doc(id)
+          .set(paymentUpdateData);
+      checkNumberController.clear();
+      _selectedIndex = 0;
+    } catch (e) {
+      print('Error adding payment: $e');
+    } finally {
+      isUpdatingPayment = false;
+      notifyListeners();
+    }
+  }
+
 }
