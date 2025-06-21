@@ -3312,6 +3312,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               map["CUSTOMER_NAME"]?.toString() ?? '',
               map["CUSTOMER_PHONE"]?.toString() ?? '',
               map["CUSTOMER_CATEGORY"]?.toString() ?? '',
+              map["DSR_BOTTLES"]?.toString() ?? '',
               map["BUILDING_NAME"]?.toString() ?? '',
               map["BUILDING_NUMBER"]?.toString() ?? '',
               timestamp,
@@ -3334,6 +3335,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               map["LOCATION"]?.toString() ?? '',
               map["CUSTOMER_PRICE"] != null
                   ? double.parse(map["CUSTOMER_PRICE"].toString())
+                  : 0.0,
+              map["CUSTOMER_PRICE"] != null
+                  ? double.parse(map["TOTAL_AMOUNT"].toString())
                   : 0.0,
               map["CURRENT_WEEKLY_CONSUMPTION"] != null
                   ? double.parse(map["CURRENT_WEEKLY_CONSUMPTION"].toString())
@@ -3360,6 +3364,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               billsData['lastServiceDate'],
               billsData['dueDate'],
               map["REGION_ID"]?.toString() ?? '',
+
             ),
           );
         }
@@ -3383,82 +3388,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
   }
 
-  // Future<Map<String, Map<String, dynamic>>> fetchAllBillsAtOnce(List<String> customerIds) async {
-  //   try {
-  //     Map<String, Map<String, dynamic>> result = {};
-  //
-  //     if (customerIds.isEmpty) return result;
-  //     const int batchSize = 10;
-  //
-  //     for (int i = 0; i < customerIds.length; i += batchSize) {
-  //       List<String> batch = customerIds.skip(i).take(batchSize).toList();
-  //
-  //       QuerySnapshot billsSnapshot = await db
-  //           .collection("BILLS")
-  //           .where('CUSTOMER_ID', whereIn: batch)
-  //           .get();
-  //
-  //       Map<String, List<QueryDocumentSnapshot>> customerBillsMap = {};
-  //       for (var doc in billsSnapshot.docs) {
-  //         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-  //         String customerId = data['CUSTOMER_ID']?.toString() ?? '';
-  //
-  //         if (!customerBillsMap.containsKey(customerId)) {
-  //           customerBillsMap[customerId] = [];
-  //         }
-  //         customerBillsMap[customerId]!.add(doc);
-  //       }
-  //
-  //       for (String customerId in batch) {
-  //         List<QueryDocumentSnapshot> customerBills = customerBillsMap[customerId] ?? [];
-  //
-  //         // ഇവിടെയാണ് പ്രധാന മാറ്റം - Outstanding calculation
-  //         double totalOutstanding = 0.0;  // totalGrandTotal-ന് പകരം outstanding
-  //         int totalDsrBottles = 0;
-  //         DateTime? latestServiceDate;
-  //         String dueDate = '';
-  //
-  //         if (customerBills.isNotEmpty) {
-  //           // Latest service date-ന് വേണ്ടി latest bill എടുക്കുക
-  //           Map<String, dynamic> latestBill = customerBills.first.data() as Map<String, dynamic>;
-  //           if (latestBill["LAST_SERVICE_DATE"] != null && latestBill["LAST_SERVICE_DATE"] is Timestamp) {
-  //             latestServiceDate = (latestBill["LAST_SERVICE_DATE"] as Timestamp).toDate();
-  //             DateTime calculatedDueDate = latestServiceDate!.add(Duration(days: 28));
-  //             dueDate = DateFormat('dd/MM/yy').format(calculatedDueDate);
-  //           }
-  //
-  //           // ഇവിടെയാണ് നിങ്ങളുടെ outstanding calculation logic add ചെയ്യുന്നത്
-  //           for (QueryDocumentSnapshot doc in customerBills) {
-  //             Map data = doc.data() as Map;
-  //
-  //             double grandTotal = (data['GRAND_TOTAL'] ?? 0).toDouble();
-  //             double paidAmount = (data['AMOUNT'] ?? 0).toDouble();
-  //
-  //             double balance = grandTotal - paidAmount;
-  //             totalOutstanding += balance;  // Outstanding amount add ചെയ്യുക
-  //
-  //             // DSR Bottles count
-  //             if (data["DSR_BOTTLES"] != null) {
-  //               totalDsrBottles += int.parse(data["DSR_BOTTLES"].toString());
-  //             }
-  //           }
-  //         }
-  //
-  //         result[customerId] = {
-  //           'grandTotal': totalOutstanding,  // ഇപ്പോൾ ഇത് outstanding amount ആണ്
-  //           'dsrBottles': totalDsrBottles,
-  //           'lastServiceDate': latestServiceDate,
-  //           'dueDate': dueDate.isEmpty ? 'No Due Date' : dueDate,
-  //         };
-  //       }
-  //     }
-  //
-  //     return result;
-  //   } catch (e) {
-  //     print("Error fetching all bills: $e");
-  //     return {};
-  //   }
-  // }
 
 
   Future<Map<String, Map<String, dynamic>>> fetchAmountDsrDate(List<String> customerIds) async {

@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:riviere/Modules/Cashier(Web)/models/credit_settlement_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pdf/widgets.dart' as pw;
-// import 'dart:html' as html;
+import 'dart:html' as html;
 import 'package:excel/excel.dart';
 
 class HeadCashierProvider with ChangeNotifier {
@@ -396,12 +396,12 @@ print(selectedSalesmanId);
   try {
     final bytes = await pdf.save();
     // Save and download logic for web
-    // final blob = html.Blob([bytes], 'application/pdf');
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute("download", "credit_settlements_${DateTime.now().toString()}.pdf")
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
+    final blob = html.Blob([bytes], 'application/pdf');
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute("download", "credit_settlements_${DateTime.now().toString()}.pdf")
+      ..click();
+    html.Url.revokeObjectUrl(url);
   } catch (e) {
     print('Error generating PDF: $e');
   }
@@ -451,5 +451,82 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
     print('Error generating Excel: $e');
   }
 }
+
+
+  /// customer payment method update funciton...........
+  ///paymentMethod
+  int _selectedIndexForPayment = 0;
+
+  int get selectedIndexForPayment => _selectedIndexForPayment;
+
+  void updateSelectedIndexForPaymnet(int index) {
+    _selectedIndexForPayment = index;
+    notifyListeners();
+  }
+
+  bool isSelectedForPayment(int index) {
+    return _selectedIndexForPayment == index;
+  }
+  String getSelectedPaymentMethod() {
+    switch (_selectedIndexForPayment) {
+      case 0:
+        return 'Check';
+      case 1:
+        return 'Bank Transfer';
+      default:
+        return '';
+    }
+  }
+  bool isUpdatingPayment = false;
+  final TextEditingController checkNumberController = TextEditingController();
+  Future<void> updatePaymentFunction(
+      String customerId,
+      BuildContext context,
+      double amount,
+      String staffId,
+      String staffJobRole,
+      String customerName,
+      String customerPhone,
+      String customerRegion,
+      String customerRegionId,
+      String customerRouteNumber,
+      ) async {
+    try {
+
+      isUpdatingPayment = true;
+      notifyListeners();
+
+      String id = DateTime.now().millisecondsSinceEpoch.toString();
+      Map<String, dynamic> paymentUpdateData = {
+        'CUSTOMER_ID': customerId,
+        'CUSTOMER_NAME':customerName,
+        'CUSTOMER_PHONE':customerPhone,
+        "REGION":customerRegion,
+        "REGION_ID":customerRegionId,
+        "ROUTE_NUMBER":customerRouteNumber,
+        'PAYMENT_METHOD': getSelectedPaymentMethod(),
+        'PAYMENT_STATUS': 'Paid',
+        'AMOUNT': amount,
+        'PAYMENT_UPDATED_DATE': DateTime.now(),
+        'UPDATED_BY_NAME': staffId,
+        'UPDATED_BY_ID': staffJobRole,
+      };
+
+      if (_selectedIndex == 0 && checkNumberController.text.isNotEmpty) {
+        paymentUpdateData['CHECK_NUMBER'] = checkNumberController.text.trim();
+      }
+      await FirebaseFirestore.instance
+          .collection('BILLS')
+          .doc(id)
+          .set(paymentUpdateData);
+      checkNumberController.clear();
+      _selectedIndex = 0;
+    } catch (e) {
+      print('Error adding payment: $e');
+    } finally {
+      isUpdatingPayment = false;
+      notifyListeners();
+    }
+  }
 
 }

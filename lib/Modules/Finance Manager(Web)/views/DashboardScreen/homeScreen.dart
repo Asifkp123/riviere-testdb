@@ -480,7 +480,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                                                         : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
                                                                             ? PaymentHistory(customer: sidebarProvider.selectedStaffForPaymentHisto!,)
                                                                             : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
-                                                                                ? CorporateCustomer2DetailScreen(
+                                                                                ? CorporateCustomer2DetailScreenFinanace(
                           customer: sidebarProvider.customer!,staffId: sidebarProvider.selectedStaffId!,staffJobRole: sidebarProvider.selectedJobRole!,)
                                                                                 : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
                                                                                     ? TotalSalesAmountForHeadCashiers()

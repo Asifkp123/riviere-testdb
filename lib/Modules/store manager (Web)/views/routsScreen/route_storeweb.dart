@@ -556,7 +556,10 @@ class RouteListManager extends StatelessWidget {
                 ValueListenableBuilder<List<StockTransferClass>>(
                     valueListenable: filteredListNotifier,
                     builder: (context, filteredList, child) {
-                      return ListView.builder(
+                      return value3.isClickedLoading
+                          ? const Center(child: CircularProgressIndicator()) // Show indicator
+                          :
+                       ListView.builder(
                         shrinkWrap: true,
                         itemCount: filteredList.length,
                       physics: const NeverScrollableScrollPhysics(),
@@ -1130,7 +1133,10 @@ class ExecutiveListManager extends StatelessWidget {
                   ValueListenableBuilder<List<StockTransferClass>>(
                       valueListenable: filteredListNotifier,
                       builder: (context, filteredList, child) {
-                      return ListView.builder(
+                        return value3.isClickedLoading
+                            ? const Center(child: CircularProgressIndicator()) // Show indicator
+                            :
+                       ListView.builder(
                         shrinkWrap: true,
                         itemCount: filteredList.length,
                         physics: const NeverScrollableScrollPhysics(),

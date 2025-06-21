@@ -275,7 +275,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
     value22.fetchCorporateCustomersDateWiseRequests(pickedDate, pickedDate);
     } else {
     print("Calling searchCorporateCustomer");
-    value22.fetchCorporateCustomer(pickedDate, pickedDate);
+    value22.fetchCorporateCustomerHead(pickedDate, pickedDate);
     }
     if (sidebarProvider.showPaymentHistoryScreen == true) {
     value22.getPaymentDetailsByDate(pickedDate, pickedDate, customerId: value22.selectedCustomerId);
@@ -540,7 +540,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                                                                 : sidebarProvider.showCorporateRequestsScreen == true && sidebarProvider.selectedIndex == 5
                                                                                     ? CorporateCustomersRequestListScreen()
                                                                                     : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
-                                                                                        ? CorporateCustomer2DetailScreenForHeadCashier(customerId: sidebarProvider.customerId,)
+                                                                                        ? CorporateCustomer2DetailScreenForHeadCashier(customerId: sidebarProvider.customerId,customer:sidebarProvider.customer ,)
                                                                                         : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
                                                                                             ?  TotalSalesAmountForCashier(fromWhere:"HC",)
                                 : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
