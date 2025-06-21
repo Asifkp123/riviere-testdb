@@ -20,6 +20,7 @@ import '../../../Customer Care Manager(web)/views/Pending tasks/AssignedToCallCe
 import '../../../Customer Care Manager(web)/views/Pending tasks/AssignedToCallCenter/splitAccount_For_AssignedTabs.dart';
 import '../../../Customer Care Manager(web)/views/Pending tasks/AssignedToCallCenter/ticketsRaised_For_AssignedTabs.dart';
 
+import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/pendingTasksProvider.dart';
 
@@ -190,6 +191,8 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                         //     );
                         //   },
                         // ),
+
+
 
                         SizedBox(width: 5,),
                         mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" ?
@@ -756,6 +759,33 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                                 },
                                               ),
 
+
+                                              Consumer2<PendingTasksProvider,CustomerCareWebMainProvider>(
+                                                  builder: (context,care2,val4,child) {
+                                                    print( mProvider.selectedCategoryNotifier.value);
+                                                    print(" mProvider.selectedCategoryNotifier.value");
+                                                    return
+                                                      mProvider.selectedSecondNotifier.value =="Phone Orders"?
+
+
+                                                      buildProductDropdownField(
+                                                      'Products',
+                                                        val4.allProductNames, // List of categories
+                                                        val4.selectedProductName, // ValueNotifier for selected category
+                                                          (value) {
+                                                            // val4.selectedProductName.value = value; // Update selected category
+                                                            care2.selectedProductName.value = value; // Update selected category
+                                                      },
+                                                      110, // Width
+                                                      40, // Height
+                                                      baseFontSize, // Font size
+                                                      16, // Icon size
+                                                    ):SizedBox();
+                                                  }
+                                              )
+
+                                                  // :const SizedBox(),
+
                                               // tabOptions[selectedTabIndex]['label']=="Phone Orders"?
                                               // buildProductDropdownField(
                                               //   'Products',
@@ -1174,8 +1204,8 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
         return PendingTaskOnvacations();
       case 'Existing Customer':
         return PendingTaskExistingCustomer();
-      case 'Split Account':
-        return splitAccountForAssignedTabs(context);
+      // case 'Split Account':
+      //   return splitAccountForAssignedTabs(context);
       case 'Other':
         return PendingTaskOtherCalls();
       case 'Service Request':
@@ -1795,7 +1825,7 @@ class _CallBackIconAlertState extends State<CallBackIconAlert> {
 
     return Container(
       height: 40,
-      width: 180,
+      width: 220,
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         border: Border.all(color: Colors.grey.shade400),

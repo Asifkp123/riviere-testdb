@@ -4470,6 +4470,7 @@ print("key   $key");
   void resetActivityFilters() {
     print("======= RESETTING FILTERS =======");
     selectedProductName.value = null;
+    selectedProductName = ValueNotifier<ProductSelection?>(null);
     selectedComplaintType.value = null;
     // Reset date filters
     fromDate = null;
@@ -4508,6 +4509,7 @@ print("key   $key");
     print("Selected month: ${selectedActivityMonth ?? 'null'}");
     print("Selected region: ${selectedActivityRegion.value ?? 'null'}");
     print("Selected route: ${selectedActivityRoute.value ?? 'null'}");
+    print("Selected products: ${selectedProductName.value ?? 'null'}");
 
     // Notify listeners to update UI
     notifyListeners();

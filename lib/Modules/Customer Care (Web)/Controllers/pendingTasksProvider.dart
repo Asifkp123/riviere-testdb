@@ -10,6 +10,7 @@ import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 // import 'dart:html' as html;
 import 'package:ant_design_flutter/ant_design_flutter.dart' as ant hide DropdownButton;
 
+import '../../../Models/newProductModel.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
@@ -30,6 +31,7 @@ class PendingTasksProvider with ChangeNotifier {
   ValueNotifier<String?> selectedPendingTaskRegion = ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedPendingTaskRoute = ValueNotifier<String?>(null);
 
+  ValueNotifier<ProductSelection?> selectedProductName = ValueNotifier(null);
 
   List<String> routeList = [];
 
@@ -613,6 +615,10 @@ class PendingTasksProvider with ChangeNotifier {
         print("Applied region filter: ${selectedPendingTaskRegion.value}");
       }
 
+
+      if(selectedProductName != null && selectedProductName != "Product"){
+        query = query.where("PRODUCTS_IDS", arrayContains: selectedProductName.value?.productId!);
+      }
       // Apply route filter
       if (selectedPendingTaskRoute.value != null &&
           selectedPendingTaskRoute.value!.isNotEmpty &&
@@ -2214,7 +2220,7 @@ finish(context);
 
   void  resetPendingFilters() {
     print("======= RESETTING FILTERS =======");
-
+    selectedProductName.value= null; // Reset selected product name
     // Reset date filters
     fromDate = null;
     toDate = null;
@@ -2268,7 +2274,7 @@ finish(context);
         selectedCallTypeNotifier.value = "CALL_BACK";
         break;
       case "Assigned to Call Center":
-        selectedCallTypeNotifier.value = "TICKETS RAISED";
+        selectedCallTypeNotifier.value = "TICKET";
         break;
       case "Cancelled Orders":
         selectedCallTypeNotifier.value = "CANCELLED_ORDER";
@@ -2281,8 +2287,26 @@ finish(context);
         case "Phone Orders":
         selectedCallTypeNotifier.value = "PHONEORDER";
         break;
-        case "Phone Orders":
-        selectedCallTypeNotifier.value = "PHONEORDER";
+        case "Location Shifted":
+        selectedCallTypeNotifier.value = "SHIFT_LOCATION";
+        break;
+        case "On vacation":
+        selectedCallTypeNotifier.value = "MARK VACATION";
+        break;
+        case "Other":
+        selectedCallTypeNotifier.value = "OTHERCALL";
+        break;
+        case "New Customer":
+        selectedCallTypeNotifier.value = "NEW CUSTOMER";
+        break;
+        case "Existing Customer":
+        selectedCallTypeNotifier.value = "EXISTING CUSTOMER";
+        break;
+        case "Service Request":
+        selectedCallTypeNotifier.value = "SERVICE_REQUEST";
+        break;
+        case "New Connection":
+        selectedCallTypeNotifier.value = "SERVICE_REQUEST";
         break;
 
 

@@ -15,10 +15,29 @@ import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_man
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 
 
-class PendingTaskExistingCustomer extends StatelessWidget {
+class PendingTaskExistingCustomer extends StatefulWidget {
   PendingTaskExistingCustomer({super.key});
+
+  @override
+  State<PendingTaskExistingCustomer> createState() => _PendingTaskExistingCustomerState();
+}
+
+class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustomer> {
   final selectedRouteNotifier = ValueNotifier<String?>(null);
+
   ScrollController verticalScrollCT= ScrollController();
+
+
+  @override
+  void initState() {
+    super.initState();
+    // Fetch pending tasks after the first frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<PendingTasksProvider>(context, listen: false)
+          .fetchInitalPendingTasks("EXISTING CUSTOMER");
+    });
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -789,8 +808,8 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                                                   ),
                                                 ),
                                               ),
-      
-      
+
+
                                               SizedBox(
                                                 width: width / 9,
                                                 child: Text(
@@ -1049,7 +1068,7 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                                                             ),
                                                           ),
                                                         ),
-      
+
                                                         tableCellText("${activity.streetName},${activity.mainRoad},${activity.landMark}", width, height),
                                                         tableCellText(activity.customerBuildingName, width, height),
                                                         tableCellText(activity.customerFloorNo, width, height),
@@ -1078,9 +1097,9 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                                                       ],
                                                     );
                                                   }),
-      
+
                                                 );
-      
+
                                               })),
                                         ),
                                       ],
@@ -1092,7 +1111,7 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                           Consumer<CustomerCareWebMainProvider>(
                               builder: (context,val,child) {
                                 int totalPages = (val.activityDocCount / val.activityPageSize).ceil();
-      
+
                                 return Container(
                                   height: height / 12,
                                   padding: EdgeInsets.only(left: height / 97),
@@ -1134,13 +1153,13 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                                                 ),
                                               ),
                                             ),
-      
+
                                           if (val.activityCurrentPageIndex > 3 && totalPages > 5)
                                             Padding(
                                               padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                               child: Text("..."),
                                             ),
-      
+
                                           // This condition ensures we only show the previous pages relevant to the current page
                                           if (val.activityCurrentPageIndex > 3)
                                             Padding(
@@ -1164,7 +1183,7 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                                                 ),
                                               ),
                                             ),
-      
+
                                           Padding(
                                             padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                             child: Text(
@@ -1175,7 +1194,7 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                                               ),
                                             ),
                                           ),
-      
+
                                           // Make sure to check totalPages to prevent index out of bounds
                                           if (val.activityCurrentPageIndex < val.activityCurrentPageIndex)
                                             Padding(
@@ -1188,7 +1207,7 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                                                 ),
                                               ),
                                             ),
-      
+
                                           if (val.activityCurrentPageIndex < val.activityCurrentPageIndex - 1)
                                             Padding(
                                               padding: const EdgeInsets.symmetric(horizontal: 4.0),
@@ -1200,7 +1219,7 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                                                 ),
                                               ),
                                             ),
-      
+
                                           if (val.activityCurrentPageIndex < totalPages - 3)
                                             Padding(
                                               padding: const EdgeInsets.symmetric(horizontal: 4.0),
@@ -1219,15 +1238,15 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                                             ),
                                         ],
                                       ),
-      
+
                                       SizedBox(width: 20),
-      
+
                                       InkWell(
                                         onTap: () {
                                           print("NEXTtTTTT");
                                           val.fetchNextActivity("TICKET");
-      
-      
+
+
                                         },
                                         child: Icon(Icons.arrow_forward_ios_outlined,size: 15,),
                                       ),
