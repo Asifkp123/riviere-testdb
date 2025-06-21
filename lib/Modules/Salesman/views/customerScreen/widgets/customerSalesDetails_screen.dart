@@ -243,180 +243,180 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                   }),
                             )
                           else const SizedBox(),
-                        salesExecutiveProvider.currentIndexName == "Watchman"?
-                        salesExecutiveProvider.isExpanded&&!salesExecutiveProvider.isFocRequestSuccess?
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text_Widget(
-                              text: 'FOC Bottles',
-                              fontSize: font16,
-                              fontweight: wt500,
-                              color: blue3F9D,
-                            ),
-                            const SizedBox(height: 10),
-                            const Text("No. of FOC Bottles"), // Space between header and content
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Consumer<SalesExecutiveProvider>(
-                                    builder: (context33,saleExPro,child) {
-                                      return Text_Widget(
-                                        text: '${saleExPro.numberBottlesFOC}',
-                                        fontSize: font22,
-                                        fontweight: wt500,
-                                      );
-                                    }
-                                ),
-                                SizedBox(
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      InkWell(
-                                        onTap: () => salesExecutiveProvider.decrementBottlesFOC(),
-                                        child: const CircleAvatar(
-                                          radius: 15,
-                                          backgroundColor: blueF3FF,
-                                          child: Icon(
-                                            CupertinoIcons.minus,
-                                            color: blue3F9D,
-                                            size: 18,
-                                          ),
-                                        ),
-                                      ),
-                                      sizedBoxWT20,
-                                      InkWell(
-                                        onTap: () => salesExecutiveProvider.incrementBottlesFOC(),
-                                        child: const CircleAvatar(
-                                          radius: 15,
-                                          backgroundColor: blueF3FF,
-                                          child: Icon(
-                                            CupertinoIcons.plus,
-                                            color: blue3F9D,
-                                            size: 18,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT10,
-                            Padding(
-                              padding: const EdgeInsets.only(left: 8.0),
-                              child: Text_Widget(
-                                text: "Remark",
-                                color: grey5454,
-                                fontSize: font14,
-                                fontweight: wt400,
-                              ),
-                            ),
-                            Consumer<SalesExecutiveProvider>(
-                                builder: (context33,saleExPro,child) {
-                                  return TextField(
-                                    controller: saleExPro.watchmanFocRemarkCt,
-                                    decoration: InputDecoration(
-                                      fillColor: whiteF4F4,
-                                      filled: true,
-                                      hintStyle: TextStyle(
-                                          color: grey5454,
-                                          fontSize: 14,
-                                          fontWeight: wt400),
-                                      hintText: 'Remark',
-                                      border: OutlineInputBorder(
-                                          borderSide: BorderSide.none,
-                                          borderRadius: BorderRadius.circular(14)),
-                                    ),
-                                  );
-                                }
-                            ),
-                            sizedBoxHT13,
-                            Row(
-                              children: [
-
-                                Expanded(
-                                    child: Consumer<SalesExecutiveProvider>(
-                                        builder: (context33,saleExPro,child) {
-                                          print("saleExPro.numberBottlesFOC : ${saleExPro.numberBottlesFOC}");
-                                          return PrimaryButton_Widget(
-                                              fontSize: 13,
-                                              text: 'Request Send', onPressed: () {
-                                            if(saleExPro.numberBottlesFOC>0){
-                                              print("zzzzzzzzzzzzzzzz");
-                                              saleExPro.requestSendForFocWatchMan(context,userId,userName,userPhone,region,regionId,route,customerId);
-                                            }else{
-                                              saleExPro.showSnackbar(context, "Please select an FOC bottle price greater than zero");
-                                            }
-
-
-                                          });
-                                        }
-                                    ))
-                              ],
-                            )
-                          ],
-                        ):salesExecutiveProvider.isFocRequestSuccess?
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const SizedBox(height: 10),
-                            Text_Widget(
-                              text: 'FOC Bottles',
-                              fontSize: font16,
-                              fontweight: wt500,
-                              color: blue3F9D,
-                            ),
-                            const SizedBox(height: 10),
-                            const Text("No. of FOC Bottles"), // Space between header and content
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Consumer<SalesExecutiveProvider>(
-                                    builder: (context33,saleExPro,child) {
-                                      return Text_Widget(
-                                        text: '${saleExPro.numberBottlesFOC}',
-                                        fontSize: font22,
-                                        fontweight: wt500,
-                                      );
-                                    }
-                                ),
-
-                              ],
-                            ),
-                            sizedBoxHT10,
-                            Text_Widget(
-                              text: "Remark",
-                              color: grey5454,
-                              fontSize: font14,
-                              fontweight: wt400,
-                            ),
-                            Consumer<SalesExecutiveProvider>(
-                                builder: (context33,saleExPro,child) {
-                                  return TextField(
-                                    controller: saleExPro.watchmanFocRemarkCt,
-                                    readOnly: true,
-                                    decoration: InputDecoration(
-                                      contentPadding: EdgeInsets.zero,
-                                      fillColor: Colors.white,
-                                      filled: true,
-                                      hintStyle: TextStyle(
-                                          color: grey5454,
-                                          fontSize: 14,
-                                          fontWeight: wt400),
-                                      hintText: 'Remark',
-                                      border: OutlineInputBorder(
-                                          borderSide: BorderSide.none,
-                                          borderRadius: BorderRadius.circular(14)),
-                                    ),
-                                  );
-                                }
-                            ),
-
-                          ],
-                        ):
-                        const SizedBox():
-                        const SizedBox(),
+                        // salesExecutiveProvider.currentIndexName == "Watchman"?
+                        // salesExecutiveProvider.isExpanded&&!salesExecutiveProvider.isFocRequestSuccess?
+                        // Column(
+                        //   crossAxisAlignment: CrossAxisAlignment.start,
+                        //   children: [
+                        //     Text_Widget(
+                        //       text: 'FOC Bottles',
+                        //       fontSize: font16,
+                        //       fontweight: wt500,
+                        //       color: blue3F9D,
+                        //     ),
+                        //     const SizedBox(height: 10),
+                        //     const Text("No. of FOC Bottles"), // Space between header and content
+                        //     Row(
+                        //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //       children: [
+                        //         Consumer<SalesExecutiveProvider>(
+                        //             builder: (context33,saleExPro,child) {
+                        //               return Text_Widget(
+                        //                 text: '${saleExPro.numberBottlesFOC}',
+                        //                 fontSize: font22,
+                        //                 fontweight: wt500,
+                        //               );
+                        //             }
+                        //         ),
+                        //         SizedBox(
+                        //           child: Row(
+                        //             mainAxisAlignment: MainAxisAlignment.center,
+                        //             children: [
+                        //               InkWell(
+                        //                 onTap: () => salesExecutiveProvider.decrementBottlesFOC(),
+                        //                 child: const CircleAvatar(
+                        //                   radius: 15,
+                        //                   backgroundColor: blueF3FF,
+                        //                   child: Icon(
+                        //                     CupertinoIcons.minus,
+                        //                     color: blue3F9D,
+                        //                     size: 18,
+                        //                   ),
+                        //                 ),
+                        //               ),
+                        //               sizedBoxWT20,
+                        //               InkWell(
+                        //                 onTap: () => salesExecutiveProvider.incrementBottlesFOC(),
+                        //                 child: const CircleAvatar(
+                        //                   radius: 15,
+                        //                   backgroundColor: blueF3FF,
+                        //                   child: Icon(
+                        //                     CupertinoIcons.plus,
+                        //                     color: blue3F9D,
+                        //                     size: 18,
+                        //                   ),
+                        //                 ),
+                        //               ),
+                        //             ],
+                        //           ),
+                        //         ),
+                        //       ],
+                        //     ),
+                        //     sizedBoxHT10,
+                        //     Padding(
+                        //       padding: const EdgeInsets.only(left: 8.0),
+                        //       child: Text_Widget(
+                        //         text: "Remark",
+                        //         color: grey5454,
+                        //         fontSize: font14,
+                        //         fontweight: wt400,
+                        //       ),
+                        //     ),
+                        //     Consumer<SalesExecutiveProvider>(
+                        //         builder: (context33,saleExPro,child) {
+                        //           return TextField(
+                        //             controller: saleExPro.watchmanFocRemarkCt,
+                        //             decoration: InputDecoration(
+                        //               fillColor: whiteF4F4,
+                        //               filled: true,
+                        //               hintStyle: TextStyle(
+                        //                   color: grey5454,
+                        //                   fontSize: 14,
+                        //                   fontWeight: wt400),
+                        //               hintText: 'Remark',
+                        //               border: OutlineInputBorder(
+                        //                   borderSide: BorderSide.none,
+                        //                   borderRadius: BorderRadius.circular(14)),
+                        //             ),
+                        //           );
+                        //         }
+                        //     ),
+                        //     sizedBoxHT13,
+                        //     Row(
+                        //       children: [
+                        //
+                        //         Expanded(
+                        //             child: Consumer<SalesExecutiveProvider>(
+                        //                 builder: (context33,saleExPro,child) {
+                        //                   print("saleExPro.numberBottlesFOC : ${saleExPro.numberBottlesFOC}");
+                        //                   return PrimaryButton_Widget(
+                        //                       fontSize: 13,
+                        //                       text: 'Request Send', onPressed: () {
+                        //                     if(saleExPro.numberBottlesFOC>0){
+                        //                       print("zzzzzzzzzzzzzzzz");
+                        //                       saleExPro.requestSendForFocWatchMan(context,userId,userName,userPhone,region,regionId,route,customerId);
+                        //                     }else{
+                        //                       saleExPro.showSnackbar(context, "Please select an FOC bottle price greater than zero");
+                        //                     }
+                        //
+                        //
+                        //                   });
+                        //                 }
+                        //             ))
+                        //       ],
+                        //     )
+                        //   ],
+                        // ):salesExecutiveProvider.isFocRequestSuccess?
+                        // Column(
+                        //   crossAxisAlignment: CrossAxisAlignment.start,
+                        //   children: [
+                        //     const SizedBox(height: 10),
+                        //     Text_Widget(
+                        //       text: 'FOC Bottles',
+                        //       fontSize: font16,
+                        //       fontweight: wt500,
+                        //       color: blue3F9D,
+                        //     ),
+                        //     const SizedBox(height: 10),
+                        //     const Text("No. of FOC Bottles"), // Space between header and content
+                        //     Row(
+                        //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //       children: [
+                        //         Consumer<SalesExecutiveProvider>(
+                        //             builder: (context33,saleExPro,child) {
+                        //               return Text_Widget(
+                        //                 text: '${saleExPro.numberBottlesFOC}',
+                        //                 fontSize: font22,
+                        //                 fontweight: wt500,
+                        //               );
+                        //             }
+                        //         ),
+                        //
+                        //       ],
+                        //     ),
+                        //     sizedBoxHT10,
+                        //     Text_Widget(
+                        //       text: "Remark",
+                        //       color: grey5454,
+                        //       fontSize: font14,
+                        //       fontweight: wt400,
+                        //     ),
+                        //     Consumer<SalesExecutiveProvider>(
+                        //         builder: (context33,saleExPro,child) {
+                        //           return TextField(
+                        //             controller: saleExPro.watchmanFocRemarkCt,
+                        //             readOnly: true,
+                        //             decoration: InputDecoration(
+                        //               contentPadding: EdgeInsets.zero,
+                        //               fillColor: Colors.white,
+                        //               filled: true,
+                        //               hintStyle: TextStyle(
+                        //                   color: grey5454,
+                        //                   fontSize: 14,
+                        //                   fontWeight: wt400),
+                        //               hintText: 'Remark',
+                        //               border: OutlineInputBorder(
+                        //                   borderSide: BorderSide.none,
+                        //                   borderRadius: BorderRadius.circular(14)),
+                        //             ),
+                        //           );
+                        //         }
+                        //     ),
+                        //
+                        //   ],
+                        // ):
+                        // const SizedBox():
+                        // const SizedBox(),
                       ],
                     ),
                   ),

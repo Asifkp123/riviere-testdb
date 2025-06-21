@@ -330,7 +330,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                   Expanded(
                     flex: 1,
                     child: TextFormField2_Widget(
-                      readOnly: true,
+                      readOnly: provider.enquiryCustomerBuildingNumberCt.text.isNotEmpty?true:false,
                       controller: provider.enquiryCustomerBuildingNumberCt,
                       showMandatoryIcon: true,
                       inputFormatters: [ LengthLimitingTextInputFormatter(10),],

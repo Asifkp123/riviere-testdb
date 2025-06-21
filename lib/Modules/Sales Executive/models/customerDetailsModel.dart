@@ -65,6 +65,7 @@ class CustomerDetailsModel {
   final DateTime? lastServiceDate;
   final DateTime? inActiveDate;
   final String? section;
+  final int? focBottlesCount;
 
   CustomerDetailsModel({
     required this.addedByName,
@@ -128,6 +129,7 @@ class CustomerDetailsModel {
     this.lastServiceDate,
     this.inActiveDate,
      this.section,
+     this.focBottlesCount,
   });
 
   factory CustomerDetailsModel.fromAgreement(ServiceAgreementModelForSalesman order) {
@@ -322,6 +324,7 @@ class CustomerDetailsModel {
     DateTime? lastServiceDate,
     DateTime? inActiveDate,
     final String? section,
+    final int? focBottlesCount,
   }) {
     return CustomerDetailsModel(
       addedByName: addedByName ?? this.addedByName,
@@ -384,7 +387,8 @@ class CustomerDetailsModel {
       dsrBottles: dsrBottles ?? this.dsrBottles,
       lastServiceDate: lastServiceDate ?? this.lastServiceDate,
       inActiveDate:lastServiceDate ?? this.lastServiceDate,
-      section: section?? this.section
+      section: section?? this.section,
+      focBottlesCount: focBottlesCount??this.focBottlesCount
     );
   }
 
@@ -650,7 +654,8 @@ class CustomerDetailsModel {
       regionId:  map['REGION_ID'] ?? '',
       lastServiceDate:  map['LAST_SERVICE_DATE'] != null ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate():null,
       inActiveDate:  map['INACTIVE_DATE'] != null ? (map['INACTIVE_DATE'] as Timestamp).toDate():null,
-      section: map["SECTION"]??""
+      section: map["SECTION"]??"",
+      focBottlesCount:map["NUMBER_OF_FOC_BOTTLES"]??0
     );
   }
 
