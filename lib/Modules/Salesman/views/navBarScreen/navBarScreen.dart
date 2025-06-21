@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -129,12 +130,12 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                         context);
                   },
                   child: const CircleAvatar(
-                    radius: 15,
+                    radius: 13,
                     backgroundImage: AssetImage('assets/person.png'),
                   ),
                 ),
                 const SizedBox(
-                  width: 8,
+                  width: 7,
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -179,6 +180,8 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                 ),
                 child: PopupMenuButton<String>(
                   color: Colors.white,
+                  borderRadius: BorderRadius.circular(30),
+
                   onSelected: (value) async {
                     salesmanPro.setSalesmanSection(value);
                     switch(homeProvider.selectedStatusCategory){
@@ -231,8 +234,16 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                     }
                   },
                   itemBuilder: (context) => [
-                    const PopupMenuItem(value: 'Section A', child: Text('Section A')),
-                    const PopupMenuItem(value: 'Section B', child: Text('Section B')),
+                     PopupMenuItem(value: 'Section A', child: Text('Section A',  style: GoogleFonts.poppins(
+                      textStyle: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontWeight:FontWeight.w500,
+                          fontSize: 14),
+                    ),)),
+                     PopupMenuItem(value: 'Section B', child: Text('Section B',style: GoogleFonts.poppins(
+                        color: Colors.black,
+                        fontWeight:FontWeight.w500,
+                        fontSize: 14),)),
                   ],
                   child: Row(
                     children: [
@@ -242,19 +253,19 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                             future: salesManPro.salesmanSection(),
                             builder: (context, snapshot) {
                               if (snapshot.connectionState == ConnectionState.waiting) {
-                                return Text('Route No : $route ...',style: const TextStyle(
+                                return Text('Route: $route ...',style: const TextStyle(
                                   fontSize: 12.73,
                                   fontWeight: FontWeight.w600,
                                   color: blue3F9D,
                                 ),); // show loading placeholder
                               } else if (snapshot.hasData) {
-                                return Text('Route No : $route ${snapshot.data}',style: const TextStyle(
+                                return Text('Route: $route ${snapshot.data}',style: const TextStyle(
                                   fontSize: 12.73,
                                   fontWeight: FontWeight.w600,
                                   color: blue3F9D,
                                 ),);
                               } else {
-                                return Text('Route No : $route',  style: const TextStyle(
+                                return Text('Route: $route',  style: const TextStyle(
                                   fontSize: 12.73,
                                   fontWeight: FontWeight.w600,
                                   color: blue3F9D,
