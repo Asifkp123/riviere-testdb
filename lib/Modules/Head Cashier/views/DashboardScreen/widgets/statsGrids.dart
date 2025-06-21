@@ -29,7 +29,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
             return InkWell(
               onTap: () async {
                 cashierPro.totalSalesAmount = mainPro.totalSalesAmount;
-                await cashierPro.fetchTotalProductsFromTotalSalesForHC(adminRegionId);
+                await cashierPro.fetchTotalProductsFromTotalSalesForHC(adminRegionId,context);
                 provider.showTotalSalesAmountScreen();
               },
               child: TotalAmountCardForHeadCashier(
@@ -45,7 +45,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
               onTap: () async{
                 cashierPro.totalSalesByCashAmount = mainPro.totalSalesByCashAmount;
                 cashierPro.totalSalesByCardAmount = mainPro.totalSalesByCardAmount;
-                await cashierPro.fetchCustomersByCashReceivedForHC(adminRegionId);
+                await cashierPro.fetchCustomersByCashReceivedForHC(adminRegionId,context);
                 provider.showTotalReceivedScreen();
               },
               child: TotalAmountCardForHeadCashier(
@@ -57,9 +57,11 @@ class StatsGridForHeadCashier extends StatelessWidget {
         ),
         InkWell(
           onTap: () {
-            DateTime day = DateTime.now();
-            DateTime firstDate = DateTime(day.year, day.month, day.day);
-            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+            ;
+
             mainprovider.fetchCustomersByPaymentTypeForHeadCashier('CASH',adminRegionId,firstDate,endDate);
             // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
             provider.showSalesByCashScreen();
@@ -74,37 +76,12 @@ class StatsGridForHeadCashier extends StatelessWidget {
             themeColor: orange770A,
           ),
         ),
-        // InkWell(
-        //   onTap: () {
-        //     provider.showOfflineCouponScreen();
-        //   },
-        //   child: StatCardForHeadCashier(
-        //     color: Color(0xFFFDFAFF),
-        //     title: 'Sales By Offline Coupon',
-        //     count: '265',
-        //     amount: '4526',
-        //     icon: "assets/finantialManager/salesbyofflinecoupon.png",
-        //     themeColor: blue51C2,
-        //   ),
-        // ),
-        // InkWell(
-        //   onTap: () {
-        //     provider.showOnlineCouponScreen();
-        //   },
-        //   child: StatCardForHeadCashier(
-        //     color: Color(0xFFFBF6F3),
-        //     title: 'Sales By Online Coupon',
-        //     count: '659',
-        //     amount: '48512',
-        //     icon: "assets/finantialManager/salesbyonlinecoupon.png",
-        //     themeColor: yellowB500,
-        //   ),
-        // ),
         InkWell(
           onTap: () {
-            DateTime day = DateTime.now();
-            DateTime firstDate = DateTime(day.year, day.month, day.day);
-            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+            ;
             mainprovider.fetchCustomersByPaymentTypeForHeadCashier('CARD',adminRegionId,firstDate,endDate);
             // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
             provider.showSalesByCardScreen();
@@ -121,9 +98,10 @@ class StatsGridForHeadCashier extends StatelessWidget {
         ),
         InkWell(
           onTap: () {
-            DateTime day = DateTime.now();
-            DateTime firstDate = DateTime(day.year, day.month, day.day);
-            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+            ;
             mainprovider.fetchCustomersByPaymentTypeForHeadCashier('LOST',adminRegionId,firstDate,endDate);
             // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
             provider.showPenaltyScreen();
@@ -136,35 +114,13 @@ class StatsGridForHeadCashier extends StatelessWidget {
               amount: mainprovider.totalPenalty.toString(),
               color: Color(0xFFFFF0F0)),
         ),
-        // InkWell(
-        //   onTap: () {
-        //     provider.showCompanyAdjustmentScreen();
-        //   },
-        //   child: StatCardForHeadCashier(
-        //       color: Color(0xFFF7FFFF),
-        //       icon: "assets/finantialManager/companyadjustment.png",
-        //       themeColor: greenC500,
-        //       title: 'Company Adjustment',
-        //       count: '325',
-        //       amount: '170'),
-        // ),
-        // InkWell(
-        //   onTap: () {
-        //     provider.showSalesByCreditScreen();
-        //   },
-        //   child: StatCardForHeadCashier(
-        //       color: Color(0xFFF0F0FF),
-        //       icon: "assets/finantialManager/salesbycredit.png",
-        //       themeColor: blueAFC2,
-        //       title: 'Sales By Credit',
-        //       count: '362',
-        //       amount: '12354'),
-        // ),
+
         InkWell(
           onTap: () {
-            DateTime day = DateTime.now();
-            DateTime firstDate = DateTime(day.year, day.month, day.day);
-            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+            ;
             mainprovider.fetchCustomersByPaymentTypeForHeadCashier('CREDIT',adminRegionId,firstDate,endDate);
             // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
             provider.showCorporateCustomersScreen();
@@ -179,30 +135,6 @@ class StatsGridForHeadCashier extends StatelessWidget {
               notShowAED: true,
               amount: mainprovider.totalSalesByCorporateCustomers.toString()),
         ),
-        // InkWell(
-        //   onTap: () {
-        //     provider.showMaintenanceChargeScreen();
-        //   },
-        //   child: StatCardForHeadCashier(
-        //       color: Color(0xFFFDf8FE),
-        //       icon: "assets/finantialManager/maintenancecharge.png",
-        //       themeColor: greenA500,
-        //       title: 'Maintenance Charge',
-        //       count: '10',
-        //       amount: '170'),
-        // ),
-        // InkWell(
-        //   onTap: () {
-        //     provider.showCouponBookSaleScreen();
-        //   },
-        //   child: StatCardForHeadCashier(
-        //       color: Color(0xFFFDFAFE),
-        //       icon: 'assets/icons/coupan.png',
-        //       themeColor: Color(0xFF9913A2),
-        //       title: 'Coupon Book Sale',
-        //       count: '60',
-        //       amount: '1875 AED'),
-        // ),
       ],
     );
   }
