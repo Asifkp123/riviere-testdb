@@ -163,9 +163,10 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void showPaymentHistory(String id) {
+  CorporateCustomerModel? customerPayment;
+  void showPaymentHistory(CorporateCustomerModel id) {
     showPaymentHistoryScreen = true;
-customerId=id;
+    customerPayment=id;
     notifyListeners();
   }
 String customerId="";

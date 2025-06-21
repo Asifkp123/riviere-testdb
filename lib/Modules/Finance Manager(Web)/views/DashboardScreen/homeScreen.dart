@@ -834,7 +834,7 @@ class StatusDropDown extends StatelessWidget {
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
                 focusColor: Colors.white,
-                value: provider.selectedPaymentFilter, // Provider-ന്റെ value
+                value: provider.selectedPaymentFilter,
                 icon: const Icon(
                   Icons.keyboard_arrow_down,
                   color: Colors.black,

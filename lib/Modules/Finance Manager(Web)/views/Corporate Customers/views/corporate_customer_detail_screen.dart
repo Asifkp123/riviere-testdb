@@ -307,7 +307,7 @@ class CorporateCustomer2DetailScreenFinanace extends StatelessWidget {
         ),
         _buildInfoItem(
           label: 'Email',
-          value: customer.email,
+          value: customer.emailId,
         ),
         _buildInfoItem(
           label: 'Street Name',
