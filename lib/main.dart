@@ -484,7 +484,7 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForHC(),
             //  home: LoginScreenForHC(),
             // home:LoginScreenForStoreManager(),
-            home:SplashScreenForFinanceManager(),
+            // home:SplashScreenForFinanceManager(),
           );
         });
   }
