@@ -521,7 +521,7 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-
+                                    SizedBox(height: 10,),
                                     // Summary Cards (Total Enquiry, Active, Pending)
                                     // Row(
                                     //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -536,7 +536,8 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                       children: [
                                         CountCard(
                                           title: "Total Tickets Raised",
-                                          value: "120",
+                                          value: provider.activityList.length.toString(),
+
                                         ),
                                         CountCard(
                                           title: "Resolved",
@@ -548,6 +549,7 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                         ),
                                       ],
                                     ),
+                                    SizedBox(height: 10,),
                                     Container(
                                       decoration: BoxDecoration(color: tableblue, borderRadius: BorderRadius.circular(8)),
                                       height: 54,
@@ -664,7 +666,23 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                         scrollDirection: Axis.vertical,
                                         child: Consumer<CustomerCareWebMainProvider>(
                                           builder: (context, tValue, _) {
-                                            if (tValue.activityList.isEmpty) {
+
+                                            if (tValue.isLoadingFetchActivity) {
+                                              return Container(
+                                                height: height / 2,
+                                                width: width,
+                                                alignment: Alignment.center,
+                                                child: const Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  children: [
+                                                    Center(
+                                                      child: CircularProgressIndicator(color: Colors.blue,),
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            }
+                                            else if (tValue.activityList.isEmpty) {
                                               return Container(
                                                 height: height / 2,
                                                 width: width,
@@ -674,13 +692,16 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                                   children: [
                                                     Text(
                                                       "No records found",
-                                                      style: GoogleFonts.poppins(color: Colors.black54, fontWeight: FontWeight.w500, fontSize: width / 80),
+                                                      style: GoogleFonts.poppins(
+                                                        color: Colors.black54,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize: width / 80,
+                                                      ),
                                                     ),
                                                   ],
                                                 ),
                                               );
-                                            }
-                                            return Table(
+                                            } else {  return  Table(
                                               columnWidths: {
                                                 0: FixedColumnWidth(width / 17),
                                                 1: FixedColumnWidth(width / 8),
@@ -799,7 +820,9 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                                   ],
                                                 );
                                               }),
-                                            );
+                                            ); }
+
+
                                           },
                                         ),
                                       ),
@@ -810,11 +833,17 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                             },
                           ),
                         ),
-                        PaginationWidget(callType: "TICKET"),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4.0),
+
+                          child: PaginationWidget(callType: "TICKET"),
+                        ),
+
                       ],
                     ),
                   ),
                 ),
+
               ],
             );
           },

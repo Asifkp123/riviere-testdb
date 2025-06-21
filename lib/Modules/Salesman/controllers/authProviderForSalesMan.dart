@@ -223,7 +223,8 @@ class AuthProviderForSalesMan with ChangeNotifier {
     Servicerequestcontrollers salesManRequestProvider=Provider.of<Servicerequestcontrollers>(context,listen: false);
     SalesmenHomescreenProvider salesmanHomeProvider=Provider.of<SalesmenHomescreenProvider>(context,listen: false);
     SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
-
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    prefs.clear();
     final QuerySnapshot staffSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
@@ -232,7 +233,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     if (staffSnapshot.docs.isNotEmpty) {
       debugPrint("exist data "+phoneNumber);
       Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
-      SharedPreferences prefs = await SharedPreferences.getInstance();
+
       prefs.setString('phoneNumber', phoneNumber);
        staffId= map["STAFF_ID"]??"";
        staffName= map["STAFF_NAME"]??"";
@@ -241,11 +242,13 @@ class AuthProviderForSalesMan with ChangeNotifier {
        staffRegionId= map["STAFF_REGION_ID"]??"";
       staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
       staffEmployeeId= map["STAFF_EMPLOYEE_ID"]??"";
+     String staffSection= map["SECTION"]??"";
+     print("salesman section : $staffSection");
       prefs.setString('userId', staffId);
       prefs.setString('userName', staffName);
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
-      prefs.setString('regionId', staffRegionId);
+      prefs.setString('section', staffSection);
       await prefs.setStringList('routeId', staffRouteId);
       prefs.setString('job_role', map["STAFF_JOB_ROLE"]??"");
 
@@ -293,7 +296,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
           await salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
           salesmanHomeProvider.toggleModeBuildingList();
          await salesManProvider.fetchPetBottlesAndTissue();
-          salesManProvider.fetchRequiredBottlesForPendingBuilding(firstDate,endDate,staffRoute);
+          salesManProvider.fetchRequiredBottlesForPendingBuilding(firstDate,endDate,staffRoute,staffSection);
       salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsRouteWise(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsFloorsWise(staffRegionId,staffRoute);
@@ -308,8 +311,10 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
 
     }else{
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      prefs.clear();
+      callNextReplacement(const LoginScreenForSalesMan(), context);
       debugPrint("not exist  "+phoneNumber);
-
     }
 
   }

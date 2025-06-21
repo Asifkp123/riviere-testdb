@@ -97,41 +97,39 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-
                       sizedBoxHT10,
-                      Row(
-                        children: [
-                          Text_Widget(
-                            text: "Customer Message",
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                        ],
-                      ),
-                      sizedBoxHT10,
-
                       Container(
-                        height: height / 14,
-                        width: width,
+                        width: width / 1.1,
                         decoration: BoxDecoration(
+                          border: Border.all(width: 1,color: Colors.black12),
+                          borderRadius: BorderRadius.circular(14),
                           color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: Padding(
                           padding: const EdgeInsets.only(left: 10, top: 7),
-                          child: TextFormField(
-                            // initialValue: provider.messageController.text,
-                            controller:provider.messageController ,
-                            decoration: textFieldDecoration.copyWith(
-                              contentPadding: const EdgeInsets.only(top: 5),
-                            ),
-                            style: TextStyle(
-                              fontSize: font11,
-                              fontWeight: wt400,
-                              color: black1111,
-                            ),
-                            maxLines: 3,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text_Widget(
+                                text: "Customer Message",
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: Colors.black,
+                              ),
+                              TextFormField(
+                                // initialValue: provider.messageController.text,
+                                controller:provider.messageController ,
+                                decoration: textFieldDecoration.copyWith(
+                                  contentPadding: const EdgeInsets.only(top: 5),
+                                ),
+                                style: TextStyle(
+                                  fontSize: font11,
+                                  fontWeight: wt400,
+                                  color: black1111,
+                                ),
+                                maxLines: 3,
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -161,7 +159,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                 provider.toggleRegion(region.regionName,region.regionId);
                               },
                               child: Container(
-                                width: width / 12,
+                                width: 210,
+
                                 height: height / 26,
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(17),
@@ -547,7 +546,6 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                   ),
                   Column(
                     children: [
-
                       sizedBoxHT20,
                       InkWell(
                         onTap: () {
@@ -571,19 +569,16 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                   fontweight: wt700,
                                   color: black1111,
                                 ),
-
                                 provider.isOrderclicked?
                                 const Icon(Icons.keyboard_arrow_up_sharp)
-                                    :
-                                const Icon(Icons.keyboard_arrow_down)
-
+                                    : const Icon(Icons.keyboard_arrow_down)
                               ],
                             ),
                           ),
                         ),
                       ),
                       sizedBoxHT10,
-provider.isOrderclicked==true?
+                      provider.isOrderclicked==true?
                       Container(
                         width: width,
                         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
@@ -676,14 +671,14 @@ provider.isOrderclicked==true?
                                           children: [
                                             Text_Widget(
                                               text: product.productName!,
-                                              fontSize: font12,
-                                              fontweight: wt400,
+                                              fontSize: font14,
+                                              fontweight: wt500,
                                               color: blue3F9D,
                                             ),
                                             Text_Widget(
                                               text: product.displayPrice,
-                                              fontSize: font12,
-                                              fontweight: wt400,
+                                              fontSize: font14,
+                                              fontweight: wt500,
                                               color: blue3F9D,
                                             ),
                                           ],
@@ -813,14 +808,14 @@ provider.isOrderclicked==true?
                       ),
                       sizedBoxHT25,
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           InkWell(
                             onTap: () {
                               finish(context);
                             },
                             child: Container(
-                              height: height / 23,
+                              height:48,
                               width: width / 3.9,
                               decoration: BoxDecoration(
                                 color: whiteFFFF,
@@ -847,6 +842,7 @@ provider.isOrderclicked==true?
                               ),
                             ),
                           ),
+                          SizedBox(width: 15,),
                           Consumer<CustomerCareWebMainProvider>(
                             builder: (context1, value10, child) {
                               return InkWell(
@@ -884,7 +880,7 @@ provider.isOrderclicked==true?
                                   }
     },
                                 child: Container(
-                                  height: height / 23,
+                                  height:48,
                                   width: width / 3.9,
                                   decoration: BoxDecoration(
                                     color: blue3F9D,

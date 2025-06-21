@@ -44,7 +44,7 @@ void showDeleteConfirmationDialog(
                   back(context);
                 }
                 else if (from == "deleteZone") {
-                  value.deleteZonesForAdmin(context, id,addedBy);
+                  value.deleteZoneForAdmin(context, id,addedBy);
                   back(context);
                 }
                 else if(from=="deleteOffer"){

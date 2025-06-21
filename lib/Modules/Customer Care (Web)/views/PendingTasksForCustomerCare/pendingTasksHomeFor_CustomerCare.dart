@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Constants/myColors.dart' as myColors; // Added in previous step
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pendingTaskCallBackFor_CC.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pendingTasksCancelledOrdersFor_CC.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_cancelled_orderForCustomerCare.dart' hide whiteFFFF, wt500;
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_service_request.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_existing_customer.dart';
@@ -20,8 +19,7 @@ import '../../../../Widgets/textWidget/texts_widget.dart';
 import '../../../Customer Care Manager(web)/views/Pending tasks/AssignedToCallCenter/phoneOrders_For_AssignedTabs.dart';
 import '../../../Customer Care Manager(web)/views/Pending tasks/AssignedToCallCenter/splitAccount_For_AssignedTabs.dart';
 import '../../../Customer Care Manager(web)/views/Pending tasks/AssignedToCallCenter/ticketsRaised_For_AssignedTabs.dart';
-import '../../../Customer Care Manager(web)/widgets/CustomPendingTaskTabBar.dart';
-import '../../../Customer Care Manager(web)/widgets/customTabsWithSpacesForAssignedtoCallCenter.dart';
+
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/pendingTasksProvider.dart';
 
@@ -529,166 +527,166 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                           ),
                                           const SizedBox(width: 5),
                                           // Region Dropdown
-                                          Container(
-                                            width: 142,
-                                            height: height / 17,
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius: BorderRadius.circular(30),
-                                              border: Border.all(color: Colors.grey),
-                                              boxShadow: [
-                                                BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                                BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                              ],
-                                            ),
-                                            child: Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 10),
-                                              child: Center(
-                                                child: DropdownButtonHideUnderline(
-                                                  child: DropdownButton2<dynamic>(
-                                                    iconStyleData: IconStyleData(
-                                                      icon: Icon(Icons.keyboard_arrow_down_outlined, color: myColors.cl000000, size: width / 123.42857),
-                                                    ),
-                                                    isExpanded: true,
-                                                    items: pendPro.dateRanges.map((item) {
-                                                      return DropdownMenuItem(
-                                                        value: item,
-                                                        child: Column(
-                                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                                          children: [
-                                                            Text(item, style: TextStyle(fontSize: width / 125, color: myColors.cl000000)),
-                                                            Divider(color: myColors.clF2F2F2, thickness: 1),
-                                                          ],
-                                                        ),
-                                                      );
-                                                    }).toList(),
-                                                    value: pendPro.selectedWeek,
-                                                    onChanged: (value) {
-                                                      pendPro.selectCusWeekDate(value);
-                                                      pendPro.weekClear();
-                                                    },
-                                                    buttonStyleData: ButtonStyleData(width: width / 8),
-                                                    dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
-                                                    menuItemStyleData: MenuItemStyleData(height: height / 12),
-                                                    selectedItemBuilder: (BuildContext context) {
-                                                      return pendPro.dateRanges.map((item) {
-                                                        return Container(
-                                                          alignment: Alignment.centerLeft,
-                                                          child: Text(
-                                                            item,
-                                                            style: GoogleFonts.poppins(
-                                                              color: pendPro.selectedWeek == "Select Week" ? myColors.clB4B4B4 : myColors.cl000000,
-                                                              fontWeight: FontWeight.w500,
-                                                              fontSize: width / 125,
-                                                            ),
-                                                          ),
-                                                        );
-                                                      }).toList();
-                                                    },
-                                                    onMenuStateChange: (isOpen) {
-                                                      if (!isOpen) {}
-                                                    },
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
+                                          // Container(
+                                          //   width: 142,
+                                          //   height: height / 17,
+                                          //   decoration: BoxDecoration(
+                                          //     color: Colors.white,
+                                          //     borderRadius: BorderRadius.circular(30),
+                                          //     border: Border.all(color: Colors.grey),
+                                          //     boxShadow: [
+                                          //       BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                                          //       BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                                          //     ],
+                                          //   ),
+                                          //   child: Padding(
+                                          //     padding: const EdgeInsets.symmetric(horizontal: 10),
+                                          //     child: Center(
+                                          //       child: DropdownButtonHideUnderline(
+                                          //         child: DropdownButton2<dynamic>(
+                                          //           iconStyleData: IconStyleData(
+                                          //             icon: Icon(Icons.keyboard_arrow_down_outlined, color: myColors.cl000000, size: width / 123.42857),
+                                          //           ),
+                                          //           isExpanded: true,
+                                          //           items: pendPro.dateRanges.map((item) {
+                                          //             return DropdownMenuItem(
+                                          //               value: item,
+                                          //               child: Column(
+                                          //                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          //                 crossAxisAlignment: CrossAxisAlignment.start,
+                                          //                 children: [
+                                          //                   Text(item, style: TextStyle(fontSize: width / 125, color: myColors.cl000000)),
+                                          //                   Divider(color: myColors.clF2F2F2, thickness: 1),
+                                          //                 ],
+                                          //               ),
+                                          //             );
+                                          //           }).toList(),
+                                          //           value: pendPro.selectedWeek,
+                                          //           onChanged: (value) {
+                                          //             pendPro.selectCusWeekDate(value);
+                                          //             pendPro.weekClear();
+                                          //           },
+                                          //           buttonStyleData: ButtonStyleData(width: width / 8),
+                                          //           dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
+                                          //           menuItemStyleData: MenuItemStyleData(height: height / 12),
+                                          //           selectedItemBuilder: (BuildContext context) {
+                                          //             return pendPro.dateRanges.map((item) {
+                                          //               return Container(
+                                          //                 alignment: Alignment.centerLeft,
+                                          //                 child: Text(
+                                          //                   item,
+                                          //                   style: GoogleFonts.poppins(
+                                          //                     color: pendPro.selectedWeek == "Select Week" ? myColors.clB4B4B4 : myColors.cl000000,
+                                          //                     fontWeight: FontWeight.w500,
+                                          //                     fontSize: width / 125,
+                                          //                   ),
+                                          //                 ),
+                                          //               );
+                                          //             }).toList();
+                                          //           },
+                                          //           onMenuStateChange: (isOpen) {
+                                          //             if (!isOpen) {}
+                                          //           },
+                                          //         ),
+                                          //       ),
+                                          //     ),
+                                          //   ),
+                                          // ),
                                           sizedBoxWT5,
-                                          Container(
-                                            width: width / 12,
-                                            height: height / 17,
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius: BorderRadius.circular(30),
-                                              border: Border.all(color: Colors.grey),
-                                              boxShadow: [
-                                                BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                                BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                              ],
-                                            ),
-                                            child: Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 2),
-                                              child: Center(
-                                                child: DropdownButtonHideUnderline(
-                                                  child: DropdownButton2<dynamic>(
-                                                    iconStyleData: IconStyleData(
-                                                      icon: Icon(Icons.keyboard_arrow_down_outlined, color: myColors.cl000000, size: width / 120),
-                                                    ),
-                                                    isExpanded: true,
-                                                    items: [
-                                                      "Select Month",
-                                                      "January",
-                                                      "February",
-                                                      "March",
-                                                      "April",
-                                                      "May",
-                                                      "June",
-                                                      "July",
-                                                      "August",
-                                                      "September",
-                                                      "October",
-                                                      "November",
-                                                      "December"
-                                                    ].map((item) {
-                                                      return DropdownMenuItem(
-                                                        value: item,
-                                                        child: Column(
-                                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                                          children: [
-                                                            Text(item, style: TextStyle(fontSize: width / 125, color: myColors.cl000000)),
-                                                            Divider(color: myColors.clF2F2F2, thickness: 1),
-                                                          ],
-                                                        ),
-                                                      );
-                                                    }).toList(),
-                                                    value: pendPro.selectedMonth,
-                                                    onChanged: (value) {
-                                                      pendPro.selectMonth(value);
-                                                      pendPro.monthClear();
-                                                    },
-                                                    buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
-                                                    dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
-                                                    menuItemStyleData: const MenuItemStyleData(),
-                                                    selectedItemBuilder: (BuildContext context) {
-                                                      return [
-                                                        "Select Month",
-                                                        "January",
-                                                        "February",
-                                                        "March",
-                                                        "April",
-                                                        "May",
-                                                        "June",
-                                                        "July",
-                                                        "August",
-                                                        "September",
-                                                        "October",
-                                                        "November",
-                                                        "December"
-                                                      ].map((item) {
-                                                        return Container(
-                                                          height: height / 18,
-                                                          alignment: Alignment.centerLeft,
-                                                          child: Text(
-                                                            item,
-                                                            style: GoogleFonts.poppins(
-                                                              color: pendPro.selectedMonth == "Select Month" ? myColors.clB4B4B4 : myColors.cl000000,
-                                                              fontWeight: FontWeight.w500,
-                                                              fontSize: width / 125,
-                                                            ),
-                                                          ),
-                                                        );
-                                                      }).toList();
-                                                    },
-                                                    onMenuStateChange: (isOpen) {
-                                                      if (!isOpen) {}
-                                                    },
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
+                                          // Container(
+                                          //   width: width / 12,
+                                          //   height: height / 17,
+                                          //   decoration: BoxDecoration(
+                                          //     color: Colors.white,
+                                          //     borderRadius: BorderRadius.circular(30),
+                                          //     border: Border.all(color: Colors.grey),
+                                          //     boxShadow: [
+                                          //       BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                                          //       BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                                          //     ],
+                                          //   ),
+                                          //   child: Padding(
+                                          //     padding: const EdgeInsets.symmetric(horizontal: 2),
+                                          //     child: Center(
+                                          //       child: DropdownButtonHideUnderline(
+                                          //         child: DropdownButton2<dynamic>(
+                                          //           iconStyleData: IconStyleData(
+                                          //             icon: Icon(Icons.keyboard_arrow_down_outlined, color: myColors.cl000000, size: width / 120),
+                                          //           ),
+                                          //           isExpanded: true,
+                                          //           items: [
+                                          //             "Select Month",
+                                          //             "January",
+                                          //             "February",
+                                          //             "March",
+                                          //             "April",
+                                          //             "May",
+                                          //             "June",
+                                          //             "July",
+                                          //             "August",
+                                          //             "September",
+                                          //             "October",
+                                          //             "November",
+                                          //             "December"
+                                          //           ].map((item) {
+                                          //             return DropdownMenuItem(
+                                          //               value: item,
+                                          //               child: Column(
+                                          //                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          //                 crossAxisAlignment: CrossAxisAlignment.start,
+                                          //                 children: [
+                                          //                   Text(item, style: TextStyle(fontSize: width / 125, color: myColors.cl000000)),
+                                          //                   Divider(color: myColors.clF2F2F2, thickness: 1),
+                                          //                 ],
+                                          //               ),
+                                          //             );
+                                          //           }).toList(),
+                                          //           value: pendPro.selectedMonth,
+                                          //           onChanged: (value) {
+                                          //             pendPro.selectMonth(value);
+                                          //             pendPro.monthClear();
+                                          //           },
+                                          //           buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
+                                          //           dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
+                                          //           menuItemStyleData: const MenuItemStyleData(),
+                                          //           selectedItemBuilder: (BuildContext context) {
+                                          //             return [
+                                          //               "Select Month",
+                                          //               "January",
+                                          //               "February",
+                                          //               "March",
+                                          //               "April",
+                                          //               "May",
+                                          //               "June",
+                                          //               "July",
+                                          //               "August",
+                                          //               "September",
+                                          //               "October",
+                                          //               "November",
+                                          //               "December"
+                                          //             ].map((item) {
+                                          //               return Container(
+                                          //                 height: height / 18,
+                                          //                 alignment: Alignment.centerLeft,
+                                          //                 child: Text(
+                                          //                   item,
+                                          //                   style: GoogleFonts.poppins(
+                                          //                     color: pendPro.selectedMonth == "Select Month" ? myColors.clB4B4B4 : myColors.cl000000,
+                                          //                     fontWeight: FontWeight.w500,
+                                          //                     fontSize: width / 125,
+                                          //                   ),
+                                          //                 ),
+                                          //               );
+                                          //             }).toList();
+                                          //           },
+                                          //           onMenuStateChange: (isOpen) {
+                                          //             if (!isOpen) {}
+                                          //           },
+                                          //         ),
+                                          //       ),
+                                          //     ),
+                                          //   ),
+                                          // ),
                                           // const SizedBox(width: 10),
                                           // Status Dropdown (Placeholder - Add actual status list if available)
                                           // Consumer<CustomerCareWebMainProvider>(
@@ -722,7 +720,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                               Consumer<PendingTasksProvider>(
                                                 builder: (context, value100, child) {
                                                   return buildDropdownField(
-                                                    'Select region',
+                                                    'Region',
                                                     value100.regionModelList.map((e) => e.regionName).toList(),
                                                     value100.selectedPendingTaskRegion,
                                                         (value) {
@@ -743,12 +741,12 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                               Consumer<PendingTasksProvider>(
                                                 builder: (context, value123, child) {
                                                   return buildDropdownField(
-                                                    'Select Route',
+                                                    'Route',
                                                     value123.routeList,
                                                     value123.selectedPendingTaskRoute,
                                                         (value) {
                                                           value123.setSelectedRoute(value); // Use the provider method to update the value
-                                                    print("Selected status: $value");
+                                                    // print("Selected status: $value");
                                                   },
                                                     100,
                                                     height / 17,
@@ -1172,13 +1170,13 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
         return PhoneordersForAssignedtabs();
       case 'Location Shifted':
         return PendingTaskLocationTaskWidget();
-      case 'On Vacation':
+      case 'On vacation':
         return PendingTaskOnvacations();
       case 'Existing Customer':
         return PendingTaskExistingCustomer();
       case 'Split Account':
         return splitAccountForAssignedTabs(context);
-      case 'Other Calls':
+      case 'Other':
         return PendingTaskOtherCalls();
       case 'Service Request':
         return PendingServiceRequest();
@@ -1696,11 +1694,12 @@ class _IconDropDownState extends State<IconDropDown> {
   @override
   Widget build(BuildContext context) {
     final mProvider = Provider.of<MainProvider>(context);
+    final carepro = Provider.of<PendingTasksProvider>(context);
 
     return Container(
       height: 40,
       width: 165,
-      padding: EdgeInsets.all(5),
+      padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         border: Border.all(color: Colors.grey.shade400),
         borderRadius: BorderRadius.circular(30),
@@ -1716,7 +1715,7 @@ class _IconDropDownState extends State<IconDropDown> {
           isExpanded: true,
           items: [
             // Custom Header Row - not selectable
-            DropdownMenuItem<int>(
+            const DropdownMenuItem<int>(
               value: -1,
               enabled: false,
               child: SizedBox(
@@ -1726,22 +1725,17 @@ class _IconDropDownState extends State<IconDropDown> {
                   children: [
                     Text(
                       'Call Type',
-                      style: GoogleFonts.poppins(
+                      style: TextStyle(
                         fontSize: 14,
                         color: Colors.black,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    GestureDetector(
-                        onTap: () {back(context);
-                        },
-
-                        child: const Icon(Icons.close, size: 16, color: Colors.black)),
+                    Icon(Icons.close, size: 16, color: Colors.black),
                   ],
                 ),
               ),
             ),
-
             // Actual Dropdown Items
             ...tabOptions.asMap().entries.map((entry) {
               int index = entry.key;
@@ -1751,16 +1745,14 @@ class _IconDropDownState extends State<IconDropDown> {
                 child: Row(
                   children: [
                     Image.asset(
-                      option['Image'], // Correct key
+                      option['Image'],
                       width: 14,
-                      height: 14,color: Colors.grey,
-
+                      height: 14,
+                      color: Colors.grey,
                       fit: BoxFit.contain,
                     ),
-                    SizedBox(width: 5,),
-
+                    const SizedBox(width: 5),
                     Text(
-
                       option['label'],
                       style: GoogleFonts.poppins(
                         fontSize: 14,
@@ -1770,19 +1762,15 @@ class _IconDropDownState extends State<IconDropDown> {
                   ],
                 ),
               );
-            }).toList(),          ],
+            }).toList(),
+          ],
           onChanged: (int? newIndex) {
             if (newIndex != null && newIndex != -1) {
               setState(() {
-
-                // selectedTabIndex = newIndex;
-                // // Execute action if needed:
-                // tabOptions[newIndex]['action'](pro);
-
-                mProvider.selectedTabIndex = newIndex;
-                          print("selectedTabIndex");
-                          tabOptions[newIndex]['label'];
-                          mProvider.setSecondFilter(tabOptions[newIndex]['label'],newIndex);
+                selectedTabIndex = newIndex; // Update local state
+                mProvider.selectedTabIndex = newIndex; // Update provider
+                mProvider.setSecondFilter(tabOptions[newIndex]['label'], newIndex);
+                carepro.callTypeSelection(tabOptions[newIndex]['label']);
               });
             }
           },

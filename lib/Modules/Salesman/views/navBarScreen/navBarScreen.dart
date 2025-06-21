@@ -14,8 +14,10 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/service_reques
 import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/my_functions.dart';
+import '../../../Driver/Provider/authProviderForDriver.dart';
 import '../../../Sales Executive/views/notifications/notification_main_screen.dart';
 import '../../controllers/ServiceRequestControllers.dart';
 import '../../controllers/customerStatusScreenController.dart';
@@ -42,7 +44,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print(userId);
+
     final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     DriverProvider driverProvider = Provider.of<DriverProvider>(context);
     final List<Widget> pages = [
@@ -143,27 +145,134 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                       fontweight: FontWeight.w600,
                       color: blue3F9D,
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      decoration: BoxDecoration(
-                          color: blueF3FF,
-                          borderRadius: BorderRadius.circular(4)),
-                      child: Row(
-                        children: [
-                          Text(
-                            'Route No :$route',
-                            style: const TextStyle(
-                              fontSize: 12.73,
-                              fontWeight: FontWeight.w600,
-                              color: blue3F9D,
-                            ),
-                          ),
-                          // const Icon(Icons.keyboard_arrow_down,
-                          //     size: 18, color: blue3F9D),
-                        ],
-                      ),
-                    )
+                    const SizedBox(
+                      height: 3,
+                    ),
+                    // Container(
+                    //   padding: const EdgeInsets.symmetric(horizontal: 5),
+                    //   decoration: BoxDecoration(
+                    //       color: blueF3FF,
+                    //       borderRadius: BorderRadius.circular(4)),
+                    //   child: Row(
+                    //     children: [
+                    //       Text(
+                    //         'Route No :$route',
+                    //         style: const TextStyle(
+                    //           fontSize: 12.73,
+                    //           fontWeight: FontWeight.w600,
+                    //           color: blue3F9D,
+                    //         ),
+                    //       ),
+                    // const Icon(Icons.keyboard_arrow_down, size: 20, color: blue3F9D),
+                    //     ],
+                    //   ),
+                    // )
+
+
+            Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+             builder: (context3,salesmanPro,homeProvider,child) {
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: PopupMenuButton<String>(
+                  color: Colors.white,
+                  onSelected: (value) async {
+                    salesmanPro.setSalesmanSection(value);
+                    switch(homeProvider.selectedStatusCategory){
+                      case "Pending":
+                        final prefs = await SharedPreferences.getInstance();
+                        String? route =  prefs.getString('route');
+                        String? section = prefs.getString('section');
+                        salesmanPro.buildingSearchClear();
+                        homeProvider.selectCategory("Pending");
+                        // onCategorySelected("Pending");
+                        homeProvider.toggleModeBuildingList();
+                        DateTime day = DateTime.now();
+                        DateTime firstDate = DateTime(day.year, day.month, day.day);
+                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                        String formattedDate = DateFormat('E,dd MMM').format(firstDate);
+                        salesmanPro.updateHomeDate(formattedDate,day);
+                        salesmanPro.fetchRequiredBottlesForPendingBuilding(firstDate,endDate,route!,section!);
+                        break;
+                        case "Completed":
+                          final prefs = await SharedPreferences.getInstance();
+                          String? route =  prefs.getString('route');
+                          String? section = prefs.getString('section');
+                          salesmanPro.buildingSearchClear();
+                          homeProvider.selectCategory("Completed");
+                          // onCategorySelected("Completed");
+                          homeProvider.toggleModeBuildingList();
+                          DateTime day = DateTime.now();
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                          String formattedDate = DateFormat('E,dd MMM').format(firstDate);
+                          salesmanPro.updateHomeDate(formattedDate,day);
+                          salesmanPro.fetchRequiredBottlesForCompleteBuilding(firstDate,endDate,route!,section!);
+                        break;
+                        case "Cancelled":
+                          final prefs = await SharedPreferences.getInstance();
+                          String? route =  prefs.getString('route');
+                          String? section = prefs.getString('section');
+                          salesmanPro.buildingSearchClear();
+                          homeProvider.selectCategory("Cancelled");
+                          // onCategorySelected("Cancelled");
+                          homeProvider.toggleModeBuildingList();
+                          DateTime day = DateTime.now();
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                          String formattedDate = DateFormat('E,dd MMM').format(firstDate);
+                          salesmanPro.updateHomeDate(formattedDate,day);
+                          await salesmanPro.fetchCancelledForBuilding(firstDate, endDate,route!,section!);
+                        break;
+
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    const PopupMenuItem(value: 'Section A', child: Text('Section A')),
+                    const PopupMenuItem(value: 'Section B', child: Text('Section B')),
                   ],
+                  child: Row(
+                    children: [
+                      Consumer<SalesManProvider>(
+                        builder: (context33,salesManPro,child) {
+                          return FutureBuilder<String?>(
+                            future: salesManPro.salesmanSection(),
+                            builder: (context, snapshot) {
+                              if (snapshot.connectionState == ConnectionState.waiting) {
+                                return Text('Route No : $route ...',style: const TextStyle(
+                                  fontSize: 12.73,
+                                  fontWeight: FontWeight.w600,
+                                  color: blue3F9D,
+                                ),); // show loading placeholder
+                              } else if (snapshot.hasData) {
+                                return Text('Route No : $route ${snapshot.data}',style: const TextStyle(
+                                  fontSize: 12.73,
+                                  fontWeight: FontWeight.w600,
+                                  color: blue3F9D,
+                                ),);
+                              } else {
+                                return Text('Route No : $route',  style: const TextStyle(
+                                  fontSize: 12.73,
+                                  fontWeight: FontWeight.w600,
+                                  color: blue3F9D,
+                                ),);
+                              }
+                            },
+                          );
+                        }
+                      ),
+                      const Icon(Icons.keyboard_arrow_down, size: 18, color: blue3F9D),
+                    ],
+                  ),
+                ),
+              );
+            }
+          ),
+
+          ],
                 ),
               ],
             ),
@@ -294,7 +403,52 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                       Icons.info_outline,
                       color: blue3F9D,
                     ));
-              })
+              }),
+
+              Consumer2<AuthProviderForDriver, SalesManProvider>(
+                builder: (context45, driverAuthPro, salesManPro, child) {
+                  return IconButton(
+                    onPressed: () async {
+                      // Show loader
+                      showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (BuildContext context) {
+                          return  Center(
+                            // child: CircularProgressIndicator(),
+                            child:Image.asset('assets/loading.gif', scale: 4.5,)
+                          );
+                        },
+                      );
+
+                      try {
+                        String? phoneNumber = await salesManPro.fetchActiveDriverNumber(route, regionId);
+
+                        if (phoneNumber != null) {
+                          await salesManPro.switchToDriver();
+                          await driverAuthPro.userAuthorizedForDriver(phoneNumber,'SALESMAN',context);
+                        } else {
+                          showSnackbar(context, 'No active driver found for this route');
+                          print("No active driver found for this route and region.");
+                          if (context.mounted) Navigator.of(context).pop();
+                        }
+                      } catch (e) {
+                        debugPrint("Error: $e");
+                        if (context.mounted) Navigator.of(context).pop();
+                      } finally {
+                        // Close loader
+                        // if (context.mounted) Navigator.of(context).pop();
+                      }
+                    },
+                    icon: const Icon(
+                      Icons.drive_eta_rounded,
+                      color: blue3F9D,
+                    ),
+                  );
+                },
+              )
+
+
             ],
           ),
           body: pages[homeProvider.selectedIndex],
@@ -323,7 +477,9 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                     salesReportPro, serviceProvider, child) {
               return BottomNavigationBar(
                 currentIndex: homeProvider.selectedIndex,
-                onTap: (index) {
+                onTap: (index) async {
+                  final prefs = await SharedPreferences.getInstance();
+                  String? section = prefs.getString('section');
                   homeProvider.onItemTapped(index);
                   switch (index) {
                     case 0:
@@ -339,8 +495,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                           const Duration(hours: 23, seconds: 59, minutes: 59));
                       salesManPro.updateHomeDate(
                           DateFormat('E,dd MMM').format(day), day);
-                      salesManPro.fetchRequiredBottlesForPendingBuilding(
-                          firstDate, endDate,route);
+                      salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate, endDate,route,section!);
                       break;
                     case 1:
                       DateTime day = DateTime.now();

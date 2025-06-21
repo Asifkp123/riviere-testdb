@@ -79,7 +79,7 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
         ),
         const SizedBox(height: 5),
         SizedBox(
-          height: 36,
+          height: 40,
           child: Consumer<CustomerCareWebMainProvider>(
               builder: (context, rValue, child) {
                 print(rValue.regionList.length.toString()+"asdasdasdsd");
@@ -110,6 +110,8 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                       },
                       borderRadius: BorderRadius.circular(18),
                       child: Container(
+                        width: 210,
+
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(18),
@@ -686,18 +688,23 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF3F9DD1) : Colors.white,
+          color:
+          // isSelected ? const Color(0xFF3F9DD1) :
+          Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? Colors.transparent : const Color(0xFFEEEEEE),
-          ),
+          // border: Border.all(
+          //   color: isSelected ? Colors.transparent : const Color(0xFFEEEEEE),
+          // ),
         ),
         child: Row(
           children: [
             Icon(
               isSelected ? Icons.check_circle : Icons.circle_outlined,
               size: 16,
-              color: isSelected ? Colors.white : const Color(0xFF9B9B9B),
+              color:
+              // isSelected ?
+              const Color(0xFF3F9DD1)
+                  // :Colors.black12,
             ),
             const SizedBox(width: 6),
             Text(
@@ -705,7 +712,9 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
-                color: isSelected ? Colors.white : const Color(0xFF545454),
+                color:
+                // isSelected ? Colors.white :
+                const Color(0xFF545454),
               ),
             ),
           ],
@@ -742,18 +751,21 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF3F9DD1) : Colors.white,
+          color:
+          // isSelected ? const Color(0xFF3F9DD1) :
+          Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? Colors.transparent : const Color(0xFFEEEEEE),
-          ),
+          // border: Border.all(
+          //   color: isSelected ? Colors.transparent : const Color(0xFFEEEEEE),
+          // ),
         ),
         child: Row(
           children: [
+
             Icon(
               isSelected ? Icons.check_circle : Icons.circle_outlined,
               size: 16,
-              color: isSelected ? Colors.white : const Color(0xFF9B9B9B),
+              color: isSelected ? const Color(0xFF3F9DD1): Colors.black12,
             ),
             const SizedBox(width: 6),
             Text(
@@ -761,7 +773,9 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
-                color: isSelected ? Colors.white : const Color(0xFF545454),
+                color:
+                // isSelected ? Colors.white :
+                const Color(0xFF545454),
               ),
             ),
           ],
@@ -998,7 +1012,7 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                           TextFormField(
                             controller: log.customerMsgController,
                             decoration: const InputDecoration(
-                              hintText: "Type here",
+                              hintText: "Type here....",
                               hintStyle: TextStyle(
                                 fontSize: 12,
                                 color: Color(0xFF9B9B9B),
@@ -2538,14 +2552,14 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                                               children: [
                                                 Text_Widget(
                                                   text: product.productName!,
-                                                  fontSize: font12,
-                                                  fontweight: wt400,
+                                                  fontSize: font14,
+                                                  fontweight: wt500,
                                                   color: blue3F9D,
                                                 ),
                                                 Text_Widget(
                                                   text: product.displayPrice,
-                                                  fontSize: font12,
-                                                  fontweight: wt400,
+                                                  fontSize: font14,
+                                                  fontweight: wt500,
                                                   color: blue3F9D,
                                                 ),
                                               ],
@@ -2659,13 +2673,14 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                                         horizontal: 16, vertical: 8),
                                     decoration: BoxDecoration(
                                       color:
-                                      log.isUrgent ? green00A82A : Colors.white,
+                                      // log.isUrgent ? green00A82A :
+                                      Colors.white,
                                       borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(
-                                        color: log.isUrgent
-                                            ? Colors.transparent
-                                            : const Color(0xFFEEEEEE),
-                                      ),
+                                      // border: Border.all(
+                                      //   color: log.isUrgent
+                                      //       ? Colors.transparent
+                                      //       : const Color(0xFFEEEEEE),
+                                      // ),
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -2676,8 +2691,8 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                                               : Icons.circle_outlined,
                                           size: 16,
                                           color: log.isUrgent
-                                              ? Colors.white
-                                              : const Color(0xFF9B9B9B),
+                                              ? green00A82A
+                                              : Colors.black12,
                                         ),
                                         const SizedBox(width: 6),
                                         Text(
@@ -2685,9 +2700,7 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                                           style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w500,
-                                            color: log.isUrgent
-                                                ? Colors.white
-                                                : const Color(0xFF545454),
+                                            color: const Color(0xFF545454),
                                           ),
                                         ),
                                       ],
@@ -2734,8 +2747,8 @@ SizedBox(height: 5,),
                                             Navigator.pop(context);
                                           },
                                           child: Container(
-                                            height: height / 23,
-                                            width: formElementWidth / 3,
+                                            height: 48,
+                                            width: formElementWidth / 2,
                                             decoration: BoxDecoration(
                                               boxShadow: [
                                                 BoxShadow(

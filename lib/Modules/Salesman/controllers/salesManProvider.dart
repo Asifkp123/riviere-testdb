@@ -43,6 +43,7 @@ class SalesManProvider extends ChangeNotifier{
      String? region =   prefs.getString('region');
      String? regionId = prefs.getString('regionId');
      String? jobRole = prefs.getString('job_role');
+     String? section = prefs.getString('section');
 
      return {
        'userId': userId,
@@ -52,6 +53,7 @@ class SalesManProvider extends ChangeNotifier{
        'region': region,
        'regionId': regionId,
        'job_role': jobRole,
+       'section': section,
      };
    }
 
@@ -211,6 +213,7 @@ class SalesManProvider extends ChangeNotifier{
       'BILL_ID': "${customerData.route}_$key",
       'CUSTOMER_ID': customerData.customerId,
       'BUILDING_NAME': customerData.buildingName,
+      'SECTION': customerData.section??"",
       'CUSTOMER_CATEGORY': customerData.classification,
       'DELIVERY_DAY': customerData.serviceDay,
       'FLOOR': customerData.floor,
@@ -237,7 +240,24 @@ class SalesManProvider extends ChangeNotifier{
       'CALL_TYPE': "CANCELLED_ORDER",
     };
 
+    final smData = await fetchSMSharedPrefs();
+    if( smData['SM_userId']!=null){
+      cancelMap.addAll({
+        "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
+        "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
+        "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
+        "SM_ADDED_BY_DESIGNATION": smData["SM_job_role"]??"".toUpperCase(),
+        "SM_SECTION": smData["SM_section"]??"",
+      });
+      phoneOrderMap.addAll({
+        "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
+        "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
+        "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
+        "SM_ADDED_BY_DESIGNATION": smData["SM_job_role"]??"".toUpperCase(),
+        "SM_SECTION": smData["SM_section"]??"",
+      });
 
+    }
 
     cancelMap["BILL_ID"]="${customerData.route}_$key";
     cancelMap["ADDED_BY_ID"]=userData["userId"]??"";
@@ -276,9 +296,11 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["CUSTOMER_ID"]=customerData.customerId;
     cancelMap["CUSTOMER_PHONE"]=customerData.customerPhone;
     cancelMap["CUSTOMER_NAME"]=customerData.customerName;
+    cancelMap["CUSTOMER_NAME"]=customerData.customerName;
     cancelMap["ROUTE_NUMBER"]=customerData.route;
     cancelMap["BUILDING_NAME"]=customerData.buildingName;
     cancelMap["BUILDING_NUMBER"]=customerData.buildingNumber;
+    cancelMap["SECTION"]=customerData.section??"";
     cancelMap["BUILDING_ID"]=customerData.buildingId;
     cancelMap["BUILDING_LOCATION"]=customerData.buildingLocation;
     cancelMap["REGION"]=customerData.region;
@@ -296,7 +318,6 @@ class SalesManProvider extends ChangeNotifier{
     }else{
       cancelMap["ORDER_TYPE"]='DSR';
       db.collection("BILLS").doc("${customerData.route}_$key").set(cancelMap);
-
       db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set(cancelMapForCustomerCare,SetOptions(merge: true));
       if(customerData.lastServiceDate!=null){
         bool inactive = isCustomerInactive(customerData.lastServiceDate!);
@@ -309,7 +330,8 @@ class SalesManProvider extends ChangeNotifier{
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       final prefs = await SharedPreferences.getInstance();
       String? route = prefs.getString('route');
-      fetchRequiredBottlesForPendingBuilding(firstDate,endDate,route!);
+      String? section = prefs.getString('section');
+      fetchRequiredBottlesForPendingBuilding(firstDate,endDate,route!,section!);
     }
 
 
@@ -321,12 +343,23 @@ notifyListeners();
      return difference > 28; // More than 4 weeks
    }
 
+   Future<String?> salesmanSection() async {
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  String? section = prefs.getString('section');
+  String? result = section?.replaceFirst('Section ', '');
+return result;
+}
+setSalesmanSection(String value) async {
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  prefs.setString('section', value);
+  notifyListeners();
+}
 
    bool isBuildingLoad = false;
   int buildingCustomersCount=0;
-  Future<void> fetchRequiredBottlesForPendingBuilding (var startDate,var endDate,String routeNumber) async {
+  Future<void> fetchRequiredBottlesForPendingBuilding (var startDate,var endDate,String routeNumber,String section) async {
     buildingCustomersCount=0;
-    salesBuildingsData = await fetchBuildingFloorPendingEnquiry(startDate,endDate,routeNumber);
+    salesBuildingsData = await fetchBuildingFloorPendingEnquiry(startDate,endDate,routeNumber,section);
     filterSalesBuildingsData=salesBuildingsData;
      buildingCustomersCount=salesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
@@ -336,12 +369,13 @@ notifyListeners();
 
   }
   
-   Future<BuildingsData> fetchBuildingFloorPendingEnquiry(var startDate, var endDate,String routeNumber) async {
+   Future<BuildingsData> fetchBuildingFloorPendingEnquiry(var startDate, var endDate,String routeNumber,String section) async {
      isBuildingLoad = true;
      notifyListeners();
      String today = DateFormat('EEEE').format(startDate);
      final querySnapshot = await db.collection('CUSTOMERS')
          .where("DELIVERY_DAY", isEqualTo: today)
+         .where("SECTION", isEqualTo: section)
          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
          .get();
      List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
@@ -376,23 +410,23 @@ notifyListeners();
      return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
    }
 
-   Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate,String routeNumber) async {
+   Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate,String routeNumber,String section) async {
      buildingCustomersCount=0;
-     filterSalesBuildingsData = await fetchCompletedBuildingFloorEnquiry(startDate,endDate,routeNumber);
+     filterSalesBuildingsData = await fetchCompletedBuildingFloorEnquiry(startDate,endDate,routeNumber,section);
      buildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
          return floorTotal + floor.enquiries.length;});})?? 0;
      notifyListeners();
      debugPrint("buildingCustomersCount : $buildingCustomersCount");
    }
-   Future<BuildingsData> fetchCompletedBuildingFloorEnquiry(var startDate, var endDate,String routeNumber) async {
+   Future<BuildingsData> fetchCompletedBuildingFloorEnquiry(var startDate, var endDate,String routeNumber,String section) async {
      isBuildingLoad = true;
      notifyListeners();
 
      String today = DateFormat('EEEE').format(startDate);
-
      final querySnapshot = await db.collection('CUSTOMERS')
          .where("DELIVERY_DAY", isEqualTo: today)
+         .where("SECTION", isEqualTo: section)
          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
          .get();
 
@@ -429,23 +463,29 @@ notifyListeners();
      // Return only customers that don't have bill records
      return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
    }
-   Future<void> fetchCancelledForBuilding (var startDate,var endDate,String routeNumber) async {
+   Future<void> fetchCancelledForBuilding (var startDate,var endDate,String routeNumber,String section) async {
      buildingCustomersCount=0;
-     filterSalesBuildingsData = await fetchCancelledBuildingFloorEnquiry(startDate,endDate,routeNumber);
+     filterSalesBuildingsData = await fetchCancelledBuildingFloorEnquiry(startDate,endDate,routeNumber,section);
      buildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
          return floorTotal + floor.enquiries.length;});})?? 0;
      notifyListeners();
    }
 
-   Future<BuildingsData> fetchCancelledBuildingFloorEnquiry(DateTime startDate, DateTime endDate,String routeNumber) async {
+   Future<BuildingsData> fetchCancelledBuildingFloorEnquiry(
+       DateTime startDate,
+       DateTime endDate,
+       String routeNumber,
+       String section,
+       ) async {
      isBuildingLoad = true;
      notifyListeners();
 
-     // Step 1: Fetch all CANCELLED bills within date range
+     // Step 1: Fetch CANCELLED bills
      final querySnapshot = await db
          .collection('BILLS')
          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+         .where("SECTION", isEqualTo: section)
          .where("STATUS", isEqualTo: "CANCELLED")
          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -453,19 +493,23 @@ notifyListeners();
 
      List<Map<String, dynamic>> filteredData = [];
 
-     // Step 2: Check for corresponding COMPLETED bills for same CUSTOMER_ID
+     // Step 2: Filter out CANCELLED bills that have a COMPLETED counterpart
      for (var doc in querySnapshot.docs) {
        final data = doc.data();
        final customerId = data["CUSTOMER_ID"];
 
+       // Check if COMPLETED bill exists
        final completedQuery = await db
            .collection('BILLS')
            .where("CUSTOMER_ID", isEqualTo: customerId)
            .where("STATUS", isEqualTo: "COMPLETED")
+           .where("SECTION", isEqualTo: section)
            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+           .limit(1)
            .get();
 
+       // If no COMPLETED bill found, add the CANCELLED one
        if (completedQuery.docs.isEmpty) {
          data['id'] = doc.id;
          filteredData.add(data);
@@ -682,7 +726,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
             map["ADDED_BY_NAME"]??"",
             "", map["LATITUDE"]??"",
             map["LONGITUDE"]??"", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
-            map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",
+            map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
           ));
         }
         print("nfjnfienin : ${advancedSearchList.length}");
@@ -980,7 +1024,16 @@ bool customerDetailsLoading=false;
   phoneMap['CALL_TYPE']= 'PHONEORDER';
   phoneMap['CREATED_AT']=  FieldValue.serverTimestamp();
   phoneMap['PHONE_ORDER_DELIVERY_DATE']= phoneOrderSelectDatetime!;
-
+  final smData = await fetchSMSharedPrefs();
+  if( smData['SM_userId']!=null){
+    phoneMap.addAll({
+      "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
+      "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
+      "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
+      "SM_ADDED_BY_DESIGNATION": smData["SM_job_role"]??"".toUpperCase(),
+      "SM_SECTION": smData["SM_section"]??"",
+    });
+  }
 
      await db.collection("PHONE_ORDERS").doc(key).set({...phoneMap, "VIEWED_BY": null,});
   await db.collection("PHONE_ORDER_CUSTOMER").doc(key).set(phoneMap,SetOptions(merge: true));
@@ -1628,10 +1681,9 @@ notifyAgreementPdf(bool value){
        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
        updateHomeDate(DateFormat('E,dd MMM').format(day),day);
 
-       // fetchRequiredBottlesForPendingBuilding(firstDate,endDate,customerData.route);
-       fetchRequiredBottlesForPendingBuilding(firstDate,endDate,userData["route"] ?? "");
-       fetchCancelledForBuilding(firstDate,endDate,userData["route"] ?? "");
-       fetchRequiredBottlesForCompleteBuilding(firstDate,endDate,userData["route"] ?? "");
+       fetchRequiredBottlesForPendingBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
+       // fetchCancelledForBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
+       // fetchRequiredBottlesForCompleteBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "");
        debugPrint("Sales added successfully for customer: ${customerData.customerId}");
        loadingSales(false);
        notifyListeners();
@@ -1645,8 +1697,8 @@ notifyAgreementPdf(bool value){
 
 
 
-   void populateBaseSalesData(Map<String, dynamic> salesMap, Map<String, dynamic> userData,
-       CustomerDetailsModel customerData, String key) {
+   Future<void> populateBaseSalesData(Map<String, dynamic> salesMap, Map<String, dynamic> userData,
+       CustomerDetailsModel customerData, String key) async {
      salesMap.addAll({
        "ADDED_BY_ID": userData["userId"] ?? "",
        "ADDED_BY_NAME": userData["userName"] ?? "",
@@ -1671,11 +1723,24 @@ notifyAgreementPdf(bool value){
        "REGION": customerData.region,
        "REGION_ID": customerData.regionId,
        "ROOM_NUMBER": customerData.roomNumber,
+       "SECTION": customerData.section,
        "FLOOR": customerData.floor,
        "ADDED_BY_DATE": FieldValue.serverTimestamp(),
        "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
        "GRAND_TOTAL": salesDetailsGrandTotal,
      });
+
+     final smData = await fetchSMSharedPrefs();
+   if( smData['SM_userId']!=null){
+     salesMap.addAll({
+       "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
+       "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
+       "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
+       "SM_ADDED_BY_DESIGNATION": smData["SM_job_role"]??"".toUpperCase(),
+       "SM_SECTION": smData["SM_section"]??"",
+     });
+   }
+
    }
 
    Future<void> processExtraAgreement(Map<String, dynamic> salesMap,
@@ -1711,9 +1776,6 @@ notifyAgreementPdf(bool value){
        returnProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key, isReturn: true);
      }
 
-     print("fiveGallonReturnDeposit : ${fiveGallonReturnDeposit}");
-     print("fiveGallonReturnFacility : ${fiveGallonReturnFacility}");
-     print("returnFiveGallonTotalPrice : ${returnFiveGallonTotalPrice}");
 
      updateFiveGallonBottle(updateReturnFiveGallonBottleMap, fiveGallonReturnDeposit,
          fiveGallonReturnFacility, returnFiveGallonTotalPrice, false);
@@ -2490,7 +2552,6 @@ clearExtraAgreementControllers(){
 
      notifyListeners();
    }
-
    bool showSubmitButton=false;
    notifySubmitButton(bool value){
      showSubmitButton=value;
@@ -3047,6 +3108,130 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
      }
    }
 
+
+
+   loopBuildingSection() async {
+     print("eneterd to collection");
+     final query = await db.collection("CUSTOMERS").get();
+
+     if (query.docs.isNotEmpty) {
+       HashMap<String, Object> newMap = HashMap();
+       for (var element in query.docs) {
+Map<dynamic,dynamic>map=element.data();
+
+newMap["BUILDING_ID"]= map["BUILDING_ID"]??"";
+     newMap["REGION"]= map["REGION"]??"";
+     newMap["REGION_ID"]= map["REGION_ID"]??"";
+     newMap["ROUTE"]= map["ROUTE_NUMBER"]??"";
+     newMap["LOCATION"]= map["LOCATION"]??"";
+     newMap["BUILDING_NAME"]= map["BUILDING_NAME"]??"";
+     newMap["BUILDING_NUMBER"]= map["BUILDING_NUMBER"]??"";
+     newMap["LATITUDE"]=55.2708;
+     newMap["LONGITUDE"]=25.2048;
+     newMap["BUILDING_STREET_NAME"]='Sheikh Zayed Road, Al Khail Road, and Hessa Street';
+     newMap["ADDED_BY"]='Admin';
+     newMap["ADDED_DATE"]= DateTime.now();
+     newMap["SECTION"]=map["SECTION"]??"";
+
+         print("element .id  ${element.id}");
+try{
+  if(map["BUILDING_ID"]!=""){
+    await db
+        .collection("BUILDINGS")
+        .doc(map["BUILDING_ID"]??"")
+        .set(newMap, SetOptions(merge: true));
+  }
+
+}catch(e){
+
+}
+
+       }
+     }
+   }
+/// go to driver function
+
+   Future<String?> fetchActiveDriverNumber(String routeNumber, String regionId) async {
+     final query = await db.collection("STAFF_DETAILS")
+         .where("STAFF_REGION_ID", isEqualTo: regionId)
+         .where("STATUS", isEqualTo: "ACTIVE")
+         .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
+         .where("STAFF_ROUTE", arrayContains: routeNumber)
+         .get();
+
+     if (query.docs.isNotEmpty) {
+       Map<String, dynamic> map = query.docs.first.data() as Map<String, dynamic>;
+       return map["STAFF_PHONE_NUMBER"];
+     }
+
+     return null;
+   }
+   Future<void> switchToDriver() async {
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+
+     String? userId = prefs.getString('userId');
+     String? userName = prefs.getString('userName');
+     String? phoneNumber = prefs.getString('phoneNumber');
+     String? route = prefs.getString('route');
+     String? region = prefs.getString('region');
+     String? regionId = prefs.getString('regionId');
+     String? jobRole = prefs.getString('job_role');
+     String? section = prefs.getString('section');
+
+     if (userId != null) await prefs.setString('SM_userId', userId);
+     if (userName != null) await prefs.setString('SM_userName', userName);
+     if (phoneNumber != null) await prefs.setString('SM_phoneNumber', phoneNumber);
+     if (route != null) await prefs.setString('SM_route', route);
+     if (region != null) await prefs.setString('SM_region', region);
+     if (regionId != null) await prefs.setString('SM_regionId', regionId);
+     if (jobRole != null) await prefs.setString('SM_job_role', jobRole);
+     if (section != null) await prefs.setString('SM_section', section);
+   }
+
+   Future<Map<String, String?>> fetchSMSharedPrefs() async {
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+     String? smUserId = prefs.getString('SM_userId');
+     String? smUserName = prefs.getString('SM_userName');
+     String? smPhoneNumber = prefs.getString('SM_phoneNumber');
+     String? smRoute = prefs.getString('SM_route');
+     String? smRegion = prefs.getString('SM_region');
+     String? smRegionId = prefs.getString('SM_regionId');
+     String? smJobRole = prefs.getString('SM_job_role');
+     String? smSection = prefs.getString('SM_section');
+
+     return {
+       'SM_userId': smUserId,
+       'SM_userName': smUserName,
+       'SM_phoneNumber': smPhoneNumber,
+       'SM_route': smRoute,
+       'SM_region': smRegion,
+       'SM_regionId': smRegionId,
+       'SM_job_role': smJobRole,
+       'SM_section': smSection,
+     };
+   }
+
+   Future<void> switchToSalesman() async {
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+
+     String? userId = prefs.getString('SM_userId');
+     String? userName = prefs.getString('SM_userName');
+     String? phoneNumber = prefs.getString('SM_phoneNumber');
+     String? route = prefs.getString('SM_route');
+     String? region = prefs.getString('SM_region');
+     String? regionId = prefs.getString('SM_regionId');
+     String? jobRole = prefs.getString('SM_job_role');
+     String? section = prefs.getString('SM_section');
+
+     if (userId != null) await prefs.setString('userId', userId);
+     if (userName != null) await prefs.setString('userName', userName);
+     if (phoneNumber != null) await prefs.setString('phoneNumber', phoneNumber);
+     if (route != null) await prefs.setString('route', route);
+     if (region != null) await prefs.setString('region', region);
+     if (regionId != null) await prefs.setString('regionId', regionId);
+     if (jobRole != null) await prefs.setString('job_role', jobRole);
+     if (section != null) await prefs.setString('section', section);
+   }
 
 
 

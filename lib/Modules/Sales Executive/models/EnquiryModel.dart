@@ -44,6 +44,7 @@ class EnquiryModel {
   String landmark;
   String addedBy;
   String remark;
+  String section;
 
 
 
@@ -84,6 +85,7 @@ class EnquiryModel {
       this.landmark,
       this.addedBy,
       this.remark,
+      this.section,
       );
 
   // Dummy Data Constructor
@@ -120,7 +122,7 @@ class EnquiryModel {
       "testtt",
       "tesdd1",
         2.43333333,
-        3.555555,  "Salesman",'Dubai','Near Mosque',"Ssasddd",""
+        3.555555,  "Salesman",'Dubai','Near Mosque',"Ssasddd","","Section A"
 
     );
   }
@@ -173,7 +175,7 @@ class EnquiryModel {
       order.region,
       order.location,
         order.salesexecutive,
-        ''
+        '',''
         // Safely parse longitude
 
     );
@@ -213,7 +215,7 @@ class EnquiryModel {
         double.tryParse(order.customerlong) ?? 0.0,
       order.salesexecutive,
       order.region,order.location,
-      order.salesexecutive,''
+      order.salesexecutive,'',''
     );
   }
 
@@ -249,7 +251,7 @@ class EnquiryModel {
        '',
      0,// followUpDate
       0,
-      '','','','',''// followUpDate
+      '','','','','',''
     );
   }
 
@@ -285,7 +287,7 @@ class EnquiryModel {
         order.addedBy??"",
         order.addedBy??"",// followUpDate (default to 7 days later)
         order.customerLatitude??0, // followUpDate
-        order.customerLongitude??0,'',order.region??"",'','',''
+        order.customerLongitude??0,'',order.region??"",'','','',''
     );
   }
   factory EnquiryModel.convertToEnquiry(SalesManagerPhoneOrderModel order) {
@@ -320,7 +322,7 @@ class EnquiryModel {
       order.addedBy??"",
       order.addedBy??"",// followUpDate (default to 7 days later)
       double.tryParse(order.customerlat ?? '') ?? 0.0,
-      double.tryParse(order.customerlong ?? '') ?? 0.0,'',order.region??'','','',''
+      double.tryParse(order.customerlong ?? '') ?? 0.0,'',order.region??'','','','',''
     );
   }
 
@@ -362,7 +364,8 @@ class EnquiryModel {
         _parseString(map["REGION"]),
         _parseString(map["LAND_MARK"]),
         _parseString(map["ADDED_BY_NAME"]),// Parse as double
-        _parseString(map["REMARKS"]),// Parse as double
+        _parseString(map["REMARKS"]),
+        _parseString(map["SECTION"]),
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
@@ -370,7 +373,7 @@ class EnquiryModel {
       return EnquiryModel(
         "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
         0, 0, 0.0, DateTime.now(), DateTime.now(),
-        "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','',''
+        "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','',''
       );
     }
   }
@@ -491,5 +494,485 @@ class DeliveryModel {
 
   factory DeliveryModel.fromMap(Map<String, dynamic> map) {
     return DeliveryModel(day: map['day']);
+  }
+}
+class AdminEnquiryModel {
+  String enquiryId;
+  String customerCategory;
+  String buildingName;
+  String buildingId;
+  String customerName;
+  List<String> customerPhone;
+  String customerId;
+  String route;
+  String buildingNumber;
+  String dndStatus;
+  String recentlyAdded;
+  String vacationStatus;
+  String enquiryStatus;
+  String followUpStatus;
+  String roomNumber;
+  String floor;
+  int requiredBottles;
+  int dsrBottles;
+  double customerPrice;
+  DateTime enquiryDate;
+  DateTime followUpDate;
+  String whatsappNumber;
+  String serviceDay;
+  String email;
+  String location;
+  String street;
+  String road;
+  String salesman;
+  String salesexecutive;
+  double customerLat;
+  double customerLong;
+  String addedType;
+  String region;
+  String landmark;
+  String addedBy;
+  String remark;
+  String customerStatus;
+
+  AdminEnquiryModel(
+      this.enquiryId,
+      this.customerCategory,
+      this.buildingName,
+      this.buildingId,
+      this.customerName,
+      this.customerPhone,
+      this.customerId,
+      this.route,
+      this.buildingNumber,
+      this.dndStatus,
+      this.recentlyAdded,
+      this.vacationStatus,
+      this.enquiryStatus,
+      this.followUpStatus,
+      this.roomNumber,
+      this.floor,
+      this.requiredBottles,
+      this.dsrBottles,
+      this.customerPrice,
+      this.enquiryDate,
+      this.followUpDate,
+      this.whatsappNumber,
+      this.serviceDay,
+      this.email,
+      this.location,
+      this.street,
+      this.road,
+      this.salesman,
+      this.salesexecutive,
+      this.customerLat,
+      this.customerLong,
+      this.addedType,
+      this.region,
+      this.landmark,
+      this.addedBy,
+      this.remark,
+      this.customerStatus,
+      );
+
+  // Dummy Data Constructor
+  factory AdminEnquiryModel.dummy() {
+    return AdminEnquiryModel(
+      "12345",
+      "Residence Customer",
+      "1234567890",
+      "Dummy Building",
+      "John Doe",
+      ["1234567890"], // List of strings
+      "CT1740056145380",
+      "188",
+      "101",
+      "NO",
+      "NO",
+      "NO",
+      "SAVED",
+      "NOT_VIEWED",
+      "201",
+      "2",
+      5,
+      5,
+      10.0,
+      DateTime.now(),
+      DateTime.now().add(const Duration(days: 7)),
+      "+4444444443",
+      "MONDAY",
+      "abc@gmail.com",
+      "Dubai",
+      "tfdfdf",
+      "hgggggg",
+      "hgggggg",
+      "testtt",
+      2.43333333,
+      3.555555,
+      "Salesman",
+      "Dubai",
+      "Near Mosque",
+      "Ssasddd",
+      "",'Active'
+    );
+  }
+
+  factory AdminEnquiryModel.fromSalesManPhoneOrder(SalesManPhoneOrderModel order) {
+    double safeParseDouble(String? value) {
+      if (value == null || value.isEmpty) {
+        return 0.0;
+      }
+      try {
+        return double.parse(value);
+      } catch (e) {
+        return 0.0;
+      }
+    }
+    return AdminEnquiryModel(
+      order.phoneOrderId,
+      order.customerCategory,
+      order.buildingName,
+      order.buildingId,
+      order.customerName,
+      order.customerPhone != null ? [order.customerPhone!] : [], // Ensure non-null
+      order.customerId,
+      order.route,
+      order.buildingNumber,
+      order.dndStatus,
+      "NO",
+      order.customerStatus,
+      "",
+      "",
+      order.roomNumber,
+      order.floor,
+      order.fiveGallonBottle,
+      order.fiveGallonBottle,
+      order.customerPrice,
+      order.orderByDate,
+      order.orderByDate.add(const Duration(days: 7)),
+      order.whatsappNumber,
+      order.serviceDay,
+      order.email,
+      order.location,
+      order.street,
+      order.road,
+      order.salesman,
+      order.salesexecutive,
+      safeParseDouble(order.customerlat),
+      safeParseDouble(order.customerlong),
+      order.salesexecutive,
+      order.region,
+      order.location,
+      order.salesexecutive,
+      '',order.customerStatus
+    );
+  }
+
+  factory AdminEnquiryModel.fromSalesManagerCancelledDsr(CancelledDsrModelForSalesManager order) {
+    return AdminEnquiryModel(
+        '',
+        order.customerCategory,
+        order.buildingName,
+        order.buildingId,
+        order.customerName,
+        order.customerPhone != null ? [order.customerPhone!] : [], // Ensure non-null
+        order.customerId,
+        order.routeNumber,
+        order.buildingNumber,
+        '',
+        "NO",
+        '',
+        "",
+        "",
+        order.roomNumber,
+        order.floor,
+        order.dsrBottle.toInt(),
+        order.dsrBottle.toInt(),
+        order.customerPrice,
+        order.addedDate,
+        DateTime.now().add(const Duration(days: 7)),
+        order.whatsappNumber,
+        order.serviceDay,
+        order.email,
+        order.location,
+        order.street,
+        order.road,
+        order.salesman,
+        order.salesexecutive,
+        double.tryParse(order.customerlat) ?? 0.0,
+        double.tryParse(order.customerlong) ?? 0.0,
+        order.salesexecutive,
+        order.region,
+        order.location,
+        order.salesexecutive,
+        '',''
+    );
+  }
+
+  factory AdminEnquiryModel.fromDSRClearanceRequestModel(DsrClearanceRequestsModelForSM order) {
+    return AdminEnquiryModel(
+        order.docId,
+        order.customerCategory,
+        order.buildingName,
+        order.buildingId,
+        order.customerName,
+        order.customerPhone != null ? [order.customerPhone!] : [], // Ensure non-null
+        order.customerId,
+        order.routeNumber,
+        order.buildingNumber,
+        '',
+        "NO",
+        '',
+        "",
+        "",
+        order.roomNumber,
+        order.floor,
+        order.dsrBottle.toInt(),
+        order.dsrBottle.toInt(),
+        order.customerPrice,
+        order.addedDate,
+        DateTime.now().add(const Duration(days: 7)),
+        order.whatsappNumber,
+        order.serviceDay,
+        order.email,
+        order.location,
+        order.street,
+        order.road,
+        '',
+        '',
+        0,
+        0,
+        '',
+        '',
+        '',
+        '',
+        '',''
+    );
+  }
+
+  factory AdminEnquiryModel.convertToEnquiryModel(CustomerDetailsSalesManager order) {
+    return AdminEnquiryModel(
+        '',
+        order.customerCategoryName ?? '',
+        order.customerBuildingName ?? '',
+        order.customerId ?? '',
+        order.customerName ?? '',
+        order.customerMobileNumber != null ? [order.customerMobileNumber!] : [], // Ensure non-null
+        order.customerId ?? '',
+        order.customerRoute ?? '',
+        order.customerBuildingNumber ?? '',
+        '',
+        "NO",
+        '',
+        "",
+        "",
+        order.customerRoomNumber ?? '',
+        order.customerFloorNumber ?? '',
+        0,
+        0,
+        0.0,
+        DateTime.now(),
+        DateTime.now().add(const Duration(days: 7)),
+        order.customerWhatsappNumber ?? "",
+        order.customerDeliveryDate ?? "",
+        order.customerEmail ?? "",
+        order.customerLocation ?? "",
+        order.customerStreetName ?? "",
+        order.customerMainRoad ?? "",
+        order.addedBy ?? "",
+        order.addedBy ?? "",
+        order.customerLatitude ?? 0,
+        order.customerLongitude ?? 0,
+        '',
+        order.region ?? '',
+        '',
+        '',
+        '',''
+    );
+  }
+
+  factory AdminEnquiryModel.convertToEnquiry(SalesManagerPhoneOrderModel order) {
+    return AdminEnquiryModel(
+        '',
+        order.customerCategory ?? '',
+        order.buildingName ?? '',
+        order.customerId ?? '',
+        order.customerName ?? '',
+        order.customerPhone != null ? [order.customerPhone!] : [], // Ensure non-null
+        order.customerId ?? '',
+        order.route ?? '',
+        order.buildingNumber ?? '',
+        '',
+        "NO",
+        '',
+        "",
+        "",
+        order.roomNumber ?? '',
+        order.floor ?? '',
+        0,
+        0,
+        0.0,
+        DateTime.now(),
+        DateTime.now().add(const Duration(days: 7)),
+        order.customerwhatsapp ?? "",
+        order.deliveryTime ?? "",
+        order.customerEmail ?? "",
+        order.customerlocation ?? "",
+        order.customerstreet ?? "",
+        order.customerMainRoad ?? "",
+        order.addedBy ?? "",
+        order.addedBy ?? "",
+        double.tryParse(order.customerlat ?? '') ?? 0.0,
+        double.tryParse(order.customerlong ?? '') ?? 0.0,
+        '',
+        order.region ?? '',
+        '',
+        '',
+        '',''
+    );
+  }
+
+  factory AdminEnquiryModel.fromMap(Map<String, dynamic> map) {
+    try {
+      return AdminEnquiryModel(
+        _parseString(map["ENQUIRY_ID"]),
+        _parseString(map["CUSTOMER_CATEGORY"]),
+        _parseString(map["BUILDING_NAME"]),
+        _parseString(map["BUILDING_ID"]),
+        _parseString(map["CUSTOMER_NAME"]),
+        _parseStringList(map["CUSTOMER_PHONE"]) ?? [], // Parse as list
+        _parseString(map["CUSTOMER_ID"]),
+        _parseString(map["ROUTE_NUMBER"]),
+        _parseString(map["BUILDING_NUMBER"]),
+        _parseString(map["DND_STATUS"]),
+        _parseString(map["RECENTLY_ADDED"]),
+        _parseString(map["VACATION_STATUS"]),
+        _parseString(map["ENQUIRY_STATUS"]),
+        _parseString(map["FOLLOWUP_STATUS"]),
+        _parseString(map["ROOM_NUMBER"]),
+        _parseString(map["FLOOR"]),
+        _parseInt(map["REQUIRED_BOTTLES"]),
+        _parseInt(map["DSR_BOTTLES"]),
+        _parseDouble(map["CUSTOMER_PRICE"]),
+        (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        (map["FOLLOWUP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        _parseString(map["WHATSAPP_NUMBER"]),
+        _parseString(map["DELIVERY_DAY"]),
+        _parseString(map["EMAIL_ID"]),
+        _parseString(map["LOCATION"]),
+        _parseString(map["STREET_NAME"]),
+        _parseString(map["MAIN_ROAD"]),
+        _parseString(map["ADDED_BY_NAME"]),
+        _parseString(map["SALESEXECUTIVE"]),
+        _parseDouble(map["LATITUDE"]),
+        _parseDouble(map["LONGITUDE"]),
+        _parseString(map["ADDED_ADMIN_TYPE"]),
+        _parseString(map["REGION"]),
+        _parseString(map["LAND_MARK"]),
+        _parseString(map["ADDED_BY_NAME"]),
+        _parseString(map["REMARKS"]), _parseString(map["CUSTOMER_STATUS"])
+      );
+    } catch (e, st) {
+      debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
+      debugPrint('EnquiryModel.fromMap error: $e\n$st');
+      return AdminEnquiryModel(
+        "",          // enquiryId
+        "",          // customerCategory
+        "",          // buildingName
+        "",          // buildingId
+        "",          // customerName
+        [],          // customerPhone (List<String>)
+        "",          // customerId
+        "",          // route
+        "",          // buildingNumber
+        "",          // dndStatus
+        "",          // recentlyAdded
+        "",          // vacationStatus
+        "",          // enquiryStatus
+        "",          // followUpStatus
+        "",          // roomNumber
+        "",          // floor
+        0,           // requiredBottles
+        0,           // dsrBottles
+        0.0,         // customerPrice
+        DateTime.now(), // enquiryDate
+        DateTime.now(), // followUpDate
+        "",          // whatsappNumber
+        "",          // serviceDay
+        "",          // email
+        "",          // location
+        "",          // street
+        "",          // road
+        "",          // salesman
+        "",          // salesexecutive
+        0.0,         // customerLat
+        0.0,         // customerLong
+        '',          // addedType
+        '',          // region
+        '',          // landmark
+        '',          // addedBy
+        '', ''         // remark
+      );
+    }
+  }
+
+  static String _parseString(dynamic value) {
+    if (value == null) return '';
+    if (value is String) return value;
+    if (value is int || value is double) return value.toString();
+    return value.toString();
+  }
+
+  static int _parseInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is double) return value.toInt();
+    if (value is String) return int.tryParse(value) ?? 0;
+    return 0;
+  }
+
+  static double _parseDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String) return double.tryParse(value) ?? 0.0;
+    return 0.0;
+  }
+
+  static List<String> _parseStringList(dynamic value) {
+    if (value == null) return [];
+    if (value is List) {
+      return value.map((e) => _parseString(e as String? ?? '')).toList();
+    }
+    if (value is String) {
+      return [value];
+    }
+    return [_parseString(value)];
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      "ENQUIRY_ID": enquiryId,
+      "CUSTOMER_CATEGORY": customerCategory,
+      "BUILDING_NAME": buildingName,
+      "BUILDING_ID": buildingId,
+      "CUSTOMER_NAME": customerName,
+      "CUSTOMER_PHONE": customerPhone,
+      "CUSTOMER_ID": customerId,
+      "ROUTE_NUMBER": route,
+      "BUILDING_NUMBER": buildingNumber,
+      "DND_STATUS": dndStatus,
+      "RECENTLY_ADDED": recentlyAdded,
+      "VACATION_STATUS": vacationStatus,
+      "ENQUIRY_STATUS": enquiryStatus,
+      "FOLLOWUP_STATUS": followUpStatus,
+      "ROOM_NUMBER": roomNumber,
+      "FLOOR": floor,
+      "REQUIRED_BOTTLES": requiredBottles,
+      "DSR_BOTTLES": dsrBottles,
+      "CUSTOMER_PRICE": customerPrice,
+      "ENQUIRY_DATE": enquiryDate,
+      "FOLLOWUP_DATE": followUpDate,
+    };
   }
 }

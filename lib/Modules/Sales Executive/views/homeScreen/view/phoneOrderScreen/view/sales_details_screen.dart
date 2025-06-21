@@ -28,6 +28,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../../Constants/myAlerts.dart';
 import '../../../../../../../Widgets/TextFormField_Widget.dart';
+import '../../../../../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../../../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../../../controller/serviceAgreementControllerForSE.dart';
 import '../../../../../models/customerDetailsModel.dart';
@@ -1439,6 +1440,8 @@ class SalesDetailsScreen extends StatelessWidget {
         );
       }
       showConfirmationDialog(context);
+      final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context);
+      categoryProvider.selectCategory("Pending");
       Future.delayed(const Duration(seconds:2), () {
         back(context);
         callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);

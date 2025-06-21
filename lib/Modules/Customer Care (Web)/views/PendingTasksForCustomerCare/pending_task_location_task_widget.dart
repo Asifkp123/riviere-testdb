@@ -29,1070 +29,1072 @@ class PendingTaskLocationTaskWidget extends StatelessWidget {
     double basePadding = (screenWidth / 1920) * 10;
     var height=MediaQuery.of(context).size.height;
     var width=MediaQuery.of(context).size.width;
-    return Column(
-        children: [
-          Consumer<PendingTasksProvider>(
-            builder: (context, provider, child) {
-              return Row(
-                children: [
-                  Container(
-                    width: width / 6.5,
-                    height: height / 17,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: Colors.grey),
-                      boxShadow: [
-                        BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2)),
-                        BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 6,
-                            spreadRadius: -0.25,
-                            offset: const Offset(0, 4)),
-                      ],
-                    ),
-                    child: TextFormField(
-                      controller: provider.pendingSearchController,
-                      decoration: InputDecoration(
-                        prefixIcon: Icon(Icons.search, color: Colors.grey, size: width / 70),
-                        hintText: "Search Customer Name, ID",
-                        hintStyle: TextStyle(color: Colors.grey, fontSize: width / 125),
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(30),
-                            borderSide: BorderSide.none),
+    return Expanded(
+      child: Column(
+          children: [
+            // Consumer<PendingTasksProvider>(
+            //   builder: (context, provider, child) {
+            //     return Row(
+            //       children: [
+            //         Container(
+            //           width: width / 6.5,
+            //           height: height / 17,
+            //           decoration: BoxDecoration(
+            //             borderRadius: BorderRadius.circular(30),
+            //             border: Border.all(color: Colors.grey),
+            //             boxShadow: [
+            //               BoxShadow(
+            //                   color: Colors.black.withOpacity(0.1),
+            //                   blurRadius: 4,
+            //                   offset: const Offset(0, 2)),
+            //               BoxShadow(
+            //                   color: Colors.black.withOpacity(0.2),
+            //                   blurRadius: 6,
+            //                   spreadRadius: -0.25,
+            //                   offset: const Offset(0, 4)),
+            //             ],
+            //           ),
+            //           child: TextFormField(
+            //             controller: provider.pendingSearchController,
+            //             decoration: InputDecoration(
+            //               prefixIcon: Icon(Icons.search, color: Colors.grey, size: width / 70),
+            //               hintText: "Search Customer Name, ID",
+            //               hintStyle: TextStyle(color: Colors.grey, fontSize: width / 125),
+            //               filled: true,
+            //               fillColor: Colors.white,
+            //               border: OutlineInputBorder(
+            //                   borderRadius: BorderRadius.circular(30),
+            //                   borderSide: BorderSide.none),
+            //             ),
+            //           ),
+            //         ),
+            //         const SizedBox(width: 5),
+            //         Consumer<PendingTasksProvider>(
+            //           builder: (context, value, child) {
+            //             return ElevatedButton(
+            //               style: ElevatedButton.styleFrom(
+            //                 elevation: 0,
+            //                 padding: EdgeInsets.zero,
+            //                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+            //               ),
+            //               onPressed: () => value.selectCusFromDate(context),
+            //               child: Container(
+            //                 width: width / 9.3,
+            //                 height: height / 17,
+            //                 decoration: BoxDecoration(
+            //                   color: Colors.white,
+            //                   borderRadius: BorderRadius.circular(30),
+            //                   border: Border.all(color: Colors.grey),
+            //                   boxShadow: [
+            //                     BoxShadow(
+            //                         color: Colors.black.withOpacity(0.1),
+            //                         blurRadius: 4,
+            //                         offset: const Offset(0, 2)),
+            //                     BoxShadow(
+            //                         color: Colors.black.withOpacity(0.2),
+            //                         blurRadius: 6,
+            //                         spreadRadius: -0.25,
+            //                         offset: const Offset(0, 4)),
+            //                   ],
+            //                 ),
+            //                 child: Row(
+            //                   mainAxisAlignment: MainAxisAlignment.center,
+            //                   children: [
+            //                     Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
+            //                     const SizedBox(width: 8),
+            //                     Text(formatDate(value.fromDate),
+            //                         style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
+            //                   ],
+            //                 ),
+            //               ),
+            //             );
+            //           },
+            //         ),
+            //         const SizedBox(width: 5),
+            //         Consumer<PendingTasksProvider>(
+            //           builder: (context, value, child) {
+            //             return ElevatedButton(
+            //               style: ElevatedButton.styleFrom(
+            //                 elevation: 0,
+            //                 padding: EdgeInsets.zero,
+            //                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+            //               ),
+            //               onPressed: () => value.selectCusToDate(context),
+            //               child: Container(
+            //                 width: width / 9.3,
+            //                 height: height / 17,
+            //                 decoration: BoxDecoration(
+            //                   color: Colors.white,
+            //                   borderRadius: BorderRadius.circular(30),
+            //                   border: Border.all(color: Colors.grey),
+            //                   boxShadow: [
+            //                     BoxShadow(
+            //                         color: Colors.black.withOpacity(0.1),
+            //                         blurRadius: 4,
+            //                         offset: const Offset(0, 2)),
+            //                     BoxShadow(
+            //                         color: Colors.black.withOpacity(0.2),
+            //                         blurRadius: 6,
+            //                         spreadRadius: -0.25,
+            //                         offset: const Offset(0, 4)),
+            //                   ],
+            //                 ),
+            //                 child: Row(
+            //                   mainAxisAlignment: MainAxisAlignment.center,
+            //                   children: [
+            //                     Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
+            //                     const SizedBox(width: 8),
+            //                     Text(formatDate(value.toDate),
+            //                         style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
+            //                   ],
+            //                 ),
+            //               ),
+            //             );
+            //           },
+            //         ),
+            //         const SizedBox(width: 5),
+            //         Consumer<PendingTasksProvider>(
+            //           builder: (context, cu, _) {
+            //             return Consumer<PendingTasksProvider>(
+            //               builder: (context, val, child) {
+            //                 return Container(
+            //                   width: width / 9.3,
+            //                   height: height / 17,
+            //                   decoration: BoxDecoration(
+            //                     color: Colors.white,
+            //                     borderRadius: BorderRadius.circular(30),
+            //                     border: Border.all(color: Colors.grey),
+            //                     boxShadow: [
+            //                       BoxShadow(
+            //                           color: Colors.black.withOpacity(0.1),
+            //                           blurRadius: 4,
+            //                           offset: const Offset(0, 2)),
+            //                       BoxShadow(
+            //                           color: Colors.black.withOpacity(0.2),
+            //                           blurRadius: 6,
+            //                           spreadRadius: -0.25,
+            //                           offset: const Offset(0, 4)),
+            //                     ],
+            //                   ),
+            //                   child: Padding(
+            //                     padding: const EdgeInsets.symmetric(horizontal: 10),
+            //                     child: Center(
+            //                       child: Consumer<PendingTasksProvider>(
+            //                         builder: (context, dropdownState, child) {
+            //                           if (dropdownState.dateRanges.isNotEmpty &&
+            //                               !dropdownState.dateRanges.contains(dropdownState.selectedWeek)) {
+            //                             dropdownState.selectCusWeekDate(dropdownState.dateRanges.first);
+            //                           }
+            //                           return DropdownButtonHideUnderline(
+            //                             child: DropdownButton2<dynamic>(
+            //                               iconStyleData: IconStyleData(
+            //                                 icon: Icon(Icons.keyboard_arrow_down_outlined, color: cl000000, size: width / 123.42857),
+            //                               ),
+            //                               isExpanded: true,
+            //                               items: dropdownState.dateRanges.map((item) {
+            //                                 return DropdownMenuItem(
+            //                                   value: item,
+            //                                   child: Column(
+            //                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            //                                     crossAxisAlignment: CrossAxisAlignment.start,
+            //                                     children: [
+            //                                       Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
+            //                                       const Divider(color: clF2F2F2, thickness: 1),
+            //                                     ],
+            //                                   ),
+            //                                 );
+            //                               }).toList(),
+            //                               value: dropdownState.selectedWeek,
+            //                               onChanged: (value) {
+            //                                 dropdownState.selectCusWeekDate(value);
+            //                                 dropdownState.weekClear();
+            //                               },
+            //                               buttonStyleData: ButtonStyleData(width: width / 8),
+            //                               dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
+            //                               menuItemStyleData: MenuItemStyleData(height: height / 12),
+            //                               selectedItemBuilder: (BuildContext context) {
+            //                                 return dropdownState.dateRanges.map((item) {
+            //                                   return Container(
+            //                                     alignment: Alignment.centerLeft,
+            //                                     child: Text(
+            //                                       item,
+            //                                       style: GoogleFonts.poppins(
+            //                                         color: dropdownState.selectedWeek == "Select Week" ? clB4B4B4 : cl000000,
+            //                                         fontWeight: FontWeight.w500,
+            //                                         fontSize: width / 125,
+            //                                       ),
+            //                                     ),
+            //                                   );
+            //                                 }).toList();
+            //                               },
+            //                               onMenuStateChange: (isOpen) {
+            //                                 if (!isOpen) {}
+            //                               },
+            //                             ),
+            //                           );
+            //                         },
+            //                       ),
+            //                     ),
+            //                   ),
+            //                 );
+            //               },
+            //             );
+            //           },
+            //         ),
+            //         const SizedBox(width: 5),
+            //         Consumer<PendingTasksProvider>(
+            //           builder: (context, cu, _) {
+            //             return Consumer<PendingTasksProvider>(
+            //               builder: (context, val, child) {
+            //                 return Container(
+            //                   width: width / 9.3,
+            //                   height: height / 17,
+            //                   decoration: BoxDecoration(
+            //                     color: Colors.white,
+            //                     borderRadius: BorderRadius.circular(30),
+            //                     border: Border.all(color: Colors.grey),
+            //                     boxShadow: [
+            //                       BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+            //                       BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+            //                     ],
+            //                   ),
+            //                   child: Padding(
+            //                     padding: const EdgeInsets.symmetric(horizontal: 10),
+            //                     child: Center(
+            //                       child: Consumer<PendingTasksProvider>(
+            //                         builder: (context, dropdownState, child) {
+            //                           List<String> months = [
+            //                             "Select Month",
+            //                             "January",
+            //                             "February",
+            //                             "March",
+            //                             "April",
+            //                             "May",
+            //                             "June",
+            //                             "July",
+            //                             "August",
+            //                             "September",
+            //                             "October",
+            //                             "November",
+            //                             "December"
+            //                           ];
+            //                           if (months.isNotEmpty && !months.contains(dropdownState.selectedMonth)) {
+            //                             dropdownState.selectMonth(months.first);
+            //                           }
+            //                           return DropdownButtonHideUnderline(
+            //                             child: DropdownButton2<dynamic>(
+            //                               iconStyleData: IconStyleData(
+            //                                 icon: Icon(Icons.keyboard_arrow_down_outlined, color: cl000000, size: width / 120),
+            //                               ),
+            //                               isExpanded: true,
+            //                               items: months.map((item) {
+            //                                 return DropdownMenuItem(
+            //                                   value: item,
+            //                                   child: Column(
+            //                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            //                                     crossAxisAlignment: CrossAxisAlignment.start,
+            //                                     children: [
+            //                                       Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
+            //                                       const Divider(color: clF2F2F2, thickness: 1),
+            //                                     ],
+            //                                   ),
+            //                                 );
+            //                               }).toList(),
+            //                               value: dropdownState.selectedMonth,
+            //                               onChanged: (value) {
+            //                                 dropdownState.selectMonth(value);
+            //                                 dropdownState.monthClear();
+            //                               },
+            //                               buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
+            //                               dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
+            //                               menuItemStyleData: const MenuItemStyleData(),
+            //                               selectedItemBuilder: (BuildContext context) {
+            //                                 return months.map((item) {
+            //                                   return Container(
+            //                                     height: height / 18,
+            //                                     alignment: Alignment.centerLeft,
+            //                                     child: Text(
+            //                                       item,
+            //                                       style: GoogleFonts.poppins(
+            //                                         color: dropdownState.selectedMonth == "Select Month" ? clB4B4B4 : cl000000,
+            //                                         fontWeight: FontWeight.w500,
+            //                                         fontSize: width / 125,
+            //                                       ),
+            //                                     ),
+            //                                   );
+            //                                 }).toList();
+            //                               },
+            //                               onMenuStateChange: (isOpen) {
+            //                                 if (!isOpen) {}
+            //                               },
+            //                             ),
+            //                           );
+            //                         },
+            //                       ),
+            //                     ),
+            //                   ),
+            //                 );
+            //               },
+            //             );
+            //           },
+            //         ),
+            //         sizedBoxWT5,
+            //         sizedBoxWT5,
+            //         Consumer<PendingTasksProvider>(
+            //           builder: (context, value100, child) {
+            //             return buildDropdownField(
+            //               'Select region',
+            //               value100.regionModelList.map((e) => e.regionName).toList(),
+            //               value100.selectedPendingTaskRegion,
+            //                   (value) {
+            //                 value100.selectedPendingTaskRegion.value = value;
+            //                 value100.fetchRoutesByRegion(value!);
+            //               },
+            //               width / 9.3,
+            //               height / 17,
+            //               baseIconSize,
+            //               baseFontSize,
+            //             );
+            //           },
+            //         ),
+            //         sizedBoxWT5,
+            //         Consumer<PendingTasksProvider>(
+            //           builder: (context, value123, child) {
+            //             return buildDropdownField(
+            //               'Select Route',
+            //               value123.routeList,
+            //               value123.selectedPendingTaskRoute,
+            //                   (value) {
+            //                 value123.selectedPendingTaskRoute.value = value;
+            //               },
+            //               width / 9.3,
+            //               height / 17,
+            //               baseIconSize,
+            //               baseFontSize,
+            //             );
+            //           },
+            //         ),
+            //         sizedBoxWT5,
+            //         const SizedBox(width: 5),
+            //         Consumer<PendingTasksProvider>(
+            //           builder: (context, value100, child) {
+            //             return ElevatedButton(
+            //               style: ElevatedButton.styleFrom(
+            //                 elevation: 0,
+            //                 padding: EdgeInsets.zero,
+            //                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+            //               ),
+            //               onPressed: () {
+            //                 value100.fetchInitalPendingTasks("SHIFT_LOCATION");
+            //               },
+            //               child: Container(
+            //                 width: width / 12.7,
+            //                 height: height / 17,
+            //                 decoration: BoxDecoration(
+            //                   color: Colors.blue,
+            //                   borderRadius: BorderRadius.circular(28),
+            //                   boxShadow: [
+            //                     BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+            //                     BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+            //                   ],
+            //                 ),
+            //                 child: Row(
+            //                   mainAxisAlignment: MainAxisAlignment.center,
+            //                   children: [
+            //                     Icon(Icons.search, color: Colors.white, size: width / 50),
+            //                     const SizedBox(width: 5),
+            //                     Text("Search", style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500, color: Colors.white)),
+            //                   ],
+            //                 ),
+            //               ),
+            //             );
+            //           },
+            //         ),
+            //         const SizedBox(width: 5),
+            //         Consumer<PendingTasksProvider>(
+            //           builder: (context, value10, child) {
+            //             return ElevatedButton(
+            //               style: ElevatedButton.styleFrom(
+            //                 elevation: 0,
+            //                 padding: EdgeInsets.zero,
+            //                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+            //               ),
+            //               onPressed: () {
+            //                 value10.resetAndFetchPendingTaskProvider("SHIFT_LOCATION");
+            //               },
+            //               child: Container(
+            //                 width: width / 40,
+            //                 height: height / 17,
+            //                 decoration: BoxDecoration(
+            //                   shape: BoxShape.circle,
+            //                   color: Colors.blue,
+            //                   boxShadow: [
+            //                     BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+            //                     BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+            //                   ],
+            //                 ),
+            //                 child: Icon(Icons.replay, color: Colors.white, size: width / 50),
+            //               ),
+            //             );
+            //           },
+            //         ),
+            //       ],
+            //     );
+            //   },
+            // ),
+            sizedBoxHT16,
+            Consumer<PendingTasksProvider>(
+                builder: (context,val,child) {
+                  return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        height: height/12.5,
+                        width: width/3.8,
+                        decoration: BoxDecoration(
+                            color: blueF3FF,
+                            borderRadius: BorderRadius.circular(8)
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(5),
+                          child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text_Widget(text: "Total", fontSize: width/138,fontweight: FontWeight.w500,),
+                              sizedBoxHT5,
+                              Text_Widget(text: val.pendingTaskDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 5),
-                  Consumer<PendingTasksProvider>(
-                    builder: (context, value, child) {
-                      return ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          elevation: 0,
-                          padding: EdgeInsets.zero,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                      sizedBoxWT5,
+                      Container(
+                        height: height/12.5,
+                        width: width/3.8,
+                        decoration: BoxDecoration(
+                            color: blueF3FF,
+                            borderRadius: BorderRadius.circular(8)
                         ),
-                        onPressed: () => value.selectCusFromDate(context),
-                        child: Container(
-                          width: width / 9.3,
-                          height: height / 17,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(color: Colors.grey),
-                            boxShadow: [
-                              BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2)),
-                              BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  blurRadius: 6,
-                                  spreadRadius: -0.25,
-                                  offset: const Offset(0, 4)),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                        child: Padding(
+                          padding: const EdgeInsets.all(5),
+                          child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                              const SizedBox(width: 8),
-                              Text(formatDate(value.fromDate),
-                                  style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
+                              Text_Widget(text: "Verified", fontSize: width/138,fontweight: FontWeight.w500,),
+                              sizedBoxHT5,
+                              Text_Widget(text: "40", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                             ],
                           ),
                         ),
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 5),
-                  Consumer<PendingTasksProvider>(
-                    builder: (context, value, child) {
-                      return ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          elevation: 0,
-                          padding: EdgeInsets.zero,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                      ),
+                      sizedBoxWT5,
+                      Container(
+                        height: height/12.5,
+                        width: width/3.8,
+                        decoration: BoxDecoration(
+                            color: blueF3FF,
+                            borderRadius: BorderRadius.circular(8)
                         ),
-                        onPressed: () => value.selectCusToDate(context),
-                        child: Container(
-                          width: width / 9.3,
-                          height: height / 17,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(color: Colors.grey),
-                            boxShadow: [
-                              BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2)),
-                              BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  blurRadius: 6,
-                                  spreadRadius: -0.25,
-                                  offset: const Offset(0, 4)),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                        child: Padding(
+                          padding: const EdgeInsets.all(5),
+                          child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(Icons.calendar_month_outlined, color: Colors.black, size: width / 70),
-                              const SizedBox(width: 8),
-                              Text(formatDate(value.toDate),
-                                  style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500)),
+                              Text_Widget(text: "Pending", fontSize: width/138,fontweight: FontWeight.w500,),
+                              sizedBoxHT5,
+                              Text_Widget(text: "20", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                             ],
                           ),
                         ),
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 5),
-                  Consumer<PendingTasksProvider>(
-                    builder: (context, cu, _) {
-                      return Consumer<PendingTasksProvider>(
-                        builder: (context, val, child) {
-                          return Container(
-                            width: width / 9.3,
-                            height: height / 17,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(30),
-                              border: Border.all(color: Colors.grey),
-                              boxShadow: [
-                                BoxShadow(
-                                    color: Colors.black.withOpacity(0.1),
-                                    blurRadius: 4,
-                                    offset: const Offset(0, 2)),
-                                BoxShadow(
-                                    color: Colors.black.withOpacity(0.2),
-                                    blurRadius: 6,
-                                    spreadRadius: -0.25,
-                                    offset: const Offset(0, 4)),
-                              ],
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
-                              child: Center(
-                                child: Consumer<PendingTasksProvider>(
-                                  builder: (context, dropdownState, child) {
-                                    if (dropdownState.dateRanges.isNotEmpty &&
-                                        !dropdownState.dateRanges.contains(dropdownState.selectedWeek)) {
-                                      dropdownState.selectCusWeekDate(dropdownState.dateRanges.first);
-                                    }
-                                    return DropdownButtonHideUnderline(
-                                      child: DropdownButton2<dynamic>(
-                                        iconStyleData: IconStyleData(
-                                          icon: Icon(Icons.keyboard_arrow_down_outlined, color: cl000000, size: width / 123.42857),
-                                        ),
-                                        isExpanded: true,
-                                        items: dropdownState.dateRanges.map((item) {
-                                          return DropdownMenuItem(
-                                            value: item,
-                                            child: Column(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
-                                                const Divider(color: clF2F2F2, thickness: 1),
-                                              ],
-                                            ),
-                                          );
-                                        }).toList(),
-                                        value: dropdownState.selectedWeek,
-                                        onChanged: (value) {
-                                          dropdownState.selectCusWeekDate(value);
-                                          dropdownState.weekClear();
-                                        },
-                                        buttonStyleData: ButtonStyleData(width: width / 8),
-                                        dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
-                                        menuItemStyleData: MenuItemStyleData(height: height / 12),
-                                        selectedItemBuilder: (BuildContext context) {
-                                          return dropdownState.dateRanges.map((item) {
-                                            return Container(
-                                              alignment: Alignment.centerLeft,
-                                              child: Text(
-                                                item,
-                                                style: GoogleFonts.poppins(
-                                                  color: dropdownState.selectedWeek == "Select Week" ? clB4B4B4 : cl000000,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: width / 125,
-                                                ),
-                                              ),
-                                            );
-                                          }).toList();
-                                        },
-                                        onMenuStateChange: (isOpen) {
-                                          if (!isOpen) {}
-                                        },
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 5),
-                  Consumer<PendingTasksProvider>(
-                    builder: (context, cu, _) {
-                      return Consumer<PendingTasksProvider>(
-                        builder: (context, val, child) {
-                          return Container(
-                            width: width / 9.3,
-                            height: height / 17,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(30),
-                              border: Border.all(color: Colors.grey),
-                              boxShadow: [
-                                BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                              ],
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
-                              child: Center(
-                                child: Consumer<PendingTasksProvider>(
-                                  builder: (context, dropdownState, child) {
-                                    List<String> months = [
-                                      "Select Month",
-                                      "January",
-                                      "February",
-                                      "March",
-                                      "April",
-                                      "May",
-                                      "June",
-                                      "July",
-                                      "August",
-                                      "September",
-                                      "October",
-                                      "November",
-                                      "December"
-                                    ];
-                                    if (months.isNotEmpty && !months.contains(dropdownState.selectedMonth)) {
-                                      dropdownState.selectMonth(months.first);
-                                    }
-                                    return DropdownButtonHideUnderline(
-                                      child: DropdownButton2<dynamic>(
-                                        iconStyleData: IconStyleData(
-                                          icon: Icon(Icons.keyboard_arrow_down_outlined, color: cl000000, size: width / 120),
-                                        ),
-                                        isExpanded: true,
-                                        items: months.map((item) {
-                                          return DropdownMenuItem(
-                                            value: item,
-                                            child: Column(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
-                                                const Divider(color: clF2F2F2, thickness: 1),
-                                              ],
-                                            ),
-                                          );
-                                        }).toList(),
-                                        value: dropdownState.selectedMonth,
-                                        onChanged: (value) {
-                                          dropdownState.selectMonth(value);
-                                          dropdownState.monthClear();
-                                        },
-                                        buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
-                                        dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
-                                        menuItemStyleData: const MenuItemStyleData(),
-                                        selectedItemBuilder: (BuildContext context) {
-                                          return months.map((item) {
-                                            return Container(
-                                              height: height / 18,
-                                              alignment: Alignment.centerLeft,
-                                              child: Text(
-                                                item,
-                                                style: GoogleFonts.poppins(
-                                                  color: dropdownState.selectedMonth == "Select Month" ? clB4B4B4 : cl000000,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: width / 125,
-                                                ),
-                                              ),
-                                            );
-                                          }).toList();
-                                        },
-                                        onMenuStateChange: (isOpen) {
-                                          if (!isOpen) {}
-                                        },
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                  sizedBoxWT5,
-                  sizedBoxWT5,
-                  Consumer<PendingTasksProvider>(
-                    builder: (context, value100, child) {
-                      return buildDropdownField(
-                        'Select region',
-                        value100.regionModelList.map((e) => e.regionName).toList(),
-                        value100.selectedPendingTaskRegion,
-                            (value) {
-                          value100.selectedPendingTaskRegion.value = value;
-                          value100.fetchRoutesByRegion(value!);
-                        },
-                        width / 9.3,
-                        height / 17,
-                        baseIconSize,
-                        baseFontSize,
-                      );
-                    },
-                  ),
-                  sizedBoxWT5,
-                  Consumer<PendingTasksProvider>(
-                    builder: (context, value123, child) {
-                      return buildDropdownField(
-                        'Select Route',
-                        value123.routeList,
-                        value123.selectedPendingTaskRoute,
-                            (value) {
-                          value123.selectedPendingTaskRoute.value = value;
-                        },
-                        width / 9.3,
-                        height / 17,
-                        baseIconSize,
-                        baseFontSize,
-                      );
-                    },
-                  ),
-                  sizedBoxWT5,
-                  const SizedBox(width: 5),
-                  Consumer<PendingTasksProvider>(
-                    builder: (context, value100, child) {
-                      return ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          elevation: 0,
-                          padding: EdgeInsets.zero,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                        ),
-                        onPressed: () {
-                          value100.fetchInitalPendingTasks("SHIFT_LOCATION");
+                      ),
+                      sizedBoxWT5,
+                      InkWell(
+                        onTap: () {
+                          val.exportActivityReportToExcel("LOCATIONSHIFT",);
                         },
                         child: Container(
-                          width: width / 12.7,
-                          height: height / 17,
+                          height: height/12.5,
+                          width: width/7.5,
                           decoration: BoxDecoration(
-                            color: Colors.blue,
+                            color: blue3F9D,
                             borderRadius: BorderRadius.circular(28),
                             boxShadow: [
-                              BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                              BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
+                              ),
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.2),
+                                blurRadius: 6,
+                                spreadRadius: -0.25,
+                                offset: const Offset(0, 4),
+                              ),
                             ],
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.search, color: Colors.white, size: width / 50),
-                              const SizedBox(width: 5),
-                              Text("Search", style: TextStyle(fontSize: width / 118, fontWeight: FontWeight.w500, color: Colors.white)),
+                              Image.asset("assets/images/excel icon.png",scale:4.5,),
+                              sizedBoxWT5,
+                              Text_Widget(
+                                text: "Download",
+                                fontSize: width/108,
+                                fontweight: wt500,
+                                color: Colors.white,
+                              ),
                             ],
                           ),
                         ),
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 5),
-                  Consumer<PendingTasksProvider>(
-                    builder: (context, value10, child) {
-                      return ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          elevation: 0,
-                          padding: EdgeInsets.zero,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                        ),
-                        onPressed: () {
-                          value10.resetAndFetchPendingTaskProvider("SHIFT_LOCATION");
-                        },
-                        child: Container(
-                          width: width / 40,
-                          height: height / 17,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.blue,
-                            boxShadow: [
-                              BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                              BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                            ],
-                          ),
-                          child: Icon(Icons.replay, color: Colors.white, size: width / 50),
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              );
-            },
-          ),
-          sizedBoxHT16,
-          Consumer<PendingTasksProvider>(
-              builder: (context,val,child) {
-                return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      ),
+                    ],
+                  );
+                }
+            ),
+            sizedBoxHT20,
+            Flexible(
+              fit: FlexFit.tight,
+              child: Container(
+                height: height / 1.2,
+                // width: width,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: Colors.white,
+                ),
+                child: Column(
                   children: [
-                    Container(
-                      height: height/12.5,
-                      width: width/3.8,
-                      decoration: BoxDecoration(
-                          color: blueF3FF,
-                          borderRadius: BorderRadius.circular(8)
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(5),
-                        child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text_Widget(text: "Total", fontSize: width/138,fontweight: FontWeight.w500,),
-                            sizedBoxHT5,
-                            Text_Widget(text: val.pendingTaskDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                          ],
-                        ),
-                      ),
-                    ),
-                    sizedBoxWT5,
-                    Container(
-                      height: height/12.5,
-                      width: width/3.8,
-                      decoration: BoxDecoration(
-                          color: blueF3FF,
-                          borderRadius: BorderRadius.circular(8)
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(5),
-                        child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text_Widget(text: "Verified", fontSize: width/138,fontweight: FontWeight.w500,),
-                            sizedBoxHT5,
-                            Text_Widget(text: "40", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                          ],
-                        ),
-                      ),
-                    ),
-                    sizedBoxWT5,
-                    Container(
-                      height: height/12.5,
-                      width: width/3.8,
-                      decoration: BoxDecoration(
-                          color: blueF3FF,
-                          borderRadius: BorderRadius.circular(8)
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(5),
-                        child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text_Widget(text: "Pending", fontSize: width/138,fontweight: FontWeight.w500,),
-                            sizedBoxHT5,
-                            Text_Widget(text: "20", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                          ],
-                        ),
-                      ),
-                    ),
-                    sizedBoxWT5,
-                    InkWell(
-                      onTap: () {
-                        val.exportActivityReportToExcel("LOCATIONSHIFT",);
-                      },
-                      child: Container(
-                        height: height/12.5,
-                        width: width/7.5,
-                        decoration: BoxDecoration(
-                          color: blue3F9D,
-                          borderRadius: BorderRadius.circular(28),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
-                              blurRadius: 6,
-                              spreadRadius: -0.25,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Image.asset("assets/images/excel icon.png",scale:4.5,),
-                            sizedBoxWT5,
-                            Text_Widget(
-                              text: "Download",
-                              fontSize: width/108,
-                              fontweight: wt500,
-                              color: Colors.white,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              }
-          ),
-          sizedBoxHT20,
-          Flexible(
-            fit: FlexFit.tight,
-            child: Container(
-              height: height / 1.2,
-              // width: width,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                color: Colors.white,
-              ),
-              child: Column(
-                children: [
-                  Flexible(
-                    fit: FlexFit.tight,
-                    child: Consumer<PendingTasksProvider>(
-                        builder: (context, val, child) {
-                          return SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  decoration: BoxDecoration(
-                                      color: tableblue,
-                                      borderRadius: BorderRadius.circular(8)
-                                  ),
-                                  height: 54,
-                                  // width: width,
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      SizedBox(
-                                        width: width / 19,
-                                        child: Text(
-                                          "SL.No",
-                                          style: GoogleFonts.poppins(
-                                            color:Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: width/ 120,
+                    Flexible(
+                      fit: FlexFit.tight,
+                      child: Consumer<PendingTasksProvider>(
+                          builder: (context, val, child) {
+                            return SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    decoration: BoxDecoration(
+                                        color: tableblue,
+                                        borderRadius: BorderRadius.circular(8)
+                                    ),
+                                    height: 54,
+                                    // width: width,
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      children: [
+                                        SizedBox(
+                                          width: width / 19,
+                                          child: Text(
+                                            "SL.No",
+                                            style: GoogleFonts.poppins(
+                                              color:Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width/ 120,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      // SizedBox(
-                                      //   width: width / 9,
-                                      //   child: Center(
-                                      //     child: Text(
-                                      //       "Customer ID",
-                                      //       style: GoogleFonts.poppins(
-                                      //         color: primary,
-                                      //         fontWeight: FontWeight.w500,
-                                      //         fontSize: width / 100,
-                                      //       ),
-                                      //     ),
-                                      //   ),
-                                      // ),
-                                      SizedBox(
-                                        width: width / 8,
-                                        child: Text(
-                                          "Agent Name",
-                                          style: GoogleFonts.poppins(
-                                            color:Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: width/ 120,
+                                        // SizedBox(
+                                        //   width: width / 9,
+                                        //   child: Center(
+                                        //     child: Text(
+                                        //       "Customer ID",
+                                        //       style: GoogleFonts.poppins(
+                                        //         color: primary,
+                                        //         fontWeight: FontWeight.w500,
+                                        //         fontSize: width / 100,
+                                        //       ),
+                                        //     ),
+                                        //   ),
+                                        // ),
+                                        SizedBox(
+                                          width: width / 8,
+                                          child: Text(
+                                            "Agent Name",
+                                            style: GoogleFonts.poppins(
+                                              color:Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width/ 120,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      SizedBox(
-                                        width: width / 9,
-                                        child: Text(
-                                          "Customer type",
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: width/ 120,
-                                          ),
-                                        ),),
-                                      SizedBox(
-                                        width: width / 9,
-                                        child:  Text(
+                                        SizedBox(
+                                          width: width / 9,
+                                          child: Text(
+                                            "Customer type",
                                             style: GoogleFonts.poppins(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
                                               fontSize: width/ 120,
                                             ),
-                                            "Customer Name"),
-                                      ),
-                                      SizedBox(
-                                        width: width / 7,
-                                        child: Text(
+                                          ),),
+                                        SizedBox(
+                                          width: width / 9,
+                                          child:  Text(
+                                              style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width/ 120,
+                                              ),
+                                              "Customer Name"),
+                                        ),
+                                        SizedBox(
+                                          width: width / 7,
+                                          child: Text(
+                                              style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width/ 120,
+                                              ),
+                                              "Customer ID"),
+                                        ),
+      
+      
+                                        SizedBox(
+                                          width: width / 10,
+                                          child: Text(
+                                            "Mobile Number",
+                                            style: GoogleFonts.poppins(
+                                              color:Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width/ 120,
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(
+                                          width: width/ 9,
+                                          child: Text(
+                                            "Service Day",
+                                            style: GoogleFonts.poppins(
+                                              color:Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width/ 120,
+                                            ),
+                                          ),
+                                        ),
+      
+      
+                                        SizedBox(
+                                          width: width / 9,
+                                          child: Text(
+                                            "DSR Bottles",
                                             style: GoogleFonts.poppins(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
                                               fontSize: width/ 120,
                                             ),
-                                            "Customer ID"),
-                                      ),
-
-
-                                      SizedBox(
-                                        width: width / 10,
-                                        child: Text(
-                                          "Mobile Number",
-                                          style: GoogleFonts.poppins(
-                                            color:Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: width/ 120,
                                           ),
                                         ),
-                                      ),
-                                      SizedBox(
-                                        width: width/ 9,
-                                        child: Text(
-                                          "Service Day",
-                                          style: GoogleFonts.poppins(
-                                            color:Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: width/ 120,
+                                        SizedBox(
+                                          width: width / 9.5,
+                                          child: Text(
+                                            "Previous Region",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width/ 120,
+                                            ),
                                           ),
                                         ),
-                                      ),
-
-
-                                      SizedBox(
-                                        width: width / 9,
-                                        child: Text(
-                                          "DSR Bottles",
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: width/ 120,
+                                        SizedBox(
+                                          width: width / 9.5,
+                                          child: Text(
+                                            "Previous Route",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width/ 120,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      SizedBox(
-                                        width: width / 9.5,
-                                        child: Text(
-                                          "Previous Region",
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: width/ 120,
+                                        SizedBox(
+                                          width: width / 9,
+                                          child: Text(
+                                            "Previous Building",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width/ 120,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      SizedBox(
-                                        width: width / 9.5,
-                                        child: Text(
-                                          "Previous Route",
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: width/ 120,
+                                        SizedBox(
+                                          width: width / 8,
+                                          child: Text(
+                                            "Previous Floor",
+                                            style: GoogleFonts.poppins(
+                                              color:Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width/ 120,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      SizedBox(
-                                        width: width / 9,
-                                        child: Text(
-                                          "Previous Building",
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: width/ 120,
+                                        SizedBox(
+                                          width: width / 9,
+                                          child: Text(
+                                            "Previous Room",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width/ 120,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      SizedBox(
-                                        width: width / 8,
-                                        child: Text(
-                                          "Previous Floor",
-                                          style: GoogleFonts.poppins(
-                                            color:Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: width/ 120,
+                                        SizedBox(
+                                          width: width / 7,
+                                          child: Text(
+                                            "Date",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width/ 120,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      SizedBox(
-                                        width: width / 9,
-                                        child: Text(
-                                          "Previous Room",
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: width/ 120,
+                                        SizedBox(
+                                          width: width / 9,
+                                          child: Text(
+                                            "Time",
+                                            style: GoogleFonts.poppins(
+                                              color:Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width/ 120,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      SizedBox(
-                                        width: width / 7,
-                                        child: Text(
-                                          "Date",
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: width/ 120,
+                                        SizedBox(
+                                          width: width / 8.5,
+                                          child: Text(
+                                            "Shifted Region",
+                                            style: GoogleFonts.poppins(
+                                              color:Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width/ 120,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      SizedBox(
-                                        width: width / 9,
-                                        child: Text(
-                                          "Time",
-                                          style: GoogleFonts.poppins(
-                                            color:Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: width/ 120,
+                                        SizedBox(
+                                          width: width / 9,
+                                          child: Text(
+                                            "Shifted Route",
+                                            style: GoogleFonts.poppins(
+                                              color:Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width/ 120,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      SizedBox(
-                                        width: width / 8.5,
-                                        child: Text(
-                                          "Shifted Region",
-                                          style: GoogleFonts.poppins(
-                                            color:Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: width/ 120,
+                                        // SizedBox(
+                                        //   width: width / 10,
+                                        //   child: Text(
+                                        //     "Address",
+                                        //     style: GoogleFonts.poppins(
+                                        //       color:Colors.black,
+                                        //       fontWeight: FontWeight.w500,
+                                        //       fontSize: width/ 120,
+                                        //     ),
+                                        //   ),
+                                        // ),
+                                        SizedBox(
+                                          width: width / 10,
+                                          child: Text(
+                                            "Location",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width/ 120,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      SizedBox(
-                                        width: width / 9,
-                                        child: Text(
-                                          "Shifted Route",
-                                          style: GoogleFonts.poppins(
-                                            color:Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: width/ 120,
+                                        SizedBox(
+                                          width: width / 9,
+                                          child: Text(
+                                            "Shifted Building",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize:  width/ 120,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      // SizedBox(
-                                      //   width: width / 10,
-                                      //   child: Text(
-                                      //     "Address",
-                                      //     style: GoogleFonts.poppins(
-                                      //       color:Colors.black,
-                                      //       fontWeight: FontWeight.w500,
-                                      //       fontSize: width/ 120,
-                                      //     ),
-                                      //   ),
-                                      // ),
-                                      SizedBox(
-                                        width: width / 10,
-                                        child: Text(
-                                          "Location",
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: width/ 120,
+                                        SizedBox(
+                                          width: width / 9,
+                                          child: Text(
+                                            "Shifted Floor",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize:  width/ 120,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      SizedBox(
-                                        width: width / 9,
-                                        child: Text(
-                                          "Shifted Building",
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize:  width/ 120,
+                                        SizedBox(
+                                          width: width / 9,
+                                          child: Text(
+                                            "Shifted Room",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize:  width/ 120,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      SizedBox(
-                                        width: width / 9,
-                                        child: Text(
-                                          "Shifted Floor",
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize:  width/ 120,
+                                        // SizedBox(
+                                        //   width: width / 10,
+                                        //   child: Text(
+                                        //     "Remarks",
+                                        //     style: GoogleFonts.poppins(
+                                        //       color: Colors.black,
+                                        //       fontWeight: FontWeight.w500,
+                                        //       fontSize:  width/ 120,
+                                        //     ),
+                                        //   ),
+                                        // ),
+                                        SizedBox(
+                                          width: width / 10,
+                                          child: Text(
+                                            "Assigned To",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize:  width/ 120,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      SizedBox(
-                                        width: width / 9,
-                                        child: Text(
-                                          "Shifted Room",
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize:  width/ 120,
+                                        SizedBox(
+                                          width: width / 9,
+                                          child: Text(
+                                            "Edit",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize:  width/ 120,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      // SizedBox(
-                                      //   width: width / 10,
-                                      //   child: Text(
-                                      //     "Remarks",
-                                      //     style: GoogleFonts.poppins(
-                                      //       color: Colors.black,
-                                      //       fontWeight: FontWeight.w500,
-                                      //       fontSize:  width/ 120,
-                                      //     ),
-                                      //   ),
-                                      // ),
-                                      SizedBox(
-                                        width: width / 10,
-                                        child: Text(
-                                          "Assigned To",
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize:  width/ 120,
+                                        SizedBox(
+                                          width: width / 9,
+                                          child: Text(
+                                            "Status",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize:  width/ 120,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      SizedBox(
-                                        width: width / 9,
-                                        child: Text(
-                                          "Edit",
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize:  width/ 120,
-                                          ),
-                                        ),
-                                      ),
-                                      SizedBox(
-                                        width: width / 9,
-                                        child: Text(
-                                          "Status",
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize:  width/ 120,
-                                          ),
-                                        ),
-                                      ),
-                                      Scrollbar(
-                                        controller: verticalScrollCT,
-                                        scrollbarOrientation:
-                                        ScrollbarOrientation.right,
-                                        thumbVisibility: true,
-                                        thickness: 8,
-                                        child: SingleChildScrollView(
+                                        Scrollbar(
                                           controller: verticalScrollCT,
-                                          physics:
-                                          const BouncingScrollPhysics(),
-                                          padding:
-                                          const EdgeInsets.only(left: 8),
-                                          scrollDirection: Axis.vertical,
-                                          child: child,
+                                          scrollbarOrientation:
+                                          ScrollbarOrientation.right,
+                                          thumbVisibility: true,
+                                          thickness: 8,
+                                          child: SingleChildScrollView(
+                                            controller: verticalScrollCT,
+                                            physics:
+                                            const BouncingScrollPhysics(),
+                                            padding:
+                                            const EdgeInsets.only(left: 8),
+                                            scrollDirection: Axis.vertical,
+                                            child: child,
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                Flexible(
-                                  fit: FlexFit.tight,
-                                  child: SingleChildScrollView(
-                                      scrollDirection: Axis.vertical,
-                                      child: Consumer<PendingTasksProvider>(
-                                          builder: (context, tval, _) {
-                                            return Table(
-                                              columnWidths: {
-                                                0: FixedColumnWidth(width / 19),
-                                                1: FixedColumnWidth(width / 8),
-                                                2: FixedColumnWidth(width / 9),
-                                                3: FixedColumnWidth(width / 9),
-                                                4: FixedColumnWidth(width / 7),
-                                                5: FixedColumnWidth(width / 10),
-                                                6: FixedColumnWidth(width / 9),
-                                                7: FixedColumnWidth(width / 9),
-                                                8: FixedColumnWidth(width / 9.5),
-                                                9:FixedColumnWidth(width/9.5),
-                                                10:FixedColumnWidth(width/9),
-                                                11:FixedColumnWidth(width/8),
-                                                12:FixedColumnWidth(width/9),
-                                                13:FixedColumnWidth(width/7),
-                                                14:FixedColumnWidth(width/9),
-                                                15:FixedColumnWidth(width/8.5),
-                                                16:FixedColumnWidth(width/9),
-                                                17:FixedColumnWidth(width/10),
-                                                18:FixedColumnWidth(width/10),
-                                                19:FixedColumnWidth(width/9),
-                                                // 20:FixedColumnWidth(width/9),
-                                                21:FixedColumnWidth(width/9),
-                                                // 22:FixedColumnWidth(width/10),
-                                                22:FixedColumnWidth(width/10),
-                                                23:FixedColumnWidth(width/9),
-                                                24:FixedColumnWidth(width/9),
-                                              },
-                                              children:List.generate(tval.pendingTaskList.length, (index) {
-                                                var activity=tval.pendingTaskList[index];
-                                                Color colorRow = index.isEven? Colors.white : whiteF4F4;
-                                                return TableRow(
-                                                  decoration: BoxDecoration(
-                                                    color: colorRow,
-                                                  ),
-                                                  children: [
-                                                    tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
-                                                    tableCellText(activity. agentName, width, height),
-                                                    tableCellText(activity.customerCategory, width, height),
-                                                    tableCellText(activity.customerName, width, height),
-                                                    tableCellText(activity.customerId, width, height),
-                                                    tableCellText("+ ${activity.customerPhoneNumber}", width, height),
-                                                    tableCellText(activity.customerDeliveryDay, width, height),
-                                                    TableCell(
-                                                      child: Container(
-                                                        alignment: Alignment.center,
-                                                        height: height / 15,
-                                                        child: Align(
-                                                          alignment: Alignment.centerLeft,
-                                                          child: Padding(
-                                                            padding: const EdgeInsets.only(right: 10),
-                                                            child: Text(
-                                                              activity.dsrBottles ,
-                                                              style: GoogleFonts.poppins(
-                                                                color:Colors.black,
-                                                                fontWeight: FontWeight.w500,
-                                                                fontSize:  width/ 135,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
+                                  Flexible(
+                                    fit: FlexFit.tight,
+                                    child: SingleChildScrollView(
+                                        scrollDirection: Axis.vertical,
+                                        child: Consumer<PendingTasksProvider>(
+                                            builder: (context, tval, _) {
+                                              return Table(
+                                                columnWidths: {
+                                                  0: FixedColumnWidth(width / 19),
+                                                  1: FixedColumnWidth(width / 8),
+                                                  2: FixedColumnWidth(width / 9),
+                                                  3: FixedColumnWidth(width / 9),
+                                                  4: FixedColumnWidth(width / 7),
+                                                  5: FixedColumnWidth(width / 10),
+                                                  6: FixedColumnWidth(width / 9),
+                                                  7: FixedColumnWidth(width / 9),
+                                                  8: FixedColumnWidth(width / 9.5),
+                                                  9:FixedColumnWidth(width/9.5),
+                                                  10:FixedColumnWidth(width/9),
+                                                  11:FixedColumnWidth(width/8),
+                                                  12:FixedColumnWidth(width/9),
+                                                  13:FixedColumnWidth(width/7),
+                                                  14:FixedColumnWidth(width/9),
+                                                  15:FixedColumnWidth(width/8.5),
+                                                  16:FixedColumnWidth(width/9),
+                                                  17:FixedColumnWidth(width/10),
+                                                  18:FixedColumnWidth(width/10),
+                                                  19:FixedColumnWidth(width/9),
+                                                  // 20:FixedColumnWidth(width/9),
+                                                  21:FixedColumnWidth(width/9),
+                                                  // 22:FixedColumnWidth(width/10),
+                                                  22:FixedColumnWidth(width/10),
+                                                  23:FixedColumnWidth(width/9),
+                                                  24:FixedColumnWidth(width/9),
+                                                },
+                                                children:List.generate(tval.pendingTaskList.length, (index) {
+                                                  var activity=tval.pendingTaskList[index];
+                                                  Color colorRow = index.isEven? Colors.white : whiteF4F4;
+                                                  return TableRow(
+                                                    decoration: BoxDecoration(
+                                                      color: colorRow,
                                                     ),
-                                                    tableCellText(activity.customerRegion, width, height),
-                                                    tableCellText(activity.customerRoute, width, height),
-                                                    tableCellText(activity.customerBuildingName, width, height),
-                                                    tableCellText(activity.customerFloorNo, width, height),
-                                                    tableCellText(activity.customerRoomNo, width, height),
-                                                    tableCellText(activity.shiftedDate, width, height),
-                                                    tableCellText(activity.time, width, height),
-                                                    tableCellText(activity.shiftedRegion, width, height),
-                                                    tableCellText(activity.shiftedRoute, width, height),
-                                                    // tableCellText(activity.address, width, height),
-                                                    tableCellText(activity.shiftedLandmark, width, height),
-                                                    tableCellText(activity.shiftedBuildingName, width, height),
-                                                    tableCellText(activity.shiftedFloor, width, height),
-                                                    tableCellText(activity.shiftedRoomNo, width, height),
-
-                                                    // TableCell(
-                                                    //   child: Container(
-                                                    //     alignment: Alignment.centerLeft,
-                                                    //     height: height / 15,
-                                                    //     child: Text(
-                                                    //       "----------",
-                                                    //       style: GoogleFonts.poppins(
-                                                    //         color: Colors.black,
-                                                    //         fontWeight: FontWeight.w500,
-                                                    //         fontSize:  width/ 135,
-                                                    //       ),
-                                                    //     ),
-                                                    //   ),
-                                                    // ),
-                                                    tableCellText(activity.assignedTo, width, height),
-                                                    Consumer<CustomerCareWebMainProvider>(
-                                                      builder: (context,value100,child) {
-                                                        return TableCell(
-                                                          child: InkWell(
-                                                            onTap: () async {
-                                                              print("Tapped  shiftlocation ");
-                                                              print("dddddd+${activity.id}");
-                                                              print("dddddd-----------+${activity.customerId}");
-    value100.updateShiftLocation(activity);
-
-                                                              value100.isEditing = true;
-    // var customers = await value100.fetchCustomerDetails(activity.customerMainPhoneNumber);
-    // if (customers != null && value100.customerDetails != null) {
-    //   String? region = customers.first['REGION']; // Use first customer's region
-    //   String? cusID = customers.first['CUSTOMER_ID'];
-      showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return ShiftCustomer_showDialogue(
-            cusID: activity.customerId,
-            docId: activity.id,
-            isEditing: true,
-            region: activity.customerRegion!,
-
-
-          );
-        },
-      );
-
-                                                            },
-                                                            child: Container(
-                                                              alignment: Alignment.centerLeft,
-                                                              height: height / 15,
-                                                              child: Container(
-                                                                width: width/18,
-                                                                height: height/26,
-                                                                decoration: BoxDecoration(
-                                                                  color: Colors.blueAccent,
-                                                                  borderRadius: BorderRadius.circular(8),
-                                                                ),
-                                                                child: Center(
-                                                                    child: Text_Widget(text: "Edit", fontSize: width/ 135,color: Colors.white,)
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        );
-                                                      }
-                                                    ),
-                                                    TableCell(
-                                                      child: Container(
-                                                        alignment: Alignment.centerLeft,
-                                                        height: height / 15,
+                                                    children: [
+                                                      tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
+                                                      tableCellText(activity. agentName, width, height),
+                                                      tableCellText(activity.customerCategory, width, height),
+                                                      tableCellText(activity.customerName, width, height),
+                                                      tableCellText(activity.customerId, width, height),
+                                                      tableCellText("+ ${activity.customerPhoneNumber}", width, height),
+                                                      tableCellText(activity.customerDeliveryDay, width, height),
+                                                      TableCell(
                                                         child: Container(
-                                                          width: width/18,
-                                                          height: height/26,
-                                                          decoration: BoxDecoration(
-                                                            color: index==1||index==2?webBC8:webFC7,
-                                                            borderRadius: BorderRadius.circular(12),
-                                                          ),
-                                                          child: Center(
-                                                              child: Text_Widget(text:index==1||index==2? "Pending":"Verified", fontSize:  width/ 135,color: Colors.black,)
+                                                          alignment: Alignment.center,
+                                                          height: height / 15,
+                                                          child: Align(
+                                                            alignment: Alignment.centerLeft,
+                                                            child: Padding(
+                                                              padding: const EdgeInsets.only(right: 10),
+                                                              child: Text(
+                                                                activity.dsrBottles ,
+                                                                style: GoogleFonts.poppins(
+                                                                  color:Colors.black,
+                                                                  fontWeight: FontWeight.w500,
+                                                                  fontSize:  width/ 135,
+                                                                ),
+                                                              ),
+                                                            ),
                                                           ),
                                                         ),
                                                       ),
-                                                    ),
-                                                  ],
-                                                );
-                                              }),
-
-                                            );
-
-                                          })),
-                                ),
-                              ],
-                            ),
-                          );
-                        }
+                                                      tableCellText(activity.customerRegion, width, height),
+                                                      tableCellText(activity.customerRoute, width, height),
+                                                      tableCellText(activity.customerBuildingName, width, height),
+                                                      tableCellText(activity.customerFloorNo, width, height),
+                                                      tableCellText(activity.customerRoomNo, width, height),
+                                                      tableCellText(activity.shiftedDate, width, height),
+                                                      tableCellText(activity.time, width, height),
+                                                      tableCellText(activity.shiftedRegion, width, height),
+                                                      tableCellText(activity.shiftedRoute, width, height),
+                                                      // tableCellText(activity.address, width, height),
+                                                      tableCellText(activity.shiftedLandmark, width, height),
+                                                      tableCellText(activity.shiftedBuildingName, width, height),
+                                                      tableCellText(activity.shiftedFloor, width, height),
+                                                      tableCellText(activity.shiftedRoomNo, width, height),
+      
+                                                      // TableCell(
+                                                      //   child: Container(
+                                                      //     alignment: Alignment.centerLeft,
+                                                      //     height: height / 15,
+                                                      //     child: Text(
+                                                      //       "----------",
+                                                      //       style: GoogleFonts.poppins(
+                                                      //         color: Colors.black,
+                                                      //         fontWeight: FontWeight.w500,
+                                                      //         fontSize:  width/ 135,
+                                                      //       ),
+                                                      //     ),
+                                                      //   ),
+                                                      // ),
+                                                      tableCellText(activity.assignedTo, width, height),
+                                                      Consumer<CustomerCareWebMainProvider>(
+                                                        builder: (context,value100,child) {
+                                                          return TableCell(
+                                                            child: InkWell(
+                                                              onTap: () async {
+                                                                print("Tapped  shiftlocation ");
+                                                                print("dddddd+${activity.id}");
+                                                                print("dddddd-----------+${activity.customerId}");
+      value100.updateShiftLocation(activity);
+      
+                                                                value100.isEditing = true;
+      // var customers = await value100.fetchCustomerDetails(activity.customerMainPhoneNumber);
+      // if (customers != null && value100.customerDetails != null) {
+      //   String? region = customers.first['REGION']; // Use first customer's region
+      //   String? cusID = customers.first['CUSTOMER_ID'];
+        showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return ShiftCustomer_showDialogue(
+              cusID: activity.customerId,
+              docId: activity.id,
+              isEditing: true,
+              region: activity.customerRegion!,
+      
+      
+            );
+          },
+        );
+      
+                                                              },
+                                                              child: Container(
+                                                                alignment: Alignment.centerLeft,
+                                                                height: height / 15,
+                                                                child: Container(
+                                                                  width: width/18,
+                                                                  height: height/26,
+                                                                  decoration: BoxDecoration(
+                                                                    color: Colors.blueAccent,
+                                                                    borderRadius: BorderRadius.circular(8),
+                                                                  ),
+                                                                  child: Center(
+                                                                      child: Text_Widget(text: "Edit", fontSize: width/ 135,color: Colors.white,)
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          );
+                                                        }
+                                                      ),
+                                                      TableCell(
+                                                        child: Container(
+                                                          alignment: Alignment.centerLeft,
+                                                          height: height / 15,
+                                                          child: Container(
+                                                            width: width/18,
+                                                            height: height/26,
+                                                            decoration: BoxDecoration(
+                                                              color: index==1||index==2?webBC8:webFC7,
+                                                              borderRadius: BorderRadius.circular(12),
+                                                            ),
+                                                            child: Center(
+                                                                child: Text_Widget(text:index==1||index==2? "Pending":"Verified", fontSize:  width/ 135,color: Colors.black,)
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  );
+                                                }),
+      
+                                              );
+      
+                                            })),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+                      ),
                     ),
-                  ),
-
-                  PaginationForPendingTaskWidget(callType: "SHIFT_LOCATION")
-
-
-
-
-
-
-                ],
+      
+                    PaginationForPendingTaskWidget(callType: "SHIFT_LOCATION")
+      
+      
+      
+      
+      
+      
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
-      // ),
+          ],
+        // ),
+      ),
     );
   }
   Widget tableCellText(String text, double width, double height, {double? customHeight}) {

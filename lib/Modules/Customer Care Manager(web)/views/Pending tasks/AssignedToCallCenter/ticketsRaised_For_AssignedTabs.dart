@@ -949,7 +949,10 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                         // 16:FixedColumnWidth(width/9),
                                                         18:FixedColumnWidth(width/10),
                                                         19:FixedColumnWidth(width/10),
+                                                        19:FixedColumnWidth(width/10),
                                                         20:FixedColumnWidth(width/9),
+                                                        21:FixedColumnWidth(width/10),
+
                                                       },
                                                       children:List.generate(tValue.pendingTaskList.length, (index) {
                                                         var activity=tValue.pendingTaskList[index];
@@ -1058,7 +1061,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                                     borderRadius: BorderRadius.circular(12),
                                                                   ),
                                                                   child: Center(
-                                                                      child: Text_Widget(text: activity.customerStatus, fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
+                                                                      child: Text_Widget(text: activity.customerStatus=="-"?"Pending":"", fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
                                                                   ),
                                                                 ),
                                                               ),
