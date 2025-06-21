@@ -1482,6 +1482,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('TRANSFER_TO', isEqualTo: "Sales Executive")
+          .where('APPROVED_USER_TYPE', isEqualTo: "Sales Executive")
           .snapshots()
           .listen((QuerySnapshot stockTransferSnapshot) {
         try {
@@ -8138,7 +8139,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   int totalEmptyCountt = 0;
   bool stockLoading = false;
   Future<bool> fetchRouteStocks(String routeName) async {
-    stockLoading = true;
+    isClickedLoading = true;
     notifyListeners();
     petBottleStockList.clear();
     accessoryStockList.clear();
@@ -8236,19 +8237,23 @@ class StoreManagerWebProvider with ChangeNotifier {
       petBottleStockList = petBottleStockList;
       accessoryStockList = accessoryStockList;
       otherStockList = otherStockList;
-      stockLoading = true;
+      isClickedLoading = false;
       notifyListeners();
       return true;
 
     } catch (e, stackTrace) {
       print("Fetch error: $e");
       print("StackTrace: $stackTrace");
+      isClickedLoading = false;
+      notifyListeners();
       return false;
     }
   }
 
-
+  bool isClickedLoading = false;
   Future<bool> fetchExecutiveStocks(String executivId) async {
+    isClickedLoading = true;
+    notifyListeners();
     petBottleStockList.clear();
     accessoryStockList.clear();
     otherStockList.clear();
@@ -8344,12 +8349,15 @@ class StoreManagerWebProvider with ChangeNotifier {
       petBottleStockList = petBottleStockList;
       accessoryStockList = accessoryStockList;
       otherStockList = otherStockList;
+      isClickedLoading = false;
       notifyListeners();
       return true;
 
     } catch (e, stackTrace) {
       print("Fetch error: $e");
       print("StackTrace: $stackTrace");
+      isClickedLoading = false;
+      notifyListeners();
       return false;
     }
   }
@@ -9257,21 +9265,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
     getWareHouseTransferReports(isNextPage: false); // Reload warehouse data for selected page
   }
-
-  int totalLoadedCount = 0;
-  int totalEmptyCount = 0;
-  int totalEmptybottleCount = 0;
-  int damagedCount = 0;
-  int shortageCount = 0;
-  int excessCount = 0;
-  int totalSalesCount = 0;
-  int newAgreementCount = 0;
-  int extraAgreementCount = 0;
-  int cancelAgreementCount = 0;
-  int returnAgreementCount = 0;
-  int lostAgreementCount = 0;
-  List<ProductSummary> dailyProductSummaryList = [];
-
 
 
 

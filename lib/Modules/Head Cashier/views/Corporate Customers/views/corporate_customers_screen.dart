@@ -13,17 +13,6 @@ import '../../../Controllers/head_cashier_controllers.dart';
 class CorporateCustomersScreen extends StatelessWidget {
   CorporateCustomersScreen({super.key});
 
-  final List<String> _locations = [
-    'All',
-    'Abu Dhabi',
-    'Dubai',
-    'Sharjah',
-    'Umm Al Qaiwain',
-    'Fujairah',
-    'Ajman',
-    'Ras Al Khaimah'
-  ];
-
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
@@ -104,26 +93,4 @@ class CorporateCustomersScreen extends StatelessWidget {
     );
   }
 
-  Widget _getContentForSelectedCategory(String category, BuildContext context) {
-    switch (category) {
-      case "All":
-        return buildAbuDhabi(context);
-      case "Abu Dhabi":
-        return buildAbuDhabi(context);
-      case "Dubai":
-        return Text('Dubai');
-      case "Sharjah":
-        return Text('Sharjah');
-      case "Umm Al Qaiwain":
-        return Text('Umm Al Qaiwain');
-      case "Fujairah":
-        return Text('Fujairah');
-      case "Ajman":
-        return Text('Ajman');
-      case "Ras Al Khaimah":
-        return Text('Ras Al Khaimah');
-      default:
-        return const Center(child: Text("No Data Available"));
-    }
-  }
 }

@@ -469,7 +469,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   int cancelAgreementCount = 0;
   int returnAgreementCount = 0;
   int lostAgreementCount = 0;
-
+  bool isDailyClosingLoading = false;
   Future<void> fetchDailyFinalClosingCountsStoreManager({required String routeNumber,}) async {
     print("Function caldddddled with route: $routeNumber, ");
     final now = DateTime.now();

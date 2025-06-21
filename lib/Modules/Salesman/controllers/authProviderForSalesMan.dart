@@ -223,7 +223,8 @@ class AuthProviderForSalesMan with ChangeNotifier {
     Servicerequestcontrollers salesManRequestProvider=Provider.of<Servicerequestcontrollers>(context,listen: false);
     SalesmenHomescreenProvider salesmanHomeProvider=Provider.of<SalesmenHomescreenProvider>(context,listen: false);
     SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
-
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    prefs.clear();
     final QuerySnapshot staffSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
@@ -232,7 +233,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     if (staffSnapshot.docs.isNotEmpty) {
       debugPrint("exist data "+phoneNumber);
       Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
-      SharedPreferences prefs = await SharedPreferences.getInstance();
+
       prefs.setString('phoneNumber', phoneNumber);
        staffId= map["STAFF_ID"]??"";
        staffName= map["STAFF_NAME"]??"";
@@ -310,8 +311,10 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
 
     }else{
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      prefs.clear();
+      callNextReplacement(const LoginScreenForSalesMan(), context);
       debugPrint("not exist  "+phoneNumber);
-
     }
 
   }

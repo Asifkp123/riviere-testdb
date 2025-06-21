@@ -326,15 +326,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         carePro.fetchInitalActivities("MARK VACATION");
       },
     },
-    {
-      'label': 'Split Account',
-      'Image': 'assets/icons/splitAcountBlkColor.png',
-      'tab': 'SPLIT_ACCOUNT',
-      'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("SPLIT_ACCOUNT");
-      },
-    },
+    // {
+    //   'label': 'Split Account',
+    //   'Image': 'assets/icons/splitAcountBlkColor.png',
+    //   'tab': 'SPLIT_ACCOUNT',
+    //   'action': (CustomerCareWebMainProvider carePro) {
+    //     carePro.fetchActivityRegions();
+    //     carePro.fetchInitalActivities("SPLIT_ACCOUNT");
+    //   },
+    // },
     {
       'label': 'Other',
       'Image': 'assets/icons/otherIconBlkColor.png',
@@ -4235,7 +4235,7 @@ print("key   $key");
     }
   }
 
-  int activityPageSize = 6;
+  int activityPageSize = 8;
   DocumentSnapshot? activityLastDocument;
   List<List<DocumentSnapshot>> activityPages = [];
   int activityCurrentPageIndex = -1;
@@ -4279,6 +4279,7 @@ print("key   $key");
       notifyListeners();
     }
   }
+
   void fetchInitalActivities(String callType) async {
     print("Activity fetch started for call type: $callType");
     activityPages.clear();

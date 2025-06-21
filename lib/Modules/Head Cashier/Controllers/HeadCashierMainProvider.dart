@@ -68,7 +68,7 @@ class HeadCashierMainProvider with ChangeNotifier {
     }
   }
   ///  cashier fetch function ........
-
+  final TextEditingController checkNumberController = TextEditingController();
   List<StaffDetailsClass> cashierList = [];
   List<StaffDetailsClass> filteredList = [];
 
@@ -613,36 +613,51 @@ DateTime selectedDateForCashier=DateTime.now();
         date = data['DATE']?.toString();
       }
 
-      // Print all variables after fetching data
-      print("=============== CASHIER SETTLEMENT DATA ===============");
-      print("salesByCash: $salesByCash");
-      print("salesByCashCount: $salesByCashCount");
-      print("salesByCard: $salesByCard");
-      print("salesByCardCount: $salesByCardCount");
-      print("salesByCredit: $salesByCredit");
-      print("salesByCreditCount: $salesByCreditCount");
-      print("salesByOfflineCoupon: $salesByOfflineCoupon");
-      print("salesByOfflineCouponCount: $salesByOfflineCouponCount");
-      print("salesByOnlineCoupon: $salesByOnlineCoupon");
-      print("salesByOnlineCouponCount: $salesByOnlineCouponCount");
-      print("penalty: $penalty");
-      print("penaltyCount: $penaltyCount");
-      print("companyAdjustment: $companyAdjustment");
-      print("companyAdjustmentCount: $companyAdjustmentCount");
-      print("corporateCustomerAmount: $corporateCustomerAmount");
-      print("corporateCustomerCount: $corporateCustomerCount");
-      print("maintenanceChargeAmount: $maintenanceChargeAmount");
-      print("maintenanceChargeCount: $maintenanceChargeCount");
-      print("couponBookSaleAmount: $couponBookSaleAmount");
-      print("couponBookSaleCount: $couponBookSaleCount");
-      print("cashReceived: $cashReceived");
-      print("pendingAmount: $pendingAmount");
-      print("totalSalseAmount: $totalSaleAmount");
-      print("cashierId: $cashierId");
-      print("cashier: $cashier");
-      print("cashierPhone: $cashierPhone");
-      print("date: $date");
-      print("===================================================");
+      final billSnapshot = await FirebaseFirestore.instance
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      if (billSnapshot.docs.isNotEmpty) {
+        penaltyCount = billSnapshot.docs.length;
+        for (var doc in billSnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          penalty = (penalty ?? 0) + ((data['TOTAL_PRICE'] as num?)?.toDouble() ?? 0);
+        }
+      }
+
+      // print("=============== CASHIER SETTLEMENT DATA ===============");
+      // print("salesByCash: $salesByCash");
+      // print("salesByCashCount: $salesByCashCount");
+      // print("salesByCard: $salesByCard");
+      // print("salesByCardCount: $salesByCardCount");
+      // print("salesByCredit: $salesByCredit");
+      // print("salesByCreditCount: $salesByCreditCount");
+      // print("salesByOfflineCoupon: $salesByOfflineCoupon");
+      // print("salesByOfflineCouponCount: $salesByOfflineCouponCount");
+      // print("salesByOnlineCoupon: $salesByOnlineCoupon");
+      // print("salesByOnlineCouponCount: $salesByOnlineCouponCount");
+      // print("penalty: $penalty");
+      // print("penaltyCount: $penaltyCount");
+      // print("companyAdjustment: $companyAdjustment");
+      // print("companyAdjustmentCount: $companyAdjustmentCount");
+      // print("corporateCustomerAmount: $corporateCustomerAmount");
+      // print("corporateCustomerCount: $corporateCustomerCount");
+      // print("maintenanceChargeAmount: $maintenanceChargeAmount");
+      // print("maintenanceChargeCount: $maintenanceChargeCount");
+      // print("couponBookSaleAmount: $couponBookSaleAmount");
+      // print("couponBookSaleCount: $couponBookSaleCount");
+      // print("cashReceived: $cashReceived");
+      // print("pendingAmount: $pendingAmount");
+      // print("totalSalseAmount: $totalSaleAmount");
+      // print("cashierId: $cashierId");
+      // print("cashier: $cashier");
+      // print("cashierPhone: $cashierPhone");
+      // print("date: $date");
+      // print("===================================================");
       selectedStaffId = staffId;
       selectedCashierId = cashierId;
       _loadingDetails = false;
@@ -651,7 +666,6 @@ DateTime selectedDateForCashier=DateTime.now();
       _loadingDetails = false;
       _errorMessage = e.toString();
 
-      // Print error
       print("Error fetching cashier settlement data: $e");
       notifyListeners();
     }
@@ -948,7 +962,7 @@ DateTime selectedDateForCashier=DateTime.now();
     row++;
 
     // Penalty
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Penalty';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Bottle Loss';
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = penaltyCount ?? 0;
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
     '${NumberFormat("#,##0.00").format(penalty ?? 0)}';
@@ -990,19 +1004,19 @@ DateTime selectedDateForCashier=DateTime.now();
     try {
       final bytes = excel.save();
       if (bytes != null) {
-        // final blob = html.Blob(
-        //     [bytes],
-        //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-        // );
-        // final url = html.Url.createObjectUrlFromBlob(blob);
-        // final anchor = html.AnchorElement(href: url)
-        //   ..setAttribute("download",
-        //       "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.xlsx")
-        //   ..style.display = 'none';
-        // html.document.body?.children.add(anchor);
-        // anchor.click();
-        // html.document.body?.children.remove(anchor);
-        // html.Url.revokeObjectUrl(url);
+        final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download",
+              "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.xlsx")
+          ..style.display = 'none';
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        html.document.body?.children.remove(anchor);
+        html.Url.revokeObjectUrl(url);
       }
     } catch (e) {
       print('Error downloading Excel: $e');
@@ -1014,8 +1028,6 @@ DateTime selectedDateForCashier=DateTime.now();
       );
     }
   }
-
-
 
   /// Pdf...........
 
@@ -1317,7 +1329,7 @@ DateTime selectedDateForCashier=DateTime.now();
                   children: [
                     pw.Padding(
                       padding: pw.EdgeInsets.all(8),
-                      child: pw.Text('Penalty'),
+                      child: pw.Text('Bottle Loss'),
                     ),
                     pw.Padding(
                       padding: pw.EdgeInsets.all(8),
@@ -1440,39 +1452,39 @@ DateTime selectedDateForCashier=DateTime.now();
 
     try {
       final bytes = await pdf.save();
-      // if (kIsWeb) {
-      //   final blob = html.Blob([bytes], 'application/pdf');
-      //   final url = html.Url.createObjectUrlFromBlob(blob);
-      //
-      //   try {
-      //     final anchor = html.document.createElement('a') as html.AnchorElement
-      //       ..href = url
-      //       ..style.display = 'none'
-      //       ..download = "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.pdf";
-      //
-      //     html.document.body?.append(anchor);
-      //     anchor.click();
-      //     anchor.remove();
-      //   } catch (e) {
-      //     print('Download approach 1 failed: $e');
-      //
-      //     html.window.open(url, "_blank");
-      //
-      //     ScaffoldMessenger.of(context).showSnackBar(
-      //       SnackBar(
-      //         content: Text("PDF opened in new tab. Please save it manually."),
-      //         duration: Duration(seconds: 5),
-      //       ),
-      //     );
-      //   }
-      //
-      //   Future.delayed(Duration(seconds: 5), () {
-      //     html.Url.revokeObjectUrl(url);
-      //   });
-      // } else {
-      //   // Handle non-web platforms if needed
-      //   // (Not implementing here as your issue is web-specific)
-      // }
+      if (kIsWeb) {
+        final blob = html.Blob([bytes], 'application/pdf');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        try {
+          final anchor = html.document.createElement('a') as html.AnchorElement
+            ..href = url
+            ..style.display = 'none'
+            ..download = "head_cashier_settlement_${DateFormat('dd_MM_yyyy').format(selectedDate ?? DateTime.now())}.pdf";
+
+          html.document.body?.append(anchor);
+          anchor.click();
+          anchor.remove();
+        } catch (e) {
+          print('Download approach 1 failed: $e');
+
+          html.window.open(url, "_blank");
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("PDF opened in new tab. Please save it manually."),
+              duration: Duration(seconds: 5),
+            ),
+          );
+        }
+
+        Future.delayed(Duration(seconds: 5), () {
+          html.Url.revokeObjectUrl(url);
+        });
+      } else {
+        // Handle non-web platforms if needed
+        // (Not implementing here as your issue is web-specific)
+      }
     } catch (e) {
       print('Error generating PDF: $e');
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1512,11 +1524,12 @@ DateTime selectedDateForCashier=DateTime.now();
   List<CorporateCustomerModel> filteredCorporateCustomerList = [];
   bool corporatesCustomerLoader=false;
 
-  void fetchCorporateCustomer(DateTime startDate, DateTime endDate) async {
-    // Adjust the range to include the entire endDate
+  void fetchCorporateCustomerHead(DateTime startDate, DateTime endDate) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? savedRegionId = prefs.getString('staffRegionId');
+    print("Saved Region ID: $savedRegionId");
     DateTime start = DateTime(startDate.year, startDate.month, startDate.day);
-    DateTime end =
-    DateTime(endDate.year, endDate.month, endDate.day).add(Duration(days: 1));
+    DateTime end = DateTime(endDate.year, endDate.month, endDate.day).add(Duration(days: 1));
 
     print("Querying from $start to $end");
 
@@ -1529,17 +1542,18 @@ DateTime selectedDateForCashier=DateTime.now();
       final snapshot = await db
           .collection("CUSTOMERS")
           .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
-          .where('ADDED_BY_DATE', isLessThan:  end)
+          .where('REGION_ID', isEqualTo: savedRegionId)
+          .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
           Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-
+          String customerId = map["CUSTOMER_ID"]?.toString() ?? '';
+          String dueDate = await calculateDueDateForCustomer(customerId);
           List<FiveGallonBottleModel> bottleList = [];
 
-          // ✅ Correct handling when FIVE_GALLON_BOTTLE is a Map
+
           if (map["FIVE_GALLON_BOTTLE"] is Map) {
             var item = map["FIVE_GALLON_BOTTLE"] as Map;
 
@@ -1558,7 +1572,7 @@ DateTime selectedDateForCashier=DateTime.now();
                 parseToDouble(item["FACILITY_COUNT"]),
                 parseToDouble(item["FACILITY_PRICE"]),
                 parseToDouble(item["TOTAL_COUNT"]),
-                parseToDouble(item["TOTAL_PRICE"]),
+                parseToDouble(item["TOTAL_AMOUNT"]),
               ),
             );
           }
@@ -1566,14 +1580,14 @@ DateTime selectedDateForCashier=DateTime.now();
           if (map["timestamp"] != null && map["timestamp"] is Timestamp) {
             timestamp = (map["timestamp"] as Timestamp).toDate();
           } else {
-            print("Warning: 'timestamp' field is missing or invalid for document ${element.id}");
+            // print("Warning: 'timestamp' field is missing or invalid for document ${element.id}");
           }
 
           DateTime followUpDate = DateTime.now();
           if (map["FOLLOW_UP_DATE"] != null && map["FOLLOW_UP_DATE"] is Timestamp) {
             followUpDate = (map["FOLLOW_UP_DATE"] as Timestamp).toDate();
           } else {
-            print("Warning: 'FOLLOW_UP_DATE' field is missing or invalid for document ${element.id}");
+            // print("Warning: 'FOLLOW_UP_DATE' field is missing or invalid for document ${element.id}");
           }
           double totalAmount = 0.0;
           if (map["TOTAL_AMOUNT"] != null) {
@@ -1583,8 +1597,29 @@ DateTime selectedDateForCashier=DateTime.now();
           if (map["PAYMENT_UPDATED_DATE"] != null && map["PAYMENT_UPDATED_DATE"] is Timestamp) {
             paymentUpdatedDate = (map["PAYMENT_UPDATED_DATE"] as Timestamp).toDate();
           } else {
-            print("Warning: 'PAYMENT_UPDATED_DATE' field is missing or invalid for document ${element.id}");
+            // print("Warning: 'PAYMENT_UPDATED_DATE' field is missing or invalid for document ${element.id}");
           }
+          DateTime? lastServiceDate;
+          if (map["LAST_SERVICE_DATE"] != null && map["LAST_SERVICE_DATE"] is Timestamp) {
+            lastServiceDate = (map["LAST_SERVICE_DATE"] as Timestamp).toDate();
+          }
+          double safeParseDouble(dynamic value) {
+            if (value == null) return 0.0;
+            if (value is double) return value;
+            if (value is int) return value.toDouble();
+            if (value is String) return double.tryParse(value) ?? 0.0;
+            return 0.0;
+          }
+
+
+          int safeParseInt(dynamic value) {
+            if (value == null) return 0;
+            if (value is int) return value;
+            if (value is double) return value.toInt();
+            if (value is String) return int.tryParse(value) ?? 0;
+            return 0;
+          }
+
 
           corporatesCustomerModelList.add(
             CorporateCustomerModel(
@@ -1597,18 +1632,18 @@ DateTime selectedDateForCashier=DateTime.now();
               map["ADDED_BY_ADMIN_TYPE"]?.toString() ?? '',
               map["DESIGNATION"]?.toString() ?? '',
               map["AUTHORITY_NAME"]?.toString() ?? '',
-
               map["CUSTOMER_STATUS"]?.toString() ?? '',
               map["CUSTOMER_NAME"]?.toString() ?? '',
               map["CUSTOMER_PHONE"]?.toString() ?? '',
               map["CUSTOMER_CATEGORY"]?.toString() ?? '',
+              map["DSR_BOTTLES"]?.toString() ?? '',
               map["BUILDING_NAME"]?.toString() ?? '',
               map["BUILDING_NUMBER"]?.toString() ?? '',
-                timestamp,
+              timestamp,
               bottleList,
               map["EMAIL"]?.toString() ?? '',
-              map["BACHELOR"]?.toString() ?? '',
-              map["EXISTING_CUSTOMER"]?.toString() ?? '',
+              map["CUSTOMER_BACHELOR"]?.toString() ?? '',
+              map["CUSTOMER_EXISTING_CUSTOMER"]?.toString() ?? '',
               map["WHATSAPP_NUMBER"]?.toString() ?? '',
               map["REGION"]?.toString() ?? '',
               map["REGION_ID"]?.toString() ?? '',
@@ -1622,35 +1657,25 @@ DateTime selectedDateForCashier=DateTime.now();
               map["REMARKS"]?.toString() ?? '',
               map["DELIVERY_DAY"]?.toString() ?? '',
               map["LOCATION"]?.toString() ?? '',
-              map["CUSTOMER_PRICE"] != null
-                  ? double.parse(map["CUSTOMER_PRICE"].toString())
-                  : 0.0,
-              map["CURRENT_WEEKLY_CONSUMPTION"] != null
-                  ? double.parse(map["CURRENT_WEEKLY_CONSUMPTION"].toString())
-                  : 0.0,
-              map["CURRENT_PRIZE"] != null
-                  ? double.parse(map["CURRENT_PRIZE"].toString())
-                  : 0.0,
-              map["LATITUDE"] != null
-                  ? double.parse(map["LATITUDE"].toString())
-                  : 0.0,
-              map["LONGITUDE"] != null
-                  ? double.parse(map["LONGITUDE"].toString())
-                  : 0.0,
+              safeParseDouble(map["CUSTOMER_PRICE"]),
+              safeParseDouble(map["TOTAL_AMOUNT"]),
+              safeParseDouble(map["CURRENT_WEEKLY_CONSUMPTION"]),
+              safeParseDouble(map["CURRENT_PRIZE"]),
+              safeParseDouble(map["LATITUDE"]),
+              safeParseDouble(map["LONGITUDE"]),
               map["BUILDING_LOCATION"]?.toString() ?? '',
               map["CURRENT_SUPPLIER"]?.toString() ?? '',
-                followUpDate,
+              followUpDate,
               totalAmount,
               map["CUSTOMER_ID"]?.toString() ?? '',
               map["PAYMENT_STATUS"]?.toString() ?? '',
-                paymentUpdatedDate,
-              map["PAYMENT_METHOD"]?.toString() ?? '',
-                paymentUpdatedDate as double,
-                paymentUpdatedDate as int,
-                timestamp,
-                timestamp as String,
-              ''
-
+              paymentUpdatedDate,
+              map["PAYMENT_MODE"]?.toString() ?? '',
+              safeParseDouble(map["TOTAL_AMOUNT"]),
+              safeParseInt(map["DSR_BOTTLES"]),
+              lastServiceDate,
+                dueDate,
+              map["REGION_ID"]?.toString() ?? '',
 
             ),
           );
@@ -1666,6 +1691,66 @@ DateTime selectedDateForCashier=DateTime.now();
     corporatesCustomerLoader=false;
     notifyListeners();
   }
+  Future<String> calculateDueDateForCustomer(String customerId) async {
+    try {
+
+      QuerySnapshot billsSnapshot = await db
+          .collection("BILLS")
+          .where('CUSTOMER_ID', isEqualTo: customerId)
+          .get();
+
+      if (billsSnapshot.docs.isNotEmpty) {
+        Map<String, dynamic> latestBill = billsSnapshot.docs.first.data() as Map<String, dynamic>;
+        if (latestBill["LAST_SERVICE_DATE"] != null && latestBill["LAST_SERVICE_DATE"] is Timestamp) {
+          DateTime latestServiceDate = (latestBill["LAST_SERVICE_DATE"] as Timestamp).toDate();
+
+          DateTime calculatedDueDate = latestServiceDate.add(Duration(days: 28));
+
+          return DateFormat('dd/MM/yy').format(calculatedDueDate);
+        }
+      }
+
+      return 'No Due Date';
+    } catch (e) {
+      print("Error calculating due date for customer $customerId: $e");
+      return 'No Due Date';
+    }
+  }
+
+  double grandTotalForCorporateCustomer = 0.0;
+
+  Future<double> getGrandTotal(String customerId) async {
+    QuerySnapshot billsQuery = await db
+        .collection('BILLS')
+        .where('CUSTOMER_ID', isEqualTo: customerId)
+        .get();
+
+    double totalGrandTotal = 0.0;
+    double totalPaidAmount = 0.0;
+
+    for (QueryDocumentSnapshot doc in billsQuery.docs) {
+      Map data = doc.data() as Map;
+      if (data.containsKey('AMOUNT') && data['PAYMENT_STATUS'] == 'Paid') {
+        double paidAmount = (data['AMOUNT'] ?? 0).toDouble();
+        totalPaidAmount += paidAmount;
+      } else if (data.containsKey('GRAND_TOTAL')) {
+        double grandTotal = (data['GRAND_TOTAL'] ?? 0).toDouble();
+        totalGrandTotal += grandTotal;
+      }
+    }
+    grandTotalForCorporateCustomer = totalGrandTotal - totalPaidAmount;
+
+
+    print("Total Grand Total: $totalGrandTotal");
+    print("Total Paid Amount: $totalPaidAmount");
+    print("Final Outstanding: $grandTotalForCorporateCustomer");
+
+    notifyListeners();
+    return grandTotalForCorporateCustomer;
+  }
+
+
+
 
   /// search  corporate customers
 
@@ -1753,14 +1838,14 @@ DateTime selectedDateForCashier=DateTime.now();
       },
     ));
 
-    // final bytes = await pdf.save();
-    // final blob = html.Blob([bytes], 'application/pdf');
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute("download",
-    //       "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
+    final bytes = await pdf.save();
+    final blob = html.Blob([bytes], 'application/pdf');
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute("download",
+          "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
+      ..click();
+    html.Url.revokeObjectUrl(url);
   }
 
   /// excel  corporate customers
@@ -1825,18 +1910,18 @@ DateTime selectedDateForCashier=DateTime.now();
     try {
       final bytes = excel.save();
       if (bytes != null) {
-        // final blob = html.Blob(
-        //     [bytes],
-        //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        // final url = html.Url.createObjectUrlFromBlob(blob);
-        // final anchor = html.AnchorElement(href: url)
-        //   ..setAttribute("download",
-        //       "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-        //   ..style.display = 'none';
-        // html.document.body?.children.add(anchor);
-        // anchor.click();
-        // html.document.body?.children.remove(anchor);
-        // html.Url.revokeObjectUrl(url);
+        final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download",
+              "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+          ..style.display = 'none';
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        html.document.body?.children.remove(anchor);
+        html.Url.revokeObjectUrl(url);
       }
     } catch (e) {
       print('Error downloading Excel: $e');
@@ -2323,12 +2408,12 @@ DateTime selectedDateForCashier=DateTime.now();
       }
 
       final bytes = Uint8List.fromList(excel.encode()!);
-      // final blob = html.Blob([bytes]);
-      // final url = html.Url.createObjectUrlFromBlob(blob);
-      // final anchor = html.AnchorElement(href: url)
-      //   ..setAttribute('download', 'customer_payments.xlsx')
-      //   ..click();
-      // html.Url.revokeObjectUrl(url);
+      final blob = html.Blob([bytes]);
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute('download', 'customer_payments.xlsx')
+        ..click();
+      html.Url.revokeObjectUrl(url);
     } catch (e) {
       print("Error exporting to Excel (Web): $e");
     }

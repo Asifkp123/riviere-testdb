@@ -173,3 +173,6 @@ Widget sizedBoxHT152 = const SizedBox(
 Widget sizedBoxWT250 = const SizedBox(
   width: 250,
 );
+Widget sizedBoxHT300 = const SizedBox(
+  height: 300,
+);
