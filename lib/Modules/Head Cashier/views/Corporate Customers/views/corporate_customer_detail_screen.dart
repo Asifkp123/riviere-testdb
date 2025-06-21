@@ -109,24 +109,112 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
     );
   }
 
+  // Widget _buildCashReceivedButton(BuildContext context, CorporateCustomerModel customer) {
+  //   final provider = Provider.of<HeadCashierDashboardScreenProvider>(context,listen: false);
+  //   return Consumer<HeadCashierMainProvider>(
+  //       builder: (context11, value2, child) {
+  //         return Consumer<HeadCashierProvider>(
+  //           builder: (context1, value1, child) {
+  //
+  //             bool isLoading = false;
+  //             final amount = value2.grandTotalForCorporateCustomer ?? 0.0;
+  //             if (amount <= 0) {
+  //               return SizedBox.shrink();
+  //             }
+  //             return StatefulBuilder(
+  //               builder: (context2, setState) {
+  //                 return PrimaryButton_Widget(
+  //                   text: isLoading ? '' : 'Cash Received',
+  //                   onPressed: () async {
+  //                     if (value1.isSelectedForPayment(0) && value1.checkNumberController.text.isEmpty) {
+  //                       ScaffoldMessenger.of(context1).showSnackBar(
+  //                         SnackBar(
+  //                           content: Text('Please enter a check number'),
+  //                           backgroundColor: Colors.red,
+  //                           duration: Duration(seconds: 2),
+  //                         ),
+  //                       );
+  //                       return;
+  //                     }
+  //
+  //                     setState(() {
+  //                       isLoading = true;
+  //                     });
+  //
+  //                     try {
+  //                       await value1.updatePaymentFunction(customer.customerId,
+  //                           context, value2.grandTotalForCorporateCustomer.abs(),
+  //                           customer.staffId,customer.addedByAdminType,
+  //                           customer.customerName,customer.customerPhone,
+  //                           customer.region,customer.regionId,customer.routeNumber
+  //                       );
+  //                       DateTime today = DateTime.now();
+  //                       DateTime startOfDay = DateTime(today.year, today.month, today.day);
+  //                       DateTime endOfDay = DateTime(today.year, today.month, today.day, 23, 59, 59);
+  //                       value2.fetchCorporateCustomerHead(startOfDay, endOfDay);
+  //                       provider.backToPreviousScreen();
+  //                       ScaffoldMessenger.of(context1).showSnackBar(
+  //                         SnackBar(
+  //                           content: Text('Payment updated successfully for customer: ${customer.customerName}'),
+  //                           backgroundColor: Colors.green,
+  //                           duration: Duration(seconds: 2),
+  //                         ),
+  //                       );
+  //                     } catch (e) {
+  //                       ScaffoldMessenger.of(context1).showSnackBar(
+  //                         SnackBar(
+  //                           content: Text('Error updating payment: $e'),
+  //                           backgroundColor: Colors.red,
+  //                           duration: Duration(seconds: 2),
+  //                         ),
+  //                       );
+  //                     } finally {
+  //                       setState(() {
+  //                         isLoading = false;
+  //                       });
+  //                     }
+  //                   },
+  //                   width: MediaQuery.of(context).size.width,
+  //                   child: isLoading
+  //                       ? CircularProgressIndicator(
+  //                     valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+  //                   )
+  //                       : null, // Show CircularProgressIndicator when loading
+  //                 );
+  //               },
+  //             );
+  //           },
+  //         );
+  //       }
+  //   );
+  // }
   Widget _buildCashReceivedButton(BuildContext context, CorporateCustomerModel customer) {
-    final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
+    final provider = Provider.of<HeadCashierDashboardScreenProvider>(context,listen: false);
     return Consumer<HeadCashierMainProvider>(
         builder: (context11, value2, child) {
           return Consumer<HeadCashierProvider>(
             builder: (context1, value1, child) {
 
-              bool isLoading = false;
               final amount = value2.grandTotalForCorporateCustomer ?? 0.0;
               if (amount <= 0) {
                 return SizedBox.shrink();
               }
               return StatefulBuilder(
                 builder: (context2, setState) {
+                  bool isLoading = false;
+
+                  if (isLoading) {
+                    return Center(
+                      child: CircularProgressIndicator(
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+                      ),
+                    );
+                  }
+
                   return PrimaryButton_Widget(
-                    text: isLoading ? '' : 'Cash Received',
+                    text: 'Cash Received',
                     onPressed: () async {
-                      if (value1.isSelected(0) && value1.checkNumberController.text.isEmpty) {
+                      if (value1.isSelectedForPayment(0) && value1.checkNumberController.text.isEmpty) {
                         ScaffoldMessenger.of(context1).showSnackBar(
                           SnackBar(
                             content: Text('Please enter a check number'),
@@ -142,13 +230,16 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
                       });
 
                       try {
-                        await value1.updatePaymentFunction(
-                            customer.customerId,
-                            context,
-                            value2.grandTotalForCorporateCustomer.abs(),
-                            customer.staffId,customer.addedByAdminType,customer.customerName,customer.customerPhone,customer.region,customer.regionId,customer.routeNumber
+                        await value1.updatePaymentFunction(customer.customerId,
+                            context, value2.grandTotalForCorporateCustomer.abs(),
+                            customer.staffId,customer.addedByAdminType,
+                            customer.customerName,customer.customerPhone,
+                            customer.region,customer.regionId,customer.routeNumber
                         );
-                         value2.fetchCorporateCustomerHead('' as DateTime,'' as DateTime);
+                        DateTime today = DateTime.now();
+                        DateTime startOfDay = DateTime(today.year, today.month, today.day);
+                        DateTime endOfDay = DateTime(today.year, today.month, today.day, 23, 59, 59);
+                        value2.fetchCorporateCustomerHead(startOfDay, endOfDay);
                         provider.backToPreviousScreen();
                         ScaffoldMessenger.of(context1).showSnackBar(
                           SnackBar(
@@ -172,11 +263,6 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
                       }
                     },
                     width: MediaQuery.of(context).size.width,
-                    child: isLoading
-                        ? CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                    )
-                        : null, // Show CircularProgressIndicator when loading
                   );
                 },
               );
@@ -185,7 +271,6 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
         }
     );
   }
-
   Widget _buildTopSection(BuildContext context,CorporateCustomerModel customer) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -266,10 +351,12 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
   }
 
   Widget _buildPaymentHistoryButton(BuildContext context,CorporateCustomerModel customer) {
-    final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
+    final provider = Provider.of<HeadCashierDashboardScreenProvider>(context,listen: false);
+    final value = Provider.of<HeadCashierMainProvider>(context,listen: false);
     return InkWell(
-      onTap: () {
-        provider.showPaymentHistory(customer.id);
+      onTap: () async {
+        await value.fetchPaymentHistory(customer.customerId);
+        provider.showPaymentHistory(customer);
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -613,12 +700,12 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
           children: [
             Consumer<HeadCashierProvider>(
               builder: (context, provider, child) {
-                if (provider.isSelected(0)) {
+                if (provider.isSelectedForPayment(0)) {
                   return Expanded(
                     child: Consumer<HeadCashierMainProvider>(
                       builder: (context22,value22,child) {
                         return TextField(
-                          controller: value22.checkNumberController,
+                          controller: provider.checkNumberController,
                           decoration: InputDecoration(
                             hintText: 'Enter a Check Number Here',
                             hintStyle: TextStyle(
@@ -658,7 +745,7 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
   Widget _buildPaymentMethodChip(
       String label, BuildContext context, int index) {
     final selectionProvider = Provider.of<HeadCashierProvider>(context);
-    final bool isSelected = selectionProvider.isSelected(index);
+    final bool isSelected = selectionProvider.isSelectedForPayment(index);
     return Container(
       padding: const EdgeInsets.only(top: 3, bottom: 3, left: 4, right: 14),
       decoration: BoxDecoration(
@@ -669,7 +756,7 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
         children: [
           GestureDetector(
             onTap: () {
-              selectionProvider.updateSelectedIndex(index);
+              selectionProvider.updateSelectedIndexForPaymnet(index);
             },
             child: Container(
               width: 20,

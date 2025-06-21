@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -62,6 +63,7 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
 
   Widget _buildCustomerDetailsCard(BuildContext context) {
     final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
+    final value = Provider.of<HeadCashierMainProvider>(context,listen: false);
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Consumer<HeadCashierProvider>(
@@ -101,13 +103,56 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
                         provider.backToPreviousCorporateRequestScreen();
                       }),
                   sizedBoxWT10,
-                  PrimaryButton_Widget(
-                      text: 'Accept',
-                      onPressed: () {
+                  value.copUpdating
+                      ? const CircularProgressIndicator() // Show loading indicator
+                      : PrimaryButton_Widget(
+                    text: 'Accept',
+                    onPressed: () async {
+
+                      try {
+                        await value.acceptCorporateCustomerRequest(
+                            corporateCustomerRequest!.customerId);
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: const Text(
+                              'Request accepted successfully!',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            backgroundColor: Colors.green[700],
+                            behavior: SnackBarBehavior.floating,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            duration: const Duration(seconds: 3),
+                          ),
+                        );
+                        DateTime today = DateTime.now();
+                        DateTime startOfDay = DateTime(today.year, today.month, today.day);
+                        DateTime endOfDay = DateTime(today.year, today.month, today.day, 23, 59, 59);
+                        value.fetchCorporateCustomersDateWiseRequests(startOfDay, endOfDay);
                         provider.backToPreviousCorporateRequestScreen();
-                      })
+                      } catch (e) {
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: const Text(
+                              'Failed to accept request. Please try again.',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            backgroundColor: Colors.red[700],
+                            behavior: SnackBarBehavior.floating,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            duration: const Duration(seconds: 3),
+                          ),
+                        );
+                      }
+                    },
+                  ),
                 ],
-              )
+              ),
               // _buildViewLessButton(),
               // sizedBoxHT10,
               // _buildPaymentMethod(context),
@@ -120,13 +165,6 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCashReceivedButton(BuildContext context) {
-    return PrimaryButton_Widget(
-      text: 'Cash Received',
-      onPressed: () {},
-      width: MediaQuery.of(context).size.width,
-    );
-  }
 
   Widget _buildTopSection(BuildContext context) {
     return Row(
@@ -211,7 +249,7 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
     final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     return InkWell(
       onTap: () {
-        provider.showPaymentHistory('`');
+        // provider.showPaymentHistory();
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -280,7 +318,7 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
       ),
       _buildInfoItem(
         label: 'Sales Executive',
-        value: 'N/A',
+        value: corporateCustomerRequest!.addedByName,
       ),
       _buildInfoItem(
         label: 'Building Number',
@@ -330,7 +368,7 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
       ),
       _buildInfoItem(
         label: 'Salesman',
-        value: '',
+        value: corporateCustomerRequest!.addedByName,
       ),
       _buildInfoItem(
         label: 'Floor',

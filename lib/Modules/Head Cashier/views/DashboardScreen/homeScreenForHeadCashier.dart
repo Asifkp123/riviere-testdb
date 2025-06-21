@@ -230,14 +230,20 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                       ):SizedBox(),
                       sidebarProvider.selectedIndex==0|| sidebarProvider.selectedIndex==1|| sidebarProvider.selectedIndex==2||
                           sidebarProvider.selectedIndex==3|| sidebarProvider.selectedIndex==4||sidebarProvider.showPaymentHistoryScreen == true
-                          ||sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
+                          ||sidebarProvider.showCorporateCustomer2DetailScreen == true
+                          ||sidebarProvider.showCorporateRequestsScreen == true
+                          ?SizedBox():
                       Padding(
                         padding: const EdgeInsets.only(left: 12.0),
-                        child: RoundedDropdown(),
+                        child: StatusDropDown(),
                       ),
                       sidebarProvider.selectedIndex == 1
                           ? SizedBox.shrink()
-                          :      sidebarProvider.selectedIndex!=3?InkWell(
+                          :      sidebarProvider.selectedIndex!=3&&
+                          sidebarProvider.showCorporateRequestsScreen != true&&
+                          sidebarProvider.showCorporateCustomer2DetailScreen != true
+                          ?
+                      InkWell(
                         onTap: () async {
 
 
@@ -359,7 +365,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                         ),
                       ):SizedBox(),
                       sidebarProvider.selectedIndex == 0 ||
-                          sidebarProvider.selectedIndex == 1
+                          sidebarProvider.selectedIndex == 1||
+                      sidebarProvider.showCorporateRequestsScreen == true ||sidebarProvider.showCorporateCustomer2DetailScreen == true
                           ? SizedBox()
                           :     sidebarProvider.selectedIndex!=3? Row(
                         children: [
@@ -534,7 +541,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                                                     : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
                                                                         ? TotalReceivedAmountForCashier(fromWhere:"DASHBOARD",)
                                                                         : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
-                                                                            ? PaymentHistoryForHeadCashier(customerId: sidebarProvider.customerId)
+                                                                            ? PaymentHistoryForHeadCashier(customer:sidebarProvider.customerPayment!,)
                                                                             : sidebarProvider.showCorporateRequestsDetailScreen == true && sidebarProvider.selectedIndex == 5
                                                                                 ? CorporateCustomerRequestsDetailScreen(corporateCustomerRequest: dateProvider.selectedCorporateRequest!,)
                                                                                 : sidebarProvider.showCorporateRequestsScreen == true && sidebarProvider.selectedIndex == 5
@@ -724,59 +731,57 @@ class StatusCard extends StatelessWidget {
   }
 }
 
-class RoundedDropdown extends StatefulWidget {
-  @override
-  _RoundedDropdownState createState() => _RoundedDropdownState();
-}
-
-class _RoundedDropdownState extends State<RoundedDropdown> {
-  final List<String> items = ['Paid', 'Unpaid', 'Pending']; // Dropdown options
-  String selectedValue = 'Paid'; // Default selected value
+class StatusDropDown extends StatelessWidget {
+  final List<String> items = ['All', 'Paid', 'Unpaid'];
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        width: 150,
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: BoxDecoration(
-          color: whiteFFFF,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.5),
-              spreadRadius: 1,
-              blurRadius: 2,
-              offset: const Offset(0, 1), // changes position of shadow
+    return Consumer<HeadCashierMainProvider>(
+      builder: (context, provider, child) {
+        return Center(
+          child: Container(
+            width: 150,
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.5),
+                  spreadRadius: 1,
+                  blurRadius: 2,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+              border: Border.all(color: Colors.black, width: .7),
+              borderRadius: BorderRadius.circular(30),
             ),
-          ],
-          border: Border.all(color: Colors.black, width: .7),
-          borderRadius: BorderRadius.circular(30), // Rounded corners
-        ),
-        child: DropdownButtonHideUnderline(
-          child: DropdownButton<String>(
-            focusColor: whiteFFFF,
-            value: selectedValue,
-            icon: const Icon(
-              Icons.keyboard_arrow_down,
-              color: black0000,
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                focusColor: Colors.white,
+                value: provider.selectedPaymentFilter,
+                icon: const Icon(
+                  Icons.keyboard_arrow_down,
+                  color: Colors.black,
+                ),
+                style: TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w500
+                ),
+                onChanged: (String? newValue) {
+                  provider.filterByPaymentStatus(newValue!);
+                },
+                items: items.map<DropdownMenuItem<String>>((String value) {
+                  return DropdownMenuItem<String>(
+                    value: value,
+                    child: Text(value),
+                  );
+                }).toList(),
+              ),
             ),
-            style: TextStyle(color: Colors.black, fontWeight: wt500),
-            onChanged: (String? newValue) {
-              // Update the selected value
-              setState(() {
-                selectedValue = newValue!;
-              });
-            },
-            items: items.map<DropdownMenuItem<String>>((String value) {
-              return DropdownMenuItem<String>(
-                value: value,
-                child: Text(value),
-              );
-            }).toList(),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
