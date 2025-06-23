@@ -7,6 +7,7 @@ import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -15,6 +16,8 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../Constants/fontSize.dart';
+import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Models/productModel.dart';
 import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -353,37 +356,46 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
   double fiveGallonBottlePrice=0;
   double waterPrice=0;
 
-  Future<void> fetchFiveGallonBottlePrice(String region) async {
-    debugPrint("WWWWWWWWWWWWWWWWW : "+region);
-    try {
-      final docSnapshot = await db
-          .collection("FIVE_GALLON_BOTTLE")
-          .doc(region)
-          .get();
+  StreamSubscription? _fiveGallonSubscription;
 
+  void fetchFiveGallonBottlePrice(String region) {
+    _fiveGallonSubscription?.cancel(); // Cancel previous subscription if any
+
+    _fiveGallonSubscription = db
+        .collection("FIVE_GALLON_BOTTLE")
+        .doc(region)
+        .snapshots()
+        .listen((docSnapshot) {
       if (docSnapshot.exists) {
         Map<String, dynamic> map = docSnapshot.data() ?? {};
 
         fiveGallonBottlePrice = (map["BOTTLE_PRICE"] as num? ?? 0).toDouble();
         waterPrice = (map["WATER_PRICE"] as num? ?? 0).toDouble();
-debugPrint("fiveGallonBottlePrice $fiveGallonBottlePrice");
-debugPrint("waterPrice $waterPrice");
-        notifyListeners();
+
+        debugPrint("fiveGallonBottlePrice $fiveGallonBottlePrice");
+        debugPrint("waterPrice $waterPrice");
       } else {
-        // Handle case where document doesn't exist
         fiveGallonBottlePrice = 0.0;
         waterPrice = 0.0;
-        notifyListeners();
       }
-    } catch (e) {
-      // Error handling
-      debugPrint('Error fetching five gallon bottle price: $e');
+
+      notifyListeners();
+    }, onError: (e) {
+      debugPrint('Error listening to five gallon bottle price: $e');
       fiveGallonBottlePrice = 0.0;
       waterPrice = 0.0;
       notifyListeners();
-    }
+    });
   }
-  
+
+  @override
+  void dispose() {
+    _fiveGallonSubscription?.cancel();
+    stockTransferSubscription?.cancel();
+    super.dispose();
+  }
+
+
 double fiveGallonTotalPrize=0;
   void increaseDepositQuantity() {
     salesPaymentType = [];
@@ -3920,13 +3932,14 @@ loadSalesReport(bool value){
   //     notifyListeners();
   //   }
   // }
+
   fetchStockTransfer(String regionId) async {
     try {
       String docId=DateTime.now().millisecondsSinceEpoch.toString();
       final prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('userId');
       String? userName = prefs.getString('userName');
-      await stockTransferSubscription?.cancel();
+       stockTransferSubscription?.cancel();
 
       stockTransferList.clear();
       filterStockTransferList.clear();
@@ -6977,47 +6990,109 @@ notifyListeners();
       builder: (BuildContext context) {
         return AlertDialog(
           backgroundColor: Colors.white,
-          title: const Text('Cancel QR Process',),
+          title:  Text('Cancel QR Process', style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                  color: Colors.black,
+                  fontSize: 16,
+                  fontWeight: wt500)),),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Processed Products: $processedCount'),
-              Text('Remaining Products: $remainingCount'),
+              Text('Processed Products: $processedCount',style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                      color: Colors.black,
+                      fontSize: 13,
+                      fontWeight: wt400))),
+              Text('Remaining Products: $remainingCount',style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                      color: Colors.black,
+                      fontSize: 13,
+                      fontWeight: wt400))),
               const SizedBox(height: 10),
-              const Text('What would you like to do?'),
+               Text('What would you like to do?',style: GoogleFonts.poppins(
+                   textStyle: TextStyle(
+                       color: Colors.black,
+                       fontSize: 14,
+                       fontWeight: wt500))),
             ],
           ),
           actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
 
-              },
-              child: const Text('Continue'),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      Navigator.of(context).pop();
+                      _cancelAllQRProcess(productsList);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: Text(
+                      'Cancel All',
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 8.0),
+                    child: OutlinedButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Colors.blue, width: 1.5),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: Text(
+                        'Continue',
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: Colors.blue,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                Navigator.of(context).pop();
-                cancelQRProcess();
-              },
-              child: const Text(
-                'Cancel Remaining',
-                style: TextStyle(color: Colors.orange),
-              ),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                Navigator.of(context).pop();
-                _cancelAllQRProcess(productsList);
-              },
-              child: const Text(
-                'Cancel All',
-                style: TextStyle(color: Colors.red),
-              ),
-            ),
+            //     TextButton(
+            //       onPressed: () {
+            //         Navigator.of(context).pop();
+            //         Navigator.of(context).pop();
+            //         cancelQRProcess();
+            //       },
+            //       child:  Text(
+            //         'Cancel Remaining',
+            // style: GoogleFonts.poppins(
+            // textStyle: TextStyle(
+            // color:Colors.orange,
+            // fontSize: 13,
+            // fontWeight: wt500))
+            //
+            //       ),
+            //     ),
           ],
         );
       },
@@ -8202,8 +8277,17 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     notifyListeners();
   }
 
-
 }
+
+
+class Region {
+  final String regionId;
+  final String regionName;
+
+  Region({
+    required this.regionId,
+    required this.regionName,
+  });}
   class UpdateButtonState {
     static bool isProcessing = false;
   }

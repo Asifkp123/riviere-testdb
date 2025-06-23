@@ -344,7 +344,7 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
             style: GoogleFonts.poppins(fontWeight: wt400),
           ),
           content: Text(
-            "Do you want to confirm this transfer?",
+            "Do you want to confirm this transfer ?",
             style: GoogleFonts.poppins(color: Colors.black),
           ),
           actions: [
@@ -390,12 +390,12 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                           : SecondaryButton_Widget(
                         text: "Cancel",
                         onPressed: () async {
-                          if (item.addedByType == "Driver") {
-                            await exeProv.cancelDriverToExecutiveTransfer(item.transferId ?? '');
-                          } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
-                            await storeManagerProv.cancelRouteTransferExecutive(item.transferId ?? '');
-                          }
-                          await exeProv.fetchStockTransfer(regionId);
+                          // if (item.addedByType == "Driver") {
+                          //   await exeProv.cancelDriverToExecutiveTransfer(item.transferId ?? '');
+                          // } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                          //   await storeManagerProv.cancelRouteTransferExecutive(item.transferId ?? '');
+                          // }
+                          // await exeProv.fetchStockTransfer(regionId);
                           Navigator.pop(context);
                         },
                       ),
