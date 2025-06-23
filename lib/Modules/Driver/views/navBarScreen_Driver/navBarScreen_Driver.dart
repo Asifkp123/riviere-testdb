@@ -384,22 +384,44 @@ class NavBarScreen_Driver extends StatelessWidget {
                       label: 'Current Status',
                     ),
                     BottomNavigationBarItem(
-                      icon:
-                          Consumer<DriverProvider>(builder: (context1, value, child) {
-                        return Container(
-                          height: 29,
-                          width: 29,
-                          decoration: BoxDecoration(
-                              color: driverProvider.selectedIndex == 1
-                                  ? blue3F9D
-                                  : null,
-                              borderRadius: BorderRadius.circular(9)),
-                          child: Image.asset(
-                              color: driverProvider.selectedIndex == 1
-                                  ? whiteFFFF
-                                  : black0000,
-                              scale: 2.5,
-                              'assets/icons/stockTransfer_Icon.png'),
+                      icon: Consumer<DriverProvider>(builder: (context1, value, child) {
+                        int totalCount = (value.loadedOnlyList.length +
+                            value.unloadedOnlyList.length +
+                            value.loadedAndUnloadedList.length);
+                        return Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Container(
+                              height: 29,
+                              width: 29,
+                              decoration: BoxDecoration(
+                                color: driverProvider.selectedIndex == 1 ? blue3F9D : null,
+                                borderRadius: BorderRadius.circular(9),
+                              ),
+                              child: Image.asset(
+                                color: driverProvider.selectedIndex == 1 ? whiteFFFF : black0000,
+                                scale: 2.5,
+                                'assets/icons/stockTransfer_Icon.png',
+                              ),
+                            ),
+                            if (value.loadingList.isNotEmpty)
+                              Positioned(
+                                right: -5,
+                                top: -5,
+                                child: CircleAvatar(
+                                  radius: 10,
+                                  backgroundColor: red3B30,
+                                  child: Center(
+                                    child: Text_Widget(
+                                      text: totalCount.toString(),
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: whiteFFFF,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
                         );
                       }),
                       label: 'Stock Transfer',

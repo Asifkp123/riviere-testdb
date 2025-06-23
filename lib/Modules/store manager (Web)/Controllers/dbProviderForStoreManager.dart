@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../Admin(web)/models/adminModels.dart';
 
 class DBProviderForStoreManager with ChangeNotifier {
@@ -94,15 +95,15 @@ class DBProviderForStoreManager with ChangeNotifier {
 
   Future<void> getAllStoreOperators() async {
     try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? staffRegionId = prefs.getString('staffRegionId');
       isLoading = true;
       notifyListeners();
 
       final querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Store Operator')
-          .where('STAFF_REGION', isEqualTo: 'Dubai')
-          .where('STAFF_ROUTE',
-              arrayContains: '102')
+          .where('STAFF_REGION_ID', isEqualTo: staffRegionId)
           .get();
 
       _storeOperators = querySnapshot.docs.map((doc) {

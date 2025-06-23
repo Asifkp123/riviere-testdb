@@ -303,32 +303,6 @@ import 'modals/class.dart';
                                 children: [
                                   CircleAvatar(
                                     radius: 8,
-                                    backgroundColor: grey7C7C,
-                                  ),
-                                  sizedBoxWT10,
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text_Widget(
-                                        text: "0",
-                                        color: violet3F9D,
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-                                      Text_Widget(
-                                        text: "Damaged",
-                                        color: grey5454,
-                                        fontSize: font12,
-                                        fontweight: wt400,
-                                      ),
-                                    ],
-                                  )
-                                ],
-                              ),
-                              Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 8,
                                     backgroundColor: greyE9E9,
                                   ),
                                   sizedBoxWT10,
@@ -347,6 +321,32 @@ import 'modals/class.dart';
 
                                       Text_Widget(
                                         text: "Empty",
+                                        color: grey5454,
+                                        fontSize: font12,
+                                        fontweight: wt400,
+                                      ),
+                                    ],
+                                  )
+                                ],
+                              ),
+                              Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 8,
+                                    backgroundColor: grey7C7C,
+                                  ),
+                                  sizedBoxWT10,
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                        text: "0",
+                                        color: violet3F9D,
+                                        fontSize: font14,
+                                        fontweight: wt600,
+                                      ),
+                                      Text_Widget(
+                                        text: "Damaged",
                                         color: grey5454,
                                         fontSize: font12,
                                         fontweight: wt400,
