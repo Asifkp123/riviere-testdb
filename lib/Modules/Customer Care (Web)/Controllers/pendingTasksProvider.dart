@@ -31,7 +31,7 @@ class PendingTasksProvider with ChangeNotifier {
   ValueNotifier<String?> selectedPendingTaskRegion = ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedPendingTaskRoute = ValueNotifier<String?>(null);
 
-  ValueNotifier<ProductSelection?> selectedProductName = ValueNotifier(null);
+  // ValueNotifier<ProductSelection?> selectedProductName = ValueNotifier(null);
 
   List<String> routeList = [];
 
@@ -385,12 +385,12 @@ class PendingTasksProvider with ChangeNotifier {
   //   }
   // }
 
-  void fetchInitalPendingTasks(String type) {
+  void fetchInitalPendingTasks(String type, BuildContext context) {
     // Set some initial filter values
 
 
     // Apply the filter and fetch data
-    applyInitialPendingFilter(type);
+    applyInitialPendingFilter(type,context);
   }
 
 
@@ -562,8 +562,12 @@ class PendingTasksProvider with ChangeNotifier {
   //     notifyListeners();
   //   }
   // }
-  Future<void> applyInitialPendingFilter(String callType) async {
-    print("callType: $callType");
+  Future<void> applyInitialPendingFilter(String callType,BuildContext context) async {
+
+
+    CustomerCareWebMainProvider pro =
+    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    print("callTypeeeeeeeeeeeeeee: $callType");
     final prefs = await SharedPreferences.getInstance();
     String userID = prefs.getString('id') ?? 'Unknown';
     print("User ID: $userID");
@@ -616,9 +620,16 @@ class PendingTasksProvider with ChangeNotifier {
       }
 
 
-      if(selectedProductName != null && selectedProductName != "Product"){
-        query = query.where("PRODUCTS_IDS", arrayContains: selectedProductName.value?.productId!);
+      if(pro.selectedProductName != null && pro.selectedProductName != "Product"){
+        query = query.where("PRODUCTS_IDS", arrayContains: pro.selectedProductName.value?.productId!);
       }
+
+      if(pro.selectedComplaintType != null && pro.selectedComplaintType != "Complaint"){
+        query = query.where("MAIN_ISSUE_ID", isEqualTo: pro.selectedComplaintType.value?.id!);
+      }
+
+
+
       // Apply route filter
       if (selectedPendingTaskRoute.value != null &&
           selectedPendingTaskRoute.value!.isNotEmpty &&
@@ -1308,7 +1319,7 @@ class PendingTasksProvider with ChangeNotifier {
           map["CUSTOMER_NAME"]??"-",
         customerPhoneNumbers,
           map["REGION"]??"-",
-          map["ROUTE"]??"-",
+          map["ROUTE_NUMBER"]??"-",
           formattedDate,
           map["FORWARDED_BY_ID"]??"-",
           map["ADDED_BY_NAME"]??"-",
@@ -2212,15 +2223,19 @@ finish(context);
       },
     );
   }
-  void resetAndFetchPendingTaskProvider(String callType) {
-    resetPendingFilters();
-    fetchInitalPendingTasks(callType);
+  void resetAndFetchPendingTaskProvider(String callType, BuildContext context) {
+    resetPendingFilters(context);
+    fetchInitalPendingTasks(callType,context);
   }
 
 
-  void  resetPendingFilters() {
+  void  resetPendingFilters(BuildContext context ) {
+    CustomerCareWebMainProvider pro =
+    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     print("======= RESETTING FILTERS =======");
-    selectedProductName.value= null; // Reset selected product name
+    pro.selectedProductName.value= null; // Reset selected product name
+    pro.selectedComplaintType.value = null;
+
     // Reset date filters
     fromDate = null;
     toDate = null;

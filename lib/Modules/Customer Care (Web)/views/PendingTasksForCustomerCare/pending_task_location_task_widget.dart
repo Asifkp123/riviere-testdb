@@ -36,7 +36,7 @@ class _PendingTaskLocationTaskWidgetState extends State<PendingTaskLocationTaskW
     // Fetch pending tasks after the first frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<PendingTasksProvider>(context, listen: false)
-          .fetchInitalPendingTasks("SHIFT_LOCATION");
+          .fetchInitalPendingTasks("SHIFT_LOCATION",context);
     });
   }
 
@@ -969,7 +969,7 @@ class _PendingTaskLocationTaskWidgetState extends State<PendingTaskLocationTaskW
                                                       tableCellText(activity.customerCategory, width, height),
                                                       tableCellText(activity.customerName, width, height),
                                                       tableCellText(activity.customerId, width, height),
-                                                      tableCellText("+ ${activity.customerPhoneNumber}", width, height),
+                                                      tableCellText("${activity.customerPhoneNumber[0]}", width, height),
                                                       tableCellText(activity.customerDeliveryDay, width, height),
                                                       TableCell(
                                                         child: Container(

@@ -32,7 +32,7 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
     // Fetch pending tasks after the first frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<PendingTasksProvider>(context, listen: false)
-          .fetchInitalPendingTasks("SERVICE_REQUEST");
+          .fetchInitalPendingTasks("SERVICE_REQUEST",context);
     });
   }
 
@@ -901,7 +901,7 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                                             tableCellText(activity.customerCategory, width, height),
                                                             tableCellText(activity.customerName, width, height),
                                                             tableCellText(activity.customerId, width, height),
-                                                            tableCellText("+ ${activity.customerPhoneNumber}", width, height),
+                                                            tableCellText("${activity.customerPhoneNumber[0]}", width, height),
                                                             tableCellText(activity.deliveryDay, width, height),
                                                             tableCellText(activity.customerBuildingName, width, height),
                                                             tableCellText(activity.customerFloorNo, width, height),

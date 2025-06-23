@@ -36,7 +36,7 @@ class _PendingTaskOtherCallsState extends State<PendingTaskOtherCalls> {
     // Fetch pending tasks after the first frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<PendingTasksProvider>(context, listen: false)
-          .fetchInitalPendingTasks("OTHERCALL");
+          .fetchInitalPendingTasks("OTHERCALL",context);
     });
   }
 
@@ -773,7 +773,7 @@ class _PendingTaskOtherCallsState extends State<PendingTaskOtherCalls> {
                                                   tableCellText(activity.customerCategory, width, height),
                                                   tableCellText(activity.customerName, width, height),
                                                   tableCellText(activity.customerId, width, height),
-                                                  tableCellText("+ ${activity.customerPhoneNumber}", width, height),
+                                                  tableCellText("${activity.customerPhoneNumber[0]}", width, height),
                                                   tableCellText(activity.deliveryDay, width, height),
                                                   tableCellText(activity.date, width, height),
                                                   tableCellText(activity.time, width, height),

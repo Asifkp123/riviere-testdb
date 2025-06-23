@@ -530,7 +530,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Update pending tasks and activities
 
       if (isEdit) {
-        Provider.of<PendingTasksProvider>(context, listen: false).fetchInitalPendingTasks('PHONEORDER');
+        Provider.of<PendingTasksProvider>(context, listen: false).fetchInitalPendingTasks('PHONEORDER',context);
       }
       activityLogsPro.fetchLastThreeActivityLogs(activityLogsPro.selectedCustomerID);
 
@@ -2405,7 +2405,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["CUSTOMER_CATEGORY_LOWERCASE"] ?? '', // Use lowercase for trigrams
         id,
       ];
-      map["search_trigrams"] = _generateTrigrams(searchableFields.join(' '));
+      map["SEARCHABLE_FIELD"] = _generateTrigrams(map["CUSTOMER_NAME_LOWERCASE"],map["CUSTOMER_PHONE"]);
 
       // Handle products differently based on selectedIndex
       Map<String, Map<String, dynamic>> productsMap = {};
@@ -2502,14 +2502,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
       }
       print(designationID + selectedJobRoll.jobRollID);
+      print("designationID + selectedJobRoll.jobRollID");
 
-      if (designationID == selectedJobRoll.jobRollID) {
+      // if (designationID == selectedJobRoll.jobRollID) {
         db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
 
-      } else {
+      // } else {
         db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
 
-      }
+      // }
 
 
       debugPrint("Added customer with ID: $id");
@@ -2526,13 +2527,27 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
 // Helper function to generate trigrams
-  List<String> _generateTrigrams(String text) {
-    text = text.toLowerCase().replaceAll(RegExp(r'\s+'), '');
-    List<String> trigrams = [];
-    for (int i = 0; i <= text.length - 3; i++) {
-      trigrams.add(text.substring(i, i + 3));
+//   List<String> _generateTrigrams(String text) {
+//     text = text.toLowerCase().replaceAll(RegExp(r'\s+'), '');
+//     List<String> trigrams = [];
+//     for (int i = 0; i <= text.length - 3; i++) {
+//       trigrams.add(text.substring(i, i + 3));
+//     }
+//     return trigrams;
+//   }
+  List<String> _generateTrigrams(String name, String phone,) {
+    List<String> keywords = [];
+
+    String lowerCaseName = name.toLowerCase();
+    for (int i = 1; i <= lowerCaseName.length; i++) {
+      keywords.add(lowerCaseName.substring(0, i));
     }
-    return trigrams;
+
+    // for (int i = 1; i <= phone.length; i++) {
+    //   keywords.add(phone.substring(0, i));
+    // }
+
+    return keywords;
   }
 
   // Add this new method to reset all form values
@@ -2656,7 +2671,7 @@ bool searchLoader=false;
     notifyListeners();
 
     // Generate trigrams for the search query
-    final searchTrigrams = _generateTrigrams(combinedQuery);
+    // final searchTrigrams = _generate/**/Trigrams(combinedQuery);
 
     // Base query using trigrams
     var query = FirebaseFirestore.instance
@@ -6607,7 +6622,7 @@ print("iddddddddddddddd");
        db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(id).update(
           updatedData);
        db.collection('CUSTOMER_CARE_LOGS').doc(id).update(updatedData);
-      pendingTasksProvider.fetchInitalPendingTasks(callType);
+      pendingTasksProvider.fetchInitalPendingTasks(callType,context);
 
       print("✅ Ticket updated successfully");
       return {
@@ -7225,7 +7240,7 @@ print("iddddddddddddddd");
       if(docId !="") {
         PendingTasksProvider pendingTaskPro = Provider.of<PendingTasksProvider>(
             context, listen: false);
-        pendingTaskPro.fetchInitalPendingTasks("MARK VACATION");      }
+        pendingTaskPro.fetchInitalPendingTasks("MARK VACATION",context);      }
         clearVacationData();
       debugPrint('Vacation marked successfully');
       return true;
@@ -8944,7 +8959,7 @@ print("pro.selectedCustomerID");
 
       print("Editing completed");
       fetchInitalActivities(callType);
-      pendingTaskPro.fetchInitalPendingTasks(callType);
+      pendingTaskPro.fetchInitalPendingTasks(callType,context);
       resetAndFetchActivities(callType);
       return TicketResult(
           success: true, message: 'Shift details updated successfully');
