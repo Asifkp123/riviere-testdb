@@ -150,7 +150,17 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         print("Navigated to RouteHomeScreenForAdmin");
 
         adminProvider.fetchAllRegions();
-        adminProvider.fetchAdminRoutes(isInitial: true);
+        adminProvider.fetchAdminRoutes();
+        // Example function call:
+        // adminWebProvider.fetchRouteData();
+      });
+    }
+    if (sidebarProvider.selectedIndex == 3) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        print("Navigated to RouteHomeScreenForAdmin");
+
+        adminProvider.fetchAllRegions();
+        adminProvider.fetchStaffDetails();
         // Example function call:
         // adminWebProvider.fetchRouteData();
       });

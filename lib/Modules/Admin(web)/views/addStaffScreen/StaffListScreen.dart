@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -302,7 +303,7 @@ class StaffListPage extends StatelessWidget {
                                             child: Center(
                                               child: Text(
                                                 value2
-                                                    .addStaffDetailsList.length
+                                                    .totalStaffDocCount
                                                     .toString(), // Staff count
                                                 style: TextStyle(
                                                     color: Colors.white,
@@ -406,6 +407,190 @@ class StaffListPage extends StatelessWidget {
                     },
                   );
                 },
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  height: 80,
+                  padding: const EdgeInsets.all(16),
+                  child: Consumer<AdminProvider>(
+                    builder: (context, value, child) {
+                      final selectedRegion = value.selectedRegions;
+                      var width = MediaQuery.of(context).size.width;
+
+                      return Row(
+                        children: [
+                          /// ✅ Manually added "All" button
+                          Padding(
+                            padding: EdgeInsets.only(right: width / 80),
+                            child: InkWell(
+                              onTap: () async {
+                                value.setSelectedLocRegions("All", context);
+                                await value.fetchAdminRoutes();
+                              },
+                              child: Container(
+                                height: 41,
+                                padding: EdgeInsets.symmetric(horizontal: width / 80),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(30),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0x1A000000),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 10,
+                                      spreadRadius: -2,
+                                    ),
+                                    BoxShadow(
+                                      color: Color(0x33000000),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 10,
+                                      spreadRadius: -2,
+                                    ),
+                                  ],
+                                  border: Border.all(
+                                    color: selectedRegion == "All" ? blue3F9D : grey9B9B,
+                                    width: 1,
+                                  ),
+                                  color: selectedRegion == "All" ? blue3F9D : whiteFFFF,
+                                ),
+                                child: Center(
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        "All",
+                                        style: GoogleFonts.poppins(
+                                          textStyle: TextStyle(
+                                            fontSize: 15,
+                                            color: selectedRegion == "All" ? whiteFFFF : grey5454,
+                                            fontWeight: wt400,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Visibility(visible: selectedRegion == "All",
+                                        child: Container(
+                                          width: width / 41.23,
+                                          height: 22,
+                                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(18),
+                                            color: const Color(0x26FFFFFF),
+                                          ),
+                                          child: Center(
+                                            child: Text(
+                                              '${value.staffDocCount}',
+                                              style: GoogleFonts.poppins(
+                                                textStyle: TextStyle(
+                                                  color: whiteFFFF,
+                                                  fontSize: 15,
+                                                  fontWeight: wt400,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          /// ✅ List of dynamic region buttons
+                          ListView.builder(
+                            shrinkWrap: true,
+                            scrollDirection: Axis.horizontal,
+                            itemCount: value.allRegionsList.length,
+                            itemBuilder: (context, index) {
+                              final item = value.allRegionsList[index];
+                              final bool isSelected = selectedRegion == item.regionName;
+
+                              return Padding(
+                                padding: EdgeInsets.only(right: width / 80),
+                                child: InkWell(
+                                  onTap: () async {
+                                    value.clearRoutePagination();
+                                    value.setSelectedLocRegions(item.regionName, context);
+                                    await value.fetchStaffDetails( regionId: item.regionID);
+                                  },
+                                  child: Container(
+                                    height: 41,
+                                    padding: EdgeInsets.symmetric(horizontal: width / 80),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: Color(0x1A000000),
+                                          offset: Offset(0, 4),
+                                          blurRadius: 10,
+                                          spreadRadius: -2,
+                                        ),
+                                        BoxShadow(
+                                          color: Color(0x33000000),
+                                          offset: Offset(0, 4),
+                                          blurRadius: 10,
+                                          spreadRadius: -2,
+                                        ),
+                                      ],
+                                      border: Border.all(
+                                        color: isSelected ? blue3F9D : grey9B9B,
+                                        width: 1,
+                                      ),
+                                      color: isSelected ? blue3F9D : whiteFFFF,
+                                    ),
+                                    child: Center(
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            item.regionName,
+                                            style: GoogleFonts.poppins(
+                                              textStyle: TextStyle(
+                                                fontSize: 15,
+                                                color: isSelected ? whiteFFFF : grey5454,
+                                                fontWeight: wt400,
+                                              ),
+                                            ),
+                                          ),
+                                          if (isSelected) ...[
+                                            const SizedBox(width: 8),
+                                            Container(
+                                              width: width / 41.23,
+                                              height: 22,
+                                              padding: const EdgeInsets.symmetric(horizontal: 2),
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(18),
+                                                color: const Color(0x26FFFFFF),
+                                              ),
+                                              child: Center(
+                                                child: Text(
+                                                  '${item.routesCount}',
+                                                  style: GoogleFonts.poppins(
+                                                    textStyle: TextStyle(
+                                                      color: whiteFFFF,
+                                                      fontSize: 15,
+                                                      fontWeight: wt400,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ]
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
               ),
 
               SizedBox(height: 16),

@@ -16,8 +16,12 @@ class RegionTabAllEmployees extends StatelessWidget {
 
     // Initialize with 'All' if no region is selected
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (staffDetails.selectedRegion.isEmpty) {
-        staffDetails.filterStaffList('All',context);
+      final dashProvider = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+      final selectedRole = dashProvider.selectedEmployee;
+      if (staffDetails.selectedRegion.isEmpty && staffDetails.addStaffDetailsList.isEmpty) {
+        staffDetails.fetchStaffDetails(
+          staffRole: selectedRole == "All" ? null : selectedRole,
+        );
       }
     });
 
@@ -35,7 +39,7 @@ class RegionTabAllEmployees extends StatelessWidget {
         _buildRegionTab(
           context: context,
           regionName: 'All',
-          count: staffDetails.addStaffDetailsList.length,
+          count: staffDetails.totalStaffDocCount,
           isSelected: staffDetails.showAllStaff,
           staffDetails: staffDetails,
         ),
@@ -63,16 +67,19 @@ class RegionTabAllEmployees extends StatelessWidget {
     required bool isSelected,
     required AdminProvider staffDetails,
   }) {
-    final dashProvider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    final dashProvider = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
     final selectedJobRole = dashProvider.selectedEmployee;
-    final calculatedCount = staffDetails.getCountForRegion(regionName, selectedJobRole);
 
     return Padding(
-      padding:  EdgeInsets.only(right: 8),
+      padding: const EdgeInsets.only(right: 8),
       child: GestureDetector(
-        onTap: () {
-          staffDetails. clearRegionSelection();
-          staffDetails.filterStaffList(regionName,context);
+        onTap: () async {
+          // Set region and fetch paginated data based on region + role
+          staffDetails.setSelectedRegion(regionName == "All" ? "" : regionName);
+          await staffDetails.fetchStaffDetails(
+            regionId: regionName == "All" ? null : staffDetails.getRegionIdByName(regionName),
+            staffRole: selectedJobRole == "All" ? null : selectedJobRole,
+          );
         },
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
@@ -103,7 +110,7 @@ class RegionTabAllEmployees extends StatelessWidget {
                     padding: EdgeInsets.symmetric(vertical: 3, horizontal: 8),
                     child: Center(
                       child: Text(
-                        calculatedCount.toString(),
+                        count.toString(),
                         style: TextStyle(color: Colors.white),
                       ),
                     ),
@@ -115,5 +122,6 @@ class RegionTabAllEmployees extends StatelessWidget {
       ),
     );
   }
+
 }
 

@@ -288,15 +288,16 @@ class EmployeeDetailScreen extends StatelessWidget {
         LayoutBuilder(
             builder: (BuildContext context, BoxConstraints constraints) {
           return Consumer2<AdminProvider, PaginationProvider>(builder: (context1, adminPro,paginationPro, child) {
-            final paginatedList = paginationPro.getPaginatedStaffList(
-              adminPro.filteredStaffList,
-            );
+            // final paginatedList = paginationPro.getPaginatedStaffList(
+            //   adminPro.filteredStaffList,
+            // );
+            final paginatedRoutes = adminPro.addStaffDetailsList;
             final totalPages = paginationPro.getTotalPages(adminPro.filteredStaffList.length);
-            return paginatedList.isNotEmpty
+            return paginatedRoutes.isNotEmpty
                 ? Column(
                   children: [
                     GridView.builder(
-                        itemCount: paginatedList.length,
+                        itemCount: paginatedRoutes.length,
                         shrinkWrap: true,
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 1,
@@ -304,7 +305,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                             mainAxisSpacing: 16,
                             crossAxisSpacing: 16),
                         itemBuilder: (context, index) {
-                          var staff = paginatedList[index];
+                          var staff = paginatedRoutes[index];
                           Color backgroundColor = adminPro.hoveredIndex == index
                               ? Colors.grey[200]!
                               : Colors.white;
@@ -637,55 +638,10 @@ class EmployeeDetailScreen extends StatelessWidget {
                             ),
                           );
                         }),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        // First Page Button
-                        IconButton(
-                          icon: Icon(Icons.first_page),
-                          onPressed: paginationPro.currentPage > 1
-                              ? () => paginationPro.setPage(1, totalItems: adminPro.filteredStaffList.length)
-                              : null,
-                        ),
+                    staffPaginationRow(context, adminPro,''),
 
-                        // Previous Page Button
-                        IconButton(
-                          icon: Icon(Icons.arrow_back),
-                          onPressed: paginationPro.currentPage > 1
-                              ? () => paginationPro.previousPage()
-                              : null,
-                        ),
 
-                        // Page Info
-                        Container(
-                          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            "Page ${paginationPro.currentPage} of $totalPages",
-                            style: TextStyle(fontWeight: FontWeight.w500),
-                          ),
-                        ),
 
-                        // Next Page Button
-                        IconButton(
-                          icon: Icon(Icons.arrow_forward),
-                          onPressed: paginationPro.currentPage < totalPages
-                              ? () => paginationPro.nextPages(totalPages)
-                              : null,
-                        ),
-
-                        // Last Page Button
-                        IconButton(
-                          icon: Icon(Icons.last_page),
-                          onPressed: paginationPro.currentPage < totalPages
-                              ? () => paginationPro.setPage(totalPages, totalItems: adminPro.filteredStaffList.length)
-                              : null,
-                        ),
-                      ],
-                    ),
 
                   ],
                 )
@@ -701,6 +657,98 @@ class EmployeeDetailScreen extends StatelessWidget {
     );
   }
 }
+Widget staffPaginationRow(BuildContext context, AdminProvider adminProvider, String? selectedRegionId) {
+  final totalPages = adminProvider.getTotalStaffPages();
+  final currentPage = adminProvider.staffCurrentPageIndex;
+
+  return Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      // First Page
+      _buildPageButton(
+        icon: Icons.first_page,
+        onPressed: currentPage > 0
+            ? () => adminProvider.fetchStaffPageAt(0, regionId: selectedRegionId)
+            : null,
+        isSelected: false,
+      ),
+
+      // Previous Page
+      _buildPageButton(
+        icon: Icons.arrow_back,
+        onPressed: adminProvider.canGoToPreviousStaffPage()
+            ? () => adminProvider.goToPreviousStaffPage(regionId: selectedRegionId)
+            : null,
+        isSelected: false,
+      ),
+
+      // Page Number Buttons (e.g., 1 2 3 ...)
+      for (int i = 0; i < totalPages; i++)
+        _buildPageButton(
+          text: "${i + 1}",
+          isSelected: i == currentPage,
+          onPressed: () => adminProvider.fetchStaffPageAt(i, regionId: selectedRegionId),
+        ),
+
+      // Next Page
+      _buildPageButton(
+        icon: Icons.arrow_forward,
+        onPressed: adminProvider.canGoToNextStaffPage()
+            ? () => adminProvider.goToNextStaffPage(regionId: selectedRegionId)
+            : null,
+        isSelected: false,
+      ),
+
+      // Last Page
+      _buildPageButton(
+        icon: Icons.last_page,
+        onPressed: currentPage < totalPages - 1
+            ? () => adminProvider.fetchStaffPageAt(totalPages - 1, regionId: selectedRegionId)
+            : null,
+        isSelected: false,
+      ),
+    ],
+  );
+}
+
+Widget _buildPageButton({
+  String? text,
+  IconData? icon,
+  bool isSelected = false,
+  VoidCallback? onPressed,
+}) {
+  print('Building page button: text=$text, isSelected=$isSelected');
+  return Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 4.0),
+    child: GestureDetector(
+      onTap: onPressed,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: isSelected ? blue3F9D : whiteFFFF,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: grey9B9B),
+        ),
+        child: Center(
+          child: text != null
+              ? Text_Widget(
+            text: text,
+            fontSize: 16,
+            fontweight: FontWeight.w500,
+            color: isSelected ? whiteFFFF : black1111,
+          )
+              : Icon(
+            icon,
+            color: isSelected ? whiteFFFF : black1111,
+            size: 24,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 void showVacationDialog(BuildContext context, String staffId) {
   TextEditingController fromDateController = TextEditingController();
   TextEditingController toDateController = TextEditingController();
