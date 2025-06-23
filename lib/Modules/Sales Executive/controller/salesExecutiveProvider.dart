@@ -7002,49 +7002,81 @@ notifyListeners();
             ],
           ),
           actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
 
-              },
-              child:  Text('Continue',style: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                      color: Colors.black,
-                      fontSize: 13,
-                      fontWeight: wt500))),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      Navigator.of(context).pop();
+                      _cancelAllQRProcess(productsList);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: Text(
+                      'Cancel All',
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 8.0),
+                    child: OutlinedButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Colors.blue, width: 1.5),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: Text(
+                        'Continue',
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            color: Colors.blue,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                Navigator.of(context).pop();
-                cancelQRProcess();
-              },
-              child:  Text(
-                'Cancel Remaining',
-        style: GoogleFonts.poppins(
-        textStyle: TextStyle(
-        color:Colors.orange,
-        fontSize: 13,
-        fontWeight: wt500))
-
-              ),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                Navigator.of(context).pop();
-                _cancelAllQRProcess(productsList);
-              },
-              child:  Text(
-                'Cancel All',
-        style: GoogleFonts.poppins(
-        textStyle: TextStyle(
-        color:Colors.red,
-        fontSize: 13,
-        fontWeight: wt500))
-
-              ),
-            ),
+            //     TextButton(
+            //       onPressed: () {
+            //         Navigator.of(context).pop();
+            //         Navigator.of(context).pop();
+            //         cancelQRProcess();
+            //       },
+            //       child:  Text(
+            //         'Cancel Remaining',
+            // style: GoogleFonts.poppins(
+            // textStyle: TextStyle(
+            // color:Colors.orange,
+            // fontSize: 13,
+            // fontWeight: wt500))
+            //
+            //       ),
+            //     ),
           ],
         );
       },
