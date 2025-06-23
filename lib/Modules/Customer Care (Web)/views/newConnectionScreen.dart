@@ -802,23 +802,33 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
             ),
           ),
         ),
-        Row(
-          children: [
-            _buildAssignedOption(
-              title: "Sales Manager",
-              value: "Sales Manager",
-            ),
-            const SizedBox(width: 12),
-            _buildAssignedOption(
-              title: "Call Center Team",
-              value: "Call Center Team",
-            ),
-          ],
+        // Row(
+        //   children: [
+        //     _buildAssignedOption(
+        //       title: "Sales Manager",
+        //       value: "Sales Manager",
+        //     ),
+        //     const SizedBox(width: 12),
+        //     _buildAssignedOption(
+        //       title: "Call Center Team",
+        //       value: "Call Center Team",
+        //     ),
+        //   ],
+        // ),
+        const Assigncheckboxforcustomer(),
+        Consumer<CustomerCareWebMainProvider>(
+            builder: (context1, provider, child) {
+              return Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
+            }
         ),
         const SizedBox(height: 16),
       ],
     );
   }
+
+
 
   Widget _buildAssigneeChip(String name) {
     return FilterChip(
