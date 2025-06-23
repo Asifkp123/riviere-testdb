@@ -18,7 +18,7 @@ class RegionTabAllEmployees extends StatelessWidget {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final dashProvider = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
       final selectedRole = dashProvider.selectedEmployee;
-      if (staffDetails.selectedRegion.isEmpty && staffDetails.addStaffDetailsList.isEmpty) {
+      if (staffDetails.selectedRegion.isEmpty && staffDetails.filteredStaffList.isEmpty) {
         staffDetails.fetchStaffDetails(
           staffRole: selectedRole == "All" ? null : selectedRole,
         );
@@ -28,7 +28,7 @@ class RegionTabAllEmployees extends StatelessWidget {
 
     // Calculate region-wise counts
     Map<String, int> regionCounts = {};
-    for (var staff in staffDetails.addStaffDetailsList) {
+    for (var staff in staffDetails.filteredStaffList) {
       regionCounts[staff.staffRegion] = (regionCounts[staff.staffRegion] ?? 0) + 1;
     }
 

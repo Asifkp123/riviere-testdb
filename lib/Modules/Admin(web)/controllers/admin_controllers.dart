@@ -1895,7 +1895,7 @@ class AdminProvider with ChangeNotifier {
 
       print("Staff details added successfully");
 
-      await getStaffDetails();
+      await fetchStaffDetails();
       finish(context);
       isStaffLoading = false;
       notifyListeners();
@@ -2267,126 +2267,126 @@ class AdminProvider with ChangeNotifier {
   // Get Staff Details.............
 
   List<StaffDetailsClass> addStaffDetailsList = [];
-  List<StaffDetailsClass> _filteredStaffList = [];
+  List<StaffDetailsClass> filteredStaffList = [];
 
   bool _isLoading = false;
 
   bool get isLoading => _isLoading;
 
-  Future<void> getStaffDetails() async {
-    try {
-      _isLoading = true;
-      notifyListeners();
-
-      addStaffDetailsList.clear();
-      _filteredStaffList.clear();
-
-      var datas = await db
-          .collection("STAFF_DETAILS")
-          .orderBy("ADDED_TIME", descending: true)
-          .get();
-
-      if (datas.docs.isNotEmpty) {
-        for (var element in datas.docs) {
-          Map<String, dynamic> map = element.data();
-
-          List<String> routes = [];
-          List<String> routeIds = [];
-
-          if (map["STAFF_ROUTE"] is List) {
-            routes = List<String>.from(map["STAFF_ROUTE"]);
-          } else if (map["STAFF_ROUTE"] != null) {
-            routes = [map["STAFF_ROUTE"].toString()];
-          }
-
-          if (map["STAFF_ROUTE_ID"] is List) {
-            routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
-          } else if (map["STAFF_ROUTE_ID"] != null) {
-            routeIds = [map["STAFF_ROUTE_ID"].toString()];
-          }
-          String addedDate = '';
-          if (map['ADDED_TIME'] != null) {
-            if (map['ADDED_TIME'] is Timestamp) {
-              addedDate = DateFormat('dd-MM-yyyy').format(
-                  (map['ADDED_TIME'] as Timestamp).toDate());
-            } else if (map['ADDED_TIME'] is String) {
-              addedDate = map['ADDED_TIME'];
-            }
-          }
-          String vacationFrom = '';
-          String vacationTo = '';
-
-          if (map['VACATION_FROM'] != null && map['VACATION_FROM'] is Timestamp) {
-            vacationFrom = DateFormat('dd-MM-yyyy').format((map['VACATION_FROM'] as Timestamp).toDate());
-          }
-
-          if (map['VACATION_TO'] != null && map['VACATION_TO'] is Timestamp) {
-            vacationTo = DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate());
-          }
-          String region = '';
-          if (map['STAFF_REGION'] != null && map['STAFF_REGION'].toString().isNotEmpty) {
-            region = map['STAFF_REGION'].toString();
-          } else {
-            region = "Al Ain"; // default value if null or empty
-          }
-          String regionId = '';
-          if (map['STAFF_REGION_ID'] != null && map['STAFF_REGION_ID'].toString().isNotEmpty) {
-            region = map['STAFF_REGION_ID'].toString();
-          } else {
-            region = "Al Ain"; // default value if null or empty
-          }
-          final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
-
-
-
-          StaffDetailsClass staff = StaffDetailsClass(
-            map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
-            map['SECTION'] ?? '',
-            map['TRANSFER_TO_ROUTE_ID'] ?? '',
-            map["STAFF_JOB_ROLE"]?.toString() ?? '',
-            map["STAFF_ID"]?.toString() ?? '',
-            map["STAFF_REGION"]?.toString() ?? '',
-            map["STAFF_REGION_ID"]?.toString() ?? '',
-            map["STAFF_EMPLOYEE_ID"]?.toString() ?? '',
-            map["STAFF_EMIRATES_ID"]?.toString() ?? '',
-            map["STAFF_NAME"]?.toString() ?? '',
-            map["STAFF_IMAGE_BASE64"]?.toString() ?? '',
-            map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
-            map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
-            map["STAFF_LATITUDE"]?.toString() ?? '',
-            map["STAFF_LONGITUDE"]?.toString() ?? '',
-            routes,
-            routeIds,
-            map["ACTIVE_CUSTOMER"]?.toString() ?? '',
-            map['VACATION_STATUS'] ?? '',
-            addedDate,
-            vacationFrom,
-          vacationTo,
-            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
-            map['CREDIT_LIMIT'] ?? 0,
-          );
-
-          addStaffDetailsList.add(staff);
-
-          // for salesManager app .......
-          // if (staff.staffJobRole == "Sales Executive") {
-          //   salesExecutiveList.add(staff);
-          // }
-        }
-
-        // Initialize filtered list with all staff
-        _filteredStaffList = List.from(addStaffDetailsList);
-        print(_filteredStaffList.length.toString()+"filteredStaffList length");
-      } else {
-        print("No staff records found in Firebase");
-      }
-    } catch (e) {
-      print("Error fetching staff details: $e");
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
+  // Future<void> getStaffDetails() async {
+  //   try {
+  //     _isLoading = true;
+  //     notifyListeners();
+  //
+  //     addStaffDetailsList.clear();
+  //     _filteredStaffList.clear();
+  //
+  //     var datas = await db
+  //         .collection("STAFF_DETAILS")
+  //         .orderBy("ADDED_TIME", descending: true)
+  //         .get();
+  //
+  //     if (datas.docs.isNotEmpty) {
+  //       for (var element in datas.docs) {
+  //         Map<String, dynamic> map = element.data();
+  //
+  //         List<String> routes = [];
+  //         List<String> routeIds = [];
+  //
+  //         if (map["STAFF_ROUTE"] is List) {
+  //           routes = List<String>.from(map["STAFF_ROUTE"]);
+  //         } else if (map["STAFF_ROUTE"] != null) {
+  //           routes = [map["STAFF_ROUTE"].toString()];
+  //         }
+  //
+  //         if (map["STAFF_ROUTE_ID"] is List) {
+  //           routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
+  //         } else if (map["STAFF_ROUTE_ID"] != null) {
+  //           routeIds = [map["STAFF_ROUTE_ID"].toString()];
+  //         }
+  //         String addedDate = '';
+  //         if (map['ADDED_TIME'] != null) {
+  //           if (map['ADDED_TIME'] is Timestamp) {
+  //             addedDate = DateFormat('dd-MM-yyyy').format(
+  //                 (map['ADDED_TIME'] as Timestamp).toDate());
+  //           } else if (map['ADDED_TIME'] is String) {
+  //             addedDate = map['ADDED_TIME'];
+  //           }
+  //         }
+  //         String vacationFrom = '';
+  //         String vacationTo = '';
+  //
+  //         if (map['VACATION_FROM'] != null && map['VACATION_FROM'] is Timestamp) {
+  //           vacationFrom = DateFormat('dd-MM-yyyy').format((map['VACATION_FROM'] as Timestamp).toDate());
+  //         }
+  //
+  //         if (map['VACATION_TO'] != null && map['VACATION_TO'] is Timestamp) {
+  //           vacationTo = DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate());
+  //         }
+  //         String region = '';
+  //         if (map['STAFF_REGION'] != null && map['STAFF_REGION'].toString().isNotEmpty) {
+  //           region = map['STAFF_REGION'].toString();
+  //         } else {
+  //           region = "Al Ain"; // default value if null or empty
+  //         }
+  //         String regionId = '';
+  //         if (map['STAFF_REGION_ID'] != null && map['STAFF_REGION_ID'].toString().isNotEmpty) {
+  //           region = map['STAFF_REGION_ID'].toString();
+  //         } else {
+  //           region = "Al Ain"; // default value if null or empty
+  //         }
+  //         final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
+  //
+  //
+  //
+  //         StaffDetailsClass staff = StaffDetailsClass(
+  //           map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+  //           map['SECTION'] ?? '',
+  //           map['TRANSFER_TO_ROUTE_ID'] ?? '',
+  //           map["STAFF_JOB_ROLE"]?.toString() ?? '',
+  //           map["STAFF_ID"]?.toString() ?? '',
+  //           map["STAFF_REGION"]?.toString() ?? '',
+  //           map["STAFF_REGION_ID"]?.toString() ?? '',
+  //           map["STAFF_EMPLOYEE_ID"]?.toString() ?? '',
+  //           map["STAFF_EMIRATES_ID"]?.toString() ?? '',
+  //           map["STAFF_NAME"]?.toString() ?? '',
+  //           map["STAFF_IMAGE_BASE64"]?.toString() ?? '',
+  //           map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
+  //           map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
+  //           map["STAFF_LATITUDE"]?.toString() ?? '',
+  //           map["STAFF_LONGITUDE"]?.toString() ?? '',
+  //           routes,
+  //           routeIds,
+  //           map["ACTIVE_CUSTOMER"]?.toString() ?? '',
+  //           map['VACATION_STATUS'] ?? '',
+  //           addedDate,
+  //           vacationFrom,
+  //         vacationTo,
+  //           isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+  //           map['CREDIT_LIMIT'] ?? 0,
+  //         );
+  //
+  //         addStaffDetailsList.add(staff);
+  //
+  //         // for salesManager app .......
+  //         // if (staff.staffJobRole == "Sales Executive") {
+  //         //   salesExecutiveList.add(staff);
+  //         // }
+  //       }
+  //
+  //       // Initialize filtered list with all staff
+  //       _filteredStaffList = List.from(addStaffDetailsList);
+  //       print(_filteredStaffList.length.toString()+"filteredStaffList length");
+  //     } else {
+  //       print("No staff records found in Firebase");
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching staff details: $e");
+  //   } finally {
+  //     _isLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
   List<List<DocumentSnapshot>> staffPages = [];
   int staffCurrentPageIndex = 0;
   DocumentSnapshot? staffLastDocument;
@@ -2430,7 +2430,7 @@ class AdminProvider with ChangeNotifier {
         await _processStaffDocs(snapshot.docs);
       } else {
         addStaffDetailsList.clear();
-        _filteredStaffList.clear();
+        filteredStaffList.clear();
       }
     } catch (e) {
       print("Error fetching staff details: $e");
@@ -2578,7 +2578,7 @@ class AdminProvider with ChangeNotifier {
       addStaffDetailsList.add(staff);
     }
 
-    _filteredStaffList = [...addStaffDetailsList];
+    filteredStaffList = [...addStaffDetailsList];
     notifyListeners();
   }
   String selectedRegionIds = '';
@@ -2615,7 +2615,7 @@ class AdminProvider with ChangeNotifier {
 
       await db.collection("STAFF_DETAILS").doc(stafId).delete();
 
-      await getStaffDetails();
+      await fetchStaffDetails();
       notifyListeners();
     }
   }
@@ -2626,9 +2626,9 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  List<StaffDetailsClass> get filteredStaffList => _filteredStaffList;
+  // List<StaffDetailsClass> get filteredStaffList => _filteredStaffList;
   void resetFilters() {
-    _filteredStaffList = List.from(addStaffDetailsList);
+    filteredStaffList = List.from(addStaffDetailsList);
     _selectedIndex = -1; // Reset selected index
     notifyListeners();
   }
@@ -2646,11 +2646,11 @@ class AdminProvider with ChangeNotifier {
       clearRegionSelection(); // Clear region selection when 'All' press......
       // Filter by selected job role  any
       if (selectedRole != null && selectedRole != 'All') {
-        _filteredStaffList = addStaffDetailsList
+        filteredStaffList = addStaffDetailsList
             .where((staff) => staff.staffJobRole == selectedRole)
             .toList();
       } else {
-        _filteredStaffList = List.from(addStaffDetailsList);
+        filteredStaffList = List.from(addStaffDetailsList);
       }
     } else {
       _showAllStaff = false;
@@ -2658,13 +2658,13 @@ class AdminProvider with ChangeNotifier {
 
       // Filter by both region and selected job role  any
       if (selectedRole != null && selectedRole != 'All') {
-        _filteredStaffList = addStaffDetailsList
+        filteredStaffList = addStaffDetailsList
             .where((staff) =>
         staff.staffRegion == region &&
             staff.staffJobRole == selectedRole)
             .toList();
       } else {
-        _filteredStaffList = addStaffDetailsList
+        filteredStaffList = addStaffDetailsList
             .where((staff) => staff.staffRegion == region)
             .toList();
       }
@@ -2675,12 +2675,12 @@ class AdminProvider with ChangeNotifier {
 
   void updateFilteredStaffListByRole(String role, String? region) {
     if (region != null && region.isNotEmpty && region != 'All') {
-      _filteredStaffList = addStaffDetailsList
+      filteredStaffList = addStaffDetailsList
           .where((staff) =>
       staff.staffJobRole == role && staff.staffRegion == region)
           .toList();
     } else {
-      _filteredStaffList = addStaffDetailsList
+      filteredStaffList = addStaffDetailsList
           .where((staff) => staff.staffJobRole == role)
           .toList();
     }
@@ -2785,7 +2785,7 @@ class AdminProvider with ChangeNotifier {
     if (_lastFilterTime != null &&
         now.difference(_lastFilterTime!).inMilliseconds < 300) {
       print('Debouncing filter call for index=$selectedIndex, timestamp=$now');
-      return _filteredStaffList;
+      return filteredStaffList;
     }
     _lastFilterTime = now;
      filteredStaffList.clear();
@@ -2818,19 +2818,19 @@ class AdminProvider with ChangeNotifier {
     }).toList();
 
     // Compare lists by content (staff IDs or names for simplicity)
-    bool listsDiffer = _filteredStaffList.length != newFilteredList.length ||
-        _filteredStaffList.asMap().entries.any((entry) {
+    bool listsDiffer = filteredStaffList.length != newFilteredList.length ||
+        filteredStaffList.asMap().entries.any((entry) {
           int i = entry.key;
           if (i >= newFilteredList.length) return true;
-          return _filteredStaffList[i].staffName != newFilteredList[i].staffName;
+          return filteredStaffList[i].staffName != newFilteredList[i].staffName;
         });
 
     if (listsDiffer) {
-      _filteredStaffList = newFilteredList;
-      _filteredStaffList = filteredStaffList;
-      print('Filtered staff count: ${_filteredStaffList.length}');
+      filteredStaffList = newFilteredList;
+      filteredStaffList = filteredStaffList;
       print('Filtered staff count: ${filteredStaffList.length}');
-      print('Filtered staff: ${_filteredStaffList.map((s) => s.staffName).toList()}');
+      print('Filtered staff count: ${filteredStaffList.length}');
+      print('Filtered staff: ${filteredStaffList.map((s) => s.staffName).toList()}');
       WidgetsBinding.instance.addPostFrameCallback((_) {
         print('Notifying listeners for filtered list update, selectedIndex=$selectedIndex');
         notifyListeners();
@@ -2839,7 +2839,7 @@ class AdminProvider with ChangeNotifier {
       print('No change in filtered list, skipping notifyListeners');
     }
 
-    return _filteredStaffList;
+    return filteredStaffList;
   }
 
 
@@ -3009,7 +3009,7 @@ class AdminProvider with ChangeNotifier {
       // Clear selected image after successful edit
       selectedStaffImage = null;
 
-      await getStaffDetails();
+      await fetchStaffDetails();
       notifyListeners();
 
       print("Staff details edited successfully");
@@ -4059,6 +4059,16 @@ class AdminProvider with ChangeNotifier {
     }
     return '';
   }
+  String? getRegionIdByNames(String regionName) {
+    try {
+      return regionModelList
+          .firstWhere((region) => region.regionName == regionName)
+          .regionId;
+    } catch (e) {
+      return null; // return null if not found
+    }
+  }
+
   bool _isUpdating = false;
   bool get isUpdating => _isUpdating;
   // edit products........
@@ -4390,12 +4400,12 @@ class AdminProvider with ChangeNotifier {
 
   void searchStaff(String item) {
     if (item != '') {
-      _filteredStaffList = addStaffDetailsList.where((element) =>
+      filteredStaffList = addStaffDetailsList.where((element) =>
           element.staffName.toLowerCase().contains(item.toLowerCase())
       ).toList();
       notifyListeners();
     } else {
-      _filteredStaffList = addStaffDetailsList;
+      filteredStaffList = addStaffDetailsList;
       notifyListeners();
     }
   }

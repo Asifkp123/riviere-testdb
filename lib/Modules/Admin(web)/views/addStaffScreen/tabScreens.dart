@@ -25,27 +25,27 @@ class TabScreen extends StatelessWidget {
 
     return Column(
       children: [
-        Container(
-          padding: EdgeInsets.only(bottom: 10),
-          decoration: BoxDecoration(
-            color: whiteFFFF,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                spreadRadius: 1,
-                blurRadius: 2,
-                offset: const Offset(0, 4), // changes position of shadow
-              ),
-            ],
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10.0),
-            child: getTabs(
-              context,
-              provider.selectedEmployee,
-            ),
-          ),
-        ),
+        // Container(
+        //   padding: EdgeInsets.only(bottom: 10),
+        //   decoration: BoxDecoration(
+        //     color: whiteFFFF,
+        //     boxShadow: [
+        //       BoxShadow(
+        //         color: Colors.black.withOpacity(0.1),
+        //         spreadRadius: 1,
+        //         blurRadius: 2,
+        //         offset: const Offset(0, 4), // changes position of shadow
+        //       ),
+        //     ],
+        //   ),
+        //   child: Padding(
+        //     padding: const EdgeInsets.symmetric(horizontal: 10.0),
+        //     child: getTabs(
+        //       context,
+        //       provider.selectedEmployee,
+        //     ),
+        //   ),
+        // ),
         sizedBoxHT20,
         getContentForEmployee(context)
       ],

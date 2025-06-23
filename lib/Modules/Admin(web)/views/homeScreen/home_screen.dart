@@ -158,7 +158,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
     if (sidebarProvider.selectedIndex == 3) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         print("Navigated to RouteHomeScreenForAdmin");
-
+        adminProvider.setSelectedIndex(0);
         adminProvider.fetchAllRegions();
         adminProvider.fetchStaffDetails();
         // Example function call:
