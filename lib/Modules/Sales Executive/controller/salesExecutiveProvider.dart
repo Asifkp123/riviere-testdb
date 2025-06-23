@@ -4149,23 +4149,39 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
     notifyListeners();
   }
 
+  // stockTransferApprove(String transferDocId) async {
+  //   final userData = await getUserData();
+  //   await db.collection("STOCK_TRANSFER").doc(transferDocId).set({
+  //     "APPROVED_BY":userData["userId"] ?? "",
+  //     "APPROVED_BY_NAME":userData["userName"] ?? "",
+  //     "APPROVED_BY_PHONE":userData["phoneNumber"] ?? "",
+  //     "APPROVED_USER_TYPE": userData["job_role"] ?? "",
+  //     "APPROVED_DATE":DateTime.now(),
+  //     "APPROVED_DATE_MILLI":DateTime.now().millisecondsSinceEpoch,
+  //     "TRANSFER_STATUS":"Approved",
+  //   },SetOptions(merge: true));
+  //   await updateStockOnApproval(transferDocId);
+  //   filterStockTransferList[filterStockTransferList.indexWhere((e)=>e.docId==transferDocId)].transferStatus="Approved";
+  //   filterStockTransferList.removeWhere((e)=>e.docId==transferDocId);
+  //   notifyListeners();
+  // }
   stockTransferApprove(String transferDocId) async {
     final userData = await getUserData();
+
     await db.collection("STOCK_TRANSFER").doc(transferDocId).set({
-      "APPROVED_BY":userData["userId"] ?? "",
-      "APPROVED_BY_NAME":userData["userName"] ?? "",
-      "APPROVED_BY_PHONE":userData["phoneNumber"] ?? "",
+      "APPROVED_BY": userData["userId"] ?? "",
+      "APPROVED_BY_NAME": userData["userName"] ?? "",
+      "APPROVED_BY_PHONE": userData["phoneNumber"] ?? "",
       "APPROVED_USER_TYPE": userData["job_role"] ?? "",
-      "APPROVED_DATE":DateTime.now(),
-      "APPROVED_DATE_MILLI":DateTime.now().millisecondsSinceEpoch,
-      "TRANSFER_STATUS":"Approved",
-    },SetOptions(merge: true));
-    await updateStockOnApproval(transferDocId);
-    filterStockTransferList[filterStockTransferList.indexWhere((e)=>e.docId==transferDocId)].transferStatus="Approved";
-    filterStockTransferList.removeWhere((e)=>e.docId==transferDocId);
+      "APPROVED_DATE": DateTime.now(),
+      "APPROVED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+      "TRANSFER_STATUS": "Approved",
+    }, SetOptions(merge: true));
+
+    filterStockTransferList[filterStockTransferList.indexWhere((e) => e.docId == transferDocId)].transferStatus = "Approved";
+    filterStockTransferList.removeWhere((e) => e.docId == transferDocId);
     notifyListeners();
   }
-
   searchStockList(String item,String status){
     if(status=="Pending"){
       filterStockTransferList = stockTransferList.where((element) =>
@@ -7482,7 +7498,7 @@ notifyListeners();
         String addedByType = data["ADDED_BY_TYPE"] ?? "";
 
         if (transferTo == "Sales Executive" && addedByType == "Driver") {
-
+print("starting...........................");
           await updateSenderDriverStockForExecutive(data);
           await updateReceiverExecutiveStock(data);
 
@@ -7503,18 +7519,17 @@ notifyListeners();
 // Sender Driver Stock Update decrement..............
   Future<void> updateSenderDriverStockForExecutive(Map<String, dynamic> transferData) async {
     try {
-      String senderDriverId = transferData["ADDED_BY"] ?? "";
+print('route starting.');
       String senderRegionId = transferData["REGION_ID"] ?? "";
+      List<dynamic> routeArray = transferData["ROUTE_NUMBER"] ?? [];
+      String routeNumber = routeArray.isNotEmpty ? routeArray[0].toString() : "";
 
-      if (senderDriverId.isEmpty || senderRegionId.isEmpty) {
-        return;
-      }
 
       QuerySnapshot senderDriverStock = await FirebaseFirestore.instance
           .collection("STOCKS")
-          .where("TYPE", isEqualTo: "Driver")
-          .where("TYPE_ID", isEqualTo: senderDriverId)
+          .where("TYPE", isEqualTo: "Route")
           .where("REGION_ID", isEqualTo: senderRegionId)
+          .where("TYPE_NAME", isEqualTo: routeNumber)
           .get();
 
       if (senderDriverStock.docs.isNotEmpty) {
@@ -7621,134 +7636,217 @@ notifyListeners();
 
 // Receiver Executive Stock Update increment ................
   Future<void> updateReceiverExecutiveStock(Map<String, dynamic> transferData) async {
+    // print(" === EXECUTIVE STOCK INCREMENT STARTED ===");
+
     try {
-      String receiverExecutiveId = transferData["TRANSFER_TO_EXECUTIVE_ID"] ?? "";
+      String receiverExecutiveName = transferData["SALES_EXECUTIVE_NAME"] ?? "";
       String regionId = transferData["REGION_ID"] ?? "";
-      String routeNumber = transferData["TRANSFER_TO_ROUTE_NUMBER"] ?? "";
+
+      // print("Executive search parameters:");
+      // print("   - SALES_EXECUTIVE_NAME: $receiverExecutiveName");
+      // print("   - REGION_ID: $regionId");
+      // print("   - TYPE: Sales Executive");
 
       if (regionId.isEmpty) {
-        print("Region ID is empty");
+        print(" Region ID is empty");
         return;
       }
 
+      if (receiverExecutiveName.isEmpty) {
+        print("Executive name is empty");
+        return;
+      }
+
+      // Find receiver executive stock
       QuerySnapshot receiverExecutiveStock = await FirebaseFirestore.instance
           .collection("STOCKS")
           .where("TYPE", isEqualTo: "Sales Executive")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("TYPE_ID", isEqualTo: receiverExecutiveId)
+          .where("TYPE_NAME", isEqualTo: receiverExecutiveName)
           .get();
 
-      if (receiverExecutiveStock.docs.isNotEmpty) {
-        String stockDocId = receiverExecutiveStock.docs.first.id;
+      // print("Found ${receiverExecutiveStock.docs.length} executive stock documents");
 
-        int filledBottles = transferData["FILLED_FIVE_GALLON_BOTTLE"] ?? 0;
-        int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
+      if (receiverExecutiveStock.docs.isEmpty) {
+        // print(" Receiver executive stock document not found");
+        // print("   Search criteria: TYPE='Sales Executive', REGION_ID='$regionId', TYPE_NAME='$receiverExecutiveName'");
+        return;
+      }
 
-        // FIX: Complete the if condition and main STOCKS update
-        if (filledBottles > 0 || emptyBottles > 0) {
-          await FirebaseFirestore.instance
+      String stockDocId = receiverExecutiveStock.docs.first.id;
+      // print("Executive stock document found: $stockDocId");
+
+      // Get current stock before update
+      var currentStockData = receiverExecutiveStock.docs.first.data() as Map<String, dynamic>;
+      int currentFilled = currentStockData["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+      int currentEmpty = currentStockData["EMPTY_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+      //
+      // print("Current executive stock:");
+      // print("   - FILLED_FIVE_GALLON_BOTTLE_STOCK: $currentFilled");
+      // print("   - EMPTY_FIVE_GALLON_BOTTLE_STOCK: $currentEmpty");
+
+      int filledBottles = transferData["FILLED_FIVE_GALLON_BOTTLE"] ?? 0;
+      int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
+
+      // print(" Transfer quantities:");
+      // print("   - FILLED bottles to receive: $filledBottles");
+      // print("   - EMPTY bottles to receive: $emptyBottles");
+
+      // Update main stock fields
+      if (filledBottles > 0 || emptyBottles > 0) {
+        // print(" Updating main executive stock fields...");
+
+        await FirebaseFirestore.instance
+            .collection("STOCKS")
+            .doc(stockDocId)
+            .update({
+          "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledBottles),
+          "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyBottles),
+          "LAST_UPDATED": Timestamp.now()
+        });
+
+        // print("Executive main stock updated:");
+        // print("   - FILLED: $currentFilled + $filledBottles = ${currentFilled + filledBottles}");
+        // print("   - EMPTY: $currentEmpty + $emptyBottles = ${currentEmpty + emptyBottles}");
+      }
+
+      // Update filled bottles in products subcollection
+      if (filledBottles > 0) {
+        // print(" Updating filled bottles in products subcollection...");
+
+        String? filledProductId = await getProductId(
+            stockDocId,
+            ProductConstants.FILLED_FIVE_GALLON_NAME,
+            ProductConstants.FIVE_GALLON_CATEGORY
+        );
+
+        // print(" Filled product ID: $filledProductId");
+
+        if (filledProductId != null) {
+          QuerySnapshot filledProductQuery = await FirebaseFirestore.instance
               .collection("STOCKS")
               .doc(stockDocId)
-              .update({
-            "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledBottles),
-            "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyBottles),
-            "LAST_UPDATED": Timestamp.now()
-          });
+              .collection("PRODUCTS")
+              .where("PRODUCT_ID", isEqualTo: filledProductId)
+              .get();
 
-          print("Receiver Executive - Filled: +$filledBottles, Empty: +$emptyBottles");
-        }
+          // print("Found ${filledProductQuery.docs.length} filled product documents");
 
-        // Filled bottles products subcollection update
-        if (filledBottles > 0) {
-          String? filledProductId = await getProductId(
-              stockDocId,
-              ProductConstants.FILLED_FIVE_GALLON_NAME,
-              ProductConstants.FIVE_GALLON_CATEGORY
-          );
+          if (filledProductQuery.docs.isNotEmpty) {
+            var currentProductData = filledProductQuery.docs.first.data() as Map<String, dynamic>;
+            int currentProductStock = currentProductData["STOCK"] ?? 0;
 
-          if (filledProductId != null) {
-            QuerySnapshot filledProductQuery = await FirebaseFirestore.instance
-                .collection("STOCKS")
-                .doc(stockDocId)
-                .collection("PRODUCTS")
-                .where("PRODUCT_ID", isEqualTo: filledProductId)
-                .get();
+            await filledProductQuery.docs.first.reference.update({
+              "STOCK": FieldValue.increment(filledBottles),
+              "LAST_UPDATE": Timestamp.now()
+            });
 
-            if (filledProductQuery.docs.isNotEmpty) {
-              await filledProductQuery.docs.first.reference.update({
-                "STOCK": FieldValue.increment(filledBottles),
-                "LAST_UPDATE": Timestamp.now()
-              });
-              print("Receiver Executive - Filled bottles subcollection incremented by $filledBottles");
-            } else {
-              print("Filled bottle product not found in receiver executive stock - needs to be created");
-            }
+            print(" Executive filled bottles subcollection updated:");
+            print("   - Previous: $currentProductStock");
+            print("   - Incremented by: $filledBottles");
+            print("   - New: ${currentProductStock + filledBottles}");
           } else {
-            print("Filled bottle product ID not found for receiver executive");
+            // print(" Filled bottle product not found in executive subcollection - needs to be created");
           }
+        } else {
+          // print("Filled bottle product ID not found for executive");
         }
-
-        // Empty bottles products subcollection update
-        if (emptyBottles > 0) {
-          String? emptyProductId = await getProductId(
-              stockDocId,
-              ProductConstants.EMPTY_FIVE_GALLON_NAME,
-              ProductConstants.FIVE_GALLON_CATEGORY
-          );
-
-          if (emptyProductId != null) {
-            QuerySnapshot emptyProductQuery = await FirebaseFirestore.instance
-                .collection("STOCKS")
-                .doc(stockDocId)
-                .collection("PRODUCTS")
-                .where("PRODUCT_ID", isEqualTo: emptyProductId)
-                .get();
-
-            if (emptyProductQuery.docs.isNotEmpty) {
-              await emptyProductQuery.docs.first.reference.update({
-                "STOCK": FieldValue.increment(emptyBottles),
-                "LAST_UPDATE": Timestamp.now()
-              });
-              print("Receiver Executive - Empty bottles subcollection incremented by $emptyBottles");
-            } else {
-              print("Empty bottle product not found in receiver executive stock - needs to be created");
-            }
-          } else {
-            print("Empty bottle product ID not found for receiver executive");
-          }
-        }
-
-        // Other products handling
-        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
-        for (var product in otherProducts) {
-          String productId = product["productId"] ?? "";
-          int quantity = product["quantity"] ?? 0;
-
-          if (productId.isNotEmpty && quantity > 0) {
-            QuerySnapshot productQuery = await FirebaseFirestore.instance
-                .collection("STOCKS")
-                .doc(stockDocId)
-                .collection("PRODUCTS")
-                .where("PRODUCT_ID", isEqualTo: productId)
-                .get();
-
-            if (productQuery.docs.isNotEmpty) {
-              await productQuery.docs.first.reference.update({
-                "STOCK": FieldValue.increment(quantity),
-                "LAST_UPDATE": Timestamp.now()
-              });
-              print("Receiver Executive - Product $productId incremented by $quantity");
-            } else {
-              print("Product $productId not found in receiver executive stock - needs to be created");
-            }
-          }
-        }
-      } else {
-        print("Receiver executive stock document not found for region $regionId, route $routeNumber");
       }
+
+      if (emptyBottles > 0) {
+        // print("Updating empty bottles in products subcollection...");
+
+        String? emptyProductId = await getProductId(
+            stockDocId,
+            ProductConstants.EMPTY_FIVE_GALLON_NAME,
+            ProductConstants.FIVE_GALLON_CATEGORY
+        );
+
+        // print("Empty product ID: $emptyProductId");
+
+        if (emptyProductId != null) {
+          QuerySnapshot emptyProductQuery = await FirebaseFirestore.instance
+              .collection("STOCKS")
+              .doc(stockDocId)
+              .collection("PRODUCTS")
+              .where("PRODUCT_ID", isEqualTo: emptyProductId)
+              .get();
+
+          // print("Found ${emptyProductQuery.docs.length} empty product documents");
+
+          if (emptyProductQuery.docs.isNotEmpty) {
+            var currentProductData = emptyProductQuery.docs.first.data() as Map<String, dynamic>;
+            int currentProductStock = currentProductData["STOCK"] ?? 0;
+
+            await emptyProductQuery.docs.first.reference.update({
+              "STOCK": FieldValue.increment(emptyBottles),
+              "LAST_UPDATE": Timestamp.now()
+            });
+
+            // print(" Executive empty bottles subcollection updated:");
+            // print("   - Previous: $currentProductStock");
+            // print("   - Incremented by: $emptyBottles");
+            // print("   - New: ${currentProductStock + emptyBottles}");
+          } else {
+            // print("Empty bottle product not found in executive subcollection - needs to be created");
+          }
+        } else {
+          // print("Empty bottle product ID not found for executive");
+        }
+      }
+
+      // Update other products
+      List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
+      // print("Processing ${otherProducts.length} other products...");
+
+      for (int i = 0; i < otherProducts.length; i++) {
+        var product = otherProducts[i];
+        String productId = product["productId"] ?? "";
+        int quantity = product["quantity"] ?? 0;
+        String productName = product["productName"] ?? "";
+
+        // print("Processing product ${i + 1}:");
+        // print("   - Product ID: $productId");
+        // print("   - Product Name: $productName");
+        // print("   - Quantity: $quantity");
+
+        if (productId.isNotEmpty && quantity > 0) {
+          QuerySnapshot productQuery = await FirebaseFirestore.instance
+              .collection("STOCKS")
+              .doc(stockDocId)
+              .collection("PRODUCTS")
+              .where("PRODUCT_ID", isEqualTo: productId)
+              .get();
+
+          // print(" Found ${productQuery.docs.length} matching product documents");
+
+          if (productQuery.docs.isNotEmpty) {
+            var currentProductData = productQuery.docs.first.data() as Map<String, dynamic>;
+            int currentProductStock = currentProductData["STOCK"] ?? 0;
+
+            await productQuery.docs.first.reference.update({
+              "STOCK": FieldValue.increment(quantity),
+              "LAST_UPDATE": Timestamp.now()
+            });
+
+            // print(" Executive product $productName incremented:");
+            // print("   - Previous: $currentProductStock");
+            // print("   - Incremented by: $quantity");
+            // print("   - New: ${currentProductStock + quantity}");
+          } else {
+            // print(" Product $productName not found in executive stock - needs to be created");
+          }
+        } else {
+          print("Invalid product data - skipping");
+        }
+      }
+
     } catch (e) {
-      print("Error updating receiver executive stock: $e");
+      print(" ERROR in updateReceiverExecutiveStock: $e");
+      print("Error stack trace: ${StackTrace.current}");
     }
+
+    // print(" === EXECUTIVE STOCK INCREMENT COMPLETED ===\n");
   }
 
   Future<void> cancelDriverToExecutiveTransfer(String transferId) async {
