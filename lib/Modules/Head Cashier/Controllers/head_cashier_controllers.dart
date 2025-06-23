@@ -396,18 +396,18 @@ print(selectedSalesmanId);
     },
   ));
 
-  // try {
-  //   final bytes = await pdf.save();
-  //   // Save and download logic for web
-  //   final blob = html.Blob([bytes], 'application/pdf');
-  //   final url = html.Url.createObjectUrlFromBlob(blob);
-  //   final anchor = html.AnchorElement(href: url)
-  //     ..setAttribute("download", "credit_settlements_${DateTime.now().toString()}.pdf")
-  //     ..click();
-  //   html.Url.revokeObjectUrl(url);
-  // } catch (e) {
-  //   print('Error generating PDF: $e');
-  // }
+  try {
+    final bytes = await pdf.save();
+    // Save and download logic for web
+    // final blob = html.Blob([bytes], 'application/pdf');
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    // final anchor = html.AnchorElement(href: url)
+    //   ..setAttribute("download", "credit_settlements_${DateTime.now().toString()}.pdf")
+    //   ..click();
+    // html.Url.revokeObjectUrl(url);
+  } catch (e) {
+    print('Error generating PDF: $e');
+  }
 }
 
 Future<void> downloadFilteredSettlementsAsExcel() async {

@@ -631,15 +631,13 @@ String customerId="";
     final bytes = await pdf.save();
 
     // Fixed download for web
-
-    // final blob = html.Blob([bytes], 'application/pdf');
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute("download",
-    //       "routeReport_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
-
+  //   final blob = html.Blob([bytes], 'application/pdf');
+  //   final url = html.Url.createObjectUrlFromBlob(blob);
+  //   final anchor = html.AnchorElement(href: url)
+  //     ..setAttribute("download",
+  //         "routeReport_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
+  //     ..click();
+  //   html.Url.revokeObjectUrl(url);
   }
 
 
