@@ -2394,6 +2394,9 @@ class AdminProvider with ChangeNotifier {
   int get totalStaffDocCount => _totalStaffDocCount;
   int staffDocCount = 0;
   final int staffPageSize = 10;
+  Map<String, int> _roleWiseCounts = {};
+  int getRoleCount(String role) => _roleWiseCounts[role] ?? 0;
+
 
   Future<void> fetchStaffDetails({String? regionId, String? staffRole}) async {
     _isLoading = true;
@@ -2409,13 +2412,31 @@ class AdminProvider with ChangeNotifier {
 
       if (regionId != null && regionId.isNotEmpty) {
         baseQuery = baseQuery.where("STAFF_REGION_ID", isEqualTo: regionId);
-        countQuery = countQuery.where("STAFF_REGION_ID", isEqualTo: regionId);
       }
 
       if (staffRole != null && staffRole.isNotEmpty && staffRole != "All") {
         baseQuery = baseQuery.where("STAFF_JOB_ROLE", isEqualTo: staffRole);
-        countQuery = countQuery.where("STAFF_JOB_ROLE", isEqualTo: staffRole);
       }
+      if (staffRole != null && staffRole.isNotEmpty && staffRole != "All") {
+        _roleWiseCounts[staffRole] = staffDocCount;
+      } else {
+        _totalStaffDocCount = staffDocCount;
+      }
+
+// 🔥 For count: apply filter only if necessary
+      if ((regionId != null && regionId.isNotEmpty) ||
+          (staffRole != null && staffRole.isNotEmpty && staffRole != "All")) {
+        if (regionId != null && regionId.isNotEmpty) {
+          countQuery = countQuery.where("STAFF_REGION_ID", isEqualTo: regionId);
+        }
+        if (staffRole != null && staffRole.isNotEmpty && staffRole != "All") {
+          countQuery = countQuery.where("STAFF_JOB_ROLE", isEqualTo: staffRole);
+        }
+      } else {
+        // No filters = base count
+        countQuery = db.collection("STAFF_DETAILS");
+      }
+
 
       final countSnap = await countQuery.count().get();
       staffDocCount = countSnap.count ?? 0;
@@ -2584,15 +2605,14 @@ class AdminProvider with ChangeNotifier {
   String selectedRegionIds = '';
 
   // Employee Tab...........
-  String? _selectedEmployee;
+  String? _selectedEmployee = "All"; // default
 
   String? get selectedEmployee => _selectedEmployee;
 
-  void setSelectedEmployee(String employee) {
-    _selectedEmployee = employee;
+  void setSelectedEmployee(String? role) {
+    _selectedEmployee = role;
     notifyListeners();
   }
-
   // Deleted Staffss...........
 
   Future<void> deletedStaffs(String stafId, BuildContext context) async {
