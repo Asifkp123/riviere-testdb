@@ -35,7 +35,6 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
      required this.userPhone,required this.region,required this.regionId,required this.route,required this.fromWhere,required this.loginUserType,required this.customerId,required this.fromAddedEnquiry,});
   @override
   Widget build(BuildContext context) {
-    print("${customerId}idssssddddddddddddddddddddddssssssssssssssssssssssss");
     final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -231,24 +230,24 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                         ],
                       ),
                       sizedBoxHT10,
-                      if (salesExecutiveProvider.currentIndexName == "Watchman")
-                        if (salesExecutiveProvider.isExpanded == false) // Only show this button if not expanded
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              top: 16,
-                            ),
-                            child: PrimaryButton_Widget(
-                                text: 'Add FOC +',
-                                backgroundColor: blueF3FF,
-                                textColor: blue3F9D,
-                                height: 41,
-                                width: width / 1.1,
-                                fontweight: wt400,
-                                onPressed: () {
-                                  salesExecutiveProvider.showAddFOC();
-                                }),
-                          )
-                        else const SizedBox(),
+                      // if (salesExecutiveProvider.currentIndexName == "Watchman")
+                      //   if (salesExecutiveProvider.isExpanded == false) // Only show this button if not expanded
+                      //     Padding(
+                      //       padding: const EdgeInsets.only(
+                      //         top: 16,
+                      //       ),
+                      //       child: PrimaryButton_Widget(
+                      //           text: 'Add FOC +',
+                      //           backgroundColor: blueF3FF,
+                      //           textColor: blue3F9D,
+                      //           height: 41,
+                      //           width: width / 1.1,
+                      //           fontweight: wt400,
+                      //           onPressed: () {
+                      //             salesExecutiveProvider.showAddFOC();
+                      //           }),
+                      //     )
+                      //   else const SizedBox(),
             //           salesExecutiveProvider.currentIndexName == "Watchman"?
             // salesExecutiveProvider.isExpanded&&!salesExecutiveProvider.isFocRequestSuccess?
             //               Column(

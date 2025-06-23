@@ -15,12 +15,33 @@ import '../../Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
 import 'loadMoreForPendingTask.dart';
 
 
-class PendingTaskLocationTaskWidget extends StatelessWidget {
+class PendingTaskLocationTaskWidget extends StatefulWidget {
   PendingTaskLocationTaskWidget({super.key});
-  final selectedRouteNotifier = ValueNotifier<String?>(null);
-  ScrollController verticalScrollCT= ScrollController();
 
   @override
+  State<PendingTaskLocationTaskWidget> createState() => _PendingTaskLocationTaskWidgetState();
+}
+
+class _PendingTaskLocationTaskWidgetState extends State<PendingTaskLocationTaskWidget> {
+  final selectedRouteNotifier = ValueNotifier<String?>(null);
+
+  ScrollController verticalScrollCT= ScrollController();
+
+
+
+
+  @override
+  void initState() {
+    super.initState();
+    // Fetch pending tasks after the first frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<PendingTasksProvider>(context, listen: false)
+          .fetchInitalPendingTasks("SHIFT_LOCATION",context);
+    });
+  }
+
+  @override
+
   Widget build(BuildContext context) {
     double screenWidth = MediaQuery.of(context).size.width;
     double screenHeight = MediaQuery.of(context).size.height;
@@ -646,8 +667,8 @@ class PendingTaskLocationTaskWidget extends StatelessWidget {
                                               ),
                                               "Customer ID"),
                                         ),
-      
-      
+
+
                                         SizedBox(
                                           width: width / 10,
                                           child: Text(
@@ -670,8 +691,8 @@ class PendingTaskLocationTaskWidget extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-      
-      
+
+
                                         SizedBox(
                                           width: width / 9,
                                           child: Text(
@@ -948,7 +969,7 @@ class PendingTaskLocationTaskWidget extends StatelessWidget {
                                                       tableCellText(activity.customerCategory, width, height),
                                                       tableCellText(activity.customerName, width, height),
                                                       tableCellText(activity.customerId, width, height),
-                                                      tableCellText("+ ${activity.customerPhoneNumber}", width, height),
+                                                      tableCellText("${activity.customerPhoneNumber[0]}", width, height),
                                                       tableCellText(activity.customerDeliveryDay, width, height),
                                                       TableCell(
                                                         child: Container(
@@ -984,7 +1005,7 @@ class PendingTaskLocationTaskWidget extends StatelessWidget {
                                                       tableCellText(activity.shiftedBuildingName, width, height),
                                                       tableCellText(activity.shiftedFloor, width, height),
                                                       tableCellText(activity.shiftedRoomNo, width, height),
-      
+
                                                       // TableCell(
                                                       //   child: Container(
                                                       //     alignment: Alignment.centerLeft,
@@ -1009,7 +1030,7 @@ class PendingTaskLocationTaskWidget extends StatelessWidget {
                                                                 print("dddddd+${activity.id}");
                                                                 print("dddddd-----------+${activity.customerId}");
       value100.updateShiftLocation(activity);
-      
+
                                                                 value100.isEditing = true;
       // var customers = await value100.fetchCustomerDetails(activity.customerMainPhoneNumber);
       // if (customers != null && value100.customerDetails != null) {
@@ -1023,12 +1044,12 @@ class PendingTaskLocationTaskWidget extends StatelessWidget {
               docId: activity.id,
               isEditing: true,
               region: activity.customerRegion!,
-      
-      
+
+
             );
           },
         );
-      
+
                                                               },
                                                               child: Container(
                                                                 alignment: Alignment.centerLeft,
@@ -1069,9 +1090,9 @@ class PendingTaskLocationTaskWidget extends StatelessWidget {
                                                     ],
                                                   );
                                                 }),
-      
+
                                               );
-      
+
                                             })),
                                   ),
                                 ],
@@ -1080,14 +1101,14 @@ class PendingTaskLocationTaskWidget extends StatelessWidget {
                           }
                       ),
                     ),
-      
+
                     PaginationForPendingTaskWidget(callType: "SHIFT_LOCATION")
-      
-      
-      
-      
-      
-      
+
+
+
+
+
+
                   ],
                 ),
               ),
@@ -1097,6 +1118,7 @@ class PendingTaskLocationTaskWidget extends StatelessWidget {
       ),
     );
   }
+
   Widget tableCellText(String text, double width, double height, {double? customHeight}) {
     return TableCell(
       child: Container(

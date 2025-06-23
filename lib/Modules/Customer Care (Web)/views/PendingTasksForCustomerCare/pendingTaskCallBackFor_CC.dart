@@ -37,7 +37,7 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
     // Fetch pending tasks after the first frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<PendingTasksProvider>(context, listen: false)
-          .fetchInitalPendingTasks("CALL_BACK");
+          .fetchInitalPendingTasks("CALL_BACK",context);
     });
   }
 

@@ -2777,6 +2777,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       MainAxisAlignment.spaceBetween,
                                   children: [
                                     Expanded(
+                                      flex: 2,
                                       child: SecondaryButton_Widget(
                                         text: 'Cancel',
                                         onPressed: () {
@@ -2787,38 +2788,42 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     const SizedBox(
                                       width: 15,
                                     ),
-                                    PrimaryButton_Widget(
-                                      text: 'Submit',
-                                      onPressed: () {
-                                        final log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+                                    Expanded(
+                                      flex: 2,
 
-                                        final validationResult = validateForm(
-                                          selectedRegion: _selectedRegion,
-                                          customerType: log.selectedCustomerType,
-                                          customerName: log.customerNameController.text,
-                                          mobileNumbers: log.customerMobileNumbers,
-                                          whatsappNumbers: log.whatsappNumbers,
-                                          route: log.routeController.text,
-                                          location: log.locationController.text,
-                                          buildingName: log.buildingNameController.text,
-                                          buildingNumber: log.buildingNumberController.text,
-                                          floor: log.floorController.text,
-                                          room: log.roomController.text,
-                                        );
+                                      child: PrimaryButton_Widget(
+                                        text: 'Submit',
+                                        onPressed: () {
+                                          final log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
-                                        if (validationResult['isValid']) {
-                                          if (_formKey.currentState!.validate()) {
-                                            log.addNewCustomerForCC(context, "", "");
+                                          final validationResult = validateForm(
+                                            selectedRegion: _selectedRegion,
+                                            customerType: log.selectedCustomerType,
+                                            customerName: log.customerNameController.text,
+                                            mobileNumbers: log.customerMobileNumbers,
+                                            whatsappNumbers: log.whatsappNumbers,
+                                            route: log.routeController.text,
+                                            location: log.locationController.text,
+                                            buildingName: log.buildingNameController.text,
+                                            buildingNumber: log.buildingNumberController.text,
+                                            floor: log.floorController.text,
+                                            room: log.roomController.text,
+                                          );
+
+                                          if (validationResult['isValid']) {
+                                            if (_formKey.currentState!.validate()) {
+                                              log.addNewCustomerForCC(context, "", "");
+                                            }
+                                          } else {
+                                            // Display error messages
+                                            validationResult['errors'].forEach((field, error) {
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                SnackBar(content: Text(error)),
+                                              );
+                                            });
                                           }
-                                        } else {
-                                          // Display error messages
-                                          validationResult['errors'].forEach((field, error) {
-                                            ScaffoldMessenger.of(context).showSnackBar(
-                                              SnackBar(content: Text(error)),
-                                            );
-                                          });
-                                        }
-                                      },
+                                        },
+                                      ),
                                     ),
                                     // Expanded(
                                     //   child: PrimaryButton_Widget(

@@ -130,6 +130,7 @@ class AuthProviderForSE with ChangeNotifier {
         _otpValidity--;
         notifyListeners();
       } else {
+        _otp = '';
         _canResendOtp = true;
         timer.cancel();
         notifyListeners();
@@ -143,6 +144,7 @@ class AuthProviderForSE with ChangeNotifier {
   }
 
   Future<void> sendOTP(BuildContext context,String mobileNumber) async {
+    otpController.clear();
     if (_isLoading) return; // Prevent multiple taps
 
     if (!_isConnected) {
@@ -159,18 +161,18 @@ class AuthProviderForSE with ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    if (!_canResendOtp) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-              "Please wait $_otpValidity seconds before requesting new OTP"),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      _isLoading = false;
-      notifyListeners();
-      return;
-    }
+    // if (!_canResendOtp) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     SnackBar(
+    //       content: Text(
+    //           "Please wait $_otpValidity seconds before requesting new OTP"),
+    //       backgroundColor: Colors.orange,
+    //     ),
+    //   );
+    //   _isLoading = false;
+    //   notifyListeners();
+    //   return;
+    // }
 
     if (mobileNumber.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(

@@ -17,10 +17,30 @@ import 'loadMoreForPendingTask.dart';
 
 
 
-class PendingTaskOnvacations extends StatelessWidget {
+class PendingTaskOnvacations extends StatefulWidget {
   PendingTaskOnvacations({super.key});
+
+  @override
+  State<PendingTaskOnvacations> createState() => _PendingTaskOnvacationsState();
+}
+
+class _PendingTaskOnvacationsState extends State<PendingTaskOnvacations> {
   final selectedRouteNotifier = ValueNotifier<String?>(null);
+
   ScrollController verticalScrollCT= ScrollController();
+
+
+
+  @override
+  void initState() {
+    super.initState();
+    // Fetch pending tasks after the first frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<PendingTasksProvider>(context, listen: false)
+          .fetchInitalPendingTasks("MARK VACATION",context);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
 
@@ -631,8 +651,8 @@ class PendingTaskOnvacations extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-      
-      
+
+
                                         SizedBox(
                                           width: width / 9,
                                           child: Text(
@@ -796,7 +816,7 @@ class PendingTaskOnvacations extends StatelessWidget {
                                                   color: colorRow,
                                                 ),
                                                 children: [
-      
+
                                                   tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
                                                   tableCellText(activity.customerRegion, width, height),
                                                   tableCellText(activity.customerRoute, width, height),
@@ -804,7 +824,7 @@ class PendingTaskOnvacations extends StatelessWidget {
                                                   tableCellText(activity.customerCategory, width, height),
                                                   tableCellText(activity.customerName, width, height),
                                                   tableCellText(activity.customerId, width, height),
-                                                  tableCellText("+ ${activity.customerPhoneNumber}", width, height),
+                                                  tableCellText("${activity.customerPhoneNumber[0]}", width, height),
                                                   tableCellText(activity.deliveryDay, width, height),
                                                   tableCellText(activity.date, width, height),
                                                   tableCellText(activity.time, width, height),
@@ -813,7 +833,7 @@ class PendingTaskOnvacations extends StatelessWidget {
                                                   tableCellText(activity.customerNextDeliveryDate, width, height),
                                                   tableCellText(activity.assignedTo, width, height),
                                                   tableCellText(activity.customerMessage, width, height),
-      
+
                                                   TableCell(
                                                     child: InkWell(
                                                       onTap: () {
@@ -856,9 +876,9 @@ class PendingTaskOnvacations extends StatelessWidget {
                                                   ),                                              ],
                                               );
                                             }),
-      
+
                                           );
-      
+
                                         })),
                                   ),
                                 ],
@@ -868,7 +888,7 @@ class PendingTaskOnvacations extends StatelessWidget {
                       ),
                     ),
                     PaginationForPendingTaskWidget(callType: "MARK VACATION")
-      
+
                   ],
                 ),
               ),
@@ -895,5 +915,4 @@ class PendingTaskOnvacations extends StatelessWidget {
       ),
     );
   }
-
 }

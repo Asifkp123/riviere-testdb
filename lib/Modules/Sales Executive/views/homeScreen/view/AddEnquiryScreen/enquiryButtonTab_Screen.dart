@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
@@ -6,6 +7,7 @@ import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvi
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Constants/fontSize.dart';
+import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import 'addEnqCorporate_Screen.dart';
@@ -120,12 +122,21 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                   height: 15,
                 ),
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     Text_Widget(
                       text: 'Select Customer Category',
                       fontSize: font13,
                       color: grey5454,
                     ),
+                    Text(
+                      ' *',
+                      style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                              color:  red04700,
+                              fontSize: font13,
+                              fontWeight: wt400)),
+                    )
                   ],
                 ),
                 const SizedBox(height: 15),

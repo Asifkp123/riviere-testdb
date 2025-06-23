@@ -758,7 +758,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                   tableCellText(activity.customerCategory, width, height),
                                                   tableCellText(activity.customerName, width, height),
                                                   tableCellText(activity.customerId, width, height),
-                                                  tableCellText("+ ${activity.customerPhoneNumber}", width, height),
+                                                  tableCellText("${activity.customerPhoneNumber[0]}", width, height),
                                                   tableCellText(activity.customerDeliveryDay, width, height),
                                                   tableCellText(activity.customerBuildingName, width, height),
                                                   tableCellText(activity.customerFloorNo, width, height),
