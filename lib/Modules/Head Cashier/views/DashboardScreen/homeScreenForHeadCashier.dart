@@ -197,6 +197,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                               ),
                             ),
                             onChanged: (value) {
+                              dateProvider.clearDate();
                               print("Search value: $value");
                               print("Selected index: ${sidebarProvider.selectedIndex}");
 

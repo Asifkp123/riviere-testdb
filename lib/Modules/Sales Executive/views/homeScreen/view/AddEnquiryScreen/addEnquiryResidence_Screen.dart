@@ -55,6 +55,9 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               return TextFormField_Widget(
                 controller:provider.enquiryCustomerNameCt,
                 showMandatoryIcon: true,
+                inputFormatters: [
+                  CapitalizeFirstLetterFormatter(),
+                ],
                 title: "Residence Customer Name",
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -263,14 +266,14 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                 showMandatoryIcon: false,
                 title: "Email",
                 keyboardType: TextInputType.emailAddress,
-                validator: (value) {
-                  // if (value == null || value.isEmpty) {
-                  //   return 'Please enter your email';
-                  // } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                  //   return 'Please enter a valid email';
-                  // }
-                  return null;
-                },
+                  validator: (value) {
+                    if (value != null && value.isNotEmpty) {
+                      if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                        return 'Please enter a valid email';
+                      }
+                    }
+                    return null;
+                  }
               );
             }
           ),
@@ -333,7 +336,11 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                       readOnly: provider.enquiryCustomerBuildingNumberCt.text.isNotEmpty?true:false,
                       controller: provider.enquiryCustomerBuildingNumberCt,
                       showMandatoryIcon: true,
-                      inputFormatters: [ LengthLimitingTextInputFormatter(10),],
+
+                      inputFormatters: [
+                        LengthLimitingTextInputFormatter(10),
+
+                      ],
                       title: "Building Number",
                       validator: (value) {
                         if (value == null || value.isEmpty) {
@@ -382,6 +389,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                     child: TextFormField2_Widget(
                       controller:value3.enquiryCustomerFloorCt,
                       showMandatoryIcon: true,
+                      textCapitalization:  TextCapitalization.characters,
                       title: "Floor",
                       inputFormatters: [ LengthLimitingTextInputFormatter(5),],
                       validator: (value) {
@@ -997,6 +1005,16 @@ const SizedBox(height: 10,),
                             }
 
                           }
+                          else {
+                            // Show snackbar if any field is invalid
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Please fill all required fields'),
+                                behavior: SnackBarBehavior.floating,
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
                         }
                     ),
                   );
@@ -1079,6 +1097,16 @@ const SizedBox(height: 10,),
                                     }
 
                                   }
+                                  else {
+                                    // Show snackbar if any field is invalid
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Please fill all required fields'),
+                                        behavior: SnackBarBehavior.floating,
+                                        backgroundColor: Colors.red,
+                                      ),
+                                    );
+                                  }
                                 }
                             )),
                         sizedBoxWT10,
@@ -1103,12 +1131,10 @@ const SizedBox(height: 10,),
                                     if(fromWhere=="NEW"){
                                       key="EN${DateTime.now().millisecondsSinceEpoch}";
                                       customerId="CT${DateTime.now().millisecondsSinceEpoch}";
-                                       print(customerId+"dsssssssssssss");
                                     }else{
                                       key=enquiryId;
                                       String newCode=enquiryId.replaceFirst("EN", "");
                                       customerId= "CT$newCode";
-                                      print(customerId+"existing");
                                     }
                                     callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '',), context);
 
@@ -1138,6 +1164,16 @@ const SizedBox(height: 10,),
                                     value3.showSnackbar(context, "Please select route");
                                   }
                                 }
+                              }
+                              else {
+                                // Show snackbar if any field is invalid
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Please fill all required fields'),
+                                    behavior: SnackBarBehavior.floating,
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
                               }
                             },
                           ),

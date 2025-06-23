@@ -253,19 +253,19 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                             future: salesManPro.salesmanSection(),
                             builder: (context, snapshot) {
                               if (snapshot.connectionState == ConnectionState.waiting) {
-                                return Text('Route: $route ...',style: const TextStyle(
+                                return Text('Route :$route ...',style: const TextStyle(
                                   fontSize: 12.73,
                                   fontWeight: FontWeight.w600,
                                   color: blue3F9D,
                                 ),); // show loading placeholder
                               } else if (snapshot.hasData) {
-                                return Text('Route: $route ${snapshot.data}',style: const TextStyle(
+                                return Text('Route :$route ${snapshot.data}',style: const TextStyle(
                                   fontSize: 12.73,
                                   fontWeight: FontWeight.w600,
                                   color: blue3F9D,
                                 ),);
                               } else {
-                                return Text('Route: $route',  style: const TextStyle(
+                                return Text('Route :$route',  style: const TextStyle(
                                   fontSize: 12.73,
                                   fontWeight: FontWeight.w600,
                                   color: blue3F9D,

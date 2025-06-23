@@ -156,7 +156,7 @@ class StoreOperatorsScreen extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _buildProfileImage(operator.staffImage),
+            // _buildProfileImage(operator.staffImage),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -274,7 +274,7 @@ class StoreOperatorsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildProfileImage(String imageUrl) {
+  Widget _buildProfileImage(StaffDetailsClass staff) {
     return Container(
       height: 100,
       width: 100,
@@ -282,10 +282,8 @@ class StoreOperatorsScreen extends StatelessWidget {
         color: const Color(0xff26008ED0),
         borderRadius: BorderRadius.circular(12),
         image: DecorationImage(
-          image: imageUrl.isNotEmpty
-              ? NetworkImage(
-                      "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${imageUrl}")
-                  as ImageProvider
+          image: staff.settingsimage != null
+              ? staff.settingsimage!
               : const AssetImage("assets/images/personimg.png"),
           fit: BoxFit.cover,
         ),

@@ -3,7 +3,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../Constants/fontSize.dart';
 import '../Constants/fontWeights.dart';
 import '../Constants/myColors.dart';
 import 'TextFormField_Widget.dart';
@@ -119,7 +121,8 @@ void showLocationBottomSheet(BuildContext context,String locationController,Stri
                 Expanded(
                   child:Consumer<SalesExecutiveProvider>(
                       builder: (context125,provider,child) {
-                      return ListView.separated(
+                      return  provider.filteredLocationList.isNotEmpty?
+                        ListView.separated(
                         itemCount: provider.filteredLocationList.length,
                         separatorBuilder: (_, index) => const Divider(height: 1),
                         itemBuilder: (_, index) {
@@ -149,6 +152,14 @@ void showLocationBottomSheet(BuildContext context,String locationController,Stri
                             ),
                           );
                         },
+                      ): Padding(
+                        padding: const EdgeInsets.only(top: 80),
+                        child: Text_Widget(
+                          text: "No Data found !!!",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: Colors.grey,
+                        ),
                       );
                     }
                   ),
@@ -282,7 +293,7 @@ void addNewLocationBottomSheet(BuildContext context,String route,String region,G
                                       }
                                     }
                                     else {
-                                      bool containsLocation = provider.filteredLocationList.any((location) => location.locationName ==value,);
+                                      bool containsLocation = provider.filteredLocationList.any((location) => location.locationName.toLowerCase() ==value.toLowerCase(),);
                                       if (containsLocation) {
                                         return 'Location already exists';
                                       }
@@ -368,7 +379,8 @@ void addNewLocationBottomSheet(BuildContext context,String route,String region,G
   );
 }
 
-void showBuildingNameBottomSheet(BuildContext context,String route,String region,String buildingNameController,GlobalKey<FormState> formKey) {
+void showBuildingNameBottomSheet(BuildContext context,String route,String region,
+    String buildingNameController,GlobalKey<FormState> formKey) {
   TextEditingController searchController = TextEditingController();
    searchController.text=buildingNameController;
 
@@ -494,7 +506,8 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                 Expanded(
                   child:Consumer<SalesExecutiveProvider>(
                       builder: (context125,provider,child) {
-                      return ListView.separated(
+                      return  provider.filteredBuildingsList.isNotEmpty?
+                        ListView.separated(
                         itemCount: provider.filteredBuildingsList.length,
                         separatorBuilder: (_, index) => const Divider(height: 1),
                         itemBuilder: (_, index) {
@@ -523,7 +536,16 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                             ),
                           );
                         },
-                      );
+                      ):
+                        Padding(
+                        padding: const EdgeInsets.only(top: 80),
+                        child: Text_Widget(
+                        text: "No Data found !!!",
+                        fontSize: font14,
+                        fontweight: wt500,
+                        color: Colors.grey,
+                        ),
+                        );
                     }
                   ),
                 ),
@@ -652,7 +674,7 @@ void addNewBuildingBottomSheet(BuildContext context,String route,String region,G
                                     }
                                   } else {
                                     bool containsBuildingName = provider.filteredBuildingsList.any(
-                                          (location) => location.buildingName == value,
+                                          (location) => location.buildingName.toLowerCase() == value.toLowerCase(),
                                     );
                                     if (containsBuildingName) {
                                       return 'Building already exists';
@@ -904,7 +926,8 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
                 Expanded(
                   child:Consumer<SalesExecutiveProvider>(
                       builder: (context125,provider,child) {
-                      return ListView.separated(
+                      return  provider.filteredCurrentSupplierList.isNotEmpty?
+                        ListView.separated(
                         itemCount: provider.filteredCurrentSupplierList.length,
                         separatorBuilder: (_, index) => const Divider(height: 1),
                         itemBuilder: (_, index) {
@@ -933,6 +956,14 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
                             ),
                           );
                         },
+                      ):Padding(
+                        padding: const EdgeInsets.only(top: 80),
+                        child: Text_Widget(
+                          text: "No Data found !!!",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: Colors.grey,
+                        ),
                       );
                     }
                   ),
@@ -1060,8 +1091,8 @@ void addNewSupplierBottomSheet(BuildContext context,String route,String region,G
                                         return 'Please add current supplier';
                                       }
                                     } else {
-                                      bool containsSupplierName= provider.filteredCurrentSupplierList.any((location) => location.supplierName == value,);
-
+                                      bool containsSupplierName= provider.filteredCurrentSupplierList.any((location) =>
+                                      location.supplierName.toLowerCase() == value.toLowerCase(),);
                                       if (containsSupplierName) {
                                         return 'Current supplier already exists';
                                       }

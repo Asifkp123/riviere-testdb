@@ -51,6 +51,9 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
               return TextFormField_Widget(
                 controller:provider.enquiryCustomerNameCt,
                 showMandatoryIcon: true,
+                inputFormatters: [
+                  CapitalizeFirstLetterFormatter(),
+                ],
                 title: "Company Name",
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -246,14 +249,14 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                   showMandatoryIcon: false,
                   title: "Email",
                   keyboardType: TextInputType.emailAddress,
-                  validator: (value) {
-                    // if (value == null || value.isEmpty) {
-                    //   return 'Please enter your email';
-                    // } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                    //   return 'Please enter a valid email';
-                    // }
-                    return null;
-                  },
+                    validator: (value) {
+                      if (value != null && value.isNotEmpty) {
+                        if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                          return 'Please enter a valid email';
+                        }
+                      }
+                      return null;
+                    }
                 );
               }
           ),
@@ -428,6 +431,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                       child: TextFormField2_Widget(
                         controller:value3.enquiryCustomerFloorCt,
                         showMandatoryIcon: true,
+                        textCapitalization:  TextCapitalization.characters,
                         inputFormatters: [ LengthLimitingTextInputFormatter(5),],
                         title: "Floor",
                         validator: (value) {
@@ -1251,6 +1255,16 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                 }
 
                               }
+                              else {
+                                // Show snackbar if any field is invalid
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Please fill all required fields'),
+                                    behavior: SnackBarBehavior.floating,
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              }
                             }
                         ),
                       );
@@ -1313,6 +1327,16 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                     }
                                   }
 
+                                }
+                                else {
+                                  // Show snackbar if any field is invalid
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Please fill all required fields'),
+                                      behavior: SnackBarBehavior.floating,
+                                      backgroundColor: Colors.red,
+                                    ),
+                                  );
                                 }
                               }
                           ),
