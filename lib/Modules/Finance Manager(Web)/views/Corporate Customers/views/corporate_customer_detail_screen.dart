@@ -11,11 +11,11 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Head Cashier/model/CorpurateCustomerListModel.dart';
 
-class CorporateCustomer2DetailScreen extends StatelessWidget {
+class CorporateCustomer2DetailScreenFinanace extends StatelessWidget {
   CorporateCustomerModel customer;
   String staffId;
   String staffJobRole;
-  CorporateCustomer2DetailScreen({super.key,required this.customer,required this.staffId,required this.staffJobRole});
+  CorporateCustomer2DetailScreenFinanace({super.key,required this.customer,required this.staffId,required this.staffJobRole});
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +82,7 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
       ),
     );
   }
-  Widget _buildCashReceivedButton(BuildContext context, CorporateCustomerModel customer) {
+    Widget _buildCashReceivedButton(BuildContext context, CorporateCustomerModel customer) {
     final provider = Provider.of<DashboardScreenProvider>(context);
     return Consumer<FinanaceManagerMainProvider>(
         builder: (context11, value2, child) {
@@ -307,7 +307,7 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
         ),
         _buildInfoItem(
           label: 'Email',
-          value: customer.email,
+          value: customer.emailId,
         ),
         _buildInfoItem(
           label: 'Street Name',
@@ -672,28 +672,6 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildCheckNumberTextField(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: TextField(
-            decoration: InputDecoration(
-              hintText: 'Enter a Check Number Here',
-              hintStyle: TextStyle(
-                fontSize: 14,
-                fontWeight: wt400,
-                color: grey5454,
-              ),
-              border: const UnderlineInputBorder(),
-            ),
-          ),
-        ),
-        const SizedBox(width: 8), // Add some spacing
-        Expanded(child: _buildCashReceivedButton(context,customer)),
-      ],
     );
   }
 }

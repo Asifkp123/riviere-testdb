@@ -102,8 +102,8 @@ class LoginScreenForSEApp extends StatelessWidget {
                         borderSide: BorderSide.none,
                       ),
                     ),
-                    inputFormatters: [
-                      LengthLimitingTextInputFormatter(10),
+                    inputFormatters: const [
+                      // LengthLimitingTextInputFormatter(10),
                     ],
                   ),
                 );

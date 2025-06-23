@@ -13,7 +13,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class CorporateCustomer2DetailScreenForHeadCashier extends StatefulWidget {
     final String customerId;
-  CorporateCustomer2DetailScreenForHeadCashier({super.key, required this.customerId});
+    final CorporateCustomerModel? customer;
+  CorporateCustomer2DetailScreenForHeadCashier({super.key, required this.customerId,required this.customer,});
 
  
   @override
@@ -98,9 +99,9 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
               sizedBoxHT10,
               _buildViewLessButton(),
               sizedBoxHT10,
-              _buildPaymentMethod(context),
+              _buildPaymentMethod(context,customer),
               sizedBoxHT10,
-              _buildCashReceivedButton(context),
+              // _buildCashReceivedButton(context,customer),
             ],
           );
         },
@@ -108,14 +109,168 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
     );
   }
 
-  Widget _buildCashReceivedButton(BuildContext context) {
-    return PrimaryButton_Widget(
-      text: 'Cash Received',
-      onPressed: () {},
-      width: MediaQuery.of(context).size.width,
+  // Widget _buildCashReceivedButton(BuildContext context, CorporateCustomerModel customer) {
+  //   final provider = Provider.of<HeadCashierDashboardScreenProvider>(context,listen: false);
+  //   return Consumer<HeadCashierMainProvider>(
+  //       builder: (context11, value2, child) {
+  //         return Consumer<HeadCashierProvider>(
+  //           builder: (context1, value1, child) {
+  //
+  //             bool isLoading = false;
+  //             final amount = value2.grandTotalForCorporateCustomer ?? 0.0;
+  //             if (amount <= 0) {
+  //               return SizedBox.shrink();
+  //             }
+  //             return StatefulBuilder(
+  //               builder: (context2, setState) {
+  //                 return PrimaryButton_Widget(
+  //                   text: isLoading ? '' : 'Cash Received',
+  //                   onPressed: () async {
+  //                     if (value1.isSelectedForPayment(0) && value1.checkNumberController.text.isEmpty) {
+  //                       ScaffoldMessenger.of(context1).showSnackBar(
+  //                         SnackBar(
+  //                           content: Text('Please enter a check number'),
+  //                           backgroundColor: Colors.red,
+  //                           duration: Duration(seconds: 2),
+  //                         ),
+  //                       );
+  //                       return;
+  //                     }
+  //
+  //                     setState(() {
+  //                       isLoading = true;
+  //                     });
+  //
+  //                     try {
+  //                       await value1.updatePaymentFunction(customer.customerId,
+  //                           context, value2.grandTotalForCorporateCustomer.abs(),
+  //                           customer.staffId,customer.addedByAdminType,
+  //                           customer.customerName,customer.customerPhone,
+  //                           customer.region,customer.regionId,customer.routeNumber
+  //                       );
+  //                       DateTime today = DateTime.now();
+  //                       DateTime startOfDay = DateTime(today.year, today.month, today.day);
+  //                       DateTime endOfDay = DateTime(today.year, today.month, today.day, 23, 59, 59);
+  //                       value2.fetchCorporateCustomerHead(startOfDay, endOfDay);
+  //                       provider.backToPreviousScreen();
+  //                       ScaffoldMessenger.of(context1).showSnackBar(
+  //                         SnackBar(
+  //                           content: Text('Payment updated successfully for customer: ${customer.customerName}'),
+  //                           backgroundColor: Colors.green,
+  //                           duration: Duration(seconds: 2),
+  //                         ),
+  //                       );
+  //                     } catch (e) {
+  //                       ScaffoldMessenger.of(context1).showSnackBar(
+  //                         SnackBar(
+  //                           content: Text('Error updating payment: $e'),
+  //                           backgroundColor: Colors.red,
+  //                           duration: Duration(seconds: 2),
+  //                         ),
+  //                       );
+  //                     } finally {
+  //                       setState(() {
+  //                         isLoading = false;
+  //                       });
+  //                     }
+  //                   },
+  //                   width: MediaQuery.of(context).size.width,
+  //                   child: isLoading
+  //                       ? CircularProgressIndicator(
+  //                     valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+  //                   )
+  //                       : null, // Show CircularProgressIndicator when loading
+  //                 );
+  //               },
+  //             );
+  //           },
+  //         );
+  //       }
+  //   );
+  // }
+  Widget _buildCashReceivedButton(BuildContext context, CorporateCustomerModel customer) {
+    final provider = Provider.of<HeadCashierDashboardScreenProvider>(context,listen: false);
+    return Consumer<HeadCashierMainProvider>(
+        builder: (context11, value2, child) {
+          return Consumer<HeadCashierProvider>(
+            builder: (context1, value1, child) {
+
+              final amount = value2.grandTotalForCorporateCustomer ?? 0.0;
+              if (amount <= 0) {
+                return SizedBox.shrink();
+              }
+              return StatefulBuilder(
+                builder: (context2, setState) {
+                  bool isLoading = false;
+
+                  if (isLoading) {
+                    return Center(
+                      child: CircularProgressIndicator(
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+                      ),
+                    );
+                  }
+
+                  return PrimaryButton_Widget(
+                    text: 'Cash Received',
+                    onPressed: () async {
+                      if (value1.isSelectedForPayment(0) && value1.checkNumberController.text.isEmpty) {
+                        ScaffoldMessenger.of(context1).showSnackBar(
+                          SnackBar(
+                            content: Text('Please enter a check number'),
+                            backgroundColor: Colors.red,
+                            duration: Duration(seconds: 2),
+                          ),
+                        );
+                        return;
+                      }
+
+                      setState(() {
+                        isLoading = true;
+                      });
+
+                      try {
+                        await value1.updatePaymentFunction(customer.customerId,
+                            context, value2.grandTotalForCorporateCustomer.abs(),
+                            customer.staffId,customer.addedByAdminType,
+                            customer.customerName,customer.customerPhone,
+                            customer.region,customer.regionId,customer.routeNumber
+                        );
+                        DateTime today = DateTime.now();
+                        DateTime startOfDay = DateTime(today.year, today.month, today.day);
+                        DateTime endOfDay = DateTime(today.year, today.month, today.day, 23, 59, 59);
+                        value2.fetchCorporateCustomerHead(startOfDay, endOfDay);
+                        provider.backToPreviousScreen();
+                        ScaffoldMessenger.of(context1).showSnackBar(
+                          SnackBar(
+                            content: Text('Payment updated successfully for customer: ${customer.customerName}'),
+                            backgroundColor: Colors.green,
+                            duration: Duration(seconds: 2),
+                          ),
+                        );
+                      } catch (e) {
+                        ScaffoldMessenger.of(context1).showSnackBar(
+                          SnackBar(
+                            content: Text('Error updating payment: $e'),
+                            backgroundColor: Colors.red,
+                            duration: Duration(seconds: 2),
+                          ),
+                        );
+                      } finally {
+                        setState(() {
+                          isLoading = false;
+                        });
+                      }
+                    },
+                    width: MediaQuery.of(context).size.width,
+                  );
+                },
+              );
+            },
+          );
+        }
     );
   }
-
   Widget _buildTopSection(BuildContext context,CorporateCustomerModel customer) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -196,10 +351,12 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
   }
 
   Widget _buildPaymentHistoryButton(BuildContext context,CorporateCustomerModel customer) {
-    final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
+    final provider = Provider.of<HeadCashierDashboardScreenProvider>(context,listen: false);
+    final value = Provider.of<HeadCashierMainProvider>(context,listen: false);
     return InkWell(
-      onTap: () {
-        provider.showPaymentHistory(customer.id);
+      onTap: () async {
+        await value.fetchPaymentHistory(customer.customerId);
+        provider.showPaymentHistory(customer);
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -471,11 +628,11 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
     );
   }
 
-  Widget _buildPaymentMethod(BuildContext context) {
+  Widget _buildPaymentMethod(BuildContext context, CorporateCustomerModel customer) {
     return Row(
       children: [
         Expanded(
-          child: _buildReceivedAmountCard(),
+          child: _buildReceivedAmountCard(customer,context),
         ),
         sizedBoxWT10,
         Expanded(
@@ -485,7 +642,7 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
     );
   }
 
-  Widget _buildReceivedAmountCard() {
+  Widget _buildReceivedAmountCard( CorporateCustomerModel customer,BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 30),
       decoration: BoxDecoration(
@@ -509,7 +666,7 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
       child: Column(
         children: [
           Text_Widget(
-            text: '1500.00 AED',
+            text: 'AED ${customer.totalPrice.abs().toStringAsFixed(2)}',
             fontSize: 24,
             fontweight: wt500,
             color: black1111,
@@ -538,10 +695,42 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
         ),
         sizedBoxHT10,
         _buildPaymentMethodOptions(context),
-        _buildCheckNumberTextField(),
+        sizedBoxHT10,
+        Row(
+          children: [
+            Consumer<HeadCashierProvider>(
+              builder: (context, provider, child) {
+                if (provider.isSelectedForPayment(0)) {
+                  return Expanded(
+                    child: Consumer<HeadCashierMainProvider>(
+                      builder: (context22,value22,child) {
+                        return TextField(
+                          controller: provider.checkNumberController,
+                          decoration: InputDecoration(
+                            hintText: 'Enter a Check Number Here',
+                            hintStyle: TextStyle(
+                              fontSize: 14,
+                              fontWeight: wt400,
+                              color: grey5454,
+                            ),
+                            border: const UnderlineInputBorder(),
+                          ),
+                        );
+                      }
+                    ),
+                  );
+                }
+                return const SizedBox.shrink();
+              },
+            ),
+
+            Expanded(child: _buildCashReceivedButton(context,customer!)),
+          ],
+        ),
       ],
     );
   }
+
 
   Widget _buildPaymentMethodOptions(BuildContext context) {
     return Row(
@@ -556,7 +745,7 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
   Widget _buildPaymentMethodChip(
       String label, BuildContext context, int index) {
     final selectionProvider = Provider.of<HeadCashierProvider>(context);
-    final bool isSelected = selectionProvider.isSelected(index);
+    final bool isSelected = selectionProvider.isSelectedForPayment(index);
     return Container(
       padding: const EdgeInsets.only(top: 3, bottom: 3, left: 4, right: 14),
       decoration: BoxDecoration(
@@ -567,7 +756,7 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
         children: [
           GestureDetector(
             onTap: () {
-              selectionProvider.updateSelectedIndex(index);
+              selectionProvider.updateSelectedIndexForPaymnet(index);
             },
             child: Container(
               width: 20,
@@ -581,10 +770,10 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
               ),
               child: isSelected
                   ? const Icon(
-                      Icons.check,
-                      size: 14,
-                      color: whiteFFFF,
-                    )
+                Icons.check,
+                size: 14,
+                color: whiteFFFF,
+              )
                   : null,
             ),
           ),
@@ -596,20 +785,6 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
             color: grey5454,
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildCheckNumberTextField() {
-    return TextField(
-      decoration: InputDecoration(
-        hintText: 'Enter a Check Number Here',
-        hintStyle: TextStyle(
-          fontSize: 14,
-          fontWeight: wt400,
-          color: grey5454,
-        ),
-        border: const UnderlineInputBorder(),
       ),
     );
   }

@@ -32,7 +32,10 @@ Widget RequestsList(BuildContext context) {
                 itemBuilder: (context, index) {
                   var item = value.filterCorporateCustomerRequestDetails[index];
                   final requestCustomer=value.filterCorporateCustomerRequestDetails[index];
-
+                  double? bottlePrice = 0.0;
+                  if (item.customerPrice != null && item.requiredBottles != null) {
+                    bottlePrice = (item.customerPrice * item.requiredBottles) as double?;
+                  }
                   return InkWell(
                     onTap: () {
                       provider.showCorporateRequestsDetail(requestCustomer);
@@ -87,9 +90,9 @@ Widget RequestsList(BuildContext context) {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Text(
-                                  item.currentPrize !=''
-                                      ? '${item.currentPrize.toStringAsFixed(0)} AED'
-                                      : '0 AED',
+                                  bottlePrice != 0.0
+                                      ? '${bottlePrice?.toStringAsFixed(2)} AED'
+                                      : '0.00 AED',
                                   style: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w500,
