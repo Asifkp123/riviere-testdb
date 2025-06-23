@@ -37,7 +37,10 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     _selectedDate = newDate;
     notifyListeners();
   }
-
+  void clearDate() {
+    _selectedDate = DateTime.now();
+    notifyListeners();
+  }
   bool? showSalesByCardHC;
   bool? showSalesByCashHC;
   bool? showPenaltyDetailScreenHC;
