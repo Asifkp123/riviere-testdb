@@ -2298,7 +2298,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     try {
       addNewCustomerForCCloader=true;
       notifyListeners();
-
+print(fromWhere+"asdkasdkaksdkddddd");
+print(selectedIndex.toString()+"asdkasdkaksdkddddd2222222222222");
       String id = "CCE" + DateTime.now().millisecondsSinceEpoch.toString();
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userName = prefs.getString('user_name');
@@ -2331,6 +2332,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           SetOptions(merge: true),
         );
         await batch.commit();
+
+
+
+        print(designationID + selectedJobRoll.jobRollID);
+        print("designationID + selectedJobRoll.jobRollID");
+        if (designationID == selectedJobRoll.jobRollID) {
+          db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
+
+        } else {
+          db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
+
+        }
+
       }
 
       map["CUSTOMER_ID"] = id;
@@ -2437,11 +2451,69 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "FACILITY_COUNT": '',
           "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0) * _bottleCountNewForm,
         };
-      } else {
+      }
+      else if (selectedIndex == 1){
         // Existing Customer
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "EXISTING CUSTOMER";
+        map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
+        map["CUSTOMER_PRICE"] = bottlePriceController.text;
+        map["CUSTOMER_STATUS"] = "PENDING";
+        map["TIME"] = formattedTime;
+
+        Map<String, Map<String, dynamic>> saleProductsMap = {};
+        Map<String, Map<String, dynamic>> facilityProductsMap = {};
+        String plan = '';
+
+        if (miniDispenserSaleController.text.isNotEmpty) {
+          final qty = int.tryParse(miniDispenserSaleController.text) ?? 0;
+          saleProductsMap['Mini Water Dispenser'] = {
+            'NAME': 'Mini Water Dispenser',
+            'PRICE': 0.0,
+            'TOTAL_PRICE': 0.0,
+            'PLAN': 'Sale',
+            'CATEGORY': 'Accessories',
+            'QUANTITY': qty,
+          };
+          plan = 'Sale';
+        }
+
+        if (miniDispenserFacilityController.text.isNotEmpty) {
+          final qty = int.tryParse(miniDispenserFacilityController.text) ?? 0;
+          facilityProductsMap['Mini Water Dispenser'] = {
+            'NAME': 'Mini Water Dispenser',
+            'PRICE': 0.0,
+            'TOTAL_PRICE': 0.0,
+            'PLAN': 'Facility',
+            'CATEGORY': 'Accessories',
+            'QUANTITY': qty,
+          };
+          plan = 'Facility';
+        }
+
+        map["PRODUCTS"] = selectedIndex == 0
+            ? productsMap
+            : selectedIndex == 1 && plan == "Sale"
+            ? saleProductsMap
+            : facilityProductsMap;
+
+        map["FIVE_GALLON_BOTTLE"] = {
+          "DEPOSIT": _bottleCountNewForm,
+          "DEPOSIT_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
+          "FACILITY": int.tryParse(fiveGallonFacilityController.text) ?? 0,
+          "FACILITY_PRICE": double.tryParse(fiveGallonFacilityController.text) ?? 0.0,
+          "TOTAL_COUNT": (_bottleCountNewForm.toDouble() +
+              (double.tryParse(fiveGallonDepositController.text) ?? 0.0) +
+              (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
+          "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
+        };
+      }
+      else if (selectedIndex == -1){
+        // Existing Customer
+        DateTime now = DateTime.now();
+        String formattedTime = DateFormat('h:mm a').format(now);
+        map["CALL_TYPE"] = "NEW_CONNECTION";
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
         map["CUSTOMER_PRICE"] = bottlePriceController.text;
         map["CUSTOMER_STATUS"] = "PENDING";
@@ -2501,16 +2573,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       } else {
         db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
       }
-      print(designationID + selectedJobRoll.jobRollID);
-      print("designationID + selectedJobRoll.jobRollID");
 
-      // if (designationID == selectedJobRoll.jobRollID) {
+
+      if (designationID == selectedJobRoll.jobRollID) {
         db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
 
-      // } else {
+      } else {
         db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
 
-      // }
+      }
 
 
       debugPrint("Added customer with ID: $id");
@@ -6669,7 +6740,7 @@ print("iddddddddddddddd");
       // Map Firestore data to model objects
       List<ServiceAgreementModel> serviceAgreements =
       querySnapshot.docs.map((doc) {
-        print("return3");
+        // print("return3");
         final data = doc.data() as Map<String, dynamic>? ?? {};
 
         // Extract FIVE_GALLON_BOTTLE data with null safety
@@ -6719,7 +6790,7 @@ print("iddddddddddddddd");
       // Sort by date, newest first
       serviceAgreements
           .sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
-      print("return4");
+      // print("return4");
       return serviceAgreements;
     } catch (e) {
       debugPrint("Error fetching $type agreements: $e");
