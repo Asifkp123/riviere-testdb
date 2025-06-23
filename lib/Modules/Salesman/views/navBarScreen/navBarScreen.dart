@@ -251,7 +251,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                         builder: (context33,salesManPro,child) {
                           return FutureBuilder<String?>(
                             future: salesManPro.salesmanSection(),
-                            builder: (context, snapshot) {
+                            builder: (context88, snapshot) {
                               if (snapshot.connectionState == ConnectionState.waiting) {
                                 return Text('Route :$route ...',style: const TextStyle(
                                   fontSize: 12.73,
