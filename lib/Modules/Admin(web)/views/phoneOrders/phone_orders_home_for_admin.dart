@@ -1062,7 +1062,7 @@ List<String> cityItems =[
                                                   Text(
                                                     order.customerName,
                                                     style: GoogleFonts.poppins(
-                                                      fontSize: width / 80,
+                                                      fontSize: width / 85,
                                                       fontWeight: FontWeight.w500,
                                                     ),
                                                   ),
@@ -1103,7 +1103,7 @@ List<String> cityItems =[
                                                       Text(
                                                         'Building Name:',
                                                         style: GoogleFonts.poppins(
-                                                          fontSize: width / 80,
+                                                          fontSize: width / 85,
                                                           fontWeight: wt400,
                                                           color: black1111,
                                                         ),
@@ -1112,7 +1112,7 @@ List<String> cityItems =[
                                                       Text(
                                                         order.buildingName,
                                                         style: GoogleFonts.poppins(
-                                                          fontSize: width / 80,
+                                                          fontSize: width / 85,
                                                           fontWeight: wt600,
                                                           color: black1111,
                                                         ),
@@ -1143,7 +1143,7 @@ List<String> cityItems =[
                                                       Text(
                                                         'Building No:',
                                                         style: GoogleFonts.poppins(
-                                                          fontSize: width / 80,
+                                                          fontSize: width / 85,
                                                           fontWeight: wt400,
                                                           color:  black1111,
                                                         ),
@@ -1152,7 +1152,7 @@ List<String> cityItems =[
                                                       Text(
                                                         order.buildingNumber,
                                                         style: GoogleFonts.poppins(
-                                                          fontSize: width / 80,
+                                                          fontSize: width / 85,
                                                           fontWeight: wt600,
                                                           color: black1111,
                                                         ),
@@ -1187,7 +1187,7 @@ List<String> cityItems =[
                                                       Text(
                                                         'Phone:',
                                                         style: GoogleFonts.poppins(
-                                                          fontSize: width / 80,
+                                                          fontSize: width / 85,
                                                           fontWeight: wt400,
                                                           color: black1111,
                                                         ),
@@ -1196,7 +1196,7 @@ List<String> cityItems =[
                                                       Text(
                                                         order.customerPhone,
                                                         style: GoogleFonts.poppins(
-                                                          fontSize: width / 80,
+                                                          fontSize: width / 85,
                                                           fontWeight: wt600,
                                                           color: black1111,
                                                         ),
@@ -1222,7 +1222,7 @@ List<String> cityItems =[
                                                       Text(
                                                         'Customer ID',
                                                         style: GoogleFonts.poppins(
-                                                          fontSize: width / 80,
+                                                          fontSize: width / 85,
                                                           fontWeight: wt400,
                                                           color: black1111,
                                                         ),
@@ -1231,7 +1231,7 @@ List<String> cityItems =[
                                                       Text(
                                                         order.customerId,
                                                         style: GoogleFonts.poppins(
-                                                          fontSize: width / 80,
+                                                          fontSize: width / 85,
                                                           fontWeight: wt600,
                                                           color: black1111,
                                                         ),
@@ -1257,7 +1257,7 @@ List<String> cityItems =[
                                                       Text(
                                                         'Price:',
                                                         style: GoogleFonts.poppins(
-                                                          fontSize: width / 80,
+                                                          fontSize: width / 85,
                                                           fontWeight: wt400,
                                                           color: black1111,
                                                         ),
@@ -1266,7 +1266,7 @@ List<String> cityItems =[
                                                       Text(
                                                         order.customerPrice.toString(),
                                                         style: GoogleFonts.poppins(
-                                                          fontSize: width / 80,
+                                                          fontSize: width / 85,
                                                           fontWeight: wt600,
                                                           color: black1111,
                                                         ),
@@ -1296,7 +1296,7 @@ List<String> cityItems =[
                                                       Text(
                                                         'DSR',
                                                         style: GoogleFonts.poppins(
-                                                          fontSize: width / 80,
+                                                          fontSize: width / 85,
                                                           fontWeight: wt400,
                                                           color: black1111,
                                                         ),
@@ -1305,7 +1305,7 @@ List<String> cityItems =[
                                                       Text(
                                                         order.dsr.toString(),
                                                         style: GoogleFonts.poppins(
-                                                          fontSize: width / 80,
+                                                          fontSize: width / 85,
                                                           fontWeight: wt600,
                                                           color: black1111,
                                                         ),
@@ -1333,7 +1333,7 @@ List<String> cityItems =[
                                                       Text(
                                                         'Floor:',
                                                         style: GoogleFonts.poppins(
-                                                          fontSize: width / 80,
+                                                          fontSize: width / 85,
                                                           fontWeight: wt400,
                                                           color: black1111,
                                                         ),
@@ -1342,7 +1342,7 @@ List<String> cityItems =[
                                                       Text(
                                                         order.floor,
                                                         style: GoogleFonts.poppins(
-                                                          fontSize: width / 80,
+                                                          fontSize: width / 85,
                                                           fontWeight: wt600,
                                                           color: black1111,
                                                         ),
@@ -1369,7 +1369,7 @@ List<String> cityItems =[
                                                       Text(
                                                         'Room',
                                                         style: GoogleFonts.poppins(
-                                                          fontSize: width / 80,
+                                                          fontSize: width / 85,
                                                           fontWeight: wt400,
                                                           color: black1111,
                                                         ),
@@ -1378,7 +1378,7 @@ List<String> cityItems =[
                                                       Text(
                                                         order.roomNumber,
                                                         style: GoogleFonts.poppins(
-                                                          fontSize: width / 80,
+                                                          fontSize: width / 85,
                                                           fontWeight: wt600,
                                                           color: black1111,
                                                         ),
@@ -1405,7 +1405,7 @@ List<String> cityItems =[
                                                       Text(
                                                         'Region:',
                                                         style: GoogleFonts.poppins(
-                                                          fontSize: width / 80,
+                                                          fontSize: width / 85,
                                                           fontWeight: wt400,
                                                           color: black1111,
                                                         ),
@@ -1414,7 +1414,7 @@ List<String> cityItems =[
                                                       Text(
                                                         order.region,
                                                         style: GoogleFonts.poppins(
-                                                          fontSize: width / 80,
+                                                          fontSize: width / 85,
                                                           fontWeight: wt600,
                                                           color: black1111,
                                                         ),
@@ -1437,7 +1437,7 @@ List<String> cityItems =[
                                                       Text(
                                                         'Route:',
                                                         style: GoogleFonts.poppins(
-                                                          fontSize: width / 80,
+                                                          fontSize: width / 85,
                                                           fontWeight: wt400,
                                                           color: black1111,
                                                         ),
@@ -1446,7 +1446,7 @@ List<String> cityItems =[
                                                       Text(
                                                         order.route,
                                                         style: GoogleFonts.poppins(
-                                                          fontSize: width / 80,
+                                                          fontSize: width / 85,
                                                           fontWeight: wt600,
                                                           color: black1111,
                                                         ),
@@ -1469,7 +1469,7 @@ List<String> cityItems =[
                                                   Text('Ordered By',
                                                       style: GoogleFonts.poppins(
                                                           textStyle: TextStyle(
-                                                              fontSize: width / 80,
+                                                              fontSize: width / 85,
                                                               fontWeight: wt400,
                                                               color: grey5454))),
                                                   sizedBoxWT3,

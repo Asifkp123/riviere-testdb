@@ -727,7 +727,7 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                                                 tableCellText(activity.customerCategory ?? "N/A", width, height),
                                                 tableCellText(activity.customerName ?? "N/A", width, height),
                                                 tableCellText(activity.customerId ?? "N/A", width, height),
-                                                tableCellText("+ ${activity.customerPhoneNumber ?? "N/A"}", width, height),
+                                                tableCellText("${activity.customerPhoneNumber[0]}", width, height),
                                                 tableCellText(activity.deliveryDay ?? "N/A", width, height),
                                                 tableCellText(activity.customerBuildingName ?? "N/A", width, height),
                                                 tableCellText(activity.customerFloorNo ?? "N/A", width, height),

@@ -14,11 +14,29 @@ import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_man
 import 'loadMoreForPendingTask.dart';
 
 
-class PendingServiceRequest extends StatelessWidget {
+class PendingServiceRequest extends StatefulWidget {
   PendingServiceRequest({super.key});
 
+  @override
+  State<PendingServiceRequest> createState() => _PendingServiceRequestState();
+}
+
+class _PendingServiceRequestState extends State<PendingServiceRequest> {
   final selectedRouteNotifier = ValueNotifier<String?>(null);
+
   ScrollController verticalScrollCT= ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    // Fetch pending tasks after the first frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<PendingTasksProvider>(context, listen: false)
+          .fetchInitalPendingTasks("SERVICE_REQUEST",context);
+    });
+  }
+
+
   @override
   Widget build(BuildContext context) {
     double screenWidth = MediaQuery.of(context).size.width;
@@ -601,7 +619,7 @@ class PendingServiceRequest extends StatelessWidget {
                                                   ),
                                                 ),
                                               ),
-      
+
                                               SizedBox(
                                                 width: width / 8,
                                                 child: Text(
@@ -643,8 +661,8 @@ class PendingServiceRequest extends StatelessWidget {
                                                     ),
                                                     "Customer type"),
                                               ),
-      
-      
+
+
                                               SizedBox(
                                                 width: width / 10,
                                                 child: Text(
@@ -667,8 +685,8 @@ class PendingServiceRequest extends StatelessWidget {
                                                   ),
                                                 ),
                                               ),
-      
-      
+
+
                                               SizedBox(
                                                 width: width / 9,
                                                 child: Text(
@@ -768,7 +786,7 @@ class PendingServiceRequest extends StatelessWidget {
                                                   ),
                                                 ),
                                               ),
-      
+
                                               SizedBox(
                                                 width: width / 10,
                                                 child: Text(
@@ -780,7 +798,7 @@ class PendingServiceRequest extends StatelessWidget {
                                                   ),
                                                 ),
                                               ),
-      
+
                                               SizedBox(
                                                 width: width / 9,
                                                 child: Row(mainAxisAlignment: MainAxisAlignment.start,
@@ -883,7 +901,7 @@ class PendingServiceRequest extends StatelessWidget {
                                                             tableCellText(activity.customerCategory, width, height),
                                                             tableCellText(activity.customerName, width, height),
                                                             tableCellText(activity.customerId, width, height),
-                                                            tableCellText("+ ${activity.customerPhoneNumber}", width, height),
+                                                            tableCellText("${activity.customerPhoneNumber[0]}", width, height),
                                                             tableCellText(activity.deliveryDay, width, height),
                                                             tableCellText(activity.customerBuildingName, width, height),
                                                             tableCellText(activity.customerFloorNo, width, height),
@@ -894,7 +912,7 @@ class PendingServiceRequest extends StatelessWidget {
                                                             tableCellText(activity.complaintBrief, width, height),
                                                             // tableCellText("-----------", width, height),
                                                             tableCellText(activity.assignedTo, width, height),
-      
+
                                                             ///status
                                                             TableCell(
                                                               child: Container(
@@ -916,9 +934,9 @@ class PendingServiceRequest extends StatelessWidget {
                                                           ],
                                                         );
                                                       }),
-      
+
                                                     );
-      
+
                                                   })),
                                         ),
                                       ],
@@ -927,9 +945,9 @@ class PendingServiceRequest extends StatelessWidget {
                                 }
                             ),
                           ),
-      
+
                           ///pagination
-      
+
                           PaginationForPendingTaskWidget(callType: "SERVICE_REQUEST")
                         ],
                       ),

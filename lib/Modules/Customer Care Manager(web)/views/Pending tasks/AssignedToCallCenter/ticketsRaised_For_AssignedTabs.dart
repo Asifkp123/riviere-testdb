@@ -40,7 +40,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
     // Fetch pending tasks after the first frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<PendingTasksProvider>(context, listen: false)
-          .fetchInitalPendingTasks("TICKET");
+          .fetchInitalPendingTasks("TICKET",context);
     });
   }
 
@@ -969,8 +969,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                             tableCellText(activity.customerCategory, width, height),
                                                             tableCellText(activity.customerName, width, height),
                                                             tableCellText(activity.customerId, width, height),
-                                                            tableCellText("+ ${activity.customerPhoneNumber}", width, height),
-                                                            tableCellText(activity.deliveryDay, width, height),
+                                                            tableCellText(activity.customerPhoneNumber != null && activity.customerPhoneNumber.isNotEmpty ? "+ ${activity.customerPhoneNumber[0]}" : "", width, height),                                                 tableCellText(activity.deliveryDay, width, height),
                                                             tableCellText(activity.customerBuildingName, width, height),
                                                             tableCellText(activity.customerFloorNo, width, height),
                                                             tableCellText(activity.customerRoomNo, width, height),
