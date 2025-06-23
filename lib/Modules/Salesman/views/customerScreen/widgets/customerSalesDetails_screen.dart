@@ -655,13 +655,15 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                               mainAxisAlignment:
                                               MainAxisAlignment.spaceBetween,
                                               children: [
-                                                Text_Widget(
-                                                  text: item.productName,
-                                                  fontSize: font15,
-                                                  fontweight: wt500,
-                                                  color: blue3F9D,
+                                                Expanded(
+                                                  child: Text_Widget(
+                                                    text: item.productName,
+                                                    fontSize: font15,
+                                                    fontweight: wt500,
+                                                    color: blue3F9D,
+                                                  ),
                                                 ),
-                                                const Spacer(),
+                                                // const Spacer(),
                                                 Text_Widget(
                                                   text: item.plans == 'Facility'
                                                       ? '0 AED'

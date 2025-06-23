@@ -12,6 +12,8 @@ class TextFormField2_Widget extends StatelessWidget {
   // final String hintText;
   final String? Function(String?) validator;
   final TextInputType? keyboardType;
+  final  TextCapitalization? textCapitalization;
+
   final double? length;
   final String title;
   final bool? enabled;
@@ -27,6 +29,7 @@ class TextFormField2_Widget extends StatelessWidget {
     // required this.hintText,
     required this.validator,
     this.keyboardType,
+    this.textCapitalization,
     this.length,
     required this.title,
     this.enabled,
@@ -84,7 +87,7 @@ class TextFormField2_Widget extends StatelessWidget {
             controller: controller,
             readOnly: readOnly??false,
             keyboardType: keyboardType ?? TextInputType.name,
-
+            textCapitalization:textCapitalization?? TextCapitalization.none,
             decoration: InputDecoration(
 
               contentPadding: const EdgeInsets.only(bottom: 10, left: 10),

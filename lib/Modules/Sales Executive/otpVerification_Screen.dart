@@ -129,6 +129,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
+                        if (int.tryParse(authProvider.formattedTime) != null &&
+                            int.parse(authProvider.formattedTime) > 0)
                         Text_Widget(
                           text: "Detecting OTP (${authProvider.formattedTime})",
                           fontSize: font14,
