@@ -136,6 +136,17 @@ class HeadCashierRoutes extends StatelessWidget {
                                     ),
                                   ),
                                 ),
+                                SizedBox(
+                                  width: width / 7,
+                                  child: Text(
+                                    "Date",
+                                    style: GoogleFonts.poppins(
+                                      color: black1111,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: width / 110,
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -167,15 +178,26 @@ class HeadCashierRoutes extends StatelessWidget {
                                           2: FixedColumnWidth(width / 6),
                                           3: FixedColumnWidth(width / 8),
                                           4: FixedColumnWidth(width / 6),
+                                          5: FixedColumnWidth(width / 7),
                                         },
                                         children: List.generate(paginatedRoutes.length, (index) {
                                           final route = paginatedRoutes[index];
+                                          String formatDate(DateTime? date) {
+                                            if (date == null) return 'N/A';
+
+                                            String day = date.day.toString().padLeft(2, '0');
+                                            String month = date.month.toString().padLeft(2, '0');
+                                            String year = date.year.toString().substring(2); // Last 2 digits of year
+
+                                            return '$day/$month/$year';
+                                          }
 
                                           return TableRow(
                                             decoration: BoxDecoration(
                                               color: Colors.white,
                                             ),
                                             children: [
+
                                               TableCell(
                                                 child: Container(
                                                   alignment: Alignment.center,
@@ -236,7 +258,7 @@ class HeadCashierRoutes extends StatelessWidget {
                                                   alignment: Alignment.centerLeft,
                                                   height: height / 15,
                                                   child: Padding(
-                                                    padding: EdgeInsets.only(left: width / 30),
+                                                    padding: EdgeInsets.only(left: width / 40),
                                                     child: RichText(
                                                       text: TextSpan(
                                                         children: [
@@ -300,6 +322,21 @@ class HeadCashierRoutes extends StatelessWidget {
                                                       color: black1111,
                                                       fontWeight: FontWeight.w500,
                                                       fontSize: width / 110,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+
+                                              TableCell(
+                                                child: Container(
+                                                  alignment: Alignment.center,
+                                                  height: height / 15,
+                                                  child: Text(
+                                                    formatDate(route.addedDate),
+                                                    style: GoogleFonts.poppins(
+                                                      color: black1111,
+                                                      fontWeight: FontWeight.w400,
+                                                      fontSize: width / 115,
                                                     ),
                                                   ),
                                                 ),

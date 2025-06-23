@@ -354,7 +354,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                       child: TextFormField2_Widget(
                         controller: provider.enquiryCustomerBuildingNumberCt,
                         showMandatoryIcon: true,
-                        readOnly: true,
+                        readOnly: provider.enquiryCustomerBuildingNumberCt.text.isNotEmpty?true:false,
                         title: "Building Number",
                         inputFormatters: [ LengthLimitingTextInputFormatter(10),],
                         validator: (value) {
@@ -606,7 +606,35 @@ const SizedBox(height: 10,),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 6),
+
+                    Consumer<SalesExecutiveProvider>(
+                        builder: (context34,value4,child) {
+                          return TextFormField_Widget(
+                            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                            keyboardType: TextInputType.number,
+                            controller:value4. enquiryCustomerFOCBottleCt,
+                            showMandatoryIcon: false,
+                            title: "FOC Bottles",
+                            onChanged: (String value){
+                              value4.fetchBottlePriceCalculation(value);
+                            },
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter Bottle Count';
+                              }
+                              int? bottleCount = int.tryParse(value);
+                              if (bottleCount == null || bottleCount <= 0) {
+                                return 'Please enter a valid number greater than zero';
+                              }
+                              return null;
+                            },
+                          );
+                        }
+                    ),
+                    const SizedBox(
+                      height: 12,
+                    ),
                     Padding(
                       padding: const EdgeInsets.only(left: 16.0),
                       child: Row(
@@ -1033,7 +1061,7 @@ const SizedBox(height: 10,),
                       children: [
                         Expanded(
                             child:SecondaryButton_Widget(
-                                text: 'Save as Enquiry',
+                                text: 'Save & Request FOC',
                                 onPressed: () {
                                   if (formKey.currentState!.validate()) {
                                     if (loginUserType == "SALESMAN") {
@@ -1041,9 +1069,17 @@ const SizedBox(height: 10,),
                                         String key;
                                         if(fromWhere=="NEW"){
                                           key="EN${DateTime.now().millisecondsSinceEpoch}";
-                                        }else{
+                                        }
+                                        else{
                                           key=enquiryId;
                                         }
+
+                                        int focBottles=int.tryParse(value3.enquiryCustomerFOCBottleCt.text)??0;
+                                        if(focBottles>0){
+                                          print("zzzzzzzzzzzzzzzz");
+                                          value3.requestSendForFocWatchMan(context,userId,userName,userPhone,region,regionId,route,key);
+                                        }
+
                                         value3.isEnquiryLoaderOn();
                                         if(value3.isEnquiryLoading){
                                           value3.addEnquiry(context,
@@ -1054,8 +1090,7 @@ const SizedBox(height: 10,),
                                               userPhone,
                                               key,
                                               'Save',
-                                              fromWhere,);
-                                        }
+                                              fromWhere,);}
                                       } else{
                                         value3.showSnackbar(context, "Please select customer category");
                                       }
@@ -1068,6 +1103,11 @@ const SizedBox(height: 10,),
                                             key="EN${DateTime.now().millisecondsSinceEpoch}";
                                           }else{
                                             key=enquiryId;
+                                          }
+                                          int focBottles=int.tryParse(value3.enquiryCustomerFOCBottleCt.text)??0;
+                                          if(focBottles>0){
+                                            print("zzzzzzzzzzzzzzzz");
+                                            value3.requestSendForFocWatchMan(context,userId,userName,userPhone,region,regionId,route,key);
                                           }
                                           value3.isEnquiryLoaderOn();
                                           if(value3.isEnquiryLoading){

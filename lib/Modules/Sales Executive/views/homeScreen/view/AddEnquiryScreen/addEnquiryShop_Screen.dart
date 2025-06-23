@@ -418,7 +418,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                       child: TextFormField2_Widget(
                         controller: provider.enquiryCustomerBuildingNumberCt,
                         showMandatoryIcon: true,
-                        readOnly: true,
+                        readOnly: provider.enquiryCustomerBuildingNumberCt.text.isNotEmpty?true:false,
                         title: "Building Number",
                         inputFormatters: [ LengthLimitingTextInputFormatter(10),],
                         validator: (value) {

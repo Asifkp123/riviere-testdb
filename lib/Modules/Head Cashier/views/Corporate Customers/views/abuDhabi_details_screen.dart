@@ -101,7 +101,7 @@ Widget buildAbuDhabi(BuildContext context) {
                               ),
                               Text(
                                 bottle != null
-                                    ? '${item.dsr} Bottles'
+                                    ? '${bottle.totalCount} Bottles'
                                     : '0 Bottles',
                                 style: const TextStyle(
                                     fontSize: 14,

@@ -36,12 +36,13 @@ class _SplashScreenForSalesManState extends State<SplashScreenForSalesMan> {
     AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
     Timer(const Duration(seconds: 4), ()  {
       authProviderForSalesMan.fixedOtpChecking();
-      var user = prefs.getString("phoneNumber");
+      String? user = prefs.getString('SM_phoneNumber') ?? prefs.getString('phoneNumber');
       if (user == null) {
         callNextReplacement(const LoginScreenForSalesMan(), context);
-      }else{
+      } else {
         authProviderForSalesMan.userAuthorizedForSalesMan(user, context);
       }
+
     }
     );
   }

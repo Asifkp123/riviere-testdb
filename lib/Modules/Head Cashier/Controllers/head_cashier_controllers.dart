@@ -2,11 +2,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Cashier(Web)/models/credit_settlement_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'dart:html' as html;
+// import 'dart:html' as html;
 import 'package:excel/excel.dart';
+
+import 'HeadCashierMainProvider.dart';
 
 class HeadCashierProvider with ChangeNotifier {
   /// tab for CorporateCustomers
@@ -396,12 +399,12 @@ print(selectedSalesmanId);
   try {
     final bytes = await pdf.save();
     // Save and download logic for web
-    final blob = html.Blob([bytes], 'application/pdf');
-    final url = html.Url.createObjectUrlFromBlob(blob);
-    final anchor = html.AnchorElement(href: url)
-      ..setAttribute("download", "credit_settlements_${DateTime.now().toString()}.pdf")
-      ..click();
-    html.Url.revokeObjectUrl(url);
+    // final blob = html.Blob([bytes], 'application/pdf');
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    // final anchor = html.AnchorElement(href: url)
+    //   ..setAttribute("download", "credit_settlements_${DateTime.now().toString()}.pdf")
+    //   ..click();
+    // html.Url.revokeObjectUrl(url);
   } catch (e) {
     print('Error generating PDF: $e');
   }
@@ -492,7 +495,8 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
       String customerRouteNumber,
       ) async {
     try {
-
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? staffJobRoleC = prefs.getString('staffJobRole');
       isUpdatingPayment = true;
       notifyListeners();
 
@@ -508,11 +512,11 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
         'PAYMENT_STATUS': 'Paid',
         'AMOUNT': amount,
         'PAYMENT_UPDATED_DATE': DateTime.now(),
-        'UPDATED_BY_NAME': staffId,
-        'UPDATED_BY_ID': staffJobRole,
+        'UPDATED_BY_NAME': staffJobRoleC,
+        'UPDATED_BY_ID': staffId,
       };
 
-      if (_selectedIndex == 0 && checkNumberController.text.isNotEmpty) {
+      if (_selectedIndexForPayment == 0 && checkNumberController.text.isNotEmpty) {
         paymentUpdateData['CHECK_NUMBER'] = checkNumberController.text.trim();
       }
       await FirebaseFirestore.instance
@@ -520,10 +524,11 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
           .doc(id)
           .set(paymentUpdateData);
       checkNumberController.clear();
-      _selectedIndex = 0;
+      _selectedIndexForPayment = 0;
     } catch (e) {
       print('Error adding payment: $e');
     } finally {
+      final provider = Provider.of<HeadCashierMainProvider>(context,listen: false);
       isUpdatingPayment = false;
       notifyListeners();
     }
