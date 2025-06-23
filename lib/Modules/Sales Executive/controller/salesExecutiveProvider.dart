@@ -8098,8 +8098,17 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     notifyListeners();
   }
 
-
 }
+
+
+class Region {
+  final String regionId;
+  final String regionName;
+
+  Region({
+    required this.regionId,
+    required this.regionName,
+  });}
   class UpdateButtonState {
     static bool isProcessing = false;
   }
