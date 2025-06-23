@@ -1650,7 +1650,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
           .where("SALES_EXECUTIVE_NAME", isEqualTo: executiverid)
-          .where("TRANSFER_STATUS", isEqualTo: 'Approved')
+          // .where("TRANSFER_STATUS", isEqualTo: 'Approved')
           .where("REGION_ID", isEqualTo: operatorRegionId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
