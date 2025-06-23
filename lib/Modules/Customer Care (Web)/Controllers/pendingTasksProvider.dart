@@ -2282,7 +2282,7 @@ finish(context);
   ValueNotifier<String?> selectedCallTypeNotifier = ValueNotifier<String?>( null);
 
   void callTypeSelection(String category) {
-    print(category);
+    // print(category);
     print("categorycategorycategorycategory");
     switch (category) {
       case "Call Back":
@@ -2321,11 +2321,8 @@ finish(context);
         selectedCallTypeNotifier.value = "SERVICE_REQUEST";
         break;
         case "New Connection":
-        selectedCallTypeNotifier.value = "SERVICE_REQUEST";
+        selectedCallTypeNotifier.value = "NEW_CONNECTION";
         break;
-
-
-
 
       default:
         selectedCallTypeNotifier.value = "UNKNOWN"; // Handle unexpected input

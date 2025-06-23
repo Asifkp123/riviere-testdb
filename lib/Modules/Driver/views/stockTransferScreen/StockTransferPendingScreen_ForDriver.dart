@@ -733,11 +733,11 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                       : SecondaryButton_Widget(
                     text: "Cancel",
                     onPressed: () async {
-                      if (item.addedByType == "Driver") {
-                        await driverProv.cancelRouteTransfer(item.transferId ?? '');
-                      } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
-                        await storeManagerProv.cancelRouteTransfer(item.transferId ?? '');
-                      }
+                      // if (item.addedByType == "Driver") {
+                      //   await driverProv.cancelRouteTransfer(item.transferId ?? '');
+                      // } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                      //   await storeManagerProv.cancelRouteTransfer(item.transferId ?? '');
+                      // }
                       Navigator.pop(context);
                     },
                   ),

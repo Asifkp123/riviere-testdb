@@ -159,18 +159,7 @@ class PaginationProvider extends ChangeNotifier {
     return (totalItems / _itemsPerPage).ceil();
   }
 
-  List<StaffDetailsClass> getPaginatedStaffLists(List<StaffDetailsClass> staffList) {
-    final startIndex = (_currentPage - 1) * _itemsPerPage;
-    final endIndex = startIndex + _itemsPerPage;
 
-    if (startIndex >= staffList.length) {
-      _currentPage = 1;
-      return staffList.take(_itemsPerPage).toList();
-    }
-
-    return staffList.sublist(
-        startIndex, endIndex > staffList.length ? staffList.length : endIndex);
-  }
   List<T> getPaginatedStaffList<T>(List<T> fullList) {
     if (fullList.isEmpty) return [];
 
@@ -188,6 +177,8 @@ class PaginationProvider extends ChangeNotifier {
 
     return fullList.sublist(startIndex, endIndex);
   }
+
+
 
 
 }

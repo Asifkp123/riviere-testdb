@@ -395,7 +395,7 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
     super.dispose();
   }
 
-  
+
 double fiveGallonTotalPrize=0;
   void increaseDepositQuantity() {
     salesPaymentType = [];
@@ -3935,6 +3935,10 @@ loadSalesReport(bool value){
 
   fetchStockTransfer(String regionId) async {
     try {
+      String docId=DateTime.now().millisecondsSinceEpoch.toString();
+      final prefs = await SharedPreferences.getInstance();
+      String? userId = prefs.getString('userId');
+      String? userName = prefs.getString('userName');
        stockTransferSubscription?.cancel();
 
       stockTransferList.clear();
@@ -3950,6 +3954,8 @@ loadSalesReport(bool value){
           .where("REGION_ID", isEqualTo: regionId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('TRANSFER_TO', isEqualTo: "Sales Executive")
+          .where('SALES_EXECUTIVE_NAME', isEqualTo: userName)
           .snapshots()
           .listen((QuerySnapshot querySnapshot) {
 

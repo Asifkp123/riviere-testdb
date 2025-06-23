@@ -38,20 +38,26 @@ final String regionId;
             icon: "assets/finantialManager/dashboard.png",
             label: 'Dashboard',
             selected: sidebarProvider.selectedIndex == 0,
-            onTap: () => sidebarProvider.setSelectedIndex(0),
+            onTap: () {
+              sidebarProvider.setSelectedIndex(0);
+              sidebarProvider.clearDate();
+            }
           ),
           SidebarItem(
             icon: "assets/finantialManager/headcashier.png",
             label: 'Cashiers',
             selected: sidebarProvider.selectedIndex == 1,
-            onTap: () => sidebarProvider.setSelectedIndex(1),
+            onTap: (){
+              sidebarProvider.clearDate();
+              sidebarProvider.setSelectedIndex(1);
+            }
           ),
           SidebarItem(
             icon: "assets/finantialManager/routs.png",
             label: 'Routes',
             selected: sidebarProvider.selectedIndex == 2,
             onTap: () {
-
+              sidebarProvider.clearDate();
               sidebarProvider.fetchHeadCashierRoutesByRegion(
               );
               sidebarProvider.setSelectedIndex(2);
@@ -62,13 +68,17 @@ final String regionId;
             icon: "assets/finantialManager/settlementreport.png",
             label: 'Settlement Report',
             selected: sidebarProvider.selectedIndex == 3,
-            onTap: () => sidebarProvider.setSelectedIndex(3),
+            onTap: (){
+              sidebarProvider.setSelectedIndex(3);
+              sidebarProvider.clearDate();
+            }
           ),
           SidebarItem(
             icon: "assets/finantialManager/creditsettlement.png",
             label: 'Credit Settlement',
             selected: sidebarProvider.selectedIndex == 4,
             onTap: () { sidebarProvider.setSelectedIndex(4);
+              sidebarProvider.clearDate();
             headCashierProvider.getCreditSettlementReport(regionId);
             },
           ),
@@ -78,6 +88,7 @@ final String regionId;
             selected: sidebarProvider.selectedIndex == 5,
             onTap: () {
               print("heeee");
+              sidebarProvider.clearDate();
               DateTime day = DateTime.now();
               DateTime firstDate = DateTime(day.year, day.month, day.day);
               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));

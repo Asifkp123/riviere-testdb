@@ -61,11 +61,18 @@ class ConsumptionHistory_Widget extends StatelessWidget {
               sizedBoxHT5,
               Consumer<CustomerCareWebMainProvider>(
                   builder: (context24,ccMainPro,child) {
+
+                    if(ccMainPro.consumption3List.isEmpty) {
+                      return _buildEmptyState();
+                    }
                   return ListView.builder(
                     itemCount: ccMainPro.consumption3List.length,
                   shrinkWrap: true,
                     itemBuilder: (context32,int index) {
                       var item=ccMainPro.consumption3List[index];
+
+
+
                       return Container(
                         margin: const EdgeInsets.only(left: 10, right: 10,bottom: 12),
                         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
@@ -176,4 +183,34 @@ class ConsumptionHistory_Widget extends StatelessWidget {
       ],
     );
   }
+}
+Widget _buildEmptyState() {
+  return Center(
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+
+      children: [
+
+        SizedBox(
+          height: 50,
+        ),
+        Icon(Icons.assignment_outlined,
+            size: 40, color: grey5454.withOpacity(0.5)),
+        sizedBoxHT10,
+        Text_Widget(
+          text: "No Consumption history found",
+          fontSize: font14,
+          fontweight: wt500,
+          color: grey5454,
+        ),
+        sizedBoxHT5,
+        Text_Widget(
+          text: "This customer has no consumption history yet",
+          fontSize: font12,
+          fontweight: wt400,
+          color: grey5454.withOpacity(0.7),
+        ),
+      ],
+    ),
+  );
 }
