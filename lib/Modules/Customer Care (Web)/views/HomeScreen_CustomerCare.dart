@@ -307,7 +307,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                               ///asif
                                               mainPro.setSelectedCategory('Call Back');
                                               pendingTaskPro. getPendingTasksHeaderCount();
-                                              pendingTaskPro.fetchInitalPendingTasks("CALL_BACK");
+                                              pendingTaskPro.fetchInitalPendingTasks("CALL_BACK",context);
                                               mainPro.setSecondFilter("Tickets Raised",0);
                                               pendingTaskPro.setCallBackAsselectedCallTypeNotifier();
 

@@ -1568,7 +1568,7 @@ notifyListeners();
     ThreeitemfilteractivityLogsList.clear();
     print("fetch staRTT");
     print(userID);
-    try {
+    // try {
       // Query the CUSTOMER_LOGS collection
       final querySnapshot = await FirebaseFirestore.instance
           .collection('CUSTOMER_LOGS')
@@ -1584,12 +1584,13 @@ notifyListeners();
 
       // Notify listeners if this is part of a ChangeNotifier
       notifyListeners();
-    } catch (e) {
-      print('Error fetching last three activity logs: $e');
-      ThreeitemfilteractivityLogsList = [];
-      notifyListeners();
-    }
-    print("fetch ENDED");
+    // }
+    // catch (e) {
+    //   print('Error fetching last three activity logs: $e');
+    //   ThreeitemfilteractivityLogsList = [];
+    //   notifyListeners();
+    // }
+    // print("fetch ENDED");
 
     notifyListeners();
 

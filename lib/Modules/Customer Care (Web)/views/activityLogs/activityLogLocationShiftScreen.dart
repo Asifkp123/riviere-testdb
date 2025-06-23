@@ -684,7 +684,7 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                               tableCellText(activity.customerCategory, width, height),
                                               tableCellText(activity.customerName, width, height),
                                               tableCellText(activity.customerId, width, height),
-                                              tableCellText("+ ${activity.customerPhoneNumber}", width, height),
+                                              tableCellText("${activity.customerPhoneNumber[0]}", width, height),
                                               tableCellText(activity.deliveryDay, width, height),
                                               tableCellText(activity.dsrShift, width, height),
                                               tableCellText(activity.customerRegion, width, height),

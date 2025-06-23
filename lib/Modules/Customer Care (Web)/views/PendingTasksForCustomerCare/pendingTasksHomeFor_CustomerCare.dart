@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCus
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_service_request.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_existing_customer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_new_customer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_onvacations.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_other_calls.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
@@ -20,6 +21,7 @@ import '../../../Customer Care Manager(web)/views/Pending tasks/AssignedToCallCe
 import '../../../Customer Care Manager(web)/views/Pending tasks/AssignedToCallCenter/splitAccount_For_AssignedTabs.dart';
 import '../../../Customer Care Manager(web)/views/Pending tasks/AssignedToCallCenter/ticketsRaised_For_AssignedTabs.dart';
 
+import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/pendingTasksProvider.dart';
 
@@ -191,6 +193,8 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                         //   },
                         // ),
 
+
+
                         SizedBox(width: 5,),
                         mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" ?
                         // Container(
@@ -235,6 +239,10 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                         // )
                         IconDropDown()
                             :SizedBox(),
+
+
+
+
                         SizedBox(width: 5,),
                         Consumer<PendingTasksProvider>(
                             builder: (context,provider,child) {
@@ -756,6 +764,33 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                                 },
                                               ),
 
+
+                                              Consumer2<PendingTasksProvider,CustomerCareWebMainProvider>(
+                                                  builder: (context,care2,val4,child) {
+                                                    print( mProvider.selectedCategoryNotifier.value);
+                                                    print(" mProvider.selectedCategoryNotifier.value");
+                                                    return
+                                                      mProvider.selectedSecondNotifier.value =="Phone Orders"?
+
+
+                                                      buildProductDropdownField(
+                                                      'Products',
+                                                        val4.allProductNames, // List of categories
+                                                        val4.selectedProductName, // ValueNotifier for selected category
+                                                          (value) {
+                                                            // val4.selectedProductName.value = value; // Update selected category
+                                                            val4.selectedProductName.value = value; // Update selected category
+                                                      },
+                                                      110, // Width
+                                                      40, // Height
+                                                      baseFontSize, // Font size
+                                                      16, // Icon size
+                                                    ):SizedBox();
+                                                  }
+                                              )
+
+                                                  // :const SizedBox(),
+
                                               // tabOptions[selectedTabIndex]['label']=="Phone Orders"?
                                               // buildProductDropdownField(
                                               //   'Products',
@@ -1035,6 +1070,26 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                               );
                             }
                         ),
+                        mProvider.selectedSecondNotifier.value=="Tickets Raised"?
+                        // Call the widget
+                        Consumer<CustomerCareWebMainProvider>(
+                            builder: (context,carePro,child) {
+                              return buildComplaintTypeDropdownField(
+                                'Complaint',
+                                carePro.complaintTypes, // List of ComplaintType objects
+                                  carePro.selectedComplaintType, // ValueNotifier for selected complaint type
+                                    (value) {
+                                  carePro.selectedComplaintType.value = value; // Update selected complaint type
+                                },
+                                110, // Width
+                                40, // Height
+                                baseFontSize, // Font size
+                                baseIconSize, // Icon size
+                              );
+                            }
+                        ):SizedBox(),
+                        SizedBox(width: 5,),
+
                         Row(
                           children: [
                             // sizedBoxWT5,
@@ -1045,7 +1100,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                               ),
                               onPressed: () {
-                                carePro.fetchInitalPendingTasks( carePro.selectedCallTypeNotifier.value!);
+                                carePro.fetchInitalPendingTasks( carePro.selectedCallTypeNotifier.value! ,context);
                               },
                               child: Container(
                                 width: 80,
@@ -1077,7 +1132,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                               ),
                               onPressed: () {
                                 try {
-                                  carePro.resetAndFetchPendingTaskProvider( carePro.selectedCallTypeNotifier.value!);
+                                  carePro.resetAndFetchPendingTaskProvider( carePro.selectedCallTypeNotifier.value!,context);
                                 } catch (e, stack) {
                                   print('Error in resetPendingFilters: $e\n$stack');
                                 }
@@ -1174,8 +1229,13 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
         return PendingTaskOnvacations();
       case 'Existing Customer':
         return PendingTaskExistingCustomer();
-      case 'Split Account':
-        return splitAccountForAssignedTabs(context);
+           case 'New Customer':
+        return PendingTaskNewCustomer();
+
+
+
+      // case 'Split Account':
+      //   return splitAccountForAssignedTabs(context);
       case 'Other':
         return PendingTaskOtherCalls();
       case 'Service Request':
@@ -1610,9 +1670,9 @@ class _IconDropDownState extends State<IconDropDown> {
       'Image': 'assets/icons/ticketRaiseBlackColor.png',
       'tab': 'TICKET',
       'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchTicketCounts();
-        carePro.fetchInitalActivities("TICKET");
+        // carePro.fetchActivityRegions();
+        // carePro.fetchTicketCounts();
+        // carePro.fetchInitalActivities("TICKET");
       },
     },
     {
@@ -1620,8 +1680,8 @@ class _IconDropDownState extends State<IconDropDown> {
       'Image': 'assets/icons/phoneoRDERbLACKcOLOR.png',
       'tab': 'PHONEORDER',
       'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("PHONEORDER");
+        // carePro.fetchActivityRegions();
+        // carePro.fetchInitalActivities("PHONEORDER");
       },
     },
     {
@@ -1629,8 +1689,8 @@ class _IconDropDownState extends State<IconDropDown> {
       'Image': 'assets/icons/locationShiftedBlbColor.jpg',
       'tab': 'SHIFT_LOCATION',
       'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("SHIFT_LOCATION");
+        // carePro.fetchActivityRegions();
+        // carePro.fetchInitalActivities("SHIFT_LOCATION");
       },
     },
     {
@@ -1638,8 +1698,8 @@ class _IconDropDownState extends State<IconDropDown> {
       'Image': 'assets/icons/onVactionBlkColor.jpg',
       'tab': 'MARK VACATION',
       'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("MARK VACATION");
+        // carePro.fetchActivityRegions();
+        // carePro.fetchInitalActivities("MARK VACATION");
       },
     },
     {
@@ -1647,8 +1707,8 @@ class _IconDropDownState extends State<IconDropDown> {
       'Image': 'assets/icons/otherIconBlkColor.png',
       'tab': 'OTHERCALL',
       'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("OTHERCALL");
+        // carePro.fetchActivityRegions();
+        // carePro.fetchInitalActivities("OTHERCALL");
       },
     },
     {
@@ -1656,8 +1716,8 @@ class _IconDropDownState extends State<IconDropDown> {
       'Image': 'assets/icons/newCusBlkColor.jpg',
       'tab': 'NEW CUSTOMER',
       'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("NEW CUSTOMER");
+        // carePro.fetchActivityRegions();
+        // carePro.fetchInitalActivities("NEW CUSTOMER");
       },
     },
     {
@@ -1666,8 +1726,8 @@ class _IconDropDownState extends State<IconDropDown> {
       'tab': 'EXISTING CUSTOMER',
 
       'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("EXISTING CUSTOMER");
+        // carePro.fetchActivityRegions();
+        // carePro.fetchInitalActivities("EXISTING CUSTOMER");
       },
     },
     {
@@ -1675,8 +1735,8 @@ class _IconDropDownState extends State<IconDropDown> {
       'Image':'assets/icons/serviceBlKcOLORIcons.jpg',
       'tab': 'SERVICE_REQUEST',
       'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("SERVICE_REQUEST");
+        // carePro.fetchActivityRegions();
+        // carePro.fetchInitalActivities("SERVICE_REQUEST");
       },
     },
     {
@@ -1684,8 +1744,8 @@ class _IconDropDownState extends State<IconDropDown> {
       'Image': 'assets/icons/newCustomerBlkColor.png',
       'tab': 'NEW_CONNECTION',
       'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.fetchInitalActivities("NEW_CONNECTION");
+        // carePro.fetchActivityRegions();
+        // carePro.fetchInitalActivities("NEW_CONNECTION");
       },
     },
   ];
@@ -1698,7 +1758,7 @@ class _IconDropDownState extends State<IconDropDown> {
 
     return Container(
       height: 40,
-      width: 165,
+      width: 180,
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         border: Border.all(color: Colors.grey.shade400),
@@ -1771,6 +1831,8 @@ class _IconDropDownState extends State<IconDropDown> {
                 mProvider.selectedTabIndex = newIndex; // Update provider
                 mProvider.setSecondFilter(tabOptions[newIndex]['label'], newIndex);
                 carepro.callTypeSelection(tabOptions[newIndex]['label']);
+                // mainPro.setSecondFilter("Tickets Raised",0);
+
               });
             }
           },
@@ -1795,7 +1857,7 @@ class _CallBackIconAlertState extends State<CallBackIconAlert> {
 
     return Container(
       height: 40,
-      width: 180,
+      width: 220,
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         border: Border.all(color: Colors.grey.shade400),

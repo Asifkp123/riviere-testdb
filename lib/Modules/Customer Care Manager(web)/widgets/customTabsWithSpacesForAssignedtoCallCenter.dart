@@ -310,28 +310,28 @@ void _handleTabClick(BuildContext context, int index) {
 
   switch (index) {
     case 0:
-      pendingTasksProvider.fetchInitalPendingTasks("TICKET");
+      pendingTasksProvider.fetchInitalPendingTasks("TICKET",context);
       break;
     case 1:
-      pendingTasksProvider.fetchInitalPendingTasks("PHONEORDER");
+      pendingTasksProvider.fetchInitalPendingTasks("PHONEORDER",context);
       break;
     case 2:
-      pendingTasksProvider.fetchInitalPendingTasks("SHIFT_LOCATION");
+      pendingTasksProvider.fetchInitalPendingTasks("SHIFT_LOCATION",context);
       break;
     case 3:
-      pendingTasksProvider.fetchInitalPendingTasks("MARK VACATION");
+      pendingTasksProvider.fetchInitalPendingTasks("MARK VACATION",context);
       break;
     case 4:
-      pendingTasksProvider.fetchInitalPendingTasks("EXISTING CUSTOMER");
+      pendingTasksProvider.fetchInitalPendingTasks("EXISTING CUSTOMER",context);
       break;
     case 5:
-      pendingTasksProvider.fetchInitalPendingTasks("SPLIT ACCOUNT");
+      pendingTasksProvider.fetchInitalPendingTasks("SPLIT ACCOUNT",context);
       break;
     case 6:
-      pendingTasksProvider.fetchInitalPendingTasks("OTHERCALL");
+      pendingTasksProvider.fetchInitalPendingTasks("OTHERCALL",context);
       break;
     case 7:
-      pendingTasksProvider.fetchInitalPendingTasks("SERVICE_REQUEST");
+      pendingTasksProvider.fetchInitalPendingTasks("SERVICE_REQUEST",context);
       break;
     default:
       print("Invalid index");
