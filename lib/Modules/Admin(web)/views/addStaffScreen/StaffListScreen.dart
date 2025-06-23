@@ -243,139 +243,68 @@ class StaffListPage extends StatelessWidget {
               ),
             ),
             Consumer<AdminProvider>(
-              builder: (context2, value2, child) {
-                return Consumer<AdminProvider>(
-                  builder: (context1, value1, child) {
-                    return Container(
-                      padding: EdgeInsets.symmetric(horizontal: 10),
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                      ),
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            // "All" Button (Default Selected First Time)
-                            Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: GestureDetector(
-                                onTap: () {
-                                  // value2. clearRegionSelection();
-                                  provider.setSelectedEmployee("All");
-                                },
-                                child: Container(
-                                  padding: EdgeInsets.symmetric(
-                                      horizontal: 15, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(30),
-                                    border: Border.all(
-                                        color: provider.selectedEmployee ==
-                                                    null ||
-                                                provider.selectedEmployee ==
-                                                    "All"
-                                            ? blue3F9D
-                                            : Colors.grey,
-                                        width: 1),
-                                    color: provider.selectedEmployee ==
-                                                null ||
-                                            provider.selectedEmployee == "All"
-                                        ? blue3F9D
-                                        : Colors.white,
-                                  ),
-                                  child: Center(
-                                    child: Row(
-                                      children: [
-                                        Text(
-                                          "All",
-                                          style: TextStyle(
-                                            color: provider.selectedEmployee ==
-                                                        null ||
-                                                    provider.selectedEmployee ==
-                                                        "All"
-                                                ? Colors.white
-                                                : Colors.black,
-                                          ),
-                                        ),
-                                        Container(
-                                          margin: EdgeInsets.only(left: 10),
-                                          decoration: BoxDecoration(
-                                              color: Colors.white24,
-                                              borderRadius:
-                                                  BorderRadius.circular(15)),
-                                          padding: EdgeInsets.symmetric(
-                                              vertical: 3, horizontal: 8),
-                                          child: Center(
-                                            child: Text(
-                                              value2
-                                                  .totalStaffDocCount
-                                                  .toString(), // Staff count
-                                              style: TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 12),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
+              builder: (context, adminValue, child) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: const BoxDecoration(color: whiteFFFF),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
 
-                            ...value1.jobRollModelList
-                                .where((jobRole) => jobRole.jobRollTitle.toLowerCase() != "all")
-                                .map((jobRole) {
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: GestureDetector(
-                                  onTap: () async {
-                                    value2.setSelectedEmployee(jobRole.jobRollTitle);
-                                    final selectedRegionName = value2.selectedRegion;
-                                    final regionId = selectedRegionName.isEmpty
-                                        ? null
-                                        : value2.getRegionIdByNames(selectedRegionName);
+                        _buildRoleTab(
+                          title: "All",
+                          isSelected: adminValue.selectedEmployee == "All",
+                          count: adminValue.totalStaffDocCount, // ✅ here
+                          onTap: () async {
+                            adminValue.setSelectedEmployee("All");
 
-                                    await value2.fetchStaffDetails(
-                                      staffRole: jobRole.jobRollTitle,
-                                      regionId: regionId,
-                                    );
+                            final selectedRegionName = adminValue.selectedRegion;
+                            final regionId = selectedRegionName.isEmpty
+                                ? null
+                                : adminValue.getRegionIdByNames(selectedRegionName);
 
-                                  },
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      border: Border.all(
-                                        color: provider.selectedEmployee == jobRole.jobRollTitle
-                                            ? blue3F9D
-                                            : Colors.grey,
-                                        width: 1,
-                                      ),
-                                      color: provider.selectedEmployee == jobRole.jobRollTitle
-                                          ? blue3F9D
-                                          : Colors.white,
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                        jobRole.jobRollTitle,
-                                        style: TextStyle(
-                                          color: provider.selectedEmployee == jobRole.jobRollTitle
-                                              ? Colors.white
-                                              : Colors.black,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-
-
-                          ],
+                            await adminValue.fetchStaffDetails(
+                              staffRole: null,
+                              regionId: regionId,
+                            );
+                          },
                         ),
-                      ),
-                    );
-                  },
+
+
+                        ...adminValue.jobRollModelList
+                            .where((jobRole) => jobRole.jobRollTitle.toLowerCase() != "all")
+                            .map((jobRole) {
+                          final isSelected = adminValue.selectedEmployee == jobRole.jobRollTitle;
+
+                          final count = isSelected
+                              ? adminValue.addStaffDetailsList
+                              .where((e) => e.staffJobRole == jobRole.jobRollTitle)
+                              .length
+                              : 0;
+
+                          return _buildRoleTab(
+                            title: jobRole.jobRollTitle,
+                            isSelected: isSelected,
+                            count: count,
+                            onTap: () async {
+                              adminValue.setSelectedEmployee(jobRole.jobRollTitle);
+
+                              final selectedRegionName = adminValue.selectedRegion;
+                              final regionId = selectedRegionName.isEmpty
+                                  ? null
+                                  : adminValue.getRegionIdByNames(selectedRegionName);
+
+                              await adminValue.fetchStaffDetails(
+                                staffRole: jobRole.jobRollTitle,
+                                regionId: regionId,
+                              );
+                            },
+                          );
+                        }).toList(),
+                      ],
+                    ),
+                  ),
                 );
               },
             ),
@@ -828,7 +757,7 @@ class StaffListPage extends StatelessWidget {
                 },
               ),
             ),
-            staffPaginationRow(context, adminValue,''),
+      adminValue.isLoadingRoutes?SizedBox():staffPaginationRow(context, adminValue,''),
 
             // getContentForEmployee(context)
           ],
@@ -974,3 +903,54 @@ Widget buildTextField(
     ],
   );
 }
+Widget _buildRoleTab({
+  required String title,
+  required bool isSelected,
+  required int count,
+  required VoidCallback onTap,
+}) {
+  return Padding(
+    padding: const EdgeInsets.only(right: 8),
+    child: GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(
+            color: isSelected ? blue3F9D : Colors.grey,
+            width: 1,
+          ),
+          color: isSelected ? blue3F9D : Colors.white,
+        ),
+        child: Row(
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                color: isSelected ? Colors.white : Colors.black,
+              ),
+            ),
+            if (isSelected && count > 0) // ✅ Only show count when selected and > 0
+              Container(
+                margin: const EdgeInsets.only(left: 10),
+                padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Text(
+                  count.toString(),
+                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+
+
+
