@@ -202,6 +202,7 @@ class BottomNavigation extends StatelessWidget {
                                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                             value.fetchEnquiries(userId,"SAVED",regionId,value.salesExecutiveRouteList[index],firstDate,endDate);
+
                                           }else{
                                             value.clearCustomerSearch();
                                             mainPro.updateCustomersScreenTab('My Referrals');
@@ -285,8 +286,15 @@ class BottomNavigation extends StatelessWidget {
                       mainPro.onItemTapped(index);
                       switch(index){
                         case 0:
+                          mainPro.updateTabHome('Enquiries');
                           saleExPro.clearCalenderController();
                           saleExPro.fetchNotificationForSalesExecutive(regionId,saleExPro.selectedRoute);
+                          provider.datePickerController.text= DateFormat('dd-MM-yyyy').format(DateTime.now());
+                          DateTime day = DateTime.now();
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                          saleExPro.fetchEnquiries(userId,"SAVED",regionId,saleExPro.salesExecutiveRouteList[saleExPro.selectedHomeRouteIndex],firstDate,endDate);
+
                           break;
                           case 1:
                             saleExHomePro.notifyDateCt();

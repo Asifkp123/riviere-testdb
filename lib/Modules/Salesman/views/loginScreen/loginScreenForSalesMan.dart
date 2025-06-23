@@ -102,7 +102,7 @@ class LoginScreenForSalesMan extends StatelessWidget {
                   ),
                 ),
                 inputFormatters: [
-                  LengthLimitingTextInputFormatter(10),
+                  // LengthLimitingTextInputFormatter(10),
                 ],
               ),
             ),

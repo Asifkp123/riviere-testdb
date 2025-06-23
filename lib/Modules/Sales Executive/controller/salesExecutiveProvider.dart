@@ -66,14 +66,13 @@ class SalesExecutiveProvider with ChangeNotifier {
   int salesMiniWaterDispenser = 0;
   int salesManualPamp = 0;
   int salesTissueDoublePly = 0;
-  int numberBottlesFOC = 0;
+  // int numberBottlesFOC = 0;
 
   Set<int> selectedManualCoupons = {};
   Set<int> selectedDigitalCoupons = {};
 
   TextEditingController watchmanFocRemarkCt = TextEditingController();
 clearSalesDetailsControllers(){
-  numberBottlesFOC=0;
   checkGrandAmountEqual=false;
   isContinueEnquiry=false;
   isExpanded = false;
@@ -85,60 +84,70 @@ clearSalesDetailsControllers(){
 }
 
 bool isFocRequestSuccess=false;
-requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,String addedPhone,String region,String regionId,String route,String customerId){
+requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,String addedPhone,String region,String regionId,String route,String customerId) async {
   print(customerId+"idsssssssssssssssssssssssssss");
-  String key = "FR${DateTime.now().millisecondsSinceEpoch}";
-  HashMap<String, Object> focMap = HashMap();
-  focMap["REQUEST_DATE"]=DateTime.now();
-  focMap["REQUEST_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
-  focMap["REMARKS"]=watchmanFocRemarkCt.text;
-  focMap["NUMBER_OF_BOTTLES"]=numberBottlesFOC;
-  focMap["REGION"]=region;
-  focMap["REGION_ID"]=regionId;
-  focMap["ROUTE_NUMBER"]=route;
-  focMap["CUSTOMER_ID"]=customerId;
-  focMap["ADDED_BY"]=addedId;
-  focMap["ADDED_BY_NAME"]=addedName;
-  focMap["ADDED_BY_PHONE"]=addedPhone;
-  focMap["STATUS"]="PENDING";
-  focMap["EMAIL_ID"]=enquiryCustomerEmailCt.text;
-  focMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
-  focMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
-  focMap["SAME_AS_MOBILE"]=isSameAsMobile;
-  if(isSameAsMobile){
-    focMap["WHATSAPP_NUMBER"]=enquiryCustomerPhoneCt.text;
+
+  final query =await  db.collection("FOC_REQUESTS").where("CUSTOMER_ID",isEqualTo: customerId).get();
+  if(query.docs.isNotEmpty){
+    db.collection("FOC_REQUESTS").doc(query.docs.first.id).set({"NUMBER_OF_BOTTLES":int.parse(enquiryCustomerFOCBottleCt.text)},SetOptions(merge: true));
+
   }else{
-    focMap["WHATSAPP_NUMBER"]=enquiryCustomerWhatsappCt.text;
+    String key = "FR${DateTime.now().millisecondsSinceEpoch}";
+    HashMap<String, Object> focMap = HashMap();
+    focMap["REQUEST_DATE"]=DateTime.now();
+    focMap["REQUEST_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
+    focMap["REMARKS"]=watchmanFocRemarkCt.text;
+    focMap["NUMBER_OF_BOTTLES"]=int.parse(enquiryCustomerFOCBottleCt.text);
+    focMap["REGION"]=region;
+    focMap["REGION_ID"]=regionId;
+    focMap["ROUTE_NUMBER"]=route;
+    focMap["CUSTOMER_ID"]=customerId;
+    focMap["ADDED_BY"]=addedId;
+    focMap["ADDED_BY_NAME"]=addedName;
+    focMap["ADDED_BY_PHONE"]=addedPhone;
+    focMap["STATUS"]="PENDING";
+    focMap["EMAIL_ID"]=enquiryCustomerEmailCt.text;
+    focMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
+    focMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
+    focMap["SAME_AS_MOBILE"]=isSameAsMobile;
+    if(isSameAsMobile){
+      focMap["WHATSAPP_NUMBER"]=enquiryCustomerPhoneCt.text;
+    }else{
+      focMap["WHATSAPP_NUMBER"]=enquiryCustomerWhatsappCt.text;
+    }
+    focMap["STREET_NAME"]=enquiryCustomerStreetCt.text;
+    focMap["MAIN_ROAD"]=enquiryCustomerMainRoadCt.text;
+    focMap["LAND_MARK"]=enquiryCustomerLandmarkCt.text;
+    focMap["BUILDING_NAME"]=enquiryCustomerBuildingNameCt.text;
+    focMap["BUILDING_NAME_SEARCH"]=enquiryCustomerBuildingNameCt.text.toLowerCase();
+    focMap["BUILDING_NUMBER"]=enquiryCustomerBuildingNumberCt.text;
+    focMap["SECTION"]=enquiryCustomerBuildingSectionCt.text;
+    focMap["LOCATION"]=enquiryCustomerLocationCt.text;
+    focMap["BUILDING_ID"]=enquiryCustomerBuildingIdCt.text;
+    focMap["REQUIRED_BOTTLES"]=enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text);
+    focMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
+    focMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.toLowerCase();
+    focMap["DND_STATUS"]=enquiryDndStatus?"YES":"NO";
+    focMap["VACATION_STATUS"]="NO";
+    focMap["REMARKS"]=enquiryCustomerRemarkCt.text;
+    focMap["DELIVERY_DAY"]=enquiryCustomerDeliveryDayCt.text;
+    focMap["LOCATION"]=enquiryCustomerLocationCt.text;
+    focMap["CUSTOMER_PRICE"]=waterPrice;
+    focMap["CURRENT_WEEKLY_CONSUMPTION"]=enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text):0;
+    focMap["CURRENT_PRIZE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
+    focMap["LATITUDE"]=enquiryBuildingLocationLatitude;
+    focMap["LONGITUDE"]=enquiryBuildingLocationLongitude;
+    focMap["BUILDING_LOCATION"]=enquiryCustomerBuildingLocationCt.text;
+    focMap["CURRENT_SUPPLIER"]=enquiryCustomerCurrentSupplierCt.text;
+    focMap["FOLLOW_UP_DATE"]=enquiryFollowUpDate;
+    focMap["FOLLOW_UP_DATE_MILLIS"]=enquiryFollowUpDate.millisecondsSinceEpoch;
+    focMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
+    db.collection("FOC_REQUESTS").doc(key).set(focMap);
+    // showSuccessSnackBar(context, 'FOC bottle request sent successfully');
+    isFocRequestSuccess=true;
+    notifyListeners();
   }
-  focMap["STREET_NAME"]=enquiryCustomerStreetCt.text;
-  focMap["MAIN_ROAD"]=enquiryCustomerMainRoadCt.text;
-  focMap["LAND_MARK"]=enquiryCustomerLandmarkCt.text;
-  focMap["BUILDING_NAME"]=enquiryCustomerBuildingNameCt.text;
-  focMap["BUILDING_NAME_SEARCH"]=enquiryCustomerBuildingNameCt.text.toLowerCase();
-  focMap["BUILDING_NUMBER"]=enquiryCustomerBuildingNumberCt.text;
-  focMap["BUILDING_ID"]=enquiryCustomerBuildingIdCt.text;
-  focMap["REQUIRED_BOTTLES"]=enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text);
-  focMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
-  focMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.toLowerCase();
-  focMap["DND_STATUS"]=enquiryDndStatus?"YES":"NO";
-  focMap["VACATION_STATUS"]="NO";
-  focMap["REMARKS"]=enquiryCustomerRemarkCt.text;
-  focMap["DELIVERY_DAY"]=enquiryCustomerDeliveryDayCt.text;
-  focMap["LOCATION"]=enquiryCustomerLocationCt.text;
-  focMap["CUSTOMER_PRICE"]=waterPrice;
-  focMap["CURRENT_WEEKLY_CONSUMPTION"]=enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text):0;
-  focMap["CURRENT_PRIZE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
-  focMap["LATITUDE"]=enquiryBuildingLocationLatitude;
-  focMap["LONGITUDE"]=enquiryBuildingLocationLongitude;
-  focMap["BUILDING_LOCATION"]=enquiryCustomerBuildingLocationCt.text;
-  focMap["CURRENT_SUPPLIER"]=enquiryCustomerCurrentSupplierCt.text;
-  focMap["FOLLOW_UP_DATE"]=enquiryFollowUpDate;
-  focMap["FOLLOW_UP_DATE_MILLIS"]=enquiryFollowUpDate.millisecondsSinceEpoch;
-  focMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
-  db.collection("FOC_REQUESTS").doc(key).set(focMap);
-  showSuccessSnackBar(context, 'FOC bottle request sent successfully');
-  isFocRequestSuccess=true;
-  notifyListeners();
+
 
 }
 
@@ -147,15 +156,6 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
     notifyListeners();
   }
 
-  void incrementBottlesFOC() {
-    numberBottlesFOC++;
-    notifyListeners();
-  }
-
-  void decrementBottlesFOC() {
-    if (numberBottlesFOC > 0) numberBottlesFOC--;
-    notifyListeners();
-  }
 
   void addSelectedAccessory(int index) {
     if (!selectedAccessories.contains(index)) {
@@ -812,6 +812,7 @@ fetchCustomerCategory(){
   TextEditingController enquiryCustomerFloorCt = TextEditingController();
   TextEditingController enquiryCustomerRoomNumberCt = TextEditingController();
   TextEditingController enquiryCustomerRequiredBottleCt = TextEditingController();
+  TextEditingController enquiryCustomerFOCBottleCt = TextEditingController();
   TextEditingController enquiryCustomerCreditLimitCt = TextEditingController();
   TextEditingController enquiryCustomerNoOfDispenserCt = TextEditingController();
   TextEditingController enquiryCustomerRemarkCt = TextEditingController();
@@ -998,6 +999,7 @@ if(addedType=="Continue"){
     enquiryMap["BUILDING_NAME"]=enquiryCustomerBuildingNameCt.text;
     enquiryMap["BUILDING_NAME_SEARCH"]=enquiryCustomerBuildingNameCt.text.toLowerCase();
     enquiryMap["BUILDING_NUMBER"]=enquiryCustomerBuildingNumberCt.text;
+    enquiryMap["SECTION"]=enquiryCustomerBuildingSectionCt.text;
     enquiryMap["BUILDING_ID"]=enquiryCustomerBuildingIdCt.text;
     enquiryMap["REQUIRED_BOTTLES"]=enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text);
     enquiryMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
@@ -1062,11 +1064,15 @@ if(addedType=="Continue"){
         enquiryMap["CREDIT_LIMIT"]=enquiryCustomerCreditLimitCt.text;
         enquiryMap["PAYMENT_MODE"]=paymentMode;
         enquiryMap["PAYMENT_TERM"]=paymentTerm;
+        enquiryMap["HEAD_CASHIER_APPROVAL"]="PENDING";
         break;
       case "Shop":
         enquiryMap["AUTHORITY_NAME"]=enquiryCustomerAuthorityNameCt.text;
         enquiryMap["DESIGNATION"]=enquiryCustomerDesignationCt.text;
         enquiryMap["STAFF_PHONE"]=enquiryCustomerStaffPhoneCt.text;
+      case "Watchman":
+        enquiryMap["NUMBER_OF_FOC_BOTTLES"]=int.parse(enquiryCustomerFOCBottleCt.text);
+        break;
         break;
       default:
         break;
@@ -1110,6 +1116,7 @@ if(addedType=="Continue"){
       customerMap["BUILDING_NAME"] = enquiryCustomerBuildingNameCt.text;
       customerMap["BUILDING_NAME_SEARCH"] = enquiryCustomerBuildingNameCt.text.toLowerCase();
       customerMap["BUILDING_NUMBER"] = enquiryCustomerBuildingNumberCt.text;
+      customerMap["SECTION"] = enquiryCustomerBuildingSectionCt.text;
       customerMap["BUILDING_ID"]=enquiryCustomerBuildingIdCt.text;
       customerMap["REQUIRED_BOTTLES"] = enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text);
       customerMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
@@ -1149,6 +1156,8 @@ if(addedType=="Continue"){
         addMap["BUILDING_NAME"] =enquiryCustomerBuildingNameCt.text;
         addMap["BUILDING_NUMBER"] =enquiryCustomerBuildingNumberCt.text;
         addMap["BUILDING_ID"]=enquiryCustomerBuildingIdCt.text;
+        addMap["SECTION"]=enquiryCustomerBuildingSectionCt.text;
+        addMap["LOCATION"]=enquiryCustomerLocationCt.text;
         addMap["REGION"] =region;
         addMap["REGION_ID"] =regionId;
         addMap["ROUTE_NUMBER"] =route;
@@ -1173,6 +1182,8 @@ if(addedType=="Continue"){
         addMap["BUILDING_NAME"] =enquiryCustomerBuildingNameCt.text;
         addMap["BUILDING_ID"] =enquiryCustomerBuildingIdCt.text;
         addMap["BUILDING_NUMBER"] =enquiryCustomerBuildingNumberCt.text;
+        addMap["SECTION"] =enquiryCustomerBuildingSectionCt.text;
+        addMap["LOCATION"] =enquiryCustomerLocationCt.text;
         addMap["REGION"] =region;
         addMap["REGION_ID"] =regionId;
         addMap["ROUTE_NUMBER"] =route;
@@ -1312,6 +1323,7 @@ if(fromWhere == "NEW"){
       customerMap["BUILDING_NAME_SEARCH"] = enquiryCustomerBuildingNameCt.text.toLowerCase();
       customerMap["BUILDING_NUMBER"] = enquiryCustomerBuildingNumberCt.text;
       customerMap["BUILDING_ID"]=enquiryCustomerBuildingIdCt.text;
+      customerMap["SECTION"]=enquiryCustomerBuildingSectionCt.text;
       customerMap["REQUIRED_BOTTLES"] = enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text);
       customerMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
       customerMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.toLowerCase();
@@ -1350,6 +1362,8 @@ if(fromWhere == "NEW"){
         addMap["BUILDING_NAME"] =enquiryCustomerBuildingNameCt.text;
         addMap["BUILDING_NUMBER"] =enquiryCustomerBuildingNumberCt.text;
         addMap["BUILDING_ID"]=enquiryCustomerBuildingIdCt.text;
+        addMap["SECTION"]=enquiryCustomerBuildingSectionCt.text;
+        addMap["LOCATION"]=enquiryCustomerLocationCt.text;
         addMap["REGION"] =region;
         addMap["REGION_ID"] =regionId;
         addMap["ROUTE_NUMBER"] =route;
@@ -1373,6 +1387,8 @@ if(fromWhere == "NEW"){
         addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
         addMap["BUILDING_NAME"] =enquiryCustomerBuildingNameCt.text;
         addMap["BUILDING_ID"] =enquiryCustomerBuildingIdCt.text;
+        addMap["SECTION"] =enquiryCustomerBuildingSectionCt.text;
+        addMap["LOCATION"] =enquiryCustomerLocationCt.text;
         addMap["BUILDING_NUMBER"] =enquiryCustomerBuildingNumberCt.text;
         addMap["REGION"] =region;
         addMap["REGION_ID"] =regionId;
@@ -1465,6 +1481,7 @@ if(fromWhere == "NEW"){
     enquiryMap["BUILDING_NAME"]=enquiryCustomerBuildingNameCt.text;
     enquiryMap["BUILDING_NUMBER"]=enquiryCustomerBuildingNumberCt.text;
     enquiryMap["BUILDING_ID"]=enquiryCustomerBuildingIdCt.text;
+    enquiryMap["SECTION"]=enquiryCustomerBuildingSectionCt.text;
     enquiryMap["REQUIRED_BOTTLES"]=enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text);
     enquiryMap["FLOOR"]=enquiryCustomerFloorCt.text;
     enquiryMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text;
@@ -1578,6 +1595,7 @@ if(fromWhere == "NEW"){
       customerMap["BUILDING_NAME_SEARCH"] = enquiryCustomerBuildingNameCt.text.toLowerCase();
       customerMap["BUILDING_NUMBER"] = enquiryCustomerBuildingNumberCt.text;
       customerMap["BUILDING_ID"]=enquiryCustomerBuildingIdCt.text;
+      customerMap["SECTION"]=enquiryCustomerBuildingSectionCt.text;
       customerMap["REQUIRED_BOTTLES"] = enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text);
       customerMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
       customerMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.toLowerCase();
@@ -1616,6 +1634,8 @@ if(fromWhere == "NEW"){
         addMap["BUILDING_NAME"] =enquiryCustomerBuildingNameCt.text;
         addMap["BUILDING_NUMBER"] =enquiryCustomerBuildingNumberCt.text;
         addMap["BUILDING_ID"]=enquiryCustomerBuildingIdCt.text;
+        addMap["SECTION"]=enquiryCustomerBuildingSectionCt.text;
+        addMap["LOCATION"]=enquiryCustomerLocationCt.text;
         addMap["REGION"] =region;
         addMap["REGION_ID"] =regionId;
         addMap["ROUTE_NUMBER"] =route;
@@ -1639,6 +1659,8 @@ if(fromWhere == "NEW"){
         addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
         addMap["BUILDING_NAME"] =enquiryCustomerBuildingNameCt.text;
         addMap["BUILDING_ID"] =enquiryCustomerBuildingIdCt.text;
+        addMap["SECTION"] =enquiryCustomerBuildingSectionCt.text;
+        addMap["LOCATION"] =enquiryCustomerLocationCt.text;
         addMap["BUILDING_NUMBER"] =enquiryCustomerBuildingNumberCt.text;
         addMap["REGION"] =region;
         addMap["REGION_ID"] =regionId;
@@ -1744,6 +1766,7 @@ if(fromWhere == "NEW"){
     enquiryCustomerBuildingNameCt.text = customerDetails.buildingName;
     enquiryCustomerBuildingNumberCt.text = customerDetails.roomNumber;
     enquiryCustomerBuildingIdCt.text = customerDetails.buildingId;
+    enquiryCustomerBuildingSectionCt.text = customerDetails.section??"";
     enquiryCustomerStreetCt.text = customerDetails.streetName;
     enquiryCustomerMainRoadCt.text = customerDetails.mainRoad;
     enquiryCustomerLandmarkCt.text = customerDetails.landMark;
@@ -1793,6 +1816,9 @@ if(fromWhere == "NEW"){
       enquiryCustomerAuthorityNameCt.text = customerDetails.authorityName;
       enquiryCustomerDesignationCt.text = customerDetails.designation;
       enquiryCustomerStaffPhoneCt.text = customerDetails.staffPhone;
+    }else if(customerDetails.classification == "Watchman"){
+      enquiryCustomerFOCBottleCt.text = customerDetails.focBottlesCount.toString();
+
     }
     notifyListeners();
   }
@@ -1843,6 +1869,7 @@ if(fromWhere == "NEW"){
     enquiryCustomerCurrentPrizeCt.clear();
     enquiryCustomerCurrentWeeklyConsumptionCt.clear();
     enquiryCustomerBuildingNameCt.clear();
+    enquiryCustomerBuildingSectionCt.clear();
     enquiryCustomerBuildingNumberCt.clear();
     enquiryCustomerBuildingIdCt.clear();
     enquiryCustomerCurrentSupplierCt.clear();
@@ -1908,7 +1935,7 @@ if(fromWhere == "NEW"){
     String? userName = prefs.getString('userName');
     String? phoneNumber = prefs.getString('phoneNumber');
     String? route =  prefs.getString('route');
-    String? routeId =  prefs.getString('routeId');
+    // String? routeId =  prefs.getString('routeId');
     String? region =   prefs.getString('region');
     String? regionId = prefs.getString('regionId');
     String? jobRole = prefs.getString('job_role');
@@ -2641,6 +2668,7 @@ addNewBuildingName(String route,String region,String regionId,String userId,Stri
   addMap["BUILDING_NUMBER"] =enquiryCustomerBuildingNumberCt.text;
   addMap["BUILDING_ID"] =enquiryCustomerBuildingIdCt.text;
   addMap["SECTION"] =enquiryCustomerBuildingSectionCt.text;
+  addMap["LOCATION"] =enquiryCustomerLocationCt.text;
   addMap["REGION"] =region;
   addMap["REGION_ID"] =regionId;
   addMap["ROUTE_NUMBER"] =route;
@@ -2669,10 +2697,11 @@ setLocation(String location){
   notifyListeners();
 }
 /// set building name
-  setBuildingName(String buildingName,String buildingId,String buildingNo){
+  setBuildingName(String buildingName,String buildingId,String buildingNo,String buildingSection){
     enquiryCustomerBuildingNameCt.text=buildingName;
     enquiryCustomerBuildingIdCt.text=buildingId;
     enquiryCustomerBuildingNumberCt.text=buildingNo;
+    enquiryCustomerBuildingSectionCt.text=buildingSection;
     notifyListeners();
   }
   /// set supplier name
