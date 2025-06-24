@@ -155,7 +155,7 @@ class ShareToDriverScreen extends StatelessWidget {
     Future.delayed(const Duration(seconds: 3), () async {
       final userData = await salesmanPro.getUserData();
      from=='salesman'?
-      pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??"", userDesignation: userData["job_role"]??"",), context)
+      pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??"", userDesignation: userData["job_role"]??"", routeId: userData["routeId"]??"",), context)
      : pushAndRemoveUntil(SalesManagerNavBarScreen(addedById: userData["userId"]??"", addedByName: userData["userName"]??"", addedByPhone: userData["phoneNumber"]??"", salesmanRegion: userData["region"]??"", sMRegionId: userData["regionId"]??"", ), context);
 
     });

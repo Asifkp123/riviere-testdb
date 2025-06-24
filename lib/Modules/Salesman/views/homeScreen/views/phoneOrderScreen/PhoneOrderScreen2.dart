@@ -383,12 +383,16 @@ void showConfirmationDialog(BuildContext context,String addedById,String addedBy
                     onPressed: () async {
                       final userData = await salesManPro.getUserData();
                       if(fromWhere=="DRIVER"){
-                        pushAndRemoveUntil(NavBarScreen_Driver(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", userRouteNumber: userData["route"]??"", userRegionId: userData["regionId"]??"", userRegion:userData["region"]??"", userDesignation: userDesignation, ), context);
+                        pushAndRemoveUntil(NavBarScreen_Driver(userId: userData["userId"]??"",
+                          userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"",
+                          userRouteNumber: userData["route"]??"", userRegionId: userData["regionId"]??"",
+                          userRegion:userData["region"]??"", userDesignation: userDesignation, userRouteId: userData["routeId"]??"", ), context);
                       }else if(fromWhere=="SALES_EXECUTIVE"){
                         pushAndRemoveUntil(BottomNavigation(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"",), context);
                       }
                       else{
-                        pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??"", userDesignation: userDesignation,), context);
+                        pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??"",
+                          userDesignation: userDesignation, routeId:  userData["routeId"]??"",), context);
                       }
                     },
                   );
