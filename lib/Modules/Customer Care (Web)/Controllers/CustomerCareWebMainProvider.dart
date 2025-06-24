@@ -9773,6 +9773,18 @@ print(item.phoneOrderDeliveryDate);
     notifyListeners();
   }
 
+  void selectAllAgents() {
+    selectedAll = true;
+    selectedAgent = null;
+    notifyListeners();
+  }
+
+  void selectAgent(Callbackmodel? agent) {
+    selectedAll = false;
+    selectedAgent = agent;
+    notifyListeners();
+  }
+
 
   void clearSelectedAgentsList(){
     selectedAgent=null;

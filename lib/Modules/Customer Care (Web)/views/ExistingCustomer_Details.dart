@@ -874,7 +874,7 @@ void markStorageDialog(BuildContext context, String customer) {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text(
-                        'Call Back',
+                        'Call Back..',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -907,9 +907,10 @@ void markStorageDialog(BuildContext context, String customer) {
                             final isSelected = provider.selectedAll;
                             return GestureDetector(
                               onTap: () {
-                                provider.selectedAll = true;
-                                provider.setSelectedAgent(null); // clear single agent
-                                provider.notifyListeners();
+                                // provider.selectedAll = true;
+                                // provider.setSelectedAgent(null); // clear single agent
+                                // provider.notifyListeners();
+                                provider.selectAllAgents();
                               },
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
@@ -928,10 +929,13 @@ void markStorageDialog(BuildContext context, String customer) {
                             final isSelected = provider.selectedAgent?.agentID == agent.agentID && !provider.selectedAll;
 
                             return GestureDetector(
+                              key: ValueKey(agent.agentID),
                               onTap: () {
-                                provider.selectedAll = false;
-                                provider.setSelectedAgent(agent);
-                                provider.notifyListeners();
+                                // provider.selectedAll = false;
+                                // provider.setSelectedAgent(agent);
+                                // provider.notifyListeners();
+                                provider.selectAgent(agent);
+                                debugPrint("dfasdfasljoijjoij ${agent.agentName}  ${agent.agentPhone}");
                               },
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
