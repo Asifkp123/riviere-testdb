@@ -40,6 +40,7 @@ class SalesManProvider extends ChangeNotifier{
      String? userName = prefs.getString('userName');
      String? phoneNumber = prefs.getString('phoneNumber');
      String? route =  prefs.getString('route');
+     List<String>? routeId = prefs.getStringList('routeId');
      String? region =   prefs.getString('region');
      String? regionId = prefs.getString('regionId');
      String? jobRole = prefs.getString('job_role');
@@ -50,6 +51,7 @@ class SalesManProvider extends ChangeNotifier{
        'userName': userName,
        'phoneNumber': phoneNumber,
        'route': route,
+       'routeId': routeId!.first,
        'region': region,
        'regionId': regionId,
        'job_role': jobRole,

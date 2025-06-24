@@ -34,6 +34,7 @@ class Driverview extends StatelessWidget {
   final String staffLongitude;
   final String staffregion;
   final String staffJobRole;
+  final String staffRouteId;
   Driverview({super.key,
   required this.staffName,
   required this.staffEmpId,
@@ -45,6 +46,7 @@ class Driverview extends StatelessWidget {
   required this.staffLongitude,
   required this.staffregion,
   required this.staffJobRole,
+  required this.staffRouteId,
   });
   List<String> PetBottlesImages = [
     "assets/petBottles/petBottle.png",
@@ -447,7 +449,7 @@ class Driverview extends StatelessWidget {
                     Consumer<DriverProvider>(
                         builder: (context2, value, child) {
                           return  FutureBuilder<DriverStock?>(
-                              future: value.getDriverStock(staffRoute),
+                              future: value.getDriverStockHome(staffRouteId),
                               builder: (context, snapshot) {
                                 if (snapshot.connectionState == ConnectionState.waiting) {
                                   return const Center(child: CircularProgressIndicator());

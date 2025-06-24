@@ -562,6 +562,53 @@ class ServiceAgreementProvider with ChangeNotifier {
   }
 
 
+  int selectedTabIndex = 0;
+
+
+  final List<Map<String, dynamic>> tabOptions = [];
+
+  void initializeTabOptions(BuildContext context, String fromWhere) {
+    tabOptions.clear(); // Recommended to clear before re-adding
+    tabOptions.addAll([
+      {
+        'label': 'New',
+        'action': (BuildContext ctx, String source) {
+          fetchActivityRegions();
+          fetchInitalPendingTasks("NEW", source, ctx);
+        },
+      },
+      {
+        'label': 'Extra',
+        'action': (BuildContext ctx, String source) {
+          fetchActivityRegions();
+          fetchInitalPendingTasks("EXTRA", source, ctx);
+        },
+      },
+      {
+        'label': 'Return',
+        'action': (BuildContext ctx, String source) {
+          fetchActivityRegions();
+          fetchInitalPendingTasks("RETURN", source, ctx);
+        },
+      },
+      {
+        'label': 'Lost',
+        'action': (BuildContext ctx, String source) {
+          fetchActivityRegions();
+          fetchInitalPendingTasks("LOST", source, ctx);
+        },
+      },
+      {
+        'label': 'Cancel',
+        'action': (BuildContext ctx, String source) {
+          fetchActivityRegions();
+          fetchInitalPendingTasks("CANCEL", source, ctx);
+        },
+      },
+    ]);
+    notifyListeners();
+  }
+
   Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
     if (pageIndex < 0 ||
         pageIndex >=

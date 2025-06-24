@@ -30,7 +30,7 @@ import '../serviceAgreementScreen/serviceAgreementScreen.dart';
 import '../serviceRequestScreen/serviceRequestListScreen.dart';
 
 class NavBarScreenForSaleMan extends StatelessWidget {
-  String userId, userName, userPhone, region, regionId, route, userDesignation;
+  String userId, userName, userPhone, region, regionId, route, routeId,userDesignation;
 
   NavBarScreenForSaleMan({
     super.key,
@@ -40,6 +40,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
     required this.region,
     required this.regionId,
     required this.route,
+    required this.routeId,
     required this.userDesignation,
   });
 
@@ -142,7 +143,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                   children: [
                     Text_Widget(
                       text: userName,
-                      fontSize: 12.73,
+                      fontSize: 12.53,
                       fontweight: FontWeight.w600,
                       color: blue3F9D,
                     ),
@@ -251,22 +252,22 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                         builder: (context33,salesManPro,child) {
                           return FutureBuilder<String?>(
                             future: salesManPro.salesmanSection(),
-                            builder: (context, snapshot) {
+                            builder: (context88, snapshot) {
                               if (snapshot.connectionState == ConnectionState.waiting) {
                                 return Text('Route :$route ...',style: const TextStyle(
-                                  fontSize: 12.73,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: blue3F9D,
                                 ),); // show loading placeholder
                               } else if (snapshot.hasData) {
                                 return Text('Route :$route ${snapshot.data}',style: const TextStyle(
-                                  fontSize: 12.73,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: blue3F9D,
                                 ),);
                               } else {
                                 return Text('Route :$route',  style: const TextStyle(
-                                  fontSize: 12.73,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: blue3F9D,
                                 ),);
@@ -521,7 +522,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                       break;
                     case 2:
                       driverProvider.getDamageData(route);
-                      driverProvider.fetchDriverStatus(route);
+                      driverProvider.fetchDriverStatus(routeId);
                       break;
                     case 3:
                       DateTime day = DateTime.now();
