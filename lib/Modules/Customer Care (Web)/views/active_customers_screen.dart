@@ -59,7 +59,55 @@ class ActiveCustomersScreen extends StatelessWidget {
                       fontSize: 14,
                       fontweight: FontWeight.w600,
                       color: black1111,
-                    )
+                    ),
+                    const SizedBox(width: 10.0),
+                    Expanded(
+                      flex: 3,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(26.0),
+                          color: whiteFFFF,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 10,
+                              spreadRadius: 2,
+                              offset: Offset(0, 1),
+                            ),
+                          ],
+                        ),
+                        child: TextField(
+                          onChanged: (value) {
+                            provider.searchCustomer(value);
+                          },
+                          decoration: InputDecoration(
+                            contentPadding: EdgeInsets.symmetric(
+                                horizontal: 27, vertical: 12),
+                            prefixIcon: const Icon(
+                              Icons.search,
+                              color: grey9B9B,
+                            ),
+                            hintText: 'Search by Name and ID',
+                            hintStyle: TextStyle(
+                                color: grey9B9B,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w400),
+                            focusedBorder: OutlineInputBorder(
+                              borderSide: BorderSide(color: grey9B9B),
+                              borderRadius: BorderRadius.circular(26.0),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderSide: BorderSide(color: grey9B9B),
+                              borderRadius: BorderRadius.circular(26.0),
+                            ),
+                            border: OutlineInputBorder(
+                              borderSide: BorderSide(color: grey9B9B),
+                              borderRadius: BorderRadius.circular(26.0),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -397,22 +445,23 @@ class ActiveCustomersScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Container(
-                      height: height / 12.5,
+                      height: height / 15,
                       width: width / 6.2,
                       decoration: BoxDecoration(
                           color: blueF3FF, borderRadius: BorderRadius.circular(8)),
                       child: Padding(
                         padding: const EdgeInsets.all(5),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Text_Widget(
                               text: "Total Customers",
                               fontSize: width / 138,
                               fontweight: FontWeight.w500,
                             ),
-                            sizedBoxHT5,
+                            // sizedBoxHT5,
+                            sizedBoxWT15,
                             Text_Widget(
                               text: categoryProvider.totalCustomers.toString(),
                               fontSize: width / 98,
@@ -425,22 +474,24 @@ class ActiveCustomersScreen extends StatelessWidget {
                     ),
                     sizedBoxWT5,
                     Container(
-                      height: height / 12.5,
+                      // height: height / 12.5,
+                      height: height / 15,
                       width: width / 6.2,
                       decoration: BoxDecoration(
                           color: blueF3FF, borderRadius: BorderRadius.circular(8)),
                       child: Padding(
                         padding: const EdgeInsets.all(5),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Text_Widget(
                               text: "Active",
                               fontSize: width / 138,
                               fontweight: FontWeight.w500,
                             ),
-                            sizedBoxHT5,
+                            // sizedBoxHT5,
+                            sizedBoxWT15,
                             Text_Widget(
                               text:categoryProvider.activeCustomers.toString(),
                               fontSize: width / 98,
@@ -453,22 +504,23 @@ class ActiveCustomersScreen extends StatelessWidget {
                     ),
                     sizedBoxWT5,
                     Container(
-                      height: height / 12.5,
+                      height: height / 15,
                       width: width / 6.2,
                       decoration: BoxDecoration(
                           color: blueF3FF, borderRadius: BorderRadius.circular(8)),
                       child: Padding(
                         padding: const EdgeInsets.all(5),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Text_Widget(
                               text: "On Vacation",
                               fontSize: width / 138,
                               fontweight: FontWeight.w500,
                             ),
-                            sizedBoxHT5,
+                            // sizedBoxHT5,
+                            sizedBoxWT15,
                             Text_Widget(
                               text: categoryProvider.onVacationCustomers.toString(),
                               fontSize: width / 98,
@@ -481,22 +533,23 @@ class ActiveCustomersScreen extends StatelessWidget {
                     ),
                     sizedBoxWT5,
                     Container(
-                      height: height / 12.5,
+                      height: height / 15,
                       width: width / 6.2,
                       decoration: BoxDecoration(
                           color: blueF3FF, borderRadius: BorderRadius.circular(8)),
                       child: Padding(
                         padding: const EdgeInsets.all(5),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Text_Widget(
                               text: "Not Active",
                               fontSize: width / 138,
                               fontweight: FontWeight.w500,
                             ),
-                            sizedBoxHT5,
+                            // sizedBoxHT5,
+                            sizedBoxWT15,
                             Text_Widget(
                               text: categoryProvider.notActiveCustomers.toString(),
                               fontSize: width / 98,
@@ -509,22 +562,23 @@ class ActiveCustomersScreen extends StatelessWidget {
                     ),
                     sizedBoxWT5,
                     Container(
-                      height: height / 12.5,
+                      height: height / 15,
                       width: width / 6.2,
                       decoration: BoxDecoration(
                           color: blueF3FF, borderRadius: BorderRadius.circular(8)),
                       child: Padding(
                         padding: const EdgeInsets.all(5),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Text_Widget(
                               text: "Deactivated",
                               fontSize: width / 138,
                               fontweight: FontWeight.w500,
                             ),
-                            sizedBoxHT5,
+                            // sizedBoxHT5,
+                            sizedBoxWT15,
                             Text_Widget(
                               text: categoryProvider.deactivatedCustomers.toString(),
                               fontSize: width / 98,
@@ -543,7 +597,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                         // provider.exportCustomersToExcel(filteredCustomers);
                       },
                       child: Container(
-                        height: height / 12.5,
+                        height: height / 15,
                         width: width / 7.5,
                         decoration: BoxDecoration(
                           color: blue3F9D,
