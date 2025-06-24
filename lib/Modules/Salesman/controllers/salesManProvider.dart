@@ -12,6 +12,7 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/AgreementOtpVerificati
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Constants/NewAgreementOtpScreenForSales_screen.dart';
 import '../../../Constants/myColors.dart';
+import '../../../Models/couponModel.dart';
 import '../../../Models/productModel.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
@@ -3095,6 +3096,22 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
          }, SetOptions(merge: true));
        }
 
+       if (dsrReturnCount > 0) {
+         await db
+             .collection("STOCKS")
+             .doc(routeId)
+             .collection("PRODUCTS")
+             .doc('1747818651623')
+             .set({
+           "STOCK": FieldValue.increment(dsrReturnCount),
+         }, SetOptions(merge: true));
+         await db
+             .collection("STOCKS")
+             .doc(routeId).set({
+           "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(dsrReturnCount),
+         }, SetOptions(merge: true));
+       }
+
        for (var product in selectedProducts) {
          await db
              .collection("STOCKS")
@@ -3235,6 +3252,37 @@ try{
      if (section != null) await prefs.setString('section', section);
    }
 
+   List<CouponDetailsModel>couponsDataList=[];
+fetchCoupons(String regionId) async {
+  couponsDataList.clear();
+    final query=await db.collection("COUPONS").where("REGION_ID",isEqualTo:regionId).get();
+    if(query.docs.isNotEmpty){
+      couponsDataList.clear();
+      for(var element in query.docs){
+        Map<dynamic,dynamic>map=element.data();
+        couponsDataList.add(CouponDetailsModel(
+            element.id,
+            map["COUPON_IMAGE"]??"",
+            map["NAME"]??"",
+            map["SYMBOL"]??"",
+            map["REGION"]??"",
+            map["REGION_ID"]??"",
+            false,
+            map["COUPON_PRICE"]??0,
+            map["COUPON_OFFER_PRICE"]??"",
+        ));
+      }
+      notifyListeners();
+    }
+
+}
+
+   void selectCoupon(String couponId) {
+     for (var coupon in couponsDataList) {
+       coupon.isSelected = (coupon.couponId == couponId);
+     }
+     notifyListeners();
+   }
 
 
 }

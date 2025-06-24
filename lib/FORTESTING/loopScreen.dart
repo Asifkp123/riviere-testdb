@@ -80,8 +80,8 @@ class _LoopScreenState extends State<LoopScreen> {
         "CUSTOMER_PRICE": 6.5,
         "LOCATION": i % 2 == 0 ? "Downtown" : "Uptown",
         "REMARKS": i % 3 == 0 ? "Existing customer" : "New customer",
-        // "DELIVERY_DAY": "Thursday",
-        "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Thursday", "Saturday","Sunday"][i % 5],
+        "DELIVERY_DAY": "Tuesday",
+        // "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Thursday", "Saturday","Sunday"][i % 5],
         "CUSTOMER_CATEGORY": ["Residence Customer", "Watchman", "Corporate Customer", "Shop"][i % 4], // Fixed index
 
       });
@@ -104,7 +104,7 @@ class _LoopScreenState extends State<LoopScreen> {
       await bulkAddEnquiriesToFirestore(
         context,
         enquiriesData,
-        '7979', // Pass your current route
+        '8181', // Pass your current route
         'Dubai', // Pass your current region
         'R1739871714485000', // Pass your current region ID
         'Fasil', // Pass the logged-in user's name
@@ -532,6 +532,7 @@ class _LoopScreenState extends State<LoopScreen> {
           InkWell(onTap: (){
             final provider = Provider.of<AdminProvider>(context, listen: false);
             // provider.uploadBase64Images();
+            // updateCouponId();
           },
             child: Container(height:
               50,width: 150,
@@ -546,9 +547,36 @@ class _LoopScreenState extends State<LoopScreen> {
 }
 
 
+addCouponsToDb(){
+  final db = FirebaseFirestore.instance;
 
+  List<double> couponPrices = [320, 160, 65, 425];
+  List<double> couponOfferPrices = [377, 182, 71.5, 0];
+  List<String> descriptions = ["58 Bottles", "28 Bottles", "11 Bottles", "28 Bottles + Cooler"];
 
+  for (int i = 0; i < couponPrices.length; i++) {
+    Map<String, dynamic> couponsMap = {
+      "COUPON_IMAGE": "https://firebasestorage.googleapis.com/v0/b/riviere-a1ff4.firebasestorage.app/o/coupen_Img.png?alt=media&token=d793df20-4c5a-4ef4-9a39-9e959b398575",
+      "COUPON_PRICE": couponPrices[i],
+      "COUPON_OFFER_PRICE": couponOfferPrices[i],
+      "DESCRIPTION": descriptions[i],
+      "SYMBOL": "AED",
+      "REGION": "Abu Dhabi",
+      "REGION_ID": "R1739871723728000",
+    };
 
+    db.collection("COUPONS").add(couponsMap);
+  }
+
+}
+
+updateCouponId() async {
+  final db = FirebaseFirestore.instance;
+ final query=await db.collection("COUPONS").get();
+ for(var eee in query.docs){
+   db.collection("COUPONS").doc(eee.id).set({"NAME":eee.get('DESCRIPTION')},SetOptions(merge: true));
+ }
+}
 
 
 Future<void> bulkAddEnquiriesToFirestore(
