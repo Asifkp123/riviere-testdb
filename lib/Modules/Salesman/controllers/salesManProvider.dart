@@ -2141,7 +2141,7 @@ notifyAgreementPdf(bool value){
 
    List<ProductsModel> getSelectedLostAgreementItems() {
      return lostAccessoriesList
-         .where((e) => e.productName != "Riviere Tissue" && e.salesCount != 0)
+         .where((e) => e.productName != "Fresh RiviereTissue" && e.salesCount != 0)
          .toList();
    }
 
@@ -2477,24 +2477,23 @@ clearExtraAgreementControllers(){
     if(otpNumber==enteredOtp){
       notifyAgreementPdf(true);
       salesDetailsGrandTotalSum(customerData);
-      dsrSaleCount=0;
-      print("djjjjjjjjjjjjjjjjj "+agreementType);
+      print("entered to verifyAgreementFixedOtp");
       switch(agreementType){
         case "Cancel":
           String key = DateTime.now().microsecondsSinceEpoch.toString();
           addDailySales(customerData,key,fromWhere,phoneOrderId);
-          cancelGrandTotal(customerData);
           notifyCancelAgreement();
+          cancelGrandTotal(customerData);
           break;
         case "Extra":
-          dsrSaleCount=extraFiveGallonDepositQty+extraFiveGallonFacilityQty;
           extraGrandTotal();
           break;
-          case "Return":
-            returnGrandTotal();
+        case "Return":
+        // dsrSaleCount=returnFiveGallonDepositQty+extraFiveGallonFacilityQty;
+          returnGrandTotal();
           break;
-          case "Lost":
-            lostGrandTotal();
+        case "Lost":
+          lostGrandTotal();
           break;
         default:
           break;
@@ -2503,18 +2502,13 @@ clearExtraAgreementControllers(){
       Future.delayed(const Duration(seconds: 2), () {
         back(context);
         back(context);
-        // back(context);
+        if(agreementType=="Cancel"){
+          back(context);
+        }
 
-        // Navigator.of(context).pushReplacement(
-        //   MaterialPageRoute(
-        //     builder: (_) => category == 'Cancel'
-        //         ? OrderCancelCompletedSalesDetailsScreen()
-        //         : SalesDetailsScreen(),
-        //   ),
-        // );
       });
 
-   }
+    }
      notifyListeners();
    }
    verifyAgreementFixedOtp(BuildContext context,String agreementType,CustomerDetailsModel customerData,String fromWhere,String phoneOrderId, ){
@@ -3018,21 +3012,21 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
 
    Future<bool> checkStockAndShowAlert(BuildContext context) async {
 
-     petBottlesWithTissueList.add(
-       ProductModel(
-         '1747818474929',
-         '',
-         'Filled Five Gallon Bottle',
-         20.0,
-         dsrSaleCount,
-         true,
-         '',
-         '',
-         0,
-         0,
-         '',
-       ),
-     );
+     // petBottlesWithTissueList.add(
+     //   ProductModel(
+     //     '1747818474929',
+     //     '',
+     //     'Filled Five Gallon Bottle',
+     //     20.0,
+     //     dsrSaleCount,
+     //     true,
+     //     '',
+     //     '',
+     //     0,
+     //     0,
+     //     '',
+     //   ),
+     // );
      List<String> insufficientMessages = [];
      print("Product stock list length: ${productStockListForRoute.length}");
 

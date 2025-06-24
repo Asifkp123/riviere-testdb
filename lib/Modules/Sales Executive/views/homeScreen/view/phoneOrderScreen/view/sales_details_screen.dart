@@ -1416,7 +1416,7 @@ class SalesDetailsScreen extends StatelessWidget {
             );
           }
           showConfirmationDialog(context);
-          Future.delayed(const Duration(seconds:2), () {
+          Future.delayed(const Duration(seconds:3), () {
             back(context);
             callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
           });
@@ -1447,9 +1447,9 @@ class SalesDetailsScreen extends StatelessWidget {
         );
       }
       showConfirmationDialog(context);
-      final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context);
+      final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
       categoryProvider.selectCategory("Pending");
-      Future.delayed(const Duration(seconds:2), () {
+      Future.delayed(const Duration(seconds:3), () {
         back(context);
         callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
       });

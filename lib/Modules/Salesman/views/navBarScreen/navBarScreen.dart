@@ -417,48 +417,48 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                     ));
               }),
 
-              Consumer2<AuthProviderForDriver, SalesManProvider>(
-                builder: (context45, driverAuthPro, salesManPro, child) {
-                  return IconButton(
-                    onPressed: () async {
-                      // Show loader
-                      showDialog(
-                        context: context,
-                        barrierDismissible: false,
-                        builder: (BuildContext context) {
-                          return  Center(
-                            // child: CircularProgressIndicator(),
-                            child:Image.asset('assets/loading.gif', scale: 4.5,)
-                          );
-                        },
-                      );
-
-                      try {
-                        String? phoneNumber = await salesManPro.fetchActiveDriverNumber(route, regionId);
-
-                        if (phoneNumber != null) {
-                          await salesManPro.switchToDriver();
-                          await driverAuthPro.userAuthorizedForDriver(phoneNumber,'SALESMAN',context);
-                        } else {
-                          showSnackbar(context, 'No active driver found for this route');
-                          print("No active driver found for this route and region.");
-                          if (context.mounted) Navigator.of(context).pop();
-                        }
-                      } catch (e) {
-                        debugPrint("Error: $e");
-                        if (context.mounted) Navigator.of(context).pop();
-                      } finally {
-                        // Close loader
-                        // if (context.mounted) Navigator.of(context).pop();
-                      }
-                    },
-                    icon: const Icon(
-                      Icons.drive_eta_rounded,
-                      color: blue3F9D,
-                    ),
-                  );
-                },
-              )
+              // Consumer2<AuthProviderForDriver, SalesManProvider>(
+              //   builder: (context45, driverAuthPro, salesManPro, child) {
+              //     return IconButton(
+              //       onPressed: () async {
+              //         // Show loader
+              //         showDialog(
+              //           context: context,
+              //           barrierDismissible: false,
+              //           builder: (BuildContext context) {
+              //             return  Center(
+              //               // child: CircularProgressIndicator(),
+              //               child:Image.asset('assets/loading.gif', scale: 4.5,)
+              //             );
+              //           },
+              //         );
+              //
+              //         try {
+              //           String? phoneNumber = await salesManPro.fetchActiveDriverNumber(route, regionId);
+              //
+              //           if (phoneNumber != null) {
+              //             await salesManPro.switchToDriver();
+              //             await driverAuthPro.userAuthorizedForDriver(phoneNumber,'SALESMAN',context);
+              //           } else {
+              //             showSnackbar(context, 'No active driver found for this route');
+              //             print("No active driver found for this route and region.");
+              //             if (context.mounted) Navigator.of(context).pop();
+              //           }
+              //         } catch (e) {
+              //           debugPrint("Error: $e");
+              //           if (context.mounted) Navigator.of(context).pop();
+              //         } finally {
+              //           // Close loader
+              //           // if (context.mounted) Navigator.of(context).pop();
+              //         }
+              //       },
+              //       icon: const Icon(
+              //         Icons.drive_eta_rounded,
+              //         color: blue3F9D,
+              //       ),
+              //     );
+              //   },
+              // )
 
 
             ],
