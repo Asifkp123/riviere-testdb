@@ -467,6 +467,7 @@ userAuthorizedForSE(phoneNumber, context);
 
   String staffEmployeeId="";
   String staffId= "";
+  String addedByIdUser= "";
   String staffName="";
   String staffPhone= "";
   String staffRegion= "";
@@ -476,6 +477,7 @@ userAuthorizedForSE(phoneNumber, context);
   Future<void> userAuthorizedForSE(String? phoneNumber, BuildContext context) async {
      staffEmployeeId="";
      staffId= "";
+     addedByIdUser= "";
      staffName="";
      staffPhone= "";
      staffRegion= "";
@@ -496,6 +498,7 @@ userAuthorizedForSE(phoneNumber, context);
       prefs.clear();
 
            String staffId= map["STAFF_ID"]??"";
+           addedByIdUser = map["STAFF_ID"]??"";
            String staffName= map["STAFF_NAME"]??"";
            String staffPhone= map["STAFF_PHONE_NUMBER"]??"";
            String staffRegion= map["STAFF_REGION"]??"";
@@ -505,6 +508,7 @@ userAuthorizedForSE(phoneNumber, context);
       List<String> staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
       prefs.setString('userName', staffName);
       prefs.setString('userId', staffId);
+      print("id..............."+staffId);
       prefs.setString('employeeId', staffEmployeeId);
       prefs.setString('phoneNumber', phoneNumber);
       prefs.setString('region', staffRegion);

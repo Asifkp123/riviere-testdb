@@ -302,7 +302,8 @@ class AuthProviderForSalesMan with ChangeNotifier {
           salesManProvider.fetchBuildingsFloorsWise(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsRoomsWise(staffRegionId,staffRoute);
       salesManRequestProvider.fetchPendingServiceRequests(staffRoute);
-          callNextReplacement(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute, userDesignation: staffDesignation,), context);
+          callNextReplacement(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,
+            userDesignation: staffDesignation, routeId: staffRouteId.first,), context);
         //   break;
         // default:
         //   break;

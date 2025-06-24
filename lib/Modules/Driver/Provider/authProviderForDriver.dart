@@ -39,7 +39,7 @@ class AuthProviderForDriver with ChangeNotifier {
   String driverRouteId = "";
   String staffDesignation = "";
   String userRoute = "";
-
+  List<String> staffRouteId = [];
   // Authentication state
   String _mobileNumber = '';
   String adminId = 'Dlogin${DateTime.now().microsecondsSinceEpoch.toString()}';
@@ -557,9 +557,11 @@ class AuthProviderForDriver with ChangeNotifier {
         prefs.setString('driverrouteId', driverRouteId);
         prefs.setString('job_role', map["STAFF_JOB_ROLE"]??"");
         await prefs.setString('route', driverRouteNumber);
+        staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
 
         if (map.containsKey('STAFF_ROUTE')) {
           List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
+
           if (staffRouteList.isNotEmpty) {
             driverRouteNumber = staffRouteList.first.toString();
           }
@@ -610,13 +612,13 @@ print("jcnjnusuvbsuhvbshub ");
           callNextReplacement(NavBarScreen_Driver(
             userPhone: driverPhone,
             userId: driverId,
-            userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion, userDesignation: staffDesignation,
+            userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion, userDesignation: staffDesignation, userRouteId:staffRouteId.first ,
           ), context);
         }else{
           callNext(NavBarScreen_Driver(
             userPhone: driverPhone,
             userId: driverId,
-            userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion, userDesignation: staffDesignation,
+            userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion, userDesignation: staffDesignation, userRouteId: staffRouteId.first ,
           ), context);
         }
 
