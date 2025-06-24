@@ -901,10 +901,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   // Set Initial Region
-  void setSelectedRegion(String region) {
-    _selectedRegion = region;
-    notifyListeners();
-  }
+
 
   /// ---------------------------------------------ADD LOCATIONS----------------------------------
 
@@ -2394,54 +2391,54 @@ class AdminProvider with ChangeNotifier {
   int get totalStaffDocCount => _totalStaffDocCount;
   int staffDocCount = 0;
   final int staffPageSize = 10;
-  Map<String, int> _roleWiseCounts = {};
-  int getRoleCount(String role) => _roleWiseCounts[role] ?? 0;
 
+  /// new functionality
+  // Add these properties to your class
+  Map<String, int> staffRoleCounts = {};
+  Map<String, int> regionCount = {};
+  List<String> availableStaffRoles = [];
+  List<String> availableRegions = [];
+  String selectedStaffRole = 'All';
+  String selectedRegionIds = '';
 
+// Enhanced fetch function with proper counting
   Future<void> fetchStaffDetails({String? regionId, String? staffRole}) async {
     _isLoading = true;
+    isStaffLoading=true;
     notifyListeners();
+
+    selectedRegionIds = regionId ?? '';
+    selectedStaffRole = staffRole ?? 'All';
 
     try {
       staffPages.clear();
       staffCurrentPageIndex = 0;
       staffLastDocument = null;
 
+      // Base queries
       Query baseQuery = db.collection("STAFF_DETAILS").orderBy("ADDED_TIME", descending: true);
       Query countQuery = db.collection("STAFF_DETAILS");
-
-      if (regionId != null && regionId.isNotEmpty) {
-        baseQuery = baseQuery.where("STAFF_REGION_ID", isEqualTo: regionId);
-      }
-
-      if (staffRole != null && staffRole.isNotEmpty && staffRole != "All") {
-        baseQuery = baseQuery.where("STAFF_JOB_ROLE", isEqualTo: staffRole);
-      }
-      if (staffRole != null && staffRole.isNotEmpty && staffRole != "All") {
-        _roleWiseCounts[staffRole] = staffDocCount;
-      } else {
-        _totalStaffDocCount = staffDocCount;
-      }
-
-// 🔥 For count: apply filter only if necessary
-      if ((regionId != null && regionId.isNotEmpty) ||
-          (staffRole != null && staffRole.isNotEmpty && staffRole != "All")) {
-        if (regionId != null && regionId.isNotEmpty) {
-          countQuery = countQuery.where("STAFF_REGION_ID", isEqualTo: regionId);
-        }
-        if (staffRole != null && staffRole.isNotEmpty && staffRole != "All") {
-          countQuery = countQuery.where("STAFF_JOB_ROLE", isEqualTo: staffRole);
-        }
-      } else {
-        // No filters = base count
-        countQuery = db.collection("STAFF_DETAILS");
-      }
-
-
       final countSnap = await countQuery.count().get();
       staffDocCount = countSnap.count ?? 0;
-      _totalStaffDocCount = countSnap.count ?? 0;
 
+      // Apply filters for main query
+      if (regionId != null && regionId.isNotEmpty) {
+        baseQuery = baseQuery.where("STAFF_REGION_ID", isEqualTo: regionId);
+        countQuery = countQuery.where("STAFF_REGION_ID", isEqualTo: regionId);
+      }
+      if (staffRole != null && staffRole.isNotEmpty && staffRole != "All") {
+        baseQuery = baseQuery.where("STAFF_JOB_ROLE", isEqualTo: staffRole);
+        countQuery = countQuery.where("STAFF_JOB_ROLE", isEqualTo: staffRole);
+      }
+
+      // Get filtered count
+      // final countSnap = await countQuery.count().get();
+      // staffDocCount = countSnap.count ?? 0;
+
+      // Fetch counts for all filter combinations
+      await _fetchAllFilterCounts();
+
+      // Get paginated data
       final snapshot = await baseQuery.limit(staffPageSize).get();
 
       if (snapshot.docs.isNotEmpty) {
@@ -2457,11 +2454,92 @@ class AdminProvider with ChangeNotifier {
       print("Error fetching staff details: $e");
     } finally {
       _isLoading = false;
+      isStaffLoading = false;
       notifyListeners();
     }
   }
 
-  Future<void> fetchNextStaffPage({String? regionId, String? staffRole}) async {
+// Function to fetch all filter counts
+  Future<void> _fetchAllFilterCounts() async {
+    try {
+      // Get all unique staff roles and regions first
+      await _getAvailableFilters();
+
+      // Clear existing counts
+      staffRoleCounts.clear();
+      regionCount.clear();
+
+      // Count for "All" staff roles (considering region filter)
+      Query allRolesQuery = db.collection("STAFF_DETAILS");
+      if (selectedRegionIds.isNotEmpty) {
+        allRolesQuery = allRolesQuery.where("STAFF_REGION_ID", isEqualTo: selectedRegionId);
+      }
+      final allRolesCount = await allRolesQuery.count().get();
+      staffRoleCounts['All'] = allRolesCount.count ?? 0;
+
+      // Count for each specific staff role (considering region filter)
+      for (String role in availableStaffRoles) {
+        Query roleQuery = db.collection("STAFF_DETAILS").where("STAFF_JOB_ROLE", isEqualTo: role);
+        if (selectedRegionIds.isNotEmpty) {
+          roleQuery = roleQuery.where("STAFF_REGION_ID", isEqualTo: selectedRegionId);
+        }
+        final roleCount = await roleQuery.count().get();
+        staffRoleCounts[role] = roleCount.count ?? 0;
+      }
+
+      // Count for "All" regions (considering staff role filter)
+      Query allRegionsQuery = db.collection("STAFF_DETAILS");
+      if (selectedStaffRole != 'All') {
+        allRegionsQuery = allRegionsQuery.where("STAFF_JOB_ROLE", isEqualTo: selectedStaffRole);
+      }
+      final allRegionsCount = await allRegionsQuery.count().get();
+      regionCount['All'] = allRegionsCount.count ?? 0;
+
+      // Count for each specific region (considering staff role filter)
+      for (String regionId in availableRegions) {
+        Query regionQuery = db.collection("STAFF_DETAILS").where("STAFF_REGION_ID", isEqualTo: regionId);
+        if (selectedStaffRole != 'All') {
+          regionQuery = regionQuery.where("STAFF_JOB_ROLE", isEqualTo: selectedStaffRole);
+        }
+        final reginCount = await regionQuery.count().get();
+        regionCount[regionId] = reginCount.count ?? 0;
+      }
+
+    } catch (e) {
+      print("Error fetching filter counts: $e");
+    }
+  }
+
+// Function to get available filters (roles and regions)
+  Future<void> _getAvailableFilters() async {
+    try {
+      // Get unique staff roles
+      final rolesSnapshot = await db.collection("STAFF_DETAILS").get();
+      Set<String> roleSet = {};
+      Set<String> regionSet = {};
+
+      for (var doc in rolesSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        if (data['STAFF_JOB_ROLE'] != null) {
+          roleSet.add(data['STAFF_JOB_ROLE'].toString());
+        }
+        if (data['STAFF_REGION_ID'] != null) {
+          regionSet.add(data['STAFF_REGION_ID'].toString());
+        }
+      }
+
+      availableStaffRoles = roleSet.toList();
+      availableRegions = regionSet.toList();
+
+    } catch (e) {
+      print("Error getting available filters: $e");
+    }
+  }
+
+// Enhanced pagination functions that maintain filters
+  Future<void> fetchNextStaffPage() async {
+    // isStaffLoading=true;
+    notifyListeners();
     if (staffLastDocument == null) return;
 
     try {
@@ -2470,11 +2548,12 @@ class AdminProvider with ChangeNotifier {
           .startAfterDocument(staffLastDocument!)
           .limit(staffPageSize);
 
-      if (regionId != null && regionId.isNotEmpty) {
-        baseQuery = baseQuery.where("STAFF_REGION_ID", isEqualTo: regionId);
+      // Apply current filters
+      if (selectedRegionIds.isNotEmpty) {
+        baseQuery = baseQuery.where("STAFF_REGION_ID", isEqualTo: selectedRegionId);
       }
-      if (staffRole != null && staffRole != 'All') {
-        baseQuery = baseQuery.where("STAFF_JOB_ROLE", isEqualTo: staffRole);
+      if (selectedStaffRole != 'All') {
+        baseQuery = baseQuery.where("STAFF_JOB_ROLE", isEqualTo: selectedStaffRole);
       }
 
       final snapshot = await baseQuery.get();
@@ -2482,16 +2561,18 @@ class AdminProvider with ChangeNotifier {
       if (snapshot.docs.isNotEmpty) {
         staffPages.add(snapshot.docs);
         staffLastDocument = snapshot.docs.last;
+
       }
     } catch (e) {
       print("Error fetching next staff page: $e");
     }
   }
 
-  Future<void> fetchStaffPageAt(int pageIndex, {String? regionId, String? staffRole}) async {
+  Future<void> fetchStaffPageAt(int pageIndex) async {
     if (pageIndex < 0 || pageIndex >= getTotalStaffPages()) return;
 
     _isLoading = true;
+    isStaffLoading = true;
     notifyListeners();
 
     try {
@@ -2500,7 +2581,7 @@ class AdminProvider with ChangeNotifier {
         await _processStaffDocs(staffPages[pageIndex]);
       } else {
         while (staffPages.length <= pageIndex && staffLastDocument != null) {
-          await fetchNextStaffPage(regionId: regionId, staffRole: staffRole);
+          await fetchNextStaffPage();
           if (staffPages.isNotEmpty && staffPages.last.isEmpty) break;
         }
 
@@ -2517,21 +2598,46 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  int getTotalStaffPages() => (staffDocCount / staffPageSize).ceil();
-  bool canGoToPreviousStaffPage() => staffCurrentPageIndex > 0;
-  bool canGoToNextStaffPage() => staffCurrentPageIndex < getTotalStaffPages() - 1;
-
-  Future<void> goToPreviousStaffPage({String? regionId}) async {
+  Future<void> goToPreviousStaffPage() async {
     if (canGoToPreviousStaffPage()) {
-      await fetchStaffPageAt(staffCurrentPageIndex - 1, regionId: regionId);
+      await fetchStaffPageAt(staffCurrentPageIndex - 1);
     }
   }
 
-  Future<void> goToNextStaffPage({String? regionId}) async {
+  Future<void> goToNextStaffPage() async {
     if (canGoToNextStaffPage()) {
-      await fetchStaffPageAt(staffCurrentPageIndex + 1, regionId: regionId);
+      await fetchStaffPageAt(staffCurrentPageIndex + 1);
     }
   }
+
+// Helper functions to get counts for UI
+  int getStaffRoleCount(String role) {
+    return staffRoleCounts[role] ?? 0;
+  }
+
+  int getRegionCount(String regionId) {
+    return regionCounts[regionId] ?? 0;
+  }
+
+
+// Function to handle filter changes
+  Future<void> onFilterChanged({String? newRegionId, String? newStaffRole}) async {
+
+    if (newRegionId != null) {
+      selectedRegionIds = newRegionId;
+    }
+    if (newStaffRole != null) {
+      selectedStaffRole = newStaffRole;
+    }
+
+    // Refresh data with new filters
+    await fetchStaffDetails(
+      regionId: selectedRegionIds.isEmpty ? null : selectedRegionIds,
+      staffRole: selectedStaffRole == 'All' ? null : selectedStaffRole,
+    );
+  }
+
+// Your existing _processStaffDocs function remains the same
   Future<void> _processStaffDocs(List<DocumentSnapshot> docs) async {
     addStaffDetailsList.clear();
 
@@ -2565,10 +2671,12 @@ class AdminProvider with ChangeNotifier {
       if (map['VACATION_TO'] is Timestamp) {
         vacationTo = DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate());
       }
+
       String lat = map['STAFF_LATITUDE']?.toString() ?? '';
       String long = map['STAFF_LONGITUDE']?.toString() ?? '';
       String phone = map['STAFF_PHONE_NUMBER']?.toString() ?? '';
       String emiratesId = map['STAFF_EMIRATES_ID']?.toString() ?? '';
+
       StaffDetailsClass staff = StaffDetailsClass(
         map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
         map['SECTION'] ?? '',
@@ -2602,7 +2710,244 @@ class AdminProvider with ChangeNotifier {
     filteredStaffList = [...addStaffDetailsList];
     notifyListeners();
   }
-  String selectedRegionIds = '';
+
+  int getTotalStaffCount() {
+    return availableStaffRoles
+        .map((role) => getStaffRoleCount(role))
+        .fold(0, (sum, count) => sum + count);
+  }
+  /// end
+
+  String _selectedStaffRole = "All";
+  // String get selectedStaffRole => _selectedStaffRole;
+
+  void setSelectedStaffRole(String? role) {
+    _selectedStaffRole = role ?? "All";
+    notifyListeners();
+  }
+
+  String _selectedRegionName = "";
+
+
+  void setSelectedRegion(String? regionName) {
+    _selectedRegionName = regionName ?? "";
+    notifyListeners();
+  }
+
+
+  // Future<void> fetchStaffDetails({String? regionId, String? staffRole}) async {
+  //   _isLoading = true;
+  //   notifyListeners();
+  //   selectedRegionId = regionId ?? '';
+  //   // selectedStaffRole = staffRole;
+  //
+  //   try {
+  //     staffPages.clear();
+  //     staffCurrentPageIndex = 0;
+  //     staffLastDocument = null;
+  //
+  //     Query baseQuery = db.collection("STAFF_DETAILS").orderBy("ADDED_TIME", descending: true);
+  //     Query countQuery = db.collection("STAFF_DETAILS");
+  //
+  //     // Apply filters
+  //     if (regionId != null && regionId.isNotEmpty) {
+  //       baseQuery = baseQuery.where("STAFF_REGION_ID", isEqualTo: regionId);
+  //     }
+  //     if (staffRole != null && staffRole.isNotEmpty && staffRole != "All") {
+  //       baseQuery = baseQuery.where("STAFF_JOB_ROLE", isEqualTo: staffRole);
+  //     }
+  //
+  //     // 🔥 For count: only apply filters if necessary
+  //     if ((regionId?.isNotEmpty ?? false) || (staffRole != null && staffRole != "All")) {
+  //       if (regionId != null && regionId.isNotEmpty) {
+  //         countQuery = countQuery.where("STAFF_REGION_ID", isEqualTo: regionId);
+  //       }
+  //       if (staffRole != null && staffRole.isNotEmpty && staffRole != "All") {
+  //         countQuery = countQuery.where("STAFF_JOB_ROLE", isEqualTo: staffRole);
+  //       }
+  //     }
+  //
+  //     final countSnap = await countQuery.count().get();
+  //     staffDocCount = countSnap.count ?? 0;
+  //
+  //     // For role tabs
+  //     _totalStaffDocCount = await db.collection("STAFF_DETAILS").count().get().then((snap) => snap.count ?? 0);
+  //
+  //     final snapshot = await baseQuery.limit(staffPageSize).get();
+  //
+  //     if (snapshot.docs.isNotEmpty) {
+  //       staffPages = [snapshot.docs];
+  //       staffCurrentPageIndex = 0;
+  //       staffLastDocument = snapshot.docs.last;
+  //       await _processStaffDocs(snapshot.docs);
+  //     } else {
+  //       addStaffDetailsList.clear();
+  //       filteredStaffList.clear();
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching staff details: $e");
+  //   } finally {
+  //     _isLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
+  ///
+
+  // Future<void> fetchNextStaffPage({String? regionId, String? staffRole}) async {
+  //   if (staffLastDocument == null) return;
+  //
+  //   try {
+  //     Query baseQuery = db.collection("STAFF_DETAILS")
+  //         .orderBy("ADDED_TIME", descending: true)
+  //         .startAfterDocument(staffLastDocument!)
+  //         .limit(staffPageSize);
+  //
+  //     if (regionId != null && regionId.isNotEmpty) {
+  //       baseQuery = baseQuery.where("STAFF_REGION_ID", isEqualTo: regionId);
+  //     }
+  //     if (staffRole != null && staffRole != 'All') {
+  //       baseQuery = baseQuery.where("STAFF_JOB_ROLE", isEqualTo: staffRole);
+  //     }
+  //
+  //     final snapshot = await baseQuery.get();
+  //
+  //     if (snapshot.docs.isNotEmpty) {
+  //       staffPages.add(snapshot.docs);
+  //       staffLastDocument = snapshot.docs.last;
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching next staff page: $e");
+  //   }
+  // }
+  ///
+
+  // Future<void> fetchStaffPageAt(int pageIndex, {String? regionId, String? staffRole}) async {
+  //   if (pageIndex < 0 || pageIndex >= getTotalStaffPages()) return;
+  //
+  //   _isLoading = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     if (pageIndex < staffPages.length) {
+  //       staffCurrentPageIndex = pageIndex;
+  //       await _processStaffDocs(staffPages[pageIndex]);
+  //     } else {
+  //       while (staffPages.length <= pageIndex && staffLastDocument != null) {
+  //         await fetchNextStaffPage(regionId: regionId, staffRole: staffRole);
+  //         if (staffPages.isNotEmpty && staffPages.last.isEmpty) break;
+  //       }
+  //
+  //       if (pageIndex < staffPages.length) {
+  //         staffCurrentPageIndex = pageIndex;
+  //         await _processStaffDocs(staffPages[pageIndex]);
+  //       }
+  //     }
+  //   } catch (e) {
+  //     print("Error paging staff: $e");
+  //   } finally {
+  //     _isLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
+  ///
+
+  int getTotalStaffPages() => (staffDocCount / staffPageSize).ceil();
+  bool canGoToPreviousStaffPage() => staffCurrentPageIndex > 0;
+  bool canGoToNextStaffPage() => staffCurrentPageIndex < getTotalStaffPages() - 1;
+
+  // Future<void> goToPreviousStaffPage({String? regionId, String? staffRole}) async {
+  //   if (canGoToPreviousStaffPage()) {
+  //     await fetchStaffPageAt(
+  //       staffCurrentPageIndex - 1,
+  //       regionId: regionId,
+  //       staffRole: staffRole,
+  //     );
+  //   }
+  // }
+  ///
+
+  // Future<void> goToNextStaffPage({String? regionId, String? staffRole}) async {
+  //   if (canGoToNextStaffPage()) {
+  //     await fetchStaffPageAt(
+  //       staffCurrentPageIndex + 1,
+  //       regionId: regionId,
+  //       staffRole: staffRole,
+  //     );
+  //   }
+  // }
+  ///
+  // Future<void> _processStaffDocs(List<DocumentSnapshot> docs) async {
+  //   addStaffDetailsList.clear();
+  //
+  //   for (var element in docs) {
+  //     Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+  //
+  //     List<String> routes = [];
+  //     List<String> routeIds = [];
+  //
+  //     if (map["STAFF_ROUTE"] is List) {
+  //       routes = List<String>.from(map["STAFF_ROUTE"]);
+  //     } else if (map["STAFF_ROUTE"] != null) {
+  //       routes = [map["STAFF_ROUTE"].toString()];
+  //     }
+  //
+  //     if (map["STAFF_ROUTE_ID"] is List) {
+  //       routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
+  //     } else if (map["STAFF_ROUTE_ID"] != null) {
+  //       routeIds = [map["STAFF_ROUTE_ID"].toString()];
+  //     }
+  //
+  //     String addedDate = '';
+  //     if (map['ADDED_TIME'] is Timestamp) {
+  //       addedDate = DateFormat('dd-MM-yyyy').format((map['ADDED_TIME'] as Timestamp).toDate());
+  //     }
+  //
+  //     String vacationFrom = '', vacationTo = '';
+  //     if (map['VACATION_FROM'] is Timestamp) {
+  //       vacationFrom = DateFormat('dd-MM-yyyy').format((map['VACATION_FROM'] as Timestamp).toDate());
+  //     }
+  //     if (map['VACATION_TO'] is Timestamp) {
+  //       vacationTo = DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate());
+  //     }
+  //     String lat = map['STAFF_LATITUDE']?.toString() ?? '';
+  //     String long = map['STAFF_LONGITUDE']?.toString() ?? '';
+  //     String phone = map['STAFF_PHONE_NUMBER']?.toString() ?? '';
+  //     String emiratesId = map['STAFF_EMIRATES_ID']?.toString() ?? '';
+  //     StaffDetailsClass staff = StaffDetailsClass(
+  //       map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+  //       map['SECTION'] ?? '',
+  //       map['TRANSFER_TO_ROUTE_ID'] ?? '',
+  //       map["STAFF_JOB_ROLE"] ?? '',
+  //       map["STAFF_ID"] ?? '',
+  //       map["STAFF_REGION"] ?? '',
+  //       map["STAFF_REGION_ID"] ?? '',
+  //       map["STAFF_EMPLOYEE_ID"] ?? '',
+  //       emiratesId,
+  //       map["STAFF_NAME"] ?? '',
+  //       map["STAFF_IMAGE_BASE64"] ?? '',
+  //       phone,
+  //       map["STAFF_WHATSAPP_NUMBER"] ?? '',
+  //       lat,
+  //       long,
+  //       routes,
+  //       routeIds,
+  //       map["ACTIVE_CUSTOMER"] ?? '',
+  //       map['VACATION_STATUS'] ?? '',
+  //       addedDate,
+  //       vacationFrom,
+  //       vacationTo,
+  //       isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+  //       map['CREDIT_LIMIT'] ?? 0,
+  //     );
+  //
+  //     addStaffDetailsList.add(staff);
+  //   }
+  //
+  //   filteredStaffList = [...addStaffDetailsList];
+  //   notifyListeners();
+  // }
+  ///
+  // String selectedRegionIds = '';
 
   // Employee Tab...........
   String? _selectedEmployee = "All"; // default

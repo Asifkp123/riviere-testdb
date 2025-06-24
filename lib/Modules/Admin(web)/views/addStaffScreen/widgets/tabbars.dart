@@ -15,15 +15,15 @@ class RegionTabAllEmployees extends StatelessWidget {
     final staffDetails = Provider.of<AdminProvider>(context);
 
     // Initialize with 'All' if no region is selected
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final dashProvider = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
-      final selectedRole = dashProvider.selectedEmployee;
-      if (staffDetails.selectedRegion.isEmpty && staffDetails.filteredStaffList.isEmpty) {
-        staffDetails.fetchStaffDetails(
-          staffRole: selectedRole == "All" ? null : selectedRole,
-        );
-      }
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   final dashProvider = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+    //   final selectedRole = dashProvider.selectedEmployee;
+    //   if (staffDetails.selectedRegion.isEmpty && staffDetails.filteredStaffList.isEmpty) {
+    //     staffDetails.fetchStaffDetails(
+    //       staffRole: selectedRole == "All" ? null : selectedRole,
+    //     );
+    //   }
+    // });
 
 
     // Calculate region-wise counts
