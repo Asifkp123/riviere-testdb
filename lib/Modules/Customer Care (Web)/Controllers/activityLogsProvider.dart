@@ -808,6 +808,9 @@ String selectedCustomerRegion="";
       String addedByCustomerName = map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
       String addedByBuildingName = map["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-";
 
+
+      print(phoneOrderPaymentStatus+"assssssssdddwwwwwwwwwwwwww");
+
       // Add to activityLogsList
       activityLogsList.add(ActivityModel(
         startSerialNumber + i,
