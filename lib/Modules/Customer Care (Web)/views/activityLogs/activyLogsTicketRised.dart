@@ -516,7 +516,7 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                     children: [
                                       SizedBox(
                                         width: width / 19,
-                                        child: Text("SL.No", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                        child: Text("  SL.No", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                       ),
                                       SizedBox(
                                         width: width / 8,
@@ -680,7 +680,7 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                               return TableRow(
                                                 decoration: BoxDecoration(color: colorRow),
                                                 children: [
-                                                  tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
+                                                  tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
                                                   tableCellText(activity.customerRegion, width, height),
                                                   tableCellText(activity.customerRoute, width, height),
                                                   tableCellText(activity.agentName, width, height),
