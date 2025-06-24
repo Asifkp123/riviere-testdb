@@ -49,10 +49,6 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
 
     final mProvider = Provider.of<MainProvider>(context);
     final selectedCategory = mProvider.selectedPTCategory;
-
-
-
-
     double baseFontSize = (screenWidth / 1920) * 14;
     double baseIconSize = (screenWidth / 1920) * 20;
     return LayoutBuilder(builder: (context, constraints) {
@@ -192,9 +188,6 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                         //     );
                         //   },
                         // ),
-
-
-
                         SizedBox(width: 5,),
                         mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" ?
                         // Container(
@@ -239,10 +232,6 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                         // )
                         IconDropDown()
                             :SizedBox(),
-
-
-
-
                         SizedBox(width: 5,),
                         Consumer<PendingTasksProvider>(
                             builder: (context,provider,child) {

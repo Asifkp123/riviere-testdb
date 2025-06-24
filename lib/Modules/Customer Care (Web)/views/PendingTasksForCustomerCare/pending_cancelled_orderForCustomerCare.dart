@@ -530,60 +530,97 @@ class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledO
 
           Consumer<PendingTasksProvider>(
             builder: (context, val, _) {
-              final headings = [
-                "SL.No", "Region", "Route", "Customer Name",
-                "Customer ID", "Phone Number", "Customer Message", "Date", "Time",
-                "Forwarded By", "Reason",
-              ];
 
-              // Map pendingTasks to table rows
-              final List<TableRow> dataRows = [];
-              for (int index = 0; index < val.pendingTaskList.length; index++) {
-                final task = val.pendingTaskList[index];
-                final rowData = [
-                  "${index + 1}", // SL.No
-                  task.customerRegion,
-                  task.customerRoute,
-                  task.customerName,
-                  task.customerId,
-                  task.customerMainPhoneNumber,
-                  task.customerMessage.isEmpty ? "----------" : task.customerMessage,
-                  task.date,
-                  task.time,
-                  task.agentName,
-                  task.cancellationReason, // Placeholder for Called By
-              // Placeholder for Status
-                ];
-                dataRows.add(
-                  _buildTableRow(
-                    rowData,
-                    isHeading: false,
-                    isOddRow: index % 2 == 1,
-                      rowIndex: index
-
-                  ),
-                );
-              }
-
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.vertical,
-                  child: Table(
-                    border: const TableBorder.symmetric(
-                      inside: BorderSide(color: Colors.transparent, width: 1),
-                    ),
-                    columnWidths: {
-                      for (int i = 0; i < headings.length; i++) i: const FixedColumnWidth(150),
-                    },
+              if (val.isLoadingFetchpendingTask) {
+                return Container(
+                  height: height / 2,
+                  width: width,
+                  alignment: Alignment.center,
+                  child: const Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      _buildTableRow(headings, isHeading: true),
-                      ...dataRows,
+                      Center(
+                        child: CircularProgressIndicator(color: Colors.blue),
+                      ),
                     ],
                   ),
-                ),
-              );
-            },
+                );
+              } else if (val.pendingTaskList.isEmpty) {
+                return Container(
+                  height: height / 2,
+                  width: width,
+                  alignment: Alignment.center,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        "No records found",
+                        style: GoogleFonts.poppins(
+                          color: Colors.black54,
+                          fontWeight: FontWeight.w500,
+                          fontSize: width / 80,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              } else {
+                final headings = [
+                  "SL.No", "Region", "Route", "Customer Name",
+                  "Customer ID", "Phone Number", "Customer Message", "Date", "Time",
+                  "Forwarded By", "Reason",
+                ];
+
+                // Map pendingTasks to table rows
+                final List<TableRow> dataRows = [];
+                for (int index = 0; index < val.pendingTaskList.length; index++) {
+                  final task = val.pendingTaskList[index];
+                  final rowData = [
+                    "${index + 1}", // SL.No
+                    task.customerRegion,
+                    task.customerRoute,
+                    task.customerName,
+                    task.customerId,
+                    task.customerMainPhoneNumber,
+                    task.customerMessage.isEmpty ? "----------" : task.customerMessage,
+                    task.date,
+                    task.time,
+                    task.agentName,
+                    task.cancellationReason, // Placeholder for Called By
+                    // Placeholder for Status
+                  ];
+                  dataRows.add(
+                    _buildTableRow(
+                        rowData,
+                        isHeading: false,
+                        isOddRow: index % 2 == 1,
+                        rowIndex: index
+
+                    ),
+                  );
+                }
+
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.vertical,
+                    child: Table(
+                      border: const TableBorder.symmetric(
+                        inside: BorderSide(color: Colors.transparent, width: 1),
+                      ),
+                      columnWidths: {
+                        for (int i = 0; i < headings.length; i++) i: const FixedColumnWidth(150),
+                      },
+                      children: [
+                        _buildTableRow(headings, isHeading: true),
+                        ...dataRows,
+                      ],
+                    ),
+                  ),
+                );
+
+              }
+              },
           ),
 
         ///asa

@@ -925,151 +925,190 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                               scrollDirection: Axis.vertical,
                                               child: Consumer<PendingTasksProvider>(
                                                   builder: (context, tValue, _) {
-                                                    return Table(
-                                                      columnWidths: {
-                                                        0: FixedColumnWidth(width / 19),
-                                                        1: FixedColumnWidth(width / 8),
-                                                        2: FixedColumnWidth(width / 9),
-                                                        3: FixedColumnWidth(width / 9),
-                                                        4: FixedColumnWidth(width / 7),
-                                                        5: FixedColumnWidth(width / 10),
-                                                        6: FixedColumnWidth(width / 9),
-                                                        7: FixedColumnWidth(width / 9),
-                                                        8: FixedColumnWidth(width / 9.5),
-                                                        9:FixedColumnWidth(width/9.5),
-                                                        10:FixedColumnWidth(width/9),
-                                                        11:FixedColumnWidth(width/8),
-                                                        12:FixedColumnWidth(width/9),
-                                                        12:FixedColumnWidth(width/9),
-                                                        13:FixedColumnWidth(width/7),
-                                                        14:FixedColumnWidth(width/9),
-                                                        15:FixedColumnWidth(width/8.5),
-                                                        16:FixedColumnWidth(width/8.5),
-                                                        17:FixedColumnWidth(width/8.5),
-                                                        // 16:FixedColumnWidth(width/9),
-                                                        18:FixedColumnWidth(width/10),
-                                                        19:FixedColumnWidth(width/10),
-                                                        19:FixedColumnWidth(width/10),
-                                                        20:FixedColumnWidth(width/9),
-                                                        21:FixedColumnWidth(width/10),
-
-                                                      },
-                                                      children:List.generate(tValue.pendingTaskList.length, (index) {
-                                                        var activity=tValue.pendingTaskList[index];
-                                                        Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-                                                        return TableRow(
-                                                          decoration: BoxDecoration(
-                                                            color: colorRow,
-                                                          ),
+                                                    if (tValue.isLoadingFetchpendingTask) {
+                                                      return Container(
+                                                        height: height / 2,
+                                                        width: width,
+                                                        alignment: Alignment.center,
+                                                        child: const Column(
+                                                          mainAxisAlignment: MainAxisAlignment.center,
                                                           children: [
-                                                            tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
-                                                            tableCellText(activity.customerRegion, width, height),
-                                                            tableCellText(activity.customerRoute, width, height),
-                                                            tableCellText(activity. agentName, width, height),
-                                                            tableCellText(activity.customerCategory, width, height),
-                                                            tableCellText(activity.customerName, width, height),
-                                                            tableCellText(activity.customerId, width, height),
-                                                            tableCellText(activity.customerPhoneNumber != null && activity.customerPhoneNumber.isNotEmpty ? "+ ${activity.customerPhoneNumber[0]}" : "", width, height),                                                 tableCellText(activity.deliveryDay, width, height),
-                                                            tableCellText(activity.customerBuildingName, width, height),
-                                                            tableCellText(activity.customerFloorNo, width, height),
-                                                            tableCellText(activity.customerRoomNo, width, height),
-                                                            tableCellText(activity.date, width, height),
-                                                            tableCellText(activity.time, width, height),
-                                                            tableCellText(activity.customerMessage, width, height),
-                                                            tableCellText(activity.mainIssue, width, height),
-                                                            tableCellText(activity.subIssue, width, height),
-                                                            tableCellText(activity.subDetailIssue.isNotEmpty?activity.subDetailIssue:"-----------", width, height),
-                                                            tableCellText(activity.complaintBrief, width, height),
-                                                            // tableCellText("-----------", width, height),
-                                                            tableCellText(activity.assignedTo, width, height),
-                                                            ///edit
-                                                            TableCell(
-                                                              child: Consumer<CustomerCareWebMainProvider>(
-                                                                builder: (context,provider1,child) {
-                                                                  return InkWell(
-                                                                    onTap: () {
-                                                                      print("wdsaasdadsadsasd");
-                                                                      // print(activity.photo);
-                                                                      // print(provider1.selectedTicetImage);
-
-                                                                      provider1 .initializeTicketData(
-                                                                        mainIssue: activity.mainIssue,
-                                                                        subIssue: activity.subIssue,
-                                                                        subDetailsIssue: activity.subDetailIssue,
-
-                                                                        briefComplaint: activity.complaintBrief,
-                                                                        customerMessage: activity.customerMessage,
-                                                                        assignedTo: activity.assignedTo,
-                                                                        photo: activity.photo
-
-
-                                                                      );
-
-                                                                      showDialog(
-                                                                        context: context,
-                                                                        builder: (context) {
-
-                                                                          print("Customer issue+${activity .mainIssue}");
-                                                                          print("Customer issue+${activity .subIssue}");
-                                                                          print("Customer issue+${activity .subDetailIssue}");
-                                                                          print("Assigned to+${activity .assignedTo}");
-                                                                          return raise_a_ticket(
-                                                                            id: activity.id,
-                                                                            customerMessage: activity.customerMessage,
-                                                                            mainIssue: activity.mainIssue,
-                                                                            subIssue: activity.subIssue,
-                                                                            subDetailsIssue: activity.subDetailIssue,
-
-                                                                            briefComplaint: activity.complaintBrief,
-                                                                            assignedTo: activity.assignedTo,
-                                                                            // from: "edit",
-
-                                                                          );
-                                                                        },
-                                                                      );
-                                                                    },
-                                                                    child: Container(
-                                                                      alignment: Alignment.centerLeft,
-                                                                      height: height / 15,
-                                                                      child: Container(
-                                                                        width: width/18,
-                                                                        height: height/26,
-                                                                        decoration: BoxDecoration(
-                                                                          color: Colors.blueAccent,
-                                                                          borderRadius: BorderRadius.circular(8),
-                                                                        ),
-                                                                        child: Center(
-                                                                            child: Text_Widget(text: "Edit", fontSize: width/ 135,color: Colors.white,)
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                  );
-                                                                }
-                                                              ),
+                                                            Center(
+                                                              child: CircularProgressIndicator(color: Colors.blue,),
                                                             ),
-                                                            ///status
-                                                            TableCell(
-                                                              child: Container(
-                                                                alignment: Alignment.centerLeft,
-                                                                height: height / 15,
-                                                                child: Container(
-                                                                  width: width/18,
-                                                                  height: height/26,
-                                                                  decoration: BoxDecoration(
-                                                                    color:activity.customerStatus.trim().toLowerCase() == "resolved" ?   webFC7:webBC8,
-                                                                    borderRadius: BorderRadius.circular(12),
-                                                                  ),
-                                                                  child: Center(
-                                                                      child: Text_Widget(text: activity.customerStatus=="-"?"Pending":"", fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
-                                                                  ),
-                                                                ),
+                                                          ],
+                                                        ),
+                                                      );
+                                                    }
+                                                    else if (tValue.pendingTaskList.isEmpty) {
+                                                      return Container(
+                                                        height: height / 2,
+                                                        width: width,
+                                                        alignment: Alignment.center,
+                                                        child: Column(
+                                                          mainAxisAlignment: MainAxisAlignment.center,
+                                                          children: [
+                                                            Text(
+                                                              "No records found",
+                                                              style: GoogleFonts.poppins(
+                                                                color: Colors.black54,
+                                                                fontWeight: FontWeight.w500,
+                                                                fontSize: width / 80,
                                                               ),
                                                             ),
                                                           ],
-                                                        );
-                                                      }),
+                                                        ),
+                                                      );
+                                                    } else {
+                                                      return Table(
+                                                        columnWidths: {
+                                                          0: FixedColumnWidth(width / 19),
+                                                          1: FixedColumnWidth(width / 8),
+                                                          2: FixedColumnWidth(width / 9),
+                                                          3: FixedColumnWidth(width / 9),
+                                                          4: FixedColumnWidth(width / 7),
+                                                          5: FixedColumnWidth(width / 10),
+                                                          6: FixedColumnWidth(width / 9),
+                                                          7: FixedColumnWidth(width / 9),
+                                                          8: FixedColumnWidth(width / 9.5),
+                                                          9:FixedColumnWidth(width/9.5),
+                                                          10:FixedColumnWidth(width/9),
+                                                          11:FixedColumnWidth(width/8),
+                                                          12:FixedColumnWidth(width/9),
+                                                          12:FixedColumnWidth(width/9),
+                                                          13:FixedColumnWidth(width/7),
+                                                          14:FixedColumnWidth(width/9),
+                                                          15:FixedColumnWidth(width/8.5),
+                                                          16:FixedColumnWidth(width/8.5),
+                                                          17:FixedColumnWidth(width/8.5),
+                                                          // 16:FixedColumnWidth(width/9),
+                                                          18:FixedColumnWidth(width/10),
+                                                          19:FixedColumnWidth(width/10),
+                                                          19:FixedColumnWidth(width/10),
+                                                          20:FixedColumnWidth(width/9),
+                                                          21:FixedColumnWidth(width/10),
 
-                                                    );
+                                                        },
+                                                        children:List.generate(tValue.pendingTaskList.length, (index) {
+                                                          var activity=tValue.pendingTaskList[index];
+                                                          Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+                                                          return TableRow(
+                                                            decoration: BoxDecoration(
+                                                              color: colorRow,
+                                                            ),
+                                                            children: [
+                                                              tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
+                                                              tableCellText(activity.customerRegion, width, height),
+                                                              tableCellText(activity.customerRoute, width, height),
+                                                              tableCellText(activity. agentName, width, height),
+                                                              tableCellText(activity.customerCategory, width, height),
+                                                              tableCellText(activity.customerName, width, height),
+                                                              tableCellText(activity.customerId, width, height),
+                                                              tableCellText(activity.customerPhoneNumber != null && activity.customerPhoneNumber.isNotEmpty ? "+ ${activity.customerPhoneNumber[0]}" : "", width, height),                                                 tableCellText(activity.deliveryDay, width, height),
+                                                              tableCellText(activity.customerBuildingName, width, height),
+                                                              tableCellText(activity.customerFloorNo, width, height),
+                                                              tableCellText(activity.customerRoomNo, width, height),
+                                                              tableCellText(activity.date, width, height),
+                                                              tableCellText(activity.time, width, height),
+                                                              tableCellText(activity.customerMessage, width, height),
+                                                              tableCellText(activity.mainIssue, width, height),
+                                                              tableCellText(activity.subIssue, width, height),
+                                                              tableCellText(activity.subDetailIssue.isNotEmpty?activity.subDetailIssue:"-----------", width, height),
+                                                              tableCellText(activity.complaintBrief, width, height),
+                                                              // tableCellText("-----------", width, height),
+                                                              tableCellText(activity.assignedTo, width, height),
+                                                              ///edit
+                                                              TableCell(
+                                                                child: Consumer<CustomerCareWebMainProvider>(
+                                                                    builder: (context,provider1,child) {
+                                                                      return InkWell(
+                                                                        onTap: () {
+                                                                          print("wdsaasdadsadsasd");
+                                                                          // print(activity.photo);
+                                                                          // print(provider1.selectedTicetImage);
+
+                                                                          provider1 .initializeTicketData(
+                                                                              mainIssue: activity.mainIssue,
+                                                                              subIssue: activity.subIssue,
+                                                                              subDetailsIssue: activity.subDetailIssue,
+
+                                                                              briefComplaint: activity.complaintBrief,
+                                                                              customerMessage: activity.customerMessage,
+                                                                              assignedTo: activity.assignedTo,
+                                                                              photo: activity.photo
+
+
+                                                                          );
+
+                                                                          showDialog(
+                                                                            context: context,
+                                                                            builder: (context) {
+
+                                                                              print("Customer issue+${activity .mainIssue}");
+                                                                              print("Customer issue+${activity .subIssue}");
+                                                                              print("Customer issue+${activity .subDetailIssue}");
+                                                                              print("Assigned to+${activity .assignedTo}");
+                                                                              return raise_a_ticket(
+                                                                                id: activity.id,
+                                                                                customerMessage: activity.customerMessage,
+                                                                                mainIssue: activity.mainIssue,
+                                                                                subIssue: activity.subIssue,
+                                                                                subDetailsIssue: activity.subDetailIssue,
+
+                                                                                briefComplaint: activity.complaintBrief,
+                                                                                assignedTo: activity.assignedTo,
+                                                                                // from: "edit",
+
+                                                                              );
+                                                                            },
+                                                                          );
+                                                                        },
+                                                                        child: Container(
+                                                                          alignment: Alignment.centerLeft,
+                                                                          height: height / 15,
+                                                                          child: Container(
+                                                                            width: width/18,
+                                                                            height: height/26,
+                                                                            decoration: BoxDecoration(
+                                                                              color: Colors.blueAccent,
+                                                                              borderRadius: BorderRadius.circular(8),
+                                                                            ),
+                                                                            child: Center(
+                                                                                child: Text_Widget(text: "Edit", fontSize: width/ 135,color: Colors.white,)
+                                                                            ),
+                                                                          ),
+                                                                        ),
+                                                                      );
+                                                                    }
+                                                                ),
+                                                              ),
+                                                              ///status
+                                                              TableCell(
+                                                                child: Container(
+                                                                  alignment: Alignment.centerLeft,
+                                                                  height: height / 15,
+                                                                  child: Container(
+                                                                    width: width/18,
+                                                                    height: height/26,
+                                                                    decoration: BoxDecoration(
+                                                                      color:activity.customerStatus.trim().toLowerCase() == "resolved" ?   webFC7:webBC8,
+                                                                      borderRadius: BorderRadius.circular(12),
+                                                                    ),
+                                                                    child: Center(
+                                                                        child: Text_Widget(text: activity.customerStatus=="-"?"Pending":"", fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          );
+                                                        }),
+
+                                                      );
+                                                    }
+
+
+
 
                                                   })),
                                         ),
