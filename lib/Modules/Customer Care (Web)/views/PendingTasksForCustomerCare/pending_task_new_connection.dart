@@ -960,7 +960,23 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                                                     //     ),
                                                     //   );
                                                     // }
-                                                     if (tValue.pendingTaskList.isEmpty) {
+
+                                                    if (tValue.isLoadingFetchpendingTask) {
+                                                      return Container(
+                                                        height: height / 2,
+                                                        width: width,
+                                                        alignment: Alignment.center,
+                                                        child: const Column(
+                                                          mainAxisAlignment: MainAxisAlignment.center,
+                                                          children: [
+                                                            Center(
+                                                              child: CircularProgressIndicator(color: Colors.blue,),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      );
+                                                    }
+                                                    else if (tValue.pendingTaskList.isEmpty) {
                                                       return Container(
                                                         height: height / 2,
                                                         width: width,
@@ -1039,8 +1055,8 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                                                                   height: height / 15,
                                                                   child: InkWell(
                                                                     onTap: () {
-                                                          callNext(
-                                                          const NewConnectionScreen(), context);
+                                                                      callNext(
+                                                                          const NewConnectionScreen(), context);
                                                                     },
                                                                     child: Container(
                                                                       width: width/18,
@@ -1062,6 +1078,8 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
 
                                                       );
                                                     }
+
+
 
 
                                                   })),

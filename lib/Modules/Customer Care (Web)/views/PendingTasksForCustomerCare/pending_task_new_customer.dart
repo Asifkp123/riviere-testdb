@@ -1012,7 +1012,23 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                                             //     ),
                                             //   );
                                             // }
-                                             if (tVal.pendingTaskList.isEmpty) {
+
+                                            if (tVal.isLoadingFetchpendingTask) {
+                                              return Container(
+                                                height: height / 2,
+                                                width: width,
+                                                alignment: Alignment.center,
+                                                child: const Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  children: [
+                                                    Center(
+                                                      child: CircularProgressIndicator(color: Colors.blue,),
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            }
+                                            else if (tVal.pendingTaskList.isEmpty) {
                                               return Container(
                                                 height: height / 2,
                                                 width: width,
