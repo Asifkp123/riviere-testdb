@@ -9773,7 +9773,7 @@ print(item.phoneOrderDeliveryDate);
     notifyListeners();
   }
 
-  void selectAllAgents() {
+  void setSelectedAllAgents() {
     selectedAll = true;
     selectedAgent = null;
     notifyListeners();

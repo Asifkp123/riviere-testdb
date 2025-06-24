@@ -910,7 +910,7 @@ void markStorageDialog(BuildContext context, String customer) {
                                 // provider.selectedAll = true;
                                 // provider.setSelectedAgent(null); // clear single agent
                                 // provider.notifyListeners();
-                                provider.selectAllAgents();
+                                provider.setSelectedAllAgents();
                               },
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
