@@ -8389,6 +8389,7 @@ print("pro.selectedCustomerID");
     }
   }
 
+
   DateTimeRange? getActiveDateRange() {
     switch (_activeDateFilter) {
       case 'range':
@@ -9754,6 +9755,18 @@ print(item.phoneOrderDeliveryDate);
 // Fetch agents using the new function
 
   void setSelectedAgent(Callbackmodel? agent) {
+    selectedAgent = agent;
+    notifyListeners();
+  }
+
+  void setSelectedAllAgents() {
+    selectedAll = true;
+    selectedAgent = null;
+    notifyListeners();
+  }
+
+  void selectAgent(Callbackmodel? agent) {
+    selectedAll = false;
     selectedAgent = agent;
     notifyListeners();
   }
