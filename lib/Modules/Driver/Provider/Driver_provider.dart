@@ -5436,7 +5436,7 @@ getSpecialOrders();
         });
       }
 
-      //
+     await getSpecialOrders();
       notifyListeners();
 
 
@@ -5775,6 +5775,7 @@ bool isShortageLoading = false;
       }
       await getExcessShortageData();
       // isShortageLoading = true;
+      await getExcessShortageData();
       notifyListeners();
 
     }
