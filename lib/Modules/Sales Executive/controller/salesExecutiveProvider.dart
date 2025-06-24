@@ -4036,6 +4036,7 @@ loadSalesReport(bool value){
       String? userId = prefs.getString('userId');
       String? userName = prefs.getString('userName');
       stockTransferSubscription?.cancel();
+      stockTransferSubscription2?.cancel();
 
       stockTransferList.clear();
       filterStockTransferList.clear();
@@ -4051,6 +4052,7 @@ loadSalesReport(bool value){
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('TRANSFER_TO', isEqualTo: "Sales Executive")
           .where('SALES_EXECUTIVE_NAME', isEqualTo: userName)
+          .orderBy('ADDED_DATE', descending: true)
           .snapshots()
           .listen((QuerySnapshot querySnapshot) {
 
@@ -4126,6 +4128,7 @@ loadSalesReport(bool value){
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('TRANSFER_TO', isEqualTo: "Route")
           .where('ADDED_BY', isEqualTo: userId)
+          .orderBy('ADDED_DATE', descending: true)
           .snapshots()
           .listen((QuerySnapshot querySnapshot) {
 
