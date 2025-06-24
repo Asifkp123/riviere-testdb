@@ -560,7 +560,7 @@ class SalesDetailsScreen extends StatelessWidget {
                        //   }
                        // ),
 
-                  const CoupenRedeemedContainerWidget(),
+                  // const CoupenRedeemedContainerWidget(),
                   sizedBoxHT16,
                   Container(
                     // margin: const EdgeInsets.only(right: 16, left: 16, top: 16),

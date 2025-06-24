@@ -604,6 +604,7 @@ print("jcnjnusuvbsuhvbshub ");
       salesManProvider.fetchBuildingsRouteWise(driverRegionId,driverRouteNumber);
       salesManProvider.fetchBuildingsFloorsWise(driverRegionId,driverRouteNumber);
       salesManProvider.fetchBuildingsRoomsWise(driverRegionId,driverRouteNumber);
+      salesManProvider.fetchCoupons(driverRegionId,);
       salesManProvider.fetchPetBottlesAndTissue();
       // Initialize necessary data for the driver
       bool loginSuccess = await driverProvider.checkDriverLogin(context, driverPhone);
