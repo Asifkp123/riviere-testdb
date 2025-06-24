@@ -812,7 +812,7 @@ class ExistingCustomer_Details extends StatelessWidget {
 
                         sizedBoxHT25,
                         //Activity Logs
-                         ActivityLogs_Widget(),
+                         const ActivityLogs_Widget(),
                         sizedBoxHT25,
                         //Consumption History
                         const ConsumptionHistory_Widget(),
