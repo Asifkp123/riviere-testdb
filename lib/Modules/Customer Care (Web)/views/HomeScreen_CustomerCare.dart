@@ -865,10 +865,10 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                               onTap: () async {
 
 
-                var customers = await carePro.fetchCustomerDetailsNewStructure(customer.customerPhone,context1);
-                if (customers != null) {
-                String? region = customers.first['REGION']; // Use first customer's region
-                String? cusID = customers.first['CUSTOMER_ID'];
+                                carePro.customers  = (await carePro.fetchCustomerDetailsNewStructure(customer.customerPhone,context1))!;
+                if (carePro.customers  != null) {
+                String? region = carePro.customers .first['REGION']; // Use first customer's region
+                String? cusID = carePro.customers .first['CUSTOMER_ID'];
                 carePro.getAllProducts(region);
 
                 activityLogPro.applyInitalActivityLogs("");
@@ -878,10 +878,9 @@ class HomeScreen_CustomerCare extends StatelessWidget {
 
                 callNext(
                 ExistingCustomer_Details(
-
                 customer: activityLogPro.selectedCustomerID,
                 region: activityLogPro.selectedCustomerRegion,
-                customers:customers ,
+                customers:carePro.customers  ,
 
                 ),
                 context,
