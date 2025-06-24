@@ -37,13 +37,19 @@ class stockTransferScreenForDriver extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String userRoute;
+  String userRegionId;
+  String userRegion;
+  String userRouteId;
 
   stockTransferScreenForDriver({
     super.key,
     required this.addedById,
     required this.addedByName,
     required this.addedByPhone,
-    required this.userRoute
+    required this.userRoute,
+    required this.userRegionId,
+    required this.userRegion,
+    required this.userRouteId,
   });
 
   @override
@@ -87,7 +93,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
                                             addedByPhone: addedByPhone,
                                             addedById: addedById,
                                             addedByName: addedByName,
-                                            userRoute: userRoute,
+                                            userRoute: userRoute, userRegionId: '', userRegion: '', userRouteId: '',
                                           )
                                       ),
                                     );

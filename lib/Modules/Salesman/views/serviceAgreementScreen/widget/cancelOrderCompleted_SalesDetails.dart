@@ -221,7 +221,7 @@ class OrderCancelCompletedSalesDetailsScreen extends StatelessWidget {
       builder: (BuildContext context) {
         Future.delayed(const Duration(seconds: 3), () {
           back(context);
-          callNext(NavBarScreenForSaleMan(userId: '', userName: '', userPhone: '', region: '', regionId: '', route: '', userDesignation: '',), context);
+          callNext(NavBarScreenForSaleMan(userId: '', userName: '', userPhone: '', region: '', regionId: '', route: '', userDesignation: '', routeId: '',), context);
         });
 
         return Container(
