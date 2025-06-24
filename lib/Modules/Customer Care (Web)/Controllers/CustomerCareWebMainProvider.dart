@@ -2323,8 +2323,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Common fields
       if (fromWhere == "New Connection") {
+        // Fetch customer data
+        DocumentSnapshot customerDoc = await db.collection("CUSTOMERS").doc(connectionAddedBy).get();
+        Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+
+        // Add fetched data to map
         map["NEW_CONNECTION_ADDED_TO"] = id;
         map["NEW_CONNECTION_ADDED_BY"] = connectionAddedBy;
+        map["ADDED_BY_REGION"] = customerData["REGION"];
+        map["ADDED_BY_ROUTE_NUMBER"] = customerData["ROUTE_NUMBER"];
+        map["ADDED_BY_CUSTOMER_CATEGORY"] = customerData["CUSTOMER_CATEGORY"];
+        map["ADDED_BY_CUSTOMER_NAME"] = customerData["CUSTOMER_NAME"];
+        map["ADDED_BY_BUILDING_NAME"] = customerData["BUILDING_NAME"];
 
         // Use a batch for atomic updates to CONNECTION_IDS
         WriteBatch batch = db.batch();
@@ -2340,23 +2350,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         );
         await batch.commit();
 
-
-
         print(designationID + selectedJobRoll.jobRollID);
         print("designationID + selectedJobRoll.jobRollID");
         if (designationID == selectedJobRoll.jobRollID) {
           print("added to customer care");
           db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
-
         } else {
           print("added to customer CUSTOMER_CARE_LOGS");
-
           db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
-
         }
-
       }
-
       map["CUSTOMER_ID"] = id;
       map["CREATED_AT"] = FieldValue.serverTimestamp();
       map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
@@ -5823,6 +5826,13 @@ String mainIssue = "";
           }
         }
 
+
+
+        String addedByRegion = map["ADDED_BY_REGION"]?.toString() ?? "-";
+        String addedByRoute = map["ADDED_BY_ROUTE"]?.toString() ?? "-";
+        String addedByCustomerType = map["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-";
+        String addedByCustomerName = map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
+        String addedByBuildingName = map["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-";
         // Update totals based on call type
         try {
           int fiveGallonCountInt = int.tryParse(fiveGallonCount) ?? 0;
@@ -5923,9 +5933,13 @@ String mainIssue = "";
           map["CANCELLATION_REASON"]??"",
           shiftLocLat,
           shiftLocLong,
-            shiftedStatus
+            shiftedStatus,
 
-
+          addedByRegion,
+          addedByRoute,
+          addedByCustomerType,
+          addedByCustomerName,
+          addedByBuildingName,
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");
