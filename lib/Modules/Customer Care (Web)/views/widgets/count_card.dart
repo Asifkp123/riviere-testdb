@@ -12,24 +12,25 @@ import 'package:riviere/Constants/myColors.dart';
     var height = MediaQuery.of(context).size.height;
 
     return Container(
-      width: width/3,
+      width: width/4,
       // height: height / 12.5,
       margin: const EdgeInsets.symmetric(horizontal: 10),
-      padding: const EdgeInsets.all(5),
+      // padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: Colors.lightBlue[50],
         borderRadius: BorderRadius.circular(8),
       ),
       child: Padding(
         padding: const EdgeInsets.all(8.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        // child: Column(
+        child: Row(
+          // crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               title,
               style: TextStyle(fontSize: 15, color: Colors.black54,fontWeight: FontWeight.w400),
             ),
-            const SizedBox(height: 5),
+            const SizedBox(width: 25),
             Text(
               value,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700,color: blue3F9D),

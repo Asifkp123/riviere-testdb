@@ -1282,8 +1282,8 @@ class PendingTasksProvider with ChangeNotifier {
       String shiftedStatus = map["SHIFTED_STATUS"]?.toString() ?? "-";
 
       String addedByRegion = map["ADDED_BY_REGION"]?.toString() ?? "-";
-      String addedByRoute = map["ADDED_BY_ROUTE"]?.toString() ?? "-";
-      String addedByCustomerType = map["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-";
+      String addedByRoute = map["ADDED_BY_ROUTE_NUMBER"]?.toString() ?? "-";
+      String addedByCustomerType = map["ADDED_BY_CUSTOMER_CATEGORY"]?.toString() ?? "-";
       String addedByCustomerName = map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
       String addedByBuildingName = map["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-";
 
