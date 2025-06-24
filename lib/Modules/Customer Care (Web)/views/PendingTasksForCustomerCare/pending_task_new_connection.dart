@@ -10,6 +10,7 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import 'loadMoreForPendingTask.dart';
 
 
 
@@ -1065,11 +1066,8 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                           ),
 
                           ///pagination
+                          PaginationForPendingTaskWidget(callType: "NEW_CONNECTION")
 
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: PaginationWidget(callType: "NEW_CONNECTION"),
-                          )
                         ],
                       ),
                     ),

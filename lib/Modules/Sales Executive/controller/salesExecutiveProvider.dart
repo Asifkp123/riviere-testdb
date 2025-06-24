@@ -3853,6 +3853,7 @@ loadSalesReport(bool value){
   List<StockTransferModel>stockTransferList=[];
   List<StockTransferModel>filterStockTransferList=[];
   StreamSubscription<QuerySnapshot>? stockTransferSubscription;
+  StreamSubscription<QuerySnapshot>? stockTransferSubscription2 ;
   // fetchStockTransfer(String regionId) async {
   //   stockTransferList.clear();
   //   filterStockTransferList.clear();
@@ -4118,15 +4119,15 @@ loadSalesReport(bool value){
       });
 
 
-      db.collection("STOCK_TRANSFER")
+      stockTransferSubscription2 = db.collection("STOCK_TRANSFER")
           .where("TRANSFER_STATUS", isEqualTo: "Pending")
           .where("REGION_ID", isEqualTo: regionId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('TRANSFER_TO', isEqualTo: "Route")
           .where('ADDED_BY', isEqualTo: userId)
-          .get()
-          .then((QuerySnapshot querySnapshot) {
+          .snapshots()
+          .listen((QuerySnapshot querySnapshot) {
 
         if (querySnapshot.docs.isNotEmpty) {
           for (var element in querySnapshot.docs) {

@@ -63,6 +63,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 //   TextEditingController f = TextEditingController();
   TextEditingController tempCustomerMessageController = TextEditingController();
 
+
+
+
+
+  List<Map<String, dynamic>>    customers = [];
   // for Add Product DropDown.....
 
   bool _isDropdownVisible = false;
@@ -471,7 +476,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '-',
-        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+        'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'LOCATION': customerData['LOCATION'] ?? '',
         'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '',
@@ -494,7 +499,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Add image if available
       if (compressedImage != null) {
-        phoneOrderData['image'] = Blob(compressedImage!);
+        phoneOrderData['TRANSACTION_IMAGE'] = Blob(compressedImage!);
+        phoneOrderData['PHONE_ORDER_PAYMENT_STATUS'] = "PAID";
+
       }
 
       // Write to Firestore in a batch for efficiency
@@ -2298,8 +2305,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     try {
       addNewCustomerForCCloader=true;
       notifyListeners();
-print(fromWhere+"asdkasdkaksdkddddd");
-print(selectedIndex.toString()+"asdkasdkaksdkddddd2222222222222");
+// print(fromWhere+"asdkasdkaksdkddddd");
+// print(selectedIndex.toString()+"asdkasdkaksdkddddd2222222222222");
       String id = "CCE" + DateTime.now().millisecondsSinceEpoch.toString();
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userName = prefs.getString('user_name');
@@ -2338,9 +2345,12 @@ print(selectedIndex.toString()+"asdkasdkaksdkddddd2222222222222");
         print(designationID + selectedJobRoll.jobRollID);
         print("designationID + selectedJobRoll.jobRollID");
         if (designationID == selectedJobRoll.jobRollID) {
+          print("added to customer care");
           db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
 
         } else {
+          print("added to customer CUSTOMER_CARE_LOGS");
+
           db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
 
         }
@@ -2390,7 +2400,7 @@ print(selectedIndex.toString()+"asdkasdkaksdkddddd2222222222222");
       map["DND_STATUS"] = isDoNotDisturb;
       map["URGENT_ORDER"] = isUrgent;
       map["PAYMENT_METHOD"] = selectedPaymentMethod;
-      map["ASSIGNED_TO"] = assignedTo;
+      map["ASSIGNED_TO"] = selectedJobRoll.jobRollName;
       map[ 'ASSIGNED_STAFF_ID']=selectedAgents.map((a) => a.agentID).toList();
 
     map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy').format(selectedDeliveryDate);
@@ -3472,7 +3482,7 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
       if (querySnapshot.docs.isNotEmpty) {
         customerDataForNewStructireHome = querySnapshot.docs
             .map((doc) {
-          print(doc.id + "sadadsadsasads");
+          // print(doc.id + "sadadsadsasads");
           existingDocIds.add(doc.id);
           return doc.data() as Map<String, dynamic>;
         })
@@ -7432,26 +7442,70 @@ print("here activityPhoneOrder");
   }
 
   // Update transaction status in Firestore
-  Future<void> updateTransactionStatus(String logId,  Uint8List? compressedImage,int index,BuildContext context) async {
+  Future<void> updateTransactionStatus(
+      String logId,
+      Uint8List? compressedImage,
+      int index,
+      BuildContext context,
+      ) async {
     print(logId);
     print("logId");
     try {
-       db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(logId).set({
+      // Define the common map for Firestore updates
+      final Map<String, dynamic> updateData = {
         'PHONE_ORDER_PAYMENT_STATUS': "PAID",
         'updatedAt': FieldValue.serverTimestamp(),
-        'TRANSACTION_IMAGE': Blob(compressedImage!)
+        if (compressedImage != null) 'TRANSACTION_IMAGE': Blob(compressedImage),
+      };
 
-      }, SetOptions(merge: true));
-       final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+      // References to the documents in each collection
+      final pendingTasksDocRef =
+      db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(logId);
+      final careLogsDocRef = db.collection('CUSTOMER_CARE_LOGS').doc(logId);
+      final customerLogsDocRef = db.collection('CUSTOMER_LOGS').doc(logId);
 
-       pro.ThreeitemfilteractivityLogsList[index].phoneOrderTransactionStatus= "PAID" ;
+      // Check if documents exist
+      final pendingTasksDoc = await pendingTasksDocRef.get();
+      final careLogsDoc = await careLogsDocRef.get(); // Fixed: Use careLogsDoc
+      final customerLogsDoc = await customerLogsDocRef.get(); // Fixed: Use customerLogsDoc
 
+      // Update only if the document exists
+      if (pendingTasksDoc.exists && compressedImage != null) {
+        await pendingTasksDocRef.set(
+          updateData,
+          SetOptions(merge: true),
+        );
+      }
+
+      if (careLogsDoc.exists && compressedImage != null) { // Fixed: Use careLogsDoc
+        await careLogsDocRef.set(
+          updateData,
+          SetOptions(merge: true),
+        );
+      }
+
+      if (customerLogsDoc.exists && compressedImage != null) { // Fixed: Use customerLogsDoc
+        await customerLogsDocRef.set(
+          updateData,
+          SetOptions(merge: true),
+        );
+      }
+
+      // Update provider state if at least one document was updated
+      if (pendingTasksDoc.exists || careLogsDoc.exists || // Fixed: Use careLogsDoc
+          customerLogsDoc.exists) { // Fixed: Use customerLogsDoc
+        final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+        print(index.toString() + "assssaaswqwqwqaaaaaa");
+        print(pro.ThreeitemfilteractivityLogsList[index].phoneOrderTransactionStatus+ "paalaallalala");
+
+
+        pro.ThreeitemfilteractivityLogsList[index].phoneOrderTransactionStatus = "PAID";
+        notifyListeners();
+      }
     } catch (e) {
       print("Error updating transaction status: $e");
     }
-    notifyListeners();
   }
-
   TextEditingController customerMessageForTicketsController =
   TextEditingController();
   TextEditingController briefForTicketsController = TextEditingController();

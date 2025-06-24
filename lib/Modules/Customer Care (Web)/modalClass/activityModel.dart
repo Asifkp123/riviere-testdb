@@ -316,7 +316,7 @@ class ActivityModel {
     print("CUSTOMER_NAME: ${map["CUSTOMER_NAME"]}");
     print("CUSTOMER_PHONE_NUMBERS: ${map["CUSTOMER_PHONE_NUMBERS"]}");
     print("REGION: ${map["REGION"]}");
-    print("ROUTE: ${map["ROUTE"]}");
+    print("ROUTE_NUMBER: ${map["ROUTE_NUMBER"]}");
     print("FORWARDED_BY_ID: ${map["FORWARDED_BY_ID"]}");
     print("ADDED_BY_NAME: ${map["ADDED_BY_NAME"]}");
     print("ISSUE: ${map["ISSUE"]}");
@@ -540,7 +540,7 @@ class ActivityModel {
       map["CUSTOMER_NAME"]?.toString() ?? "-",
       map["CUSTOMER_PHONE_NUMBERS"] is List<dynamic> ? map["CUSTOMER_PHONE_NUMBERS"] : [],
       map["REGION"]?.toString() ?? "-",
-      map["ROUTE"]?.toString() ?? "-",
+      map["ROUTE_NUMBER"]?.toString() ?? "-",
       formattedDate,
       map["FORWARDED_BY_ID"]?.toString() ?? "-",
       map["ADDED_BY_NAME"]?.toString() ?? "-",
