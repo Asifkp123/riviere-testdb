@@ -1300,11 +1300,13 @@ getSpecialOrders();
       }
 
       // await loadCurrentStaffDetails();
+      String? routeId = currentStaffDetails?.staffRoute?.isNotEmpty == true ? currentStaffDetails!.staffRoute![0] : null;
       QuerySnapshot driverQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
-          .where("TYPE", isEqualTo: "Driver")
-          .where("TYPE_ID", isEqualTo: currentStaffDetails?.staffId)
+          .where("TYPE", isEqualTo: "Route")
+          .where("TYPE_NAME", isEqualTo: routeId)
           .get();
+
 
       if (driverQuery.docs.isEmpty) {
         return;
@@ -1378,12 +1380,11 @@ getSpecialOrders();
         return;
       }
 
-      // await loadCurrentStaffDetails();
-
+      String? routeId = currentStaffDetails?.staffRoute?.isNotEmpty == true ? currentStaffDetails!.staffRoute![0] : null;
       QuerySnapshot driverQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
-          .where("TYPE", isEqualTo: "Driver")
-          .where("TYPE_ID", isEqualTo: currentStaffDetails?.staffId)
+          .where("TYPE", isEqualTo: "Route")
+          .where("TYPE_NAME", isEqualTo: routeId)
           .get();
 
       if (driverQuery.docs.isEmpty) {
