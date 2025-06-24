@@ -558,7 +558,8 @@ class AuthProviderForDriver with ChangeNotifier {
         prefs.setString('job_role', map["STAFF_JOB_ROLE"]??"");
         await prefs.setString('route', driverRouteNumber);
         staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
-
+        print("entered tooo droicwer $staffRouteId");
+        await prefs.setStringList('routeId', staffRouteId);
         if (map.containsKey('STAFF_ROUTE')) {
           List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
 

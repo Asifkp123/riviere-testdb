@@ -250,6 +250,8 @@ class PendingOrderDetailForDriver extends StatelessWidget {
               switch (driverPro.currentTabAssigned) {
                 case "Pending":
                   salesmanPro.toggleDismiss();
+                  final prefs = await SharedPreferences.getInstance();
+                  List<String>? staffRouteId = prefs.getStringList('routeId');
                   salesmanPro.clearExtraAgreementControllers();
                   salesmanPro.clearReturnControllers();
                   salesmanPro.clearLostControllers();
@@ -258,8 +260,6 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   salesmanPro.notifyAgreementPdf(false);
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                   if (customerDetailsModel != null) {
-                    final prefs = await SharedPreferences.getInstance();
-                    List<String>? staffRouteId = prefs.getStringList('routeId');
                     salesmanPro.checkStockAvailable(staffRouteId!.first);
                     salesExecutivePro.clearQrControllers();
                     salesmanPro.showOtherProducts(customerDetailsModel);
