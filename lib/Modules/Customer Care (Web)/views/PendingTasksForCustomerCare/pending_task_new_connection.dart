@@ -8,8 +8,10 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/paginationForCus
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../newConnectionScreen.dart';
 import 'loadMoreForPendingTask.dart';
 
 
@@ -958,7 +960,23 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                                                     //     ),
                                                     //   );
                                                     // }
-                                                     if (tValue.pendingTaskList.isEmpty) {
+
+                                                    if (tValue.isLoadingFetchpendingTask) {
+                                                      return Container(
+                                                        height: height / 2,
+                                                        width: width,
+                                                        alignment: Alignment.center,
+                                                        child: const Column(
+                                                          mainAxisAlignment: MainAxisAlignment.center,
+                                                          children: [
+                                                            Center(
+                                                              child: CircularProgressIndicator(color: Colors.blue,),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      );
+                                                    }
+                                                    else if (tValue.pendingTaskList.isEmpty) {
                                                       return Container(
                                                         height: height / 2,
                                                         width: width,
@@ -1017,12 +1035,12 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                                                               tableCellText(activity.customerName, width, height),
                                                               tableCellText(activity.customerId, width, height),
                                                               tableCellText("${activity.customerPhoneNumber[0]}", width, height),
-                                                              tableCellText(activity.newRegion, width, height),
-                                                              tableCellText(activity.newRoute, width, height),
-                                                              tableCellText(activity.newCustomerCategory, width, height),
-                                                              tableCellText(activity.newCustomerName, width, height),
+                                                              tableCellText(activity.addedByRegion, width, height),
+                                                              tableCellText(activity.addedByRoute, width, height),
+                                                              tableCellText(activity.addedByCustomerType, width, height),
+                                                              tableCellText(activity.addedByCustomerName, width, height),
                                                               tableCellText(activity.deliveryDay, width, height),
-                                                              tableCellText(activity.newBuildingName, width, height),
+                                                              tableCellText(activity.addedByBuildingName, width, height),
                                                               tableCellText(activity.customerFloorNo, width, height),
                                                               tableCellText(activity.customerRoomNo, width, height),
                                                               tableCellText(activity.date, width, height),
@@ -1035,15 +1053,21 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                                                                 child: Container(
                                                                   alignment: Alignment.centerLeft,
                                                                   height: height / 15,
-                                                                  child: Container(
-                                                                    width: width/18,
-                                                                    height: height/26,
-                                                                    decoration: BoxDecoration(
-                                                                      color:activity.customerStatus.trim().toLowerCase() == "resolved" ?   webFC7:webBC8,
-                                                                      borderRadius: BorderRadius.circular(12),
-                                                                    ),
-                                                                    child: Center(
-                                                                        child: Text_Widget(text: activity.customerStatus, fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
+                                                                  child: InkWell(
+                                                                    onTap: () {
+                                                                      callNext(
+                                                                          const NewConnectionScreen(), context);
+                                                                    },
+                                                                    child: Container(
+                                                                      width: width/18,
+                                                                      height: height/26,
+                                                                      decoration: BoxDecoration(
+                                                                        color:activity.customerStatus.trim().toLowerCase() == "resolved" ?   webFC7:webBC8,
+                                                                        borderRadius: BorderRadius.circular(12),
+                                                                      ),
+                                                                      child: Center(
+                                                                          child: Text_Widget(text: activity.customerStatus, fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
+                                                                      ),
                                                                     ),
                                                                   ),
                                                                 ),
@@ -1054,6 +1078,8 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
 
                                                       );
                                                     }
+
+
 
 
                                                   })),

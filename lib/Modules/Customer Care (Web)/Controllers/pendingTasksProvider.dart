@@ -1281,6 +1281,11 @@ class PendingTasksProvider with ChangeNotifier {
       String phoneOrderPaymentStatus = (map["PHONE_ORDER_PAYMENT_STATUS"]?.toString()) ?? "-";
       String shiftedStatus = map["SHIFTED_STATUS"]?.toString() ?? "-";
 
+      String addedByRegion = map["ADDED_BY_REGION"]?.toString() ?? "-";
+      String addedByRoute = map["ADDED_BY_ROUTE_NUMBER"]?.toString() ?? "-";
+      String addedByCustomerType = map["ADDED_BY_CUSTOMER_CATEGORY"]?.toString() ?? "-";
+      String addedByCustomerName = map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
+      String addedByBuildingName = map["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-";
 
       String mainIssue = "";
       if (map["MAIN_ISSUE"] != null) {
@@ -1383,7 +1388,12 @@ class PendingTasksProvider with ChangeNotifier {
         map["CANCELLATION_REASON"]??"",
         shiftLocLat,
         shiftLocLong,
-          shiftedStatus
+          shiftedStatus,
+        addedByRegion,
+        addedByRoute,
+        addedByCustomerType,
+        addedByCustomerName,
+        addedByBuildingName,
 
       ));
 

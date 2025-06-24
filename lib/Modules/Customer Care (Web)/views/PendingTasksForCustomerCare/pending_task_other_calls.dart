@@ -728,61 +728,100 @@ class _PendingTaskOtherCallsState extends State<PendingTaskOtherCalls> {
                                     child: SingleChildScrollView(
                                         scrollDirection: Axis.vertical,
                                         child: Consumer<PendingTasksProvider>(builder: (context, tval, _) {
-                                          return Table(
-                                            columnWidths: {
-                                              0: FixedColumnWidth(width / 19),
-                                              1: FixedColumnWidth(width / 10),
-                                              2: FixedColumnWidth(width / 10),
-                                              3: FixedColumnWidth(width / 9),
-                                              4: FixedColumnWidth(width / 7),
-                                              5: FixedColumnWidth(width / 7),
-                                              6: FixedColumnWidth(width / 9),
-                                              7: FixedColumnWidth(width / 9),
-                                              8: FixedColumnWidth(width / 9.5),
-                                              9:FixedColumnWidth(width/9.5),
-                                              10:FixedColumnWidth(width/9),
-                                              11:FixedColumnWidth(width/8),
-                                              12:FixedColumnWidth(width/7),
-                                            },
-                                            children:List.generate(tval.pendingTaskList.length, (index) {
-                                              var activity=tval.pendingTaskList[index];
-                                              Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-                                              return TableRow(
-                                                decoration: BoxDecoration(
-                                                  color: colorRow,
-                                                ),
-                                                children: [
-                                                  // TableCell(
-                                                  //   child: Container(
-                                                  //     alignment: Alignment.centerLeft,
-                                                  //     height: height / 20,
-                                                  //     child: Text(
-                                                  //       "1",
-                                                  //       style: GoogleFonts.poppins(
-                                                  //         color: Colors.black,
-                                                  //         fontWeight: FontWeight.w500,
-                                                  //         fontSize: width/ 135,
-                                                  //       ),
-                                                  //     ),
-                                                  //   ),
-                                                  // ),
-                                                  tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
-                                                  tableCellText(activity.customerRegion, width, height),
-                                                  tableCellText(activity.customerRoute, width, height),
-                                                  tableCellText(activity.agentName, width, height),
-                                                  tableCellText(activity.customerCategory, width, height),
-                                                  tableCellText(activity.customerName, width, height),
-                                                  tableCellText(activity.customerId, width, height),
-                                                  tableCellText("${activity.customerPhoneNumber[0]}", width, height),
-                                                  tableCellText(activity.deliveryDay, width, height),
-                                                  tableCellText(activity.date, width, height),
-                                                  tableCellText(activity.time, width, height),
-                                                  tableCellText(activity.customerMessage, width, height),
 
+
+                                          if (tval.isLoadingFetchpendingTask) {
+                                            return Container(
+                                              height: height / 2,
+                                              width: width,
+                                              alignment: Alignment.center,
+                                              child: const Column(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Center(
+                                                    child: CircularProgressIndicator(color: Colors.blue,),
+                                                  ),
                                                 ],
-                                              );
-                                            }),
-                                          );
+                                              ),
+                                            );
+                                          }
+                                          else if (tval.pendingTaskList.isEmpty) {
+                                            return Container(
+                                              height: height / 2,
+                                              width: width,
+                                              alignment: Alignment.center,
+                                              child: Column(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Text(
+                                                    "No records found",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black54,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 80,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          } else {
+                                            return Table(
+                                              columnWidths: {
+                                                0: FixedColumnWidth(width / 19),
+                                                1: FixedColumnWidth(width / 10),
+                                                2: FixedColumnWidth(width / 10),
+                                                3: FixedColumnWidth(width / 9),
+                                                4: FixedColumnWidth(width / 7),
+                                                5: FixedColumnWidth(width / 7),
+                                                6: FixedColumnWidth(width / 9),
+                                                7: FixedColumnWidth(width / 9),
+                                                8: FixedColumnWidth(width / 9.5),
+                                                9:FixedColumnWidth(width/9.5),
+                                                10:FixedColumnWidth(width/9),
+                                                11:FixedColumnWidth(width/8),
+                                                12:FixedColumnWidth(width/7),
+                                              },
+                                              children:List.generate(tval.pendingTaskList.length, (index) {
+                                                var activity=tval.pendingTaskList[index];
+                                                Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+                                                return TableRow(
+                                                  decoration: BoxDecoration(
+                                                    color: colorRow,
+                                                  ),
+                                                  children: [
+                                                    // TableCell(
+                                                    //   child: Container(
+                                                    //     alignment: Alignment.centerLeft,
+                                                    //     height: height / 20,
+                                                    //     child: Text(
+                                                    //       "1",
+                                                    //       style: GoogleFonts.poppins(
+                                                    //         color: Colors.black,
+                                                    //         fontWeight: FontWeight.w500,
+                                                    //         fontSize: width/ 135,
+                                                    //       ),
+                                                    //     ),
+                                                    //   ),
+                                                    // ),
+                                                    tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
+                                                    tableCellText(activity.customerRegion, width, height),
+                                                    tableCellText(activity.customerRoute, width, height),
+                                                    tableCellText(activity.agentName, width, height),
+                                                    tableCellText(activity.customerCategory, width, height),
+                                                    tableCellText(activity.customerName, width, height),
+                                                    tableCellText(activity.customerId, width, height),
+                                                    tableCellText("${activity.customerPhoneNumber[0]}", width, height),
+                                                    tableCellText(activity.deliveryDay, width, height),
+                                                    tableCellText(activity.date, width, height),
+                                                    tableCellText(activity.time, width, height),
+                                                    tableCellText(activity.customerMessage, width, height),
+
+                                                  ],
+                                                );
+                                              }),
+                                            );
+                                          }
+
                                         })),
                                   ),
                                 ],
