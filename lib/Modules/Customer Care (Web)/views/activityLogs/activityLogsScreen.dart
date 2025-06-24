@@ -389,8 +389,6 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
 
                             },
                           ),
-
-
                         ],
                       ),
                       Consumer<ActivityLogsProvider>(
@@ -415,6 +413,7 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                                     BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
                                   ],
                                 ),
+
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [

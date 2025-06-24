@@ -634,139 +634,166 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                   controller: verticalScrollCT,
                                   child: Consumer<ActivityLogsProvider>(
                                     builder: (context, tval, _) {
-                                      if (tval.activityLogsList.isEmpty) {
+
+                                      if (tval.isLoadingFetchactivityLogs) {
                                         return Container(
                                           height: height / 2,
                                           width: width,
                                           alignment: Alignment.center,
-                                          child: Text(
-                                            "No records found",
-                                            style: GoogleFonts.poppins(color: Colors.black54, fontWeight: FontWeight.w500, fontSize: width / 80),
+                                          child: const Column(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Center(
+                                                child: CircularProgressIndicator(color: Colors.blue,),
+                                              ),
+                                            ],
                                           ),
                                         );
                                       }
-                                      return Table(
-                                        columnWidths: {
-                                          0: FixedColumnWidth(width / 19), // SL.No
-                                          1: FixedColumnWidth(width / 8), // Agent Name
-                                          2: FixedColumnWidth(width / 9), // Customer type
-                                          3: FixedColumnWidth(width / 9), // Customer Name
-                                          4: FixedColumnWidth(width / 7), // Customer ID
-                                          5: FixedColumnWidth(width / 10), // Mobile Number
-                                          6: FixedColumnWidth(width / 9), // Service Day
-                                          7: FixedColumnWidth(width / 9), // DSR Bottles
-                                          8: FixedColumnWidth(width / 9.5), // Previous Region
-                                          9: FixedColumnWidth(width / 9.5), // Previous Route
-                                          10: FixedColumnWidth(width / 9), // Previous Building
-                                          11: FixedColumnWidth(width / 8), // Previous Floor
-                                          12: FixedColumnWidth(width / 9), // Previous Room
-                                          13: FixedColumnWidth(width / 7), // Date
-                                          14: FixedColumnWidth(width / 9), // Time
-                                          15: FixedColumnWidth(width / 8.5), // Shifted Region
-                                          16: FixedColumnWidth(width / 9), // Shifted Route
-                                          17: FixedColumnWidth(width / 10), // Address
-                                          18: FixedColumnWidth(width / 10), // Location
-                                          19: FixedColumnWidth(width / 9), // Shifted Building
-                                          20: FixedColumnWidth(width / 9), // Shifted Floor
-                                          21: FixedColumnWidth(width / 9), // Shifted Room
-                                          22: FixedColumnWidth(width / 10), // Assigned To
-                                          23: FixedColumnWidth(width / 9), // Edit
-                                          24: FixedColumnWidth(width / 9), // Status
-                                        },
-                                        children: List.generate(tval.activityLogsList.length, (index) {
-                                          var activity = tval.activityLogsList[index];
-                                          Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-                                          return TableRow(
-                                            decoration: BoxDecoration(color: colorRow),
+                                      else if (tval.activityLogsList.isEmpty) {
+                                        return Container(
+                                          height: height / 2,
+                                          width: width,
+                                          alignment: Alignment.center,
+                                          child: Column(
+                                            mainAxisAlignment: MainAxisAlignment.center,
                                             children: [
-                                              tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
-                                              tableCellText(activity.agentName, width, height),
-                                              tableCellText(activity.customerCategory, width, height),
-                                              tableCellText(activity.customerName, width, height),
-                                              tableCellText(activity.customerId, width, height),
-                                              tableCellText("${activity.customerPhoneNumber[0]}", width, height),
-                                              tableCellText(activity.deliveryDay, width, height),
-                                              tableCellText(activity.dsrShift, width, height),
-                                              tableCellText(activity.customerRegion, width, height),
-                                              tableCellText(activity.customerRoute, width, height),
-                                              tableCellText(activity.customerBuildingName, width, height),
-                                              tableCellText(activity.customerFloorNo, width, height),
-                                              tableCellText(activity.customerRoomNo, width, height),
-                                              tableCellText(activity.shiftedDate, width, height),
-                                              tableCellText(activity.time, width, height),
-                                              tableCellText(activity.shiftedRegion, width, height),
-                                              tableCellText(activity.shiftedRoute, width, height),
-                                              tableCellText("${activity.shiftedStreet}, ${activity.shiftedLandmark}", width, height),
-                                              tableCellText(activity.shiftedLandmark, width, height),
-                                              tableCellText(activity.shiftedBuildingName, width, height),
-                                              tableCellText(activity.shiftedFloor, width, height),
-                                              tableCellText(activity.shiftedRoomNo, width, height),
-                                              tableCellText(activity.assignedTo, width, height),
-                                              // TableCell(
-                                              //   child: InkWell(
-                                              //     onTap: () async {
-                                              //       print("Tapped shift location: ${activity.id}, Customer ID: ${activity.customerId}");
-                                              //       tval.isEditing = true;
-                                              //       var customers = await tval.fetchCustomerDetails(activity.customerPhoneNumber);
-                                              //       if (customers != null && tval.customerDetails != null) {
-                                              //         String? region = customers.first['REGION'];
-                                              //         showDialog(
-                                              //           context: context,
-                                              //           builder: (BuildContext context) {
-                                              //             return ShiftCustomer_showDialogue(
-                                              //               cusID: activity.customerId,
-                                              //               docId: activity.id,
-                                              //               isEditing: true,
-                                              //               region: region!,
-                                              //             );
-                                              //           },
-                                              //         );
-                                              //         tval.updateShiftLocation(activity);
-                                              //       }
-                                              //     },
-                                              //     child: Container(
-                                              //       alignment: Alignment.centerLeft,
-                                              //       height: height / 15,
-                                              //       child: Container(
-                                              //         width: width / 18,
-                                              //         height: height / 26,
-                                              //         decoration: BoxDecoration(
-                                              //           color: Colors.blueAccent,
-                                              //           borderRadius: BorderRadius.circular(8),
-                                              //         ),
-                                              //         child: Center(
-                                              //           child: Text_Widget(text: "Edit", fontSize: width / 135, color: Colors.white),
-                                              //         ),
-                                              //       ),
-                                              //     ),
-                                              //   ),
-                                              // ),
-                                              TableCell(
-                                                child: Container(
-                                                  alignment: Alignment.centerLeft,
-                                                  height: height / 15,
+                                              Text(
+                                                "No records found",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black54,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 80,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                      } else {
+                                        return Table(
+                                          columnWidths: {
+                                            0: FixedColumnWidth(width / 19), // SL.No
+                                            1: FixedColumnWidth(width / 8), // Agent Name
+                                            2: FixedColumnWidth(width / 9), // Customer type
+                                            3: FixedColumnWidth(width / 9), // Customer Name
+                                            4: FixedColumnWidth(width / 7), // Customer ID
+                                            5: FixedColumnWidth(width / 10), // Mobile Number
+                                            6: FixedColumnWidth(width / 9), // Service Day
+                                            7: FixedColumnWidth(width / 9), // DSR Bottles
+                                            8: FixedColumnWidth(width / 9.5), // Previous Region
+                                            9: FixedColumnWidth(width / 9.5), // Previous Route
+                                            10: FixedColumnWidth(width / 9), // Previous Building
+                                            11: FixedColumnWidth(width / 8), // Previous Floor
+                                            12: FixedColumnWidth(width / 9), // Previous Room
+                                            13: FixedColumnWidth(width / 7), // Date
+                                            14: FixedColumnWidth(width / 9), // Time
+                                            15: FixedColumnWidth(width / 8.5), // Shifted Region
+                                            16: FixedColumnWidth(width / 9), // Shifted Route
+                                            17: FixedColumnWidth(width / 10), // Address
+                                            18: FixedColumnWidth(width / 10), // Location
+                                            19: FixedColumnWidth(width / 9), // Shifted Building
+                                            20: FixedColumnWidth(width / 9), // Shifted Floor
+                                            21: FixedColumnWidth(width / 9), // Shifted Room
+                                            22: FixedColumnWidth(width / 10), // Assigned To
+                                            23: FixedColumnWidth(width / 9), // Edit
+                                            24: FixedColumnWidth(width / 9), // Status
+                                          },
+                                          children: List.generate(tval.activityLogsList.length, (index) {
+                                            var activity = tval.activityLogsList[index];
+                                            Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+                                            return TableRow(
+                                              decoration: BoxDecoration(color: colorRow),
+                                              children: [
+                                                tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
+                                                tableCellText(activity.agentName, width, height),
+                                                tableCellText(activity.customerCategory, width, height),
+                                                tableCellText(activity.customerName, width, height),
+                                                tableCellText(activity.customerId, width, height),
+                                                tableCellText("${activity.customerPhoneNumber[0]}", width, height),
+                                                tableCellText(activity.deliveryDay, width, height),
+                                                tableCellText(activity.dsrShift, width, height),
+                                                tableCellText(activity.customerRegion, width, height),
+                                                tableCellText(activity.customerRoute, width, height),
+                                                tableCellText(activity.customerBuildingName, width, height),
+                                                tableCellText(activity.customerFloorNo, width, height),
+                                                tableCellText(activity.customerRoomNo, width, height),
+                                                tableCellText(activity.shiftedDate, width, height),
+                                                tableCellText(activity.time, width, height),
+                                                tableCellText(activity.shiftedRegion, width, height),
+                                                tableCellText(activity.shiftedRoute, width, height),
+                                                tableCellText("${activity.shiftedStreet}, ${activity.shiftedLandmark}", width, height),
+                                                tableCellText(activity.shiftedLandmark, width, height),
+                                                tableCellText(activity.shiftedBuildingName, width, height),
+                                                tableCellText(activity.shiftedFloor, width, height),
+                                                tableCellText(activity.shiftedRoomNo, width, height),
+                                                tableCellText(activity.assignedTo, width, height),
+                                                // TableCell(
+                                                //   child: InkWell(
+                                                //     onTap: () async {
+                                                //       print("Tapped shift location: ${activity.id}, Customer ID: ${activity.customerId}");
+                                                //       tval.isEditing = true;
+                                                //       var customers = await tval.fetchCustomerDetails(activity.customerPhoneNumber);
+                                                //       if (customers != null && tval.customerDetails != null) {
+                                                //         String? region = customers.first['REGION'];
+                                                //         showDialog(
+                                                //           context: context,
+                                                //           builder: (BuildContext context) {
+                                                //             return ShiftCustomer_showDialogue(
+                                                //               cusID: activity.customerId,
+                                                //               docId: activity.id,
+                                                //               isEditing: true,
+                                                //               region: region!,
+                                                //             );
+                                                //           },
+                                                //         );
+                                                //         tval.updateShiftLocation(activity);
+                                                //       }
+                                                //     },
+                                                //     child: Container(
+                                                //       alignment: Alignment.centerLeft,
+                                                //       height: height / 15,
+                                                //       child: Container(
+                                                //         width: width / 18,
+                                                //         height: height / 26,
+                                                //         decoration: BoxDecoration(
+                                                //           color: Colors.blueAccent,
+                                                //           borderRadius: BorderRadius.circular(8),
+                                                //         ),
+                                                //         child: Center(
+                                                //           child: Text_Widget(text: "Edit", fontSize: width / 135, color: Colors.white),
+                                                //         ),
+                                                //       ),
+                                                //     ),
+                                                //   ),
+                                                // ),
+                                                TableCell(
                                                   child: Container(
-                                                    width: width / 18,
-                                                    height: height / 26,
-                                                    decoration: BoxDecoration(
-                                                      color: activity.customerStatus.trim().toLowerCase() == "verified" ? webFC7 : webBC8,
-                                                      borderRadius: BorderRadius.circular(12),
-                                                    ),
-                                                    child: Center(
-                                                      child: Text_Widget(
-                                                        text: activity.customerStatus,
-                                                        fontSize: width / 135,
-                                                        color: Colors.black,
-                                                        fontweight: FontWeight.w500,
+                                                    alignment: Alignment.centerLeft,
+                                                    height: height / 15,
+                                                    child: Container(
+                                                      width: width / 18,
+                                                      height: height / 26,
+                                                      decoration: BoxDecoration(
+                                                        color: activity.customerStatus.trim().toLowerCase() == "verified" ? webFC7 : webBC8,
+                                                        borderRadius: BorderRadius.circular(12),
+                                                      ),
+                                                      child: Center(
+                                                        child: Text_Widget(
+                                                          text: activity.customerStatus,
+                                                          fontSize: width / 135,
+                                                          color: Colors.black,
+                                                          fontweight: FontWeight.w500,
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                            ],
-                                          );
-                                        }),
-                                      );
+                                              ],
+                                            );
+                                          }),
+                                        );
+                                      }
+
                                     },
                                   ),
                                 ),

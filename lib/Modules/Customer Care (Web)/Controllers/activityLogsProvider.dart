@@ -385,9 +385,9 @@ String selectedCustomerRegion="";
 
   Future<void> applyInitalActivityLogs(String callType) async {
 
-    print("activity logs function called");
+    print("activity logs function called" + callType);
     print("toDate: $toDate");
-    print("selectedRegion: $selectedRegion");
+      print("selectedRegion: $selectedRegion");
     print("selectedRoute: $selectedRoute");
 
     isLoadingFetchactivityLogs = true;

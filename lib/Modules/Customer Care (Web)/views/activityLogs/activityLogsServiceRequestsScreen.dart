@@ -682,87 +682,114 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                                     physics: const BouncingScrollPhysics(),
                                     child: Consumer<ActivityLogsProvider>(
                                       builder: (context, tValue, _) {
-                                        if (tValue.activityLogsList.isEmpty) {
+
+                                        if (tValue.isLoadingFetchactivityLogs) {
                                           return Container(
                                             height: height / 2,
                                             width: width,
                                             alignment: Alignment.center,
-                                            child: Text(
-                                              "No records found",
-                                              style: GoogleFonts.poppins(color: Colors.black54, fontWeight: FontWeight.w500, fontSize: width / 80),
+                                            child: const Column(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Center(
+                                                  child: CircularProgressIndicator(color: Colors.blue,),
+                                                ),
+                                              ],
                                             ),
                                           );
                                         }
-                                        return Table(
-                                          columnWidths: {
-                                            0: FixedColumnWidth(width / 19), // SL.No
-                                            1: FixedColumnWidth(width / 8), // Region
-                                            2: FixedColumnWidth(width / 9), // Route
-                                            3: FixedColumnWidth(width / 9), // Agent Name
-                                            4: FixedColumnWidth(width / 7), // Customer Type
-                                            5: FixedColumnWidth(width / 10), // Customer Name
-                                            6: FixedColumnWidth(width / 9), // Customer ID
-                                            7: FixedColumnWidth(width / 9), // Mobile Number
-                                            8: FixedColumnWidth(width / 9.5), // Service Day
-                                            9: FixedColumnWidth(width / 9.5), // Building Name
-                                            10: FixedColumnWidth(width / 9), // Floor Number
-                                            11: FixedColumnWidth(width / 8), // Room Number
-                                            12: FixedColumnWidth(width / 9), // Requested Date
-                                            13: FixedColumnWidth(width / 7), // Requested Time
-                                            14: FixedColumnWidth(width / 9), // Complaint Category
-                                            15: FixedColumnWidth(width / 8.5), // Complaint
-                                            16: FixedColumnWidth(width / 10), // Assigned To
-                                            17: FixedColumnWidth(width / 9), // Status
-                                          },
-                                          children: List.generate(tValue.activityLogsList.length, (index) {
-                                            var activity = tValue.activityLogsList[index];
-                                            Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-                                            return TableRow(
-                                              decoration: BoxDecoration(color: colorRow),
+                                        else if (tValue.activityLogsList.isEmpty) {
+                                          return Container(
+                                            height: height / 2,
+                                            width: width,
+                                            alignment: Alignment.center,
+                                            child: Column(
+                                              mainAxisAlignment: MainAxisAlignment.center,
                                               children: [
-                                                tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
-                                                tableCellText(activity.customerRegion ?? "N/A", width, height),
-                                                tableCellText(activity.customerRoute ?? "N/A", width, height),
-                                                tableCellText(activity.agentName ?? "N/A", width, height),
-                                                tableCellText(activity.customerCategory ?? "N/A", width, height),
-                                                tableCellText(activity.customerName ?? "N/A", width, height),
-                                                tableCellText(activity.customerId ?? "N/A", width, height),
-                                                tableCellText("${activity.customerPhoneNumber[0]}", width, height),
-                                                tableCellText(activity.deliveryDay ?? "N/A", width, height),
-                                                tableCellText(activity.customerBuildingName ?? "N/A", width, height),
-                                                tableCellText(activity.customerFloorNo ?? "N/A", width, height),
-                                                tableCellText(activity.customerRoomNo ?? "N/A", width, height),
-                                                tableCellText(activity.date ?? "N/A", width, height),
-                                                tableCellText(activity.time ?? "N/A", width, height),
-                                                tableCellText(activity.mainIssue ?? "N/A", width, height),
-                                                tableCellText(activity.complaintBrief ?? "N/A", width, height),
-                                                tableCellText(activity.assignedTo ?? "N/A", width, height),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
+                                                Text(
+                                                  "No records found",
+                                                  style: GoogleFonts.poppins(
+                                                    color: Colors.black54,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: width / 80,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        } else {
+                                          return Table(
+                                            columnWidths: {
+                                              0: FixedColumnWidth(width / 19), // SL.No
+                                              1: FixedColumnWidth(width / 8), // Region
+                                              2: FixedColumnWidth(width / 9), // Route
+                                              3: FixedColumnWidth(width / 9), // Agent Name
+                                              4: FixedColumnWidth(width / 7), // Customer Type
+                                              5: FixedColumnWidth(width / 10), // Customer Name
+                                              6: FixedColumnWidth(width / 9), // Customer ID
+                                              7: FixedColumnWidth(width / 9), // Mobile Number
+                                              8: FixedColumnWidth(width / 9.5), // Service Day
+                                              9: FixedColumnWidth(width / 9.5), // Building Name
+                                              10: FixedColumnWidth(width / 9), // Floor Number
+                                              11: FixedColumnWidth(width / 8), // Room Number
+                                              12: FixedColumnWidth(width / 9), // Requested Date
+                                              13: FixedColumnWidth(width / 7), // Requested Time
+                                              14: FixedColumnWidth(width / 9), // Complaint Category
+                                              15: FixedColumnWidth(width / 8.5), // Complaint
+                                              16: FixedColumnWidth(width / 10), // Assigned To
+                                              17: FixedColumnWidth(width / 9), // Status
+                                            },
+                                            children: List.generate(tValue.activityLogsList.length, (index) {
+                                              var activity = tValue.activityLogsList[index];
+                                              Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+                                              return TableRow(
+                                                decoration: BoxDecoration(color: colorRow),
+                                                children: [
+                                                  tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
+                                                  tableCellText(activity.customerRegion ?? "N/A", width, height),
+                                                  tableCellText(activity.customerRoute ?? "N/A", width, height),
+                                                  tableCellText(activity.agentName ?? "N/A", width, height),
+                                                  tableCellText(activity.customerCategory ?? "N/A", width, height),
+                                                  tableCellText(activity.customerName ?? "N/A", width, height),
+                                                  tableCellText(activity.customerId ?? "N/A", width, height),
+                                                  tableCellText("${activity.customerPhoneNumber[0]}", width, height),
+                                                  tableCellText(activity.deliveryDay ?? "N/A", width, height),
+                                                  tableCellText(activity.customerBuildingName ?? "N/A", width, height),
+                                                  tableCellText(activity.customerFloorNo ?? "N/A", width, height),
+                                                  tableCellText(activity.customerRoomNo ?? "N/A", width, height),
+                                                  tableCellText(activity.date ?? "N/A", width, height),
+                                                  tableCellText(activity.time ?? "N/A", width, height),
+                                                  tableCellText(activity.mainIssue ?? "N/A", width, height),
+                                                  tableCellText(activity.complaintBrief ?? "N/A", width, height),
+                                                  tableCellText(activity.assignedTo ?? "N/A", width, height),
+                                                  TableCell(
                                                     child: Container(
-                                                      width: width / 18,
-                                                      height: height / 26,
-                                                      decoration: BoxDecoration(
-                                                        color: activity.customerStatus?.trim().toLowerCase() == "resolved" ? webFC7 : webBC8,
-                                                        borderRadius: BorderRadius.circular(12),
-                                                      ),
-                                                      child: Center(
-                                                        child: Text_Widget(
-                                                          text: activity.customerStatus ?? "N/A",
-                                                          fontSize: width / 135,
-                                                          color: Colors.black,
-                                                          fontweight: FontWeight.w500,
+                                                      alignment: Alignment.centerLeft,
+                                                      height: height / 15,
+                                                      child: Container(
+                                                        width: width / 18,
+                                                        height: height / 26,
+                                                        decoration: BoxDecoration(
+                                                          color: activity.customerStatus?.trim().toLowerCase() == "resolved" ? webFC7 : webBC8,
+                                                          borderRadius: BorderRadius.circular(12),
+                                                        ),
+                                                        child: Center(
+                                                          child: Text_Widget(
+                                                            text: activity.customerStatus ?? "N/A",
+                                                            fontSize: width / 135,
+                                                            color: Colors.black,
+                                                            fontweight: FontWeight.w500,
+                                                          ),
                                                         ),
                                                       ),
                                                     ),
                                                   ),
-                                                ),
-                                              ],
-                                            );
-                                          }),
-                                        );
+                                                ],
+                                              );
+                                            }),
+                                          );
+                                        }
+
                                       },
                                     ),
                                   ),
