@@ -30,6 +30,7 @@ class NavBarScreen_Driver extends StatelessWidget {
   String userRegionId;
   String userRegion;
   String userDesignation;
+  String userRouteId;
   NavBarScreen_Driver({
     super.key,
     required this.userName,
@@ -39,6 +40,7 @@ class NavBarScreen_Driver extends StatelessWidget {
     required this.userRegionId,
     required this.userRegion,
     required this.userDesignation,
+    required this.userRouteId,
   });
 
   @override
@@ -48,13 +50,13 @@ class NavBarScreen_Driver extends StatelessWidget {
       HomeScreen_Driver(
         userName: userName,
         userId: userId,
-        userPhone: userPhone, userRoute: userRouteNumber, userRegionId: userRegionId, userRegion: userRegionId, userDesignation: userDesignation,
+        userPhone: userPhone, userRoute: userRouteNumber, userRegionId: userRegionId, userRegion: userRegion, userDesignation: userDesignation, userRouteId: userRouteId,
       ),
       stockTransferScreenForDriver(
         addedByPhone: userPhone,
         addedById: userId,
         addedByName: userName,
-        userRoute: userRouteNumber,
+        userRoute: userRouteNumber, userRegionId: userRegionId, userRegion: userRegion, userRouteId: userRouteId,
       ),
       SalesmanAssignedHomeScreen(
         userId: userId,

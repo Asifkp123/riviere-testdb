@@ -148,7 +148,7 @@ class Building {
       name: name ?? this.name,
       buildingId: buildingId ?? this.buildingId,
       section: section?? this.section,
-      routeNumber: routeNumber?? this.section,
+      routeNumber: routeNumber?? this.routeNumber,
       hasYesStatus: hasYesStatus ?? this.hasYesStatus,
       isExpanded: isExpanded ?? this.isExpanded,
       floors: floors ?? this.floors,

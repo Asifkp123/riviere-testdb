@@ -25,6 +25,7 @@ class HomeScreen_Driver extends StatelessWidget {
   String userName;
   String userPhone;
   String userRoute;
+  String userRouteId;
   String userRegionId;
   String userRegion;
   String userDesignation;
@@ -34,6 +35,7 @@ class HomeScreen_Driver extends StatelessWidget {
     required this.userName,
     required this.userPhone,
     required this.userRoute,
+    required this.userRouteId,
     required this.userRegionId,
     required this.userRegion,
     required this.userDesignation,
@@ -95,7 +97,7 @@ class HomeScreen_Driver extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: FutureBuilder<DriverStock?>(
-          future: driverProvider.getDriverStockHome(),
+          future: driverProvider.getDriverStockHome(userRouteId),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return Center(

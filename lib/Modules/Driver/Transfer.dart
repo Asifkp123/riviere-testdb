@@ -31,12 +31,18 @@ class Transfer extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String userRoute;
+  String userRegionId;
+  String userRegion;
+  String userRouteId;
   Transfer(
       {super.key,
       required this.addedById,
       required this.addedByName,
       required this.addedByPhone,
-        required this.userRoute
+        required this.userRoute,
+        required this.userRegionId,
+        required this.userRegion,
+        required this.userRouteId,
       });
 
   @override
@@ -69,7 +75,7 @@ class Transfer extends StatelessWidget {
               title: 'Stock Transfer',
               onBackPressed: () {
                 callNextReplacement(NavBarScreen_Driver(userName: addedByName,userId: addedById,userPhone: addedByPhone,
-                  userRouteNumber: '', userRegionId: '', userRegion: '', userDesignation: '',), context);
+                  userRouteNumber: userRoute, userRegionId: '', userRegion: '', userDesignation: '', userRouteId: '',), context);
               },
               height: height / 12.7,
             ),
