@@ -107,7 +107,7 @@ class ActivityLogsProvider with ChangeNotifier {
     }
   }
   String selectedComplaint = "";
-  int activityLogsPageSize=1;
+  int activityLogsPageSize=8;
   DocumentSnapshot? activityLogsLastDocument;
   List<List<DocumentSnapshot>>activityLogsPages=[];
   int activityLogsCurrentPageIndex=-1;
@@ -138,6 +138,17 @@ class ActivityLogsProvider with ChangeNotifier {
   DateTime? weekEnd;
   DateTime? monthStart;
   DateTime? monthEnd;
+
+  void setActivityAllDate(dynamic args) {
+    fromDate = args.value.startDate;
+    toDate = args.value.endDate;
+    notifyListeners();
+  }
+  void setActivityAllDateClear() {
+    fromDate = null;
+    toDate = null;
+    notifyListeners();
+  }
 
 
   // Firestore instance
