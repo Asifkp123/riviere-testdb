@@ -432,18 +432,9 @@ class CustomAlertDialog extends StatelessWidget {
                                         InkWell(
                                           onTap: () async {
                                             value.addSpecialRequest();
-                                            callNextReplacement(
-                                                NavBarScreen_Driver(
-                                                  userRouteNumber: '',
-                                                  userName: '',
-                                                  userId: '',
-                                                  userPhone: '',
-                                                  userDesignation: '',
-                                                  userRegion: '',
-                                                  userRegionId: '', userRouteId: '',
-                                                ),
-                                                context
-                                            );
+                                            finish(context);
+                                            finish(context);
+
                                           },
                                           child: Container(
                                             height: height / 23,
@@ -816,19 +807,9 @@ class shortageOrExcess extends StatelessWidget {
                                                       value.notifyListeners();
 
                                                       Navigator.pop(context);
+                                                      Navigator.pop(context);
 
-                                                      callNextReplacement(
-                                                          NavBarScreen_Driver(
-                                                            userRouteNumber: '',
-                                                            userName: '',
-                                                            userId: '',
-                                                            userPhone: '',
-                                                            userDesignation: '',
-                                                            userRegion: '',
-                                                            userRegionId: '', userRouteId: '',
-                                                          ),
-                                                          context
-                                                      );
+
                                                     },
                                                     child: Container(
                                                       height: height / 23,

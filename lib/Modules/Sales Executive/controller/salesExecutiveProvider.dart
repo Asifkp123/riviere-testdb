@@ -3933,13 +3933,108 @@ loadSalesReport(bool value){
   //   }
   // }
 
+  // fetchStockTransfer(String regionId) async {
+  //   try {
+  //     String docId=DateTime.now().millisecondsSinceEpoch.toString();
+  //     final prefs = await SharedPreferences.getInstance();
+  //     String? userId = prefs.getString('userId');
+  //     String? userName = prefs.getString('userName');
+  //      stockTransferSubscription?.cancel();
+  //
+  //     stockTransferList.clear();
+  //     filterStockTransferList.clear();
+  //
+  //     DateTime day = DateTime.now();
+  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+  //
+  //
+  //     stockTransferSubscription = db.collection("STOCK_TRANSFER")
+  //         .where("TRANSFER_STATUS", isEqualTo: "Pending")
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .where('TRANSFER_TO', isEqualTo: "Sales Executive")
+  //         .where('SALES_EXECUTIVE_NAME', isEqualTo: userName)
+  //         .snapshots()
+  //         .listen((QuerySnapshot querySnapshot) {
+  //
+  //       if (querySnapshot.docs.isNotEmpty) {
+  //         stockTransferList.clear();
+  //         filterStockTransferList.clear();
+  //
+  //         for (var element in querySnapshot.docs) {
+  //           Map<dynamic, dynamic> map = element.data() as Map<dynamic, dynamic>;
+  //           DateTime addedDate = DateTime.now();
+  //           if (map['ADDED_DATE'] != null) {
+  //             Timestamp timestamp = map['ADDED_DATE'];
+  //             addedDate = timestamp.toDate();
+  //           }
+  //           DateTime approvedDate = DateTime.now();
+  //           if (map['APPROVED_DATE'] != "" && map['APPROVED_DATE'] != null) {
+  //             Timestamp timestamp = map['APPROVED_DATE'];
+  //             approvedDate = timestamp.toDate();
+  //           }
+  //           List<OtherProductModel> loadedProducts = [];
+  //           if (map.containsKey('OTHER_PRODUCTS')) {
+  //             List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
+  //             for (var product in otherProducts) {
+  //               loadedProducts.add(OtherProductModel(
+  //                 product['productId'] ?? "",
+  //                 product['productName'] ?? "",
+  //                 product['productCategory'] ?? "",
+  //                 product['quantity'] ?? 0,
+  //                 product['transferId'] ?? "",
+  //                 product['transferType'] ?? "",
+  //               ));
+  //             }
+  //           }
+  //           List<dynamic> routeNumbers = [];
+  //           if (map["ROUTE_NUMBER"] != null) {
+  //             if (map["ROUTE_NUMBER"] is List) {
+  //               routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
+  //             } else {
+  //               routeNumbers = [map["ROUTE_NUMBER"].toString()];
+  //             }
+  //           }
+  //           stockTransferList.add(StockTransferModel(
+  //             element.id,
+  //             map["ADDED_BY"] ?? "",
+  //             map["TRANSFER_ID"] ?? "",
+  //             map["UNIT_NAME"] ?? "",
+  //             map["ADDED_BY_TYPE"] ?? "",
+  //             map["REGION_NAME"] ?? "",
+  //             map["REGION_ID"] ?? "",
+  //             map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
+  //             routeNumbers,
+  //             map["TRANSFER_STATUS"] ?? "",
+  //             map["TRANSFER_TYPE"] ?? "",
+  //             map["TRANSFER_TO"] ?? "",
+  //             map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
+  //             map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
+  //             addedDate,
+  //             approvedDate,
+  //             loadedProducts,
+  //           ));
+  //         }
+  //
+  //         filterStockTransferList = stockTransferList;
+  //         notifyListeners();
+  //       }
+  //     });
+  //
+  //   } catch (e, stackTrace) {
+  //     print("Error in fetchStockTransfer: $e");
+  //     print("Stack trace: $stackTrace");
+  //   }
+  // }
   fetchStockTransfer(String regionId) async {
     try {
       String docId=DateTime.now().millisecondsSinceEpoch.toString();
       final prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('userId');
       String? userName = prefs.getString('userName');
-       stockTransferSubscription?.cancel();
+      stockTransferSubscription?.cancel();
 
       stockTransferList.clear();
       filterStockTransferList.clear();
@@ -3947,7 +4042,6 @@ loadSalesReport(bool value){
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
 
       stockTransferSubscription = db.collection("STOCK_TRANSFER")
           .where("TRANSFER_STATUS", isEqualTo: "Pending")
@@ -3999,6 +4093,7 @@ loadSalesReport(bool value){
             }
             stockTransferList.add(StockTransferModel(
               element.id,
+              map["ADDED_BY"] ?? "",
               map["TRANSFER_ID"] ?? "",
               map["UNIT_NAME"] ?? "",
               map["ADDED_BY_TYPE"] ?? "",
@@ -4017,6 +4112,77 @@ loadSalesReport(bool value){
             ));
           }
 
+          filterStockTransferList = stockTransferList;
+          notifyListeners();
+        }
+      });
+
+
+      db.collection("STOCK_TRANSFER")
+          .where("TRANSFER_STATUS", isEqualTo: "Pending")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('TRANSFER_TO', isEqualTo: "Route")
+          .where('ADDED_BY', isEqualTo: userId)
+          .get()
+          .then((QuerySnapshot querySnapshot) {
+
+        if (querySnapshot.docs.isNotEmpty) {
+          for (var element in querySnapshot.docs) {
+            Map<dynamic, dynamic> map = element.data() as Map<dynamic, dynamic>;
+            DateTime addedDate = DateTime.now();
+            if (map['ADDED_DATE'] != null) {
+              Timestamp timestamp = map['ADDED_DATE'];
+              addedDate = timestamp.toDate();
+            }
+            DateTime approvedDate = DateTime.now();
+            if (map['APPROVED_DATE'] != "" && map['APPROVED_DATE'] != null) {
+              Timestamp timestamp = map['APPROVED_DATE'];
+              approvedDate = timestamp.toDate();
+            }
+            List<OtherProductModel> loadedProducts = [];
+            if (map.containsKey('OTHER_PRODUCTS')) {
+              List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
+              for (var product in otherProducts) {
+                loadedProducts.add(OtherProductModel(
+                  product['productId'] ?? "",
+                  product['productName'] ?? "",
+                  product['productCategory'] ?? "",
+                  product['quantity'] ?? 0,
+                  product['transferId'] ?? "",
+                  product['transferType'] ?? "",
+                ));
+              }
+            }
+            List<dynamic> routeNumbers = [];
+            if (map["ROUTE_NUMBER"] != null) {
+              if (map["ROUTE_NUMBER"] is List) {
+                routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
+              } else {
+                routeNumbers = [map["ROUTE_NUMBER"].toString()];
+              }
+            }
+            stockTransferList.add(StockTransferModel(
+              element.id,
+              map["ADDED_BY"] ?? "",
+              map["TRANSFER_ID"] ?? "",
+              map["UNIT_NAME"] ?? "",
+              map["ADDED_BY_TYPE"] ?? "",
+              map["REGION_NAME"] ?? "",
+              map["REGION_ID"] ?? "",
+              map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
+              routeNumbers,
+              map["TRANSFER_STATUS"] ?? "",
+              map["TRANSFER_TYPE"] ?? "",
+              map["TRANSFER_TO"] ?? "",
+              map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
+              map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
+              addedDate,
+              approvedDate,
+              loadedProducts,
+            ));
+          }
           filterStockTransferList = stockTransferList;
           notifyListeners();
         }
@@ -4092,6 +4258,7 @@ loadSalesReport(bool value){
         }
         approveStockTransferList.add(StockTransferModel(
           element.id,
+          map["ADDED_BY"] ?? "",
           map["TRANSFER_ID"] ?? "",
           map["UNIT_NAME"] ?? "",
           map["ADDED_BY_TYPE"] ?? "",
@@ -7732,7 +7899,6 @@ print('route starting.');
         return;
       }
 
-      // Find receiver executive stock
       QuerySnapshot receiverExecutiveStock = await FirebaseFirestore.instance
           .collection("STOCKS")
           .where("TYPE", isEqualTo: "Sales Executive")
@@ -7785,7 +7951,6 @@ print('route starting.');
         // print("   - EMPTY: $currentEmpty + $emptyBottles = ${currentEmpty + emptyBottles}");
       }
 
-      // Update filled bottles in products subcollection
       if (filledBottles > 0) {
         // print(" Updating filled bottles in products subcollection...");
 
