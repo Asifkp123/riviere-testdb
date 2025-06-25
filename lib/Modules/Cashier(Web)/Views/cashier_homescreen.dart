@@ -1583,17 +1583,20 @@ class CashierHomeScreen extends StatelessWidget {
                                                   if (cashierPro.totalSalesByCashAmount == 0) {
                                                     showSnackbar(context, "Your receivable amount is empty");
                                                   } else if (cashierPro.receiveAmountCt.text.isNotEmpty) {
-                                                    cashierPro.addDailySettlement(
-                                                      context,
-                                                      searchedModel,
-                                                      cashierPro.totalSalesByCashAmount,
-                                                      cashierPro.totalSalesByCardAmount,
-                                                      cashierPro.totalPenalty,
-                                                      cashierPro.totalSalesByCashAmountCount,
-                                                      cashierPro.totalCountByCard,
-                                                      cashierPro.totalPenaltyCount,
-                                                      double.tryParse(cashierPro.receiveAmountCt.text.trim()) ?? 0,
-                                                    );
+                                                    showSalesSubmitDialog(context,cashierPro.receiveAmountCt.text.toString(),
+                                                      cashierPro.salesPendingAmount.toString());
+
+                                                    // cashierPro.addDailySettlement(
+                                                    //   context,
+                                                    //   searchedModel,
+                                                    //   cashierPro.totalSalesByCashAmount,
+                                                    //   cashierPro.totalSalesByCardAmount,
+                                                    //   cashierPro.totalPenalty,
+                                                    //   cashierPro.totalSalesByCashAmountCount,
+                                                    //   cashierPro.totalCountByCard,
+                                                    //   cashierPro.totalPenaltyCount,
+                                                    //   double.tryParse(cashierPro.receiveAmountCt.text.trim()) ?? 0,
+                                                    // );
                                                   } else {
                                                     showSnackbar(context, "Please enter amount");
                                                   }
@@ -1673,4 +1676,207 @@ class CashierHomeScreen extends StatelessWidget {
       ),
     );
   }
-}
+
+
+  Widget _buildAmountDisplay(String title, String amount) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15,
+              color: Colors.black87,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            decoration: BoxDecoration(
+              color: Colors.blue[50],
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.blue[100]!),
+            ),
+            child: Text(
+              amount,
+              style:  TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.blue[800],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void showSalesSubmitDialog(BuildContext context, String receivingAmount, String pendingAmount) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          elevation: 4,
+          child: Container(
+            width: MediaQuery.of(context).size.width * 0.4,
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 10,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header with icon
+                const Center(
+                  child: Column(
+                    children: [
+                      Icon(Icons.payment, size: 32, color: Colors.blue),
+                      SizedBox(height: 8),
+                      Text(
+                        "Payment Confirmation",
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.blue,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Amount Display Cards
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[50],
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.grey[200]!),
+                  ),
+                  child: Column(
+                    children: [
+                      _buildAmountDisplay("Receiving Amount", "$receivingAmount AED"),
+                      const SizedBox(height: 16),
+                      _buildAmountDisplay("Pending Amount", "$pendingAmount AED"),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Warning Message
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.red[50],
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.warning_amber_rounded, color: Colors.red, size: 20),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          "Are you sure you want to add this pending amount to credit?",
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.red,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 28),
+
+                // Buttons Row
+                Consumer<CashierProvider>(
+                    builder: (context25, cashierPro, child) {
+                      return
+                        cashierPro.isLoadingDailySettlement?
+                        Align(alignment: Alignment.center,
+                          child: const SizedBox(
+                              width: 32,
+                              height: 32,
+                              child: CircularProgressIndicator(color: blue0DED,)),
+                        ):
+                        Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                side: const BorderSide(color: Colors.grey),
+                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text(
+                                "CANCEL",
+                                style: TextStyle(
+                                  color: Colors.grey,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+
+
+                          Expanded(
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.blue,
+                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                elevation: 2,
+                              ),
+                              onPressed: () {
+                                cashierPro.addDailySettlement(
+                                  context,
+                                  searchedModel,
+                                  cashierPro.totalSalesByCashAmount,
+                                  cashierPro.totalSalesByCardAmount,
+                                  cashierPro.totalPenalty,
+                                  cashierPro.totalSalesByCashAmountCount,
+                                  cashierPro.totalCountByCard,
+                                  cashierPro.totalPenaltyCount,
+                                  double.tryParse(cashierPro.receiveAmountCt.text.trim()) ?? 0,
+                                );
+                              },
+                              child: const Text(
+                                "SUBMIT",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    }
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }}
