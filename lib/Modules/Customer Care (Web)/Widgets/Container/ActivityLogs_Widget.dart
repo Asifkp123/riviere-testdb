@@ -132,6 +132,7 @@ class ActivityLogs_Widget extends StatelessWidget {
   }
 
   Widget _buildPhoneOrderCard(BuildContext context, ActivityModel log, int index, double height, double width) {
+      print("Phone Order Log: ${log.id}, Status: ${log.phoneOrderDeliveryStatus} payment Status: ${log.phoneOrderTransactionStatus}");
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 33),
       child: Container(

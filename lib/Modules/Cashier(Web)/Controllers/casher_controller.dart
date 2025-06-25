@@ -1671,6 +1671,7 @@ bool isLoadingDailySettlement=false;
       }
       notifyLoader(false);
       finish(context);
+      finish(context);
 
     } catch (e) {
       print("❌ Error adding settlement report: $e");
