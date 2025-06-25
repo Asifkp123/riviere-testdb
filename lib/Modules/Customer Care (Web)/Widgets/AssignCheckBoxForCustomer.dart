@@ -9,6 +9,7 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
+import '../Controllers/activityLogsProvider.dart';
 
 class Assigncheckboxforcustomer extends StatelessWidget {
   const Assigncheckboxforcustomer({super.key});
@@ -50,25 +51,29 @@ class Assigncheckboxforcustomer extends StatelessWidget {
         Transform.scale(
           scale: 0.99,
 
-          child: Checkbox(
-            value: provider.jobRollsList[index].isJobRollSelected,
-            activeColor: blue8ED0,
-            onChanged: (bool? newValue) async {
-              if (newValue == true) {
+          child: Consumer<ActivityLogsProvider>(
+            builder: (context,value,child) {
+              return Checkbox(
+                value: provider.jobRollsList[index].isJobRollSelected,
+                activeColor: blue8ED0,
+                onChanged: (bool? newValue) async {
+                  if (newValue == true) {
 
-                provider.selectSingleRole(index);
-                if(provider.jobRollsList[index].jobRollName=='Sales Manager'){
-                  await provider.fetchSalesMangerData('',context);
-                  print("im seletceddddddd ");
-                  provider.selectedAgents.clear();
-                  provider. selectedAll = false;
+                    provider.selectSingleRole(index);
+                    if(provider.jobRollsList[index].jobRollName=='Sales Manager'){
+                      await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId);
+                      print("im seletceddddddd ");
+                      provider.selectedAgents.clear();
+                      provider. selectedAll = false;
 
-                  selectStaffList(context,'');
-                }
+                      selectStaffList(context,'');
+                    }
 
-                print("vmbjdd "+provider.jobRollsList[index].jobRollID.toString());// Call method to select only this role
-              }
-            },
+                    print("vmbjdd "+provider.jobRollsList[index].jobRollID.toString());// Call method to select only this role
+                  }
+                },
+              );
+            }
           ),
         ),
         Text_Widget(
