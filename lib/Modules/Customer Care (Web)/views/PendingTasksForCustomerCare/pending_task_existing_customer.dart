@@ -1165,7 +1165,10 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                                                                   Navigator.push(
                                                                     context,
                                                                     MaterialPageRoute(
-                                                                      builder: (context) =>  CustomerFormScreen(id: activity.id,from: "Existing",),
+                                                                      builder: (context) =>  CustomerFormScreen(id: activity.id,from: "Existing",isEditing: true,
+                                                                        existingMobileNumbers: value.fetchedMobileNumbers,
+                                                                        existingWhatsAppIndexes: {0}, // First mobile number is WhatsApp
+                                                                        existingManualWhatsApp:value.fetchedWhatsAppNumbers),
                                                                     ),
                                                                   );
 

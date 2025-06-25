@@ -17,7 +17,14 @@ import '../../Widgets/showDialogs/addNewCustomer.dart';
 
 class CustomerFormScreen extends StatefulWidget {
   String id,from;
-   CustomerFormScreen({Key? key,required this.id,required this.from,}) : super(key: key);
+  final List<String>? existingMobileNumbers;
+  final Set<int>? existingWhatsAppIndexes;
+  final List<String>? existingManualWhatsApp;
+  final bool isEditing;
+   CustomerFormScreen({Key? key,required this.id,required this.from, this.existingMobileNumbers,
+  this.existingWhatsAppIndexes,
+  this.existingManualWhatsApp,
+  this.isEditing = false,}) : super(key: key);
 
   @override
   State<CustomerFormScreen> createState() => _CustomerFormScreenState();
@@ -406,33 +413,34 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                         text: 'Submit',
                                         onPressed: () {
                                           final log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+                                          log.submitData(widget.id);
 
-                                          final validationResult = validateForm(
-                                            selectedRegion: _selectedRegion,
-                                            customerType: log.selectedCustomerType,
-                                            customerName: log.customerNameController.text,
-                                            mobileNumbers: log.customerMobileNumbers,
-                                            whatsappNumbers: log.whatsappNumbers,
-                                            route: log.routeController.text,
-                                            location: log.locationController.text,
-                                            buildingName: log.buildingNameController.text,
-                                            buildingNumber: log.buildingNumberController.text,
-                                            floor: log.floorController.text,
-                                            room: log.roomController.text,
-                                          );
+                                          // final validationResult = validateForm(
+                                          //   selectedRegion: _selectedRegion,
+                                          //   customerType: log.selectedCustomerType,
+                                          //   customerName: log.customerNameController.text,
+                                          //   mobileNumbers: log.customerMobileNumbers,
+                                          //   whatsappNumbers: log.whatsappNumbers,
+                                          //   route: log.routeController.text,
+                                          //   location: log.locationController.text,
+                                          //   buildingName: log.buildingNameController.text,
+                                          //   buildingNumber: log.buildingNumberController.text,
+                                          //   floor: log.floorController.text,
+                                          //   room: log.roomController.text,
+                                          // );
 
-                                          if (validationResult['isValid']) {
-                                            if (_formKey.currentState!.validate()) {
-                                              log.addNewCustomerForCC(context, "", "");
-                                            }
-                                          } else {
-                                            // Display error messages
-                                            validationResult['errors'].forEach((field, error) {
-                                              ScaffoldMessenger.of(context).showSnackBar(
-                                                SnackBar(content: Text(error)),
-                                              );
-                                            });
-                                          }
+                                          // if (validationResult['isValid']) {
+                                          //   if (_formKey.currentState!.validate()) {
+                                          //     log.addNewCustomerForCC(context, "", "");
+                                          //   }
+                                          // } else {
+                                          //   // Display error messages
+                                          //   validationResult['errors'].forEach((field, error) {
+                                          //     ScaffoldMessenger.of(context).showSnackBar(
+                                          //       SnackBar(content: Text(error)),
+                                          //     );
+                                          //   });
+                                          // }
                                         },
                                       ),
                                     ),
@@ -488,33 +496,41 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
         ),
 
         // Mobile Number Form
-        // MobileNumberForm(
-        //   onNumbersChanged: (List<String> mobileNumbers, Set<int> whatsappIndexes, [List<String> manualWhatsappNumbers = const []]) {
-        //     log.updateMobileNumbers(mobileNumbers, whatsappIndexes, manualWhatsappNumbers);
-        //   },
-        // ),
-        //
+        MobileNumberForms(
+          initialMobileNumbers: widget.existingMobileNumbers,
+          initialSelectedWhatsAppIndexes: widget.existingWhatsAppIndexes,
+          initialManualWhatsappNumbers: widget.existingManualWhatsApp,
+          onNumbersChanged: (List<String> mobileNumbers, Set<int> whatsappIndexes, [List<String> manualWhatsappNumbers = const []]) {
+            log.updateMobileNumbers(mobileNumbers, whatsappIndexes, manualWhatsappNumbers);
+            // Handle the updated data
+            print('Mobile Numbers: $mobileNumbers');
+            print('WhatsApp Indexes: $whatsappIndexes');
+            print('Manual WhatsApp: $manualWhatsappNumbers');
+          },
+        ),
+
         // // WhatsApp Numbers Display
-        // if (log.whatsappNumbers.isNotEmpty) _buildWhatsAppNumbersList(log),
-        // _buildFormField(
-        //   controller: log.whatsAppNumberController,
-        //   label: "WhatsApp Number",
-        //   hint: "Enter WhatsApp number",
-        //   focusNode:
-        //   _customerFormData.whatsappNumberFocus,
-        //   nextFocus: _customerFormData.emailFocus,
-        //   keyboardType: TextInputType.phone,
-        //
-        // ),
-        // _buildFormField(
-        //   controller: log.emailController,
-        //   // controller: _customerFormData.emailController,
-        //   label: "Email",
-        //   hint: "Enter email",
-        //   focusNode: _customerFormData.emailFocus,
-        //   nextFocus: _customerFormData.routeFocus,
-        //   keyboardType: TextInputType.emailAddress,
-        // ),
+        if (log.whatsappNumbers.isNotEmpty) _buildWhatsAppNumbersList(log),
+
+        _buildFormField(
+          controller: log.whatsAppNumberController,
+          label: "WhatsApp Number",
+          hint: "Enter WhatsApp number",
+          focusNode:
+          _customerFormData.whatsappNumberFocus,
+          nextFocus: _customerFormData.emailFocus,
+          keyboardType: TextInputType.phone,
+
+        ),
+        _buildFormField(
+          controller: log.emailController,
+          // controller: _customerFormData.emailController,
+          label: "Email",
+          hint: "Enter email",
+          focusNode: _customerFormData.emailFocus,
+          nextFocus: _customerFormData.routeFocus,
+          keyboardType: TextInputType.emailAddress,
+        ),
 
 
 
@@ -1569,5 +1585,576 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
         ],
       ),
     );
+  }
+}
+class MobileNumberForms extends StatefulWidget {
+  final Function(List<String>, Set<int>, [List<String>]) onNumbersChanged;
+
+  // Add these parameters for editing support
+  final List<String>? initialMobileNumbers;
+  final Set<int>? initialSelectedWhatsAppIndexes;
+  final List<String>? initialManualWhatsappNumbers;
+
+  MobileNumberForms({
+    Key? key,
+    required this.onNumbersChanged,
+    this.initialMobileNumbers,
+    this.initialSelectedWhatsAppIndexes,
+    this.initialManualWhatsappNumbers,
+  }) : super(key: key);
+
+  @override
+  State<MobileNumberForms> createState() => _MobileNumberFormsState();
+}
+
+class _MobileNumberFormsState extends State<MobileNumberForms> {
+  final TextEditingController _mobileController = TextEditingController();
+  final TextEditingController _whatsappController = TextEditingController();
+  final FocusNode _mobileFocus = FocusNode();
+  final FocusNode _whatsappFocus = FocusNode();
+
+  List<String> mobileNumbers = [];
+  Set<int> selectedWhatsAppIndexes = {};
+  List<String> manualWhatsappNumbers = [];
+  String? lastSelectedWhatsAppNumber;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeWithExistingData();
+  }
+
+  // Initialize form with existing data when editing
+  void _initializeWithExistingData() {
+    if (widget.initialMobileNumbers != null) {
+      mobileNumbers = List<String>.from(widget.initialMobileNumbers!);
+    }
+
+    if (widget.initialSelectedWhatsAppIndexes != null) {
+      selectedWhatsAppIndexes = Set<int>.from(widget.initialSelectedWhatsAppIndexes!);
+    }
+
+    if (widget.initialManualWhatsappNumbers != null) {
+      manualWhatsappNumbers = List<String>.from(widget.initialManualWhatsappNumbers!);
+    }
+
+    // Update parent with initial data
+    if (mobileNumbers.isNotEmpty || manualWhatsappNumbers.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _updateParent();
+      });
+    }
+  }
+
+  void _addMobileNumber() {
+    String number = _mobileController.text.trim();
+
+    if (number.isNotEmpty &&
+        number.length == 10 &&
+        mobileNumbers.length < 4 &&
+        !mobileNumbers.contains(number)) {
+      setState(() {
+        mobileNumbers.add(number);
+        _mobileController.clear();
+      });
+      _updateParent();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enter a valid and unique 10-digit number (max 4)'),
+        ),
+      );
+    }
+  }
+
+  void _addWhatsappNumber() {
+    String number = _whatsappController.text.trim();
+
+    // Calculate total WhatsApp numbers (selected + manual)
+    int totalWhatsappNumbers = selectedWhatsAppIndexes.length + manualWhatsappNumbers.length;
+
+    if (number.isNotEmpty &&
+        number.length == 10 &&
+        totalWhatsappNumbers < 2 &&
+        !manualWhatsappNumbers.contains(number)) {
+      // Check if this number is already in mobileNumbers to avoid duplication
+      if (mobileNumbers.contains(number)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+                'This number is already in your mobile numbers. Please use the checkbox to select it as WhatsApp.'),
+          ),
+        );
+        return;
+      }
+
+      setState(() {
+        manualWhatsappNumbers.add(number);
+        _whatsappController.clear();
+        lastSelectedWhatsAppNumber = null;
+      });
+      _updateParent();
+    } else if (totalWhatsappNumbers >= 2) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('You can only have up to 2 WhatsApp numbers in total'),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enter a valid and unique 10-digit WhatsApp number'),
+        ),
+      );
+    }
+  }
+
+  // New method to edit mobile number
+  void _editMobileNumber(int index, String currentNumber) {
+    TextEditingController editController = TextEditingController(text: currentNumber);
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Edit Mobile Number ${index + 1}'),
+          content: TextFormField(
+            controller: editController,
+            keyboardType: TextInputType.phone,
+            inputFormatters: [LengthLimitingTextInputFormatter(10)],
+            decoration: const InputDecoration(
+              hintText: 'Enter mobile number',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                String newNumber = editController.text.trim();
+                if (newNumber.isNotEmpty &&
+                    newNumber.length == 10 &&
+                    newNumber != currentNumber &&
+                    !mobileNumbers.contains(newNumber)) {
+                  setState(() {
+                    mobileNumbers[index] = newNumber;
+                    // If this number was selected as WhatsApp, update the WhatsApp field
+                    if (selectedWhatsAppIndexes.contains(index)) {
+                      _whatsappController.text = newNumber;
+                      lastSelectedWhatsAppNumber = newNumber;
+                    }
+                  });
+                  _updateParent();
+                  Navigator.of(context).pop();
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Enter a valid and unique 10-digit number'),
+                    ),
+                  );
+                }
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // New method to edit manual WhatsApp number
+  void _editManualWhatsappNumber(int index, String currentNumber) {
+    TextEditingController editController = TextEditingController(text: currentNumber);
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Edit WhatsApp Number'),
+          content: TextFormField(
+            controller: editController,
+            keyboardType: TextInputType.phone,
+            inputFormatters: [LengthLimitingTextInputFormatter(10)],
+            decoration: const InputDecoration(
+              hintText: 'Enter WhatsApp number',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                String newNumber = editController.text.trim();
+                if (newNumber.isNotEmpty &&
+                    newNumber.length == 10 &&
+                    newNumber != currentNumber &&
+                    !manualWhatsappNumbers.contains(newNumber) &&
+                    !mobileNumbers.contains(newNumber)) {
+                  setState(() {
+                    manualWhatsappNumbers[index] = newNumber;
+                  });
+                  _updateParent();
+                  Navigator.of(context).pop();
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Enter a valid and unique 10-digit WhatsApp number'),
+                    ),
+                  );
+                }
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _updateParent() {
+    widget.onNumbersChanged(mobileNumbers, selectedWhatsAppIndexes, manualWhatsappNumbers);
+  }
+
+  Widget _buildFormField({
+    required TextEditingController controller,
+    required String label,
+    required String hint,
+    required FocusNode focusNode,
+    VoidCallback? onAddPressed,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF545454),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        offset: const Offset(0, 4),
+                        blurRadius: 8,
+                        spreadRadius: -1,
+                      ),
+                    ],
+                  ),
+                  child: TextFormField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    keyboardType: TextInputType.phone,
+                    inputFormatters: [LengthLimitingTextInputFormatter(10)],
+                    onChanged: (value) {
+                      setState(() {
+                        if (controller == _whatsappController && value.isNotEmpty) {
+                          lastSelectedWhatsAppNumber = null;
+                        }
+                      });
+                    },
+                    decoration: InputDecoration(
+                      hintText: hint,
+                      suffixIcon: controller.text.isNotEmpty
+                          ? IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () {
+                          controller.clear();
+                          setState(() {
+                            lastSelectedWhatsAppNumber = null;
+                          });
+                        },
+                      )
+                          : null,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 14),
+                      filled: true,
+                      fillColor: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Container(
+                height: 48,
+                width: 48,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.15),
+                      offset: const Offset(0, 3),
+                      blurRadius: 6,
+                    ),
+                  ],
+                ),
+                child: IconButton(
+                  icon: const Icon(
+                    Icons.add,
+                    color: Colors.black,
+                    size: 20,
+                  ),
+                  onPressed: onAddPressed,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    int totalWhatsappNumbers = selectedWhatsAppIndexes.length + manualWhatsappNumbers.length;
+    bool canAddMoreWhatsApp = totalWhatsappNumbers < 2;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildFormField(
+          controller: _mobileController,
+          label: 'Mobile Number',
+          hint: 'Enter mobile number',
+          focusNode: _mobileFocus,
+          onAddPressed: _addMobileNumber,
+        ),
+
+        // WhatsApp entry field
+        Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Text(
+                    'WhatsApp Number',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF545454),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  if (!canAddMoreWhatsApp)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.red.shade100,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Text(
+                        'Max 2 Reached',
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: Colors.red,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              if (canAddMoreWhatsApp)
+                _buildFormField(
+                  controller: _whatsappController,
+                  label: '',
+                  hint: 'Enter separate WhatsApp number',
+                  focusNode: _whatsappFocus,
+                  onAddPressed: _addWhatsappNumber,
+                ),
+              const Text(
+                'Note: You can select up to 2 WhatsApp numbers in total',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontStyle: FontStyle.italic,
+                  color: Color(0xFF888888),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // Display manually entered WhatsApp numbers with edit option
+        if (manualWhatsappNumbers.isNotEmpty)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Additional WhatsApp Numbers',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF545454),
+                ),
+              ),
+              const SizedBox(height: 8),
+              ...manualWhatsappNumbers.asMap().entries.map((entry) {
+                int index = entry.key;
+                String number = entry.value;
+
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.green.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.green.shade300),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(number)),
+                        IconButton(
+                          icon: const Icon(Icons.edit, color: Colors.blue, size: 20),
+                          onPressed: () => _editManualWhatsappNumber(index, number),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close, color: Colors.red, size: 20),
+                          onPressed: () {
+                            setState(() {
+                              manualWhatsappNumbers.removeAt(index);
+                            });
+                            _updateParent();
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(),
+              const SizedBox(height: 8),
+            ],
+          ),
+
+        // List of mobile numbers with WhatsApp checkboxes and edit option
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: mobileNumbers.asMap().entries.map((entry) {
+            int index = entry.key;
+            String number = entry.value;
+            bool isWhatsApp = selectedWhatsAppIndexes.contains(index);
+
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Mobile Number ${index + 1}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: isWhatsApp ? Colors.green.withOpacity(0.05) : Colors.grey.shade100,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: isWhatsApp ? Colors.green.shade300 : Colors.grey.shade300),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(number)),
+                        IconButton(
+                          icon: const Icon(Icons.edit, color: Colors.blue, size: 20),
+                          onPressed: () => _editMobileNumber(index, number),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close, color: Colors.red, size: 20),
+                          onPressed: () {
+                            setState(() {
+                              mobileNumbers.removeAt(index);
+                              selectedWhatsAppIndexes.remove(index);
+                              selectedWhatsAppIndexes = selectedWhatsAppIndexes
+                                  .map((i) => i > index ? i - 1 : i)
+                                  .toSet();
+                              if (lastSelectedWhatsAppNumber == number) {
+                                _whatsappController.clear();
+                                lastSelectedWhatsAppNumber = null;
+                              }
+                            });
+                            _updateParent();
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Checkbox(
+                        value: isWhatsApp,
+                        onChanged: (isChecked) {
+                          setState(() {
+                            if (isChecked == true) {
+                              if (totalWhatsappNumbers < 2) {
+                                selectedWhatsAppIndexes.add(index);
+                                _whatsappController.text = number;
+                                lastSelectedWhatsAppNumber = number;
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("You can only select up to 2 WhatsApp numbers in total."),
+                                  ),
+                                );
+                              }
+                            } else {
+                              selectedWhatsAppIndexes.remove(index);
+                              if (lastSelectedWhatsAppNumber == number) {
+                                _whatsappController.clear();
+                                lastSelectedWhatsAppNumber = null;
+                              }
+                            }
+                          });
+                          _updateParent();
+                        },
+                        activeColor: Colors.green,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      const Text("Same as WhatsApp number",
+                          style: TextStyle(fontSize: 12)),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  @override
+  void dispose() {
+    _mobileController.dispose();
+    _whatsappController.dispose();
+    _mobileFocus.dispose();
+    _whatsappFocus.dispose();
+    super.dispose();
   }
 }

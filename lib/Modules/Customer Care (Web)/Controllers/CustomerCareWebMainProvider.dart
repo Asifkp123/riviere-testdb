@@ -2437,6 +2437,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Handle products differently based on selectedIndex
       Map<String, Map<String, dynamic>> productsMap = {};
 
+print(selectedProductsForCC.length.toString()+"adadsasdd");
+      for (var product in selectedProductsForCC) {
+        productsMap[product.productName] = {
+          'PRODUCT_ID': product.productID ?? '',
+          'NAME': product.productName ?? '',
+          'PRICE': product.productPrice ?? 0.0,
+          'QUANTITY': product.quantity ?? 1,
+          'PLAN': product.productPlan ?? '',
+          'CATEGORY': product.productCategory ?? '',
+        };
+      }
       if (selectedIndex == 0) {
         // New Customer
         map["CALL_TYPE"] = "NEW CUSTOMER";
@@ -2446,17 +2457,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["BOTTLE_PRIZE"] = bottlePriceController.text;
         map["NUMBER_OF_DISPENSER"] = noOfDispenserController.text;
 
-        for (var product in selectedProductsForCC) {
-          productsMap[product.productName] = {
-            'PRODUCT_ID': product.productID ?? '',
-            'NAME': product.productName ?? '',
-            'PRICE': product.productPrice ?? 0.0,
-            'QUANTITY': product.quantity ?? 1,
-            'PLAN': product.productPlan ?? '',
-            'CATEGORY': product.productCategory ?? '',
-          };
-        }
-        map["PRODUCTS"] = productsMap;
+        // map["PRODUCTS"] = productsMap;
         map["FIVE_GALLON_BOTTLE"] = {
           "PRICE": bottlePriceController.text,
           "TOTAL_COUNT": _bottleCountNewForm.toString(),
@@ -2505,11 +2506,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           plan = 'Facility';
         }
 
-        map["PRODUCTS"] = selectedIndex == 0
-            ? productsMap
-            : selectedIndex == 1 && plan == "Sale"
-            ? saleProductsMap
-            : facilityProductsMap;
+        // map["PRODUCTS"] = selectedIndex == 0
+        //     ? productsMap
+        //     : selectedIndex == 1 && plan == "Sale"
+        //     ? saleProductsMap
+        //     : facilityProductsMap;
 
         map["FIVE_GALLON_BOTTLE"] = {
           "DEPOSIT": _bottleCountNewForm,
@@ -2562,41 +2563,36 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           plan = 'Facility';
         }
 
-        map["PRODUCTS"] = selectedIndex == 0
-            ? productsMap
-            : selectedIndex == 1 && plan == "Sale"
-            ? saleProductsMap
-            : facilityProductsMap;
 
-        map["FIVE_GALLON_BOTTLE"] = {
-          "DEPOSIT": _bottleCountNewForm,
-          "DEPOSIT_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
-          "FACILITY": int.tryParse(fiveGallonFacilityController.text) ?? 0,
-          "FACILITY_PRICE": double.tryParse(fiveGallonFacilityController.text) ?? 0.0,
-          "TOTAL_COUNT": (_bottleCountNewForm.toDouble() +
-              (double.tryParse(fiveGallonDepositController.text) ?? 0.0) +
-              (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
-          "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
-        };
+        // selectedIndex == 0
+        //     ? productsMap
+        //     : selectedIndex == 1 && plan == "Sale"
+        //     ? productsMap
+        //     : facilityProductsMap;
+
+        // map["FIVE_GALLON_BOTTLE"] = {
+        //   "DEPOSIT": _bottleCountNewForm,
+        //   "DEPOSIT_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
+        //   "FACILITY": int.tryParse(fiveGallonFacilityController.text) ?? 0,
+        //   "FACILITY_PRICE": double.tryParse(fiveGallonFacilityController.text) ?? 0.0,
+        //   "TOTAL_COUNT": (_bottleCountNewForm.toDouble() +
+        //       (double.tryParse(fiveGallonDepositController.text) ?? 0.0) +
+        //       (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
+        //   "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
+        // };
       }
+      map["PRODUCTS"] =productsMap;
 
-      // Save to database
       if (selectedIndex == 0) {
         db.collection("ENQUIRIES").doc(id).set(map, SetOptions(merge: true));
       } else {
         db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
       }
-
-
       if (designationID == selectedJobRoll.jobRollID) {
         db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
-
       } else {
         db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
-
       }
-
-
       debugPrint("Added customer with ID: $id");
       showGreenSnackbar(context, "Successfully added customer.");
       _resetFormValues();
@@ -10382,10 +10378,11 @@ String paymentType='';
 
 
   }
-
+  List<String> fetchedMobileNumbers = [];
+  List<String> fetchedWhatsAppNumbers = [];
+   bool isSameAsMobileNumber=false;
   Future<void> fetchDataForEdit(BuildContext context, String documentId) async {
     try {
-      // Fetch document from CUSTOMER_CARE_PENDING_TASKS collection
       DocumentSnapshot doc = await db
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(documentId)
@@ -10393,6 +10390,48 @@ String paymentType='';
 
       if (doc.exists) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        // Fetch mobile numbers
+        if (data["CUSTOMER_PHONE_NUMBERS"] != null) {
+          fetchedMobileNumbers = List<String>.from(data["CUSTOMER_PHONE_NUMBERS"]);
+        } else if (data["CUSTOMER_PHONE"] != null) {
+          fetchedMobileNumbers = [data["CUSTOMER_PHONE"]];
+        }
+
+        // Fetch WhatsApp numbers
+        if (data["CUSTOMER_WHATSAPP_NUMBERS"] != null) {
+          fetchedWhatsAppNumbers = List<String>.from(data["CUSTOMER_WHATSAPP_NUMBERS"]);
+        } else if (data["CUSTOMER_WHATSAP"] != null) {
+          fetchedWhatsAppNumbers = [data["CUSTOMER_WHATSAP"]];
+        }
+
+        // ✅ Map WhatsApp numbers to selected indexes
+        selectedWhatsAppIndexes.clear();
+        for (int i = 0; i < fetchedMobileNumbers.length; i++) {
+          if (fetchedWhatsAppNumbers.contains(fetchedMobileNumbers[i])) {
+            selectedWhatsAppIndexes.add(i);
+          }
+        }
+
+        // ✅ Optional: update total WhatsApp numbers if you're using this
+        // totalWhatsappNumbers = selectedWhatsAppIndexes.length;
+
+        // ✅ Check if all WhatsApp numbers are also mobile numbers
+        bool areAllWhatsAppNumbersInMobileNumbers(
+            List<String> mobileNumbers, List<String> whatsappNumbers) {
+          List<String> normalize(List<String> list) =>
+              list.map((e) => e.trim()).toList(); // Add +91 stripping if needed
+          final normalizedMobile = normalize(mobileNumbers);
+          final normalizedWhatsApp = normalize(whatsappNumbers);
+
+          return normalizedWhatsApp.every(
+                  (whatsAppNum) => normalizedMobile.contains(whatsAppNum));
+        }
+
+        isSameAsMobileNumber = areAllWhatsAppNumbersInMobileNumbers(
+          fetchedMobileNumbers,
+          fetchedWhatsAppNumbers,
+        );
 
         // Set controller values from fetched data
         weeklyConsumptionController.text = data["WEEKLY_CONSUMPTION"] ?? "";
@@ -10407,27 +10446,29 @@ String paymentType='';
         floorController.text = data["FLOOR"] ?? "";
         roomController.text = data["ROOM_NUMBER"] ?? "";
 
-        final route = data["ROUTE_NUMBER"]; // Ensure this matches your field name
+        // Route
+        final route = data["ROUTE_NUMBER"];
         if (route != null && route is String) {
-        setRouteSelection(route);
+          setRouteSelection(route);
         }
-        final location = data["LOCATION"]; // <-- field name in Firestore
-        if (location != null && location is String) {
 
+        // Location
+        final location = data["LOCATION"];
+        if (location != null && location is String) {
           setLocationSelection(location);
         }
+
+        // Building
         final buildingName = data["BUILDING_NAME"];
         if (buildingName != null && buildingName is String) {
           setBuildingNameSelection(buildingName);
-
-          // 🔹 Optional: Set building ID if mapping is available
           final buildingId = buildingIdMap[buildingName] ?? "";
           setBuildingId(buildingId);
         }
-        final bottleMap = data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>?;
 
+        // Five Gallon Bottle Info
+        final bottleMap = data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>?;
         if (bottleMap != null) {
-          // Example local variables/controllers you should set
           _bottleCountNewForm = bottleMap["DEPOSIT"] ?? 0;
 
           bottlePriceController.text =
@@ -10444,48 +10485,128 @@ String paymentType='';
                   (double.tryParse(fiveGallonFacilityController.text) ?? 0))
                   .toString();
         }
+
+        // Facility Products: Mini Water Dispenser
         final facilityProducts = data["PRODUCTS"] as Map<String, dynamic>?;
         if (facilityProducts != null && facilityProducts.containsKey("Mini Water Dispenser")) {
           final miniDispenser = facilityProducts["Mini Water Dispenser"] as Map<String, dynamic>;
           final quantity = miniDispenser["QUANTITY"] ?? 0;
           miniDispenserFacilityController.text = quantity.toString();
         }
-        final dnd = data["DND_STATUS"]; // Replace with actual Firestore field name
+
+        // DND
+        final dnd = data["DND_STATUS"];
         if (dnd != null && (dnd == "yes" || dnd == "no")) {
           toggleDND(dnd);
         }
-        print("Data fetched successfully for edit");
+
+        notifyListeners();
+        print("✅ Data fetched successfully for edit");
+        print("Mobile Numbers: $fetchedMobileNumbers");
+        print("WhatsApp Numbers: $fetchedWhatsAppNumbers");
+        print("Selected WhatsApp Indexes: $selectedWhatsAppIndexes");
+        print("Same as Mobile: $isSameAsMobileNumber");
       } else {
-        print("Document does not exist");
+        print("⚠️ Document does not exist");
       }
     } catch (e) {
-      print("Error fetching data: $e");
+      print("❌ Error fetching data: $e");
     }
   }
 
   Future<bool> submitData(String documentId) async {
-    print(documentId+"dfkjnvkjfd");
     try {
       Map<String, dynamic> map = {};
 
-      // Set values from controllers to map
+      // Basic Info
       map["CALL_TYPE"] = "EXISTING CUSTOMER";
       map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
       map["CUSTOMER_NAME"] = customerNameController.text;
+      map["CUSTOMER_NAME_LOWERCASE"] = customerNameController.text.toLowerCase();
+      map["REMARKS"] = remarkController.text;
+      map["CUSTOMER_PRICE"] = bottlePriceController.text;
 
-      // Save to Firestore with merge option
+      // Mobile Numbers
+      if (customerMobileNumbers.isNotEmpty) {
+        map["CUSTOMER_PHONE"] = customerMobileNumbers[0]; // primary
+        map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
+      }
+
+      // WhatsApp Numbers (from selected index + manual entries)
+      List<String> allWhatsappNumbers = [];
+
+      for (int index in selectedWhatsAppIndexes) {
+        if (index < customerMobileNumbers.length) {
+          allWhatsappNumbers.add(customerMobileNumbers[index]);
+        }
+      }
+
+      allWhatsappNumbers.addAll(whatsappNumbers);
+
+      if (allWhatsappNumbers.isNotEmpty) {
+        map["CUSTOMER_WHATSAP"] = allWhatsappNumbers[0];
+        map["CUSTOMER_WHATSAPP_NUMBERS"] = allWhatsappNumbers;
+      }
+
+      // Address Fields
+      map["BUILDING_LOCATION"] = customerBuildingLocation.text;
+      map["STREET_NAME"] = streetNameController.text;
+      map["MAIN_ROAD"] = mainRoadController.text;
+      map["LAND_MARK"] = landMarkController.text;
+      map["BUILDING_NUMBER"] = buildingNumberController.text;
+      map["FLOOR"] = floorController.text;
+      map["ROOM_NUMBER"] = roomController.text;
+
+      // Route, Location, Building Info
+      if (selectedRoute != null) map["ROUTE_NUMBER"] = selectedRoute;
+      if (_selectedLocations != null) map["LOCATION"] = _selectedLocations;
+      if (selectedBuildingName != null) map["BUILDING_NAME"] = selectedBuildingName;
+      if (buildingId != null) map["BUILDING_ID"] = buildingId;
+
+      // Five Gallon Bottle Info
+      map["FIVE_GALLON_BOTTLE"] = {
+        "DEPOSIT": _bottleCountNewForm,
+        "DEPOSIT_PRICE": bottlePriceController.text,
+        "FACILITY": fiveGallonFacilityController.text,
+        "TOTAL_COUNT": (_bottleCountNewForm.toDouble() +
+            (double.tryParse(fiveGallonDepositController.text) ?? 0.0) +
+            (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
+      };
+
+      // Facility Product: Mini Water Dispenser
+      if (miniDispenserFacilityController.text.isNotEmpty) {
+        map["PRODUCTS"] = {
+          "Mini Water Dispenser": {
+            "QUANTITY": int.tryParse(miniDispenserFacilityController.text) ?? 0
+          }
+        };
+      }
+
+
+        map["DND_STATUS"] = isDoNotDisturb;
+
+
+      // Update timestamp
+      map["UPDATED_AT"] = FieldValue.serverTimestamp();
+      map["UPDATED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
+
+      // Submit to Firestore
       await db
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(documentId)
           .set(map, SetOptions(merge: true));
 
-      print("Data submitted successfully");
+      print("✅ Data submitted successfully");
+      print("📱 Mobile Numbers: $customerMobileNumbers");
+      print("💬 WhatsApp Numbers: $allWhatsappNumbers");
+
       return true;
     } catch (e) {
-      print("Error submitting data: $e");
+      print("❌ Error submitting data: $e");
       return false;
     }
   }
+
 
 
 
