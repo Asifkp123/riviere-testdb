@@ -246,6 +246,13 @@ class AuthProviderForCustomerCare with ChangeNotifier {
   ///customer care logins-----
   TextEditingController usernameController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
+  bool isPasswordVisible = false;
+
+  togglePasswordVisible(){
+    isPasswordVisible = !isPasswordVisible;
+    notifyListeners();
+  }
+
   Future<Map<String, String>> loginCustomerCare(String name, String password) async {
     try {
 
