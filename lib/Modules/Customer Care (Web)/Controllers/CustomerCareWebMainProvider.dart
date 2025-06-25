@@ -2579,6 +2579,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
           "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
         };
+
+        // customers  = (await fetchCustomerDetailsNewStructure(customerData["BUILDING_NAME"],context))!;
+
+
       }
 
       // Save to database
@@ -3532,20 +3536,17 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
       // Process the combined customer data
       if (customerDataForNewStructireHome.isNotEmpty) {
         setSelectedIndexNewStructure(0); // Set the first index as selected
-        pro.selectedCustomerID =
-            customerDataForNewStructireHome[0]['CUSTOMER_ID'] ?? '';
+        pro.selectedCustomerID = customerDataForNewStructireHome[0]['CUSTOMER_ID'] ?? '';
         pro.selectedCustomerRegion =
             customerDataForNewStructireHome[0]['REGION'] ?? '';
-        print(customerDataForNewStructireHome[0]['CUSTOMER_PHONE']);
-        print("customer phone number");
+
         fetchCustomerDetailsForExistingCus(pro.selectedCustomerID);
-        print("Selected Customer ID: ${pro.selectedCustomerID}");
       } else {
         pro.selectedCustomerID = '';
         print("No customers found in the list.");
         setSelectedIndexNewStructure(-1); // Reset selection if no data
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          const SnackBar(
             backgroundColor: Colors.red,
             content: Text('No customers found for the provided data.'),
             duration: Duration(seconds: 3),
