@@ -2798,7 +2798,6 @@ setSelectedCurrentSupplier(){
   double saleGrandTotalAmount=0;
   void calculateOrderTotal(BuildContext context) {
     // 1. Five Gallon Bottle total
-    salesPaymentType.clear();
     saleGrandTotalAmount=0;
     SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
     double fiveGallonTotal = fiveGallonTotalPrize;

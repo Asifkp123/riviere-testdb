@@ -68,7 +68,7 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                   text: "Continue",
                   onPressed: () {
                     Navigator.pop(context);
-
+                    provider.salesPaymentType.clear();
                     provider.calculateOrderTotal(context);
                     bool hasQRProducts = provider.checkForQRRequiredProducts(provider.accessoriesList);
                     if (hasQRProducts) {

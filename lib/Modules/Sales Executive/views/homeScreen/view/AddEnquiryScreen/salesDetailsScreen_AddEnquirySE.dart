@@ -1210,6 +1210,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                 var item= salesManPro.couponsDataList[index];
                                 return GestureDetector(
                                   onTap: () {
+                                    salesExPro.salesPaymentType.clear();
                                     salesManPro.selectCoupon(item.couponId);
                                     salesExPro.calculateOrderTotal(context);
                                   },
@@ -1393,7 +1394,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                         hintStyle: TextStyle(
                                             fontSize: font14, fontWeight: wt400, color: Colors.black54),
                                         // hintText: hintText,
-                                        errorText:payment=="Cash"?value1.errorText1:payment=="Card"?value1.errorText2:null,
+                                        errorText:payment=="Cash"?value1.errorText1:payment=="Card"?value1.errorText2:value1.errorText3,
                                         labelStyle: GoogleFonts.poppins(
                                           textStyle: TextStyle(
                                             fontSize: font14,
@@ -1505,11 +1506,11 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                       },
                     ),
 
-                      Consumer<SalesExecutiveProvider>(
-                          builder: (context3, provider, child) {
-                          return  provider.petBottleList
-                              .where((product) => product.isSelected)
-                              .toList().isNotEmpty?
+                      Consumer2<SalesExecutiveProvider,SalesManProvider>(
+                          builder: (context3, provider, salesmanPro,child) {
+                            return  provider.petBottleList
+                                .where((product) => product.isSelected)
+                                .toList().isNotEmpty||salesmanPro.getSelectedCouponItems().isNotEmpty?
                             Padding(
                               padding: const EdgeInsets.only(top: 5),
                               child: Row(
@@ -1623,33 +1624,37 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                       ),
 
                       sizedBoxHT5,
-                      Consumer<SalesExecutiveProvider>(
-                          builder: (context3,provider,child) {
-                            return provider.manualCouponList.where((coupon) => coupon.isSelected!).isNotEmpty?
-                              ListView.builder(
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemCount:provider.manualCouponList.where((coupon) => coupon.isSelected!).length,
-                                itemBuilder: (BuildContext context55,int index) {
-                                  var item=provider.manualCouponList.where((coupon) => coupon.isSelected!).toSet().toList()[index];
-                                  return Padding(
-                                    padding: const EdgeInsets.only(top: 5),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text_Widget(
-                                          text: item.name,
-                                          fontSize: font14,
-                                        ),
-                                        Text_Widget(
-                                          text: "${item.price} AED",
-                                          fontSize: font14,
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                }
-                            ):const SizedBox();
+                      Consumer<SalesManProvider>(
+                          builder: (context33,salesmanPro,child) {
+                            return salesmanPro.getSelectedCouponItems().isNotEmpty?
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: ListView.builder(
+                                  itemCount:salesmanPro.getSelectedCouponItems().length,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  shrinkWrap: true,
+                                  itemBuilder: (BuildContext context5,int index){
+                                    var item=salesmanPro.getSelectedCouponItems()[index];
+                                    return  Padding(
+                                      padding: const EdgeInsets.only(bottom:5),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text_Widget(
+                                            text: item.couponName,
+                                            fontSize: font13,
+                                            fontweight: FontWeight.w400,
+                                          ),
+                                          Text_Widget(
+                                            text: '${item.couponPrice} AED',
+                                            fontSize: font13,
+                                          )
+                                        ],
+                                      ),
+                                    );
+
+                                  }),
+                            ):const SizedBox.shrink();
                           }
                       ),
 
