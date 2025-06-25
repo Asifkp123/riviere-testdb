@@ -452,7 +452,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Prepare phone order data
       final phoneOrderData = {
-        'PHONE_ORDER_ID': phoneOrderId,
+        'PHONE_ORDER_ID': "PHORD"+phoneOrderId,
         'DELIVERY_DATE': formattedDate,
         'DELIVERY_DATE_MILLIES': selectedDate,
         'PRODUCTS': convertProductsToMap(selectedProductsForCC),
@@ -492,7 +492,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
         'CREATED_AT': FieldValue.serverTimestamp(),
-        'ID': phoneOrderId,
+        'ID': "PHORD"+phoneOrderId,
         'CUSTOMER_STATUS': 'PENDING',
         'PHONE_ORDER_STATUS': 'PENDING',
       };
@@ -511,6 +511,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final collections = [
         'PHONE_ORDER_CUSTOMER',
         'CUSTOMER_LOGS',
+
       ];
 
       for (var collection in collections) {
@@ -524,12 +525,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (designationID == selectedJobRoll.jobRollID) {
         db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .doc(phoneOrderId)
+            .doc("PHORD"+phoneOrderId)
             .set(phoneOrderData, SetOptions(merge: true));
       } else {
         db
             .collection("CUSTOMER_CARE_LOGS")
-            .doc(phoneOrderId)
+            .doc("PHORD"+phoneOrderId)
             .set(phoneOrderData, SetOptions(merge: true));
       }
       await batch.commit();
@@ -7493,6 +7494,7 @@ print("here activityPhoneOrder");
       }
 
       if (pendingTasksDoc.exists || careLogsDoc.exists || customerLogsDoc.exists) {
+        print(customerLogsDoc.toString()+"asdasddeeeedd");
         final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
         print(index.toString() + "assssaaswqwqwqaaaaaa");
         print(pro.ThreeitemfilteractivityLogsList[index].phoneOrderTransactionStatus + "paalaallalala");
