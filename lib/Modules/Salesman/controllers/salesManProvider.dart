@@ -1427,6 +1427,13 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
      double amount2 = double.tryParse(paymentControllers["Card"]?.text ?? '') ?? 0.0;
      double amount3 = double.tryParse(paymentControllers["Coupon"]?.text ?? '') ?? 0;
      double combined = amount1 + amount2;
+     if(paymentControllers["Coupon"]!.text.isNotEmpty){
+       print("dddddddddddd : ");
+       salesDetailsGrandTotal = salesDetailsGrandTotal-numberOfCoupons*6.5;
+     }else{
+       print("qqqqqqqqqqqqqqq : ");
+       salesDetailsGrandTotal=salesDetailsGrandTotal;
+     }
      numberOfCoupons=amount3.toInt();
      if (combined != salesDetailsGrandTotal) {
        if (field == "Cash") {
@@ -3307,7 +3314,28 @@ fetchCoupons(String regionId) async {
 
 }
 
-   void selectCoupon(String couponId) {
+String dailyClosingStatus="";
+fetchDailyClosingStatus(String regionId,String routeNumber) async {
+  dailyClosingStatus="";
+  DateTime now = DateTime.now();
+  DateTime firstDate = DateTime(now.year, now.month, now.day);
+  DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+ final query=await db.collection("DAILY_CLOSING")
+     .where("APPROVED_BY_REGION_ID",isEqualTo: regionId)
+      .where("APPROVED_ROUTE_NUMBER",isEqualTo: routeNumber)
+      .where("ADDED_BY_DATE",isGreaterThanOrEqualTo: firstDate)
+      .where("ADDED_BY_DATE",isLessThanOrEqualTo: endDate)
+     .get();
+ if(query.docs.isNotEmpty){
+   Map<dynamic,dynamic>map=query.docs.first.data();
+   dailyClosingStatus=map["STATUS "]??"";
+notifyListeners();
+ }
+  
+  
+}
+   
+void selectCoupon(String couponId) {
      for (var coupon in couponsDataList) {
        if (coupon.couponId == couponId) {
          coupon.isSelected = !coupon.isSelected; // Toggle selection

@@ -213,7 +213,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             Consumer2<SalesManProvider,SalesExecutiveProvider>(
                               builder: (context23,salesManPro,saleExPro,child) {
                                 return Text_Widget(
-                                  text:"${customerData.customerPrice*(salesManPro.dsrSaleCount-salesmanPro.numberOfCoupons)} AED",
+                                  text:"${customerData.customerPrice*(salesManPro.dsrSaleCount)} AED",
                                   fontSize: font16,
                                   fontweight: wt600,
                                   color: blue3F9D,
@@ -714,9 +714,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                   buildPaymentCheckbox(context, 'Coupon'),
                                 ],
                               ),
-
-                              // Show TextFormFields only when multiple items are selected
-                              if (salesmanPro.selectedPaymentTypes.length > 1)
+                              
+                              if (salesmanPro.selectedPaymentTypes.length > 1||salesmanPro.selectedPaymentTypes.contains("Coupon"))
                                 Column(
                                   children: salesmanPro.selectedPaymentTypes.map((payment) {
                                     return Padding(
@@ -738,7 +737,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                           controller: salesmanPro.paymentControllers[payment],
                                           decoration: InputDecoration(
                                             contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                                            hintText:payment=="Coupon"?"Enter coupons":"$payment Amount",
+                                            hintText:payment=="Coupon"?"Enter the number of coupons":"Enter $payment Amount",
                                             hintStyle: TextStyle(
                                                 fontSize: font14, fontWeight: wt400, color: Colors.black54),
                                             // hintText: hintText,
@@ -827,7 +826,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                   fontSize: font14,
                                 ),
                                 Text_Widget(
-                                  text:"${customerData.customerPrice*(salesManPro.dsrSaleCount-salesmanPro.numberOfCoupons)} AED",
+                                  text:"${customerData.customerPrice*(salesManPro.dsrSaleCount)} AED",
                                   fontSize: font14,
                                 ),
                               ],
@@ -1323,7 +1322,25 @@ class SalesDetailsScreen extends StatelessWidget {
                           color: grey9B9B,
                           thickness: 1,
                         ),
-                        sizedBoxHT3,
+                        if(salesmanPro.numberOfCoupons>0)
+                        Consumer<SalesManProvider>(
+                            builder: (context12,salesManPro,child) {
+                              return Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(
+                                    text: 'Coupon Amount',
+                                    fontSize: font14,
+                                  ),
+                                  Text_Widget(
+                                    text:"${salesManPro.numberOfCoupons*(6.5)} AED",
+                                    fontSize: font14,
+                                  ),
+                                ],
+                              );
+                            }
+                        ),
+                        sizedBoxHT5,
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
