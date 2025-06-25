@@ -3585,11 +3585,15 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
 
 
 
-  void setCustomerID(String cutomerID,BuildContext context,String region){
+  void setCustomerID(String cutomerID,BuildContext context,String region,String routeId,String routeName){
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     pro.selectedCustomerID=cutomerID;
     pro.selectedCustomerRegion=region;
+    pro.selectedCustomerRouteId=routeId;
+    pro.selectedCustomerRouteName=routeName;
     print( "selected customerid +${pro.selectedCustomerID}");
+    print( "selected customerid +${pro.selectedCustomerRouteId}");
+    print( "selected customerid +${pro.selectedCustomerRouteName}");
     notifyListeners();
   }
 
@@ -9849,13 +9853,15 @@ print(item.phoneOrderDeliveryDate);
 
 
 
-  Future<void> fetchSalesMangerData(String query, BuildContext context) async {
+  Future<void> fetchSalesMangerData(String query, BuildContext context,String routeId) async {
     try {
       CollectionReference users = db.collection('STAFF_DETAILS');
       QuerySnapshot querySnapshot = await users
           // .where('STAFF_NAME', isGreaterThanOrEqualTo: query)
           // .where('STAFF_NAME', isLessThanOrEqualTo: '$query\uf8ff')
+
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Manager')
+          .where('STAFF_ROUTE_ID', whereIn: [routeId])
           .get();
       print("lkenbwrknbtrb");
       isLoadingAgents = true;
