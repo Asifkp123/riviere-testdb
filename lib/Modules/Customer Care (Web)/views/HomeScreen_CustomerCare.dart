@@ -34,7 +34,7 @@ import '../modalClass/customerSearch.dart';
 import 'activities_custom_tab_care_web.dart';
 
 class HomeScreen_CustomerCare extends StatelessWidget {
-  const   HomeScreen_CustomerCare({super.key});
+     HomeScreen_CustomerCare({super.key});
 
   @override
   Widget build(BuildContext context) {

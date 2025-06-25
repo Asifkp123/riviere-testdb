@@ -57,7 +57,20 @@ class CashierSettlementReport extends StatelessWidget {
                 decoration: const BoxDecoration(color: whiteFFFF),
                 child: Row(
                   children: [
+                    Consumer<CashierSettlementProvider>(
+                      builder: (context,value,child) {
+                        return Text(' Settled Total : ${value.settlements.fold(0.0, (sum, item) => sum + item.salesByCash)} AED',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            color: Colors.black87,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        );
+                      }
+                    ),
+
                     const Spacer(),
+
                     Consumer<CashierSettlementProvider>(
                       builder: (context, value10, child) {
                         return Container(

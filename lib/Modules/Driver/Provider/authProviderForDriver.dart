@@ -6,7 +6,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
 import 'package:firebase_database/firebase_database.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-
 import 'package:flutter_sms_inbox/flutter_sms_inbox.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -599,6 +598,7 @@ print("jcnjnusuvbsuhvbshub ");
       driverProvider.getDamageData(driverRouteNumber);
         driverProvider.loadSalesExecutives(driverRouteId);
         driverProvider. fetchNotifications();
+        driverProvider. fetchDriverStatus(driverRouteId);
       salesExecutiveProvider.fetchFiveGallonBottlePrice(driverRegion);
       await salesExecutiveProvider.fetchPetBottlesAndAccessories(driverRegion);
       salesManProvider.fetchBuildingsRouteWise(driverRegionId,driverRouteNumber);
@@ -744,6 +744,7 @@ print("jcnjnusuvbsuhvbshub ");
                       prefs.clear();
 
                       mobileController.clear();
+                      otpController.clear();
                       _mobileNumber = '';
                       // You'll need to create or use an existing Login screen for drivers
                       Navigator.of(context).pushAndRemoveUntil(

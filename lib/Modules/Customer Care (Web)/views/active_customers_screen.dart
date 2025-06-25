@@ -62,304 +62,360 @@ class ActiveCustomersScreen extends StatelessWidget {
                       color: black1111,
                     ),
                     const SizedBox(width: 10.0),
-                    Expanded(
-                      flex: 5,
-                      child: Container(
-                        height: 40,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(26.0),
-                          color: whiteFFFF,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 10,
-                              spreadRadius: 2,
-                              offset: Offset(0, 1),
-                            ),
-                          ],
-                        ),
-                        child: TextField(
-                          onChanged: (value) {
-                            provider.searchCustomer(value);
-                          },
-                          decoration: InputDecoration(
-                            contentPadding: EdgeInsets.symmetric(
-                                horizontal: 27, vertical: 12),
-                            prefixIcon: const Icon(
-                              Icons.search,
-                              color: grey9B9B,
-                            ),
-                            hintText: 'Search by Name and ID',
-                            hintStyle: TextStyle(
-                                color: grey9B9B,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w400),
-                            focusedBorder: OutlineInputBorder(
-                              borderSide: BorderSide(color: grey9B9B),
-                              borderRadius: BorderRadius.circular(26.0),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderSide: BorderSide(color: grey9B9B),
-                              borderRadius: BorderRadius.circular(26.0),
-                            ),
-                            border: OutlineInputBorder(
-                              borderSide: BorderSide(color: grey9B9B),
-                              borderRadius: BorderRadius.circular(26.0),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10.0),
-                    GestureDetector(
-                      onTap: () {
-                        showDialog(
-                          context: context,
-                          builder: (context) => AlertDialog(
-                            title: const Text("Select Date Range"),
-                            content: SizedBox(
-                              height: 300,
-                              width: 300,
-                              child: SfDateRangePicker(
-                                selectionMode: DateRangePickerSelectionMode.range,
-                                onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
-                                  if (args.value is PickerDateRange) {
+
+                   SizedBox(
+                     width: width/1.25,
+                     child: SingleChildScrollView(
+                       scrollDirection: Axis.horizontal,
+                       child: Row(
+                         children: [
+                           Container(
+                             height: 40,
+                             width: width/5,
+                             decoration: BoxDecoration(
+                               borderRadius: BorderRadius.circular(26.0),
+                               color: whiteFFFF,
+                               // boxShadow: [
+                               //   BoxShadow(
+                               //     color: Colors.black.withOpacity(0.1),
+                               //     blurRadius: 10,
+                               //     spreadRadius: 2,
+                               //     offset: Offset(0, 1),
+                               //   ),
+                               // ],
+                             ),
+                             child: TextField(
+                               onChanged: (value) {
+                                 provider.searchCustomer(value);
+                               },
+                               decoration: InputDecoration(
+                                 contentPadding: EdgeInsets.symmetric(
+                                     horizontal: 27, vertical: 12),
+                                 prefixIcon: const Icon(
+                                   Icons.search,
+                                   color: grey9B9B,
+                                 ),
+                                 hintText: 'Search by Name and ID',
+                                 hintStyle: TextStyle(
+                                     color: grey9B9B,
+                                     fontSize: 15,
+                                     fontWeight: FontWeight.w400),
+                                 focusedBorder: OutlineInputBorder(
+                                   borderSide: BorderSide(color: grey9B9B),
+                                   borderRadius: BorderRadius.circular(26.0),
+                                 ),
+                                 enabledBorder: OutlineInputBorder(
+                                   borderSide: BorderSide(color: grey9B9B),
+                                   borderRadius: BorderRadius.circular(26.0),
+                                 ),
+                                 border: OutlineInputBorder(
+                                   borderSide: BorderSide(color: grey9B9B),
+                                   borderRadius: BorderRadius.circular(26.0),
+                                 ),
+                               ),
+                             ),
+                           ),
+                           const SizedBox(width: 10.0),
+                           GestureDetector(
+                             onTap: () {
+                               showDialog(
+                                 context: context,
+                                 builder: (context) => AlertDialog(
+                                   title: const Text("Select Date Range"),
+                                   content: SizedBox(
+                                     height: 300,
+                                     width: 300,
+                                     child: SfDateRangePicker(
+                                       selectionMode: DateRangePickerSelectionMode.range,
+                                       onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                                         if (args.value is PickerDateRange) {
 
 
-                                    // provider.setActivityAllDate(args);
-                                    provider.setActiveCusJoinedAllDate(args);
+                                           // provider.setActivityAllDate(args);
+                                           provider.setActiveCusJoinedAllDate(args);
 
 
 
-                                  }
-                                },
-                                initialSelectedRange: PickerDateRange(provider.selectedFromDate, provider.selectedToDate),
-                              ),
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(context),
-                                child: const Text("OK"),
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  provider.setActiveCusJoinedAllDateClear();
-                                },
-                                child: const Text("Clear"),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                      child: Container(
-                        height: 40,
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey.shade400),
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
-                            const SizedBox(width: 5),
-                            Text(
-                              provider.selectedFromDate != null && provider.selectedToDate != null
-                                  ? "${provider.selectedFromDate!.day}/${provider.selectedFromDate!.month}/${provider.selectedFromDate!.year} - ${provider.selectedToDate!.day}/${provider.selectedToDate!.month}/${provider.selectedToDate!.year}"
-                                  : "Select Date Range",
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: provider.selectedFromDate != null && provider.selectedToDate != null ? Colors.black : Colors.grey,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10.0),
-                    Container(
-                        padding: EdgeInsets.symmetric(horizontal: 10),
-                        decoration: BoxDecoration(
-                            border: Border.all(color: grey),
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(30)),
-                        height: 40,
-                        width: 160,
-                        child: Consumer<CustomerCareWebMainProvider>(
-                          builder:
-                              (context, categoryProvider, child) {
-                            return DropdownButtonHideUnderline(
-                              child: DropdownButton<String>(
-                                value: categoryProvider
-                                    .selectedCustomerRegion
-                                    .isNotEmpty
-                                    ? categoryProvider
-                                    .selectedCustomerRegion
-                                    : null,
-                                hint: Text("Select Region"),
-                                items: categoryProvider
-                                    .regionModelList
-                                    .map((region) {
-                                  return DropdownMenuItem<String>(
-                                    value: region.regionName,
-                                    child: Text(region.regionName,
-                                        style: TextStyle(
-                                            fontSize: 14,
-                                            color: Colors.black)),
-                                  );
-                                }).toList(),
-                                onChanged: (value) {
-                                  categoryProvider
-                                      .updateCustomerRegion(
-                                    value!,
-                                  );
-                                },
-                                icon: Icon(
-                                    Icons
-                                        .keyboard_arrow_down_outlined,
-                                    color: Colors.black),
-                              ),
-                            );
-                          },
-                        )),
-                    const SizedBox(width: 10.0),
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 10),
-                      decoration: BoxDecoration(
-                          border: Border.all(color: grey),
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(30)),
-                      height: 40,
-                      width: 160,
-                      child: Consumer<CustomerCareWebMainProvider>(
-                        builder: (context, categoryProvider, child) {
-                          categoryProvider.getRoutesByRegion(
-                              context,
-                              categoryProvider
-                                  .selectedCustomerRegion);
-                          List<String> filteredRoutes =
-                          categoryProvider.selectedCustomerRegion
-                              .isNotEmpty
-                              ? categoryProvider
-                              .getRoutesByRegion(
-                              context,
-                              categoryProvider
-                                  .selectedCustomerRegion)
-                              : [];
+                                         }
+                                       },
+                                       initialSelectedRange: PickerDateRange(provider.selectedFromDate, provider.selectedToDate),
+                                     ),
+                                   ),
+                                   actions: [
+                                     TextButton(
+                                       onPressed: () => Navigator.pop(context),
+                                       child: const Text("OK"),
+                                     ),
+                                     TextButton(
+                                       onPressed: () {
+                                         provider.setActiveCusJoinedAllDateClear();
+                                       },
+                                       child: const Text("Clear"),
+                                     ),
+                                   ],
+                                 ),
+                               );
+                             },
+                             child: Container(
+                               height: 40,
+                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                               decoration: BoxDecoration(
+                                 border: Border.all(color: grey9B9B),
+                                 borderRadius: BorderRadius.circular(30),
+                               ),
+                               child: Row(
+                                 children: [
+                                   const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
+                                   const SizedBox(width: 5),
+                                   Text(
+                                     provider.selectedFromDate != null && provider.selectedToDate != null
+                                         ? "${provider.selectedFromDate!.day}/${provider.selectedFromDate!.month}/${provider.selectedFromDate!.year} - ${provider.selectedToDate!.day}/${provider.selectedToDate!.month}/${provider.selectedToDate!.year}"
+                                         : "Select Date Range",
 
-                          return DropdownButtonHideUnderline(
-                            child: DropdownButton<String>(
-                              value: categoryProvider
-                                  .selectedCustomerRoute
-                                  .isNotEmpty
-                                  ? categoryProvider
-                                  .selectedCustomerRoute
-                                  : null,
-                              hint: Text("Select Route"),
-                              items: filteredRoutes.map((route) {
-                                return DropdownMenuItem<String>(
-                                  value: route,
-                                  child: Text(route,
-                                      style: TextStyle(
-                                          fontSize: 16,
-                                          color: Colors.black)),
-                                );
-                              }).toList(),
-                              onChanged: (value) {
-                                if (value != null) {
-                                  categoryProvider
-                                      .updateCustomerRoute(value);
-                                }
-                              },
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 10.0),
-                    SizedBox(
-                      height: 40,
-                      width: 160,
-                      child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 10),
-                        decoration: BoxDecoration(
-                            border: Border.all(color: grey),
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(30)),
-                        child: DropdownButtonHideUnderline(
-                          child: DropdownButton<String>(
-                            value: provider
-                                .selectedStatusForFilterActiveCustomer,
-                            hint: Text("Select Status"),
-                            items: [
-                              'Selected Status',
-                              'ACTIVE',
-                              'ON VACATION',
-                              'NOT ACTIVE',
-                            ].map((status) {
-                              return DropdownMenuItem<String>(
-                                value: status,
-                                child: Text(status),
-                              );
-                            }).toList(),
-                            onChanged: (value) {
-                              if (value != null) {
-                                provider.setSelectedStatus(value);
-                              }
-                            },
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10.0),
-                    InkWell(
-                      onTap: () {}, //extraProvider.searchAgreements(),
-                      child: Container(
-                        height: 40,
-                        width: 150,
-                        // padding: EdgeInsets.symmetric(vertical: 12),
-                        decoration: BoxDecoration(
-                            color: blue3F9D,
-                            borderRadius: BorderRadius.circular(27)),
-                        alignment: Alignment.center,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.search,
-                              color: whiteFFFF,
-                            ),
-                            sizedBoxWT5,
-                            Text_Widget(
-                              text: 'Search',
-                              fontSize: 15,
-                              fontweight: FontWeight.w500,
-                              color: whiteF4F4,
-                            )
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10.0),
-                    InkWell(
-                      onTap: () {
-                        provider.resetFilters();
-                        provider.clearDateFilters();
-                      },
-                      child: Container(
-                        width: 40,
-                        // padding: EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: blue3F9D,
-                        ),
-                        alignment: Alignment.center,
-                        child: Icon(
-                          Icons.replay,
-                          size: 25,
-                          color: whiteFFFF,
-                        ),
-                      ),
-                    ),
+                                     style: TextStyle(
+                                       fontSize: 14,
+                                       color: provider.selectedFromDate != null && provider.selectedToDate != null ? Colors.black : grey9B9B,
+                                     ),
+                                   ),
+                                 ],
+                               ),
+                             ),
+                           ),
+                           const SizedBox(width: 10.0),
+                           Container(
+                               padding: EdgeInsets.symmetric(horizontal: 10),
+                               decoration: BoxDecoration(
+                                   border: Border.all(color: grey),
+                                   color: whiteFFFF,
+                                   borderRadius: BorderRadius.circular(30)),
+                               height: 40,
+                               width: 160,
+                               child: Consumer<CustomerCareWebMainProvider>(
+                                 builder:
+                                     (context, categoryProvider, child) {
+                                   return DropdownButtonHideUnderline(
+                                     child: DropdownButton<String>(
+                                       value: categoryProvider
+                                           .selectedCustomerRegion
+                                           .isNotEmpty
+                                           ? categoryProvider
+                                           .selectedCustomerRegion
+                                           : null,
+                                       hint: Text("Select Region"),
+                                       style: TextStyle(
+                                           color: categoryProvider
+                                               .selectedCustomerRegion
+                                               .isNotEmpty ? Colors.black:grey9B9B,
+                                           fontSize: 14,
+                                           fontWeight: FontWeight.w400),
+                                       items: categoryProvider
+                                           .regionModelList
+                                           .map((region) {
+                                         return DropdownMenuItem<String>(
+                                           value: region.regionName,
+                                           child: Text(region.regionName,
+                                               style: TextStyle(
+                                                   fontSize: 14,
+                                                   color: Colors.black)),
+                                         );
+                                       }).toList(),
+                                       onChanged: (value) {
+                                         categoryProvider
+                                             .updateCustomerRegion(
+                                           value!,
+                                         );
+                                       },
+                                       icon: Icon(
+                                         Icons
+                                             .keyboard_arrow_down_outlined,
+                                         color: grey4F4F, size: 18,),
+                                     ),
+                                   );
+                                 },
+                               )),
+                           const SizedBox(width: 10.0),
+                           Container(
+                             padding: EdgeInsets.symmetric(horizontal: 10),
+                             decoration: BoxDecoration(
+                                 border: Border.all(color: grey),
+                                 color: whiteFFFF,
+                                 borderRadius: BorderRadius.circular(30)),
+                             height: 40,
+                             width: 160,
+                             child: Consumer<CustomerCareWebMainProvider>(
+                               builder: (context, categoryProvider, child) {
+                                 categoryProvider.getRoutesByRegion(
+                                     context,
+                                     categoryProvider
+                                         .selectedCustomerRegion);
+                                 List<String> filteredRoutes =
+                                 categoryProvider.selectedCustomerRegion
+                                     .isNotEmpty
+                                     ? categoryProvider
+                                     .getRoutesByRegion(
+                                     context,
+                                     categoryProvider
+                                         .selectedCustomerRegion)
+                                     : [];
+
+                                 return DropdownButtonHideUnderline(
+                                   child: DropdownButton<String>(
+                                     value: categoryProvider
+                                         .selectedCustomerRoute
+                                         .isNotEmpty
+                                         ? categoryProvider
+                                         .selectedCustomerRoute
+                                         : null,
+                                     hint: Text("Select Route"),
+                                     style: TextStyle(
+                                         color: categoryProvider
+                                             .selectedCustomerRoute
+                                             .isNotEmpty ? Colors.black:grey9B9B,
+                                         fontSize: 14,
+                                         fontWeight: FontWeight.w400),
+                                     items: filteredRoutes.map((route) {
+                                       return DropdownMenuItem<String>(
+                                         value: route,
+                                         child: Text(route,
+                                             style: TextStyle(
+                                                 fontSize: 16,
+                                                 color: Colors.black)),
+                                       );
+                                     }).toList(),
+                                     onChanged: (value) {
+                                       if (value != null) {
+                                         categoryProvider
+                                             .updateCustomerRoute(value);
+                                       }
+                                     },
+                                     icon: Icon(
+                                       Icons
+                                           .keyboard_arrow_down_outlined,
+                                       color: grey4F4F, size: 18,),
+                                   ),
+                                 );
+                               },
+                             ),
+                           ),
+                           const SizedBox(width: 10.0),
+                           SizedBox(
+                             height: 40,
+                             width: 160,
+                             child: Container(
+                               padding: EdgeInsets.symmetric(horizontal: 10),
+                               decoration: BoxDecoration(
+                                   border: Border.all(color: grey),
+                                   color: whiteFFFF,
+                                   borderRadius: BorderRadius.circular(30)),
+                               child: DropdownButtonHideUnderline(
+                                 child: DropdownButton<String>(
+                                   value: provider
+                                       .selectedStatusForFilterActiveCustomer,
+                                   hint: Text("Select Status"),
+
+                                   style: TextStyle(
+                                       color: provider
+                                           .selectedStatusForFilterActiveCustomer != null ? Colors.black:grey9B9B,
+                                       fontSize: 14,
+                                       fontWeight: FontWeight.w400),
+                                   items: [
+                                     'Selected Status',
+                                     'ACTIVE',
+                                     'ON VACATION',
+                                     'NOT ACTIVE',
+                                   ].map((status) {
+                                     return DropdownMenuItem<String>(
+                                       value: status,
+                                       child: Text(status),
+                                     );
+                                   }).toList(),
+                                   selectedItemBuilder: (BuildContext context) {
+                                     return [
+                                       'Selected Status',
+                                       'ACTIVE',
+                                       'ON VACATION',
+                                       'NOT ACTIVE',
+                                     ].map((item) {
+                                       return Container(
+                                         alignment: Alignment.centerLeft,
+                                         child: Text(
+                                           item,
+                                           style: TextStyle(
+                                               color: provider
+                                                   .selectedStatusForFilterActiveCustomer != 'Selected Status' ? Colors.black:grey9B9B,
+                                               fontSize: 14,
+                                               fontWeight: FontWeight.w400),
+                                         ),
+                                       );
+                                     }).toList();
+                                   },
+                                   onChanged: (value) {
+                                     if (value != null) {
+                                       provider.setSelectedStatus(value);
+                                     }
+                                   },
+                                   icon: Icon(
+                                     Icons
+                                         .keyboard_arrow_down_outlined,
+                                     color: grey4F4F, size: 18,),
+                                 ),
+                               ),
+                             ),
+                           ),
+                           const SizedBox(width: 10.0),
+                           InkWell(
+                             onTap: () {}, //extraProvider.searchAgreements(),
+                             child: Container(
+                               height: 40,
+                               width: 150,
+                               // padding: EdgeInsets.symmetric(vertical: 12),
+                               decoration: BoxDecoration(
+                                   color: blue3F9D,
+                                   borderRadius: BorderRadius.circular(27)),
+                               alignment: Alignment.center,
+                               child: Row(
+                                 mainAxisAlignment: MainAxisAlignment.center,
+                                 children: [
+                                   Icon(
+                                     Icons.search,
+                                     color: whiteFFFF,
+                                   ),
+                                   sizedBoxWT5,
+                                   Text_Widget(
+                                     text: 'Search',
+                                     fontSize: 15,
+                                     fontweight: FontWeight.w500,
+                                     color: whiteF4F4,
+                                   )
+                                 ],
+                               ),
+                             ),
+                           ),
+                           const SizedBox(width: 10.0),
+                           InkWell(
+                             onTap: () {
+                               provider.resetFilters();
+                               provider.clearDateFilters();
+                             },
+                             child: Container(
+                               width: 40,
+                               // padding: EdgeInsets.all(10),
+                               decoration: BoxDecoration(
+                                 shape: BoxShape.circle,
+                                 color: blue3F9D,
+                               ),
+                               alignment: Alignment.center,
+                               child: Icon(
+                                 Icons.replay,
+                                 size: 25,
+                                 color: whiteFFFF,
+                               ),
+                             ),
+                           ),
+                         ],
+                       ),
+                     ),
+                   )
                   ],
                 ),
               ),
