@@ -624,8 +624,8 @@ class VehicleStatusScreen extends StatelessWidget {
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                         salesExPro.setStockTransferDatesDefault();
                         salesExPro.selectedFilter="All";
-                        salesExPro.fetchStockTransferReport(regionId,firstDate,endDate);
-                     callNext(InventoryScreen(regionId: regionId,), context);
+                        salesExPro.fetchStockTransferReport(regionId,userId,firstDate,endDate);
+                     callNext(InventoryScreen(regionId: regionId, userId:userId,), context);
                       },
                       child: Container(
                         padding: const EdgeInsets.only(left: 15),

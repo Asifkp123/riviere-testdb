@@ -8156,13 +8156,14 @@ print('route starting.');
   /// stock transfer report
   List<StockTransferClass> transfersReportList =[];
   List<StockTransferClass> filterTransfersReportList =[];
-fetchStockTransferReport(String regionId,DateTime startDate,DateTime endDate) async {
+fetchStockTransferReport(String regionId,String userId,DateTime startDate,DateTime endDate) async {
   transfersReportList.clear();
   filterTransfersReportList.clear();
   final query = await db
       .collection('STOCK_TRANSFER')
       .where('REGION_ID', isEqualTo: regionId)
       .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+      .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
       .where('ADDED_BY_TYPE', whereIn: ["Store Manager","Driver","Store Operator"])
       .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
       .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();

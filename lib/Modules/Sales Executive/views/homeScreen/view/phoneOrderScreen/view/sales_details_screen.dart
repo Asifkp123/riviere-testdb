@@ -600,6 +600,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                 return GestureDetector(
                                   onTap: () {
                                     salesManPro.selectCoupon(item.couponId);
+                                    salesManPro.salesDetailsGrandTotalSum(customerData);
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
@@ -756,12 +757,13 @@ class SalesDetailsScreen extends StatelessWidget {
                                               borderSide: BorderSide(color: Colors.black12)
                                             ),
                                           ),
-                                           onChanged: (value) => salesmanPro.checkGrandTotalAmount(payment),
+                                           onChanged: (value) => salesmanPro.checkGrandTotalAmount(context,payment,customerData),
                                           keyboardType: TextInputType.number,
                                           validator: (String? value ) {
                                             if (value == null || value.isEmpty) {
                                               return payment=="Coupon"?'Please enter coupon count':'Please enter Amount';
                                             }
+
                                             return null;
                                         },
                                         ),
@@ -835,7 +837,7 @@ class SalesDetailsScreen extends StatelessWidget {
                         ),
                         Consumer<SalesManProvider>(
                             builder: (context33,salesmanPro,child) {
-                            return salesmanPro.petBottlesWithTissueList.any((e)=>e.isSelected&&e.salesCount!=0)?
+                            return salesmanPro.petBottlesWithTissueList.any((e)=>e.isSelected&&e.salesCount!=0)||salesmanPro.getSelectedCouponItems().isNotEmpty?
                               Padding(
                                 padding: const EdgeInsets.only(top: 5),
                                 child: Row(
@@ -859,7 +861,7 @@ class SalesDetailsScreen extends StatelessWidget {
                         Consumer<SalesManProvider>(
                             builder: (context33,salesmanPro,child) {
                               return salesmanPro.getSelectedProductsItems().isNotEmpty?
-                                Padding(
+                              Padding(
                                 padding: const EdgeInsets.only(top: 10),
                                 child: ListView.builder(
                                     itemCount:salesmanPro.getSelectedProductsItems().length,
@@ -885,6 +887,40 @@ class SalesDetailsScreen extends StatelessWidget {
                               ):const SizedBox.shrink();
                             }
                         ),
+                        Consumer<SalesManProvider>(
+                            builder: (context33,salesmanPro,child) {
+                              return salesmanPro.getSelectedCouponItems().isNotEmpty?
+                                Padding(
+                                padding: const EdgeInsets.only(top: 10),
+                                child: ListView.builder(
+                                    itemCount:salesmanPro.getSelectedCouponItems().length,
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    shrinkWrap: true,
+                                    itemBuilder: (BuildContext context5,int index){
+                                      var item=salesmanPro.getSelectedCouponItems()[index];
+                                      return  Padding(
+                                        padding: const EdgeInsets.only(bottom:5),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                              text: item.couponName,
+                                              fontSize: font13,
+                                              fontweight: FontWeight.w400,
+                                            ),
+                                            Text_Widget(
+                                              text: '${item.couponPrice} AED',
+                                              fontSize: font13,
+                                            )
+                                          ],
+                                        ),
+                                      );
+
+                                    }),
+                              ):const SizedBox.shrink();
+                            }
+                        ),
+
                         /// extra
                         Consumer<SalesManProvider>(
                             builder: (context33,salesmanPro,child) {
@@ -1321,24 +1357,6 @@ class SalesDetailsScreen extends StatelessWidget {
                         const Divider(
                           color: grey9B9B,
                           thickness: 1,
-                        ),
-                        if(salesmanPro.numberOfCoupons>0)
-                        Consumer<SalesManProvider>(
-                            builder: (context12,salesManPro,child) {
-                              return Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                    text: 'Coupon Amount',
-                                    fontSize: font14,
-                                  ),
-                                  Text_Widget(
-                                    text:"${salesManPro.numberOfCoupons*(6.5)} AED",
-                                    fontSize: font14,
-                                  ),
-                                ],
-                              );
-                            }
                         ),
                         sizedBoxHT5,
                         Row(

@@ -775,7 +775,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
   int dsrSaleCount=0;
   int dsrReturnCount=0;
    void incrementSale(int activeDsr) {
-
+     numberOfCoupons=0;
      int netReturnQty = 0;
      if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
        netReturnQty = lostDepositQuantity;
@@ -796,6 +796,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
    }
 
   void decrementSale(int activeDsr) {
+    numberOfCoupons=0;
     // int salesDsr = activeDsr+extraFiveGallonDepositQty+extraFiveGallonFacilityQty-(fiveGallonReturnQuantity-lostDepositQuantity);
     // int returnDsr = activeDsr-(fiveGallonReturnQuantity-lostDepositQuantity);
     if (dsrReturnCount > 0) {
@@ -1411,6 +1412,10 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
    List<ProductModel> getSelectedProductsItems() {
      return petBottlesWithTissueList.where((e)=>e.isSelected&&e.salesCount!=0).toList();
    }
+
+   List<CouponDetailsModel> getSelectedCouponItems() {
+     return couponsDataList.where((e)=>e.isSelected).toList();
+   }
   bool isLoadingSale=false;
    loadingSales(bool value){
      isLoadingSale=value;
@@ -1421,26 +1426,35 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
    String? errorText1;
    String? errorText2;
    bool checkGrandAmountEqual=false;
-   int numberOfCoupons=0;
-   void checkGrandTotalAmount(String field) {
+   double numberOfCoupons=0;
+   void checkGrandTotalAmount(BuildContext context,String field,CustomerDetailsModel customerData) {
      double amount1 = double.tryParse(paymentControllers["Cash"]?.text ?? '') ?? 0.0;
      double amount2 = double.tryParse(paymentControllers["Card"]?.text ?? '') ?? 0.0;
-     double amount3 = double.tryParse(paymentControllers["Coupon"]?.text ?? '') ?? 0;
+
      double combined = amount1 + amount2;
-     if(paymentControllers["Coupon"]!.text.isNotEmpty){
-       print("dddddddddddd : ");
-       salesDetailsGrandTotal = salesDetailsGrandTotal-numberOfCoupons*6.5;
-     }else{
-       print("qqqqqqqqqqqqqqq : ");
-       salesDetailsGrandTotal=salesDetailsGrandTotal;
+     if (field == "Coupon") {
+       double amount3 = double.tryParse(paymentControllers["Coupon"]?.text ?? '') ?? 0;
+       if (amount3 > dsrSaleCount) {
+         paymentControllers["Coupon"]?.clear();
+         ScaffoldMessenger.of(context).showSnackBar( SnackBar(
+           backgroundColor: Colors.red,
+             content: Text('Coupon count cannot exceed $dsrSaleCount.',style: const TextStyle(color: Colors.white,fontSize: 14),)));
+         // return 'Coupon count cannot exceed ${salesmanPro.dsrSaleCount}.';
+       }else{
+         numberOfCoupons=amount3*customerData.customerPrice;
+       }
      }
-     numberOfCoupons=amount3.toInt();
+
+     salesDetailsGrandTotalSum(customerData);
      if (combined != salesDetailsGrandTotal) {
        if (field == "Cash") {
          errorText1 = "Amount must equal Total";
          errorText2 = null;
        } else if (field == "Card") {
          errorText2 = "Amount must equal Total";
+         errorText1 = null;
+       } else if (field == "Coupon") {
+         // errorText2 = "Amount must equal Total";
          errorText1 = null;
        }
        checkGrandAmountEqual=true;
@@ -1498,16 +1512,17 @@ notifySalesShowCount(CustomerDetailsModel customerData){
 
    void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
      salesDetailsGrandTotal = 0; // Ensure it's a double
-     double productTotal = petBottlesWithTissueList
-         .where((e) => e.isSelected)
+     double productTotal = petBottlesWithTissueList.where((e) => e.isSelected)
          .fold(0.0, (total, product) => total + (product.price * product.salesCount));
+     double couponAmount = couponsDataList.where((e) => e.isSelected)
+         .fold(0.0, (total, product) => total + (product.couponPrice));
      salesDetailsGrandTotal = (customerData.customerPrice *
          (dsrSaleCount + extraFiveGallonFacilityQty + extraFiveGallonDepositQty)) +
-         productTotal +
+         productTotal +couponAmount+
          extraAgreementGrandTotal +
          returnAgreementGrandTotal +
          cancelAgreementGrandTotal +
-         lostAgreementGrandTotal;
+         lostAgreementGrandTotal-numberOfCoupons;
      notifyListeners();
    }
 
@@ -1690,11 +1705,16 @@ notifyAgreementPdf(bool value){
        lostAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
        cancelAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
        // Base sales data
+
        populateBaseSalesData(salesMap, userData, customerData,key);
        await processExtraAgreement(salesMap, extraAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
        await processReturnAgreement(salesMap, returnAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
        await processPetBottles(salesMap, customerData, key,fromWhere,phoneOrderId);
-
+       Map<String, dynamic> couponMap = {};
+       for (var coupon in couponsDataList.where((item) => item.isSelected)) {
+         couponMap[coupon.couponName] = createCouponMap(coupon, customerData.route, key);
+       }
+       salesMap["COUPON_DATA"] = couponMap;
        if (isCancelAgreement == "YES") {
          // Check if there are any lost items
          bool hasLostItems = getSelectedLostAgreementItems().any((item) => item.salesCount > 0) || lostDepositQuantity != 0;
@@ -1752,7 +1772,7 @@ notifyAgreementPdf(bool value){
        "FILLED_FIVE_GALLON_BOTTLE": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
        "LAST_SERVICE_QUANTITY": dsrSaleCount,
        "RETURN_BOTTLES": dsrSaleCount,
-       "NUMBER_OF_COUPONS": numberOfCoupons,
+       "NUMBER_OF_COUPONS": numberOfCoupons > 0 ? numberOfCoupons / customerData.customerPrice : 0,
        "TOTAL_FIVE_GALLON_BOTTLE_PRICE": customerData.customerPrice * dsrSaleCount,
        "CUSTOMER_ID": customerData.customerId,
        "CUSTOMER_PHONE": customerData.customerPhone,
@@ -1793,6 +1813,7 @@ notifyAgreementPdf(bool value){
        String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
      Map<String, dynamic> extraProductsMap = {};
+
 
      for (var accessory in getSelectedExtraAgreementItems().where((item) => item.isSelected)) {
        extraProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
@@ -2005,6 +2026,17 @@ notifyAgreementPdf(bool value){
        'QUANTITY': item.salesCount ?? item.salesCount,
        'PLAN': item.plans,
        'CATEGORY': item.productCategory ?? item.productCategory,
+     };
+   }
+
+   Map<String, dynamic> createCouponMap(dynamic item, String route, String key,) {
+     return {
+       'BILL_ID': "${route}_$key",
+       'COUPON_ID': item.couponId,
+       'NAME': item.couponName,
+       'PRICE': item.couponPrice,
+       'NUMBER_OF_BOTTLES': item.numberOfBottles,
+       'COUPON_IMAGE': item.couponImage,
      };
    }
 
