@@ -19,9 +19,11 @@ Widget buildCopyIcon({
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Copied to clipboard'),),
         );
+
         // Fluttertoast.showToast(
         //   msg: "Copied to clipboard",
         // );
+
       }
       if (onCopied != null) onCopied();
     },

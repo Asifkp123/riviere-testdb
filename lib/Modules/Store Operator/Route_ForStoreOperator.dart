@@ -635,7 +635,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text(
-                                            "Riviere Tissue",
+                                            "Fresh RiviereTissue",
                                             style: TextStyle(
                                               fontSize: font17,
                                               fontWeight: wt400,

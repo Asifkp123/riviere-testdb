@@ -213,7 +213,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             Consumer2<SalesManProvider,SalesExecutiveProvider>(
                               builder: (context23,salesManPro,saleExPro,child) {
                                 return Text_Widget(
-                                  text:"${customerData.customerPrice*salesManPro.dsrSaleCount} AED",
+                                  text:"${customerData.customerPrice*(salesManPro.dsrSaleCount-salesmanPro.numberOfCoupons)} AED",
                                   fontSize: font16,
                                   fontweight: wt600,
                                   color: blue3F9D,
@@ -473,7 +473,8 @@ class SalesDetailsScreen extends StatelessWidget {
                   ),
                        // Consumer<SalesManProvider>(
                        //   builder: (context32,salesmanPro,child) {
-                       //     return !salesmanPro.showAgreementPdf?
+                       //     return
+                       //       !salesmanPro.showAgreementPdf?
                        //       Column(
                        //        children: [
                        //          sizedBoxHT15,
@@ -554,127 +555,133 @@ class SalesDetailsScreen extends StatelessWidget {
                        //            ),
                        //          ),
                        //        ],
-                       //      ):const SizedBox();
+                       //      )
+                       //           :const SizedBox();
                        //   }
                        // ),
+
                   // const CoupenRedeemedContainerWidget(),
-                  // sizedBoxHT16,
-                  // Container(
-                  //   // margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
-                  //   padding:
-                  //       const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                  //   decoration: BoxDecoration(
-                  //     color: whiteFFFF,
-                  //     borderRadius: BorderRadius.circular(24),
-                  //   ),
-                  //   child: Column(
-                  //     children: [
-                  //       Row(
-                  //         children: [
-                  //           Text_Widget(
-                  //             text: 'Coupons ',
-                  //             fontSize: font16,
-                  //             fontweight: wt500,
-                  //             color: blue3F9D,
-                  //           )
-                  //         ],
-                  //       ),
-                  //       GridView.builder(
-                  //         physics: NeverScrollableScrollPhysics(),
-                  //         shrinkWrap: true,
-                  //         itemCount: 4,
-                  //         gridDelegate:
-                  //             const SliverGridDelegateWithFixedCrossAxisCount(
-                  //           crossAxisCount: 2,
-                  //           mainAxisSpacing: 0,
-                  //           crossAxisSpacing: 0,
-                  //         ),
-                  //         itemBuilder: (context, index) {
-                  //           final isSelected = salesDetailProvider
-                  //               .selectedManualCoupons
-                  //               .contains(index); //check if selected
-                  //           return GestureDetector(
-                  //             onTap: () {
-                  //               salesDetailProvider.toggleManualCoupon(index);
-                  //             },
-                  //             child: Container(
-                  //               padding: const EdgeInsets.symmetric(
-                  //                   horizontal: 8, vertical: 8),
-                  //               decoration: BoxDecoration(
-                  //                 color: whiteFFFF,
-                  //                 borderRadius: BorderRadius.circular(26),
-                  //               ),
-                  //               child: Container(
-                  //                 padding: const EdgeInsets.all(8),
-                  //                 decoration: BoxDecoration(
-                  //                   color: isSelected ? blueF3FF : whiteFFFF,
-                  //                   borderRadius: BorderRadius.circular(8),
-                  //                   border: Border.all(
-                  //                       color: isSelected
-                  //                           ? blue8ED0
-                  //                           : Colors.transparent),
-                  //                   boxShadow: const [
-                  //                     BoxShadow(
-                  //                       color: grey0D0D,
-                  //                       blurRadius: 1,
-                  //                       spreadRadius: 1,
-                  //                     ),
-                  //                   ],
-                  //                 ),
-                  //                 child: Column(
-                  //                   children: [
-                  //                     Container(
-                  //                       height: height / 13,
-                  //                       decoration: BoxDecoration(
-                  //                         borderRadius: BorderRadius.circular(15),
-                  //                         image: const DecorationImage(
-                  //                           image:
-                  //                               AssetImage('assets/coupen_Img.png'),
-                  //                           fit: BoxFit.cover,
-                  //                         ),
-                  //                       ),
-                  //                     ),
-                  //                     sizedBoxHT3,
-                  //                     Row(
-                  //                       children: [
-                  //                         Text_Widget(
-                  //                             text: '60 bottle + Cooler',
-                  //                             fontSize: font12),
-                  //                       ],
-                  //                     ),
-                  //                     sizedBoxHT3,
-                  //                     Row(
-                  //                       children: [
-                  //                         Text_Widget(
-                  //                           text: '420 AED',
-                  //                           fontSize: font12,
-                  //                           fontweight: wt500,
-                  //                         ),
-                  //                         sizedBoxWT5,
-                  //                         TextLine_Widget(
-                  //                             text: '425 AED', fontSize: font12)
-                  //                       ],
-                  //                     ),
-                  //                     sizedBoxHT3,
-                  //                     Row(
-                  //                       children: [
-                  //                         Text_Widget(
-                  //                           text: '10 Gallon Free',
-                  //                           fontSize: font10,
-                  //                           color: greenC759,
-                  //                         ),
-                  //                       ],
-                  //                     ),
-                  //                   ],
-                  //                 ),
-                  //               ),
-                  //             ),
-                  //           );
-                  //         },
-                  //       ),
-                  //     ],
-                  //   ),
-                  // ),
+                  sizedBoxHT16,
+                  Container(
+                    // margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Text_Widget(
+                              text: 'Coupons ',
+                              fontSize: font16,
+                              fontweight: wt500,
+                              color: blue3F9D,
+                            )
+                          ],
+                        ),
+                        Consumer<SalesManProvider>(
+                          builder: (context84,salesManPro,child) {
+                            return GridView.builder(
+                              physics: const NeverScrollableScrollPhysics(),
+                              shrinkWrap: true,
+                              itemCount: salesManPro.couponsDataList.length,
+                              gridDelegate:
+                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                mainAxisSpacing: 0,
+                                crossAxisSpacing: 0,
+                                    childAspectRatio:1.1
+                              ),
+                              itemBuilder: (context, index) {
+                                var item= salesManPro.couponsDataList[index];
+                                return GestureDetector(
+                                  onTap: () {
+                                    salesManPro.selectCoupon(item.couponId);
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(26),
+                                    ),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: item.isSelected ? blueF3FF : whiteFFFF,
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(
+                                            color: item.isSelected
+                                                ? blue8ED0
+                                                : Colors.transparent),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: grey0D0D,
+                                            blurRadius: 1,
+                                            spreadRadius: 1,
+                                          ),
+                                        ],
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Container(
+                                            height: height / 13,
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(15),
+                                              image:  DecorationImage(
+                                                image: NetworkImage(item.couponImage),
+                                                fit: BoxFit.cover,
+                                              ),
+                                            ),
+                                          ),
+                                          sizedBoxHT3,
+                                          Row(
+                                            children: [
+                                              Text_Widget(
+                                                  text: item.couponName,
+                                                  fontSize: font12),
+                                            ],
+                                          ),
+                                          sizedBoxHT3,
+                                          Row(
+                                            children: [
+                                              Text_Widget(
+                                                text: "${item.couponPrice} ${item.symbol}",
+                                                fontSize: font12,
+                                                fontweight: wt500,
+                                              ),
+                                              sizedBoxWT5,
+                                              if(item.couponOfferPrice>0)
+                                              TextLine_Widget(
+                                                  text: "${item.couponOfferPrice} ${item.symbol}",
+                                                  fontSize: font11)
+                                            ],
+                                          ),
+                                          // sizedBoxHT3,
+                                          // Row(
+                                          //   children: [
+                                          //     Text_Widget(
+                                          //       text: '10 Gallon Free',
+                                          //       fontSize: font10,
+                                          //       color: greenC759,
+                                          //     ),
+                                          //   ],
+                                          // ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
+                          }
+                        ),
+                      ],
+                    ),
+                  ),
 
                   Consumer<SalesManProvider>(
                     builder: (context56, salesmanPro, child) {
@@ -704,7 +711,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                 children: [
                                   buildPaymentCheckbox(context, 'Cash'),
                                   buildPaymentCheckbox(context, 'Card'),
-                                  // buildPaymentCheckbox(context, 'Coupon'),
+                                  buildPaymentCheckbox(context, 'Coupon'),
                                 ],
                               ),
 
@@ -731,7 +738,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                           controller: salesmanPro.paymentControllers[payment],
                                           decoration: InputDecoration(
                                             contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                                            hintText:  "$payment Amount",
+                                            hintText:payment=="Coupon"?"Enter coupons":"$payment Amount",
                                             hintStyle: TextStyle(
                                                 fontSize: font14, fontWeight: wt400, color: Colors.black54),
                                             // hintText: hintText,
@@ -754,7 +761,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                           keyboardType: TextInputType.number,
                                           validator: (String? value ) {
                                             if (value == null || value.isEmpty) {
-                                              return 'Please enter Amount';
+                                              return payment=="Coupon"?'Please enter coupon count':'Please enter Amount';
                                             }
                                             return null;
                                         },
@@ -788,6 +795,8 @@ class SalesDetailsScreen extends StatelessWidget {
                           )
                         : const SizedBox.shrink();
                   }),
+
+
                   Container(
                     margin: const EdgeInsets.only(top: 16),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -818,7 +827,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                   fontSize: font14,
                                 ),
                                 Text_Widget(
-                                  text:"${customerData.customerPrice*salesManPro.dsrSaleCount} AED",
+                                  text:"${customerData.customerPrice*(salesManPro.dsrSaleCount-salesmanPro.numberOfCoupons)} AED",
                                   fontSize: font14,
                                 ),
                               ],
@@ -1409,7 +1418,7 @@ class SalesDetailsScreen extends StatelessWidget {
             );
           }
           showConfirmationDialog(context);
-          Future.delayed(const Duration(seconds:2), () {
+          Future.delayed(const Duration(seconds:3), () {
             back(context);
             callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
           });
@@ -1440,9 +1449,9 @@ class SalesDetailsScreen extends StatelessWidget {
         );
       }
       showConfirmationDialog(context);
-      final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context);
+      final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
       categoryProvider.selectCategory("Pending");
-      Future.delayed(const Duration(seconds:2), () {
+      Future.delayed(const Duration(seconds:3), () {
         back(context);
         callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
       });

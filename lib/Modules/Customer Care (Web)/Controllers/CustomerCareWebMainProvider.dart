@@ -8294,11 +8294,26 @@ print("pro.selectedCustomerID");
     notifyListeners();
   }
 
+  void setActiveCusJoinedAllDate(dynamic args) {
+    _selectedFromDate = args.value.startDate;
+    _selectedToDate = args.value.endDate;
+    notifyListeners();
+  }
+  void setActiveCusJoinedAllDateClear() {
+    _selectedFromDate = null;
+    _selectedToDate = null;
+    notifyListeners();
+  }
+
   bool isDateInRange(DateTime date) {
     if (_selectedFromDate != null && _selectedToDate != null) {
       return date.isAfter(_selectedFromDate!.subtract(Duration(days: 1))) &&
           date.isBefore(_selectedToDate!.add(Duration(days: 1)));
     }
+    // if (fromDate != null && toDate != null) {
+    //   return date.isAfter(fromDate!.subtract(Duration(days: 1))) &&
+    //       date.isBefore(toDate!.add(Duration(days: 1)));
+    // }
 
     return true;
   }

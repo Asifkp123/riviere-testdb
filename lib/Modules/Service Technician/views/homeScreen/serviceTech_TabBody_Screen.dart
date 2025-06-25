@@ -924,7 +924,7 @@ class SalesIssueListScreen extends StatelessWidget {
             itemCount: controller.filteredAllServiceRequests.length,
             itemBuilder: (context, index) {
               final request = controller.filteredAllServiceRequests[index];
-              print(request.requestStatus+"sssssssssssssssssssssss");
+
 
               print(index);
               return InkWell(

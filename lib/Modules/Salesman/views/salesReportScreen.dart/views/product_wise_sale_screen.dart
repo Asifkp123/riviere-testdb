@@ -157,6 +157,36 @@ class ProductWiseSaleScreen extends StatelessWidget {
                               );
                             }
                         ),
+
+                        Padding(
+                          padding: const EdgeInsets.only(left: 10.0,top: 10),
+                          child: Text(
+                            "Others",
+                            style: TextStyle(
+                                fontWeight: wt600, fontSize: font13, color: black1111),
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Consumer<SaleReportScreenProvider>(
+                            builder: (context23,salesReportPro,child) {
+                              return ListView.builder(
+                                shrinkWrap: true,
+                                itemCount:salesReportPro.productReportOthers.length,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemBuilder: (context81, index) {
+                                  var items=salesReportPro.productReportOthers[index];
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 5.0),
+                                    child: OrderStatusCard1(
+                                        text:items.productName,
+                                        productImage:items.imageUrl,
+                                        count: items.count),
+                                  );
+                                },
+                              );
+                            }
+                        ),
+
                       ],
                     ):Center(child: Image.asset('assets/loading.gif', scale: 4.5,))  ;
                   }

@@ -585,8 +585,6 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
           selectedTabIndex = index;
           print("kjlsmdkasx00");
           ontap();
-
-
         });
       },
       child: Container(

@@ -125,8 +125,6 @@ class BuildingTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final isExpanded = provider.isBuildingExpanded(building.name);
 
-    print("ssssssssssssssss : ${building}");
-
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 7),
       width: double.infinity,
