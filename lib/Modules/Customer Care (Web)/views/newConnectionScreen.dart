@@ -21,6 +21,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/my_functions.dart';
 import '../../../../GoogleMapLocation/locationPicker.dart';
+import '../../../GoogleMapLocation/locationPickerWeb.dart';
+import '../Controllers/mapProvider.dart';
 import '../Widgets/AssignCheckBoxForCustomer.dart';
 
 class NewConnectionScreen extends StatefulWidget {
@@ -1452,16 +1454,37 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                                         });
                                   }),
                               sizedBoxHT15,
-                              _buildFormField(
-                                controller: log.customerBuildingLocation,
-                                // controller: _customerFormData
-                                //     .buildingLocationController,
-                                label: "Building Location",
-                                hint: "Enter Building Location",
-                                focusNode:
-                                _customerFormData.buildingLocationFocus,
-                                nextFocus: _customerFormData.streetNameFocus,
-                                isRequired: true,
+                              Consumer<MapProvider>(
+                                builder: (context22, mapPro, child) {
+                                  return _buildFormField(
+                                    controller: log.customerBuildingLocation,
+                                    // controller: _customerFormData
+                                    //     .buildingLocationController,
+                                    label: "Building Location",
+                                    hint: "Enter Building Location",
+                                    focusNode:
+                                    _customerFormData.buildingLocationFocus,
+                                    nextFocus: _customerFormData.streetNameFocus,
+                                    isRequired: true,
+                                    onTap: () async {
+                                      await mapPro.clearMapControllers();
+                                      callNext(
+                                        DetailedMapWebScreen(
+                                          onLocationPicked: (LatLng location, String address) {
+                                            print('Picked location: $location, Address: $address 11111111111111111111111111111111111');
+                                            // Optionally, you can update your UI or state here with the picked location
+                                            log.customerBuildingLocation.text = mapPro.selectedLocation != null
+                                                ? ' ${mapPro.address}'
+                                                : 'No location selected';
+                                            FocusScope.of(context).requestFocus(_customerFormData.streetNameFocus);
+                                          },
+                                        ),
+                                        context,
+                                      );
+                                    },
+                                    readOnly: true,
+                                  );
+                                }
                               ),
                               // Consumer<CustomerCareWebMainProvider>(
                               //     builder: (context12,provider,child) {

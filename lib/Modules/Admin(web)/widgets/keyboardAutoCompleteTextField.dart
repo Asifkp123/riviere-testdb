@@ -860,15 +860,15 @@ class _KeyboardAutocompleteTextFieldNewState
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(8.0),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.grey.withOpacity(0.1),
-                  spreadRadius: 1,
-                  blurRadius: 2,
-                  offset: const Offset(0, 1),
-                ),
-              ],
+              borderRadius: BorderRadius.circular(12.0),
+              // boxShadow: [
+              //   BoxShadow(
+              //     color: Colors.grey.withOpacity(0.1),
+              //     spreadRadius: 1,
+              //     blurRadius: 2,
+              //     offset: const Offset(0, 1),
+              //   ),
+              // ],
             ),
             child: Column(
               children: [
@@ -877,6 +877,11 @@ class _KeyboardAutocompleteTextFieldNewState
                   focusNode: _focusNode,
                   decoration: InputDecoration(
                     hintText: widget.hint,
+                    hintStyle: TextStyle(
+                      fontSize: 13,
+                      color: Colors.grey[400],
+                      fontFamily: 'Google Poppins',
+                    ),
                     prefixIcon: const Icon(Icons.search, color: Colors.grey),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -902,7 +907,7 @@ class _KeyboardAutocompleteTextFieldNewState
                       },
                     ),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8.0),
+                      borderRadius: BorderRadius.circular(12.0),
                       borderSide: BorderSide.none,
                     ),
                     contentPadding: const EdgeInsets.symmetric(
