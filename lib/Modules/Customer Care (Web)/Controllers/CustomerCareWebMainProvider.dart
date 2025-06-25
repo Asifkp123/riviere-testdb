@@ -3371,8 +3371,10 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
   int get selectedIndexForNewStructure => _selectedIndexNewStructure;
   int get selectedIndexForUserTabs => _selectedIndexNewStructureForSelectionTab;
 
-  void changeTab(int index) {
+  void changeTab(int index,BuildContext context) {
+    MapProvider mapPro = Provider.of<MapProvider>(context, listen: false);
     _selectedIndexNewStructure = index;
+    mapPro.clearMapControllers();
     notifyListeners();
   }
 
