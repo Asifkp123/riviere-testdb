@@ -123,6 +123,9 @@ class StockItem {
   final String categoryName;
   final int stock;
   final DateTime lastUpdated;
+  final String productImageBase64;
+  final String productImage;
+
 
   StockItem({
     required this.name,
@@ -131,6 +134,8 @@ class StockItem {
     required this.categoryName,
     required this.stock,
     required this.lastUpdated,
+    required this.productImageBase64,
+    required this.productImage,
   });
 
   factory StockItem.fromMap(Map<String, dynamic> map) {
@@ -140,6 +145,8 @@ class StockItem {
       categoryId: map['PRODUCT_CATEGORY_ID'] ?? '',
       categoryName: map['PRODUCT_CATEGORY_NAME'] ?? '',
       stock: map['STOCK'] ?? 0,
+      productImageBase64: map['PRODUCT_IMAGE_BASE64'] ?? "",
+      productImage: map['PRODUCT_IMAGE'] ?? "",
       lastUpdated: map['LAST_UPDATE'] is Timestamp
           ? (map['LAST_UPDATE'] as Timestamp).toDate()
           : DateTime.now(),

@@ -729,8 +729,8 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
     required String title,
     required String value,
   }) {
-    CustomerCareWebMainProvider log =
-    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    CustomerCareWebMainProvider log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    ActivityLogsProvider pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
     final isSelected = log.assignedTo == value;
 
@@ -738,7 +738,7 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
       onTap: () async {
         log.toggleAssignedTo(value);
         if(title=="Sales Manager"){
-            await log.fetchSalesMangerData('',context);
+            await log.fetchSalesMangerData('',context,pro.selectedCustomerRouteId);
             print("im seletceddddddd ");
             log.selectedAgents.clear();
             log. selectedAll = false;

@@ -73,7 +73,9 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       child: const Center(child: Text("No data")),
                                     ),
                                   ]
-                                      : carePro.customerDataForNewStructireHome.asMap().entries.map((entry) {
+                                      :
+                                  carePro.customerDataForNewStructireHome.asMap().entries.map((entry) {
+                                    print("entryyyyyyydddddddddddddddd ${entry.value} ");
                                     int index = entry.key;
                                     Map<String, dynamic> customer = entry.value;
                                     // Handle CUSTOMER_PHONE as a List
@@ -81,8 +83,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                     print("displayPhone");
                                     return GestureDetector(
                                       onTap: () {
-                                        print('Code Print hhhhhh h h eereee');
-                                        carePro.setCustomerID(customer['CUSTOMER_ID'], context, customer['REGION']);
+                                        // print('Code Print hhhhhh h h eereee');
+                                        carePro.setCustomerID(customer['CUSTOMER_ID'], context, customer['REGION'],customer['ROUTE_ID'],customer['ROUTE_NUMBER'],);
                                         carePro.setSelectedIndexNewStructure(index);
                                         logsPro.fetchLastThreeActivityLogs(logsPro.selectedCustomerID);
                                         carePro.fetchCustomerDetailsForExistingCus(logsPro.selectedCustomerID);
@@ -304,9 +306,11 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       onTap: () {
                                         // admin. clearselectedProducts();
                                         // admin.getAllProducts();
+                                        admin.fetchPhoneOrderJobRoles();
 
 
                                         callNext(
+
                                             PhoneOrderPage_CustomerCareWeb(region:value123.selectedCustomerRegion,
                                               cusID: value123.selectedCustomerID,docID: "",isEdit: false,),
                                             context);
