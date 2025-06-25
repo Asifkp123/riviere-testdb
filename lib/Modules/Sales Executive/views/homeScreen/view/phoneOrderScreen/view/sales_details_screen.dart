@@ -213,7 +213,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             Consumer2<SalesManProvider,SalesExecutiveProvider>(
                               builder: (context23,salesManPro,saleExPro,child) {
                                 return Text_Widget(
-                                  text:"${customerData.customerPrice*salesManPro.dsrSaleCount} AED",
+                                  text:"${customerData.customerPrice*(salesManPro.dsrSaleCount-salesmanPro.numberOfCoupons)} AED",
                                   fontSize: font16,
                                   fontweight: wt600,
                                   color: blue3F9D,
@@ -711,7 +711,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                 children: [
                                   buildPaymentCheckbox(context, 'Cash'),
                                   buildPaymentCheckbox(context, 'Card'),
-                                  // buildPaymentCheckbox(context, 'Coupon'),
+                                  buildPaymentCheckbox(context, 'Coupon'),
                                 ],
                               ),
 
@@ -738,7 +738,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                           controller: salesmanPro.paymentControllers[payment],
                                           decoration: InputDecoration(
                                             contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                                            hintText:  "$payment Amount",
+                                            hintText:payment=="Coupon"?"Enter coupons":"$payment Amount",
                                             hintStyle: TextStyle(
                                                 fontSize: font14, fontWeight: wt400, color: Colors.black54),
                                             // hintText: hintText,
@@ -761,7 +761,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                           keyboardType: TextInputType.number,
                                           validator: (String? value ) {
                                             if (value == null || value.isEmpty) {
-                                              return 'Please enter Amount';
+                                              return payment=="Coupon"?'Please enter coupon count':'Please enter Amount';
                                             }
                                             return null;
                                         },
@@ -795,6 +795,8 @@ class SalesDetailsScreen extends StatelessWidget {
                           )
                         : const SizedBox.shrink();
                   }),
+
+
                   Container(
                     margin: const EdgeInsets.only(top: 16),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -825,7 +827,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                   fontSize: font14,
                                 ),
                                 Text_Widget(
-                                  text:"${customerData.customerPrice*salesManPro.dsrSaleCount} AED",
+                                  text:"${customerData.customerPrice*(salesManPro.dsrSaleCount-salesmanPro.numberOfCoupons)} AED",
                                   fontSize: font14,
                                 ),
                               ],

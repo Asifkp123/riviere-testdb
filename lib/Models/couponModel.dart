@@ -8,6 +8,7 @@ class CouponDetailsModel {
   bool isSelected;
   num couponPrice;
   num couponOfferPrice;
+  num numberOfBottles;
 
   CouponDetailsModel(
       this.couponId,
@@ -19,5 +20,6 @@ class CouponDetailsModel {
       this.isSelected,
       this.couponPrice,
       this.couponOfferPrice,
+      this.numberOfBottles,
       );
 }

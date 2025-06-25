@@ -1396,11 +1396,13 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
    String? errorText1;
    String? errorText2;
    bool checkGrandAmountEqual=false;
+   int numberOfCoupons=0;
    void checkGrandTotalAmount(String field) {
      double amount1 = double.tryParse(paymentControllers["Cash"]?.text ?? '') ?? 0.0;
      double amount2 = double.tryParse(paymentControllers["Card"]?.text ?? '') ?? 0.0;
+     double amount3 = double.tryParse(paymentControllers["Coupon"]?.text ?? '') ?? 0;
      double combined = amount1 + amount2;
-
+     numberOfCoupons=amount3.toInt();
      if (combined != salesDetailsGrandTotal) {
        if (field == "Cash") {
          errorText1 = "Amount must equal Total";
@@ -1436,12 +1438,16 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
   fiveGallonReturnQuantity=0;
   lostDepositQuantity=0;
   dsrSaleCount=0;
+  numberOfCoupons=0;
   dsrReturnCount=0;
   isAgreementGenerated=false;
   checkGrandAmountEqual=false;
   for(var element in petBottlesWithTissueList){
     element.isSelected=false;
     element.salesCount=0;
+  }
+  for(var element in couponsDataList){
+    element.isSelected=false;
   }
      notifyListeners();
 }
@@ -1671,6 +1677,7 @@ notifyAgreementPdf(bool value){
        }
 
        await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
+       await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
        await db.collection("TRANSACTIONS").doc("${customerData.route}_$key").set(salesMap,SetOptions(merge: true));
        await db.collection("CUSTOMERS").doc(customerData.customerId).update({
          'DSR_BOTTLES': showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
@@ -1710,8 +1717,10 @@ notifyAgreementPdf(bool value){
        "STATUS": "COMPLETED",
        "BILL_ID": "${customerData.route}_$key",
        "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
+       "FILLED_FIVE_GALLON_BOTTLE": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
        "LAST_SERVICE_QUANTITY": dsrSaleCount,
        "RETURN_BOTTLES": dsrSaleCount,
+       "NUMBER_OF_COUPONS": numberOfCoupons,
        "TOTAL_FIVE_GALLON_BOTTLE_PRICE": customerData.customerPrice * dsrSaleCount,
        "CUSTOMER_ID": customerData.customerId,
        "CUSTOMER_PHONE": customerData.customerPhone,
@@ -1731,6 +1740,7 @@ notifyAgreementPdf(bool value){
        "ADDED_BY_DATE": FieldValue.serverTimestamp(),
        "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
        "GRAND_TOTAL": salesDetailsGrandTotal,
+       "BILL_TYPE": "SALE",
      });
 
      final smData = await fetchSMSharedPrefs();
@@ -3263,7 +3273,8 @@ fetchCoupons(String regionId) async {
             map["REGION_ID"]??"",
             false,
             map["COUPON_PRICE"]??0,
-            map["COUPON_OFFER_PRICE"]??"",
+            map["COUPON_OFFER_PRICE"]??0,
+            map["BOTTLE_COUNT"]??0,
         ));
       }
       notifyListeners();
@@ -3273,7 +3284,10 @@ fetchCoupons(String regionId) async {
 
    void selectCoupon(String couponId) {
      for (var coupon in couponsDataList) {
-       coupon.isSelected = (coupon.couponId == couponId);
+       if (coupon.couponId == couponId) {
+         coupon.isSelected = !coupon.isSelected; // Toggle selection
+         break; // Optional: remove if multiple coupons can have same ID
+       }
      }
      notifyListeners();
    }
