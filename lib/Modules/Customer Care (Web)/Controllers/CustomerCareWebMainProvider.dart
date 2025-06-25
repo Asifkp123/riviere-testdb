@@ -10500,6 +10500,9 @@ String paymentType='';
   List<String> fetchedWhatsAppNumbers = [];
    bool isSameAsMobileNumber=false;
   Future<void> fetchDataForEdit(BuildContext context, String documentId) async {
+    print("fjhbkjdnkjdnkj");
+    fetchedMobileNumbers.clear();
+    fetchedWhatsAppNumbers.clear();
     try {
       DocumentSnapshot doc = await db
           .collection("CUSTOMER_CARE_PENDING_TASKS")
@@ -10550,6 +10553,9 @@ String paymentType='';
           fetchedMobileNumbers,
           fetchedWhatsAppNumbers,
         );
+
+        print("87583y4thi34");
+
 
         // Set controller values from fetched data
         weeklyConsumptionController.text = data["WEEKLY_CONSUMPTION"] ?? "";
@@ -10632,12 +10638,22 @@ String paymentType='';
     }
   }
 
-  Future<bool> submitData(String documentId) async {
+  bool isSubmitting = false;
+
+  void setIsSubmitting(bool value) {
+    isSubmitting = value;
+    notifyListeners();
+  }
+
+  Future<bool> submitData(BuildContext context,String documentId) async {
+    setIsSubmitting(true);
+
+    print("✅ Data fetched successfully");
     try {
       Map<String, dynamic> map = {};
 
       // Basic Info
-      map["CALL_TYPE"] = "EXISTING CUSTOMER";
+      // map["CALL_TYPE"] = "EXISTING CUSTOMER";
       map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
       map["CUSTOMER_NAME"] = customerNameController.text;
       map["CUSTOMER_NAME_LOWERCASE"] = customerNameController.text.toLowerCase();
@@ -10665,7 +10681,7 @@ String paymentType='';
         map["CUSTOMER_WHATSAP"] = allWhatsappNumbers[0];
         map["CUSTOMER_WHATSAPP_NUMBERS"] = allWhatsappNumbers;
       }
-
+      print("✅ 3745y87yu8ruiiy");
       // Address Fields
       map["BUILDING_LOCATION"] = customerBuildingLocation.text;
       map["STREET_NAME"] = streetNameController.text;
@@ -10717,11 +10733,32 @@ String paymentType='';
       print("✅ Data submitted successfully");
       print("📱 Mobile Numbers: $customerMobileNumbers");
       print("💬 WhatsApp Numbers: $allWhatsappNumbers");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Customer details updated successfully!"),
+            backgroundColor: Colors.green,
+          ),
+        );
+        Navigator.pop(context); // or Navigator.pop(context, true); if expecting result
+      }
+
+
 
       return true;
-    } catch (e) {
+    }catch (e) {
       print("❌ Error submitting data: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Failed to update data."),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
       return false;
+    } finally {
+      setIsSubmitting(false);
     }
   }
 

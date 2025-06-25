@@ -12,6 +12,7 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Admin(web)/widgets/custom_dropdown_for_add_customer.dart';
 import '../../../Admin(web)/widgets/keyboardAutoCompleteTextField.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
+import '../../Controllers/pendingTasksProvider.dart';
 import '../../Widgets/AddotherProduct_DropDown.dart';
 import '../../Widgets/showDialogs/addNewCustomer.dart';
 
@@ -408,42 +409,31 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                     ),
                                     Expanded(
                                       flex: 2,
+                                      child: Consumer<CustomerCareWebMainProvider>(
+                                        builder: (context, log, child) {
+                                          return log.isSubmitting
+                                              ? const Center(child: CircularProgressIndicator())
+                                              : PrimaryButton_Widget(
+                                            text: 'Submit',
+                                            onPressed: () async {
+                                              final logPending = Provider.of<PendingTasksProvider>(context, listen: false);
+                                              final success = await log.submitData(context, widget.id);
 
-                                      child: PrimaryButton_Widget(
-                                        text: 'Submit',
-                                        onPressed: () {
-                                          final log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-                                          log.submitData(widget.id);
-
-                                          // final validationResult = validateForm(
-                                          //   selectedRegion: _selectedRegion,
-                                          //   customerType: log.selectedCustomerType,
-                                          //   customerName: log.customerNameController.text,
-                                          //   mobileNumbers: log.customerMobileNumbers,
-                                          //   whatsappNumbers: log.whatsappNumbers,
-                                          //   route: log.routeController.text,
-                                          //   location: log.locationController.text,
-                                          //   buildingName: log.buildingNameController.text,
-                                          //   buildingNumber: log.buildingNumberController.text,
-                                          //   floor: log.floorController.text,
-                                          //   room: log.roomController.text,
-                                          // );
-
-                                          // if (validationResult['isValid']) {
-                                          //   if (_formKey.currentState!.validate()) {
-                                          //     log.addNewCustomerForCC(context, "", "");
-                                          //   }
-                                          // } else {
-                                          //   // Display error messages
-                                          //   validationResult['errors'].forEach((field, error) {
-                                          //     ScaffoldMessenger.of(context).showSnackBar(
-                                          //       SnackBar(content: Text(error)),
-                                          //     );
-                                          //   });
-                                          // }
+                                              if (success) {
+                                                if (widget.from == "Existing") {
+                                                  logPending.fetchInitalPendingTasks("EXISTING CUSTOMER", context);
+                                                } else if (widget.from == "New") {
+                                                  logPending.fetchInitalPendingTasks("NEW CUSTOMER", context);
+                                                } else if (widget.from == "New Connection") {
+                                                  logPending.fetchInitalPendingTasks("NEW_CONNECTION", context);
+                                                }
+                                              }
+                                            },
+                                          );
                                         },
                                       ),
-                                    ),
+                                    )
+
 
                                   ],
                                 ),
@@ -455,20 +445,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                 ),
 
 
-                Consumer<CustomerCareWebMainProvider>(
-                  builder: (context,val,child) {
-                    return InkWell(
-                      onTap: (){
-                    val.submitData(widget.id);
-                      },
-                      child: Container(
-                        height: 40,
-                        width: 180,
-                        child: Text("Submit"),
-                      ),
-                    );
-                  }
-                ),
+
               ],
             ),
           );
