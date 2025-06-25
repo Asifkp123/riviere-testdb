@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -199,41 +200,20 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
                       fontSize: font13,
                       color: Colors.red,
                     ),
-                  ],
-                ),
-              ),
-              // sizedBoxHT5,
-              Container(
-                margin: const EdgeInsets.only(top: 15),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    sizedBoxHT3,
-                    Row(
-                      children: [
-                        Text_Widget(
-                          text: 'Time',
-                          color: Colors.black,
-                          fontSize: font13,
-                          fontweight: wt500,
-                        ),
-                        const Spacer(),
-                        Text_Widget(
-                          text: outputTimeFormat.format(cancelledData.cancelDate),
-                          color: Colors.black,
-                          fontSize: font13,
-                          fontweight: wt500,
-                        ),
-                      ],
+                    sizedBoxHT5,
+                    Align(
+                      alignment: FractionalOffset.centerRight,
+                      child: Text_Widget(
+                        text: outputDateTimeFormat.format(cancelledData.cancelDate),
+                        color: Colors.black87,
+                        fontSize: font12,
+                        fontweight: wt400,
+                      ),
                     ),
                   ],
                 ),
               ),
+              // sizedBoxHT5,
             ],
           ),
         ),
@@ -267,6 +247,9 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
                   salesmanPro.notifyAgreementPdf(false);
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId);
                   if (customerDetailsModel != null) {
+                    final prefs = await SharedPreferences.getInstance();
+                    List<String>? staffRouteId = prefs.getStringList('routeId');
+                    salesmanPro.checkStockAvailable(staffRouteId!.first);
                     salesExecutivePro.clearQrControllers();
                     salesmanPro.showOtherProducts(customerDetailsModel);
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);

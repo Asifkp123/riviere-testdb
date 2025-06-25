@@ -1177,7 +1177,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                 if (value3.selectedCustomerCategory.isNotEmpty) {
                                   final prefs = await SharedPreferences.getInstance();
                                   List<String>? staffRouteId = prefs.getStringList('routeId');
-                                  value3.checkStockAvailable(staffRouteId!.join()!);
+                                  value3.checkStockAvailable(staffRouteId!.first);
                                   String key;
                                   String customerId;
                                   if(fromWhere=="NEW"){
