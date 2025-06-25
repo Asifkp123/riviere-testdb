@@ -3374,7 +3374,6 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
   void changeTab(int index,BuildContext context) {
     MapProvider mapPro = Provider.of<MapProvider>(context, listen: false);
     _selectedIndexNewStructure = index;
-    mapPro.clearMapControllers();
     notifyListeners();
   }
 
@@ -9863,7 +9862,7 @@ print(item.phoneOrderDeliveryDate);
           // .where('STAFF_NAME', isLessThanOrEqualTo: '$query\uf8ff')
 
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Manager')
-          .where('STAFF_ROUTE_ID', whereIn: [routeId])
+          .where('STAFF_ROUTE_ID', whereIn:[routeId] )
           .get();
       print("lkenbwrknbtrb");
       isLoadingAgents = true;
