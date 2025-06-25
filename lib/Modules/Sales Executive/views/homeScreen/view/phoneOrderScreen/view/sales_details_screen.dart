@@ -742,7 +742,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                             hintStyle: TextStyle(
                                                 fontSize: font14, fontWeight: wt400, color: Colors.black54),
                                             // hintText: hintText,
-                                            errorText:payment=="Cash"?salesmanPro.errorText1:payment=="Card"?salesmanPro.errorText2:"",
+                                            errorText:payment=="Cash"?salesmanPro.errorText1:payment=="Card"?salesmanPro.errorText2:salesmanPro.errorText3,
                                             labelStyle: GoogleFonts.poppins(
                                               textStyle: TextStyle(
                                                 fontSize: font14,
@@ -763,7 +763,6 @@ class SalesDetailsScreen extends StatelessWidget {
                                             if (value == null || value.isEmpty) {
                                               return payment=="Coupon"?'Please enter coupon count':'Please enter Amount';
                                             }
-
                                             return null;
                                         },
                                         ),

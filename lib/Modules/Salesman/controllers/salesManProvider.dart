@@ -1425,43 +1425,40 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
    double salesDetailsGrandTotal=0;
    String? errorText1;
    String? errorText2;
+   String? errorText3;
    bool checkGrandAmountEqual=false;
-   double numberOfCoupons=0;
-   void checkGrandTotalAmount(BuildContext context,String field,CustomerDetailsModel customerData) {
-     double amount1 = double.tryParse(paymentControllers["Cash"]?.text ?? '') ?? 0.0;
-     double amount2 = double.tryParse(paymentControllers["Card"]?.text ?? '') ?? 0.0;
+   int numberOfCoupons=0;
 
-     double combined = amount1 + amount2;
-     if (field == "Coupon") {
-       double amount3 = double.tryParse(paymentControllers["Coupon"]?.text ?? '') ?? 0;
-       if (amount3 > dsrSaleCount) {
-         paymentControllers["Coupon"]?.clear();
-         ScaffoldMessenger.of(context).showSnackBar( SnackBar(
-           backgroundColor: Colors.red,
-             content: Text('Coupon count cannot exceed $dsrSaleCount.',style: const TextStyle(color: Colors.white,fontSize: 14),)));
-         // return 'Coupon count cannot exceed ${salesmanPro.dsrSaleCount}.';
-       }else{
-         numberOfCoupons=amount3*customerData.customerPrice;
-       }
-     }
+   void checkGrandTotalAmount(BuildContext context, String field, CustomerDetailsModel customerData) {
+     final double cashAmount = double.tryParse(paymentControllers["Cash"]?.text ?? '') ?? 0.0;
+     final double cardAmount = double.tryParse(paymentControllers["Card"]?.text ?? '') ?? 0.0;
+     final int couponCount = int.tryParse(paymentControllers["Coupon"]?.text ?? '') ?? 0;
+     numberOfCoupons=couponCount;
+     final double couponAmount = couponCount * customerData.customerPrice;
+     final double totalEntered = cashAmount + cardAmount + couponAmount;
 
+     // Call method to update salesDetailsGrandTotal
      salesDetailsGrandTotalSum(customerData);
-     if (combined != salesDetailsGrandTotal) {
+
+     // Reset all errors
+     errorText1 = null;
+     errorText2 = null;
+     errorText3 = null;
+     checkGrandAmountEqual = false;
+
+     if (couponCount > dsrSaleCount) {
+       errorText3 = "Coupon count cannot exceed $dsrSaleCount";
+       paymentControllers["Coupon"]?.clear();
+       checkGrandAmountEqual = true;
+     } else if (totalEntered != salesDetailsGrandTotal) {
        if (field == "Cash") {
          errorText1 = "Amount must equal Total";
-         errorText2 = null;
        } else if (field == "Card") {
          errorText2 = "Amount must equal Total";
-         errorText1 = null;
        } else if (field == "Coupon") {
-         // errorText2 = "Amount must equal Total";
-         errorText1 = null;
+         errorText3 = "Amount must equal Total";
        }
-       checkGrandAmountEqual=true;
-     } else {
-       checkGrandAmountEqual=false;
-       errorText1 = null;
-       errorText2 = null;
+       checkGrandAmountEqual = true;
      }
 
      notifyListeners();
@@ -1473,6 +1470,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
   selectedSalePaymentType = '';
   isCancelAgreement="";
   errorText2='';
+  errorText3='';
   errorText1='';
   salesDetailsGrandTotal=0;
   extraAgreementGrandTotal=0;
@@ -1522,7 +1520,7 @@ notifySalesShowCount(CustomerDetailsModel customerData){
          extraAgreementGrandTotal +
          returnAgreementGrandTotal +
          cancelAgreementGrandTotal +
-         lostAgreementGrandTotal-numberOfCoupons;
+         lostAgreementGrandTotal;
      notifyListeners();
    }
 
@@ -1673,7 +1671,11 @@ notifyAgreementPdf(bool value){
              for (var paymentType in selectedPaymentTypes) {
                String textValue = paymentControllers[paymentType]?.text ?? '0';
                double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
-               salesMap[paymentType.toUpperCase()] = parsedValue;
+               if(paymentType.toUpperCase()=="COUPON"){
+                 salesMap[paymentType.toUpperCase()] = parsedValue*customerData.customerPrice;
+               }else{
+                 salesMap[paymentType.toUpperCase()] = parsedValue;
+               }
                if (parsedValue > 0 && !paymentTypeList.contains(paymentType.toUpperCase())) {
                  // paymentTypeList.add(paymentType.toUpperCase());
                  if(paymentType=="Cash"){
@@ -1684,8 +1686,10 @@ notifyAgreementPdf(bool value){
              }
            }
          }else{
+
            if(isCancelAgreement != "YES"){
              String selectedType = selectedPaymentTypes.first.toUpperCase();
+
              for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
                salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal : 0;
                if(type=="CASH"){
@@ -1772,7 +1776,7 @@ notifyAgreementPdf(bool value){
        "FILLED_FIVE_GALLON_BOTTLE": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
        "LAST_SERVICE_QUANTITY": dsrSaleCount,
        "RETURN_BOTTLES": dsrSaleCount,
-       "NUMBER_OF_COUPONS": numberOfCoupons > 0 ? numberOfCoupons / customerData.customerPrice : 0,
+       "NUMBER_OF_COUPONS":numberOfCoupons,
        "TOTAL_FIVE_GALLON_BOTTLE_PRICE": customerData.customerPrice * dsrSaleCount,
        "CUSTOMER_ID": customerData.customerId,
        "CUSTOMER_PHONE": customerData.customerPhone,
@@ -3368,6 +3372,7 @@ notifyListeners();
 }
    
 void selectCoupon(String couponId) {
+  selectedPaymentTypes.clear();
      for (var coupon in couponsDataList) {
        if (coupon.couponId == couponId) {
          coupon.isSelected = !coupon.isSelected; // Toggle selection

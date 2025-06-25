@@ -322,7 +322,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                             style: const TextStyle(
                                                                 fontWeight:
                                                                     FontWeight
-                                                                        .w600,
+                                                                        .w500,
                                                                 fontSize: 10),
                                                           ),
                                                           Consumer<SalesExecutiveProvider>(
@@ -332,7 +332,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                               style: const TextStyle(
                                                                   fontWeight:
                                                                       FontWeight
-                                                                          .w600,
+                                                                          .w500,
                                                                   fontSize: 10),
                                                             );
                                                           }),
@@ -341,7 +341,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                             style: const TextStyle(
                                                                 fontWeight:
                                                                     FontWeight
-                                                                        .w600,
+                                                                        .w500,
                                                                 fontSize: 10),
                                                           ),
                                                         ],
