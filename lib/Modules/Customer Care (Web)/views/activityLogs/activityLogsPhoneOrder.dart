@@ -578,7 +578,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                       children: [
                                         SizedBox(
                                           width: width / 19,
-                                          child: Text("SL.No", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("  SL.No", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 8,
@@ -702,142 +702,169 @@ class Activitylogsphoneorder extends StatelessWidget {
                                       scrollDirection: Axis.vertical,
                                       child: Consumer<ActivityLogsProvider>(
                                         builder: (context, tValue, _) {
-                                          if (tValue.activityLogsList.isEmpty) {
+
+                                          if (tValue.isLoadingFetchactivityLogs) {
                                             return Container(
                                               height: height / 2,
                                               width: width,
                                               alignment: Alignment.center,
-                                              child: Text(
-                                                "No records found",
-                                                style: GoogleFonts.poppins(color: Colors.black54, fontWeight: FontWeight.w500, fontSize: width / 80),
+                                              child: const Column(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Center(
+                                                    child: CircularProgressIndicator(color: Colors.blue,),
+                                                  ),
+                                                ],
                                               ),
                                             );
                                           }
-                                          return Table(
-                                            columnWidths: {
-                                              0: FixedColumnWidth(width / 19), // SL.No
-                                              1: FixedColumnWidth(width / 8), // Region
-                                              2: FixedColumnWidth(width / 9), // Route
-                                              3: FixedColumnWidth(width / 9), // Agent Name
-                                              4: FixedColumnWidth(width / 7), // Customer type
-                                              5: FixedColumnWidth(width / 10), // Customer Name
-                                              6: FixedColumnWidth(width / 9), // Customer ID
-                                              7: FixedColumnWidth(width / 9), // Mobile Number
-                                              8: FixedColumnWidth(width / 9.5), // Service Day
-                                              9: FixedColumnWidth(width / 9), // Building Name
-                                              10: FixedColumnWidth(width / 8), // Floor Number
-                                              11: FixedColumnWidth(width / 9), // Room Number
-                                              // Dynamic widths for Accessories products
-                                              for (int i = 0; i < tValue.accessoriesListNew.length; i++)
-                                                12 + i: FixedColumnWidth(screenWidth / 9),
-                                              // Dynamic widths for Pet Bottles products
-                                              for (int i = 0; i < tValue.petBottlesListNew.length; i++)
-                                                12 + tValue.accessoriesListNew.length + i: FixedColumnWidth(screenWidth / 9),
-                                              // Dynamic widths for Five Gallon products
-                                              for (int i = 0; i < tValue.fiveGallonListNew.length; i++)
-                                                12 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + i: FixedColumnWidth(screenWidth / 9),
-                                              // Static widths for remaining columns
-                                              12 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Payment Type
-                                              13 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Urgent Order
-                                              14 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Order
-                                              15 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Customer Message
-                                              16 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Assigned To
-                                              17 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Delivery
-                                              18 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 9), // Delivery Status
-                                            },
-                                            children: List.generate(tValue.activityLogsList.length, (index) {
-                                              var activity = tValue.activityLogsList[index];
-                                              Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-                                              return TableRow(
-                                                decoration: BoxDecoration(color: colorRow),
+                                          else if (tValue.activityLogsList.isEmpty) {
+                                            return Container(
+                                              height: height / 2,
+                                              width: width,
+                                              alignment: Alignment.center,
+                                              child: Column(
+                                                mainAxisAlignment: MainAxisAlignment.center,
                                                 children: [
-                                                  tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
-                                                  tableCellText(activity.customerRegion, width, height),
-                                                  tableCellText(activity.customerRoute, width, height),
-                                                  tableCellText(activity.agentName, width, height),
-                                                  tableCellText(activity.customerCategory, width, height),
-                                                  tableCellText(activity.customerName, width, height),
-                                                  tableCellText(activity.customerId, width, height),
-                                                  tableCellText("${activity.customerPhoneNumber[0]}", width, height),
-                                                  tableCellText(activity.customerDeliveryDay, width, height),
-                                                  tableCellText(activity.customerBuildingName, width, height),
-                                                  tableCellText(activity.customerFloorNo, width, height),
-                                                  tableCellText(activity.customerRoomNo, width, height),
-                                                  // Accessories quantities
-                                                  for (var product in tValue.accessoriesListNew)
-                                                    tableCellText(
-                                                          () {
-                                                        var matchedProduct = activity.productModel.firstWhere(
-                                                              (p) => p.productID == product.productId,
-                                                          orElse: () => SelectedProduct(productID: '', productName: '', productCategory: '', price: '', quantity: 0),
-                                                        );
-                                                        return matchedProduct.quantity == 0 ? "-------" : matchedProduct.quantity.toString();
-                                                      }(),
-                                                      screenWidth,
-                                                      screenHeight,
+                                                  Text(
+                                                    "No records found",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black54,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 80,
                                                     ),
-                                                  // Pet Bottles quantities
-                                                  for (var product in tValue.petBottlesListNew)
-                                                    tableCellText(
-                                                          () {
-                                                        var matchedProduct = activity.productModel.firstWhere(
-                                                              (p) => p.productID == product.productId,
-                                                          orElse: () => SelectedProduct(productID: '', productName: '', productCategory: '', price: '', quantity: 0),
-                                                        );
-                                                        return matchedProduct.quantity == 0 ? "-------" : matchedProduct.quantity.toString();
-                                                      }(),
-                                                      screenWidth,
-                                                      screenHeight,
-                                                    ),
-                                                  // Five Gallon quantities
-                                                  for (var product in tValue.fiveGallonListNew)
-                                                    tableCellText(
-                                                          () {
-                                                        var matchedProduct = activity.productModel.firstWhere(
-                                                              (p) => p.productID == product.productId,
-                                                          orElse: () => SelectedProduct(productID: '', productName: '', productCategory: '', price: '', quantity: 0),
-                                                        );
-                                                        return matchedProduct.quantity == 0 ? "-------" : matchedProduct.quantity.toString();
-                                                      }(),
-                                                      screenWidth,
-                                                      screenHeight,
-                                                    ),
-                                                  tableCellText("Cash", width, height), // Payment Type
-                                                  tableCellText(activity.urgentOrder == true ? "Urgent Order" : "---", width, height), // Urgent Order
-                                                  tableCellText(activity.date, width, height), // Date Of Order
-                                                  tableCellText(activity.customerMessage.isEmpty ? "------" : activity.customerMessage, width, height), // Customer Message
-                                                  tableCellText(activity.assignedTo, width, height), // Assigned To
-                                                  tableCellText(activity.deliveryDate, width, height), // Date Of Delivery
-                                                  TableCell(
-                                                    child: Container(
-                                                      alignment: Alignment.centerLeft,
-                                                      height: height / 15,
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          } else {
+                                            return Table(
+                                              columnWidths: {
+                                                0: FixedColumnWidth(width / 19), // SL.No
+                                                1: FixedColumnWidth(width / 8), // Region
+                                                2: FixedColumnWidth(width / 9), // Route
+                                                3: FixedColumnWidth(width / 9), // Agent Name
+                                                4: FixedColumnWidth(width / 7), // Customer type
+                                                5: FixedColumnWidth(width / 10), // Customer Name
+                                                6: FixedColumnWidth(width / 9), // Customer ID
+                                                7: FixedColumnWidth(width / 9), // Mobile Number
+                                                8: FixedColumnWidth(width / 9.5), // Service Day
+                                                9: FixedColumnWidth(width / 9), // Building Name
+                                                10: FixedColumnWidth(width / 8), // Floor Number
+                                                11: FixedColumnWidth(width / 9), // Room Number
+                                                // Dynamic widths for Accessories products
+                                                for (int i = 0; i < tValue.accessoriesListNew.length; i++)
+                                                  12 + i: FixedColumnWidth(screenWidth / 9),
+                                                // Dynamic widths for Pet Bottles products
+                                                for (int i = 0; i < tValue.petBottlesListNew.length; i++)
+                                                  12 + tValue.accessoriesListNew.length + i: FixedColumnWidth(screenWidth / 9),
+                                                // Dynamic widths for Five Gallon products
+                                                for (int i = 0; i < tValue.fiveGallonListNew.length; i++)
+                                                  12 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + i: FixedColumnWidth(screenWidth / 9),
+                                                // Static widths for remaining columns
+                                                12 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Payment Type
+                                                13 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Urgent Order
+                                                14 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Order
+                                                15 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Customer Message
+                                                16 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Assigned To
+                                                17 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Delivery
+                                                18 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 9), // Delivery Status
+                                              },
+                                              children: List.generate(tValue.activityLogsList.length, (index) {
+                                                var activity = tValue.activityLogsList[index];
+                                                Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+                                                return TableRow(
+                                                  decoration: BoxDecoration(color: colorRow),
+                                                  children: [
+                                                    tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
+                                                    tableCellText(activity.customerRegion, width, height),
+                                                    tableCellText(activity.customerRoute, width, height),
+                                                    tableCellText(activity.agentName, width, height),
+                                                    tableCellText(activity.customerCategory, width, height),
+                                                    tableCellText(activity.customerName, width, height),
+                                                    tableCellText(activity.customerId, width, height),
+                                                    tableCellText("${activity.customerPhoneNumber[0]}", width, height),
+                                                    tableCellText(activity.customerDeliveryDay, width, height),
+                                                    tableCellText(activity.customerBuildingName, width, height),
+                                                    tableCellText(activity.customerFloorNo, width, height),
+                                                    tableCellText(activity.customerRoomNo, width, height),
+                                                    // Accessories quantities
+                                                    for (var product in tValue.accessoriesListNew)
+                                                      tableCellText(
+                                                            () {
+                                                          var matchedProduct = activity.productModel.firstWhere(
+                                                                (p) => p.productID == product.productId,
+                                                            orElse: () => SelectedProduct(productID: '', productName: '', productCategory: '', price: '', quantity: 0),
+                                                          );
+                                                          return matchedProduct.quantity == 0 ? "-------" : matchedProduct.quantity.toString();
+                                                        }(),
+                                                        screenWidth,
+                                                        screenHeight,
+                                                      ),
+                                                    // Pet Bottles quantities
+                                                    for (var product in tValue.petBottlesListNew)
+                                                      tableCellText(
+                                                            () {
+                                                          var matchedProduct = activity.productModel.firstWhere(
+                                                                (p) => p.productID == product.productId,
+                                                            orElse: () => SelectedProduct(productID: '', productName: '', productCategory: '', price: '', quantity: 0),
+                                                          );
+                                                          return matchedProduct.quantity == 0 ? "-------" : matchedProduct.quantity.toString();
+                                                        }(),
+                                                        screenWidth,
+                                                        screenHeight,
+                                                      ),
+                                                    // Five Gallon quantities
+                                                    for (var product in tValue.fiveGallonListNew)
+                                                      tableCellText(
+                                                            () {
+                                                          var matchedProduct = activity.productModel.firstWhere(
+                                                                (p) => p.productID == product.productId,
+                                                            orElse: () => SelectedProduct(productID: '', productName: '', productCategory: '', price: '', quantity: 0),
+                                                          );
+                                                          return matchedProduct.quantity == 0 ? "-------" : matchedProduct.quantity.toString();
+                                                        }(),
+                                                        screenWidth,
+                                                        screenHeight,
+                                                      ),
+                                                    tableCellText("Cash", width, height), // Payment Type
+                                                    tableCellText(activity.urgentOrder == true ? "Urgent Order" : "---", width, height), // Urgent Order
+                                                    tableCellText(activity.date, width, height), // Date Of Order
+                                                    tableCellText(activity.customerMessage.isEmpty ? "------" : activity.customerMessage, width, height), // Customer Message
+                                                    tableCellText(activity.assignedTo, width, height), // Assigned To
+                                                    tableCellText(activity.deliveryDate, width, height), // Date Of Delivery
+                                                    TableCell(
                                                       child: Container(
-                                                        width: width / 18,
-                                                        height: height / 26,
-                                                        decoration: BoxDecoration(
-                                                          color:activity.phoneOrderDeliveryStatus=="PENDING" ?
+                                                        alignment: Alignment.centerLeft,
+                                                        height: height / 15,
+                                                        child: Container(
+                                                          width: width / 18,
+                                                          height: height / 26,
+                                                          decoration: BoxDecoration(
+                                                            color:activity.phoneOrderDeliveryStatus=="PENDING" ?
 
-                                                          webBC8:activity.phoneOrderDeliveryStatus=="CANCELLED"?webBC8:webFC7,
+                                                            webBC8:activity.phoneOrderDeliveryStatus=="CANCELLED"?webBC8:webFC7,
 // webBC8 : webFC7,
-                                                          borderRadius: BorderRadius.circular(12),
-                                                        ),
-                                                        child: Center(
-                                                          child: Text_Widget(
-                                                            text: activity.phoneOrderDeliveryStatus=="PENDING"?"Pending":
-                                                            activity.phoneOrderDeliveryStatus=="CANCELLED"?"Cancelled":"Delivered",
-                                                            fontSize: width / 135,
-                                                            color: Colors.black,
-                                                            fontweight: FontWeight.w500,
+                                                            borderRadius: BorderRadius.circular(12),
+                                                          ),
+                                                          child: Center(
+                                                            child: Text_Widget(
+                                                              text: activity.phoneOrderDeliveryStatus=="PENDING"?"Pending":
+                                                              activity.phoneOrderDeliveryStatus=="CANCELLED"?"Cancelled":"Delivered",
+                                                              fontSize: width / 135,
+                                                              color: Colors.black,
+                                                              fontweight: FontWeight.w500,
+                                                            ),
                                                           ),
                                                         ),
                                                       ),
                                                     ),
-                                                  ),
-                                                ],
-                                              );
-                                            }),
-                                          );
+                                                  ],
+                                                );
+                                              }),
+                                            );
+                                          }
+
                                         },
                                       ),
                                     ),

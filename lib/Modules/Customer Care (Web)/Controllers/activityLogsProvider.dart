@@ -107,7 +107,7 @@ class ActivityLogsProvider with ChangeNotifier {
     }
   }
   String selectedComplaint = "";
-  int activityLogsPageSize=1;
+  int activityLogsPageSize=8;
   DocumentSnapshot? activityLogsLastDocument;
   List<List<DocumentSnapshot>>activityLogsPages=[];
   int activityLogsCurrentPageIndex=-1;
@@ -138,6 +138,17 @@ class ActivityLogsProvider with ChangeNotifier {
   DateTime? weekEnd;
   DateTime? monthStart;
   DateTime? monthEnd;
+
+  void setActivityAllDate(dynamic args) {
+    fromDate = args.value.startDate;
+    toDate = args.value.endDate;
+    notifyListeners();
+  }
+  void setActivityAllDateClear() {
+    fromDate = null;
+    toDate = null;
+    notifyListeners();
+  }
 
 
   // Firestore instance
@@ -385,9 +396,9 @@ String selectedCustomerRegion="";
 
   Future<void> applyInitalActivityLogs(String callType) async {
 
-    print("activity logs function called");
+    print("activity logs function called" + callType);
     print("toDate: $toDate");
-    print("selectedRegion: $selectedRegion");
+      print("selectedRegion: $selectedRegion");
     print("selectedRoute: $selectedRoute");
 
     isLoadingFetchactivityLogs = true;
@@ -802,6 +813,14 @@ String selectedCustomerRegion="";
       double shiftLocLat =(map["SHIFTED_STREET_LAT"]) ??0;
       double shiftLocLong =(map["SHIFTED_STREET_LONG"]) ??0;
       String shiftedStatus = map["SHIFTED_STATUS"]?.toString() ?? "-";
+      String addedByRegion = map["ADDED_BY_REGION"]?.toString() ?? "-";
+      String addedByRoute = map["ADDED_BY_ROUTE"]?.toString() ?? "-";
+      String addedByCustomerType = map["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-";
+      String addedByCustomerName = map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
+      String addedByBuildingName = map["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-";
+
+
+      print(phoneOrderPaymentStatus+"assssssssdddwwwwwwwwwwwwww");
 
       // Add to activityLogsList
       activityLogsList.add(ActivityModel(
@@ -879,7 +898,12 @@ String selectedCustomerRegion="";
         map["CANCELLATION_REASON"]??"",
         shiftLocLat,
         shiftLocLong,
-          shiftedStatus
+          shiftedStatus,
+        addedByRegion,
+        addedByRoute,
+        addedByCustomerType,
+        addedByCustomerName,
+        addedByBuildingName,
 
 
       ));
@@ -921,9 +945,10 @@ clearCancelCt(){
     phoneOrderMap["CUSTOMER_MESSAGE"]=customerMessageCt.text;
     phoneOrderMap["CANCELLED_DATE"]=FieldValue.serverTimestamp();
     phoneOrderMap["CANCELLED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
-
+print(docID);
+print("docIDdocIDdocID");
     ThreeitemfilteractivityLogsList[index].phoneOrderDeliveryStatus= "CANCELLED" ;
-    db.collection("CUSTOMER_LOGS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
+      db.collection("CUSTOMER_LOGS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
     db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
 
     finish(context);

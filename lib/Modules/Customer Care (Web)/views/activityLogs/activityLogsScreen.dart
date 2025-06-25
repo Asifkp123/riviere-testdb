@@ -131,7 +131,7 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                           // ),
                           // const SizedBox(width: 10,),
                           IconDropDown(),
-                          const SizedBox(width: 5,),
+                          const SizedBox(width: 10,),
                           Consumer<ActivityLogsProvider>(
                             builder: (context, provider, child) {
                               if (provider.dateRanges.isNotEmpty &&
@@ -149,87 +149,79 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
 
                               return Row(
                                 children: [
-                                  // Search TextField
-                                 sizedBoxWT5,
-                                  Consumer<PendingTasksProvider>(
-                                      builder: (context,pendPro,child) {
-                                        return Row(
-                                          children: [
-                                            GestureDetector(
-                                              onTap: () {
-                                                showDialog(
-                                                  context: context,
-                                                  builder: (context) => AlertDialog(
-                                                    title: const Text(" Date "),
-                                                    content: SizedBox(
-                                                      height: 300,
-                                                      width: 300,
-                                                      child: SfDateRangePicker(
-                                                        selectionMode: DateRangePickerSelectionMode.range,
-                                                        onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
-                                                          if (args.value is PickerDateRange) {
-                                                            pendPro.setActivityAllDate(args);
-                                                          }
-                                                        },
-                                                        initialSelectedRange: PickerDateRange(pendPro.fromDate, pendPro.toDate),
-                                                      ),
-                                                    ),
-                                                    actions: [
-                                                      TextButton(
-                                                        onPressed: () => Navigator.pop(context),
-                                                        child: const Text("OK"),
-                                                      ),
-                                                      TextButton(
-                                                        onPressed: () {
-                                                          pendPro.setActivityAllDateClear();
-                                                        },
-                                                        child: const Text("Clear"),
-                                                      ),
-                                                    ],
+                                  // Calendar Picker - same as your original code
+                                  Consumer<ActivityLogsProvider>(builder: (context, pendPro, child) {
+                                    return Row(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () {
+                                            showDialog(
+                                              context: context,
+                                              builder: (context) => AlertDialog(
+                                                title: const Text(" Date "),
+                                                content: SizedBox(
+                                                  height: 300,
+                                                  width: 300,
+                                                  child: SfDateRangePicker(
+                                                    selectionMode: DateRangePickerSelectionMode.range,
+                                                    onSelectionChanged: (args) {
+                                                      if (args.value is PickerDateRange) {
+                                                        pendPro.setActivityAllDate(args);
+                                                      }
+                                                    },
+                                                    initialSelectedRange:
+                                                    PickerDateRange(pendPro.fromDate, pendPro.toDate),
                                                   ),
-                                                );
-                                              },
-                                              child: Container(
-                                                height: 40,
-                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                                decoration: BoxDecoration(
-                                                  border: Border.all(color: Colors.grey.shade600),
-                                                  borderRadius: BorderRadius.circular(30),
                                                 ),
-                                                child: Row(
-                                                  children: [
-                                                    const Icon(Icons.calendar_month, size: 16, color: Colors.black26),
-                                                    const SizedBox(width: 5),
-                                                    Text(
-                                                      pendPro.fromDate != null && pendPro.toDate != null
-                                                          ? "${pendPro.fromDate!.day}/${pendPro.fromDate!.month}/${pendPro.fromDate!.year} - ${pendPro.toDate!.day}/${pendPro.toDate!.month}/${pendPro.toDate!.year}"
-                                                          : " Date ",
-                                                      style: TextStyle(
-                                                        fontSize: 14,
-                                                        color: pendPro.fromDate != null && pendPro.toDate != null ? Colors.black : Colors.black,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
+                                                actions: [
+                                                  TextButton(
+                                                    onPressed: () => Navigator.pop(context),
+                                                    child: const Text("OK"),
+                                                  ),
+                                                  TextButton(
+                                                    onPressed: () {
+                                                      pendPro.setActivityAllDateClear();
+                                                    },
+                                                    child: const Text("Clear"),
+                                                  ),
+                                                ],
                                               ),
+                                            );
+                                          },
+                                          child: Container(
+                                            height: 35,
+                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                            decoration: BoxDecoration(
+                                              border: Border.all(color: Color(0xfff9B9B9B)),
+                                              borderRadius: BorderRadius.circular(30),
                                             ),
-                                          ],
-                                        );
-                                      }
-                                  ),
-                                  sizedBoxWT5,
+                                            child: Row(
+                                              children: [
+                                                const Icon(Icons.calendar_month, size: 16, color: Colors.black),
+                                                const SizedBox(width: 5),
+                                                Text(
+                                                  pendPro.fromDate != null && pendPro.toDate != null
+                                                      ? "${pendPro.fromDate!.day}/${pendPro.fromDate!.month}/${pendPro.fromDate!.year} - ${pendPro.toDate!.day}/${pendPro.toDate!.month}/${pendPro.toDate!.year}"
+                                                      : " Date ",
+                                                  style: TextStyle(fontSize: 14, color: Colors.black),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  }),
+                                  sizedBoxWT10,
+
                                   // Week Dropdown
                                   Container(
                                     width: width / 9.3,
-                                    height: height / 17,
+                                    height: 35,
                                     decoration: BoxDecoration(
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(30),
-                                      border: Border.all(color: Colors.grey.shade400),
-                                      // boxShadow: [
-                                      //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                      //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                      // ],
+                                      border: Border.all(color: Color(0xfff9B9B9B)),
                                     ),
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -244,7 +236,6 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                                               return DropdownMenuItem(
                                                 value: item,
                                                 child: Column(
-                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                   crossAxisAlignment: CrossAxisAlignment.start,
                                                   children: [
                                                     Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
@@ -253,7 +244,11 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                                                 ),
                                               );
                                             }).toList(),
-                                            value: provider.selectedWeek,
+                                            value: provider.dateRanges.contains(provider.selectedWeek)
+                                                ? provider.selectedWeek
+                                                : provider.dateRanges.isNotEmpty
+                                                ? provider.dateRanges.first
+                                                : null,
                                             onChanged: (value) {
                                               provider.selectCusWeekDate(value);
                                               provider.weekClear();
@@ -261,14 +256,14 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                                             buttonStyleData: ButtonStyleData(width: width / 8),
                                             dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
                                             menuItemStyleData: MenuItemStyleData(height: height / 12),
-                                            selectedItemBuilder: (BuildContext context) {
+                                            selectedItemBuilder: (context) {
                                               return provider.dateRanges.map((item) {
                                                 return Container(
                                                   alignment: Alignment.centerLeft,
                                                   child: Text(
                                                     item,
                                                     style: GoogleFonts.poppins(
-                                                      color: provider.selectedWeek == " Week" ? clB4B4B4 : cl000000,
+                                                      color: provider.selectedWeek == "Select Week" ? cl000000 : cl000000,
                                                       fontWeight: FontWeight.w500,
                                                       fontSize: width / 125,
                                                     ),
@@ -276,27 +271,22 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                                                 );
                                               }).toList();
                                             },
-                                            onMenuStateChange: (isOpen) {
-                                              if (!isOpen) {}
-                                            },
+                                            onMenuStateChange: (isOpen) {},
                                           ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                  sizedBoxWT5,
+                                  sizedBoxWT10,
+
                                   // Month Dropdown
                                   Container(
                                     width: width / 9.3,
-                                    height: height / 17,
+                                    height: 35,
                                     decoration: BoxDecoration(
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(30),
-                                      border: Border.all(color: Colors.grey.shade400),
-                                      // boxShadow: [
-                                      //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                      //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                      // ],
+                                      border: Border.all(color: Color(0xfff9B9B9B)),
                                     ),
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -325,7 +315,6 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                                               return DropdownMenuItem(
                                                 value: item,
                                                 child: Column(
-                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                   crossAxisAlignment: CrossAxisAlignment.start,
                                                   children: [
                                                     Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
@@ -334,7 +323,23 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                                                 ),
                                               );
                                             }).toList(),
-                                            value: provider.selectedMonth,
+                                            value: [
+                                              "Select Month",
+                                              "January",
+                                              "February",
+                                              "March",
+                                              "April",
+                                              "May",
+                                              "June",
+                                              "July",
+                                              "August",
+                                              "September",
+                                              "October",
+                                              "November",
+                                              "December"
+                                            ].contains(provider.selectedMonth)
+                                                ? provider.selectedMonth
+                                                : "Select Month",
                                             onChanged: (value) {
                                               provider.selectMonth(value);
                                               provider.monthClear();
@@ -342,7 +347,7 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                                             buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
                                             dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
                                             menuItemStyleData: const MenuItemStyleData(),
-                                            selectedItemBuilder: (BuildContext context) {
+                                            selectedItemBuilder: (context) {
                                               return [
                                                 "Select Month",
                                                 "January",
@@ -364,7 +369,7 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                                                   child: Text(
                                                     item,
                                                     style: GoogleFonts.poppins(
-                                                      color: provider.selectedMonth == " Month" ? clB4B4B4 : cl000000,
+                                                      color: provider.selectedMonth == "Select Month" ? cl000000 : cl000000,
                                                       fontWeight: FontWeight.w500,
                                                       fontSize: width / 125,
                                                     ),
@@ -372,25 +377,19 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                                                 );
                                               }).toList();
                                             },
-                                            onMenuStateChange: (isOpen) {
-                                              if (!isOpen) {}
-                                            },
+                                            onMenuStateChange: (isOpen) {},
                                           ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                  sizedBoxWT5,
-
-
-
+                                  sizedBoxWT10,
                                 ],
                               );
 
+
                             },
                           ),
-
-
                         ],
                       ),
                       Consumer<ActivityLogsProvider>(
@@ -406,7 +405,7 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                               },
                               child: Container(
                                 width: width / 11.5,
-                                height: height / 17,
+                                height: 35,
                                 decoration: BoxDecoration(
                                   color: blue3F9D,
                                   borderRadius: BorderRadius.circular(28),
@@ -415,6 +414,7 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                                     BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
                                   ],
                                 ),
+
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
@@ -585,8 +585,6 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
           selectedTabIndex = index;
           print("kjlsmdkasx00");
           ontap();
-
-
         });
       },
       child: Container(
@@ -674,11 +672,11 @@ class _IconDropDownState extends State<IconDropDown> {
   Widget build(BuildContext context) {
     ActivityLogsProvider pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     return Container(
-      height: 40,
+      height: 35,
       width: 180,
       padding: EdgeInsets.all(5),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade400,width: 1),
+        border: Border.all(color: Color(0xfff9B9B9B)),
         borderRadius: BorderRadius.circular(30),
       ),
       child: DropdownButtonHideUnderline(

@@ -161,7 +161,9 @@ class InventoryReport_driver extends StatelessWidget {
                         //     ),
                         //     sizedBoxWT20,
                         //     Expanded(
-                        //       child: _buildCard('Closing Balance', '0'),
+                        //       child: _buildCard('Closin
+                        //
+                        //       g Balance', '0'),
                         //     ),
                         //   ],
                         // ),

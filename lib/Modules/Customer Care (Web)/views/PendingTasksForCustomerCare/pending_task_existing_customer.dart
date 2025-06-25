@@ -1034,7 +1034,43 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                                           child: SingleChildScrollView(
                                               scrollDirection: Axis.vertical,
                                               child: Consumer<PendingTasksProvider>(builder: (context, tValue, _) {
-                                                return Table(
+
+
+                                                if (tValue.isLoadingFetchpendingTask) {
+                                                  return Container(
+                                                    height: height / 2,
+                                                    width: width,
+                                                    alignment: Alignment.center,
+                                                    child: const Column(
+                                                      mainAxisAlignment: MainAxisAlignment.center,
+                                                      children: [
+                                                        Center(
+                                                          child: CircularProgressIndicator(color: Colors.blue,),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  );
+                                                }
+                                                else if (tValue.pendingTaskList.isEmpty) {
+                                                  return Container(
+                                                    height: height / 2,
+                                                    width: width,
+                                                    alignment: Alignment.center,
+                                                    child: Column(
+                                                      mainAxisAlignment: MainAxisAlignment.center,
+                                                      children: [
+                                                        Text(
+                                                          "No records found",
+                                                          style: GoogleFonts.poppins(
+                                                            color: Colors.black54,
+                                                            fontWeight: FontWeight.w500,
+                                                            fontSize: width / 80,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  );
+                                                } else {                                                return Table(
                                                   columnWidths: {
                                                     0: FixedColumnWidth(width / 19),
                                                     1: FixedColumnWidth(width / 8),
@@ -1152,7 +1188,9 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                                                     );
                                                   }),
 
-                                                );
+                                                  );
+                                                }
+
 
                                               })),
                                         ),

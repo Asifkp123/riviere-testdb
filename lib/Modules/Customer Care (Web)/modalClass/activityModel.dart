@@ -226,6 +226,11 @@ class ActivityModel {
   double shiftedLocLat;
   double shiftedLocLong;
   String shiftedStatus;
+  String addedByRegion;
+  String addedByRoute;
+  String addedByCustomerType;
+  String addedByCustomerName;
+  String addedByBuildingName;
 
   ActivityModel(
       this.sl,
@@ -303,6 +308,15 @@ class ActivityModel {
       this.shiftedLocLat,
       this.shiftedLocLong,
       this.shiftedStatus,
+      this.addedByRegion,
+      this.addedByRoute,
+      this.addedByCustomerType,
+      this.addedByCustomerName,
+      this.addedByBuildingName
+
+
+
+
       );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map, {int sl = 1}) {
@@ -316,7 +330,7 @@ class ActivityModel {
     print("CUSTOMER_NAME: ${map["CUSTOMER_NAME"]}");
     print("CUSTOMER_PHONE_NUMBERS: ${map["CUSTOMER_PHONE_NUMBERS"]}");
     print("REGION: ${map["REGION"]}");
-    print("ROUTE: ${map["ROUTE"]}");
+    print("ROUTE_NUMBER: ${map["ROUTE_NUMBER"]}");
     print("FORWARDED_BY_ID: ${map["FORWARDED_BY_ID"]}");
     print("ADDED_BY_NAME: ${map["ADDED_BY_NAME"]}");
     print("ISSUE: ${map["ISSUE"]}");
@@ -528,6 +542,13 @@ class ActivityModel {
     (map["SHIFTED_STREET_LAT"] is num) ? (map["SHIFTED_STREET_LAT"] as num).toDouble() : 0.0;
     double shiftLocLong =
     (map["SHIFTED_STREET_LONG"] is num) ? (map["SHIFTED_STREET_LONG"] as num).toDouble() : 0.0;
+    String addedByRegion = map["ADDED_BY_REGION"]?.toString() ?? "-";
+    String addedByRoute = map["ADDED_BY_ROUTE_NUMBER"]?.toString() ?? "-";
+    String addedByCustomerType = map["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-";
+    String addedByCustomerName = map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
+    String addedByBuildingName = map["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-";
+
+    print(phoneOrderTransactionStatus+"asdadwdq2e1q2e12e12");
 
     return ActivityModel(
       sl,
@@ -540,7 +561,7 @@ class ActivityModel {
       map["CUSTOMER_NAME"]?.toString() ?? "-",
       map["CUSTOMER_PHONE_NUMBERS"] is List<dynamic> ? map["CUSTOMER_PHONE_NUMBERS"] : [],
       map["REGION"]?.toString() ?? "-",
-      map["ROUTE"]?.toString() ?? "-",
+      map["ROUTE_NUMBER"]?.toString() ?? "-",
       formattedDate,
       map["FORWARDED_BY_ID"]?.toString() ?? "-",
       map["ADDED_BY_NAME"]?.toString() ?? "-",
@@ -605,6 +626,11 @@ class ActivityModel {
       shiftLocLat,
       shiftLocLong,
       map["SHIFTED_STATUS"]?.toString() ?? "-",
+        addedByRegion,
+      addedByRoute,
+      addedByCustomerType,
+      addedByCustomerName,
+      addedByBuildingName,
     );
   }
 }
