@@ -2438,17 +2438,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Handle products differently based on selectedIndex
       Map<String, Map<String, dynamic>> productsMap = {};
 
-print(selectedProductsForCC.length.toString()+"adadsasdd");
-      for (var product in selectedProductsForCC) {
-        productsMap[product.productName] = {
-          'PRODUCT_ID': product.productID ?? '',
-          'NAME': product.productName ?? '',
-          'PRICE': product.productPrice ?? 0.0,
-          'QUANTITY': product.quantity ?? 1,
-          'PLAN': product.productPlan ?? '',
-          'CATEGORY': product.productCategory ?? '',
-        };
-      }
       if (selectedIndex == 0) {
         // New Customer
         map["CALL_TYPE"] = "NEW CUSTOMER";
@@ -2458,7 +2447,17 @@ print(selectedProductsForCC.length.toString()+"adadsasdd");
         map["BOTTLE_PRIZE"] = bottlePriceController.text;
         map["NUMBER_OF_DISPENSER"] = noOfDispenserController.text;
 
-        // map["PRODUCTS"] = productsMap;
+        for (var product in selectedProductsForCC) {
+          productsMap[product.productName] = {
+            'PRODUCT_ID': product.productID ?? '',
+            'NAME': product.productName ?? '',
+            'PRICE': product.productPrice ?? 0.0,
+            'QUANTITY': product.quantity ?? 1,
+            'PLAN': product.productPlan ?? '',
+            'CATEGORY': product.productCategory ?? '',
+          };
+        }
+        map["PRODUCTS"] = productsMap;
         map["FIVE_GALLON_BOTTLE"] = {
           "PRICE": bottlePriceController.text,
           "TOTAL_COUNT": _bottleCountNewForm.toString(),
@@ -2507,11 +2506,11 @@ print(selectedProductsForCC.length.toString()+"adadsasdd");
           plan = 'Facility';
         }
 
-        // map["PRODUCTS"] = selectedIndex == 0
-        //     ? productsMap
-        //     : selectedIndex == 1 && plan == "Sale"
-        //     ? saleProductsMap
-        //     : facilityProductsMap;
+        map["PRODUCTS"] = selectedIndex == 0
+            ? productsMap
+            : selectedIndex == 1 && plan == "Sale"
+            ? saleProductsMap
+            : facilityProductsMap;
 
         map["FIVE_GALLON_BOTTLE"] = {
           "DEPOSIT": _bottleCountNewForm,
@@ -2564,28 +2563,29 @@ print(selectedProductsForCC.length.toString()+"adadsasdd");
           plan = 'Facility';
         }
 
+        map["PRODUCTS"] = selectedIndex == 0
+            ? productsMap
+            : selectedIndex == 1 && plan == "Sale"
+            ? saleProductsMap
+            : facilityProductsMap;
 
-        // selectedIndex == 0
-        //     ? productsMap
-        //     : selectedIndex == 1 && plan == "Sale"
-        //     ? productsMap
-        //     : facilityProductsMap;
+        map["FIVE_GALLON_BOTTLE"] = {
+          "DEPOSIT": _bottleCountNewForm,
+          "DEPOSIT_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
+          "FACILITY": int.tryParse(fiveGallonFacilityController.text) ?? 0,
+          "FACILITY_PRICE": double.tryParse(fiveGallonFacilityController.text) ?? 0.0,
+          "TOTAL_COUNT": (_bottleCountNewForm.toDouble() +
+              (double.tryParse(fiveGallonDepositController.text) ?? 0.0) +
+              (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
+          "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
+        };
+        print(customerDataForNewStructireHome.length.toString()+"asdkasdkaksdkddddd2222222222222");
 
-        // map["FIVE_GALLON_BOTTLE"] = {
-        //   "DEPOSIT": _bottleCountNewForm,
-        //   "DEPOSIT_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
-        //   "FACILITY": int.tryParse(fiveGallonFacilityController.text) ?? 0,
-        //   "FACILITY_PRICE": double.tryParse(fiveGallonFacilityController.text) ?? 0.0,
-        //   "TOTAL_COUNT": (_bottleCountNewForm.toDouble() +
-        //       (double.tryParse(fiveGallonDepositController.text) ?? 0.0) +
-        //       (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
-        //   "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
-        // };
+        customerDataForNewStructireHome  = (await fetchCustomerDetailsNewStructure(map["CUSTOMER_PHONE"],context))!;
+print(customerDataForNewStructireHome.length.toString()+"asdkasdkaksdkddddd33333333333");
 
-        // customers  = (await fetchCustomerDetailsNewStructure(customerData["BUILDING_NAME"],context))!;
 
       }
-      map["PRODUCTS"] =productsMap;
 
       if (selectedIndex == 0) {
         db.collection("ENQUIRIES").doc(id).set(map, SetOptions(merge: true));
@@ -3549,7 +3549,7 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
           ),
         );
       }
-
+print(customerDataForNewStructireHome.length.toString()+"heya sdiasdiaisdiasdi1111111111111111");
       notifyListeners();
       return customerDataForNewStructireHome;
     } catch (e) {

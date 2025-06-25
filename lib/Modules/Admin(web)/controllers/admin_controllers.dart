@@ -1885,6 +1885,8 @@ class AdminProvider with ChangeNotifier {
             "NAME": productMap["PRODUCT_NAME"],
             "PRODUCT_CATEGORY_ID": productMap["PRODUCT_CATEGORY_ID"],
             "PRODUCT_CATEGORY_NAME": productMap["PRODUCT_CATEGORY_NAME"],
+            "PRODUCT_IMAGE": productMap["PRODUCT_IMAGE"],
+            "PRODUCT_IMAGE_BASE64": productMap["PRODUCT_IMAGE_BASE64"],
             "STOCK": 0,
           }, SetOptions(merge: true));
         }
@@ -6172,6 +6174,8 @@ class AdminProvider with ChangeNotifier {
             "NAME": productMap["PRODUCT_NAME"],
             "PRODUCT_CATEGORY_ID": productMap["PRODUCT_CATEGORY_ID"],
             "PRODUCT_CATEGORY_NAME": productMap["PRODUCT_CATEGORY_NAME"],
+            "PRODUCT_IMAGE_BASE64": productMap["PRODUCT_IMAGE_BASE64"],
+            "PRODUCT_IMAGE": productMap["PRODUCT_IMAGE"],
             "STOCK": 0,
           }, SetOptions(merge: true));
         }
