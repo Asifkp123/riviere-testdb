@@ -53,7 +53,7 @@ class AssignedToMeScreen extends StatelessWidget {
             return Column(
               children: [
                 CustomCustomerTabBar(
-                  categories:  ["Pending", "Assigned"],
+                  categories:  const ["Pending", "Assigned"],
                   selectedCategory: selectedCategoryForAssignedToMe,
                   onCategorySelected: (category) {
                     value.setRouteForAssignedToMeCategory(category);
@@ -226,9 +226,9 @@ Widget pending(BuildContext context, String addedById,
                           onTap: () {
                             final NavigatorState navigator = Navigator.of(context);
 
-                            if (addedByType == "Customer Care") {
+                            print(addedByType +" kkkkkkkkkkkk "+ item.docId);
 
-                              print(addedByType +" kkkkkkkkkkkk "+ item.docId);
+                            // if (addedByType == "Customer Care") {
 
                               provider.assignPendingRequest(
                                   context,
@@ -254,19 +254,19 @@ Widget pending(BuildContext context, String addedById,
                                   );
                                 }
                               });
-                            } else {
-                              // Navigate with the current request ID as before
-                              print("Pressed assign to route");
-                              callNext(
-                                  AssignToRouteScreen(
-                                    requestId: item.docId,
-                                    addedById: addedById,
-                                    addedByName: addedByName,
-                                    addedByPhone: addedByPhone,
-                                  ),
-                                  context
-                              );
-                            }
+                            // } else {
+                            //   // Navigate with the current request ID as before
+                            //   print("Pressed assign to route");
+                            //   callNext(
+                            //       AssignToRouteScreen(
+                            //         requestId: item.docId,
+                            //         addedById: addedById,
+                            //         addedByName: addedByName,
+                            //         addedByPhone: addedByPhone,
+                            //       ),
+                            //       context
+                            //   );
+                            // }
                           },
                           child: Container(
                             width: width,
