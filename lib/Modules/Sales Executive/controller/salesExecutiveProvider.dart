@@ -601,7 +601,7 @@ clearExtraAgreements(){
         accessoriesList = productsList
             .where((item) => item.productCategory == "Accessories")
             .toList();
-        extraAgreementAccessoriesList=accessoriesList.where((e) => e.productName != "Riviere Tissue").toSet().toList();
+        extraAgreementAccessoriesList=accessoriesList.where((e) => e.productName != "Fresh RiviereTissue").toSet().toList();
         existingAccessoriesList = extraAgreementAccessoriesList.map((e) {
           return ExistingProductModel(
             e.productId,
@@ -619,6 +619,7 @@ clearExtraAgreements(){
             TextEditingController(), // or preload a value if needed
           );
         }).toList();
+
         notifyListeners();
       }else{
         petBottleList.clear();
@@ -2019,10 +2020,10 @@ if(fromWhere == "NEW"){
         }, SetOptions(merge: true));
 
       }else{
-        await db.collection("STOCKS").doc(staffRouteId!.join()!).collection("PRODUCTS").doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
+        await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS").doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
         await db
             .collection("STOCKS")
-            .doc(staffRouteId!.join()!).set({
+            .doc(staffRouteId!.first).set({
           "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-(facilityQuantity+depositQuantity)),
         }, SetOptions(merge: true));
       }
@@ -2048,7 +2049,7 @@ if(fromWhere == "NEW"){
           await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
               .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
         }else{
-          await db.collection("STOCKS").doc(staffRouteId!.join()!).collection("PRODUCTS")
+          await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS")
               .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
         }
 
@@ -2067,7 +2068,7 @@ if(fromWhere == "NEW"){
               .doc(accessories.productId).
           set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
         }else {
-          await db.collection("STOCKS").doc(staffRouteId!.join()!).collection("PRODUCTS")
+          await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS")
               .doc(accessories.productId).
           set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
         }
@@ -2182,6 +2183,8 @@ if(fromWhere == "NEW"){
     double totalFiveGallonPrice = depositQuantity * fiveGallonBottlePrice + facilityQuantity * waterPrice;
 
     // Add bottle info
+
+    salesMap["FILLED_FIVE_GALLON_BOTTLE"] =depositQuantity+facilityQuantity;
     salesMap["FIVE_GALLON_BOTTLE"] = {
       "DEPOSIT": depositQuantity,
       "FACILITY": facilityQuantity,
@@ -2306,12 +2309,14 @@ if(fromWhere == "NEW"){
         customerData.customerId,
       ],
       "STATUS": "COMPLETED",
+      "BILL_TYPE": "SALE",
     });
     Map<String, dynamic> serviceAgreementMap = Map<String, dynamic>.from(salesMap);
     serviceAgreementMap.remove("STATUS");
 
     // Save to Firestore...
     await db.collection("BILLS").doc("${customerData.route}_$documentId").set(salesMap);
+    await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
     await db.collection("SERVICE_AGREEMENTS").doc("Nw$documentId").set(serviceAgreementMap);
 
     isContinueEnquiry = false;
@@ -7389,33 +7394,46 @@ notifyListeners();
       overlay.insert(_skipTooltipOverlay!);
     }
   }
+
   Future<bool> checkExtraAgreementStockAndShowAlert(BuildContext context) async {
     SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
-    if (!extraAgreementAccessoriesList.any((p) => p.productId == '1747818474929')) {
-      extraAgreementAccessoriesList.add(
-        ProductModel(
-          '1747818474929',
-          '',
-          'Filled Five Gallon Bottle',
-          20.0,
-          salesManProvider.extraFiveGallonFacilityQty+salesManProvider.extraFiveGallonDepositQty,
-          true,
-          '',
-          '',
-          0,
-          0,
-          '',
-        ),
-      );
-    }
+    // extraAgreementAccessoriesList.add(
+    //   ProductModel(
+    //     '1747818474929',
+    //     '',
+    //     'Filled Five Gallon Bottle',
+    //     20.0,
+    //     salesManProvider.extraFiveGallonFacilityQty+salesManProvider.extraFiveGallonDepositQty,
+    //     true,
+    //     '',
+    //     '',
+    //     0,
+    //     0,
+    //     '',
+    //   ),
+    // );
     List<String> insufficientMessages = [];
-    for (var product in extraAgreementAccessoriesList) {
+    print("Product stock list length: ${productStockListForSe.length}");
+
+    // Get products with sales count > 0, removing duplicates properly
+    List<ProductModel> productsToCheck = extraAgreementAccessoriesList
+        .where((e) => e.salesCount > 0)
+        .toList();
+
+    // Remove duplicates by productId if needed
+    Map<String, ProductModel> uniqueProducts = {};
+    for (var product in productsToCheck) {
+      uniqueProducts[product.productId] = product;
+    }
+
+    for (var product in uniqueProducts.values) {
       final stock = productStockListForSe.firstWhere(
             (s) => s.productId == product.productId,
         orElse: () => ProductStockModel("", "", "", "", 0),
       );
 
       int remainingStock = stock.stockCount - product.salesCount;
+      print("Product: ${product.productName}, Remaining stock: $remainingStock");
 
       if (remainingStock < 0) {
         insufficientMessages.add(
@@ -7424,22 +7442,14 @@ notifyListeners();
       }
     }
 
-    if (insufficientMessages.isNotEmpty) {
-      final message = "Insufficient stock:\n${insufficientMessages.join('\n')}";
+    print("Insufficient messages count: ${insufficientMessages.length}");
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Colors.red,
-          duration: const Duration(seconds: 4),
-        ),
-      );
+    if (insufficientMessages.isNotEmpty) {
       return false;
     }
 
     return true;
   }
-
   DriverStock? driverCurrentStatus;
   fetchVehicleStatus(String executiveId) async {
     driverCurrentStatus=await getExecutiveStock(executiveId);
@@ -7666,19 +7676,19 @@ notifyListeners();
     }
 
     // Always add the Five Gallon Bottle (will overwrite if already exists)
-    selectedProductMap['1747818474929'] = ProductModel(
-      '1747818474929',
-      '',
-      'Filled Five Gallon Bottle',
-      20.0,
-      depositQuantity + facilityQuantity,
-      true,
-      '',
-      '',
-      0,
-      0,
-      '',
-    );
+    // selectedProductMap['1747818474929'] = ProductModel(
+    //   '1747818474929',
+    //   '',
+    //   'Filled Five Gallon Bottle',
+    //   20.0,
+    //   depositQuantity + facilityQuantity,
+    //   true,
+    //   '',
+    //   '',
+    //   0,
+    //   0,
+    //   '',
+    // );
 
     List<String> insufficientMessages = [];
 

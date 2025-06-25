@@ -76,7 +76,7 @@ class ShareToDriverScreen extends StatelessWidget {
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                            salesmanPro.fetchRequiredBottlesForPendingBuilding(firstDate,endDate,route!,section!);
+                            salesmanPro.fetchPendingSaleBuildings(firstDate,endDate,route!,section!);
                             salesmanPro.shareToDriverSalesBuildings(building.buildingId,building.name);
                            _showCustomBottomSheetAndNavigate(context,from);
 

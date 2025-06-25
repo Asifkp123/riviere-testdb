@@ -2323,8 +2323,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Common fields
       if (fromWhere == "New Connection") {
+        // Fetch customer data
+        DocumentSnapshot customerDoc = await db.collection("CUSTOMERS").doc(connectionAddedBy).get();
+        Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+
+        // Add fetched data to map
         map["NEW_CONNECTION_ADDED_TO"] = id;
         map["NEW_CONNECTION_ADDED_BY"] = connectionAddedBy;
+        map["ADDED_BY_REGION"] = customerData["REGION"];
+        map["ADDED_BY_ROUTE_NUMBER"] = customerData["ROUTE_NUMBER"];
+        map["ADDED_BY_CUSTOMER_CATEGORY"] = customerData["CUSTOMER_CATEGORY"];
+        map["ADDED_BY_CUSTOMER_NAME"] = customerData["CUSTOMER_NAME"];
+        map["ADDED_BY_BUILDING_NAME"] = customerData["BUILDING_NAME"];
 
         // Use a batch for atomic updates to CONNECTION_IDS
         WriteBatch batch = db.batch();
@@ -2340,23 +2350,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         );
         await batch.commit();
 
-
-
         print(designationID + selectedJobRoll.jobRollID);
         print("designationID + selectedJobRoll.jobRollID");
         if (designationID == selectedJobRoll.jobRollID) {
           print("added to customer care");
           db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
-
         } else {
           print("added to customer CUSTOMER_CARE_LOGS");
-
           db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
-
         }
-
       }
-
       map["CUSTOMER_ID"] = id;
       map["CREATED_AT"] = FieldValue.serverTimestamp();
       map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
@@ -5823,6 +5826,13 @@ String mainIssue = "";
           }
         }
 
+
+
+        String addedByRegion = map["ADDED_BY_REGION"]?.toString() ?? "-";
+        String addedByRoute = map["ADDED_BY_ROUTE"]?.toString() ?? "-";
+        String addedByCustomerType = map["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-";
+        String addedByCustomerName = map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
+        String addedByBuildingName = map["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-";
         // Update totals based on call type
         try {
           int fiveGallonCountInt = int.tryParse(fiveGallonCount) ?? 0;
@@ -5923,9 +5933,13 @@ String mainIssue = "";
           map["CANCELLATION_REASON"]??"",
           shiftLocLat,
           shiftLocLong,
-            shiftedStatus
+            shiftedStatus,
 
-
+          addedByRegion,
+          addedByRoute,
+          addedByCustomerType,
+          addedByCustomerName,
+          addedByBuildingName,
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");
@@ -7399,6 +7413,8 @@ print("iddddddddddddddd");
   Future<void> pickTicketImage(BuildContext context, String from,String docID,int index) async {
     print(from);
     print("ssssssssssaaaaa");
+    print(docID);
+    print("ssssssssssaaaaa");
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
@@ -7441,7 +7457,6 @@ print("here activityPhoneOrder");
     }
   }
 
-  // Update transaction status in Firestore
   Future<void> updateTransactionStatus(
       String logId,
       Uint8List? compressedImage,
@@ -7451,56 +7466,41 @@ print("here activityPhoneOrder");
     print(logId);
     print("logId");
     try {
-      // Define the common map for Firestore updates
       final Map<String, dynamic> updateData = {
         'PHONE_ORDER_PAYMENT_STATUS': "PAID",
         'updatedAt': FieldValue.serverTimestamp(),
         if (compressedImage != null) 'TRANSACTION_IMAGE': Blob(compressedImage),
       };
 
-      // References to the documents in each collection
-      final pendingTasksDocRef =
-      db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(logId);
+      final pendingTasksDocRef = db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(logId);
       final careLogsDocRef = db.collection('CUSTOMER_CARE_LOGS').doc(logId);
       final customerLogsDocRef = db.collection('CUSTOMER_LOGS').doc(logId);
 
-      // Check if documents exist
       final pendingTasksDoc = await pendingTasksDocRef.get();
-      final careLogsDoc = await careLogsDocRef.get(); // Fixed: Use careLogsDoc
-      final customerLogsDoc = await customerLogsDocRef.get(); // Fixed: Use customerLogsDoc
+      final careLogsDoc = await careLogsDocRef.get();
+      final customerLogsDoc = await customerLogsDocRef.get();
 
-      // Update only if the document exists
       if (pendingTasksDoc.exists && compressedImage != null) {
-        await pendingTasksDocRef.set(
-          updateData,
-          SetOptions(merge: true),
-        );
+        await pendingTasksDocRef.set(updateData, SetOptions(merge: true));
       }
 
-      if (careLogsDoc.exists && compressedImage != null) { // Fixed: Use careLogsDoc
-        await careLogsDocRef.set(
-          updateData,
-          SetOptions(merge: true),
-        );
+      if (careLogsDoc.exists && compressedImage != null) {
+        await careLogsDocRef.set(updateData, SetOptions(merge: true));
       }
 
-      if (customerLogsDoc.exists && compressedImage != null) { // Fixed: Use customerLogsDoc
-        await customerLogsDocRef.set(
-          updateData,
-          SetOptions(merge: true),
-        );
+      if (customerLogsDoc.exists && compressedImage != null) {
+        await customerLogsDocRef.set(updateData, SetOptions(merge: true));
       }
 
-      // Update provider state if at least one document was updated
-      if (pendingTasksDoc.exists || careLogsDoc.exists || // Fixed: Use careLogsDoc
-          customerLogsDoc.exists) { // Fixed: Use customerLogsDoc
+      if (pendingTasksDoc.exists || careLogsDoc.exists || customerLogsDoc.exists) {
         final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
         print(index.toString() + "assssaaswqwqwqaaaaaa");
-        print(pro.ThreeitemfilteractivityLogsList[index].phoneOrderTransactionStatus+ "paalaallalala");
-
+        print(pro.ThreeitemfilteractivityLogsList[index].phoneOrderTransactionStatus + "paalaallalala");
 
         pro.ThreeitemfilteractivityLogsList[index].phoneOrderTransactionStatus = "PAID";
-        notifyListeners();
+        print(pro.ThreeitemfilteractivityLogsList[index].phoneOrderTransactionStatus + "asasdwwdwdxwdwdwdw");
+
+        pro.notifyListeners(); // Notify ActivityLogsProvider listeners
       }
     } catch (e) {
       print("Error updating transaction status: $e");
@@ -8292,11 +8292,26 @@ print("pro.selectedCustomerID");
     notifyListeners();
   }
 
+  void setActiveCusJoinedAllDate(dynamic args) {
+    _selectedFromDate = args.value.startDate;
+    _selectedToDate = args.value.endDate;
+    notifyListeners();
+  }
+  void setActiveCusJoinedAllDateClear() {
+    _selectedFromDate = null;
+    _selectedToDate = null;
+    notifyListeners();
+  }
+
   bool isDateInRange(DateTime date) {
     if (_selectedFromDate != null && _selectedToDate != null) {
       return date.isAfter(_selectedFromDate!.subtract(Duration(days: 1))) &&
           date.isBefore(_selectedToDate!.add(Duration(days: 1)));
     }
+    // if (fromDate != null && toDate != null) {
+    //   return date.isAfter(fromDate!.subtract(Duration(days: 1))) &&
+    //       date.isBefore(toDate!.add(Duration(days: 1)));
+    // }
 
     return true;
   }
@@ -8388,6 +8403,7 @@ print("pro.selectedCustomerID");
       notifyListeners();
     }
   }
+
 
   DateTimeRange? getActiveDateRange() {
     switch (_activeDateFilter) {
@@ -9754,6 +9770,18 @@ print(item.phoneOrderDeliveryDate);
 // Fetch agents using the new function
 
   void setSelectedAgent(Callbackmodel? agent) {
+    selectedAgent = agent;
+    notifyListeners();
+  }
+
+  void setSelectedAllAgents() {
+    selectedAll = true;
+    selectedAgent = null;
+    notifyListeners();
+  }
+
+  void selectAgent(Callbackmodel? agent) {
+    selectedAll = false;
     selectedAgent = agent;
     notifyListeners();
   }

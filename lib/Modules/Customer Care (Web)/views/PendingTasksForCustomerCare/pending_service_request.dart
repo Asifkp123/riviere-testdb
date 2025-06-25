@@ -843,7 +843,23 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                               scrollDirection: Axis.vertical,
                                               child: Consumer<PendingTasksProvider>(
                                                   builder: (context, tValue, _) {
-                                                    if (tValue.pendingTaskList.isEmpty) {
+
+                                                    if (tValue.isLoadingFetchpendingTask) {
+                                                      return Container(
+                                                        height: height / 2,
+                                                        width: width,
+                                                        alignment: Alignment.center,
+                                                        child: const Column(
+                                                          mainAxisAlignment: MainAxisAlignment.center,
+                                                          children: [
+                                                            Center(
+                                                              child: CircularProgressIndicator(color: Colors.blue,),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      );
+                                                    }
+                                                    else if (tValue.pendingTaskList.isEmpty) {
                                                       return Container(
                                                         height: height / 2,
                                                         width: width,
@@ -862,82 +878,178 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                                           ],
                                                         ),
                                                       );
-                                                    }
-                                                    return Table(
-                                                      columnWidths: {
-                                                        0: FixedColumnWidth(width / 19),
-                                                        1: FixedColumnWidth(width / 8),
-                                                        2: FixedColumnWidth(width / 9),
-                                                        3: FixedColumnWidth(width / 9),
-                                                        4: FixedColumnWidth(width / 7),
-                                                        5: FixedColumnWidth(width / 10),
-                                                        6: FixedColumnWidth(width / 9),
-                                                        7: FixedColumnWidth(width / 9),
-                                                        8: FixedColumnWidth(width / 9.5),
-                                                        9:FixedColumnWidth(width/9.5),
-                                                        10:FixedColumnWidth(width/9),
-                                                        11:FixedColumnWidth(width/8),
-                                                        12:FixedColumnWidth(width/9),
-                                                        13:FixedColumnWidth(width/7),
-                                                        14:FixedColumnWidth(width/9),
-                                                        15:FixedColumnWidth(width/8.5),
-                                                        // 16:FixedColumnWidth(width/9),
-                                                        16:FixedColumnWidth(width/10),
-                                                        17:FixedColumnWidth(width/10),
-                                                        18:FixedColumnWidth(width/9),
-                                                      },
-                                                      children:List.generate(tValue.pendingTaskList.length, (index) {
-                                                        var activity=tValue.pendingTaskList[index];
-                                                        Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-                                                        return TableRow(
-                                                          decoration: BoxDecoration(
-                                                            color: colorRow,
-                                                          ),
-                                                          children: [
-                                                            tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
-                                                            tableCellText(activity.customerRegion, width, height),
-                                                            tableCellText(activity.customerRoute, width, height),
-                                                            tableCellText(activity. agentName, width, height),
-                                                            tableCellText(activity.customerCategory, width, height),
-                                                            tableCellText(activity.customerName, width, height),
-                                                            tableCellText(activity.customerId, width, height),
-                                                            tableCellText("${activity.customerPhoneNumber[0]}", width, height),
-                                                            tableCellText(activity.deliveryDay, width, height),
-                                                            tableCellText(activity.customerBuildingName, width, height),
-                                                            tableCellText(activity.customerFloorNo, width, height),
-                                                            tableCellText(activity.customerRoomNo, width, height),
-                                                            tableCellText(activity.date, width, height),
-                                                            tableCellText(activity.time, width, height),
-                                                            tableCellText(activity.mainIssue, width, height),
-                                                            tableCellText(activity.complaintBrief, width, height),
-                                                            // tableCellText("-----------", width, height),
-                                                            tableCellText(activity.assignedTo, width, height),
+                                                    } else {
+                                                      return Table(
+                                                        columnWidths: {
+                                                          0: FixedColumnWidth(
+                                                              width / 19),
+                                                          1: FixedColumnWidth(
+                                                              width / 8),
+                                                          2: FixedColumnWidth(
+                                                              width / 9),
+                                                          3: FixedColumnWidth(
+                                                              width / 9),
+                                                          4: FixedColumnWidth(
+                                                              width / 7),
+                                                          5: FixedColumnWidth(
+                                                              width / 10),
+                                                          6: FixedColumnWidth(
+                                                              width / 9),
+                                                          7: FixedColumnWidth(
+                                                              width / 9),
+                                                          8: FixedColumnWidth(
+                                                              width / 9.5),
+                                                          9: FixedColumnWidth(
+                                                              width / 9.5),
+                                                          10: FixedColumnWidth(
+                                                              width / 9),
+                                                          11: FixedColumnWidth(
+                                                              width / 8),
+                                                          12: FixedColumnWidth(
+                                                              width / 9),
+                                                          13: FixedColumnWidth(
+                                                              width / 7),
+                                                          14: FixedColumnWidth(
+                                                              width / 9),
+                                                          15: FixedColumnWidth(
+                                                              width / 8.5),
+                                                          // 16:FixedColumnWidth(width/9),
+                                                          16: FixedColumnWidth(
+                                                              width / 10),
+                                                          17: FixedColumnWidth(
+                                                              width / 10),
+                                                          18: FixedColumnWidth(
+                                                              width / 9),
+                                                        },
+                                                        children: List.generate(
+                                                            tValue.pendingTaskList
+                                                                .length, (index) {
+                                                          var activity = tValue
+                                                              .pendingTaskList[index];
+                                                          Color colorRow = index
+                                                              .isEven ? Colors
+                                                              .white : whiteF4F4;
+                                                          return TableRow(
+                                                            decoration: BoxDecoration(
+                                                              color: colorRow,
+                                                            ),
+                                                            children: [
+                                                              tableCellText(
+                                                                  (activity.sl)
+                                                                      .toString(),
+                                                                  width, height,
+                                                                  customHeight: height /
+                                                                      20),
+                                                              tableCellText(
+                                                                  activity
+                                                                      .customerRegion,
+                                                                  width, height),
+                                                              tableCellText(
+                                                                  activity
+                                                                      .customerRoute,
+                                                                  width, height),
+                                                              tableCellText(
+                                                                  activity
+                                                                      .agentName,
+                                                                  width, height),
+                                                              tableCellText(
+                                                                  activity
+                                                                      .customerCategory,
+                                                                  width, height),
+                                                              tableCellText(
+                                                                  activity
+                                                                      .customerName,
+                                                                  width, height),
+                                                              tableCellText(
+                                                                  activity
+                                                                      .customerId,
+                                                                  width, height),
+                                                              tableCellText(
+                                                                  "${activity
+                                                                      .customerPhoneNumber[0]}",
+                                                                  width, height),
+                                                              tableCellText(
+                                                                  activity
+                                                                      .deliveryDay,
+                                                                  width, height),
+                                                              tableCellText(
+                                                                  activity
+                                                                      .customerBuildingName,
+                                                                  width, height),
+                                                              tableCellText(
+                                                                  activity
+                                                                      .customerFloorNo,
+                                                                  width, height),
+                                                              tableCellText(
+                                                                  activity
+                                                                      .customerRoomNo,
+                                                                  width, height),
+                                                              tableCellText(
+                                                                  activity.date,
+                                                                  width, height),
+                                                              tableCellText(
+                                                                  activity.time,
+                                                                  width, height),
+                                                              tableCellText(
+                                                                  activity
+                                                                      .mainIssue,
+                                                                  width, height),
+                                                              tableCellText(
+                                                                  activity
+                                                                      .complaintBrief,
+                                                                  width, height),
+                                                              // tableCellText("-----------", width, height),
+                                                              tableCellText(
+                                                                  activity
+                                                                      .assignedTo,
+                                                                  width, height),
 
-                                                            ///status
-                                                            TableCell(
-                                                              child: Container(
-                                                                alignment: Alignment.centerLeft,
-                                                                height: height / 15,
+                                                              ///status
+                                                              TableCell(
                                                                 child: Container(
-                                                                  width: width/18,
-                                                                  height: height/26,
-                                                                  decoration: BoxDecoration(
-                                                                    color:activity.customerStatus.trim().toLowerCase() == "resolved" ?   webFC7:webBC8,
-                                                                    borderRadius: BorderRadius.circular(12),
-                                                                  ),
-                                                                  child: Center(
-                                                                      child: Text_Widget(text: activity.customerStatus, fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
+                                                                  alignment: Alignment
+                                                                      .centerLeft,
+                                                                  height: height /
+                                                                      15,
+                                                                  child: Container(
+                                                                    width: width /
+                                                                        18,
+                                                                    height: height /
+                                                                        26,
+                                                                    decoration: BoxDecoration(
+                                                                      color: activity
+                                                                          .customerStatus
+                                                                          .trim()
+                                                                          .toLowerCase() ==
+                                                                          "resolved"
+                                                                          ? webFC7
+                                                                          : webBC8,
+                                                                      borderRadius: BorderRadius
+                                                                          .circular(
+                                                                          12),
+                                                                    ),
+                                                                    child: Center(
+                                                                        child: Text_Widget(
+                                                                          text: activity
+                                                                              .customerStatus,
+                                                                          fontSize: width /
+                                                                              135,
+                                                                          color: Colors
+                                                                              .black,
+                                                                          fontweight: FontWeight
+                                                                              .w500,)
+                                                                    ),
                                                                   ),
                                                                 ),
                                                               ),
-                                                            ),
-                                                          ],
-                                                        );
-                                                      }),
+                                                            ],
+                                                          );
+                                                        }),
 
-                                                    );
+                                                      );
+                                                    }
 
-                                                  })),
+                                                  } )),
                                         ),
                                       ],
                                     ),
