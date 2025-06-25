@@ -487,8 +487,6 @@ class CustomAlertDialog extends StatelessWidget {
     );
   }
 }
-
-
 class shortageOrExcess extends StatelessWidget {
   final VoidCallback onSubmit;
 
@@ -938,9 +936,9 @@ sizedBoxHT15,
                       onPressed: () {
                         bool hasValue = false;
 
-
-                        if (value.loadingFiveGallonBottleController.text.isNotEmpty &&
-                            value.loadingFiveGallonBottleController.text != '0') {
+                        if (value.loadingFiveGallonBottleController.text.isNotEmpty ||
+                            (value.loadedEmptyFiveGallonBottleController.text.isNotEmpty &&
+                                value.loadedEmptyFiveGallonBottleController.text != '0')) {
                           hasValue = true;
                         }
 

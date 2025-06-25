@@ -140,16 +140,22 @@ Widget buildDropdownField(
                 child: DropdownButton<String>(
                   hint: Text(
                     label,
-                    style: TextStyle(
+                    style: GoogleFonts.poppins(
+                      color: const Color(0xFF545454),
+                      fontWeight: FontWeight.w500,
                       fontSize: fontSize,
-                      color: Colors.black,
-                      fontWeight: FontWeight.w400
                     ),
+
                   ),
                   value: selectedValue,
+                  style: GoogleFonts.poppins(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w500,
+                    fontSize: fontSize,
+                  ),
                   isExpanded: true,
                   underline: Container(),
-                  icon: Icon(Icons.keyboard_arrow_down, size: iconSize),
+                  icon: Icon(Icons.keyboard_arrow_down, size: iconSize, color: const Color(0xFF545454),),
                   onChanged: (value) {
                     selectedValueNotifier.value = value;
                     onChanged(value);
@@ -162,7 +168,7 @@ Widget buildDropdownField(
                         style: TextStyle(
                           fontSize: fontSize,
                           color: Colors.black,
-                          fontWeight: FontWeight.w400
+                          fontWeight: FontWeight.w500
                         ),
                       ),
                     );
@@ -219,7 +225,8 @@ Widget buildProductDropdownField(
                     label,
                     style: TextStyle(
                       fontSize: fontSize,
-                      color: Colors.black,fontWeight: FontWeight.w400
+                      color: const Color(0xFF545454),
+                        fontWeight: FontWeight.w400
 
                     ),
                   ),
@@ -306,18 +313,17 @@ Widget buildComplaintTypeDropdownField(
                 child: DropdownButton<ComplaintType>(
                   hint: Text(
                     label,
-                    style: TextStyle(
+                    style: GoogleFonts.poppins(
+                      color: const Color(0xFF545454),
+                      fontWeight: FontWeight.w500,
                       fontSize: fontSize,
-                      color: Colors.black,
-                      fontWeight: FontWeight.w400
-
                     ),
                   ),
                   value: selectedValue,
-                  style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.black,
-                      fontWeight: FontWeight.w400
+                  style: GoogleFonts.poppins(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w500,
+                    fontSize: fontSize,
                   ),
                   isExpanded: true,
                   underline: Container(),

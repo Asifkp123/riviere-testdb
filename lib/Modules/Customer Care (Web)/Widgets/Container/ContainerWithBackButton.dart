@@ -15,7 +15,7 @@ class ContainerWithBackButton extends StatelessWidget {
     return Container(
       height:height/14,
       width: width,
-      margin:  EdgeInsets.only(top: 5,left: 16,right: 16),
+      margin:  EdgeInsets.only(top: 5,),
       decoration: BoxDecoration(
         boxShadow: const [
           BoxShadow(

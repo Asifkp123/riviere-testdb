@@ -17,9 +17,10 @@ import '../../Widgets/AssignCheckBoxForCustomer.dart';
 import '../../modalClass/jobRoles.dart';
 
 class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
-  String region,cusID,docID;
+  String region,cusID,docID,routeId;
  bool isEdit;
-  PhoneOrderPage_CustomerCareWeb({super.key,required this.region,required this.cusID,required this.docID,required this.isEdit});
+  PhoneOrderPage_CustomerCareWeb({super.key,required this.region,required this.cusID,required this.docID,
+    required this.isEdit, required this.routeId});
 
   @override
   Widget build(BuildContext context) {
@@ -420,14 +421,14 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                       ),
 
                       sizedBoxHT10,
-                       const Assigncheckboxforcustomer(),
-                      Consumer<CustomerCareWebMainProvider>(
-                          builder: (context1, provider, child) {
-                          return Align(
-                            alignment: Alignment.bottomLeft,
-                              child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
-                        }
-                      ),
+                       const AssigncheckboxforcustomerPhoneOrder(),
+                      // Consumer<CustomerCareWebMainProvider>(
+                      //     builder: (context1, provider, child) {
+                      //     return Align(
+                      //       alignment: Alignment.bottomLeft,
+                      //         child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
+                      //   }
+                      // ),
 
                       sizedBoxHT15,
                       Row(
@@ -472,7 +473,8 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                               builder: (context1,value1,child) {
                                 return value1.addCustomerPhoneOrderLoading? CircularProgressIndicator(color: Colors.blue,):InkWell(
                                   onTap: () {
-                                    final selectedJobRoll = value1.jobRollsList.firstWhere(
+
+                                    final selectedJobRoll = value1.fetchPhoneOrderJobRolesList.firstWhere(
                                           (role) => role.isJobRollSelected == true,
                                       orElse: () => JobRolls(
                                         isJobRollSelected: false,
@@ -512,17 +514,17 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                       );
                                     }
 
-                                    else if (selectedJobRoll.jobRollName == 'Sales Manager' &&
-                                        value.selectedAgents.isEmpty) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                          content: Text("Please assign to at least one staff"),
-                                          backgroundColor: Colors.red,
-                                        ),
-                                      );
-                                    }
+                                    // else if (selectedJobRoll.jobRollName == 'Sales Manager' &&
+                                    //     value.selectedAgents.isEmpty) {
+                                    //   ScaffoldMessenger.of(context).showSnackBar(
+                                    //     const SnackBar(
+                                    //       content: Text("Please assign to at least one staff"),
+                                    //       backgroundColor: Colors.red,
+                                    //     ),
+                                    //   );
+                                    // }
                                     else {
-                                      value.addCustomerPhoneOrder(isEdit, docID, cusID, context);
+                                      value.addCustomerPhoneOrder(isEdit, docID, cusID, context,routeId);
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(
                                           content: Text("Order placed successfully"),
@@ -571,5 +573,68 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
         );
       });
     });
+  }
+}
+class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
+  const AssigncheckboxforcustomerPhoneOrder({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<CustomerCareWebMainProvider>(
+      builder: (context, provider, child) {
+        if (provider.isLoadingJobRoles) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (provider.hasError) {
+          return Center(child: Text('Error: ${provider.errorMessage}'));
+        }
+        if (provider.fetchPhoneOrderJobRolesList.isEmpty) {
+          return const Center(child: Text('No job roles available'));
+        }
+
+        return Column(
+          children: [
+            for (int i = 0; i < provider.fetchPhoneOrderJobRolesList.length; i += 4)
+              Row(
+                children: [
+                  for (int j = 0; j < 4 && (i + j) < provider.fetchPhoneOrderJobRolesList.length; j++) ...[
+                    _buildCheckbox(context, provider, i + j),
+                    if (j < 4 && (i + j + 1) < provider.fetchPhoneOrderJobRolesList.length) sizedBoxWT25,
+                  ],
+                ],
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider, int index) {
+    return Row(
+      children: [
+        Transform.scale(
+          scale: 0.99,
+
+          child: Checkbox(
+            value: provider.fetchPhoneOrderJobRolesList[index].isJobRollSelected,
+            activeColor: blue8ED0,
+            onChanged: (bool? newValue) async {
+              if (newValue == true) {
+
+                provider.selectSingleRolePhoneOrder(index);
+
+                print("vmbjdd "+provider.fetchPhoneOrderJobRolesList[index].jobRollID.toString());// Call method to select only this role
+              }
+            },
+          ),
+        ),
+        Text_Widget(
+          text: provider.fetchPhoneOrderJobRolesList[index].jobRollName,
+          fontSize: font11,
+          fontweight: wt500,
+          color: black1111,
+        ),
+      ],
+    );
   }
 }

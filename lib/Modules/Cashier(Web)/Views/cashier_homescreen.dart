@@ -146,9 +146,23 @@ class CashierHomeScreen extends StatelessWidget {
                     children: [
                       Row(
                         children: [
+                          Consumer<CashierProvider>(
+                              builder: (context25,cashierPro,child) {
+                                return Text(' STATUS : ${cashierPro.dialyClosingStatus}'
+                                  ,
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                );
+                              }
+                          ),
+                          SizedBox(width: 10,),
                           SizedBox(
+                            // color: Colors.red,
                             height: 50,
-                            width: width * 0.75,
+                            width: width * 0.7,
                             child: Consumer<CashierProvider>(
                               builder: (context98, cashierPro, child) {
                                 return StreamBuilder<List<SearchTabsModel>>(
@@ -826,7 +840,7 @@ class CashierHomeScreen extends StatelessWidget {
                                     sizedBoxHT8,
                                     Text_Widget(
                                       text: gridcount[index],
-                                      fontSize: 12,
+                                      fontSize: 15,
                                       fontweight: wt500,
                                       color: index == 2 ? Colors.red : Colors.black,
                                     ),
@@ -876,7 +890,7 @@ class CashierHomeScreen extends StatelessWidget {
                                             ),
                                             Text_Widget(
                                               text: "Count",
-                                              fontSize: 12,
+                                              fontSize: 15,
                                               fontweight: wt500,
                                               color: grey5454,
                                             ),
@@ -908,7 +922,7 @@ class CashierHomeScreen extends StatelessWidget {
                                             ),
                                             Text_Widget(
                                               text: "Payments",
-                                              fontSize: 12,
+                                              fontSize: 15,
                                               fontweight: wt500,
                                               color: grey5454,
                                             ),
@@ -1365,10 +1379,11 @@ class CashierHomeScreen extends StatelessWidget {
                                             children: [
                                               Text_Widget(
                                                 text: "Receivable Amount ",
-                                                fontSize: 14,
-                                                fontweight: wt400,
+                                                fontSize: 16,
+                                                fontweight: wt600,
                                                 color: whiteFFFF,
                                               ),
+                                              SizedBox(height: 5,),
                                               Consumer<CashierProvider>(
                                                 builder: (context25,cashierPro,child) {
                                                   return Text_Widget(
@@ -1413,7 +1428,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                 children: [
                                                   Text_Widget(
                                                     text: "Receiving Amount",
-                                                    fontSize: 14,
+                                                    fontSize: 16,
                                                     fontweight: wt500,
                                                     color: grey5454,
                                                   ),
@@ -1518,7 +1533,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                 children: [
                                                   Text_Widget(
                                                     text: "Pending Amount",
-                                                    fontSize: 14,
+                                                    fontSize: 16,
                                                     fontweight: wt500,
                                                     color: grey5454,
                                                   ),
@@ -1583,8 +1598,13 @@ class CashierHomeScreen extends StatelessWidget {
                                                   if (cashierPro.totalSalesByCashAmount == 0) {
                                                     showSnackbar(context, "Your receivable amount is empty");
                                                   } else if (cashierPro.receiveAmountCt.text.isNotEmpty) {
-                                                    showSalesSubmitDialog(context,cashierPro.receiveAmountCt.text.toString(),
-                                                      cashierPro.salesPendingAmount.toString());
+                                                    if(cashierPro.dialyClosingStatus=='CLOSED'){
+                                                      showSalesSubmitDialog(context,cashierPro.receiveAmountCt.text.toString(),
+                                                          cashierPro.salesPendingAmount.toString());
+                                                    }else{
+                                                      showSnackbar(context, "Dialy Closing Not Done Yet");
+                                                    }
+
 
                                                     // cashierPro.addDailySettlement(
                                                     //   context,
@@ -1620,8 +1640,8 @@ class CashierHomeScreen extends StatelessWidget {
                                                     child: CircularProgressIndicator(color: blue0DED,)):
                                                 Text_Widget(
                                                   text: "Submit",
-                                                  fontSize: 16,
-                                                  fontweight: wt500,
+                                                  fontSize: 19,
+                                                  fontweight: wt600,
                                                   color: whiteFFFF,
                                                 ),
                                               ],
@@ -1663,7 +1683,32 @@ class CashierHomeScreen extends StatelessWidget {
                               ),
                             ):const Expanded(child: SizedBox.shrink());
                           }
+                        ),
+                        Consumer<CashierProvider>(
+                            builder: (context25,cashierPro,child) {
+                              return Visibility(visible:
+                              cashierPro.isCashSettled,
+                                  child: Container(
+                                    height: 200,
+                                    width: width*0.4,
+                                    // color: Colors.green,
+                                  
+                                  child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text('Cash received by cashier and settled.',
+                                        style: const TextStyle(
+                                          fontSize: 17,
+                                          color: Colors.green,
+                                          fontWeight: FontWeight.w600,
+                                        ),),
+                                      SizedBox(height: 10,),
+                                    ],
+                                  ),
+                                  ),
+                              );
+                            }
                         )
+
                       ],
                     ),
 
