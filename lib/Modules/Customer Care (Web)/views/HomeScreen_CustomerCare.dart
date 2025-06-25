@@ -861,9 +861,10 @@ class HomeScreen_CustomerCare extends StatelessWidget {
 
                             return InkWell(
                               onTap: () async {
-
+                                print(' CODE IS HERE HERE HERE ......  ...  ');
 
                                 carePro.customers  = (await carePro.fetchCustomerDetailsNewStructure(customer.customerPhone,context1))!;
+                                print(carePro.customers.toString()+' NFRJKFNKERJN ');
                 if (carePro.customers  != null) {
                 String? region = carePro.customers .first['REGION']; // Use first customer's region
                 String? cusID = carePro.customers .first['CUSTOMER_ID'];
