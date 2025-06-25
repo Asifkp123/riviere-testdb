@@ -152,7 +152,7 @@ import 'modals/class.dart';
             onBackPressed: () {
               store.clearControllers();
               from=='route'?
-              callNextReplacement(DetailsPageStockTransferForRoute(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,routeNumber: routeNumber,), context):
+              callNextReplacement(DetailsPageStockTransferForRoute(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,routeNumber: routeNumber,routeId: routeNumber,), context):
 
               from=='executive'?
               callNextReplacement(DetailsPageStockTransfer(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,executivename: executiveName,), context):

@@ -1897,9 +1897,10 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String routeId;
   DetailsPageStockTransferForRoute({
     super.key, this.routeNumber,required this
-      .addedById,required this.addedByName,required this.addedByPhone
+      .addedById,required this.addedByName,required this.addedByPhone,required this.routeId
   });
 
   final String? routeNumber;
@@ -1910,7 +1911,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
       provider.selectStaffType("Route");
-      provider.setSelectedRoute(routeNumber ?? "");
+      provider.setSelectedRoute(routeNumber ?? "",routeId);
       provider.setCurrentRouteNumber(routeNumber!);
     });
     final storeManagerProvider = Provider.of<StoreManagerProvider>(context);

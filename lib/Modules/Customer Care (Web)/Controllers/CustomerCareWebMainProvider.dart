@@ -2579,8 +2579,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
           "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
         };
+        print(customerDataForNewStructireHome.length.toString()+"asdkasdkaksdkddddd2222222222222");
 
-        // customers  = (await fetchCustomerDetailsNewStructure(customerData["BUILDING_NAME"],context))!;
+        customerDataForNewStructireHome  = (await fetchCustomerDetailsNewStructure(map["CUSTOMER_PHONE"],context))!;
+print(customerDataForNewStructireHome.length.toString()+"asdkasdkaksdkddddd33333333333");
 
 
       }
@@ -3554,7 +3556,7 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
           ),
         );
       }
-
+print(customerDataForNewStructireHome.length.toString()+"heya sdiasdiaisdiasdi1111111111111111");
       notifyListeners();
       return customerDataForNewStructireHome;
     } catch (e) {
