@@ -111,11 +111,15 @@ class CustomDropdownForAddCustomer extends StatelessWidget {
                 border: InputBorder.none,
                 contentPadding: EdgeInsets.zero,
               ),
+              style: TextStyle(
+                fontSize: 15,
+                fontFamily: 'Google Poppins',
+              ),
               hint: Text(
                 hintText,
                 style: TextStyle(
                   color: hintTextColor ?? const Color(0xFF545454),
-                  fontSize: hintTextSize ?? 14,
+                  fontSize: hintTextSize ?? 13,
                   fontWeight: hintTextWeight ?? FontWeight.w400,
                 ),
               ),
@@ -127,6 +131,8 @@ class CustomDropdownForAddCustomer extends StatelessWidget {
                     option,
                     style: optionStyle ??
                         const TextStyle(
+                          fontSize: 15,
+                          fontFamily: 'Google Poppins',
                           fontWeight: FontWeight.w500,
                           color: Color(0xFF545454),
                         ),
@@ -139,6 +145,7 @@ class CustomDropdownForAddCustomer extends StatelessWidget {
                   nextFocusNode?.requestFocus();
                 }
               },
+              iconEnabledColor: Colors.grey,
               menuMaxHeight: 300,
               isExpanded: true,
             ),

@@ -530,7 +530,7 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                   provider.resetSelections();
                                   provider. reloadStockTransferDataLists();();
                                   provider.selectStaffType("Sales Executive");
-                                  provider.setSelectedRoute(executiveName);
+                                  provider.setSelectedRoute(executiveName,'');
                                   Navigator.push(
                                       context,
                                       MaterialPageRoute(

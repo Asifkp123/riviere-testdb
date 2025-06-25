@@ -393,6 +393,8 @@ class ActivityLogsProvider with ChangeNotifier {
 
 String selectedCustomerID="";
 String selectedCustomerRegion="";
+String selectedCustomerRouteId="";
+String selectedCustomerRouteName="";
 
   Future<void> applyInitalActivityLogs(String callType) async {
 

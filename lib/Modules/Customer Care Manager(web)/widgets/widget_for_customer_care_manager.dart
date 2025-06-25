@@ -140,13 +140,19 @@ Widget buildDropdownField(
                 child: DropdownButton<String>(
                   hint: Text(
                     label,
-                    style: TextStyle(
-                      fontSize: fontSize,
+                    style: GoogleFonts.poppins(
                       color: Colors.black,
-                      fontWeight: FontWeight.w400
+                      fontWeight: FontWeight.w500,
+                      fontSize: fontSize,
                     ),
+
                   ),
                   value: selectedValue,
+                  style: GoogleFonts.poppins(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w500,
+                    fontSize: fontSize,
+                  ),
                   isExpanded: true,
                   underline: Container(),
                   icon: Icon(Icons.keyboard_arrow_down, size: iconSize),
@@ -162,7 +168,7 @@ Widget buildDropdownField(
                         style: TextStyle(
                           fontSize: fontSize,
                           color: Colors.black,
-                          fontWeight: FontWeight.w400
+                          fontWeight: FontWeight.w500
                         ),
                       ),
                     );
@@ -306,18 +312,17 @@ Widget buildComplaintTypeDropdownField(
                 child: DropdownButton<ComplaintType>(
                   hint: Text(
                     label,
-                    style: TextStyle(
-                      fontSize: fontSize,
+                    style: GoogleFonts.poppins(
                       color: Colors.black,
-                      fontWeight: FontWeight.w400
-
+                      fontWeight: FontWeight.w500,
+                      fontSize: fontSize,
                     ),
                   ),
                   value: selectedValue,
-                  style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.black,
-                      fontWeight: FontWeight.w400
+                  style: GoogleFonts.poppins(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w500,
+                    fontSize: fontSize,
                   ),
                   isExpanded: true,
                   underline: Container(),
