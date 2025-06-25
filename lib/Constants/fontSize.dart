@@ -20,6 +20,7 @@ double font22 = 22;
 double font24 = 24;
 double font27 = 27;
 double font28 = 28;
+double font30 = 30;
 double font31 = 31;
 double font32 = 32;
 double font39 = 39;

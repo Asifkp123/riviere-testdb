@@ -1143,6 +1143,8 @@ class SalesExecutiveList extends StatefulWidget {
 class _SalesExecutiveListState extends State<SalesExecutiveList> {
   final ValueNotifier<List<StaffDetailsClass>> filteredExecutivesNotifier = ValueNotifier([]);
   Map<String, String> executiveStatusMap = {};
+  List<StaffDetailsClass> allExecutives = [];
+  String selectedStatus = 'All';
   Map<String, int> statusCounts = {'Total': 0, 'Closed': 0, 'Pending': 0, 'Approval Pending': 0};
 
 
@@ -1151,7 +1153,31 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
     super.initState();
     _loadData();
   }
+  void filterExecutivesByStatus(String status) {
+    print('=== FILTER DEBUG ===');
+    print('Filter status: $status');
+    print('allExecutives length: ${allExecutives.length}');
+    print('executiveStatusMap: $executiveStatusMap');
 
+    if (status == 'All') {
+      filteredExecutivesNotifier.value = List.from(allExecutives);
+      print('Showing all executives: ${allExecutives.length}');
+    } else {
+      List<StaffDetailsClass> filteredExecutives = allExecutives.where((executive) {
+        String executiveStatus = executiveStatusMap[executive.staffName] ?? '';
+        bool matches = executiveStatus == status;
+        print('Executive: ${executive.staffName}, Status: $executiveStatus, Matches: $matches');
+        return matches;
+      }).toList();
+
+      filteredExecutivesNotifier.value = List.from(filteredExecutives);
+      print('Filtered executives count: ${filteredExecutives.length}');
+    }
+
+    setState(() {
+      selectedStatus = status;
+    });
+  }
   Future<void> _loadData() async {
     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
     String currentRegion = provider.currentStaffDetails?.staffRegion ?? '';
@@ -1168,13 +1194,17 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
           }
         });
       }
-      filteredExecutivesNotifier.value = regionExecutives;
+
+
+      setState(() {
+        allExecutives = regionExecutives;
+        filteredExecutivesNotifier.value = regionExecutives;
+      });
     }
   }
-
   Map<String, int> _getFilteredStatusCounts(List<StaffDetailsClass> executives) {
     Map<String, int> statusCounts = {
-      'Total': executives.length,
+      'Total': allExecutives.length,
       'Closed': 0,
       'Pending': 0,
       'Approval Pending': 0,
@@ -1330,45 +1360,56 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
-                              // _buildStatusContainer(
-                              //   context,
-                              //   value: filteredExecutivesNotifier.value.length,
-                              //   label: "Total Executive",
-                              //   colors: [
-                              //     Color.fromARGB(255, 5, 150, 253),
-                              //     Color.fromARGB(255, 0, 127, 230),
-                              //   ],
-                              // ),
-                              // sizedBoxWT5,
-                              // _buildStatusContainer(
-                              //   context,
-                              //   value: statusCounts['Closed'] ?? 0,
-                              //   label: "Closed",
-                              //   colors: [
-                              //     Color.fromARGB(255, 0, 207, 117),
-                              //     Color.fromARGB(255, 0, 188, 94),
-                              //   ],
-                              // ),
-                              // sizedBoxWT5,
-                              // _buildStatusContainer(
-                              //   context,
-                              //   value: statusCounts['Pending'] ?? 0,
-                              //   label: "Pending",
-                              //   colors: [
-                              //     Color.fromARGB(255, 255, 0, 0),
-                              //     Color.fromARGB(255, 220, 0, 0),
-                              //   ],
-                              // ),
-                              // sizedBoxWT5,
-                              // _buildStatusContainer(
-                              //   context,
-                              //   value: statusCounts['Approval Pending'] ?? 0,
-                              //   label: "Approval Pending",
-                              //   colors: [
-                              //     Color.fromARGB(255, 248, 186, 0),
-                              //     Color.fromARGB(255, 246, 169, 0),
-                              //   ],
-                              // ),
+                              _buildStatusContainer(
+                                context,
+                                value: filteredExecutivesNotifier.value.length,
+                                label: "Total Executive",
+                                colors: [
+                                  Color.fromARGB(255, 5, 150, 253),
+                                  Color.fromARGB(255, 0, 127, 230),
+                                ],
+
+                                onTap: () => filterExecutivesByStatus("All"),
+                                statusType: "All",
+                              ),
+                              sizedBoxWT5,
+                              _buildStatusContainer(
+                                context,
+                                value: statusCounts['Closed'] ?? 0,
+                                label: "Closed",
+                                colors: [
+                                  Color.fromARGB(255, 0, 207, 117),
+                                  Color.fromARGB(255, 0, 188, 94),
+                                ],
+                                onTap: () {
+                                  print('Closed container clicked');
+                                  filterExecutivesByStatus("Closed");
+                                },
+                              ),
+                              sizedBoxWT5,
+                              _buildStatusContainer(
+                                context,
+                                value: statusCounts['Pending'] ?? 0,
+                                label: "Pending",
+                                colors: [
+                                  Color.fromARGB(255, 255, 0, 0),
+                                  Color.fromARGB(255, 220, 0, 0),
+                                ],
+                                onTap: () => filterExecutivesByStatus("Pending"),
+                                statusType: "Pending",
+                              ),
+                              sizedBoxWT5,
+                              _buildStatusContainer(
+                                context,
+                                value: statusCounts['Approval Pending'] ?? 0,
+                                label: "Approval Pending",
+                                colors: [
+                                  Color.fromARGB(255, 248, 186, 0),
+                                  Color.fromARGB(255, 246, 169, 0),
+                                ],
+                                onTap: () => filterExecutivesByStatus("Approval Pending"),
+                                statusType: "Approval Pending",
+                              ),
                             ],
                           ),
                         ],
