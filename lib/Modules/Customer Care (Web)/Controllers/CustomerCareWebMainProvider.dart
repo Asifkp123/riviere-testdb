@@ -404,7 +404,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
 
       // Get selected job role
-      final selectedJobRoll = jobRollsList.firstWhere(
+      final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
             (role) => role.isJobRollSelected,
         orElse: () => JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
       );
@@ -452,7 +452,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Prepare phone order data
       final phoneOrderData = {
-        'PHONE_ORDER_ID': phoneOrderId,
+        'PHONE_ORDER_ID': "PHORD"+phoneOrderId,
         'DELIVERY_DATE': formattedDate,
         'DELIVERY_DATE_MILLIES': selectedDate,
         'PRODUCTS': convertProductsToMap(selectedProductsForCC),
@@ -492,7 +492,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
         'CREATED_AT': FieldValue.serverTimestamp(),
-        'ID': phoneOrderId,
+        'ID': "PHORD"+phoneOrderId,
         'CUSTOMER_STATUS': 'PENDING',
         'PHONE_ORDER_STATUS': 'PENDING',
       };
@@ -511,6 +511,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final collections = [
         'PHONE_ORDER_CUSTOMER',
         'CUSTOMER_LOGS',
+
       ];
 
       for (var collection in collections) {
@@ -524,12 +525,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (designationID == selectedJobRoll.jobRollID) {
         db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .doc(phoneOrderId)
+            .doc("PHORD"+phoneOrderId)
             .set(phoneOrderData, SetOptions(merge: true));
       } else {
         db
             .collection("CUSTOMER_CARE_LOGS")
-            .doc(phoneOrderId)
+            .doc("PHORD"+phoneOrderId)
             .set(phoneOrderData, SetOptions(merge: true));
       }
       await batch.commit();
@@ -2578,6 +2579,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
           "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
         };
+
+        // customers  = (await fetchCustomerDetailsNewStructure(customerData["BUILDING_NAME"],context))!;
+
+
       }
 
       // Save to database
@@ -3371,7 +3376,8 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
   int get selectedIndexForNewStructure => _selectedIndexNewStructure;
   int get selectedIndexForUserTabs => _selectedIndexNewStructureForSelectionTab;
 
-  void changeTab(int index) {
+  void changeTab(int index,BuildContext context) {
+    MapProvider mapPro = Provider.of<MapProvider>(context, listen: false);
     _selectedIndexNewStructure = index;
     notifyListeners();
   }
@@ -3531,20 +3537,17 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
       // Process the combined customer data
       if (customerDataForNewStructireHome.isNotEmpty) {
         setSelectedIndexNewStructure(0); // Set the first index as selected
-        pro.selectedCustomerID =
-            customerDataForNewStructireHome[0]['CUSTOMER_ID'] ?? '';
+        pro.selectedCustomerID = customerDataForNewStructireHome[0]['CUSTOMER_ID'] ?? '';
         pro.selectedCustomerRegion =
             customerDataForNewStructireHome[0]['REGION'] ?? '';
-        print(customerDataForNewStructireHome[0]['CUSTOMER_PHONE']);
-        print("customer phone number");
+
         fetchCustomerDetailsForExistingCus(pro.selectedCustomerID);
-        print("Selected Customer ID: ${pro.selectedCustomerID}");
       } else {
         pro.selectedCustomerID = '';
         print("No customers found in the list.");
         setSelectedIndexNewStructure(-1); // Reset selection if no data
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          const SnackBar(
             backgroundColor: Colors.red,
             content: Text('No customers found for the provided data.'),
             duration: Duration(seconds: 3),
@@ -3585,11 +3588,15 @@ print(recentSearches.length.toString()+"asdasdasdasaaaaaassd");
 
 
 
-  void setCustomerID(String cutomerID,BuildContext context,String region){
+  void setCustomerID(String cutomerID,BuildContext context,String region,String routeId,String routeName){
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     pro.selectedCustomerID=cutomerID;
     pro.selectedCustomerRegion=region;
+    pro.selectedCustomerRouteId=routeId;
+    pro.selectedCustomerRouteName=routeName;
     print( "selected customerid +${pro.selectedCustomerID}");
+    print( "selected customerid +${pro.selectedCustomerRouteId}");
+    print( "selected customerid +${pro.selectedCustomerRouteName}");
     notifyListeners();
   }
 
@@ -7493,6 +7500,7 @@ print("here activityPhoneOrder");
       }
 
       if (pendingTasksDoc.exists || careLogsDoc.exists || customerLogsDoc.exists) {
+        print(customerLogsDoc.toString()+"asdasddeeeedd");
         final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
         print(index.toString() + "assssaaswqwqwqaaaaaa");
         print(pro.ThreeitemfilteractivityLogsList[index].phoneOrderTransactionStatus + "paalaallalala");
@@ -8040,6 +8048,7 @@ print("pro.selectedCustomerID");
   bool isLoadingJobRoles = false;
   bool hasError = false;
   List<JobRolls> jobRollsList = [];
+  List<JobRolls> fetchPhoneOrderJobRolesList = [];
   String? errorMessageNew;
 
   // Future<void> fetchJobRoles() async {
@@ -8122,6 +8131,59 @@ print("pro.selectedCustomerID");
       errorMessage = e.toString();
     } finally {
       // Reset loading state
+      isLoadingJobRoles = false;
+      notifyListeners();
+    }
+  }
+  Future<void> fetchPhoneOrderJobRoles() async {
+    try {
+      // Set loading state
+      isLoadingJobRoles = true;
+      hasError = false;
+      errorMessageNew = null;
+      notifyListeners();
+
+      // Clear previous list
+      jobRollsList.clear();
+      fetchPhoneOrderJobRolesList.clear();
+
+      // Manually add job role
+      JobRolls manualJobRole = JobRolls(
+        isJobRollSelected: false,
+        jobRollID: '123456789',
+        jobRollName: "Route",
+      );
+      fetchPhoneOrderJobRolesList.add(manualJobRole);
+
+      // Fetch data from Firestore
+      final QuerySnapshot snapshot = await db.collection("JOBROLLS").get();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          if (data['JOBROLL_TITLE'] != null) {
+            String jobRollTitle = data['JOBROLL_TITLE'].toString();
+            // Filter for only "Customer Care"
+            if (jobRollTitle == "Customer Care") {
+              JobRolls jobRoll = JobRolls(
+                isJobRollSelected: false,
+                jobRollID: data['JOBROLL_ID'].toString(),
+                jobRollName: jobRollTitle,
+              );
+              fetchPhoneOrderJobRolesList.add(jobRoll);
+            }
+          }
+        }
+        print('Fetched ${fetchPhoneOrderJobRolesList.length} job roles');
+      } else {
+        print('No job roles found in Firestore');
+      }
+    } catch (e) {
+      print('Error fetching job roles: $e');
+      jobRollsList = [];
+      hasError = true;
+      errorMessage = e.toString();
+    } finally {
       isLoadingJobRoles = false;
       notifyListeners();
     }
@@ -9847,39 +9909,87 @@ print(item.phoneOrderDeliveryDate);
     isLoadingAgents = false;
   }
 
+  // Future<void> fetchSalesMangerData(String query, BuildContext context, String routeId) async {
+  //   print(query+"  Fetching Sales Manager for Route ID: $routeId");
+  //
+  //   try {
+  //     isLoadingAgents = true;
+  //     salesAgentList.clear();
+  //
+  //     QuerySnapshot querySnapshot;
+  //
+  //     if (query == 'PHONEORDER') {
+  //       // Use `whereIn` to get both 'Driver' and 'Sales Man'
+  //       querySnapshot = await db
+  //           .collection('STAFF_DETAILS')
+  //           .where('STAFF_JOB_ROLE', whereIn: ['Driver', 'Salesman'])
+  //           .where('STAFF_ROUTE_ID', arrayContains: routeId)
+  //           .get();
+  //     } else {
+  //       querySnapshot = await db
+  //           .collection('STAFF_DETAILS')
+  //           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Manager')
+  //           .where('STAFF_ROUTE_ID', arrayContains: routeId)
+  //           .get();
+  //     }
+  //
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       for (var doc in querySnapshot.docs) {
+  //         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //         salesAgentList.add(
+  //           Callbackmodel(
+  //             agentName: data['STAFF_NAME'] ?? '',
+  //             agentID: doc.id,
+  //             agentPhone: data['STAFF_PHONE'] ?? '',
+  //           ),
+  //         );
+  //       }
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching Sales Managers: $e");
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(content: Text('Error fetching agents: $e')),
+  //     );
+  //   } finally {
+  //     isLoadingAgents = false;
+  //   }
+  // }
 
 
-  Future<void> fetchSalesMangerData(String query, BuildContext context) async {
+
+  Future<void> fetchSalesMangerData(String query, BuildContext context, String routeId) async {
+    print("Fetching Sales Manager for Route ID: $routeId");
+
     try {
-      CollectionReference users = db.collection('STAFF_DETAILS');
-      QuerySnapshot querySnapshot = await users
-          // .where('STAFF_NAME', isGreaterThanOrEqualTo: query)
-          // .where('STAFF_NAME', isLessThanOrEqualTo: '$query\uf8ff')
-          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Manager')
-          .get();
-      print("lkenbwrknbtrb");
       isLoadingAgents = true;
-
       salesAgentList.clear();
+
+      QuerySnapshot querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Manager')
+          .where('STAFF_ROUTE_ID', arrayContains: routeId)
+          .get();
+
       if (querySnapshot.docs.isNotEmpty) {
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-          salesAgentList.add(Callbackmodel(
-            agentName: data['STAFF_NAME'] ?? '',
-            agentID: doc.id,
-            agentPhone: data['STAFF_PHONE'] ?? '',
-          ));
+          salesAgentList.add(
+            Callbackmodel(
+              agentName: data['STAFF_NAME'] ?? '',
+              agentID: doc.id,
+              agentPhone: data['STAFF_PHONE'] ?? '',
+            ),
+          );
         }
       }
-    }
-    catch (e) {
+    } catch (e) {
+      print("Error fetching Sales Managers: $e");
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error fetching agents: $e')),
       );
-      print(e);
-      print("asdaaa");
+    } finally {
+      isLoadingAgents = false;
     }
-    isLoadingAgents = false;
   }
 
   Future<TicketResult> addCustomerMessageToFirestore({
@@ -9988,6 +10098,15 @@ print(item.phoneOrderDeliveryDate);
   void selectSingleRole(int selectedIndex) {
     for (int i = 0; i < jobRollsList.length; i++) {
       jobRollsList[i].isJobRollSelected = (i == selectedIndex);
+    }
+    notifyListeners();
+  }
+
+  void selectSingleRolePhoneOrder(int selectedIndex) {
+    if (selectedIndex < 0 || selectedIndex >= fetchPhoneOrderJobRolesList.length) return;
+
+    for (int i = 0; i < fetchPhoneOrderJobRolesList.length; i++) {
+      fetchPhoneOrderJobRolesList[i].isJobRollSelected = (i == selectedIndex);
     }
     notifyListeners();
   }

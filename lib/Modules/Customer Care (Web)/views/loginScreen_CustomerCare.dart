@@ -123,17 +123,25 @@ class LoginScreen_CustomerCare extends StatelessWidget {
                               EdgeInsets.symmetric(horizontal: 8, vertical: 16),
                           child: TextFormField(
                             keyboardType: TextInputType.visiblePassword,
+                            obscureText: !log.isPasswordVisible,
                             controller: log.passwordController,
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                                 border: const OutlineInputBorder(
                                   borderSide: BorderSide.none,
                                 ),
-                                suffixIcon: Icon(
-                                  Icons.visibility_off_outlined,
-                                  size: 18,
+                                suffixIcon: IconButton(
+                                  icon: Icon(
+                                    log.isPasswordVisible
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                    size: 18,
+                                  ),
+                                  onPressed: () {
+                                    log.togglePasswordVisible();
+                                  },
                                 ),
                                 labelText: "Password",
-                                labelStyle: TextStyle(
+                                labelStyle: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w400,
                                   color: black454F,

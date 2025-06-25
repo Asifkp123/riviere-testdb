@@ -20,6 +20,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/my_functions.dart';
 import '../../../../GoogleMapLocation/locationPicker.dart';
+import '../../../../GoogleMapLocation/locationPickerWeb.dart';
+import '../../Controllers/mapProvider.dart';
 
 class AddNewCustomerScreen extends StatefulWidget {
   const AddNewCustomerScreen({super.key});
@@ -99,7 +101,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                     },
                     borderRadius: BorderRadius.circular(18),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(18),
                         color: isSelected ? const Color(0xFF3F9DD1) : Colors.white,
@@ -116,18 +118,19 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(
-                            Icons.location_on_rounded,
+                            Icons.location_on_outlined,
                             color: isSelected ? Colors.white : const Color(0xFF545454),
-                            size: 14,
+                            size: 15,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             region.regionName,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w400,
+                            style: GoogleFonts.poppins(
                               color: isSelected ? Colors.white : const Color(0xFF545454),
+                              fontWeight: FontWeight.w400,
+                              fontSize:  13,
                             ),
+
                           ),
                         ],
                       ),
@@ -166,7 +169,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 4),
+            padding: const EdgeInsets.only(left: 4, bottom: 5),
             child: Row(
               children: [
                 Text(
@@ -215,12 +218,16 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                 if (isNumeric)
                   FilteringTextInputFormatter.digitsOnly, // Allow only numbers
               ],
+              style: TextStyle(
+                fontSize: 15,
+                fontFamily: 'Google Poppins',
+              ),
               decoration: InputDecoration(
                 hintText: hint,
                 hintStyle: TextStyle(
                   fontSize: 13,
                   color: Colors.grey[400],
-                  fontFamily: 'Google Popins',
+                  fontFamily: 'Google Poppins',
                 ),
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -912,7 +919,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         const Expanded(
                           child: Center(
                             child: Text(
-                              "New Customer",
+                              "Add Customer",
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
@@ -963,18 +970,25 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                           const Text(
                             "Customer Message",
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: Color(0xFF3F9DD1),
+                              fontFamily: 'Poppins'
                             ),
                           ),
                           const SizedBox(height: 8),
                           TextFormField(
+                            style: const TextStyle(
+                              fontSize: 15,
+                              color: Color(0xFF9B9B9B),
+                                fontFamily: 'Poppins'
+                            ),
                             controller: log.customerMsgController,
                             decoration: const InputDecoration(
-                              hintText: "Type here",
+                              hintText: "Type here...",
                               hintStyle: TextStyle(
-                                fontSize: 12,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
                                 color: Color(0xFF9B9B9B),
                               ),
                               border: InputBorder.none,
@@ -1002,7 +1016,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 text: 'New Customer',
                                 index: 0,
                                 isSelected: tabProvider.selectedIndex == 0,
-                                onTap: () => tabProvider.changeTab(0),
+                                onTap: () => tabProvider.changeTab(0, context),
                               ),
                               const SizedBox(width: 16),
                               _buildTabItem(
@@ -1010,7 +1024,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 text: 'Existing Customer',
                                 index: 1,
                                 isSelected: tabProvider.selectedIndex == 1,
-                                onTap: () => tabProvider.changeTab(1),
+                                onTap: () => tabProvider.changeTab(1, context),
                               ),
                             ],
                           ),
@@ -1036,7 +1050,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           'Customer Type',
                                           style: TextStyle(
                                             fontSize: 12,
-                                            fontWeight: FontWeight.w500,
+                                            fontWeight: FontWeight.w400,
                                             color: Color(0xFF545454),
                                           ),
                                         ),
@@ -1054,12 +1068,20 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   Consumer<CustomerCareWebMainProvider>(builder:
                                       (context, databaseProvider, child) {
                                     return CustomDropdownForAddCustomer(
-                                      showShadow: true,
+                                      showShadow: false,
                                       width: double.infinity,
                                       borderColor: whiteFFFF, borderRadius: 12,
                                       title: 'Customer Type',
                                       showTitle: false,
                                       hintText: 'Customer Type',
+                                      hintTextWeight: FontWeight.w400,
+                                      hintTextSize: 13,
+                                      hintTextColor: Colors.grey[400],
+                                      titleStyle: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w400,
+                                        fontFamily: 'Google Poppins'
+                                      ),
                                       focusNode: _customerFormData
                                           .customerTypeFocusNode,
                                       nextFocusNode:
@@ -1197,18 +1219,17 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 ),
 
                               // Secondary WhatsApp input field (for manual entry if needed)
-
-
-                              _buildFormField(
-                                controller: log.whatsAppNumberController,
-                                label: "WhatsApp Number",
-                                hint: "Enter WhatsApp number",
-                                focusNode:
-                                    _customerFormData.whatsappNumberFocus,
-                                nextFocus: _customerFormData.emailFocus,
-                                keyboardType: TextInputType.phone,
-                                maxLength: 10,
-                              ),
+                              ///dont delete
+                              // _buildFormField(
+                              //   controller: log.whatsAppNumberController,
+                              //   label: "WhatsApp Number",
+                              //   hint: "Enter WhatsApp number",
+                              //   focusNode:
+                              //       _customerFormData.whatsappNumberFocus,
+                              //   nextFocus: _customerFormData.emailFocus,
+                              //   keyboardType: TextInputType.phone,
+                              //   maxLength: 10,
+                              // ),
                               _buildFormField(
                                 controller: log.emailController,
                                 // controller: _customerFormData.emailController,
@@ -1371,7 +1392,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                 fontSize: 12,
                                               ),
                                             ),
-                                            const SizedBox(height: 8),
+                                            const SizedBox(height: 5),
                                             KeyboardAutocompleteTextFieldNew(
                                               hint: 'Loading Locations...',
                                               nextFocusNode: _customerFormData.buildingLocationFocus,
@@ -1401,7 +1422,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                 fontSize: 12,
                                               ),
                                             ),
-                                            const SizedBox(height: 8),
+                                            const SizedBox(height: 5),
                                             KeyboardAutocompleteTextFieldNew(
                                               hint: 'Error loading locations',
                                               nextFocusNode: _customerFormData.buildingLocationFocus,
@@ -1426,7 +1447,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                               fontSize: 12,
                                             ),
                                           ),
-                                          const SizedBox(height: 8),
+                                          const SizedBox(height: 5),
                                           // KeyboardAutocompleteTextFieldNew(
                                           //   hint: 'Select Location',
                                           //   nextFocusNode: _customerFormData.buildingLocationFocus,
@@ -1511,16 +1532,38 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 },
                               ),
                               sizedBoxHT15,
-                              _buildFormField(
-                                controller: log.customerBuildingLocation,
-                                // controller: _customerFormData
-                                //     .buildingLocationController,
-                                label: "Building Location",
-                                hint: "Enter Building Location",
-                                focusNode:
-                                    _customerFormData.buildingLocationFocus,
-                                nextFocus: _customerFormData.streetNameFocus,
-                                isRequired: true,
+                              Consumer<MapProvider>(
+                                builder: (context12,mapPro, child) {
+                                  return _buildFormField(
+                                    controller: log.customerBuildingLocation,
+                                    // controller: _customerFormData
+                                    //     .buildingLocationController,
+                                    label: "Building Location",
+                                    hint: "Enter Building Location",
+                                    focusNode:
+                                        _customerFormData.buildingLocationFocus,
+                                    nextFocus: _customerFormData.streetNameFocus,
+                                    isRequired: true,
+                                    onTap: () async {
+                                      await mapPro.clearMapControllers();
+                                      callNext(
+                                        DetailedMapWebScreen(
+                                          onLocationPicked: (LatLng location, String address) {
+                                            print('Picked location: $location, Address: $address 11111111111111111111111111111111111');
+                                            // Optionally, you can update your UI or state here with the picked location
+                                            log.customerBuildingLocation.text = mapPro.selectedLocation != null
+                                                ? ' ${mapPro.address}'
+                                                : 'No location selected';
+                                            FocusScope.of(context).requestFocus(_customerFormData.streetNameFocus);
+                                          },
+                                        ),
+                                        context,
+                                      );
+                                    },
+                                    readOnly: true,
+
+                                  );
+                                }
                               ),
                               // Consumer<CustomerCareWebMainProvider>(
                               //     builder: (context12,provider,child) {
@@ -1745,7 +1788,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                               isNumeric: true),
                                         ],
                                       )
-                                    : const SizedBox();
+                                    : const SizedBox.shrink();
                               }),
                               // Row(
                               //   children: [
@@ -1892,14 +1935,14 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                 style: GoogleFonts.poppins(
                                                   textStyle: TextStyle(
                                                     color: Color(0xFF545454), // grey5454
-                                                    fontSize: 13, // font13
+                                                    fontSize: 12, // font13
                                                     fontWeight: FontWeight.w400, // wt400
                                                   ),
                                                 ),
                                               );
                                             },
                                           ),
-                                          sizedBoxHT10,
+                                          sizedBoxHT8,
                                           Consumer<CustomerCareWebMainProvider>(
                                             builder: (context, pro, child) {
                                               print("Bottle Price updated: ${pro.bottlePriceController.text}");
@@ -1908,7 +1951,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                 style: GoogleFonts.poppins(
                                                   textStyle: TextStyle(
                                                     color: Color(0xFF000000), // black0000
-                                                    fontSize: 13, // font13
+                                                    fontSize: 14.5, // font13
                                                     fontWeight: FontWeight.w400, // wt400
                                                   ),
                                                 ),
@@ -2175,13 +2218,13 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(12),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.04),
-                                      blurRadius: 4,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
+                                  // boxShadow: [
+                                  //   BoxShadow(
+                                  //     color: Colors.black.withOpacity(0.04),
+                                  //     blurRadius: 4,
+                                  //     offset: const Offset(0, 2),
+                                  //   ),
+                                  // ],
                                 ),
                                 child: Row(
                                   mainAxisAlignment:
@@ -3252,20 +3295,23 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        offset: const Offset(0, 4),
-                        blurRadius: 8,
-                        spreadRadius: -1,
-                      ),
-                    ],
+                    // boxShadow: [
+                    //   BoxShadow(
+                    //     color: Colors.black.withOpacity(0.1),
+                    //     offset: const Offset(0, 4),
+                    //     blurRadius: 8,
+                    //     spreadRadius: -1,
+                    //   ),
+                    // ],
                   ),
                   child: TextFormField(
                     controller: controller,
                     focusNode: focusNode,
                     keyboardType: TextInputType.phone,
-                    inputFormatters: [LengthLimitingTextInputFormatter(10)],
+                    inputFormatters: [
+                      LengthLimitingTextInputFormatter(10),
+                      FilteringTextInputFormatter.digitsOnly,
+                    ],
                     onChanged: (value) {
                       setState(() {
                         if (controller == _whatsappController && value.isNotEmpty) {
@@ -3273,8 +3319,19 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
                         }
                       });
                     },
+                    style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w400,
+                        fontFamily: 'Google Poppins'
+                    ),
                     decoration: InputDecoration(
+                      hoverColor: Colors.white,
                       hintText: hint,
+                      hintStyle: TextStyle(
+                        fontSize: 13,
+                        color: Colors.grey[400],
+                        fontFamily: 'Google Poppins',
+                      ),
                       suffixIcon: controller.text.isNotEmpty
                           ? IconButton(
                         icon: const Icon(Icons.close),
@@ -3352,6 +3409,7 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (!canAddMoreWhatsApp)
               Row(
                 children: [
                   const Text(
@@ -3380,11 +3438,12 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
                     ),
                 ],
               ),
-              const SizedBox(height: 4),
+              if (!canAddMoreWhatsApp)
+              const SizedBox(height: 5),
               if (canAddMoreWhatsApp)
                 _buildFormField(
                   controller: _whatsappController,
-                  label: '',
+                  label: 'WhatsApp Number',
                   hint: 'Enter separate WhatsApp number',
                   focusNode: _whatsappFocus,
                   onAddPressed: _addWhatsappNumber,

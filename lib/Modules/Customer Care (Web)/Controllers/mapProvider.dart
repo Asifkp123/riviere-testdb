@@ -35,6 +35,13 @@ class MapProvider with ChangeNotifier {
     _initializeMap();
   }
 
+   clearMapControllers(){
+    _selectedLocation = null;
+    _address = '';
+    _searchController.clear();
+    notifyListeners();
+  }
+
   Future<void> _initializeMap() async {
     if (kIsWeb) {
       await Future.delayed(const Duration(seconds: 2));
