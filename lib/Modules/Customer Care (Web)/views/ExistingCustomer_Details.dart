@@ -303,6 +303,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                     InkWell(
                                       onTap: () {
                                         // admin. clearselectedProducts();
+                                        // admin. clearselectedProducts();
                                         // admin.getAllProducts();
                                         admin.fetchPhoneOrderJobRoles();
 
@@ -310,7 +311,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         callNext(
 
                                             PhoneOrderPage_CustomerCareWeb(region:value123.selectedCustomerRegion,
-                                              cusID: value123.selectedCustomerID,docID: "",isEdit: false,),
+                                              cusID: value123.selectedCustomerID,docID: "",isEdit: false, routeId: value123.selectedCustomerRouteId,),
                                             context);
                                       },
                                       child: Container(
