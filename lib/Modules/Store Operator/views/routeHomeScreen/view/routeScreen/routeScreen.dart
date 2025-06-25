@@ -36,18 +36,7 @@ class RoutePendingScreen extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-    final routeNumber =
-        ModalRoute.of(context)?.settings.arguments as String? ?? "";
-
-    // WidgetsBinding.instance.addPostFrameCallback((_)async {
-    //   final provider =
-    //       Provider.of<DbProviderForStoreOperator>(context, listen: false);
-    //   if (!provider.dataInitializedForRoute) {
-    //     provider.setDataInitializedForRoute(true);
-    //     provider.notifyListeners();
-    //   }
-    // });
-
+    final routeNumber = ModalRoute.of(context)?.settings.arguments as String? ?? "";
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     List<String> PetBottlesImages = [
@@ -560,7 +549,7 @@ class RoutePendingScreen extends StatelessWidget {
                         provider.resetSelections();
                         provider.clearAllControllers();
                         provider.selectStaffType("Route");
-                        provider.setSelectedRoute(routeNumber);
+                        provider.setSelectedRoute(routeNumber,routeid);
                         Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -570,6 +559,7 @@ class RoutePendingScreen extends StatelessWidget {
                                 addedById: addedById,
                                 addedByPhone: addedByPhone,
                                 routeNumber: routeNumber,
+                                    routeId: routeid,
                               ),
                             ));
                       }),
