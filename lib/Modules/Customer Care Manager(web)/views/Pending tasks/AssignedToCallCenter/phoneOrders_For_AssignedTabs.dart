@@ -2147,6 +2147,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                             val2.updatePhoneOrder(activity);
                                                             val3.selectedCustomerRegion = activity.customerRegion;
                                                             val3.selectedCustomerID = activity.customerId;
+                                                            val3.selectedCustomerRouteId = activity.customerRoute;
                                                             var customers = await val2.fetchCustomerDetails(activity.customerMainPhoneNumber);
                                                             callNext(
                                                               PhoneOrderPage_CustomerCareWeb(
@@ -2154,6 +2155,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                 cusID: activity.customerId,
                                                                 docID: activity.id,
                                                                 isEdit: true,
+                                                            routeId: activity.customerRoute,
                                                               ),
                                                               context,
                                                             );

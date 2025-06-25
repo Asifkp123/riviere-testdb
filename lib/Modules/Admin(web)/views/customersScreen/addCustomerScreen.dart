@@ -53,6 +53,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
       final mainProvider = Provider.of<MainProvider>(context, listen: false);
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        print("feeeeeeeeeeeeeee");
         print(
             "DEBUG: Initializing edit mode, region: ${widget.existingCustomer!.region}, route: ${widget.existingCustomer!.routeNumber}");
         // Update provider state

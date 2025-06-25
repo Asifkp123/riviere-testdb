@@ -168,7 +168,7 @@ class _ActivitiesCustomTabCareWebState
                                     prefixIcon: const Icon(Icons.search, color: Colors.grey, size: 20),
                                     hintText: "Search Customer Name , Id",
                                     hintStyle: GoogleFonts.poppins(
-                                    color: Colors.black,
+                                    color: const Color(0xFF545454),
                                     fontWeight: FontWeight.w500,
                                     fontSize: width/125,
                                   ),
@@ -308,7 +308,7 @@ class _ActivitiesCustomTabCareWebState
                                             : " Date ",
                                         style: TextStyle(
                                           fontSize: 14,
-                                          color: carePro.fromDate != null && carePro.toDate != null ? Colors.black : Colors.black,
+                                          color: carePro.fromDate != null && carePro.toDate != null ? Colors.black : const Color(0xFF545454),
                                         ),
                                       ),
                                     ],
@@ -366,7 +366,7 @@ class _ActivitiesCustomTabCareWebState
                                               child: Text(
                                                 item,
                                                 style: GoogleFonts.poppins(
-                                                  color: carePro.selectedWeek == " Week" ? Colors.black : Colors.black,
+                                                  color: carePro.selectedWeek == "Select Week" ? const Color(0xFF545454) : Colors.black,
                                                   fontWeight: FontWeight.w500,
                                                   fontSize: width / 125,
                                                 ),
@@ -425,13 +425,18 @@ class _ActivitiesCustomTabCareWebState
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
-                                                Text(item, style: TextStyle(fontSize: width / 125, color: Colors.black)),
+                                                Text(item, style: TextStyle(fontSize: width / 125,
+                                                    color:  Colors.black
+                                                )),
                                                 const Divider(color: clF2F2F2, thickness: 1),
                                               ],
                                             ),
                                           );
                                         }).toList(),
                                         value: carePro.selectedActivityMonth,
+                                        style: GoogleFonts.poppins(
+                                          color: carePro.selectedActivityMonth =="Select Month" ? const Color(0xFF545454):Colors.black
+                                        ),
                                         onChanged: (value) {
                                           carePro.selectMonth(value);
                                           carePro.monthClear();
@@ -461,7 +466,7 @@ class _ActivitiesCustomTabCareWebState
                                               child: Text(
                                                 item,
                                                 style: GoogleFonts.poppins(
-                                                  color: carePro.selectedActivityMonth == "Select Month" ? Colors.black : Colors.black,
+                                                  color: carePro.selectedActivityMonth == "Select Month" ? const Color(0xFF545454) : Colors.black,
                                                   fontWeight: FontWeight.w500,
                                                   fontSize: width / 125,
                                                 ),
@@ -787,7 +792,7 @@ class _IconDropDownState extends State<IconDropDown> {
             fontWeight: wt400,
             color: Colors.black,
           ),
-          icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
+          icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black,size: 18,),
           isExpanded: true,
           items: [
             DropdownMenuItem<int>(

@@ -11,7 +11,9 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../newConnectionScreen.dart';
+import 'editPendingTasks.dart';
 import 'loadMoreForPendingTask.dart';
 
 
@@ -673,8 +675,8 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                         children: [
                           Flexible(
                             fit: FlexFit.tight,
-                            child: Consumer<MainProvider>(
-                                builder: (context, val, child) {
+                            child: Consumer2<MainProvider,CustomerCareWebMainProvider>(
+                                builder: (context, val,value, child) {
                                   return SingleChildScrollView(
                                     scrollDirection: Axis.horizontal,
                                     child: Column(
@@ -920,6 +922,21 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                                                   ],
                                                 ),
                                               ),
+                                              SizedBox(
+                                                width: width / 9,
+                                                child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      "",
+                                                      style: GoogleFonts.poppins(
+                                                        color: Colors.black,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize:  width/ 120,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
                                               Scrollbar(
                                                 controller: verticalScrollCT,
                                                 scrollbarOrientation:
@@ -1018,6 +1035,7 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                                                           17:FixedColumnWidth(width/10),
                                                           18:FixedColumnWidth(width/10),
                                                           19:FixedColumnWidth(width/9),
+                                                          20:FixedColumnWidth(width/9),
                                                         },
                                                         children:List.generate(tValue.pendingTaskList.length, (index) {
                                                           var activity=tValue.pendingTaskList[index];
@@ -1067,6 +1085,41 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                                                                       ),
                                                                       child: Center(
                                                                           child: Text_Widget(text: activity.customerStatus, fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              TableCell(
+                                                                child: Container(
+                                                                  alignment: Alignment.centerLeft,
+                                                                  height: height / 15,
+                                                                  child: InkWell(
+                                                                    onTap: () {
+                                                                      value.fetchDataForEdit(context,activity.id);
+                                                                      print(activity.id+"trestttttttttt");
+                                                                      value.fetchBottlePriceCalculation(value.bottlePriceController.text);
+
+
+                                                                      Navigator.push(
+                                                                        context,
+                                                                        MaterialPageRoute(
+                                                                          builder: (context) =>  CustomerFormScreen(id: activity.id,from: "New Connection",isEditing: true,
+                                                                              existingMobileNumbers: value.fetchedMobileNumbers,
+                                                                              existingWhatsAppIndexes: {}, // First mobile number is WhatsApp
+                                                                              existingManualWhatsApp:value.fetchedWhatsAppNumbers),
+                                                                        ),
+                                                                      );
+                                                                    },
+                                                                    child: Container(
+                                                                      width: width/18,
+                                                                      height: height/26,
+                                                                      decoration: BoxDecoration(
+                                                                        color:activity.customerStatus.trim().toLowerCase() == "resolved" ?   webFC7:webBC8,
+                                                                        borderRadius: BorderRadius.circular(12),
+                                                                      ),
+                                                                      child: Center(
+                                                                          child: Text_Widget(text: "Edit", fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
                                                                       ),
                                                                     ),
                                                                   ),
