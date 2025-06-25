@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasksProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
 
@@ -11,8 +12,12 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Admin(web)/views/customersScreen/addCustomerScreen.dart';
 import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
+import '../../Widgets/showDialogs/ExistingCustomer_showDialog.dart';
+import '../../Widgets/showDialogs/NewCustomer_showDialog.dart';
+import 'editPendingTasks.dart';
 import 'loadMoreForPendingTask.dart';
 
 
@@ -705,8 +710,8 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                         children: [
                           Flexible(
                             fit: FlexFit.tight,
-                            child: Consumer<MainProvider>(
-                                builder: (context, val, child) {
+                            child: Consumer2<MainProvider,CustomerCareWebMainProvider>(
+                                builder: (context, val,value, child) {
                                   return SingleChildScrollView(
                                     scrollDirection: Axis.horizontal,
                                     child: Column(
@@ -990,6 +995,21 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                                                   ],
                                                 ),
                                               ),
+                                              SizedBox(
+                                                width: width / 10,
+                                                child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      "",
+                                                      style: GoogleFonts.poppins(
+                                                        color: Colors.black,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize: width/ 120,
+                                                      ),
+                                                    ),
+                                                  ]
+                                                ),
+                                              ),
                                               Scrollbar(
                                                 controller: verticalScrollCT,
                                                 scrollbarOrientation:
@@ -1036,6 +1056,7 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                                                     17:FixedColumnWidth(width/10),
                                                     18:FixedColumnWidth(width/10),
                                                     19:FixedColumnWidth(width/10),
+                                                    20:FixedColumnWidth(width/10),
                                                   },
                                                   children:List.generate(tValue.pendingTaskList.length, (index) {
                                                     var activity=tValue.pendingTaskList[index];
@@ -1091,6 +1112,38 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                                                               ),
                                                               child: Center(
                                                                   child: Text_Widget(text:index==1||index==2? "Pending":"Completed", fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        TableCell(
+                                                          child: Container(
+                                                            alignment: Alignment.centerLeft,
+                                                            height: height / 15,
+                                                            child: InkWell(
+                                                              onTap: (){
+                                                                value.fetchDataForEdit(context,activity.id);
+                                                                value.fetchBottlePriceCalculation(value.bottlePriceController.text);
+
+
+                                                                  Navigator.push(
+                                                                    context,
+                                                                    MaterialPageRoute(
+                                                                      builder: (context) =>  CustomerFormScreen(id: activity.id,from: "Existing",),
+                                                                    ),
+                                                                  );
+
+                                                              },
+                                                              child: Container(
+                                                                width: width/18,
+                                                                height: height/26,
+                                                                decoration: BoxDecoration(
+                                                                  color:webFC7,
+                                                                  borderRadius: BorderRadius.circular(12),
+                                                                ),
+                                                                child: Center(
+                                                                    child: Text_Widget(text:"Edit", fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
+                                                                ),
                                                               ),
                                                             ),
                                                           ),

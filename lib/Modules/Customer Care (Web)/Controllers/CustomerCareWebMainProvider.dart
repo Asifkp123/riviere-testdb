@@ -10301,5 +10301,111 @@ String paymentType='';
 
   }
 
+  Future<void> fetchDataForEdit(BuildContext context, String documentId) async {
+    try {
+      // Fetch document from CUSTOMER_CARE_PENDING_TASKS collection
+      DocumentSnapshot doc = await db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .doc(documentId)
+          .get();
+
+      if (doc.exists) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        // Set controller values from fetched data
+        weeklyConsumptionController.text = data["WEEKLY_CONSUMPTION"] ?? "";
+        bottlePriceController.text = data["CUSTOMER_PRICE"] ?? "";
+        customerNameController.text = data["CUSTOMER_NAME"] ?? "";
+        remarkController.text = data["REMARKS"] ?? "";
+        customerBuildingLocation.text = data["BUILDING_LOCATION"] ?? "";
+        streetNameController.text = data["STREET_NAME"] ?? "";
+        mainRoadController.text = data["MAIN_ROAD"] ?? "";
+        landMarkController.text = data["LAND_MARK"] ?? "";
+        buildingNumberController.text = data["BUILDING_NUMBER"] ?? "";
+        floorController.text = data["FLOOR"] ?? "";
+        roomController.text = data["ROOM_NUMBER"] ?? "";
+
+        final route = data["ROUTE_NUMBER"]; // Ensure this matches your field name
+        if (route != null && route is String) {
+        setRouteSelection(route);
+        }
+        final location = data["LOCATION"]; // <-- field name in Firestore
+        if (location != null && location is String) {
+
+          setLocationSelection(location);
+        }
+        final buildingName = data["BUILDING_NAME"];
+        if (buildingName != null && buildingName is String) {
+          setBuildingNameSelection(buildingName);
+
+          // 🔹 Optional: Set building ID if mapping is available
+          final buildingId = buildingIdMap[buildingName] ?? "";
+          setBuildingId(buildingId);
+        }
+        final bottleMap = data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>?;
+
+        if (bottleMap != null) {
+          // Example local variables/controllers you should set
+          _bottleCountNewForm = bottleMap["DEPOSIT"] ?? 0;
+
+          bottlePriceController.text =
+          (bottleMap["DEPOSIT_PRICE"] != null && _bottleCountNewForm != 0)
+              ? (double.parse(bottleMap["DEPOSIT_PRICE"].toString()) / _bottleCountNewForm).toStringAsFixed(2)
+              : "";
+
+          fiveGallonFacilityController.text =
+              (bottleMap["FACILITY"] ?? "").toString();
+
+          fiveGallonDepositController.text =
+              ((bottleMap["TOTAL_COUNT"] ?? 0) -
+                  (_bottleCountNewForm.toDouble()) -
+                  (double.tryParse(fiveGallonFacilityController.text) ?? 0))
+                  .toString();
+        }
+        final facilityProducts = data["PRODUCTS"] as Map<String, dynamic>?;
+        if (facilityProducts != null && facilityProducts.containsKey("Mini Water Dispenser")) {
+          final miniDispenser = facilityProducts["Mini Water Dispenser"] as Map<String, dynamic>;
+          final quantity = miniDispenser["QUANTITY"] ?? 0;
+          miniDispenserFacilityController.text = quantity.toString();
+        }
+        final dnd = data["DND_STATUS"]; // Replace with actual Firestore field name
+        if (dnd != null && (dnd == "yes" || dnd == "no")) {
+          toggleDND(dnd);
+        }
+        print("Data fetched successfully for edit");
+      } else {
+        print("Document does not exist");
+      }
+    } catch (e) {
+      print("Error fetching data: $e");
+    }
+  }
+
+  Future<bool> submitData(String documentId) async {
+    print(documentId+"dfkjnvkjfd");
+    try {
+      Map<String, dynamic> map = {};
+
+      // Set values from controllers to map
+      map["CALL_TYPE"] = "EXISTING CUSTOMER";
+      map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
+      map["CUSTOMER_NAME"] = customerNameController.text;
+
+      // Save to Firestore with merge option
+      await db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .doc(documentId)
+          .set(map, SetOptions(merge: true));
+
+      print("Data submitted successfully");
+      return true;
+    } catch (e) {
+      print("Error submitting data: $e");
+      return false;
+    }
+  }
+
+
+
 
 }

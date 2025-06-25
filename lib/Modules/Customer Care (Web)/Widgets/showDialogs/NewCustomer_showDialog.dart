@@ -456,7 +456,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                   //           selection;
                   //     },
                   //   );
-                  // }),
+                  // }),u
                   sizedBoxHT10,
                   buildTextField(
                       currentWeeklyConsumptionController,

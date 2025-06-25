@@ -29,6 +29,7 @@ class AddNewCustomerScreen extends StatefulWidget {
 }
 
 class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
+
   // Form keys and validation
   final _formKey = GlobalKey<FormState>();
   final _customerFormData = CustomerFormData();
@@ -47,6 +48,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   @override
   void initState() {
     super.initState();
+
     // When same as WhatsApp is checked, sync the numbers
     _customerFormData.mobileNumberController.addListener(() {
       if (_sameAsWhatsapp) {
@@ -1018,6 +1020,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                       },
                     ),
                     // Form fields in two columns
+
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
