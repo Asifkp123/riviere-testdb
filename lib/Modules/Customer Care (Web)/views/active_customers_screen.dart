@@ -126,13 +126,14 @@ class ActiveCustomersScreen extends StatelessWidget {
                                   if (args.value is PickerDateRange) {
 
 
-                                    provider.setActivityAllDate(args);
+                                    // provider.setActivityAllDate(args);
+                                    provider.setActiveCusJoinedAllDate(args);
 
 
 
                                   }
                                 },
-                                initialSelectedRange: PickerDateRange(provider.fromDate, provider.toDate),
+                                initialSelectedRange: PickerDateRange(provider.selectedFromDate, provider.selectedToDate),
                               ),
                             ),
                             actions: [
@@ -142,7 +143,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                               ),
                               TextButton(
                                 onPressed: () {
-                                  provider.setActivityAllDateClear();
+                                  provider.setActiveCusJoinedAllDateClear();
                                 },
                                 child: const Text("Clear"),
                               ),
@@ -162,12 +163,12 @@ class ActiveCustomersScreen extends StatelessWidget {
                             const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
                             const SizedBox(width: 5),
                             Text(
-                              provider.fromDate != null && provider.toDate != null
-                                  ? "${provider.fromDate!.day}/${provider.fromDate!.month}/${provider.fromDate!.year} - ${provider.toDate!.day}/${provider.toDate!.month}/${provider.toDate!.year}"
+                              provider.selectedFromDate != null && provider.selectedToDate != null
+                                  ? "${provider.selectedFromDate!.day}/${provider.selectedFromDate!.month}/${provider.selectedFromDate!.year} - ${provider.selectedToDate!.day}/${provider.selectedToDate!.month}/${provider.selectedToDate!.year}"
                                   : "Select Date Range",
                               style: TextStyle(
                                 fontSize: 14,
-                                color: provider.fromDate != null && provider.toDate != null ? Colors.black : Colors.grey,
+                                color: provider.selectedFromDate != null && provider.selectedToDate != null ? Colors.black : Colors.grey,
                               ),
                             ),
                           ],

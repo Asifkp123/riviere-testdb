@@ -25,6 +25,7 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../../../Constants/myAlerts.dart';
 import '../../../../../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../../../Salesman/controllers/serviceAgreementController.dart';
@@ -132,14 +133,13 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                   if(salesmanPro.extraFiveGallonDepositQty!=0|| salesmanPro.extraFiveGallonFacilityQty!=0||
                                  salesmanPro.getSelectedExtraAgreementItems().any((e) => e.isSelected&&e.salesCount!=0)){
                                     if (!hasValidationErrors) {
-                      bool isStockSufficient = await salesExPro.checkExtraAgreementStockAndShowAlert(context);
-                                         if (isStockSufficient) {
-                                           if (authPro.fixedOtpList.contains("9048521267")){
-                                             callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267", customerDetailsModel: customerData, fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
-                                           }else{
-                                             salesmanPro.sendOTPForAgreement(context,customerData.customerPhone,'New',customerData,fromWhere,phoneOrderId);
-                                           }
-                                         }
+                      // bool isStockSufficient = await salesExPro.checkExtraAgreementStockAndShowAlert(context);
+                                      if (authPro.fixedOtpList.contains("9048521267")){
+                                        callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267", customerDetailsModel: customerData, fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
+                                      }else{
+                                        salesmanPro.sendOTPForAgreement(context,customerData.customerPhone,'New',customerData,fromWhere,phoneOrderId);
+                                      }
+
                                     }
                                   }else{
                                     salesExPro.showSnackbar(context, "Please add the extra agreement count");

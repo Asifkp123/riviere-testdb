@@ -203,21 +203,22 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                             ),
                                           ),
                                           sizedBoxHT5,
+
                                           Text(
                                             'Invoice No          : ${customerData.route}_$billId',
-                                            style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
+                                            style: const TextStyle(fontWeight: FontWeight.w500,fontSize: 10),
                                           ),
                                           Consumer<SalesManProvider>(
                                               builder: (context34,salesmanPro,child) {
                                               return Text(
                                                 'Payment Mode  : ${salesmanPro.selectedPaymentTypes.join(", ")}',
-                                                style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
+                                                style: const TextStyle(fontWeight: FontWeight.w500,fontSize: 10),
                                               );
                                             }
                                           ),
                                           Text(
                                             'Date & Time       : ${outputDateTimeInvoiceFormat.format(DateTime.now())}',
-                                            style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
+                                            style: const TextStyle(fontWeight: FontWeight.w500,fontSize: 10),
                                           ),
                                         ],
                                       );
