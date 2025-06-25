@@ -52,7 +52,7 @@ void showSnackbar(BuildContext context, String message) {
   messenger.clearSnackBars();
   messenger.showSnackBar(
     SnackBar(
-      content: Text(message),
+      content: Center(child: Text(message)),
       backgroundColor: Colors.red,
       duration: const Duration(seconds: 2),
     ),
