@@ -91,7 +91,7 @@ class appbarWithblue extends StatelessWidget {
                                     activityLogPro.getUserName();
                                     carePro.getGreetingMessage();
 
-                                    callNext(
+                                    callNextReplacement(
                                       ExistingCustomer_Details(
                                         customer: activityLogPro.selectedCustomerID,
                                         region: activityLogPro.selectedCustomerRegion,
