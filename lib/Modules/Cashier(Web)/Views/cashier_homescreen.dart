@@ -146,9 +146,23 @@ class CashierHomeScreen extends StatelessWidget {
                     children: [
                       Row(
                         children: [
+                          Consumer<CashierProvider>(
+                              builder: (context25,cashierPro,child) {
+                                return Text(' STATUS : ${cashierPro.dialyClosingStatus}'
+                                  ,
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                );
+                              }
+                          ),
+                          SizedBox(width: 10,),
                           SizedBox(
+                            // color: Colors.red,
                             height: 50,
-                            width: width * 0.75,
+                            width: width * 0.7,
                             child: Consumer<CashierProvider>(
                               builder: (context98, cashierPro, child) {
                                 return StreamBuilder<List<SearchTabsModel>>(

@@ -340,6 +340,9 @@ String userId;
                                 else {
                                   String queryId = "QUERY${DateTime.now().millisecondsSinceEpoch}";
                                   String selectedRoute = matchingRoute.isNotEmpty ? matchingRoute : item.routeNumber.first;
+                                  cashierPro.fetchDialyClosingStatus(regionId,selectedRoute);
+                                  print(' KFJEFKER F '+selectedRoute);
+
                                   // await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
                                   await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, selectedRoute);
                                   if (cashierPro.searchedSalesMansList.isNotEmpty) {

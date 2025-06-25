@@ -2227,4 +2227,43 @@ clearPreviousSearchTabs(String cashierId) async {
     calculateTotals();
     notifyListeners();
   }
+
+
+  String dialyClosingStatus='';
+  Future<void> fetchDialyClosingStatus(String regionID, String routeNumber) async {
+    DateTime today = DateTime.now();
+    DateTime startOfDay = DateTime(today.year, today.month, today.day, 0, 0, 0);
+    DateTime endOfDay = DateTime(today.year, today.month, today.day, 23, 59, 59);
+
+    print('RegionID: $regionID');
+    print('RouteNumber: $routeNumber');
+    print('Start: $startOfDay');
+    print('End: $endOfDay');
+
+    final querySnapshot = await FirebaseFirestore.instance
+        .collection('DAILY_CLOSING')
+        .where('ADDED_BY_REGION_ID', isEqualTo: regionID)
+        .where('ADDED_ROUTE_NUMBER', isEqualTo: routeNumber)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
+        .get();
+
+    print("Documents found: ${querySnapshot.docs.length}");
+
+    if (querySnapshot.docs.isNotEmpty) {
+      final doc = querySnapshot.docs.first;
+
+      print(' ERJKKERFRE '); // You should see this if it finds something
+      final status = doc['STATUS'];
+      dialyClosingStatus=status;
+      notifyListeners();
+      print('Status: $status');
+    } else {
+      print('No matching daily closing record found');
+    }
+  }
+
+
+
+
 }
