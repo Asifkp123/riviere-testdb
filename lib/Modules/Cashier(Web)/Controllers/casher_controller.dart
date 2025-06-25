@@ -446,6 +446,7 @@ print("route  "+route );
       return;
     }
 
+    print(regionId+' FKERJFKERF ');
     Set<String> addedDocumentIds = {};
     final querySnapshot;
     if (selectedSearchFilter != "ROUTE") {
@@ -2230,36 +2231,55 @@ clearPreviousSearchTabs(String cashierId) async {
 
 
   String dialyClosingStatus='';
-  Future<void> fetchDialyClosingStatus(String regionID, String routeNumber) async {
+  Future<void> fetchDailyClosingStatusUnified({
+    required String regionID,
+    required String from, // 'ROUTE' or 'EXECUTIVE'
+    required String id,   // routeNumber or executiveID based on `from`
+  }) async {
     DateTime today = DateTime.now();
     DateTime startOfDay = DateTime(today.year, today.month, today.day, 0, 0, 0);
-    DateTime endOfDay = DateTime(today.year, today.month, today.day, 23, 59, 59);
+    DateTime endOfDay = DateTime(
+        today.year, today.month, today.day, 23, 59, 59);
 
     print('RegionID: $regionID');
-    print('RouteNumber: $routeNumber');
+    print('From: $from');
+    print('ID: $id');
     print('Start: $startOfDay');
     print('End: $endOfDay');
 
-    final querySnapshot = await FirebaseFirestore.instance
-        .collection('DAILY_CLOSING')
-        .where('ADDED_BY_REGION_ID', isEqualTo: regionID)
-        .where('ADDED_ROUTE_NUMBER', isEqualTo: routeNumber)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
-        .get();
+    try {
+      Query query = FirebaseFirestore.instance
+          .collection('DAILY_CLOSING')
+          .where('CLOSED_BY_REGION_ID', isEqualTo: regionID)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay);
 
-    print("Documents found: ${querySnapshot.docs.length}");
+      // Apply the condition based on the 'from' type
+      if (from == 'ROUTE') {
+        query = query.where('ADDED_ROUTE_NUMBER', isEqualTo: id);
+      } else if (from == 'EXECUTIVE') {
+        query = query.where('APPROVED_BY_ID', isEqualTo: id);
+      } else {
+        print('Invalid "from" value: $from');
+        return;
+      }
 
-    if (querySnapshot.docs.isNotEmpty) {
-      final doc = querySnapshot.docs.first;
+      final querySnapshot = await query.get();
+      print("Documents found: ${querySnapshot.docs.length}");
 
-      print(' ERJKKERFRE '); // You should see this if it finds something
-      final status = doc['STATUS'];
-      dialyClosingStatus=status;
-      notifyListeners();
-      print('Status: $status');
-    } else {
-      print('No matching daily closing record found');
+      if (querySnapshot.docs.isNotEmpty) {
+        final doc = querySnapshot.docs.first;
+        final status = doc['STATUS'];
+        dialyClosingStatus = status;
+        notifyListeners();
+        print(' ERJKKERFRE ');
+        print('Status: $status');
+      } else {
+        print('No matching daily closing record found');
+      }
+    }
+    catch (e) {
+      print(e.toString() + ' IJFEERF ');
     }
   }
 
