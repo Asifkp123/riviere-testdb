@@ -96,10 +96,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
 
                   ),
                 ),
-
-
                 sizedBoxHT10,
-
                 Container(
                   width: 860,
                   padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
