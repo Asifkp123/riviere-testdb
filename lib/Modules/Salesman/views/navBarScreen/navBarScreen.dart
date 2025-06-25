@@ -199,7 +199,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                         String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                         salesmanPro.updateHomeDate(formattedDate,day);
-                        salesmanPro.fetchRequiredBottlesForPendingBuilding(firstDate,endDate,route!,section!);
+                        salesmanPro.fetchPendingSaleBuildings(firstDate,endDate,route!,section!);
                         break;
                         case "Completed":
                           final prefs = await SharedPreferences.getInstance();
@@ -214,7 +214,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                           String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                           salesmanPro.updateHomeDate(formattedDate,day);
-                          salesmanPro.fetchRequiredBottlesForCompleteBuilding(firstDate,endDate,route!,section!);
+                          salesmanPro.fetchCompletedSaleBuildings(firstDate,endDate,route!,section!);
                         break;
                         case "Cancelled":
                           final prefs = await SharedPreferences.getInstance();
@@ -229,7 +229,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                           String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                           salesmanPro.updateHomeDate(formattedDate,day);
-                          await salesmanPro.fetchCancelledForBuilding(firstDate, endDate,route!,section!);
+                          await salesmanPro.fetchCancelledSaleBuilding(firstDate, endDate,route!,section!);
                         break;
 
                     }
@@ -507,7 +507,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                           const Duration(hours: 23, seconds: 59, minutes: 59));
                       salesManPro.updateHomeDate(
                           DateFormat('E,dd MMM').format(day), day);
-                      salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate, endDate,route,section!);
+                      salesManPro.fetchPendingSaleBuildings(firstDate, endDate,route,section!);
                       break;
                     case 1:
                       DateTime day = DateTime.now();

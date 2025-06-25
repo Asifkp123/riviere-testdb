@@ -67,19 +67,19 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                             salesManPro.buildingSearchClear();
                                             switch(homeProvider.selectedStatusCategory){
                                               case "Pending":
-                                                await salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate, endDate,route,section!);
+                                                await salesManPro.fetchPendingSaleBuildings(firstDate, endDate,route,section!);
                                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   salesManPro.collapseAllBuildings();
                                                 }
                                                 break;
                                               case "Completed":
-                                                await salesManPro.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate,route,section!);
+                                                await salesManPro.fetchCompletedSaleBuildings(firstDate, endDate,route,section!);
                                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   salesManPro.collapseAllBuildings();
                                                 }
                                                 break;
                                               default:
-                                                await salesManPro.fetchCancelledForBuilding(firstDate, endDate,route,section!);
+                                                await salesManPro.fetchCancelledSaleBuilding(firstDate, endDate,route,section!);
                                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   salesManPro.collapseAllBuildings();
                                                 }

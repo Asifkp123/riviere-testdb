@@ -58,7 +58,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "ENQUIRY_ID": "EN$timestamp",
         "CUSTOMER_ID": "CT$timestamp",
         "CUSTOMER_NAME": customerNames[i],
-        "CUSTOMER_PHONE": "12345678${i.toString().padLeft(2, '0')}",
+        "CUSTOMER_PHONE": "12595678${i.toString().padLeft(2, '0')}",
         "EMAIL": "user$i@example.com",
         "BACHELOR": i % 2 == 0 ? "YES" : "NO",
         "SECTION": i % 2 == 0 ? "Section A" : "Section B",
@@ -80,7 +80,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "CUSTOMER_PRICE": 6.5,
         "LOCATION": i % 2 == 0 ? "Downtown" : "Uptown",
         "REMARKS": i % 3 == 0 ? "Existing customer" : "New customer",
-        "DELIVERY_DAY": "Tuesday",
+        "DELIVERY_DAY": "Wednesday",
         // "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Thursday", "Saturday","Sunday"][i % 5],
         "CUSTOMER_CATEGORY": ["Residence Customer", "Watchman", "Corporate Customer", "Shop"][i % 4], // Fixed index
 

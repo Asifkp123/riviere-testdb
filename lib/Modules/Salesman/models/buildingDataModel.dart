@@ -32,7 +32,6 @@ class BuildingsData {
 
     Map<String, Building> buildings = {};
     organizedData.forEach((buildingName, floorsMap) {
-      print("dchbhcbshubucbusbu $buildingName");
       Map<String, Floor> floors = {};
       floorsMap.forEach((floorName, floorEnquiries) {
         floors[floorName] = Floor(
@@ -66,7 +65,7 @@ class BuildingsData {
   /// Returns a sorted list of buildings.
   List<Building> get buildingsList {
     final list = buildings.values.toList();
-    list.sort((a, b) => a.name.compareTo(b.name));
+    // list.sort((a, b) => a.name.compareTo(b.name));
     return list;
   }
 

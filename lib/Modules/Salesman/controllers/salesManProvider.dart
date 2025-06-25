@@ -334,7 +334,7 @@ class SalesManProvider extends ChangeNotifier{
       final prefs = await SharedPreferences.getInstance();
       String? route = prefs.getString('route');
       String? section = prefs.getString('section');
-      fetchRequiredBottlesForPendingBuilding(firstDate,endDate,route!,section!);
+      fetchPendingSaleBuildings(firstDate,endDate,route!,section!);
     }
 
 
@@ -360,9 +360,9 @@ setSalesmanSection(String value) async {
 
    bool isBuildingLoad = false;
   int buildingCustomersCount=0;
-  Future<void> fetchRequiredBottlesForPendingBuilding (var startDate,var endDate,String routeNumber,String section) async {
+  Future<void> fetchPendingSaleBuildings (var startDate,var endDate,String routeNumber,String section) async {
     buildingCustomersCount=0;
-    salesBuildingsData = await fetchBuildingFloorPendingEnquiry(startDate,endDate,routeNumber,section);
+    salesBuildingsData = await fetchPendingSaleCustomers(startDate,endDate,routeNumber,section);
     filterSalesBuildingsData=salesBuildingsData;
      buildingCustomersCount=salesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
@@ -372,7 +372,7 @@ setSalesmanSection(String value) async {
 
   }
   
-   Future<BuildingsData> fetchBuildingFloorPendingEnquiry(var startDate, var endDate,String routeNumber,String section) async {
+   Future<BuildingsData> fetchPendingSaleCustomers(var startDate, var endDate,String routeNumber,String section) async {
      isBuildingLoad = true;
      notifyListeners();
      String today = DateFormat('EEEE').format(startDate);
@@ -413,21 +413,26 @@ setSalesmanSection(String value) async {
      return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
    }
 
-   Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate,String routeNumber,String section) async {
+   Future<void> fetchCompletedSaleBuildings (var startDate,var endDate,String routeNumber,String section) async {
      buildingCustomersCount=0;
-     filterSalesBuildingsData = await fetchCompletedBuildingFloorEnquiry(startDate,endDate,routeNumber,section);
+     filterSalesBuildingsData = await fetchCompletedSaleCustomers(startDate,endDate,routeNumber,section);
      buildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
          return floorTotal + floor.enquiries.length;});})?? 0;
      notifyListeners();
      debugPrint("buildingCustomersCount : $buildingCustomersCount");
    }
-   Future<BuildingsData> fetchCompletedBuildingFloorEnquiry(var startDate, var endDate,String routeNumber,String section) async {
+
+   Future<BuildingsData> fetchCompletedSaleCustomers(
+       var startDate, var endDate, String routeNumber, String section) async {
      isBuildingLoad = true;
      notifyListeners();
 
      String today = DateFormat('EEEE').format(startDate);
-     final querySnapshot = await db.collection('CUSTOMERS')
+
+     // Step 1: Get customer data
+     final querySnapshot = await db
+         .collection('CUSTOMERS')
          .where("DELIVERY_DAY", isEqualTo: today)
          .where("SECTION", isEqualTo: section)
          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
@@ -439,19 +444,36 @@ setSalesmanSection(String value) async {
        return data;
      }).toList();
 
-     final billQuerySnapshot = await db.collection("BILLS")
+     // Step 2: Get BILLS data
+     final billQuerySnapshot = await db
+         .collection("BILLS")
          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+         .orderBy('ADDED_BY_DATE', descending: true)
          .get();
 
-     List<String> billCustomerIds = billQuerySnapshot.docs
-         .map((doc) => ((doc.data())["CUSTOMER_ID"] ?? "").toString())
-         .where((id) => id.isNotEmpty)
-         .toList();
+     // Step 3: Build CUSTOMER_ID -> ADDED_BY_DATE map
+     Map<String, Timestamp> customerBillDates = {
+       for (var doc in billQuerySnapshot.docs)
+         (doc.data()["CUSTOMER_ID"] ?? "").toString(): doc.data()["ADDED_BY_DATE"] as Timestamp
+     };
+
+     // Step 4: Filter customers with matching bills
      List<Map<String, dynamic>> filteredCustomers = rawData
-         .where((customerData) => billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+         .where((customerData) =>
+         customerBillDates.containsKey((customerData["CUSTOMER_ID"] ?? "").toString()))
          .toList();
-     final driverSalesSnapshot = await db.collection("DRIVER_SALES")
+
+     // Step 5: Sort customers by ADDED_BY_DATE (descending)
+     filteredCustomers.sort((a, b) {
+       final dateA = customerBillDates[a["CUSTOMER_ID"]] ?? Timestamp(0, 0);
+       final dateB = customerBillDates[b["CUSTOMER_ID"]] ?? Timestamp(0, 0);
+       return dateB.compareTo(dateA);
+     });
+
+     // Step 6: Get DRIVER_SALES building IDs
+     final driverSalesSnapshot = await db
+         .collection("DRIVER_SALES")
          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
          .get();
@@ -460,22 +482,25 @@ setSalesmanSection(String value) async {
          .map((doc) => ((doc.data())["BUILDING_ID"] ?? "").toString())
          .where((id) => id.isNotEmpty)
          .toList();
+
      isBuildingLoad = false;
      notifyListeners();
 
-     // Return only customers that don't have bill records
-     return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
+     return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
    }
-   Future<void> fetchCancelledForBuilding (var startDate,var endDate,String routeNumber,String section) async {
+
+
+
+   Future<void> fetchCancelledSaleBuilding (var startDate,var endDate,String routeNumber,String section) async {
      buildingCustomersCount=0;
-     filterSalesBuildingsData = await fetchCancelledBuildingFloorEnquiry(startDate,endDate,routeNumber,section);
+     filterSalesBuildingsData = await fetchCancelledSaleCustomers(startDate,endDate,routeNumber,section);
      buildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
          return floorTotal + floor.enquiries.length;});})?? 0;
      notifyListeners();
    }
 
-   Future<BuildingsData> fetchCancelledBuildingFloorEnquiry(
+   Future<BuildingsData> fetchCancelledSaleCustomers(
        DateTime startDate,
        DateTime endDate,
        String routeNumber,
@@ -1691,7 +1716,7 @@ notifyAgreementPdf(bool value){
        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
        updateHomeDate(DateFormat('E,dd MMM').format(day),day);
 
-       fetchRequiredBottlesForPendingBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
+       fetchPendingSaleBuildings(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
        // fetchCancelledForBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
        // fetchRequiredBottlesForCompleteBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "");
        debugPrint("Sales added successfully for customer: ${customerData.customerId}");
