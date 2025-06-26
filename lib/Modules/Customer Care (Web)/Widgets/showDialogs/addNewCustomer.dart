@@ -2323,7 +2323,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               ],
                             ),
                             const Divider(),
-
                             // Order date
                             // Padding(
                             //   padding:

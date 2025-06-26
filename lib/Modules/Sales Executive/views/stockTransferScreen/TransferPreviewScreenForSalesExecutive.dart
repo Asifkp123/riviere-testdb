@@ -375,9 +375,20 @@ class TransferpreviewScreen extends StatelessWidget {
                                             ],
                                             color: whiteFFFF,
                                           ),
-                                          child: Image.asset(
-                                              "assets/petBottles/petBottle.png",
-                                              scale: 3),
+                                          child: petBottle['productImage'] != null &&
+                                              petBottle['productImage'].isNotEmpty
+                                              ? Image.network(
+                                            petBottle['productImage'],
+                                            scale: 3,
+                                            errorBuilder: (context, error, stackTrace) => Image.asset(
+                                              'assets/petBottles/petBottle.png',
+                                              scale: 3,
+                                            ),
+                                          )
+                                              : Image.asset(
+                                            'assets/petBottles/petBottle.png',
+                                            scale: 3,
+                                          ),
                                         ),
                                         Text_Widget(
                                           text: petBottle['productName'] ??
@@ -450,9 +461,20 @@ class TransferpreviewScreen extends StatelessWidget {
                                             ],
                                             color: whiteFFFF,
                                           ),
-                                          child: Image.asset(
-                                              "assets/petBottles/petBottle.png",
-                                              scale: 3),
+                                          child: accessories['productImage'] != null &&
+                                              accessories['productImage'].isNotEmpty
+                                              ? Image.network(
+                                            accessories['productImage'],
+                                            scale: 3,
+                                            errorBuilder: (context, error, stackTrace) => Image.asset(
+                                              'assets/icons/package-received.png',
+                                              scale: 3,
+                                            ),
+                                          )
+                                              : Image.asset(
+                                            'assets/icons/package-received.png',
+                                            scale: 3,
+                                          ),
                                         ),
                                         Text_Widget(
                                           text: accessories['productName'] ??
@@ -522,8 +544,18 @@ class TransferpreviewScreen extends StatelessWidget {
                                         ],
                                         color: whiteFFFF,
                                       ),
-                                      child: Image.asset(
-                                        "assets/petBottles/petBottle.png",
+                                      child: other['productImage'] != null &&
+                                          other['productImage'].isNotEmpty
+                                          ? Image.network(
+                                        other['productImage'],
+                                        scale: 3,
+                                        errorBuilder: (context, error, stackTrace) => Image.asset(
+                                          'assets/icons/package-received.png',
+                                          scale: 3,
+                                        ),
+                                      )
+                                          : Image.asset(
+                                        'assets/icons/package-received.png',
                                         scale: 3,
                                       ),
                                     ),

@@ -40,12 +40,13 @@ class ServiceAgreementScreenForAdmin extends StatelessWidget {
         ),
       ),
       body: Container(
-        margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+        margin: const EdgeInsets.symmetric(horizontal: 30, vertical: 10),
         decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(width / 106.66),
             border: Border.all(color: whiteEBEB)),
         child: SingleChildScrollView(
+          physics: const ScrollPhysics(),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
@@ -86,75 +87,79 @@ class FilterButtons extends StatelessWidget {
 
     final filterProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: categories.map((category) {
-        return Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: GestureDetector(
-            onTap: () {
-              filterProvider.updateServiceTab(category);
-            },
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                  horizontal: width / 20, vertical: height / 94),
-              decoration: BoxDecoration(
-                boxShadow: [
-                  BoxShadow(
-                    color: whiteEBEB,
-                    spreadRadius: 0.5,
-                    blurRadius: 1,
-                    offset: Offset(1, 1),
-                  )
-                ],
-                borderRadius: BorderRadius.circular(width / 20),
-                color: filterProvider.currentServiceTab == category
-                    ? blue8ED0
-                    : Colors.white,
-              ),
-              child: Center(
-                child: Row(
-                  children: [
-                    Image(
-                      image: AssetImage('assets/icons/documentSign.png'),
-                      width: width / 180,
-                      color: filterProvider.currentServiceTab == category
-                          ? Colors.white
-                          : Colors.black,
-                    ),
-                    SizedBox(width: width / 192),
-                    Text_Widget(
-                      text: category,
-                      fontSize: width / 130,
-                      color: filterProvider.currentServiceTab == category
-                          ? Colors.white
-                          : Colors.black,
-                    ),
-                    Container(
-                      margin: EdgeInsets.only(left: 10),
-                      decoration: BoxDecoration(
-                          color: filterProvider.currentServiceTab == category
-                              ? whiteop2FF
-                              : whiteF5F5,
-                          borderRadius: BorderRadius.circular(15)),
-                      padding: EdgeInsets.symmetric(vertical: 3, horizontal: 8),
-                      child: Center(
-                        child: Text_Widget(
-                          text: '10',
-                          fontSize: width / 130,
-                          color: filterProvider.currentServiceTab == category
-                              ? Colors.white
-                              : Colors.black,
-                        ),
-                      ),
+    return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+      physics: const ScrollPhysics(),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: categories.map((category) {
+          return Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: GestureDetector(
+              onTap: () {
+                filterProvider.updateServiceTab(category);
+              },
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                    horizontal: width / 20, vertical: height / 96),
+                decoration: BoxDecoration(
+                  boxShadow: const [
+                    BoxShadow(
+                      color: whiteEBEB,
+                      spreadRadius: 0.5,
+                      blurRadius: 1,
+                      offset: Offset(1, 1),
                     )
                   ],
+                  borderRadius: BorderRadius.circular(width / 20),
+                  color: filterProvider.currentServiceTab == category
+                      ? blue8ED0
+                      : Colors.white,
+                ),
+                child: Center(
+                  child: Row(
+                    children: [
+                      Image(
+                        image: AssetImage('assets/icons/documentSign.png'),
+                        width: width / 180,
+                        color: filterProvider.currentServiceTab == category
+                            ? Colors.white
+                            : Colors.black,
+                      ),
+                      SizedBox(width: width / 192),
+                      Text_Widget(
+                        text: category,
+                        fontSize: width / 130,
+                        color: filterProvider.currentServiceTab == category
+                            ? Colors.white
+                            : Colors.black,
+                      ),
+                      Container(
+                        margin: EdgeInsets.only(left: 10),
+                        decoration: BoxDecoration(
+                            color: filterProvider.currentServiceTab == category
+                                ? whiteop2FF
+                                : whiteF5F5,
+                            borderRadius: BorderRadius.circular(15)),
+                        padding: EdgeInsets.symmetric(vertical: 3, horizontal: 8),
+                        child: Center(
+                          child: Text_Widget(
+                            text: '10',
+                            fontSize: width / 130,
+                            color: filterProvider.currentServiceTab == category
+                                ? Colors.white
+                                : Colors.black,
+                          ),
+                        ),
+                      )
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-      }).toList(),
+          );
+        }).toList(),
+      ),
     );
   }
 }

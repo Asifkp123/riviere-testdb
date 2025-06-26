@@ -8,6 +8,8 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
+import '../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
+import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
 
@@ -405,6 +407,9 @@ Widget abuDhabiContent(BuildContext context) {
   final paginatedRoutes = adminProvider.filteradminViewRoutesList;
   final width = MediaQuery.of(context).size.width;
 
+  DateTime day = DateTime.now();
+  DateTime firstDate = DateTime(day.year, day.month, day.day);
+  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
   return Consumer<AdminProvider>(
     builder: (context, value, child) {
       if (value.isLoadingRoutes) {
@@ -432,7 +437,32 @@ Widget abuDhabiContent(BuildContext context) {
           final routeData = paginatedRoutes[index];
 
           return InkWell(
-            onTap: () => provider.showRouteScreen(),
+            onTap: () async {
+
+
+
+             try {
+               await Future.wait<void>([
+
+                 provider.fetchServiceAgreementsForSalesManager(routeData.regionName, routeData.routeNo,firstDate,endDate),
+               ]);
+               // print("Starting fetchTodayDeliveriesCount...");
+
+               await provider.fetchTodayDeliveriesCount(routeData.routeNo, firstDate, endDate);
+
+
+
+
+             } catch (e, stackTrace) {
+               print('Error in parallel fetching: $e');
+               print(stackTrace);
+             } finally {
+
+             }
+
+              provider.showRouteScreen(routeData);
+
+          },
             child: Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Container(

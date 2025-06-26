@@ -308,6 +308,13 @@ String userId;
                               try {
                                 cashierPro.clearSettlementControllers();
                                 if (item.searchType != "ROUTE") {
+                                  print(item.staffId+' FKNERFJKERF ');
+                                  await cashierPro.fetchDailyClosingStatusUnified(
+                                    regionID: regionId,
+                                    from: 'EXECUTIVE',
+                                    id: item.staffId,
+                                  );
+
                                   cashierPro.fetchCreditAmount(item.staffId);
                                   cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
                                   String queryId = "QUERY${DateTime.now().millisecondsSinceEpoch}";
@@ -340,7 +347,12 @@ String userId;
                                 else {
                                   String queryId = "QUERY${DateTime.now().millisecondsSinceEpoch}";
                                   String selectedRoute = matchingRoute.isNotEmpty ? matchingRoute : item.routeNumber.first;
-                                  cashierPro.fetchDialyClosingStatus(regionId,selectedRoute);
+                                  await cashierPro.fetchDailyClosingStatusUnified(
+                                    regionID: regionId,
+                                    from: 'ROUTE',
+                                    id: selectedRoute,
+                                  );
+
                                   print(' KFJEFKER F '+selectedRoute);
 
                                   // await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);

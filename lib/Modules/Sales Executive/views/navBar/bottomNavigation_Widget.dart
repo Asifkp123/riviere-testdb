@@ -312,7 +312,7 @@ class BottomNavigation extends StatelessWidget {
                             // saleExPro.fetchCustomers("Referral",userId,saleExPro.selectedRoute);
                         case 3:
                           mainPro.updateStockTransferTab('Pending');
-                          saleExPro.fetchStockTransfer(regionId);
+                          saleExPro.fetchStockTransfer();
                           break;
                           case 4:
                           saleExPro.getDamageData();
@@ -390,7 +390,7 @@ class BottomNavigation extends StatelessWidget {
                           child: Image.asset(
                               scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
                         ),
-                        label: 'Vehicle Status',
+                        label: 'Current Status',
                       ),
                     ],
                   );

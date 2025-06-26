@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/advancedCreatePhoneOrderScreen.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class CreatePhoneOrderScreen_Driver extends StatelessWidget {
   String addedById;
@@ -25,12 +26,14 @@ class CreatePhoneOrderScreen_Driver extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: whiteFFFF,
         leading: IconButton(
-            onPressed: () {
+            onPressed: () async{
+              SharedPreferences prefs = await SharedPreferences.getInstance();
+              String? driverRouteId = prefs.getString('driverrouteId') ?? '';
               Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(
                     builder: (context) => NavBarScreen_Driver(userPhone: addedByPhone,
-                      userId: addedById,userName: addedByName, userRouteNumber: '', userRegionId: '', userRegion: '', userDesignation: '', userRouteId: '',),
+                      userId: addedById,userName: addedByName, userRouteNumber: '', userRegionId: '', userRegion: '', userDesignation: '', userRouteId: driverRouteId,),
                   ));
             },
             icon: const Icon(Icons.keyboard_arrow_left)),
