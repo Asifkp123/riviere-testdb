@@ -600,8 +600,7 @@ class RoutePendingScreen extends StatelessWidget {
 
                       }),
                 ),
-                value.transferData?['APPROVED_BY'] != null &&
-                        value.transferData!['APPROVED_BY'].toString().isNotEmpty
+                value.isApprovedByNull
                     ? Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         child: PrimaryButton_Widget(
