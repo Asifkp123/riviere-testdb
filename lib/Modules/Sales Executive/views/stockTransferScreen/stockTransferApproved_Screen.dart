@@ -41,7 +41,7 @@ class StockTransferApproved_Screen extends StatelessWidget {
                       DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                       // salesManagerPro.setMissingFromDate(selectedDate);
                       salesExPro.setStockTransferDate(selectedDate);
-                      salesExPro.fetchApproveStockTransfer(regionId,userId,firstDate,endDate);
+                      salesExPro.fetchApproveStockTransfer(userId,firstDate,endDate);
                     },
                   );
                 },
@@ -208,7 +208,7 @@ class StockTransferApproved_Screen extends StatelessWidget {
                             ]
                                 : [
                               Text_Widget(
-                                text: "Warehouse AUH", // You can change this to item.unitName if needed
+                                text: "Warehouse AUH",
                                 fontSize: font16,
                                 fontweight: wt500,
                               ),
@@ -226,7 +226,7 @@ class StockTransferApproved_Screen extends StatelessWidget {
                                 text: item.transferStatus,
                                 fontSize: font14,
                                 fontweight: wt500,
-                                color: red30000,
+                                color: Colors.green,
                               ),
                               Text_Widget(
                                 text: outputTimeFormat.format(item.addedDate),

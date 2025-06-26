@@ -1,0 +1,2 @@
+C:/Users/Spine/StudioProjects/Riviere/android/app/.cxx/Debug/a3d2f672/arm64-v8a/CMakeFiles/edit_cache.dir
+C:/Users/Spine/StudioProjects/Riviere/android/app/.cxx/Debug/a3d2f672/arm64-v8a/CMakeFiles/rebuild_cache.dir

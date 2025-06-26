@@ -439,9 +439,20 @@ class TransferPreviewStoreweb extends StatelessWidget {
                                             ],
                                             color: whiteFFFF,
                                           ),
-                                          child: Image.asset(
+                                          child: petBottle['productImage'] != null &&
+                                              petBottle['productImage'].isNotEmpty
+                                              ? Image.network(
+                                            'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${petBottle['productImage']}',
+                                            scale: 3,
+                                            errorBuilder: (context, error, stackTrace) => Image.asset(
                                               'assets/petBottles/petBottle.png',
-                                              scale: 3),
+                                              scale: 3,
+                                            ),
+                                          )
+                                              : Image.asset(
+                                            'assets/petBottles/petBottle.png',
+                                            scale: 3,
+                                          ),
                                         ),
                                         Text_Widget(
                                           text: petBottle['productName'] ??
@@ -514,9 +525,20 @@ class TransferPreviewStoreweb extends StatelessWidget {
                                             ],
                                             color: whiteFFFF,
                                           ),
-                                          child: Image.asset(
+                                          child: accessories['productImage'] != null &&
+                                              accessories['productImage'].isNotEmpty
+                                              ? Image.network(
+                                            'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${accessories['productImage']}',
+                                            scale: 3,
+                                            errorBuilder: (context, error, stackTrace) => Image.asset(
                                               'assets/petBottles/petBottle.png',
-                                              scale: 3),
+                                              scale: 3,
+                                            ),
+                                          )
+                                              : Image.asset(
+                                            'assets/petBottles/petBottle.png',
+                                            scale: 3,
+                                          ),
                                         ),
                                         Text_Widget(
                                           text: accessories['productName'] ??

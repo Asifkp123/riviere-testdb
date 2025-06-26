@@ -208,6 +208,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
               addedById: widget.addedById,
               addedByPhone: widget.addedByPhone,
               addedRegion: '',
+              route: sidebarProvider.selectedRoute!,
             );
           }
           return sections[2]; // RouteHomeScreenForAdmin
