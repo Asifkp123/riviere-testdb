@@ -49,39 +49,6 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                 children: [
                   Expanded(
                     child: GestureDetector(
-                      onTap: () => value.selectStaffType('Sales Executive'),
-                      child: Container(
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: value.staffType == 'Sales Executive'
-                              ? Color(0xFF008ED0)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.12),
-                              blurRadius: 5,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Center(
-                          child: Text(
-                            'Sales Executive',
-                            style: TextStyle(
-                              color: value.staffType == 'Sales Executive'
-                                  ? Colors.white
-                                  : Color(0xFF111111),
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT10,
-                  Expanded(
-                    child: GestureDetector(
                       onTap: () => value.selectStaffType('Route'),
                       child: Container(
                         height: 40,
@@ -112,6 +79,41 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                       ),
                     ),
                   ),
+                  sizedBoxWT10,
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => value.selectStaffType('Sales Executive'),
+                      child: Container(
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: value.staffType == 'Sales Executive'
+                              ? Color(0xFF008ED0)
+                              : Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.12),
+                              blurRadius: 5,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Center(
+                          child: Text(
+                            'Sales Executive',
+                            style: TextStyle(
+                              color: value.staffType == 'Sales Executive'
+                                  ? Colors.white
+                                  : Color(0xFF111111),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+
                 ],
               ),
 
