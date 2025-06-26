@@ -7,6 +7,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/paginations/active_customer_pagination.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -376,13 +377,13 @@ class ActiveCustomersScreen extends StatelessWidget {
                                child: Row(
                                  mainAxisAlignment: MainAxisAlignment.center,
                                  children: [
-                                   Icon(
-                                     Icons.search,
-                                     color: whiteFFFF,
-                                   ),
+                                   // Icon(
+                                   //   Icons.search,
+                                   //   color: whiteFFFF,
+                                   // ),
                                    sizedBoxWT5,
                                    Text_Widget(
-                                     text: 'Search',
+                                     text: 'Apply',
                                      fontSize: 15,
                                      fontweight: FontWeight.w500,
                                      color: whiteF4F4,
@@ -901,7 +902,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                     InkWell(
                       onTap: () {
                         // Get filtered customers and export to Excel
-                        final filteredCustomers = provider.getFilteredCustomers();
+                        // final filteredCustomers = provider.getFilteredCustomers();
                         // provider.exportCustomersToExcel(filteredCustomers);
                       },
                       child: Container(
@@ -951,34 +952,34 @@ class ActiveCustomersScreen extends StatelessWidget {
               fit: FlexFit.tight,
               child: provider.customerList.isEmpty
                   ? const Center(child: Text("No customers found"))
-                  : _buildActiveCustomerTable(
-                      provider.getFilteredCustomers(), context),
+                  : _buildActiveCustomerTable(provider.getFilteredCustomers(provider.customerList), context),
             ),
-            Container(
-              padding: EdgeInsets.symmetric(vertical: 8.0),
-              color: Colors.blueGrey[50],
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    onPressed: provider.currentPage > 1
-                        ? () => provider.previousPage()
-                        : null,
-                    icon: Icon(Icons.keyboard_arrow_left),
-                  ),
-                  Text(
-                    "Page ${provider.currentPage} / ${provider.totalPages}",
-                    style: TextStyle(fontSize: 16),
-                  ),
-                  IconButton(
-                    onPressed: provider.currentPage < provider.totalPages
-                        ? () => provider.nextPage()
-                        : null,
-                    icon: Icon(Icons.keyboard_arrow_right),
-                  ),
-                ],
-              ),
-            ),
+            const PaginationForActiveCustomerTaskWidget()
+            // Container(
+            //   padding: EdgeInsets.symmetric(vertical: 8.0),
+            //   color: Colors.blueGrey[50],
+            //   child: Row(
+            //     mainAxisAlignment: MainAxisAlignment.center,
+            //     children: [
+            //       IconButton(
+            //         onPressed: provider.currentPage > 1
+            //             ? () => provider.previousPage()
+            //             : null,
+            //         icon: Icon(Icons.keyboard_arrow_left),
+            //       ),
+            //       Text(
+            //         "Page ${provider.currentPage} / ${provider.totalPages}",
+            //         style: TextStyle(fontSize: 16),
+            //       ),
+            //       IconButton(
+            //         onPressed: provider.currentPage < provider.totalPages
+            //             ? () => provider.nextPage()
+            //             : null,
+            //         icon: Icon(Icons.keyboard_arrow_right),
+            //       ),
+            //     ],
+            //   ),
+            // ),
           ],
         ),
       ),

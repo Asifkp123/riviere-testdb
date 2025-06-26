@@ -139,15 +139,16 @@ print("phoneNumbers");
                           //   ),
                           // ),
                           // sizedBoxWT20,
-                          const CircleAvatar(
-                            backgroundColor: greenCB00,
-                            radius: 15,
-                            child: Icon(
-                              Icons.chat,
-                              color: whiteFFFF,
-                              size: 13,
-                            ),
-                          ),
+                          ///chat
+                          // const CircleAvatar(
+                          //   backgroundColor: greenCB00,
+                          //   radius: 15,
+                          //   child: Icon(
+                          //     Icons.chat,
+                          //     color: whiteFFFF,
+                          //     size: 13,
+                          //   ),
+                          // ),
                           sizedBoxWT20,
                           InkWell(
                             onTap: () async {
@@ -672,15 +673,16 @@ print("phoneNumbers");
                           //   ),
                           // ),
                           // sizedBoxWT20,
-                          const CircleAvatar(
-                            backgroundColor: greenCB00,
-                            radius: 15,
-                            child: Icon(
-                              Icons.chat,
-                              color: whiteFFFF,
-                              size: 13,
-                            ),
-                          ),
+                          ///chat
+                          // const CircleAvatar(
+                          //   backgroundColor: greenCB00,
+                          //   radius: 15,
+                          //   child: Icon(
+                          //     Icons.chat,
+                          //     color: whiteFFFF,
+                          //     size: 13,
+                          //   ),
+                          // ),
                           sizedBoxWT20,
                           InkWell(
                             onTap: () async {

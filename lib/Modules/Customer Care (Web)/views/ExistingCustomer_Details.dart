@@ -92,7 +92,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(horizontal: 10),
                                         child: Container(
-                                          width: MediaQuery.of(context).size.width / 8,
+                                          width: MediaQuery.of(context).size.width / 5,
                                           height: MediaQuery.of(context).size.height / 17,
                                           decoration: BoxDecoration(
                                             color: carePro.selectedIndexForUserTabs == index ? blue8ED0 : Colors.white,

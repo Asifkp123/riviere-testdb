@@ -122,7 +122,7 @@ class CustomerDetailsScreen extends StatelessWidget {
       children: [
         _buildInfoRow('Customer Type', customer.customerType),
         _buildInfoRow('Mobile', customer.mobileNumber),
-        _buildInfoRow('WhatsApp', customer.whatsappNumber),
+        _buildInfoRow('WhatsApp', customer.whatsappNumber[0]),
         _buildInfoRow('Email', customer.email),
         _buildInfoRow('Status', customer.status),
         _buildInfoRow('Bachelor', customer.isBachelor ? 'Yes' : 'No'),
