@@ -1119,13 +1119,13 @@ const SizedBox(height: 10,),
                                 value3.continueEnquiryOff();
                                 print("entered to se    .. ");
 
-                                value3.clearSalesDetailsControllers();
+                                value3.clearSalesDetailsControllers(context);
                                 salesmanPro.notifySubmitButton(false);
                                 if (loginUserType == "SALESMAN") {
                                   if (value3.selectedCustomerCategory.isNotEmpty) {
                                     final prefs = await SharedPreferences.getInstance();
                                     List<String>? staffRouteId = prefs.getStringList('routeId');
-                                    value3.checkStockAvailable(staffRouteId!.join()!);
+                                    value3.checkStockAvailable(staffRouteId!.first);
                                     String key;
                                     String customerId;
                                     if(fromWhere=="NEW"){

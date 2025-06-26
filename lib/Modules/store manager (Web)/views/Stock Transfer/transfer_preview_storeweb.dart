@@ -322,6 +322,41 @@ class TransferPreviewStoreweb extends StatelessWidget {
                             children: [
                               CircleAvatar(
                                 radius: 8,
+                                backgroundColor: greyE9E9,
+                              ),
+                              sizedBoxWT10,
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                    text: ((int.tryParse(value
+                                        .loadedEmptyFiveGallonBottleController
+                                        .text) ??
+                                        0) -
+                                        (int.tryParse(value
+                                            .unloadedEmptyFiveGallonBottleController
+                                            .text) ??
+                                            0))
+                                        .abs()
+                                        .toString(),
+                                    color: violet3F9D,
+                                    fontSize: font14,
+                                    fontweight: wt600,
+                                  ),
+                                  Text_Widget(
+                                    text: "Empty",
+                                    color: grey5454,
+                                    fontSize: font12,
+                                    fontweight: wt400,
+                                  ),
+                                ],
+                              )
+                            ],
+                          ),
+                          Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 8,
                                 backgroundColor: grey7C7C,
                               ),
                               sizedBoxWT10,
@@ -344,41 +379,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
                               )
                             ],
                           ),
-                          Row(
-                            children: [
-                              CircleAvatar(
-                                radius: 8,
-                                backgroundColor: greyE9E9,
-                              ),
-                              sizedBoxWT10,
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text_Widget(
-                                    text: ((int.tryParse(value
-                                                    .loadedEmptyFiveGallonBottleController
-                                                    .text) ??
-                                                0) -
-                                            (int.tryParse(value
-                                                    .unloadedEmptyFiveGallonBottleController
-                                                    .text) ??
-                                                0))
-                                        .abs()
-                                        .toString(),
-                                    color: violet3F9D,
-                                    fontSize: font14,
-                                    fontweight: wt600,
-                                  ),
-                                  Text_Widget(
-                                    text: "Empty",
-                                    color: grey5454,
-                                    fontSize: font12,
-                                    fontweight: wt400,
-                                  ),
-                                ],
-                              )
-                            ],
-                          ),
+
                         ],
                       ),
                     ],
@@ -438,9 +439,20 @@ class TransferPreviewStoreweb extends StatelessWidget {
                                             ],
                                             color: whiteFFFF,
                                           ),
-                                          child: Image.asset(
+                                          child: petBottle['productImage'] != null &&
+                                              petBottle['productImage'].isNotEmpty
+                                              ? Image.network(
+                                            'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${petBottle['productImage']}',
+                                            scale: 3,
+                                            errorBuilder: (context, error, stackTrace) => Image.asset(
                                               'assets/petBottles/petBottle.png',
-                                              scale: 3),
+                                              scale: 3,
+                                            ),
+                                          )
+                                              : Image.asset(
+                                            'assets/petBottles/petBottle.png',
+                                            scale: 3,
+                                          ),
                                         ),
                                         Text_Widget(
                                           text: petBottle['productName'] ??
@@ -513,9 +525,20 @@ class TransferPreviewStoreweb extends StatelessWidget {
                                             ],
                                             color: whiteFFFF,
                                           ),
-                                          child: Image.asset(
+                                          child: accessories['productImage'] != null &&
+                                              accessories['productImage'].isNotEmpty
+                                              ? Image.network(
+                                            'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${accessories['productImage']}',
+                                            scale: 3,
+                                            errorBuilder: (context, error, stackTrace) => Image.asset(
                                               'assets/petBottles/petBottle.png',
-                                              scale: 3),
+                                              scale: 3,
+                                            ),
+                                          )
+                                              : Image.asset(
+                                            'assets/petBottles/petBottle.png',
+                                            scale: 3,
+                                          ),
                                         ),
                                         Text_Widget(
                                           text: accessories['productName'] ??

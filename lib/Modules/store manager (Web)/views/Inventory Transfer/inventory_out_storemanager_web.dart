@@ -240,10 +240,10 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                   if (value6.selectedUnit == null) {
                     errorMessage = 'Please select an Inventory From option';
                   }
-                  // Check if remarks is empty
-                  else if (value6.remarckController.text.isEmpty) {
-                    errorMessage = 'Please enter Remarks';
-                  }
+                  // // Check if remarks is empty
+                  // else if (value6.remarckController.text.isEmpty) {
+                  //   errorMessage = 'Please enter Remarks';
+                  // }
                   // Check if at least one relevant field has a value
                   else {
                     bool hasAtLeastOneValue = false;

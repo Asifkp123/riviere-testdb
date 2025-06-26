@@ -19,6 +19,7 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Driver/Provider/Driver_provider.dart';
 import '../../../Store Operator/modals/class.dart';
 import '../../../store manager (Web)/Controllers/store_manager_web_controller.dart';
+import '../../controller/authProviderForSE.dart';
 import '../../controller/salesExecutiveProvider.dart';
 import '../../models/stockTransferModel.dart';
 
@@ -222,15 +223,18 @@ class StockTransferPending_Screen extends StatelessWidget {
                           }).toList(),
                         ),
                         sizedBoxHT5,
+                       item.addedById  == Provider.of<AuthProviderForSE>(context, listen: false).addedByIdUser?
+                           SizedBox():
                         PrimaryButton_Widget(
                             text: 'Approve',
                             backgroundColor: blue8ED0,
                             width: MediaQuery.of(context).size.width / 1.25,
                             onPressed: () {
-                              print("cliked......................First");
+
+                              print("clicked......................First");
                               showDeactivationDialog(context,item,regionId);
                             }
-                        ),
+                        )
                       ],
                     ),
                   ):
@@ -308,6 +312,8 @@ class StockTransferPending_Screen extends StatelessWidget {
                           backgroundColor:item.transferType=="LOADED"?null:const Color.fromARGB(255, 255, 228, 224),
                         ),
                         sizedBoxHT5,
+                        item.addedById  == Provider.of<AuthProviderForSE>(context, listen: false).addedByIdUser?
+                        SizedBox():
                         PrimaryButton_Widget(
                             text: 'Approve',
                             backgroundColor: blue8ED0,

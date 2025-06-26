@@ -684,7 +684,7 @@ class CustomerDetailsProvider with ChangeNotifier {
               final quantity = (productData["QUANTITY"] ?? 0).toDouble();
               final price = (productData["PRICE"] ?? 0).toDouble();
 
-              if (category == "Accessories" && productName != "Riviere Tissue") {
+              if (category == "Accessories" && productName != "Fresh RiviereTissue") {
                 results['products'].putIfAbsent(productId, () {
                   return {
                     'name': productName,

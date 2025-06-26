@@ -56,10 +56,10 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
       child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Flexible(
-              fit: FlexFit.tight,
+            fit: FlexFit.tight,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.vertical,
               child: SingleChildScrollView(
-                scrollDirection: Axis.vertical,
-                child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child:Padding(
                   padding: const EdgeInsets.all(standardPadding),
@@ -530,72 +530,111 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
                       //     );
                       //   }
                       // ),
-                          SizedBox(height: 20,),
-                Consumer<PendingTasksProvider>(
-                  builder: (context, val, _) {
-                    final headings = [
-                      "SL.No", "Region", "Route", "Customer Name",
-                      "Customer ID", "Phone Number", "Customer Message", "Date", "Time",
-                      "Forwarded By", "Remarks", "Called By", "Date", "Time",
-                      "Status"
-                    ];
+                      SizedBox(height: 20,),
 
-                    // Map pendingTasks to table rows
-                    final List<TableRow> dataRows = [];
-                    for (int index = 0; index < val.pendingTaskList.length; index++) {
-                      final task = val.pendingTaskList[index];
-                      final rowData = [
-                        "${index + 1}", // SL.No
-                        task.customerRegion,
-                        task.customerRoute,
-                        task.customerName,
-                        task.customerId,
-                        task.customerMainPhoneNumber,
-                        task.customerMessage.isEmpty ? "----------" : task.customerMessage,
-                        task.date,
-                        task.time,
-                        task.agentName,
-                        task.complaintBrief.isEmpty ? "----------" : task.complaintBrief,
-                        task.calledBy, // Placeholder for Called By
-                        task.calledDate, // Placeholder for called date
-                        task.calledTime, // Placeholder for called time
-                        task.calledStatus // Placeholder for Status
-                      ];
-                      dataRows.add(
-                        _buildTableRow(
-                          rowData,
-                          isHeading: false,
-                          isOddRow: index % 2 == 1,
-                          rowIndex: index
-                        ),
-                      );
-                    }
 
-                    return SingleChildScrollView(
-                      scrollDirection: Axis.vertical,
-                      child: Table(
-                        border: const TableBorder.symmetric(
-                          inside: BorderSide(color: Colors.transparent, width: 1),
-                        ),
-                        columnWidths: {
-                          for (int i = 0; i < headings.length; i++) i: const FixedColumnWidth(150),
+
+                      Consumer<PendingTasksProvider>(
+                        builder: (context, val, _) {
+                          if (val.isLoadingFetchpendingTask) {
+                            return Container(
+                              height: height / 2,
+                              width: width,
+                              alignment: Alignment.center,
+                              child: const Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Center(
+                                    child: CircularProgressIndicator(color: Colors.blue),
+                                  ),
+                                ],
+                              ),
+                            );
+                          } else if (val.pendingTaskList.isEmpty) {
+                            return Container(
+                              height: height / 2,
+                              width: width,
+                              alignment: Alignment.center,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    "No records found",
+                                    style: GoogleFonts.poppins(
+                                      color: Colors.black54,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: width / 80,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          } else {
+                            final headings = [
+                              "SL.No", "Region", "Route", "Customer Name",
+                              "Customer ID", "Phone Number", "Customer Message", "Date", "Time",
+                              "Forwarded By", "Remarks", "Called By", "Date", "Time",
+                              "Status"
+                            ];
+
+                            // Map pendingTasks to table rows
+                            final List<TableRow> dataRows = [];
+                            for (int index = 0; index < val.pendingTaskList.length; index++) {
+                              final task = val.pendingTaskList[index];
+                              final rowData = [
+                                "${index + 1}", // SL.No
+                                task.customerRegion,
+                                task.customerRoute,
+                                task.customerName,
+                                task.customerId,
+                                task.customerMainPhoneNumber,
+                                task.customerMessage.isEmpty ? "----------" : task.customerMessage,
+                                task.date,
+                                task.time,
+                                task.agentName,
+                                task.complaintBrief.isEmpty ? "----------" : task.complaintBrief,
+                                task.calledBy, // Placeholder for Called By
+                                task.calledDate, // Placeholder for called date
+                                task.calledTime, // Placeholder for called time
+                                task.calledStatus // Placeholder for Status
+                              ];
+                              dataRows.add(
+                                _buildTableRow(
+                                    rowData,
+                                    isHeading: false,
+                                    isOddRow: index % 2 == 1,
+                                    rowIndex: index
+                                ),
+                              );
+                            }
+
+                            return SingleChildScrollView(
+                              scrollDirection: Axis.vertical,
+                              child: Table(
+                                border: const TableBorder.symmetric(
+                                  inside: BorderSide(color: Colors.transparent, width: 1),
+                                ),
+                                columnWidths: {
+                                  for (int i = 0; i < headings.length; i++) i: const FixedColumnWidth(150),
+                                },
+                                children: [
+                                  _buildTableRow(headings, isHeading: true),
+                                  ...dataRows,
+                                ],
+                              ),
+                            );
+                          }
+
                         },
-                        children: [
-                          _buildTableRow(headings, isHeading: true),
-                          ...dataRows,
-                        ],
                       ),
-                    );
-                  },
-                ),
 
 
 
                     ],
                   ),
                 ),
-                ),
               ),
+            ),
           ),
           PaginationForPendingTaskWidget(callType: "CALL_BACK")
 
@@ -629,8 +668,8 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
               return InkWell(
                 onTap: () {
                   if (task != null) {
-print(task.agentName);
-print("taskaaaa");
+                    print(task.agentName);
+                    print("taskaaaa");
                     value1.changeCallingStatus(task.calledStatus, task.id); // Assume id exists in task
                   }
                 },

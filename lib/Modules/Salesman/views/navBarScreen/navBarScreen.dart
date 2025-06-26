@@ -30,7 +30,7 @@ import '../serviceAgreementScreen/serviceAgreementScreen.dart';
 import '../serviceRequestScreen/serviceRequestListScreen.dart';
 
 class NavBarScreenForSaleMan extends StatelessWidget {
-  String userId, userName, userPhone, region, regionId, route, userDesignation;
+  String userId, userName, userPhone, region, regionId, route, routeId,userDesignation;
 
   NavBarScreenForSaleMan({
     super.key,
@@ -40,6 +40,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
     required this.region,
     required this.regionId,
     required this.route,
+    required this.routeId,
     required this.userDesignation,
   });
 
@@ -142,7 +143,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                   children: [
                     Text_Widget(
                       text: userName,
-                      fontSize: 12.73,
+                      fontSize: 12.53,
                       fontweight: FontWeight.w600,
                       color: blue3F9D,
                     ),
@@ -198,7 +199,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                         String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                         salesmanPro.updateHomeDate(formattedDate,day);
-                        salesmanPro.fetchRequiredBottlesForPendingBuilding(firstDate,endDate,route!,section!);
+                        salesmanPro.fetchPendingSaleBuildings(firstDate,endDate,route!,section!);
                         break;
                         case "Completed":
                           final prefs = await SharedPreferences.getInstance();
@@ -213,7 +214,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                           String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                           salesmanPro.updateHomeDate(formattedDate,day);
-                          salesmanPro.fetchRequiredBottlesForCompleteBuilding(firstDate,endDate,route!,section!);
+                          salesmanPro.fetchCompletedSaleBuildings(firstDate,endDate,route!,section!);
                         break;
                         case "Cancelled":
                           final prefs = await SharedPreferences.getInstance();
@@ -228,7 +229,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                           String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                           salesmanPro.updateHomeDate(formattedDate,day);
-                          await salesmanPro.fetchCancelledForBuilding(firstDate, endDate,route!,section!);
+                          await salesmanPro.fetchCancelledSaleBuilding(firstDate, endDate,route!,section!);
                         break;
 
                     }
@@ -251,22 +252,22 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                         builder: (context33,salesManPro,child) {
                           return FutureBuilder<String?>(
                             future: salesManPro.salesmanSection(),
-                            builder: (context, snapshot) {
+                            builder: (context88, snapshot) {
                               if (snapshot.connectionState == ConnectionState.waiting) {
                                 return Text('Route :$route ...',style: const TextStyle(
-                                  fontSize: 12.73,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: blue3F9D,
                                 ),); // show loading placeholder
                               } else if (snapshot.hasData) {
                                 return Text('Route :$route ${snapshot.data}',style: const TextStyle(
-                                  fontSize: 12.73,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: blue3F9D,
                                 ),);
                               } else {
                                 return Text('Route :$route',  style: const TextStyle(
-                                  fontSize: 12.73,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: blue3F9D,
                                 ),);
@@ -416,48 +417,48 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                     ));
               }),
 
-              Consumer2<AuthProviderForDriver, SalesManProvider>(
-                builder: (context45, driverAuthPro, salesManPro, child) {
-                  return IconButton(
-                    onPressed: () async {
-                      // Show loader
-                      showDialog(
-                        context: context,
-                        barrierDismissible: false,
-                        builder: (BuildContext context) {
-                          return  Center(
-                            // child: CircularProgressIndicator(),
-                            child:Image.asset('assets/loading.gif', scale: 4.5,)
-                          );
-                        },
-                      );
-
-                      try {
-                        String? phoneNumber = await salesManPro.fetchActiveDriverNumber(route, regionId);
-
-                        if (phoneNumber != null) {
-                          await salesManPro.switchToDriver();
-                          await driverAuthPro.userAuthorizedForDriver(phoneNumber,'SALESMAN',context);
-                        } else {
-                          showSnackbar(context, 'No active driver found for this route');
-                          print("No active driver found for this route and region.");
-                          if (context.mounted) Navigator.of(context).pop();
-                        }
-                      } catch (e) {
-                        debugPrint("Error: $e");
-                        if (context.mounted) Navigator.of(context).pop();
-                      } finally {
-                        // Close loader
-                        // if (context.mounted) Navigator.of(context).pop();
-                      }
-                    },
-                    icon: const Icon(
-                      Icons.drive_eta_rounded,
-                      color: blue3F9D,
-                    ),
-                  );
-                },
-              )
+              // Consumer2<AuthProviderForDriver, SalesManProvider>(
+              //   builder: (context45, driverAuthPro, salesManPro, child) {
+              //     return IconButton(
+              //       onPressed: () async {
+              //         // Show loader
+              //         showDialog(
+              //           context: context,
+              //           barrierDismissible: false,
+              //           builder: (BuildContext context) {
+              //             return  Center(
+              //               // child: CircularProgressIndicator(),
+              //               child:Image.asset('assets/loading.gif', scale: 4.5,)
+              //             );
+              //           },
+              //         );
+              //
+              //         try {
+              //           String? phoneNumber = await salesManPro.fetchActiveDriverNumber(route, regionId);
+              //
+              //           if (phoneNumber != null) {
+              //             await salesManPro.switchToDriver();
+              //             await driverAuthPro.userAuthorizedForDriver(phoneNumber,'SALESMAN',context);
+              //           } else {
+              //             showSnackbar(context, 'No active driver found for this route');
+              //             print("No active driver found for this route and region.");
+              //             if (context.mounted) Navigator.of(context).pop();
+              //           }
+              //         } catch (e) {
+              //           debugPrint("Error: $e");
+              //           if (context.mounted) Navigator.of(context).pop();
+              //         } finally {
+              //           // Close loader
+              //           // if (context.mounted) Navigator.of(context).pop();
+              //         }
+              //       },
+              //       icon: const Icon(
+              //         Icons.drive_eta_rounded,
+              //         color: blue3F9D,
+              //       ),
+              //     );
+              //   },
+              // )
 
 
             ],
@@ -506,7 +507,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                           const Duration(hours: 23, seconds: 59, minutes: 59));
                       salesManPro.updateHomeDate(
                           DateFormat('E,dd MMM').format(day), day);
-                      salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate, endDate,route,section!);
+                      salesManPro.fetchPendingSaleBuildings(firstDate, endDate,route,section!);
                       break;
                     case 1:
                       DateTime day = DateTime.now();
@@ -520,8 +521,10 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                       salesReportPro.selectCategory('Dashboard');
                       break;
                     case 2:
+                      salesManPro.fetchDailyClosingStatus(regionId,route);
                       driverProvider.getDamageData(route);
-                      driverProvider.fetchDriverStatus(route);
+
+                      driverProvider.fetchDriverStatus(routeId);
                       break;
                     case 3:
                       DateTime day = DateTime.now();

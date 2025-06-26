@@ -432,18 +432,9 @@ class CustomAlertDialog extends StatelessWidget {
                                         InkWell(
                                           onTap: () async {
                                             value.addSpecialRequest();
-                                            callNextReplacement(
-                                                NavBarScreen_Driver(
-                                                  userRouteNumber: '',
-                                                  userName: '',
-                                                  userId: '',
-                                                  userPhone: '',
-                                                  userDesignation: '',
-                                                  userRegion: '',
-                                                  userRegionId: '',
-                                                ),
-                                                context
-                                            );
+                                            finish(context);
+                                            finish(context);
+
                                           },
                                           child: Container(
                                             height: height / 23,
@@ -496,8 +487,6 @@ class CustomAlertDialog extends StatelessWidget {
     );
   }
 }
-
-
 class shortageOrExcess extends StatelessWidget {
   final VoidCallback onSubmit;
 
@@ -816,19 +805,9 @@ class shortageOrExcess extends StatelessWidget {
                                                       value.notifyListeners();
 
                                                       Navigator.pop(context);
+                                                      Navigator.pop(context);
 
-                                                      callNextReplacement(
-                                                          NavBarScreen_Driver(
-                                                            userRouteNumber: '',
-                                                            userName: '',
-                                                            userId: '',
-                                                            userPhone: '',
-                                                            userDesignation: '',
-                                                            userRegion: '',
-                                                            userRegionId: '',
-                                                          ),
-                                                          context
-                                                      );
+
                                                     },
                                                     child: Container(
                                                       height: height / 23,
@@ -957,9 +936,9 @@ sizedBoxHT15,
                       onPressed: () {
                         bool hasValue = false;
 
-
-                        if (value.loadingFiveGallonBottleController.text.isNotEmpty &&
-                            value.loadingFiveGallonBottleController.text != '0') {
+                        if (value.loadingFiveGallonBottleController.text.isNotEmpty ||
+                            (value.loadedEmptyFiveGallonBottleController.text.isNotEmpty &&
+                                value.loadedEmptyFiveGallonBottleController.text != '0')) {
                           hasValue = true;
                         }
 

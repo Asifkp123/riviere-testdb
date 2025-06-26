@@ -67,6 +67,9 @@ for(var element in filterSalesByCardList){
   int totalSalesByCorporateCustomersCount=0;
   double totalPenalty=0;
   int totalPenaltyCount=0;
+  double totalSalesCoupon=0;
+  int totalSalesCouponCount=0;
+
 
   bool isFetchingSalesReport = false;
 
@@ -98,6 +101,8 @@ for(var element in filterSalesByCardList){
       totalSalesByCorporateCustomersCount = 0;
       totalPenalty = 0;
       totalPenaltyCount = 0;
+      totalSalesCoupon=0;
+      totalSalesCouponCount=0;
 
       print("user id "+userId);
       // Use Future.wait to run queries in parallel
@@ -173,6 +178,21 @@ for(var element in filterSalesByCardList){
             .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
             .count()
             .get(),
+        db.collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("COUPON",isGreaterThan:0)
+            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .count()
+            .get(),
+        db.collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .aggregate(sum('COUPON'))
+            .get(),
 
       ]);
 
@@ -186,7 +206,8 @@ for(var element in filterSalesByCardList){
       totalSalesByCashAmountCount = results[6].count ?? 0;
       totalPenalty = results[7].getSum('TOTAL_PRICE') ?? 0;
       totalPenaltyCount = results[8].count ?? 0;
-
+      totalSalesCouponCount = results[9].count ?? 0;
+      totalSalesCoupon = results[10].getSum('COUPON') ?? 0;
       notifyListeners();
     } finally {
       isFetchingSalesReport = false;
@@ -336,6 +357,7 @@ for(var element in filterSalesByCardList){
   num fiveGallonBottleCount = 0;
   List<ProductDetail> productReportPetBottles = [];
   List<ProductDetail> productReportAccessories = [];
+  List<ProductDetail> productReportOthers = [];
   bool productReportIsLoading = false;
   String? errorMessage;
 
@@ -348,23 +370,37 @@ for(var element in filterSalesByCardList){
       productReportIsLoading = true;
       productReportPetBottles.clear();
       productReportAccessories.clear();
+      productReportOthers.clear();
       fiveGallonBottleCount = 0;
       notifyListeners();
 
-      // Fetch all products first
+
+      final fiveGallonQuery = await db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+          .get();
+      fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+      print("Five gallon count: $fiveGallonBottleCount");
+      notifyListeners();
+
+
       QuerySnapshot productCategories = await db
           .collection("PRODUCTS")
-          .where("PRODUCT_CATEGORY_NAME", whereIn: ['Pet Bottles', 'Accessories'])
+          .where("PRODUCT_CATEGORY_NAME", whereIn: ['Pet Bottles','Accessories','Others'])
           .get();
 
       Map<String, List<Map<String, dynamic>>> productsByCategory = {
         'Pet Bottles': [],
-        'Accessories': []
+        'Accessories': [],
+        'Others': []
       };
 
       // Initialize maps with all products set to count 0
       Map<String, ProductDetail> petBottlesMap = {};
       Map<String, ProductDetail> accessoriesMap = {};
+      Map<String, ProductDetail> othersMap = {};
 
       // Populate products with initial count of 0
       for (var doc in productCategories.docs) {
@@ -378,8 +414,12 @@ for(var element in filterSalesByCardList){
 
         if (categoryName == 'Pet Bottles') {
           petBottlesMap[doc['PRODUCT_ID']] = productDetail;
-        } else if (categoryName == 'Accessories') {
+        }
+        else if (categoryName == 'Accessories') {
           accessoriesMap[doc['PRODUCT_ID']] = productDetail;
+        }
+        else if (categoryName == 'Others') {
+          othersMap[doc['PRODUCT_ID']] = productDetail;
         }
 
         productsByCategory[categoryName]?.add({
@@ -403,9 +443,9 @@ for(var element in filterSalesByCardList){
         for (var billDoc in billSnapshot.docs) {
           Map<String, dynamic> billData = billDoc.data() as Map<String, dynamic>;
 
-          if (billData.containsKey("FIVE_GALLON_BOTTLE")) {
-            fiveGallonBottleCount += (billData["FIVE_GALLON_BOTTLE"]["TOTAL_COUNT"] ?? 0).toInt();
-          }
+          // if (billData.containsKey("FIVE_GALLON_BOTTLE")) {
+          //   fiveGallonBottleCount += (billData["FIVE_GALLON_BOTTLE"]["TOTAL_COUNT"] ?? 0).toInt();
+          // }
 
           if (billData.containsKey("PRODUCTS")) {
             Map<String, dynamic> productsData = billData["PRODUCTS"];
@@ -466,6 +506,33 @@ for(var element in filterSalesByCardList){
                 }
               }
             }
+            for (var product in productsByCategory['Others']!) {
+              final productName = product['productName'];
+              final productId = product['productId'];
+              final imageUrl = product['imageUrl'];
+
+              if (productsData.containsKey(productName)) {
+                final productInfo = productsData[productName];
+                final int productCount = (productInfo['QUANTITY'] ?? 0).toInt();
+                final String productSaleType = productInfo['PLAN'] ?? '';
+                final double unitPrice = (productInfo['PRICE'] ?? 0).toDouble();
+
+                if (productCount > 0) {
+                  final existing = othersMap[productId]!;
+                  final double additionalTotal = productSaleType == "Sale"
+                      ? productCount * unitPrice
+                      : 0.0;
+
+                  othersMap[productId] = existing.copyWith(
+                    productId:productId ,
+                    productName:productName,
+                    imageUrl: imageUrl,
+                    count: existing.count + productCount,
+                    productTotal: existing.productTotal + additionalTotal,
+                  );
+                }
+              }
+            }
           }
         }
       }
@@ -473,6 +540,7 @@ for(var element in filterSalesByCardList){
       // Add all products to the result lists, even those with zero counts
       productReportPetBottles.addAll(petBottlesMap.values);
       productReportAccessories.addAll(accessoriesMap.values);
+      productReportOthers.addAll(othersMap.values);
 
       productReportIsLoading = false;
       errorMessage = null;
@@ -953,4 +1021,103 @@ for(var item in filterCorporateReportList){
   }
 
 
+    searchCouponReport(String query){
+    filterCouponReportList = couponReportList.where((element) =>
+    element.buildingName.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerType.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerName.toLowerCase().contains(query.toLowerCase()) ||
+        element.phone.toString().contains(query.toString()) ||
+        element.roomNumber.toString().contains(query) ||
+        element.floorNumber.toString().contains(query)).toList();
+    notifyListeners();
+  }
+
+  List<SalesReportModelForSe>filterCouponReportList=[];
+  List<SalesReportModelForSe>couponReportList=[];
+  double totalSalesCouponDetails=0;
+  int totalSalesCouponCountDetails=0;
+  couponExpand(int index){
+    filterCouponReportList[index].isExpandedList=!filterCouponReportList[index].isExpandedList;
+    notifyListeners();
+  }
+  Future<void> fetchCouponsData(
+      String userId,
+      DateTime startDate,
+      DateTime endDate,
+      ) async {
+    try {
+      final results = await Future.wait([
+      db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON",isGreaterThan:0)
+          .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+          .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+          .count()
+          .get(),
+      db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+          .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+          .aggregate(sum('COUPON'))
+          .get()
+      ]);
+
+      totalSalesCouponCountDetails = results[0].count ?? 0;
+      totalSalesCouponDetails = results[1].getSum('COUPON') ?? 0;
+
+
+
+
+
+    final snapshot = await db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      couponReportList.clear(); // clear old data
+      filterCouponReportList.clear();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var element in snapshot.docs) {
+          Map<String, dynamic> map = element.data();
+
+          final model = SalesReportModelForSe(
+            map['CUSTOMER_ID'] ?? '',
+            map['CUSTOMER_NAME'] ?? '',
+            map['CUSTOMER_CATEGORY'] ?? '',
+            map['BUILDING_NAME'] ?? '',
+            map['BILL_ID'] ?? '',
+            map['CUSTOMER_PHONE'] ?? '',
+            map['FLOOR'] ?? '',
+            map['ROOM_NUMBER'] ?? '',
+            map['DSR_BOTTLES'] ?? 0,
+            List<dynamic>.from(map['PAYMENT_TYPE'] ?? []),
+            (map['ADDED_BY_DATE'] as Timestamp).toDate(),
+            (map['COUPON'] ?? 0).toDouble(),
+            (map['COUPON'] ?? 0).toDouble(),
+            false, // default value for isExpandedList
+            List<String>.from(map['COUPONS'] ?? []),
+          );
+
+          couponReportList.add(model);
+        }
+
+        // By default copy full list to filtered list
+        filterCouponReportList.addAll(couponReportList);
+        print(filterCouponReportList.length);
+        print("ekjfewdlks");
+      } else {
+        print("No coupons found in this range.");
+      }
+    } catch (e) {
+      print("Error fetching coupon data: $e");
+    }finally{
+      notifyListeners();
+    }
+  }
 }

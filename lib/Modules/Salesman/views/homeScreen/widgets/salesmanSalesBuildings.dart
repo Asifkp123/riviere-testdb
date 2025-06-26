@@ -125,8 +125,6 @@ class BuildingTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final isExpanded = provider.isBuildingExpanded(building.name);
 
-    print("ssssssssssssssss : ${building}");
-
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 7),
       width: double.infinity,
@@ -161,7 +159,8 @@ class BuildingTile extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "${building.routeNumber} ${building.section.replaceFirst('Section ', '')} - "+building.name,
+                          // "${building.routeNumber} ${building.section.replaceFirst('Section ', '')} - "+building.name,
+                          "${building.routeNumber} ${building.section.replaceFirst('Section ', '')} - ${building.name}",
                           style: const TextStyle(color: Colors.white, fontSize: 14),
                         ),
                         const SizedBox(height: 10),

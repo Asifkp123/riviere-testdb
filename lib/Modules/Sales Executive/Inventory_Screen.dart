@@ -360,8 +360,9 @@ import 'models/ProductDistributionReportModel.dart';
 
 // ignore: must_be_immutable
 class InventoryScreen extends StatelessWidget {
+  String userId;
   String regionId;
-  InventoryScreen({super.key,required  this.regionId});
+  InventoryScreen({super.key,required  this.regionId,required  this.userId,});
 
   List<String> allColumns = [
     'Sl no',
@@ -655,7 +656,7 @@ print("unloadedProduct product : $unloadedProduct");
                                     DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                     DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                     salesExPro.setStockTransferFromDate(selectedDate);
-                                    salesExPro.fetchStockTransferReport(regionId,firstDate,endDate);
+                                    salesExPro.fetchStockTransferReport(regionId,userId,firstDate,endDate);
                                   },
                                 );
                               },
@@ -703,7 +704,7 @@ print("unloadedProduct product : $unloadedProduct");
                                         salesExPro.setSelectedFilter('All');
                                         DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                         salesExPro.setStockTransferToDate(selectedDate);
-                                        salesExPro.fetchStockTransferReport(regionId,salesExPro.stockTransferFromDateTime,endDate);
+                                        salesExPro.fetchStockTransferReport(regionId,userId,salesExPro.stockTransferFromDateTime,endDate);
                                       }else{
                                         showSnackbar(context,"Please select a To Date that is after the From Date");
                                       }

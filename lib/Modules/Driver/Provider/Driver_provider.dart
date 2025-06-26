@@ -652,6 +652,7 @@ getSpecialOrders();
             subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
             quantity: 0,
             regionalPrices: regionalPrices,
+            productImage: productMap['PRODUCT_IMAGE'] ?? '',
           );
 
           UnloadedClass unloadedProduct = UnloadedClass(
@@ -661,6 +662,7 @@ getSpecialOrders();
             subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
             quantity: 0,
             regionalPrices: regionalPrices,
+            productImage: productMap['PRODUCT_IMAGE'] ?? '',
           );
 
 
@@ -1300,11 +1302,13 @@ getSpecialOrders();
       }
 
       // await loadCurrentStaffDetails();
+      String? routeId = currentStaffDetails?.staffRoute?.isNotEmpty == true ? currentStaffDetails!.staffRoute![0] : null;
       QuerySnapshot driverQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
-          .where("TYPE", isEqualTo: "Driver")
-          .where("TYPE_ID", isEqualTo: currentStaffDetails?.staffId)
+          .where("TYPE", isEqualTo: "Route")
+          .where("TYPE_NAME", isEqualTo: routeId)
           .get();
+
 
       if (driverQuery.docs.isEmpty) {
         return;
@@ -1378,12 +1382,11 @@ getSpecialOrders();
         return;
       }
 
-      // await loadCurrentStaffDetails();
-
+      String? routeId = currentStaffDetails?.staffRoute?.isNotEmpty == true ? currentStaffDetails!.staffRoute![0] : null;
       QuerySnapshot driverQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
-          .where("TYPE", isEqualTo: "Driver")
-          .where("TYPE_ID", isEqualTo: currentStaffDetails?.staffId)
+          .where("TYPE", isEqualTo: "Route")
+          .where("TYPE_NAME", isEqualTo: routeId)
           .get();
 
       if (driverQuery.docs.isEmpty) {
@@ -2234,7 +2237,22 @@ getSpecialOrders();
       String? staffRoute = prefs.getString('route');
       String? staffName = prefs.getString('userName');
       String? jobRole = prefs.getString('job_role');
-
+      String? userId = prefs.getString('userId');
+      String routeString = '';
+      if (staffRoute != null && staffRoute.isNotEmpty) {
+        try {
+          // Check if staffRoute is a JSON array
+          var decoded = jsonDecode(staffRoute);
+          if (decoded is List && decoded.isNotEmpty) {
+            routeString = decoded[0].toString(); // Take the first element
+          } else {
+            routeString = staffRoute; // Use raw string if not a list
+          }
+        } catch (e) {
+          print("Error decoding route array: $e");
+          routeString = staffRoute; // Fallback to raw string
+        }
+      }
       print("SharedPreferences Data:");
       print("Staff Name: $staffName");
       print("Job Role: $jobRole");
@@ -2273,13 +2291,15 @@ getSpecialOrders();
       // print("Date range: $firstDate to $endDate");
       // print("Setting up real-time listener...");
 
-      stockTransferPendingSubscription =db
+      // First database query (removed "Sales Executive" from whereIn)
+      stockTransferPendingSubscription = db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: "Pending")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('ADDED_BY_TYPE', whereIn: ["Driver", "Store Operator", "Store Manager","Sales Executive"])
           .where('REGION_ID', isEqualTo: staffRegionId)
+          .where('ROUTE_NUMBER', isEqualTo: staffRoute)
           .snapshots()
           .listen((QuerySnapshot allPendingSnapshot) {
 
@@ -2310,7 +2330,6 @@ getSpecialOrders();
             isMatch = true;
           }
 
-
           if ((transferTo == "Sales Executive" || transferTo == "Route") && isMatch) {
             filteredDocs.add(doc);
             print("Document matched and added to filtered list");
@@ -2318,7 +2337,6 @@ getSpecialOrders();
         }
 
         print("Filtered documents count: ${filteredDocs.length}");
-
 
         Map<String, List<StockTransferClass>> groupedByTransferId = {};
 
@@ -2332,7 +2350,6 @@ getSpecialOrders();
           String transferId = data['TRANSFER_ID'];
           String transferType = data['TRANSFER_TYPE'] ?? '';
 
-
           Map<String, dynamic> otherProductsMap = {};
           if (data['OTHER_PRODUCTS'] != null) {
             if (data['OTHER_PRODUCTS'] is List) {
@@ -2344,7 +2361,6 @@ getSpecialOrders();
               otherProductsMap = Map<String, dynamic>.from(data['OTHER_PRODUCTS']);
             }
           }
-
 
           dynamic routeNumberData = data['ROUTE_NUMBER'];
           String routeNumberValue;
@@ -2408,7 +2424,6 @@ getSpecialOrders();
           }
         }
 
-
         filteredLoadedOnlyList = List.from(loadedOnlyList);
         filteredUnloadedOnlyList = List.from(unloadedOnlyList);
         filteredLoadedAndUnloadedList = List.from(loadedAndUnloadedList);
@@ -2419,6 +2434,28 @@ getSpecialOrders();
         // print("Loaded and unloaded list: ${loadedAndUnloadedList.length}");
 
         notifyListeners();
+      });
+
+      // Second database query for Sales Executive transfers
+      db.collection("STOCK_TRANSFER")
+          .where('TRANSFER_STATUS', isEqualTo: "Pending")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('REGION_ID', isEqualTo: staffRegionId)
+          .where('TRANSFER_TO', isEqualTo: "Sales Executive")
+          .where('ADDED_BY', isEqualTo: userId)
+          .snapshots()
+          .listen((QuerySnapshot salesExecutiveSnapshot) {
+
+        // Process sales executive transfers here
+        for (var doc in salesExecutiveSnapshot.docs) {
+          Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
+
+          if (data == null) continue;
+
+          // Add your processing logic for Sales Executive transfers here
+          print("Processing Sales Executive transfer: ${data['TRANSFER_ID']}");
+        }
       });
 
       print("Listener setup completed successfully");
@@ -3830,38 +3867,25 @@ getSpecialOrders();
   //   }
   // }
   DriverStock? driverCurrentStatus;
-  fetchDriverStatus(String routeNumber) async {
-    driverCurrentStatus=await getDriverStock(routeNumber);
+  fetchDriverStatus(String routeId) async {
+    driverCurrentStatus=await getDriverStockHome(routeId);
     notifyListeners();
 }
 
-  Future<DriverStock?> getDriverStock(String routeNumber) async {
-    // String? staffId = currentStaffDetails?.staffId;
-    // var staffRouteId = currentStaffDetails?.staffRouteId;
 
-    // if (staffId == null || staffRouteId == null) {
-    //   print("Error: staffId or staffRouteId is null");
-    //   return null;
-    // }
 
+  Future<DriverStock?> getDriverStockHome(String routeId) async {
     try {
-
-      QuerySnapshot stockSnapshot = await db
-          .collection("STOCKS")
-          .where("TYPE", isEqualTo: "Driver")
-          // .where("TYPE_ID", isEqualTo: staffId)
-          .where("ROUTE", arrayContains: routeNumber)
-          .get();
-
-      if (stockSnapshot.docs.isEmpty) {
-        // print("No driver stock found for staffId: $staffId");
-
+      // SharedPreferences prefs = await SharedPreferences.getInstance();
+      // String? routeId = prefs.getStringList('routeId');
+      print("Route Number.....: $routeId");
+      // Await the document snapshot properly
+      DocumentSnapshot stockSnapshot = await db.collection("STOCKS").doc(routeId).get();
+      if (!stockSnapshot.exists) {
         return null;
       }
 
-      var driverDoc = stockSnapshot.docs.first;
-      Map<String, dynamic> driverData = driverDoc.data() as Map<String, dynamic>;
-      print(" driver stock found for staffId: $driverDoc");
+      Map<String, dynamic> driverData = stockSnapshot.data() as Map<String, dynamic>;
       String driverId = driverData["TYPE_ID"] ?? "";
       String driverName = driverData["TYPE_NAME"] ?? "";
       String regionId = driverData["REGION_ID"] ?? "";
@@ -3876,7 +3900,7 @@ getSpecialOrders();
 
       QuerySnapshot productsSnapshot = await db
           .collection("STOCKS")
-          .doc(driverDoc.id)
+          .doc(routeId)
           .collection("PRODUCTS")
           .get();
 
@@ -3899,12 +3923,10 @@ getSpecialOrders();
             others.add(item);
             break;
           default:
-            // others.add(item);
             break;
         }
       }
-      getDamageData(routeNumber);
-      // notifyListeners();
+
       return DriverStock(
         driverId: driverId,
         driverName: driverName,
@@ -3919,7 +3941,6 @@ getSpecialOrders();
         others: others,
         lastUpdated: lastUpdated,
       );
-
     } catch (e, stackTrace) {
       print("Error fetching driver stock: $e");
       print("StackTrace: $stackTrace");
@@ -3927,32 +3948,18 @@ getSpecialOrders();
     }
   }
 
-
-
-  Future<DriverStock?> getDriverStockHome() async {
-
+  Future<DriverStock?> getDriverStockHome2() async {
     try {
-
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? routeNumber = prefs.getString('route');
-      print("Route Number.....: $routeNumber");
-      String? regionIdDriver = prefs.getString('regionId');
-      QuerySnapshot stockSnapshot = await db
-          .collection("STOCKS")
-          .where("TYPE", isEqualTo: "Route")
-          .where("REGION_ID", isEqualTo: regionIdDriver)
-          .where("TYPE_NAME", isEqualTo:routeNumber)
-          .get();
-
-      if (stockSnapshot.docs.isEmpty) {
-        // print("No driver stock found for staffId: $staffId");
-
+      String? routeId = prefs.getString('routeId');
+      print("Route Number.....: $routeId");
+      // Await the document snapshot properly
+      DocumentSnapshot stockSnapshot = await db.collection("STOCKS").doc(routeId).get();
+      if (!stockSnapshot.exists) {
         return null;
       }
 
-      var driverDoc = stockSnapshot.docs.first;
-      Map<String, dynamic> driverData = driverDoc.data() as Map<String, dynamic>;
-      print(" driver stock found for staffId: $driverDoc");
+      Map<String, dynamic> driverData = stockSnapshot.data() as Map<String, dynamic>;
       String driverId = driverData["TYPE_ID"] ?? "";
       String driverName = driverData["TYPE_NAME"] ?? "";
       String regionId = driverData["REGION_ID"] ?? "";
@@ -3967,7 +3974,7 @@ getSpecialOrders();
 
       QuerySnapshot productsSnapshot = await db
           .collection("STOCKS")
-          .doc(driverDoc.id)
+          .doc(routeId)
           .collection("PRODUCTS")
           .get();
 
@@ -3990,13 +3997,10 @@ getSpecialOrders();
             others.add(item);
             break;
           default:
-          // others.add(item);
             break;
         }
       }
 
-      // getDamageData(routeNumber);
-      // notifyListeners();
       return DriverStock(
         driverId: driverId,
         driverName: driverName,
@@ -4011,14 +4015,12 @@ getSpecialOrders();
         others: others,
         lastUpdated: lastUpdated,
       );
-
     } catch (e, stackTrace) {
       print("Error fetching driver stock: $e");
       print("StackTrace: $stackTrace");
       return null;
     }
   }
-
   String _dailyClosingStatus = "No Status";
 
   String get dailyClosingStatusss => _dailyClosingStatus;
@@ -5436,7 +5438,7 @@ getSpecialOrders();
         });
       }
 
-      //
+     await getSpecialOrders();
       notifyListeners();
 
 
@@ -5775,6 +5777,7 @@ bool isShortageLoading = false;
       }
       await getExcessShortageData();
       // isShortageLoading = true;
+      await getExcessShortageData();
       notifyListeners();
 
     }

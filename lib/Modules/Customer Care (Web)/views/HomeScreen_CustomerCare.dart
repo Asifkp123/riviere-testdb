@@ -34,7 +34,7 @@ import '../modalClass/customerSearch.dart';
 import 'activities_custom_tab_care_web.dart';
 
 class HomeScreen_CustomerCare extends StatelessWidget {
-  const   HomeScreen_CustomerCare({super.key});
+     HomeScreen_CustomerCare({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -124,8 +124,8 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                       height: height / 10,
                       decoration: BoxDecoration(
                           borderRadius: const BorderRadius.only(
-                              bottomLeft: Radius.circular(20),
-                              bottomRight: Radius.circular(20)),
+                              bottomLeft: Radius.circular(30),
+                              bottomRight: Radius.circular(30)),
                           // color: blue3F9D,
                           color: const Color(0xFF122CB1),
                           image: new DecorationImage(
@@ -136,7 +136,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                         child: Text_Widget(
                           text:
                               "Like water, great support should be clear, essential, and reach everyone who needs it.",
-                          fontSize: font18,
+                          fontSize: font20,
                           fontweight: wt600,
                           color: whiteFFFF,
                         ),
@@ -151,105 +151,108 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                             children: [
                               Column(
                                 children: [
-                                  InkWell(
-                                    // onTap: callNext(
-                                    //     ExistingCustomer_Details(), context),
-                                    child:
-                                    Container(
-                                      height: height / 12,
-                                      width: width / 2.25,
-                                      decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(12)),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            // Text_Widget(
-                                            //   text: "Mobile Number or CustomerID",
-                                            //   fontSize: font10,
-                                            //   fontweight: wt400,
-                                            //   color: grey5454,
-                                            // ),
-                                            Expanded(
-                                              child: TextFormField(
-                                                controller: carePro.searchController,
-                                                // focusNode: _focusNode,
-                                                style: TextStyle(fontSize: font10, fontWeight: wt400, color: grey5454),
-                                                decoration: InputDecoration(
-                                                  hintText: carePro.isTyping ? "" : "Mobile Number or CustomerID",
-                                                  hintStyle: TextStyle(fontSize: font10, fontWeight: wt400, color: grey5454),
-                                                  border: InputBorder.none,
-                                                ),
+                                  Container(
+                                    height: height / 12,
+                                    width: width / 2.25,
+                                    decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(12)),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          // Text_Widget(
+                                          //   text: "Mobile Number or CustomerID",
+                                          //   fontSize: font10,
+                                          //   fontweight: wt400,
+                                          //   color: grey5454,
+                                          // ),
+                                          Expanded(
+                                            child: TextFormField(
+                                              controller: carePro.searchController,
+                                              // focusNode: _focusNode,
+                                              style: TextStyle(fontSize: font10, fontWeight: wt400, color: grey5454),
+                                              decoration: InputDecoration(
+                                                contentPadding: EdgeInsets.symmetric(horizontal: 5),
+                                                hintText: carePro.isTyping ? "" : "Mobile Number or CustomerID",
+                                                hintStyle: TextStyle(fontSize: font12, fontWeight: wt400, color: grey5454,fontFamily: 'Poppins',),
+                                                border: InputBorder.none,
                                               ),
                                             ),
-                                            Consumer<CustomerDetailsProvider>(
-                                                builder: (context2,customerPro,child) {
-                                                return InkWell(
-                                                  onTap: () async {
-                                                    if(carePro.searchController.text.isNotEmpty){
-                                                      carePro.tempCustomerMessageController.clear();
-                                                      carePro.messageController.clear();
-                                                      carePro.notifyListeners();
-                                                      var customers = await carePro.fetchCustomerDetailsNewStructure(carePro.searchController.text,context);
-                                                      if (customers != null) {
-                                                        String? region = customers.first['REGION']; // Use first customer's region
-                                                        String? cusID = customers.first['CUSTOMER_ID'];
-                                                        print("customer id ... ${activityLogPro.selectedCustomerID}");
-                                                        carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
-                                                        carePro.getGreetingMessage();
-                                                      carePro.getAllProducts(region);
-                                                        activityLogPro.applyInitalActivityLogs("");
-                                                        activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
-                                                        activityLogPro.getUserName();
-                                                        await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
-                                                      callNext(
-                                                        ExistingCustomer_Details(
-                                                          customer: activityLogPro.selectedCustomerID,
-                                                          region: activityLogPro.selectedCustomerRegion,
-                                                          customers:customers ,
+                                          ),
+                                          Consumer<CustomerDetailsProvider>(
+                                              builder: (context2,customerPro,child) {
+                                              return InkWell(
+                                                onTap: () async {
+                                                  if(carePro.searchController.text.isNotEmpty){
+                                                    carePro.tempCustomerMessageController.clear();
+                                                    carePro.messageController.clear();
+                                                    carePro.notifyListeners();
+                                                    var customers = await carePro.fetchCustomerDetailsNewStructure(carePro.searchController.text,context);
+                                                    if (customers != null) {
+                                                      String? region = customers.first['REGION']; // Use first customer's region
+                                                      String? cusID = customers.first['CUSTOMER_ID'];
+                                                      carePro.setCustomerID(carePro.customers .first['CUSTOMER_ID'], context, carePro.customers .first['REGION'],
+                                                        carePro.customers .first['ROUTE_ID'],carePro.customers .first['ROUTE_NUMBER'],);
 
-                                                        ),
-                                                        context,
-                                                      );
-                                                    }
-                                                    }
+                                                      print("customer id ... ${activityLogPro.selectedCustomerID}");
+                                                      carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+                                                      carePro.getGreetingMessage();
+                                                    carePro.getAllProducts(region);
+                                                      activityLogPro.applyInitalActivityLogs("");
+                                                      activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
+                                                      activityLogPro.getUserName();
+                                                      await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
+                                                    callNext(
+                                                      ExistingCustomer_Details(
+                                                        customer: activityLogPro.selectedCustomerID,
+                                                        region: activityLogPro.selectedCustomerRegion,
+                                                        customers:customers ,
 
-                                                  },
-                                                  child: carePro.isLoadingCustomerData?CircularProgressIndicator(color: Colors.black,): Container(
-                                                    width: width / 12,
-                                                    height: height / 20,
-                                                    decoration: BoxDecoration(
-                                                        color: blue3F9D,
-                                                        borderRadius:
-                                                            BorderRadius.circular(15)),
-                                                    child: Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment.center,
-                                                      children: [
-                                                        Text_Widget(
-                                                          text: "Search",
-                                                          fontSize: font10,
-                                                          fontweight: wt500,
-                                                          color: whiteFFFF,
-                                                        ),
-                                                        sizedBoxWT3,
-                                                        const Icon(
-                                                          Icons.search,
-                                                          color: whiteFFFF,
-                                                          size: 15,
-                                                        )
-                                                      ],
-                                                    ),
+                                                      ),
+                                                      context,
+                                                    );
+                                                  }
+                                                  }
+
+                                                },
+                                                child: carePro.isLoadingCustomerData?
+                                                CircularProgressIndicator(color: Colors.black,)
+                                                    : Container(
+                                                  width: width / 12,
+                                                  height: height / 22,
+                                                  margin: EdgeInsets.only(right: 5),
+                                                  decoration: BoxDecoration(
+                                                      color: blue3F9D,
+                                                      borderRadius:
+                                                          BorderRadius.circular(15)),
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment.center,
+                                                    children: [
+                                                      Text_Widget(
+                                                        text: "Search",
+                                                        fontSize: font12,
+                                                        fontweight: wt500,
+                                                        color: whiteFFFF,
+
+                                                      ),
+                                                      sizedBoxWT3,
+                                                      const Icon(
+                                                        Icons.search,
+                                                        color: whiteFFFF,
+                                                        size: 15,
+                                                      )
+                                                    ],
                                                   ),
-                                                );
-                                              }
-                                            )
-                                          ],
-                                        ),
+                                                ),
+                                              );
+                                            }
+                                          )
+                                        ],
                                       ),
                                     ),
                                   ),
@@ -310,15 +313,13 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                               pendingTaskPro.fetchInitalPendingTasks("CALL_BACK",context);
                                               mainPro.setSecondFilter("Tickets Raised",0);
                                               pendingTaskPro.setCallBackAsselectedCallTypeNotifier();
-
-                                              callNext(
-                                                  const PendingTasksHomeForCustomerCare(),
-                                                  context);
+                                              callNext(const PendingTasksHomeForCustomerCare(), context);
                                             },
-                                            child: Container(width: width / 7.1,
+                                            child: Container(
+                                              width: width / 7.1,
                                               height: height / 16,
                                               decoration: BoxDecoration(
-                                                  color: whiteFFFF,
+                                               color: whiteFFFF,
                                                   borderRadius:
                                                       BorderRadius.circular(8),
                                                   boxShadow: [
@@ -610,7 +611,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                           carePro.getRegionsForAddNewCustomer();
                                           carePro.fetchAllProducts();
                                           carePro.fetchCoupons();
-                                          carePro.changeTab(0);
+                                          carePro.changeTab(0, context);
                                           carePro.cleardata();
                                           callNext(const AddNewCustomerScreen(), context);
                                         },
@@ -863,13 +864,17 @@ class HomeScreen_CustomerCare extends StatelessWidget {
 
                             return InkWell(
                               onTap: () async {
+                                print(' CODE IS HERE HERE HERE ......  ...  ');
 
-
-                var customers = await carePro.fetchCustomerDetailsNewStructure(customer.customerPhone,context1);
-                if (customers != null) {
-                String? region = customers.first['REGION']; // Use first customer's region
-                String? cusID = customers.first['CUSTOMER_ID'];
+                                carePro.customers  = (await carePro.fetchCustomerDetailsNewStructure(customer.customerPhone,context1))!;
+                                print(carePro.customers.toString()+' NFRJKFNKERJN ');
+                if (carePro.customers  != null) {
+                String? region = carePro.customers .first['REGION']; // Use first customer's region
+                String? cusID = carePro.customers .first['CUSTOMER_ID'];
                 carePro.getAllProducts(region);
+                carePro.setCustomerID(carePro.customers .first['CUSTOMER_ID'], context, carePro.customers .first['REGION'],
+                  carePro.customers .first['ROUTE_ID'],carePro.customers .first['ROUTE_NUMBER'],);
+
 
                 activityLogPro.applyInitalActivityLogs("");
                 activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
@@ -878,10 +883,9 @@ class HomeScreen_CustomerCare extends StatelessWidget {
 
                 callNext(
                 ExistingCustomer_Details(
-
                 customer: activityLogPro.selectedCustomerID,
                 region: activityLogPro.selectedCustomerRegion,
-                customers:customers ,
+                customers:carePro.customers  ,
 
                 ),
                 context,

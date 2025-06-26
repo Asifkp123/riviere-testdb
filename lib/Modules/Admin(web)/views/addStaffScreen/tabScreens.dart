@@ -638,7 +638,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                             ),
                           );
                         }),
-                    staffPaginationRow(context, adminPro,''),
+                    // staffPaginationRow(context, adminPro,''),
 
 
 
@@ -657,59 +657,59 @@ class EmployeeDetailScreen extends StatelessWidget {
     );
   }
 }
-Widget staffPaginationRow(BuildContext context, AdminProvider adminProvider, String? selectedRegionId) {
-  final totalPages = adminProvider.getTotalStaffPages();
-  final currentPage = adminProvider.staffCurrentPageIndex;
-
-  return Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      // First Page
-      _buildPageButton(
-        icon: Icons.first_page,
-        onPressed: currentPage > 0
-            ? () => adminProvider.fetchStaffPageAt(0, regionId: selectedRegionId)
-            : null,
-        isSelected: false,
-      ),
-
-      // Previous Page
-      _buildPageButton(
-        icon: Icons.arrow_back,
-        onPressed: adminProvider.canGoToPreviousStaffPage()
-            ? () => adminProvider.goToPreviousStaffPage(regionId: selectedRegionId)
-            : null,
-        isSelected: false,
-      ),
-
-      // Page Number Buttons (e.g., 1 2 3 ...)
-      for (int i = 0; i < totalPages; i++)
-        _buildPageButton(
-          text: "${i + 1}",
-          isSelected: i == currentPage,
-          onPressed: () => adminProvider.fetchStaffPageAt(i, regionId: selectedRegionId),
-        ),
-
-      // Next Page
-      _buildPageButton(
-        icon: Icons.arrow_forward,
-        onPressed: adminProvider.canGoToNextStaffPage()
-            ? () => adminProvider.goToNextStaffPage(regionId: selectedRegionId)
-            : null,
-        isSelected: false,
-      ),
-
-      // Last Page
-      _buildPageButton(
-        icon: Icons.last_page,
-        onPressed: currentPage < totalPages - 1
-            ? () => adminProvider.fetchStaffPageAt(totalPages - 1, regionId: selectedRegionId)
-            : null,
-        isSelected: false,
-      ),
-    ],
-  );
-}
+// Widget staffPaginationRow(BuildContext context, AdminProvider adminProvider, String? selectedRegionId) {
+//   final totalPages = adminProvider.getTotalStaffPages();
+//   final currentPage = adminProvider.staffCurrentPageIndex;
+//
+//   return Row(
+//     mainAxisAlignment: MainAxisAlignment.center,
+//     children: [
+//       // First Page
+//       _buildPageButton(
+//         icon: Icons.first_page,
+//         onPressed: currentPage > 0
+//             ? () => adminProvider.fetchStaffPageAt(0, regionId: selectedRegionId)
+//             : null,
+//         isSelected: false,
+//       ),
+//
+//       // Previous Page
+//       _buildPageButton(
+//         icon: Icons.arrow_back,
+//         onPressed: adminProvider.canGoToPreviousStaffPage()
+//             ? () => adminProvider.goToPreviousStaffPage(regionId: selectedRegionId)
+//             : null,
+//         isSelected: false,
+//       ),
+//
+//       // Page Number Buttons (e.g., 1 2 3 ...)
+//       for (int i = 0; i < totalPages; i++)
+//         _buildPageButton(
+//           text: "${i + 1}",
+//           isSelected: i == currentPage,
+//           onPressed: () => adminProvider.fetchStaffPageAt(i, regionId: selectedRegionId),
+//         ),
+//
+//       // Next Page
+//       _buildPageButton(
+//         icon: Icons.arrow_forward,
+//         onPressed: adminProvider.canGoToNextStaffPage()
+//             ? () => adminProvider.goToNextStaffPage(regionId: selectedRegionId)
+//             : null,
+//         isSelected: false,
+//       ),
+//
+//       // Last Page
+//       _buildPageButton(
+//         icon: Icons.last_page,
+//         onPressed: currentPage < totalPages - 1
+//             ? () => adminProvider.fetchStaffPageAt(totalPages - 1, regionId: selectedRegionId)
+//             : null,
+//         isSelected: false,
+//       ),
+//     ],
+//   );
+// }
 
 Widget _buildPageButton({
   String? text,

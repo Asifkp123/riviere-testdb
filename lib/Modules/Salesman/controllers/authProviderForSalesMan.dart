@@ -296,13 +296,15 @@ class AuthProviderForSalesMan with ChangeNotifier {
           await salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
           salesmanHomeProvider.toggleModeBuildingList();
          await salesManProvider.fetchPetBottlesAndTissue();
-          salesManProvider.fetchRequiredBottlesForPendingBuilding(firstDate,endDate,staffRoute,staffSection);
+          salesManProvider.fetchCoupons(staffRegionId);
+          salesManProvider.fetchPendingSaleBuildings(firstDate,endDate,staffRoute,staffSection);
       salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsRouteWise(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsFloorsWise(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsRoomsWise(staffRegionId,staffRoute);
       salesManRequestProvider.fetchPendingServiceRequests(staffRoute);
-          callNextReplacement(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute, userDesignation: staffDesignation,), context);
+          callNextReplacement(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,
+            userDesignation: staffDesignation, routeId: staffRouteId.first,), context);
         //   break;
         // default:
         //   break;

@@ -177,6 +177,43 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                       ? Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
+
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: () => storeManagerProvider
+                                    .selectStaffType('Route'),
+                                child: Container(
+                                  height: 35,
+                                  decoration: BoxDecoration(
+                                    color: storeManagerProvider.staffType ==
+                                        'Route'
+                                        ? Color(0xFF008ED0)
+                                        : Colors.white,
+                                    borderRadius: BorderRadius.circular(12),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.12),
+                                        blurRadius: 5,
+                                        offset: Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      'Route',
+                                      style: TextStyle(
+                                        color: storeManagerProvider.staffType ==
+                                            'Route'
+                                            ? Colors.white
+                                            : Color(0xFF111111),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            sizedBoxWT10,
                             Expanded(
                               child: GestureDetector(
                                 onTap: () => storeManagerProvider
@@ -212,42 +249,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            sizedBoxWT10,
-                            Expanded(
-                              child: GestureDetector(
-                                onTap: () => storeManagerProvider
-                                    .selectStaffType('Route'),
-                                child: Container(
-                                  height: 35,
-                                  decoration: BoxDecoration(
-                                    color: storeManagerProvider.staffType ==
-                                            'Route'
-                                        ? Color(0xFF008ED0)
-                                        : Colors.white,
-                                    borderRadius: BorderRadius.circular(12),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.12),
-                                        blurRadius: 5,
-                                        offset: Offset(0, 2),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      'Route',
-                                      style: TextStyle(
-                                        color: storeManagerProvider.staffType ==
-                                                'Route'
-                                            ? Colors.white
-                                            : Color(0xFF111111),
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
+
                           ],
                         )
                       : SizedBox(), // Empty widget if routeNumber doesn't exist
@@ -1889,6 +1891,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       'productName': item.productName,
                                       'quantity': int.tryParse(item.controller.text) ?? 0,
                                       'productCategory': 'Others',
+                                      'productImage': item.productImage,
                                     })
                                         .toList();
 
@@ -1900,6 +1903,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       'productName': item.productName,
                                       'quantity': int.tryParse(item.controller.text) ?? 0,
                                       'productCategory': 'Others',
+                                      'productImage': item.productImage,
                                     })
                                         .toList();
                                     // Process loaded pet bottles
@@ -1920,6 +1924,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       0,
                                                   'productCategory':
                                                       'Pet Bottles',
+                                      'productImage': item.productImage,
                                                 })
                                             .toList();
 
@@ -1939,6 +1944,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       0,
                                                   'productCategory':
                                                       'Accessories',
+                                      'productImage': item.productImage,
                                                 })
                                             .toList();
 
@@ -1961,6 +1967,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       0,
                                                   'productCategory':
                                                       'Pet Bottles',
+                                      'productImage': item.productImage,
                                                 })
                                             .toList();
 
@@ -1983,6 +1990,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       0,
                                                   'productCategory':
                                                       'Accessories',
+                                      'productImage': item.productImage,
                                                 })
                                             .toList();
 
@@ -2115,6 +2123,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   'productName': item.productName,
                                   'quantity': int.tryParse(item.controller.text) ?? 0,
                                   'productCategory': 'Others',
+                                  'productImage': item.productImage,
                                 })
                                     .toList();
 
@@ -2126,6 +2135,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   'productName': item.productName,
                                   'quantity': int.tryParse(item.controller.text) ?? 0,
                                   'productCategory': 'Others',
+                                  'productImage': item.productImage,
                                 })
                                     .toList();
 
@@ -2137,6 +2147,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   'productName': item.productName,
                                   'quantity': int.tryParse(item.controller.text) ?? 0,
                                   'productCategory': 'Pet Bottles',
+                                  'productImage': item.productImage,
                                 })
                                     .toList();
 
@@ -2148,6 +2159,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   'productName': item.productName,
                                   'quantity': int.tryParse(item.controller.text) ?? 0,
                                   'productCategory': 'Accessories',
+                                  'productImage': item.productImage,
                                 })
                                     .toList();
 
@@ -2159,6 +2171,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   'productName': item.productName,
                                   'quantity': int.tryParse(item.controller.text) ?? 0,
                                   'productCategory': 'Pet Bottles',
+                                  'productImage': item.productImage,
                                 })
                                     .toList();
                                 List<Map<String, dynamic>> unloadedAccessoriesData = provider.unloadedList
@@ -2169,6 +2182,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   'productName': item.productName,
                                   'quantity': int.tryParse(item.controller.text) ?? 0,
                                   'productCategory': 'Accessories',
+                                  'productImage': item.productImage,
                                 })
                                     .toList();
 
@@ -2750,7 +2764,7 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                         size: 19, color: grey5454),
                   ),
                 ),
-                style: TextStyle(fontWeight: wt400, fontSize: 14),
+                style: TextStyle(fontWeight: wt400, fontSize: 16),
               );
             },
             onSelected: (String selection) {
@@ -2789,7 +2803,7 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                                 Text(option,
                                     style: TextStyle(
                                         fontWeight: wt500,
-                                        color: grey5454)),
+                                        color: grey5454,fontSize: 16)),
                                 const SizedBox(height: 10),
                               ],
                             ),

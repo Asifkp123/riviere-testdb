@@ -6,7 +6,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
 import 'package:firebase_database/firebase_database.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-
 import 'package:flutter_sms_inbox/flutter_sms_inbox.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -39,7 +38,7 @@ class AuthProviderForDriver with ChangeNotifier {
   String driverRouteId = "";
   String staffDesignation = "";
   String userRoute = "";
-
+  List<String> staffRouteId = [];
   // Authentication state
   String _mobileNumber = '';
   String adminId = 'Dlogin${DateTime.now().microsecondsSinceEpoch.toString()}';
@@ -557,9 +556,12 @@ class AuthProviderForDriver with ChangeNotifier {
         prefs.setString('driverrouteId', driverRouteId);
         prefs.setString('job_role', map["STAFF_JOB_ROLE"]??"");
         await prefs.setString('route', driverRouteNumber);
-
+        staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
+        print("entered tooo droicwer $staffRouteId");
+        await prefs.setStringList('routeId', staffRouteId);
         if (map.containsKey('STAFF_ROUTE')) {
           List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
+
           if (staffRouteList.isNotEmpty) {
             driverRouteNumber = staffRouteList.first.toString();
           }
@@ -596,11 +598,13 @@ print("jcnjnusuvbsuhvbshub ");
       driverProvider.getDamageData(driverRouteNumber);
         driverProvider.loadSalesExecutives(driverRouteId);
         driverProvider. fetchNotifications();
+        driverProvider. fetchDriverStatus(driverRouteId);
       salesExecutiveProvider.fetchFiveGallonBottlePrice(driverRegion);
       await salesExecutiveProvider.fetchPetBottlesAndAccessories(driverRegion);
       salesManProvider.fetchBuildingsRouteWise(driverRegionId,driverRouteNumber);
       salesManProvider.fetchBuildingsFloorsWise(driverRegionId,driverRouteNumber);
       salesManProvider.fetchBuildingsRoomsWise(driverRegionId,driverRouteNumber);
+      salesManProvider.fetchCoupons(driverRegionId,);
       salesManProvider.fetchPetBottlesAndTissue();
       // Initialize necessary data for the driver
       bool loginSuccess = await driverProvider.checkDriverLogin(context, driverPhone);
@@ -610,13 +614,13 @@ print("jcnjnusuvbsuhvbshub ");
           callNextReplacement(NavBarScreen_Driver(
             userPhone: driverPhone,
             userId: driverId,
-            userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion, userDesignation: staffDesignation,
+            userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion, userDesignation: staffDesignation, userRouteId:staffRouteId.first ,
           ), context);
         }else{
           callNext(NavBarScreen_Driver(
             userPhone: driverPhone,
             userId: driverId,
-            userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion, userDesignation: staffDesignation,
+            userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion, userDesignation: staffDesignation, userRouteId: staffRouteId.first ,
           ), context);
         }
 
@@ -740,6 +744,7 @@ print("jcnjnusuvbsuhvbshub ");
                       prefs.clear();
 
                       mobileController.clear();
+                      otpController.clear();
                       _mobileNumber = '';
                       // You'll need to create or use an existing Login screen for drivers
                       Navigator.of(context).pushAndRemoveUntil(

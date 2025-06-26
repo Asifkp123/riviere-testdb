@@ -662,13 +662,14 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                         val.updatePhoneOrder(activity);
                                                         value12.selectedCustomerRegion = activity.customerRegion;
                                                         value12.selectedCustomerID = activity.customerId;
+                                                        value12.selectedCustomerRouteId = activity.customerRoute;
                                                         var customers = await val.fetchCustomerDetails(activity.customerMainPhoneNumber);
                                                         callNext(
                                                           PhoneOrderPage_CustomerCareWeb(
                                                             region: activity.customerRegion,
                                                             cusID: activity.customerId,
                                                             docID: activity.id,
-                                                            isEdit: true,
+                                                            isEdit: true, routeId:activity.customerRoute ,
                                                           ),
                                                           context,
                                                         );

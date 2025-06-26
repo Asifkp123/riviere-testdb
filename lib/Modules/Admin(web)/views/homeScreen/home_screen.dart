@@ -161,6 +161,8 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         adminProvider.setSelectedIndex(0);
         adminProvider.fetchAllRegions();
         adminProvider.fetchStaffDetails();
+        adminProvider.setSelectedStaffRole("All");
+        //     adminProvider.setSelectedRegion("All");
         // Example function call:
         // adminWebProvider.fetchRouteData();
       });

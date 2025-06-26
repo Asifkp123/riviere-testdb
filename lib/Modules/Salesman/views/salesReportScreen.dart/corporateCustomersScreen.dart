@@ -198,7 +198,7 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                                     Row(
                                       children: [
                                         Text_Widget(
-                                            text: "Customer Type", fontSize: font11),
+                                            text: "Customer Name", fontSize: font11),
                                         Container(
                                           padding:
                                           const EdgeInsets.symmetric(horizontal: 6),
@@ -210,7 +210,7 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                                             borderRadius: BorderRadius.circular(16),
                                           ),
                                           child: Text_Widget(
-                                            text: item.customerType,
+                                            text: item.customerName,
                                             fontSize: font11,
                                             color: blue3F9D,
                                           ),
@@ -241,9 +241,8 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                                           borderRadius: BorderRadius.circular(16),
                                         ),
                                         child: Text_Widget(
-                                          text:item.bottleCount.toString(),
-                                          fontSize: font11,
-                                          color: blue3F9D,
+                                            text:item.bottleCount.toString(),
+                                            fontSize: font14,fontweight: FontWeight.w600
                                         ),
                                       )
                                     ],
@@ -281,33 +280,6 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                                       //     ],
                                       //   ),
                                       // ),
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 6),
-                                        child: Row(
-                                          children: [
-                                            Text_Widget(
-                                                text: "Customer Name",
-                                                fontSize: font11),
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 6),
-                                              margin: const EdgeInsets.symmetric(
-                                                  horizontal: 5),
-                                              constraints:
-                                              BoxConstraints(maxWidth: width / 1.6),
-                                              decoration: BoxDecoration(
-                                                color: greyF3F3,
-                                                borderRadius: BorderRadius.circular(16),
-                                              ),
-                                              child: Text_Widget(
-                                                text: item.customerName,
-                                                fontSize: font11,
-                                                color: blue3F9D,
-                                              ),
-                                            )
-                                          ],
-                                        ),
-                                      ),
                                       Padding(
                                         padding: const EdgeInsets.only(top: 6),
                                         child: Row(
@@ -359,6 +331,34 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                                           ],
                                         ),
                                       ),
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 6),
+                                        child: Row(
+                                          children: [
+                                            Text_Widget(
+                                                text: "Customer Type",
+                                                fontSize: font11),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                  horizontal: 6),
+                                              margin: const EdgeInsets.symmetric(
+                                                  horizontal: 5),
+                                              constraints:
+                                              BoxConstraints(maxWidth: width / 1.6),
+                                              decoration: BoxDecoration(
+                                                color: greyF3F3,
+                                                borderRadius: BorderRadius.circular(16),
+                                              ),
+                                              child: Text_Widget(
+                                                text: item.customerType,
+                                                fontSize: font11,
+                                                color: blue3F9D,
+                                              ),
+                                            )
+                                          ],
+                                        ),
+                                      ),
+
                                       Padding(
                                         padding: const EdgeInsets.only(top: 6,right: 1),
                                         child: Row(

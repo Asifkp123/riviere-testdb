@@ -5,6 +5,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -133,9 +134,11 @@ class TransferpreviewScreen extends StatelessWidget {
             backgroundColor: whiteF7F7,
             appBar: Appbar_Widget(
               title: 'Stock Transfer',
-              onBackPressed: () {
+              onBackPressed: () async{
+                SharedPreferences prefs = await SharedPreferences.getInstance();
+                String? driverRouteId = prefs.getString('driverrouteId') ?? '';
                 store.clearControllers();
-                callNextReplacement(NavBarScreen_Driver(userName: '',userId: '',userPhone: '',userRouteNumber: '', userRegionId: '', userRegion: '', userDesignation: '',), context);
+                callNextReplacement(NavBarScreen_Driver(userName: '',userId: '',userPhone: '',userRouteNumber: '', userRegionId: '', userRegion: '', userDesignation: '', userRouteId: driverRouteId,), context);
               },
               height: height / 12.7,
             ),
@@ -393,9 +396,20 @@ class TransferpreviewScreen extends StatelessWidget {
                                             ],
                                             color: whiteFFFF,
                                           ),
-                                          child: Image.asset(
-                                              "assets/petBottles/petBottle.png",
-                                              scale: 3),
+                                          child: petBottle['productImage'] != null &&
+                                              petBottle['productImage'].isNotEmpty
+                                              ? Image.network(
+                                            petBottle['productImage'],
+                                            scale: 3,
+                                            errorBuilder: (context, error, stackTrace) => Image.asset(
+                                              'assets/petBottles/petBottle.png',
+                                              scale: 3,
+                                            ),
+                                          )
+                                              : Image.asset(
+                                            'assets/petBottles/petBottle.png',
+                                            scale: 3,
+                                          ),
                                         ),
                                         Text_Widget(
                                           text: petBottle['productName'] ??
@@ -469,9 +483,20 @@ class TransferpreviewScreen extends StatelessWidget {
                                             ],
                                             color: whiteFFFF,
                                           ),
-                                          child: Image.asset(
-                                              "assets/petBottles/petBottle.png",
-                                              scale: 3),
+                                          child: accessories['productImage'] != null &&
+                                              accessories['productImage'].isNotEmpty
+                                              ? Image.network(
+                                            accessories['productImage'],
+                                            scale: 3,
+                                            errorBuilder: (context, error, stackTrace) => Image.asset(
+                                              'assets/icons/package-received.png',
+                                              scale: 3,
+                                            ),
+                                          )
+                                              : Image.asset(
+                                            'assets/icons/package-received.png',
+                                            scale: 3,
+                                          ),
                                         ),
                                         Text_Widget(
                                           text: accessories['productName'] ??
@@ -826,13 +851,14 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                             await value.addStockTransferDriver();
 
                             Navigator.of(context).pop();
-
+                            SharedPreferences prefs = await SharedPreferences.getInstance();
+                            String? driverRouteId = prefs.getString('driverrouteId') ?? '';
                             callNextReplacement(
                                 NavBarScreen_Driver(
                                  userPhone: '',
                                   userId: '',
                                   userName: '',
-                                  userRouteNumber: "", userRegionId: '', userRegion: '', userDesignation: '',
+                                  userRouteNumber: "", userRegionId: '', userRegion: '', userDesignation: '', userRouteId:driverRouteId,
                                 ),
                                 context
                             );
