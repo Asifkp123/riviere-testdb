@@ -99,7 +99,6 @@ clearSalesDetailsControllers(BuildContext context){
 
 bool isFocRequestSuccess=false;
 requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,String addedPhone,String region,String regionId,String route,String customerId) async {
-  print(customerId+"idsssssssssssssssssssssssssss");
 
   final query =await  db.collection("FOC_REQUESTS").where("CUSTOMER_ID",isEqualTo: customerId).get();
   if(query.docs.isNotEmpty){
@@ -124,11 +123,15 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
     focMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
     focMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
     focMap["SAME_AS_MOBILE"]=isSameAsMobile;
+    List<String> phoneNumbers = customerPhoneControllers.map((controller) => controller.text.trim()).toList();
+    focMap["CUSTOMER_PHONE"]=phoneNumbers.first;
+    focMap["CUSTOMER_PHONE_NUMBERS"]=phoneNumbers;
     if(isSameAsMobile){
-      focMap["WHATSAPP_NUMBER"]=enquiryCustomerPhoneCt.text;
-    }else{
-      focMap["WHATSAPP_NUMBER"]=enquiryCustomerWhatsappCt.text;
+      focMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
+    } else {
+      focMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
     }
+
     focMap["STREET_NAME"]=enquiryCustomerStreetCt.text;
     focMap["MAIN_ROAD"]=enquiryCustomerMainRoadCt.text;
     focMap["LAND_MARK"]=enquiryCustomerLandmarkCt.text;
@@ -1146,7 +1149,7 @@ if(addedType=="Continue"){
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
       customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if(isSameAsMobile){
-        customerMap["WHATSAPP_NUMBER"] = enquiryCustomerPhoneCt.text;
+        customerMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
       } else {
         customerMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
       }
@@ -1352,7 +1355,7 @@ if(fromWhere == "NEW"){
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
       customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if(isSameAsMobile){
-        customerMap["WHATSAPP_NUMBER"] = enquiryCustomerPhoneCt.text;
+        customerMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
       } else {
         customerMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
       }
@@ -1670,7 +1673,7 @@ if(fromWhere == "NEW"){
         addMap["ADDED_BY"] =userName;
         addMap["ADDED_BY_NAME"] =userName;
         addMap["ADDED_BY_PHONE"] =userPhone;
-        addMap["ADDED_BY_ID"] =userId;
+        addMap["ADDED_BY_ID"] =userData["userId"] ?? "";
         addMap["ADDED_BY_TYPE"] =userData["job_role"] ?? "";
         addMap["ADDED_DATE"] =DateTime.now();
         addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
@@ -1696,7 +1699,7 @@ if(fromWhere == "NEW"){
         addMap["ADDED_BY"] =userName;
         addMap["ADDED_BY_NAME"] =userName;
         addMap["ADDED_BY_PHONE"] =userPhone;
-        addMap["ADDED_BY_ID"] =userId;
+        addMap["ADDED_BY_ID"] =userData["userId"] ?? "";
         addMap["ADDED_BY_TYPE"] =userData["job_role"] ?? "";
         addMap["ADDED_DATE"] =DateTime.now();
         addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
@@ -1893,6 +1896,7 @@ if(fromWhere == "NEW"){
     enquiryCustomerNameCt.clear();
     enquiryCustomerPhoneCt.clear();
     enquiryCustomerEmailCt.clear();
+    enquiryCustomerFOCBottleCt.clear();
     enquiryCustomerWhatsappCt.clear();
     enquiryCustomerLocationCt.clear();
     enquiryCustomerAuthorityNameCt.clear();
@@ -2691,7 +2695,7 @@ addNewLocation(String route,String region,String userId,String userName,String u
   addMap["ADDED_BY"] =userName;
   addMap["ADDED_BY_NAME"] =userName;
   addMap["ADDED_BY_PHONE"] =userPhone;
-  addMap["ADDED_BY_ID"] =userId;
+  addMap["ADDED_BY_ID"] =userData["userId"] ?? "";
   addMap["ADDED_BY_TYPE"] =userData["job_role"] ?? "";
   addMap["ADDED_DATE"] =DateTime.now();
   addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
@@ -2714,7 +2718,7 @@ addNewBuildingName(String route,String region,String regionId,String userId,Stri
   addMap["ADDED_BY"] =userName;
   addMap["ADDED_BY_NAME"] =userName;
   addMap["ADDED_BY_PHONE"] =userPhone;
-  addMap["ADDED_BY_ID"] =userId;
+  addMap["ADDED_BY_ID"] =userData["userId"] ?? "";
   addMap["ADDED_BY_TYPE"] =userData["job_role"] ?? "";
   addMap["ADDED_DATE"] =DateTime.now();
   addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
