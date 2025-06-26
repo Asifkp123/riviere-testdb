@@ -551,7 +551,7 @@ setSalesmanSection(String value) async {
    }
 
 
-   shareToDriverSalesBuildings(String buildingId,String buildingName,) async {
+   shareToDriverSalesBuildings(String buildingId,String buildingName,String section) async {
      HashMap<String, Object> shareMap = HashMap();
      final userData = await getUserData();
      String key = "DS${DateTime.now().millisecondsSinceEpoch}";
@@ -566,6 +566,7 @@ setSalesmanSection(String value) async {
      shareMap["REGION_ID"]=userData["regionId"]??"";
      shareMap["BUILDING_ID"]=buildingId;
      shareMap["BUILDING_NAME"]=buildingName;
+     shareMap["SECTION"]=section;
      await db.collection("DRIVER_SALES").doc(key).set(shareMap);
 
    }
@@ -1655,7 +1656,7 @@ notifyAgreementPdf(bool value){
            "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",
            "GRAND_TOTAL": salesDetailsGrandTotal,
          },SetOptions(merge: true));
-         
+
          await db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set({
            "PHONE_ORDER_STATUS":"COMPLETED",
            "COMPLETED_BY_DATE":DateTime.now(),

@@ -4355,11 +4355,11 @@ getSpecialOrders();
     return BuildingsData.fromEnquiries(allCustomers, buildingIds);
   }
 
-  Future<void> fetchSharedToDriverPendingBuilding (var startDate,var endDate,String routeNumber) async {
+  Future<void> fetchSharedToDriverPendingBuilding (var startDate,var endDate,String routeNumber,String regionId) async {
     sharedBuildingCustomersCount=0;
     isBuildingLoad = true;
     notifyListeners();
-    sharedBuildingsData = await fetchSharedPendingBuildings(startDate,endDate,routeNumber);
+    sharedBuildingsData = await fetchSharedPendingBuildings(startDate,endDate,routeNumber,regionId);
     filterSharedBuildingsData=sharedBuildingsData;
     sharedBuildingCustomersCount=sharedBuildingsData?.buildings.values.fold<int>(0, (total, building) {
       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
@@ -4372,12 +4372,14 @@ getSpecialOrders();
   }
 
 
-  Future<BuildingsData> fetchSharedPendingBuildings(DateTime startDate, DateTime endDate,String routeNumber) async {
+  Future<BuildingsData> fetchSharedPendingBuildings(DateTime startDate, DateTime endDate,String routeNumber,String regionId,) async {
     isBuildingLoad = true;
     notifyListeners();
+    String today = DateFormat('EEEE').format(startDate);
     print("route number is : $routeNumber");
     // 1. Get all BUILDING_IDs from DRIVER_SALES (shared buildings)
     final driverSalesSnapshot = await db.collection("DRIVER_SALES")
+        .where("REGION_ID",isEqualTo: regionId)
         .where("ROUTE_NUMBER",isEqualTo: routeNumber)
         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -4392,8 +4394,12 @@ getSpecialOrders();
       notifyListeners();
       return BuildingsData(buildings: {});
     }
+    String section = driverSalesSnapshot.docs.first.data()["SECTION"]?.toString() ?? "";
     // 2. Get customers in those shared buildings from customers_test
     final customerSnapshot = await db.collection('CUSTOMERS')
+        .where("DELIVERY_DAY", isEqualTo: today)
+        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+        .where("SECTION", isEqualTo: section)
         .where("BUILDING_ID", whereIn: buildingIds)
         .get();
 

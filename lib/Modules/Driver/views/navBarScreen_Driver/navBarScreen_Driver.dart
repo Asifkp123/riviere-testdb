@@ -61,7 +61,7 @@ class NavBarScreen_Driver extends StatelessWidget {
       SalesmanAssignedHomeScreen(
         userId: userId,
         userPhone: userPhone,
-        userName: userName, userRouteNumber: userRouteNumber,
+        userName: userName, userRouteNumber: userRouteNumber, userRegionId: userRegionId,
       ),
       ServiceAgreementScreenForSalesMan(
         userName: userName,route:userRouteNumber,userPhone: userPhone,userId: userId,),
@@ -339,7 +339,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                         DateTime day = DateTime.now();
                         DateTime firstDate = DateTime(day.year, day.month, day.day);
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                        value.fetchSharedToDriverPendingBuilding(firstDate,endDate,userRouteNumber);
+                        value.fetchSharedToDriverPendingBuilding(firstDate,endDate,userRouteNumber,userRegionId);
                         value.clearSharedDataCt();
 
                         break;
