@@ -657,7 +657,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                           servicePro.fetchInitalPendingTasks("NEW",'home',context);
                                           servicePro.resetPendingFilters();
                                           servicePro.fetchActivityRegions();
-
+                                          servicePro.initializeTabOptions(context, 'home');
                                           callNext( ServiceAgremenScreen(fromWhere: 'home',), context);
                                         },
                                         child: Container(

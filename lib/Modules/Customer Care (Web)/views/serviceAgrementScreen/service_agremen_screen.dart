@@ -641,6 +641,10 @@ class ServiceAgremenScreen extends StatelessWidget {
     final servicePro = Provider.of<ServiceAgreementProvider>(context);
     final homePro = Provider.of<HomeScreenProvider>(context);
     final carePro = Provider.of<CustomerCareWebMainProvider>(context);
+    // // servicePro.initializeTabOptions(context, fromWhere);
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   Provider.of<ServiceAgreementProvider>(context, listen: false).initializeTabOptions(context, fromWhere);
+    // });
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -1060,7 +1064,7 @@ class ServiceAgremenScreen extends StatelessWidget {
           const SizedBox(height: 32),
           Consumer2<CustomerCareWebProvider, ServiceAgreementProvider>(
             builder: (context, extraProvider, servicePro, child) {
-              servicePro.initializeTabOptions(context, fromWhere);
+              // servicePro.initializeTabOptions(context, fromWhere);
               return Expanded(
                 child: Builder(
                   builder: (context) {
@@ -1104,11 +1108,16 @@ class _IconDropDownState extends State<IconDropDown> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_isInitialized) {
-      Provider.of<ServiceAgreementProvider>(context, listen: false)
-          .initializeTabOptions(context, widget.fromWhere);
-      _isInitialized = true;
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        if (!_isInitialized) {
+          Provider.of<ServiceAgreementProvider>(context, listen: false)
+              .initializeTabOptions(context, widget.fromWhere);
+          _isInitialized = true;
+        }
+      }
+    });
+
   }
 
   @override
