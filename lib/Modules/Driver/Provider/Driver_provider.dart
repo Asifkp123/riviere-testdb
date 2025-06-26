@@ -4849,12 +4849,16 @@ getSpecialOrders();
       notifyListeners();
       return BuildingsData(buildings: {});
     }
-    String section = driverSalesSnapshot.docs.first.data()["SECTION"]?.toString() ?? "";
+
+    List<String> sections = driverSalesSnapshot.docs
+        .map((doc) => (doc.data()["SECTION"] ?? "").toString())
+        .toSet()
+        .toList();
     // 2. Get customers in those shared buildings from customers_test
     final customerSnapshot = await db.collection('CUSTOMERS')
         .where("DELIVERY_DAY", isEqualTo: today)
         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-        .where("SECTION", isEqualTo: section)
+        .where("SECTION", whereIn: sections)
         .where("BUILDING_ID", whereIn: buildingIds)
         .get();
 

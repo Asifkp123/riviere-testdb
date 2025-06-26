@@ -1356,7 +1356,8 @@ if(fromWhere == "NEW"){
       customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if(isSameAsMobile){
         customerMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
-      } else {
+      }
+      else {
         customerMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
       }
       customerMap["REGION"] = region;
@@ -1373,7 +1374,7 @@ if(fromWhere == "NEW"){
       customerMap["REQUIRED_BOTTLES"] = enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text);
       customerMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
       customerMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.toLowerCase();
-      customerMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
+      customerMap["DND_STATUS"] = enquiryDndStatus ?"YES":"NO";
       customerMap["VACATION_STATUS"]="NO";
       customerMap["REMARKS"] = enquiryCustomerRemarkCt.text;
       customerMap["DELIVERY_DAY"] = enquiryCustomerDeliveryDayCt.text;
@@ -1390,8 +1391,8 @@ if(fromWhere == "NEW"){
       customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
       customerMap["RECENTLY_ADDED"]="NO";
       await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
-      print('customerId is snackbar  '+customerId);
-      // await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
+      print('customerId is snackbar  $customerId');
+      await db.collection("SERVICE_AGREEMENTS").doc('EX$customerId').set(customerMap,SetOptions(merge: true));
     }
     if(enquiryCustomerFloorCt.text.isNotEmpty){
       bool floorExists = await checkFloorNumberExist(enquiryCustomerFloorCt.text.toLowerCase(),enquiryCustomerBuildingIdCt.text);
@@ -2160,14 +2161,15 @@ if(fromWhere == "NEW"){
         "DEPOSIT_PRICE":20,
         "FACILITY_PRICE":6.5,
       };
-
-      for (var accessories in existingAccessoriesList.where((product) => product.productSaleQuantity.text.isNotEmpty||product.productSaleQuantity.text!="0").toSet().toList()) {
+      for (var accessories in existingAccessoriesList.where((product) =>
+      product.productSaleQuantity.text.isNotEmpty||product.productSaleQuantity.text!="0").toSet().toList()) {
         int quantity = int.tryParse(accessories.productSaleQuantity.text) ?? 0;
         if(quantity!=0){
           productsMap[accessories.productName] = {
             'PRODUCT_ID': accessories.productId,
             'NAME': accessories.productName,
             'PRICE': accessories.price,
+            'IMAGE_URL': accessories.productImage,
             'QUANTITY': quantity,
             'PLAN':"Sale",
             'CATEGORY': accessories.productCategory,
@@ -2175,13 +2177,15 @@ if(fromWhere == "NEW"){
         }
 
       }
-      for (var accessories in existingAccessoriesList.where((product) => product.productFacilityQuantity.text.isNotEmpty||product.productFacilityQuantity.text!="0").toSet().toList()) {
+      for (var accessories in existingAccessoriesList.where((product) =>
+      product.productFacilityQuantity.text.isNotEmpty||product.productFacilityQuantity.text!="0").toSet().toList()) {
         int quantity = int.tryParse(accessories.productFacilityQuantity.text) ?? 0;
         if(quantity!=0) {
           productsMap[accessories.productName] = {
             'PRODUCT_ID': accessories.productId,
             'NAME': accessories.productName,
             'PRICE': accessories.price,
+            'IMAGE_URL': accessories.productImage,
             'QUANTITY': quantity,
             'PLAN': "Facility",
             'CATEGORY': accessories.productCategory,
@@ -2192,12 +2196,12 @@ if(fromWhere == "NEW"){
       enquiryMap["PRODUCTS"]=productsMap;
       enquiryMap["LAST_SERVICE_DATE"]=DateTime.now();
       enquiryMap["LAST_SERVICE_QUANTITY"]=depositQuantity + facilityQuantity;
-    await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
+    // await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
     await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
+    await db.collection("SERVICE_AGREEMENTS").doc("EX$customerId").set(enquiryMap,SetOptions(merge: true));
     finish(context);
     notifyListeners();
   }
-
   Future<void> enquiryToBillsFromContinue(String key, CustomerDetailsModel customerData,BuildContext context) async {
     final String documentId = key;
     // final userData = await getUserData();
@@ -2236,6 +2240,7 @@ if(fromWhere == "NEW"){
         'PRODUCT_ID': petBottle.productId,
         'NAME': petBottle.productName,
         'PRICE': petBottle.price,
+        'IMAGE_URL': petBottle.productImage,
         'QUANTITY': petBottle.salesCount,
         'PLAN': petBottle.plans,
         'CATEGORY': petBottle.productCategory,
@@ -2247,6 +2252,7 @@ if(fromWhere == "NEW"){
       productsMap[accessories.productName] = {
         'PRODUCT_ID': accessories.productId,
         'NAME': accessories.productName,
+        'IMAGE_URL': accessories.productImage,
         'PRICE': accessories.price,
         'QUANTITY': accessories.salesCount,
         'PLAN': accessories.plans,
@@ -2618,6 +2624,7 @@ editFollowUpDate(DateTime followUpDateNew,String remark){
           );
         }).toList();
         filteredLocationList=locationList;
+        print("kdkdkkkddddddddddddd : ${filteredLocationList.length}");
         notifyListeners();
       }
     } catch (error) {

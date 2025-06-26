@@ -46,7 +46,9 @@ class SecondaryButton_Widget extends StatelessWidget {
         fixedSize: Size(width??177,height??41),
       ),
       child:
-      Text(text,style: GoogleFonts.poppins(
+      Text(text,
+          textAlign: TextAlign.center,
+          style: GoogleFonts.poppins(
         height: 1,
         textStyle: TextStyle(
             color:textColor??blue3F9D,

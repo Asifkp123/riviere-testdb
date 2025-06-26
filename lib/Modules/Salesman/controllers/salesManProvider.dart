@@ -2048,6 +2048,7 @@ notifyAgreementPdf(bool value){
        'BILL_ID': "${route}_$key",
        'PRODUCT_ID': item.productId,
        'NAME': item.productName,
+       'IMAGE_URL': item.productImage,
        'PRICE': isReturn ? 0 : item.price,
        if (isReturn) 'ORIGINAL_PRICE': item.price,
        'QUANTITY': item.salesCount ?? item.salesCount,
