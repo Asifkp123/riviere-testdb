@@ -551,7 +551,7 @@ setSalesmanSection(String value) async {
    }
 
 
-   shareToDriverSalesBuildings(String buildingId,String buildingName,) async {
+   shareToDriverSalesBuildings(String buildingId,String buildingName,String section) async {
      HashMap<String, Object> shareMap = HashMap();
      final userData = await getUserData();
      String key = "DS${DateTime.now().millisecondsSinceEpoch}";
@@ -566,6 +566,7 @@ setSalesmanSection(String value) async {
      shareMap["REGION_ID"]=userData["regionId"]??"";
      shareMap["BUILDING_ID"]=buildingId;
      shareMap["BUILDING_NAME"]=buildingName;
+     shareMap["SECTION"]=section;
      await db.collection("DRIVER_SALES").doc(key).set(shareMap);
 
    }
@@ -1065,8 +1066,9 @@ bool customerDetailsLoading=false;
   }
 
      await db.collection("PHONE_ORDERS").doc(key).set({...phoneMap, "VIEWED_BY": null,});
-  await db.collection("PHONE_ORDER_CUSTOMER").doc(key).set(phoneMap,SetOptions(merge: true));
-  await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap,SetOptions(merge: true));
+  await db.collection("CUSTOMER_LOGS").doc(key).set(phoneMap,SetOptions(merge: true));
+  // await db.collection("CUSTOMER_CARE_LOGS").doc(key).set(phoneMap,SetOptions(merge: true));
+  // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap,SetOptions(merge: true));
   // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap,SetOptions(merge: true));
   // await db.collection("CUSTOMER_ACTIVITY_LOGS").doc(key).set(phoneMap,SetOptions(merge: true));
 notifyListeners();
@@ -1645,13 +1647,34 @@ notifyAgreementPdf(bool value){
            "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",
            "GRAND_TOTAL": salesDetailsGrandTotal,
          },SetOptions(merge: true));
-         await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set({
+         await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).set({
            "PHONE_ORDER_STATUS":"COMPLETED",
            "COMPLETED_BY_DATE":DateTime.now(),
            "COMPLETED_BY_DATE_MILLI":DateTime.now().microsecondsSinceEpoch,
            "COMPLETED_BY_ID":userData["userId"] ?? "",
            "COMPLETED_BY_NAME":userData["userName"] ?? "",
-           "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",},SetOptions(merge: true));
+           "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",
+           "GRAND_TOTAL": salesDetailsGrandTotal,
+         },SetOptions(merge: true));
+
+         await db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set({
+           "PHONE_ORDER_STATUS":"COMPLETED",
+           "COMPLETED_BY_DATE":DateTime.now(),
+           "COMPLETED_BY_DATE_MILLI":DateTime.now().microsecondsSinceEpoch,
+           "COMPLETED_BY_ID":userData["userId"] ?? "",
+           "COMPLETED_BY_NAME":userData["userName"] ?? "",
+           "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",
+           "GRAND_TOTAL": salesDetailsGrandTotal,
+         },SetOptions(merge: true));
+
+
+         // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set({
+         //   "PHONE_ORDER_STATUS":"COMPLETED",
+         //   "COMPLETED_BY_DATE":DateTime.now(),
+         //   "COMPLETED_BY_DATE_MILLI":DateTime.now().microsecondsSinceEpoch,
+         //   "COMPLETED_BY_ID":userData["userId"] ?? "",
+         //   "COMPLETED_BY_NAME":userData["userName"] ?? "",
+         //   "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",},SetOptions(merge: true));
        }
 
        salesMap["CASH"] = 0.0;
@@ -2765,7 +2788,8 @@ clearExtraAgreementControllers(){
          'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
          'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
          'REGION': customerData['REGION'] ?? '',
-         'ROUTE': customerData['ROUTE'] ?? '',
+         'REGION_ID': customerData['REGION_ID'] ?? '',
+         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
          'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
          "ADDED_BY_ID": userData["userId"] ?? "",
          "ADDED_BY_NAME": userData["userName"] ?? "",
@@ -2786,7 +2810,7 @@ clearExtraAgreementControllers(){
          'ADDED_BY_DATE_MILLIS': FieldValue.serverTimestamp(),
          'CREATED_AT': FieldValue.serverTimestamp(),
          'CALL_TYPE': "MARK VACATION",
-         'VACATION_STATUS': 'On Vacation',
+         'VACATION_STATUS': 'ON_VACATION',
          'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
          'VACATION_TO': Timestamp.fromDate(vacationToDate!),
          'REMARKS': vacationRemarkController.text.trim(),
@@ -2794,11 +2818,8 @@ clearExtraAgreementControllers(){
 
          'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
        };
-       String key = DateTime
-           .now()
-           .millisecondsSinceEpoch
-           .toString();
-       db.collection("CUSTOMER_LOGS").doc(key).set(vacationData, SetOptions(merge: true));
+       String key = DateTime.now().millisecondsSinceEpoch.toString();
+      await db.collection("CUSTOMER_LOGS").doc(key).set(vacationData, SetOptions(merge: true));
        clearVacationData();
        debugPrint('Vacation marked successfully');
        return true;

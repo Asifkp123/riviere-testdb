@@ -10964,7 +10964,6 @@ String paymentType='';
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(documentId)
           .get();
-
       if (doc.exists) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
@@ -10974,15 +10973,11 @@ String paymentType='';
         } else if (data["CUSTOMER_PHONE"] != null) {
           fetchedMobileNumbers = [data["CUSTOMER_PHONE"]];
         }
-
-        // Fetch WhatsApp numbers
         if (data["CUSTOMER_WHATSAPP_NUMBERS"] != null) {
           fetchedWhatsAppNumbers = List<String>.from(data["CUSTOMER_WHATSAPP_NUMBERS"]);
         } else if (data["CUSTOMER_WHATSAP"] != null) {
           fetchedWhatsAppNumbers = [data["CUSTOMER_WHATSAP"]];
         }
-
-        // ✅ Map WhatsApp numbers to selected indexes
         selectedWhatsAppIndexes.clear();
         for (int i = 0; i < fetchedMobileNumbers.length; i++) {
           if (fetchedWhatsAppNumbers.contains(fetchedMobileNumbers[i])) {
@@ -10990,10 +10985,7 @@ String paymentType='';
           }
         }
 
-        // ✅ Optional: update total WhatsApp numbers if you're using this
-        // totalWhatsappNumbers = selectedWhatsAppIndexes.length;
 
-        // ✅ Check if all WhatsApp numbers are also mobile numbers
         bool areAllWhatsAppNumbersInMobileNumbers(
             List<String> mobileNumbers, List<String> whatsappNumbers) {
           List<String> normalize(List<String> list) =>
@@ -11073,13 +11065,11 @@ String paymentType='';
           final quantity = miniDispenser["QUANTITY"] ?? 0;
           miniDispenserFacilityController.text = quantity.toString();
         }
-
         // DND
         final dnd = data["DND_STATUS"];
         if (dnd != null && (dnd == "yes" || dnd == "no")) {
           toggleDND(dnd);
         }
-
         notifyListeners();
         print("✅ Data fetched successfully for edit");
         print("Mobile Numbers: $fetchedMobileNumbers");
@@ -11217,7 +11207,47 @@ String paymentType='';
       setIsSubmitting(false);
     }
   }
+/// tickets raised status change
+  Future<void> updateCustomerCareTicketStatus(
+    String docId,
+   String newStatus, // Pass the ID of the user making the change
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    String calledByID = prefs.getString('id') ?? 'Unknown';
+    String calledBYName = prefs.getString('user_name') ?? 'Unknown';
+    final taskRef = FirebaseFirestore.instance
+        .collection('CUSTOMER_CARE_PENDING_TASKS')
+        .doc(docId);
 
+    try {
+      if (newStatus == "COMPLETED") {
+        await taskRef.update({
+          'COMPLAINT_STATUS': newStatus,
+          'CALL_TYPE_STATUS': newStatus,
+          'STATUS_CHANGED_BY_ID': calledByID,
+          'STATUS_CHANGED_BY_NAME': calledBYName,
+          'STATUS_CHANGED_TIME': FieldValue.serverTimestamp(),
+        });
+      } else if (newStatus == "PENDING") {
+        await taskRef.update({
+          'COMPLAINT_STATUS': newStatus,
+          'CALL_TYPE_STATUS': newStatus,
+          'STATUS_CHANGED_BY_ID': FieldValue.delete(),
+          'STATUS_CHANGED_BY_NAME': FieldValue.delete(),
+          'STATUS_CHANGED_TIME': FieldValue.delete(),
+        });
+      } else {
+        // fallback: update only status
+        await taskRef.update({
+          'COMPLAINT_STATUS': newStatus,
+        });
+      }
+      print("Status updated to $newStatus for doc $docId");
+    } catch (e) {
+      print("Error updating status: $e");
+      rethrow;
+    }
+  }
 
 
 

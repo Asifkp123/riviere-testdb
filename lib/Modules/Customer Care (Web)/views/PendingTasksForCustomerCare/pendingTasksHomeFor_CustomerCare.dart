@@ -1242,9 +1242,6 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
         return PendingTaskNewCustomer();
      case 'New Connection':
         return PendingTaskNewConnection();
-
-
-
       // case 'Split Account':
       //   return splitAccountForAssignedTabs(context);
       case 'Other':

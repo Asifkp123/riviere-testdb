@@ -12,9 +12,12 @@ import 'package:riviere/Modules/store%20manager%20(Web)/views/widgets/sideBarIte
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../Controllers/StoreManagerNotificationController.dart';
 import '../../Controllers/store_manager_web_controller.dart';
 
 class Sidebar extends StatelessWidget {
+  const Sidebar({super.key});
+
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
@@ -122,6 +125,25 @@ class Sidebar extends StatelessWidget {
                   DateTime today = DateTime.now();
                   sidebarProvider.setSelectedIndex(6);
                   value.getDeliveryOrder(today);
+                }),
+            SidebarItem(
+              showTrailsIcon: true,
+                unselectedicon:
+                "assets/storeManager/notification-02.png",
+                iconSize: 40,
+                selectedicon: "assets/storeManager/notification-01.png",
+                label: 'Notifications',
+                selected: sidebarProvider.selectedIndex == 7,
+                onTap: () async {
+                  StoreManagerNotificationProvider storeManagerNotificationProvider =
+                  Provider.of<StoreManagerNotificationProvider>(context, listen: false);
+
+
+                 await storeManagerNotificationProvider.fetchLowStockProducts();
+                  storeManagerNotificationProvider.changeNotificationStatus();
+                  // DateTime today = DateTime.now();
+                  sidebarProvider.setSelectedIndex(7);
+                  // value.getDeliveryOrder(today);
                 }),
             sizedBoxHT25,
             InkWell(
