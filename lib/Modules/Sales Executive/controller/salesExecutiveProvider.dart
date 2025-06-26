@@ -1356,7 +1356,8 @@ if(fromWhere == "NEW"){
       customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if(isSameAsMobile){
         customerMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
-      } else {
+      }
+      else {
         customerMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
       }
       customerMap["REGION"] = region;
@@ -2160,14 +2161,15 @@ if(fromWhere == "NEW"){
         "DEPOSIT_PRICE":20,
         "FACILITY_PRICE":6.5,
       };
-
-      for (var accessories in existingAccessoriesList.where((product) => product.productSaleQuantity.text.isNotEmpty||product.productSaleQuantity.text!="0").toSet().toList()) {
+      for (var accessories in existingAccessoriesList.where((product) =>
+      product.productSaleQuantity.text.isNotEmpty||product.productSaleQuantity.text!="0").toSet().toList()) {
         int quantity = int.tryParse(accessories.productSaleQuantity.text) ?? 0;
         if(quantity!=0){
           productsMap[accessories.productName] = {
             'PRODUCT_ID': accessories.productId,
             'NAME': accessories.productName,
             'PRICE': accessories.price,
+            'IMAGE_URL': accessories.productImage,
             'QUANTITY': quantity,
             'PLAN':"Sale",
             'CATEGORY': accessories.productCategory,
@@ -2175,13 +2177,15 @@ if(fromWhere == "NEW"){
         }
 
       }
-      for (var accessories in existingAccessoriesList.where((product) => product.productFacilityQuantity.text.isNotEmpty||product.productFacilityQuantity.text!="0").toSet().toList()) {
+      for (var accessories in existingAccessoriesList.where((product) =>
+      product.productFacilityQuantity.text.isNotEmpty||product.productFacilityQuantity.text!="0").toSet().toList()) {
         int quantity = int.tryParse(accessories.productFacilityQuantity.text) ?? 0;
         if(quantity!=0) {
           productsMap[accessories.productName] = {
             'PRODUCT_ID': accessories.productId,
             'NAME': accessories.productName,
             'PRICE': accessories.price,
+            'IMAGE_URL': accessories.productImage,
             'QUANTITY': quantity,
             'PLAN': "Facility",
             'CATEGORY': accessories.productCategory,
@@ -2236,6 +2240,7 @@ if(fromWhere == "NEW"){
         'PRODUCT_ID': petBottle.productId,
         'NAME': petBottle.productName,
         'PRICE': petBottle.price,
+        'IMAGE_URL': petBottle.productImage,
         'QUANTITY': petBottle.salesCount,
         'PLAN': petBottle.plans,
         'CATEGORY': petBottle.productCategory,
@@ -2247,6 +2252,7 @@ if(fromWhere == "NEW"){
       productsMap[accessories.productName] = {
         'PRODUCT_ID': accessories.productId,
         'NAME': accessories.productName,
+        'IMAGE_URL': accessories.productImage,
         'PRICE': accessories.price,
         'QUANTITY': accessories.salesCount,
         'PLAN': accessories.plans,
