@@ -150,7 +150,7 @@ import 'modals/class.dart';
           appBar: Appbar_Widget(
             title: 'Stock Transfer',
             onBackPressed: () {
-              store.clearControllers();
+              // store.clearControllers();
               from=='route'?
               callNextReplacement(DetailsPageStockTransferForRoute(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,routeNumber: routeNumber,routeId: routeNumber,), context):
 

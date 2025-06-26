@@ -2299,7 +2299,7 @@ getSpecialOrders();
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('ADDED_BY_TYPE', whereIn: ["Driver", "Store Operator", "Store Manager","Sales Executive"])
           .where('REGION_ID', isEqualTo: staffRegionId)
-
+          .orderBy('ADDED_DATE', descending: true)
           .snapshots()
           .listen((QuerySnapshot allPendingSnapshot) {
 
@@ -2444,6 +2444,7 @@ getSpecialOrders();
           .where('REGION_ID', isEqualTo: staffRegionId)
           .where('TRANSFER_TO', isEqualTo: "Sales Executive")
           .where('ADDED_BY', isEqualTo: userId)
+          .orderBy('ADDED_DATE', descending: true)
           .snapshots()
           .listen((QuerySnapshot salesExecutiveSnapshot) {
 
