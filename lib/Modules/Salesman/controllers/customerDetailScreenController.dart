@@ -360,7 +360,7 @@ class CustomerDetailsProvider with ChangeNotifier {
           customerData['CUSTOMER_PHONE'] ?? '',
           customerId
         ],
-        'CUSTOMER_STATUS': "PENDING"
+        // 'CUSTOMER_STATUS': "PENDING"
       };
 
       String key = DateTime
@@ -372,11 +372,7 @@ class CustomerDetailsProvider with ChangeNotifier {
           .collection('SHIFT_LOCATION_REQUEST')
           .doc(requestId)
           .set(requestData);
-
-
       Navigator.pop(context);
-
-
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Shift Location Request send successfully'),
@@ -836,7 +832,6 @@ List<ActivityModelForCustomer>customerActivityList=[];
   //
   // }
   Future<void> fetchCustomerActivities(String customerId) async {
-    print("Ffffffffffff");
     customerActivityList.clear();
     final querySnapshot = await db.collection("CUSTOMER_LOGS")
         .where("CUSTOMER_ID", isEqualTo: customerId)

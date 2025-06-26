@@ -102,10 +102,11 @@ import '../../../Widgets/textWidget/texts_Widget.dart';
 
 class CustomTabBarHome extends StatelessWidget {
   String userRouteNumber;
+  String userRegionId;
   final Function(String) onCategorySelected;
   final bool? showServiceTab;
   CustomTabBarHome(
-      {super.key, required this.userRouteNumber, required this.onCategorySelected, this.showServiceTab});
+      {super.key, required this.userRouteNumber, required this.userRegionId, required this.onCategorySelected, this.showServiceTab});
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +143,7 @@ class CustomTabBarHome extends StatelessWidget {
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-                          driverPro.fetchSharedToDriverPendingBuilding(firstDate, endDate, userRouteNumber);
+                          driverPro.fetchSharedToDriverPendingBuilding(firstDate, endDate, userRouteNumber,userRegionId);
                         },
                         backgroundColor: selectedCategory == "Pending"
                             ? blue3F9D
