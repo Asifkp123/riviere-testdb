@@ -148,7 +148,7 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
     focMap["LOCATION"]=enquiryCustomerLocationCt.text;
     focMap["CUSTOMER_PRICE"]=waterPrice;
     focMap["CURRENT_WEEKLY_CONSUMPTION"]=enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text):0;
-    focMap["CURRENT_PRIZE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
+    focMap["CURRENT_PRICE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
     focMap["LATITUDE"]=enquiryBuildingLocationLatitude;
     focMap["LONGITUDE"]=enquiryBuildingLocationLongitude;
     focMap["BUILDING_LOCATION"]=enquiryCustomerBuildingLocationCt.text;
@@ -1055,7 +1055,7 @@ if(addedType=="Continue"){
     enquiryMap["LOCATION"]=enquiryCustomerLocationCt.text;
     enquiryMap["CUSTOMER_PRICE"]=waterPrice;
     enquiryMap["CURRENT_WEEKLY_CONSUMPTION"]=enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text):0;
-    enquiryMap["CURRENT_PRIZE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
+    enquiryMap["CURRENT_PRICE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
     enquiryMap["LATITUDE"]=enquiryBuildingLocationLatitude;
     enquiryMap["LONGITUDE"]=enquiryBuildingLocationLongitude;
     enquiryMap["BUILDING_LOCATION"]=enquiryCustomerBuildingLocationCt.text;
@@ -1117,7 +1117,6 @@ if(addedType=="Continue"){
       case "Watchman":
         enquiryMap["NUMBER_OF_FOC_BOTTLES"]=int.parse(enquiryCustomerFOCBottleCt.text);
         break;
-        break;
       default:
         break;
     }
@@ -1172,7 +1171,7 @@ if(addedType=="Continue"){
       customerMap["LOCATION"] = enquiryCustomerLocationCt.text;
       customerMap["CUSTOMER_PRICE"] =waterPrice;
       customerMap["CURRENT_WEEKLY_CONSUMPTION"]=enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text):0;
-      customerMap["CURRENT_PRIZE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
+      customerMap["CURRENT_PRICE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
       customerMap["LATITUDE"] = enquiryBuildingLocationLatitude;
       customerMap["LONGITUDE"] = enquiryBuildingLocationLongitude;
       customerMap["BUILDING_LOCATION"] = enquiryCustomerBuildingLocationCt.text;
@@ -1378,7 +1377,7 @@ if(fromWhere == "NEW"){
       customerMap["LOCATION"] = enquiryCustomerLocationCt.text;
       customerMap["CUSTOMER_PRICE"] =waterPrice;
       customerMap["CURRENT_WEEKLY_CONSUMPTION"]=enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text):0;
-      customerMap["CURRENT_PRIZE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
+      customerMap["CURRENT_PRICE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
       customerMap["LATITUDE"] = enquiryBuildingLocationLatitude;
       customerMap["LONGITUDE"] = enquiryBuildingLocationLongitude;
       customerMap["BUILDING_LOCATION"] = enquiryCustomerBuildingLocationCt.text;
@@ -1536,7 +1535,7 @@ if(fromWhere == "NEW"){
     enquiryMap["LOCATION"]=enquiryCustomerLocationCt.text;
     enquiryMap["CUSTOMER_PRICE"]=waterPrice;
     enquiryMap["CURRENT_WEEKLY_CONSUMPTION"]=enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text):0;
-    enquiryMap["CURRENT_PRIZE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
+    enquiryMap["CURRENT_PRICE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
     enquiryMap["LATITUDE"]=enquiryBuildingLocationLatitude;
     enquiryMap["LONGITUDE"]=enquiryBuildingLocationLongitude;
     enquiryMap["BUILDING_LOCATION"]=enquiryCustomerBuildingLocationCt.text;
@@ -1650,7 +1649,7 @@ if(fromWhere == "NEW"){
       customerMap["LOCATION"] = enquiryCustomerLocationCt.text;
       customerMap["CUSTOMER_PRICE"] =waterPrice;
       customerMap["CURRENT_WEEKLY_CONSUMPTION"]=enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text):0;
-      customerMap["CURRENT_PRIZE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
+      customerMap["CURRENT_PRICE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
       customerMap["LATITUDE"] = enquiryBuildingLocationLatitude;
       customerMap["LONGITUDE"] = enquiryBuildingLocationLongitude;
       customerMap["BUILDING_LOCATION"] = enquiryCustomerBuildingLocationCt.text;
@@ -2602,7 +2601,7 @@ editFollowUpDate(DateTime followUpDateNew,String remark){
       filteredLocationList.clear();
       locationList.clear();
       final QuerySnapshot querySnapshot = await db.collection("LOCATIONS")
-          // .where("LOCATION_ROUTE",isEqualTo:route).where("LOCATION_REGION",isEqualTo:region)
+          .where("LOCATION_ROUTE",isEqualTo:route).where("LOCATION_REGION",isEqualTo:region)
           .get();
       if (querySnapshot.docs.isNotEmpty) {
         locationList = querySnapshot.docs.map((doc) {
@@ -2697,7 +2696,8 @@ addNewLocation(String route,String region,String userId,String userName,String u
   addMap["ADDED_DATE"] =DateTime.now();
   addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
   addMap["LOCATION_NAME"] =enquiryCustomerLocationCt.text;
-  addMap["LOCATION_REGION"] =region;
+  addMap["LOCATION_REGION"] =userData['region']??"";
+  addMap["LOCATION_REGION_ID"] =userData['regionId']??"";
   addMap["LOCATION_ROUTE"] =route;
   await db.collection("LOCATIONS").doc(key).set(addMap);
 }
