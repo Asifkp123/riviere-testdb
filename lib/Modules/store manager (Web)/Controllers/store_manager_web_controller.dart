@@ -921,6 +921,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             productName: productMap['PRODUCT_NAME'] ?? '',
             productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
             subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
+            productImage: productMap['PRODUCT_IMAGE'] ?? '',
             quantity: 0,
           );
 
@@ -929,6 +930,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             productName: productMap['PRODUCT_NAME'] ?? '',
             productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
             subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
+            productImage: productMap['PRODUCT_IMAGE'] ?? '',
             quantity: 0,
           );
           Map<String, RegionPrice> regionalPrices = _extractRegionalPrices(

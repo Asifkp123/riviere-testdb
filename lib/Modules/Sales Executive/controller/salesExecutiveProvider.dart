@@ -75,7 +75,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   Set<int> selectedDigitalCoupons = {};
 
   TextEditingController watchmanFocRemarkCt = TextEditingController();
-clearSalesDetailsControllers(){
+clearSalesDetailsControllers(BuildContext context){
+  SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
   checkGrandAmountEqual=false;
   isContinueEnquiry=false;
   isExpanded = false;
@@ -83,6 +84,16 @@ clearSalesDetailsControllers(){
   isFocRequestSuccess=false;
   watchmanFocRemarkCt.clear();
   salesPaymentType.clear();
+  saleGrandTotalAmount=0;
+  numberOfCoupons=0;
+  for(var element in salesManProvider.couponsDataList){
+    element.isSelected=false;
+  }
+  for(var element in accessoriesList){
+    element.isSelected=false;
+  }for(var element in petBottleList){
+    element.isSelected=false;
+  }
   notifyListeners();
 }
 
@@ -398,6 +409,7 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
 
 double fiveGallonTotalPrize=0;
   void increaseDepositQuantity() {
+    numberOfCoupons=0;
     salesPaymentType = [];
     depositQuantity++;
     // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
@@ -405,6 +417,7 @@ double fiveGallonTotalPrize=0;
     notifyListeners();
   }
   void decreaseDepositQuantity() {
+    numberOfCoupons=0;
     salesPaymentType = [];
     if (depositQuantity > 0) {
       depositQuantity--;
@@ -414,6 +427,7 @@ double fiveGallonTotalPrize=0;
     }
   }
   void increaseFacilityQuantity() {
+    numberOfCoupons=0;
     salesPaymentType = [];
     facilityQuantity++;
     // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice)+ facilityQuantity*waterPrice;
@@ -421,6 +435,7 @@ double fiveGallonTotalPrize=0;
     notifyListeners();
   }
   void decreaseFacilityQuantity() {
+    numberOfCoupons=0;
     salesPaymentType = [];
     if (facilityQuantity > 0) {
       facilityQuantity--;
@@ -869,29 +884,45 @@ fetchCustomerCategory(){
 
   String? errorText1;
   String? errorText2;
+  String? errorText3;
   bool checkGrandAmountEqual=false;
-  void checkGrandTotalAmount(String field) {
-    double amount1 = double.tryParse(salesPaymentControllers["Cash"]?.text ?? '') ?? 0.0;
-    double amount2 = double.tryParse(salesPaymentControllers["Card"]?.text ?? '') ?? 0.0;
-    double combined = amount1 + amount2;
+  int numberOfCoupons=0;
 
-    if (combined != calculateOrderTotal()) {
+  void checkGrandTotalAmount( String field,BuildContext context,) {
+    final double cashAmount = double.tryParse(salesPaymentControllers["Cash"]?.text ?? '') ?? 0.0;
+    final double cardAmount = double.tryParse(salesPaymentControllers["Card"]?.text ?? '') ?? 0.0;
+    final int couponCount = int.tryParse(salesPaymentControllers["Coupon"]?.text ?? '') ?? 0;
+    numberOfCoupons=couponCount;
+    final double couponAmount = couponCount *waterPrice;
+    final double totalEntered = cashAmount + cardAmount + couponAmount;
+
+    // Call method to update salesDetailsGrandTotal
+    calculateOrderTotal(context);
+
+    // Reset all errors
+    errorText1 = null;
+    errorText2 = null;
+    errorText3 = null;
+    checkGrandAmountEqual = false;
+
+    if (couponCount > (depositQuantity+facilityQuantity)) {
+      errorText3 = "Coupon count cannot exceed ${(depositQuantity+facilityQuantity)}";
+      salesPaymentControllers["Coupon"]?.clear();
+      checkGrandAmountEqual = true;
+    } else if (totalEntered != saleGrandTotalAmount) {
       if (field == "Cash") {
         errorText1 = "Amount must equal Total";
-        errorText2 = null;
       } else if (field == "Card") {
         errorText2 = "Amount must equal Total";
-        errorText1 = null;
+      } else if (field == "Coupon") {
+        errorText3 = "Amount must equal Total";
       }
-      checkGrandAmountEqual=true;
-    } else {
-      checkGrandAmountEqual=false;
-      errorText1 = null;
-      errorText2 = null;
+      checkGrandAmountEqual = true;
     }
 
     notifyListeners();
   }
+
   // String salesPaymentType = '';
   // void setSelectedPaymentType(String? value) {
   //   salesPaymentType = value ?? '';
@@ -1916,6 +1947,8 @@ if(fromWhere == "NEW"){
     facilityQuantity=0;
     depositQuantity=0;
     fiveGallonTotalPrize=0;
+    saleGrandTotalAmount=0;
+    numberOfCoupons=0;
     notifyListeners();
   }
   bool isContinueEnquiry=false;
@@ -1997,7 +2030,7 @@ if(fromWhere == "NEW"){
       enquiryMap["SALE_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
       enquiryMap["ENQUIRY_STATUS"]="SALE";
       enquiryMap["CUSTOMER_STATUS"]="ACTIVE";
-      enquiryMap["TOTAL_AMOUNT"]=calculateOrderTotal();
+      enquiryMap["TOTAL_AMOUNT"]=saleGrandTotalAmount;
     // enquiryMap["PAYMENT_TYPE"] = [salesPaymentType.isEmpty ? "CASH" : salesPaymentType];
       enquiryMap["PAYMENT_TYPE"] = salesPaymentType.isEmpty ? ["CASH"] : salesPaymentType;
       enquiryMap["DSR_BOTTLES"]=depositQuantity+facilityQuantity;
@@ -2162,7 +2195,7 @@ if(fromWhere == "NEW"){
     notifyListeners();
   }
 
-  Future<void> enquiryToBillsFromContinue(String key, CustomerDetailsModel customerData) async {
+  Future<void> enquiryToBillsFromContinue(String key, CustomerDetailsModel customerData,BuildContext context) async {
     final String documentId = key;
     // final userData = await getUserData();
     final prefs = await SharedPreferences.getInstance();
@@ -2218,30 +2251,29 @@ if(fromWhere == "NEW"){
       };
     }
 
+    SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
     // Add manual coupons
-    // for (var coupon in manualCouponList.where((coupon) => coupon.isSelected == true).toList()) {
-    //   couponMap[coupon.name] = {
-    //     'COUPON_ID': coupon.couponId,
-    //     'NAME': coupon.name,
-    //     'PRICE': coupon.price,
-    //     'OFFER_PRICE': coupon.offerPrice,
-    //     'REGION': coupon.region,
-    //     'SYMBOL': coupon.symbol,
-    //     'OFFER': coupon.offer,
-    //     'OFFER_PERCENTAGE': coupon.offerPercentage,
-    //   };
-    // }
+    for (var coupon in salesManProvider.couponsDataList.where((coupon) => coupon.isSelected).toList()) {
+      couponMap[coupon.couponName] = {
+        'BILL_ID': "${customerData.route}_$key",
+        'COUPON_ID': coupon.couponId,
+        'NAME': coupon.couponName,
+        'PRICE': coupon.couponPrice,
+        'NUMBER_OF_BOTTLES': coupon.numberOfBottles,
+        'COUPON_IMAGE': coupon.couponImage,
+      };
+    }
 
     // Add product and payment defaults
     salesMap["PRODUCTS"] = productsMap;
-    salesMap["COUPONS"] = couponMap;
+    salesMap["COUPON_DATA"] = couponMap;
     salesMap["CASH"] = 0.0;
     salesMap["CREDIT"] = 0.0;
     salesMap["CARD"] = 0.0;
     salesMap["COUPON"] = 0.0;
     List<String> paymentTypeListNew = [];
     if(customerData.classification=="Corporate Customer"){
-      salesMap["CREDIT"] = calculateOrderTotal();
+      salesMap["CREDIT"] = saleGrandTotalAmount;
       paymentTypeListNew.add("CREDIT");
     }
     else{
@@ -2250,7 +2282,11 @@ if(fromWhere == "NEW"){
         for (var paymentType in salesPaymentType) {
           String textValue = salesPaymentControllers[paymentType]?.text ?? '0';
           double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
-          salesMap[paymentType.toUpperCase()] = parsedValue;
+          if(paymentType.toUpperCase()=="COUPON"){
+            salesMap[paymentType.toUpperCase()] = parsedValue*customerData.customerPrice;
+          }else{
+            salesMap[paymentType.toUpperCase()] = parsedValue;
+          }
           if (parsedValue > 0 && !salesPaymentType.contains(paymentType.toUpperCase())) {
             // salesPaymentType.add(paymentType.toUpperCase());
             paymentTypeListNew.add(paymentType.toUpperCase());
@@ -2259,7 +2295,7 @@ if(fromWhere == "NEW"){
       }else{
         String selectedType = salesPaymentType.first.toUpperCase();
         for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
-          salesMap[type] = (type == selectedType) ?  calculateOrderTotal(): 0;
+          salesMap[type] = (type == selectedType) ?  saleGrandTotalAmount: 0;
         }
         // salesPaymentType.add(selectedType);
         paymentTypeListNew.add(selectedType);
@@ -2280,6 +2316,7 @@ if(fromWhere == "NEW"){
       "LAST_SERVICE_QUANTITY": depositQuantity + facilityQuantity,
       "LAST_SERVICE_DATE":DateTime.now(),
       "RETURN_BOTTLES": 0,
+      "NUMBER_OF_COUPONS": numberOfCoupons,
       "TOTAL_FIVE_GALLON_BOTTLE_PRICE": customerData.customerPrice * (depositQuantity + facilityQuantity),
       "CUSTOMER_ID": customerData.customerId,
       "CUSTOMER_PHONE": customerData.customerPhone,
@@ -2299,8 +2336,8 @@ if(fromWhere == "NEW"){
       "ADDED_BY_DATE": FieldValue.serverTimestamp(),
       "ADDED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
-      "GRAND_TOTAL": calculateOrderTotal(),
-      "TOTAL_PRICE": calculateOrderTotal(),
+      "GRAND_TOTAL": saleGrandTotalAmount,
+      "TOTAL_PRICE": saleGrandTotalAmount,
       "AGREEMENT_TYPE": "NEW",
       "AGREEMENT_ID": "Nw$documentId",
       'SEARCHABLE_FIELD': [
@@ -2758,9 +2795,15 @@ setSelectedCurrentSupplier(){
         .toList();
     notifyListeners();
   }
-  double calculateOrderTotal() {
+  double saleGrandTotalAmount=0;
+  void calculateOrderTotal(BuildContext context) {
     // 1. Five Gallon Bottle total
+    saleGrandTotalAmount=0;
+    SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
     double fiveGallonTotal = fiveGallonTotalPrize;
+
+    double couponAmount = salesManProvider.couponsDataList.where((e) => e.isSelected)
+        .fold(0.0, (total, product) => total + (product.couponPrice));
     // 2. PET Bottle items total
     double petBottleTotal = petBottleList
         .where((product) => product.isSelected)
@@ -2777,8 +2820,8 @@ setSelectedCurrentSupplier(){
         .map((item) =>item.price )
         .fold(0.0, (total, price) => total + price);
     double waterTotal = waterPrice * (facilityQuantity + depositQuantity);
-
-    return fiveGallonTotal + petBottleTotal + accessoriesTotal+couponsTotal+waterTotal;
+    saleGrandTotalAmount= fiveGallonTotal + petBottleTotal + couponAmount+accessoriesTotal+couponsTotal+waterTotal;
+    notifyListeners();
   }
 /// fetch sales executive routes
   int selectedRouteIndex = -1;
@@ -4754,7 +4797,6 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
           DocumentReference prodRef = currentUserStocksDocRef
               .collection("PRODUCTS")
               .doc(product.productId);
-
 
           batch.update(prodRef, {"STOCK": FieldValue.increment(-quantityToTransfer)});
         }
@@ -8156,13 +8198,14 @@ print('route starting.');
   /// stock transfer report
   List<StockTransferClass> transfersReportList =[];
   List<StockTransferClass> filterTransfersReportList =[];
-fetchStockTransferReport(String regionId,DateTime startDate,DateTime endDate) async {
+fetchStockTransferReport(String regionId,String userId,DateTime startDate,DateTime endDate) async {
   transfersReportList.clear();
   filterTransfersReportList.clear();
   final query = await db
       .collection('STOCK_TRANSFER')
       .where('REGION_ID', isEqualTo: regionId)
       .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+      .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
       .where('ADDED_BY_TYPE', whereIn: ["Store Manager","Driver","Store Operator"])
       .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
       .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();
@@ -8212,6 +8255,7 @@ fetchStockTransferReport(String regionId,DateTime startDate,DateTime endDate) as
     );
   }
 List<dynamic>underSalesExecutiveIdList=[];
+
 List<SalesExecutiveDetailModel>underSalesExecutivesList=[];
 
   SalesExecutiveDetailModel? selectedExecutive;
@@ -8221,22 +8265,27 @@ List<SalesExecutiveDetailModel>underSalesExecutivesList=[];
   }
 
   Future<void> fetchUnderExecutives() async {
+    if(underSalesExecutiveIdList.isEmpty){
+      return ;
+    }
     underSalesExecutivesList.clear();
-    if (underSalesExecutiveIdList.isEmpty) return;
-    final snapshot = await db
-        .collection("STAFF_DETAILS")
-        .where("STAFF_ID", whereIn: underSalesExecutiveIdList)
-        .get();
-    underSalesExecutivesList.clear();
-    for (var doc in snapshot.docs) {
-      Map<dynamic,dynamic>map=doc.data();
-      underSalesExecutivesList.add(SalesExecutiveDetailModel(
+    // for(var element in underSalesExecutiveIdList){
+      final snapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_ID", whereIn: underSalesExecutiveIdList)
+          .get();
+      underSalesExecutivesList.clear();
+      for (var doc in snapshot.docs) {
+        Map<dynamic,dynamic>map=doc.data();
+        underSalesExecutivesList.add(SalesExecutiveDetailModel(
           map["STAFF_ID"]??"",
           map["STAFF_NAME"]??"",
           map["STAFF_PHONE_NUMBER"]??"",
-      ));
-    }
-    notifyListeners();
+        ));
+      }
+      notifyListeners();
+    // }
+
   }
   List<DistributionReportModel>distributionReportList=[];
   List<DistributionReportModel>filterDistributionReportList=[];

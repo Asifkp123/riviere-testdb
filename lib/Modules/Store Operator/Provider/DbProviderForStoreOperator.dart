@@ -630,7 +630,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
           subCategoryId:  productMap['SUB_CATEGORY_ID'] ?? '',
           subCategoryName:  productMap['SUB_CATEGORY_NAME'] ?? '',
-
+          productImage: productMap['PRODUCT_IMAGE'] ?? '',
           quantity: 0,
         );
 
@@ -640,6 +640,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
           subCategoryId:  productMap['SUB_CATEGORY_ID'] ?? '',
           subCategoryName:  productMap['SUB_CATEGORY_NAME'] ?? '',
+          productImage: productMap['PRODUCT_IMAGE'] ?? '',
           quantity: 0,
         );
 

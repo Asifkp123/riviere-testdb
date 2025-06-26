@@ -51,6 +51,14 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
     final selectedRoute = storeProvider.selectedRoutee;
     final transferType = selectedRoute?.transferType?.toUpperCase() ?? '';
     final transferStatus = selectedRoute?.dailyClosingStatus ?? "";
+    print("=== DEBUG INFO ===");
+    print("Executive mode: $executive");
+    print("Route Number: $routenumber");
+    print("Executive Name: $executiveName");
+    print("Transfer Status: $transferStatus");
+    print("Transfer Type: $transferType");
+    print("Selected Route Status: ${selectedRoute?.dailyClosingStatus}");
+    print("==================");
     bool isLoaded = false;
     bool isUnloaded = false;
     bool isBoth = false;

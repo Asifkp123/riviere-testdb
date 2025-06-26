@@ -1891,6 +1891,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       'productName': item.productName,
                                       'quantity': int.tryParse(item.controller.text) ?? 0,
                                       'productCategory': 'Others',
+                                      'productImage': item.productImage,
                                     })
                                         .toList();
 
@@ -1902,6 +1903,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       'productName': item.productName,
                                       'quantity': int.tryParse(item.controller.text) ?? 0,
                                       'productCategory': 'Others',
+                                      'productImage': item.productImage,
                                     })
                                         .toList();
                                     // Process loaded pet bottles
@@ -1922,6 +1924,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       0,
                                                   'productCategory':
                                                       'Pet Bottles',
+                                      'productImage': item.productImage,
                                                 })
                                             .toList();
 
@@ -1941,6 +1944,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       0,
                                                   'productCategory':
                                                       'Accessories',
+                                      'productImage': item.productImage,
                                                 })
                                             .toList();
 
@@ -1963,6 +1967,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       0,
                                                   'productCategory':
                                                       'Pet Bottles',
+                                      'productImage': item.productImage,
                                                 })
                                             .toList();
 
@@ -1985,6 +1990,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       0,
                                                   'productCategory':
                                                       'Accessories',
+                                      'productImage': item.productImage,
                                                 })
                                             .toList();
 
@@ -2117,6 +2123,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   'productName': item.productName,
                                   'quantity': int.tryParse(item.controller.text) ?? 0,
                                   'productCategory': 'Others',
+                                  'productImage': item.productImage,
                                 })
                                     .toList();
 
@@ -2128,6 +2135,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   'productName': item.productName,
                                   'quantity': int.tryParse(item.controller.text) ?? 0,
                                   'productCategory': 'Others',
+                                  'productImage': item.productImage,
                                 })
                                     .toList();
 
@@ -2139,6 +2147,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   'productName': item.productName,
                                   'quantity': int.tryParse(item.controller.text) ?? 0,
                                   'productCategory': 'Pet Bottles',
+                                  'productImage': item.productImage,
                                 })
                                     .toList();
 
@@ -2150,6 +2159,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   'productName': item.productName,
                                   'quantity': int.tryParse(item.controller.text) ?? 0,
                                   'productCategory': 'Accessories',
+                                  'productImage': item.productImage,
                                 })
                                     .toList();
 
@@ -2161,6 +2171,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   'productName': item.productName,
                                   'quantity': int.tryParse(item.controller.text) ?? 0,
                                   'productCategory': 'Pet Bottles',
+                                  'productImage': item.productImage,
                                 })
                                     .toList();
                                 List<Map<String, dynamic>> unloadedAccessoriesData = provider.unloadedList
@@ -2171,6 +2182,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   'productName': item.productName,
                                   'quantity': int.tryParse(item.controller.text) ?? 0,
                                   'productCategory': 'Accessories',
+                                  'productImage': item.productImage,
                                 })
                                     .toList();
 

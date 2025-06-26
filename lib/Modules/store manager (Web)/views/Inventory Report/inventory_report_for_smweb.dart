@@ -951,24 +951,24 @@ class InventoryReportForSMWeb extends StatelessWidget {
                       ),
                     ),
                     sizedBoxHT20,
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 254,
-                            child:
-                                _buildBalanceCard('Opening Balance', '2,152'),
-                          ),
-                          sizedBoxWT10,
-                          SizedBox(
-                            width: 254,
-                            child:
-                                _buildBalanceCard('Closing Balance', '2,000'),
-                          ),
-                        ],
-                      ),
-                    ),
+                    // Padding(
+                    //   padding: const EdgeInsets.all(16),
+                    //   child: Row(
+                    //     children: [
+                    //       SizedBox(
+                    //         width: 254,
+                    //         child:
+                    //             _buildBalanceCard('Opening Balance', '2,152'),
+                    //       ),
+                    //       sizedBoxWT10,
+                    //       SizedBox(
+                    //         width: 254,
+                    //         child:
+                    //             _buildBalanceCard('Closing Balance', '2,000'),
+                    //       ),
+                    //     ],
+                    //   ),
+                    // ),
 
                     // Data Table
                     Padding(
