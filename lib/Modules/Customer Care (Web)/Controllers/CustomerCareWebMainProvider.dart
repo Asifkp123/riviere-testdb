@@ -680,7 +680,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       phoneOrderList.clear();
 
       for (var element in datas.docs) {
-        print("Data: $element");
+        // print("Data: $element");
         Map<String, dynamic> map = element.data();
 
         if (map.containsKey("PRODUCTS")) {
@@ -7519,9 +7519,17 @@ print("iddddddddddddddd");
   void resetFilters() {
     _searchQuery = null;
     _selectedRegion = 'Selected Region';
-    _selectedRoute = 'Selected Rout';
+    _selectedRoute = 'Selected Route';
     notifyListeners();
     fetchData();
+  }
+
+  resetActiveCusFilter(){
+    _selectedCustomerRegion = '';
+    _selectedCustomerRoute = '';
+    _selectedStatusForFilterActiveCustomer = 'Selected Status';
+    _searchQuery = null;
+    notifyListeners();
   }
 
   DateTime? vacationFromDate;
@@ -8864,7 +8872,8 @@ print("pro.selectedCustomerID");
           .toList();
     }
 
-    setTotalItems(filtered.length);
+    // setTotalItems(filtered.length);
+    _totalItems = filtered.length;
 
     // Apply pagination
     final start = startIndex;
@@ -9036,7 +9045,7 @@ print("pro.selectedCustomerID");
       // Filter routes by the selected region
       return routeDetailsList
           .where((route) => route.region == region)
-          .map((route) => route.routeNo)
+          .map((route) => route.routeNo).toSet()
           .toList();
     }
   }
