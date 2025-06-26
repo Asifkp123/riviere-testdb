@@ -2258,7 +2258,7 @@ clearPreviousSearchTabs(String cashierId) async {
       if (from == 'ROUTE') {
         query = query.where('ADDED_ROUTE_NUMBER', isEqualTo: id);
       } else if (from == 'EXECUTIVE') {
-        query = query.where('APPROVED_BY_ID', isEqualTo: id);
+        query = query.where('ADDED_EXECUTIVE_ID', isEqualTo: id);
       } else {
         print('Invalid "from" value: $from');
         return;
