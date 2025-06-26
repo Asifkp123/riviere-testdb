@@ -6424,8 +6424,8 @@ class AdminProvider with ChangeNotifier {
                 : data['CUSTOMER_PHONE']?.toString() ?? '',
 
             whatsappNumber: (data['WHATSAPP_NUMBER'] is List)
-                ? (data['WHATSAPP_NUMBER'] as List).join(', ')
-                : data['WHATSAPP_NUMBER']?.toString() ?? '',
+                ? data['WHATSAPP_NUMBER']
+                : [data['WHATSAPP_NUMBER']?.toString()],
 
             buildingName: data['BUILDING_NAME']?.toString() ?? '',
             buildingNumber: data['BUILDING_NUMBER']?.toString() ?? '',
@@ -6680,7 +6680,7 @@ class AdminProvider with ChangeNotifier {
       final Map<String, dynamic> updateData = {
         'CUSTOMER_NAME': customerName,
         'CUSTOMER_PHONE': mobileNumber,
-        'WHATSAPP_NUMBER': whatsappNumber,
+        'WHATSAPP_NUMBER': [whatsappNumber],
         'EMAIL_ID': email,
         'STREET_NAME': streetName,
         'MAIN_ROAD': mainRoad,
@@ -6717,7 +6717,7 @@ class AdminProvider with ChangeNotifier {
           streetName: streetName,
           mainRoad: mainRoad,
           mobileNumber: mobileNumber,
-          whatsappNumber: whatsappNumber,
+          whatsappNumber: [whatsappNumber],
           buildingName: buildingName,
           buildingNumber: buildingNumber,
           floor: floor,

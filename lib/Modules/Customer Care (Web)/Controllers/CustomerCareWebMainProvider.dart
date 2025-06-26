@@ -8206,16 +8206,40 @@ print("pro.selectedCustomerID");
       notifyListeners();
 
       var snapshot = await db
-          .collection("customers_test")
+          .collection("CUSTOMERS")//.collection("customers_test")
           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
           .get();
 
       _allCustomers.clear();
       customerList.clear();
 
+
+
       if (snapshot.docs.isNotEmpty) {
         for (var doc in snapshot.docs) {
           Map<String, dynamic> data = doc.data();
+
+          List<dynamic> whatsapp = [];
+          if(data['WHATSAPP_NUMBER'] is String){
+            whatsapp.add(data['WHATSAPP_NUMBER']);
+          }
+          else if(data['WHATSAPP_NUMBER'] is List){
+            whatsapp = data['WHATSAPP_NUMBER'];
+          }
+
+          int weekly_consumption = 0;
+          if(data['WEEKLY_CONSUMPTION'] != "" && data['WEEKLY_CONSUMPTION'] != null){
+            weekly_consumption = int.tryParse(data['WEEKLY_CONSUMPTION'].toString())?? 0;
+          }
+          int current_weekly_consumption = 0;
+          if(data['CURRENT_WEEKLY_CONSUMPTION'] != "" && data['CURRENT_WEEKLY_CONSUMPTION'] != null){
+            current_weekly_consumption = int.tryParse(data['CURRENT_WEEKLY_CONSUMPTION'].toString()) ?? 0;
+          }
+          int dispenser_count = 0;
+          if(data['NUMBER_OF_DISPENSER'] != "" && data['NUMBER_OF_DISPENSER'] != null){
+            dispenser_count = int.tryParse(data['NUMBER_OF_DISPENSER'].toString()) ?? 0;
+          }
+
           CustomerDetails customer = CustomerDetails(
             customerId: doc.id,
             customerName: data['CUSTOMER_NAME'] ?? '',
@@ -8225,18 +8249,20 @@ print("pro.selectedCustomerID");
             streetName: data['STREET_NAME'] ?? '',
             mainRoad: data['MAIN_ROAD'] ?? '',
             mobileNumber: data['CUSTOMER_PHONE'] ?? '',
-            whatsappNumber: data['WHATSAPP_NUMBER'] ?? '',
+            whatsappNumber: whatsapp,        //data['WHATSAPP_NUMBER'] ?? '',
             buildingName: data['BUILDING_NAME'] ?? '',
             buildingNumber: data['BUILDING_NUMBER'] ?? '',
             floor: data['FLOOR'] ?? '',
             roomNumber: data['ROOM_NUMBER'] ?? '',
             email: data['EMAIL_ID'] ?? '',
             currentSupplier: data['CURRENT_SUPPLIER'] ?? '',
-            weeklyConsumption: data['WEEKLY_CONSUMPTION'] ?? 0,
-            currentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? 0,
+            // weeklyConsumption: int.tryParse(data['WEEKLY_CONSUMPTION'].toString()?? '0') ?? 0,
+            weeklyConsumption: weekly_consumption,
+            currentWeeklyConsumption: current_weekly_consumption,
+            // currentWeeklyConsumption: int.tryParse(data['CURRENT_WEEKLY_CONSUMPTION'].toString()?? '0') ?? 0,
             bottlePrice:
             double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
-            numberOfDispensers: data['NUMBER_OF_DISPENSER'] ?? 0,
+            numberOfDispensers: dispenser_count,
             landMark: data['LAND_MARK'] ?? '',
             remark: data['REMARKS'] ?? '',
             isBachelor: data['BACHELOR'] == 'YES',
@@ -8261,12 +8287,14 @@ print("pro.selectedCustomerID");
       customerList.clear();
     } finally {
       _isLoading = false;
-      print("Customer data fetched" + customerList.toString());
+      // print("Customer data fetched" + customerList.toString());
       notifyListeners();
     }
   }
 
   void searchCustomer(String query) {
+    print("1111111111111 $query");
+    print("customerList.length = ${customerList.length}");
     if (query.isEmpty) {
       customerList = List.from(_allCustomers);
     } else {
@@ -8373,8 +8401,10 @@ print("pro.selectedCustomerID");
     return true;
   }
 
-  List<CustomerDetails> getFilteredCustomers() {
-    var filtered = List<CustomerDetails>.from(_allCustomers);
+  List<CustomerDetails> getFilteredCustomers(List<CustomerDetails> filtered) {
+    if(filtered.isEmpty) {
+      filtered = List<CustomerDetails>.from(_allCustomers);
+    }
 
     // Apply date filter
     filtered = filtered
