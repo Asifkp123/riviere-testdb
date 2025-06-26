@@ -1,0 +1,143 @@
+import 'package:flutter/cupertino.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class StoreManagerNotificationProvider extends ChangeNotifier {
+
+
+  List<Map<String, dynamic>> _notifications = [];
+  bool _isLoading = true;
+  String? _error;
+
+  List<Map<String, dynamic>> get notifications => _notifications;
+  bool get isLoading => _isLoading;
+  String? get error => _error;
+
+  StoreManagerNotificationProvider() {
+    fetchNotifications();
+  }
+
+  Future<void> fetchNotifications() async {
+    try {
+      _isLoading = true;
+      notifyListeners();
+
+      // Your fetching logic here
+      final snapshot = await FirebaseFirestore.instance
+          .collection('NOTIFICATIONS')
+          .where("TYPE", isEqualTo: "LOW_STOCK").orderBy("ADDED_DATE", descending: true).limit(100)
+          .get();
+
+      _notifications = snapshot.docs.map((doc) => doc.data()).toList();
+      _error = null;
+    } catch (e) {
+      _error = e.toString();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+
+
+
+
+
+  Future<void> fetchLowStockProducts() async {
+   SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? savedRegionId = prefs.getString('staffRegionId');
+
+    List<Map<String, dynamic>> lowStockProducts = [];
+
+    final stocksSnapshot = await FirebaseFirestore.instance
+        .collection('STOCKS')
+        .where("REGION_ID", isEqualTo: savedRegionId)
+        .where("TYPE", isEqualTo: "WAREHOUSE")
+        .get();
+
+    for (var stockDoc in stocksSnapshot.docs) {
+      final productsSnapshot = await stockDoc.reference.collection('PRODUCTS').get();
+
+      for (var productDoc in productsSnapshot.docs) {
+        final data = productDoc.data();
+        final stock = data['STOCK'];
+        final minimumStock = data['MINIMUM_STOCK'];
+        final previousStock = data['PREVIOUS_STOCK']??0;
+
+        if (stock != null && minimumStock != null && stock < minimumStock) {
+          if(previousStock!=stock){
+            print("dkjfsncdmksl");
+            await FirebaseFirestore.instance
+                .collection('STOCKS').doc(stockDoc.id)
+                .collection('PRODUCTS').doc(productDoc.id)
+                .update({'PREVIOUS_STOCK': stock});
+          addNotificationsToFireStore(data, savedRegionId);
+          lowStockProducts.add(data);
+          }else{
+            print("stock is not less than minimum stock");
+          }
+        }
+      }
+
+      print(lowStockProducts.length);
+      print("sekredhjskwla");
+    }
+
+  }
+
+
+  void addNotificationsToFireStore( Map<String, dynamic> data,String? regionId) {
+    DateTime now = DateTime.now();
+    String id = now.millisecondsSinceEpoch.toString();
+    Map<String, dynamic> notificationData = {
+      'ID': id,
+      'TYPE':"LOW_STOCK",
+      'STATUS':"NEW",
+      'ADDED_DATE':FieldValue.serverTimestamp(),
+      'NAME': data['NAME'],
+      'PRODUCT_CATEGORY_ID': data['PRODUCT_CATEGORY_ID'],
+      'PRODUCT_CATEGORY_NAME': data['PRODUCT_CATEGORY_NAME'],
+      'PRODUCT_ID': data['PRODUCT_ID'],
+      'PRODUCT_IMAGE': data['PRODUCT_IMAGE'],
+      'MINIMUM_STOCK': data['MINIMUM_STOCK'],
+      'STOCK': data['STOCK'],
+      'REGION_ID':regionId,
+    };
+    FirebaseFirestore.instance
+        .collection('NOTIFICATIONS').doc(id).set(notificationData);
+  fetchNotifications();
+
+  }
+
+
+
+
+Future<Stream<int>> listenNotificationCount() async {
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  String? savedRegionId = prefs.getString('staffRegionId');
+  return FirebaseFirestore.instance
+      .collection('NOTIFICATIONS')
+      .where("REGION_ID", isEqualTo: savedRegionId)
+      .where("TYPE", isEqualTo: "LOW_STOCK")
+      .where("STATUS", isEqualTo: "NEW")
+      .snapshots()
+      .map((snapshot) => snapshot.docs.length);
+}
+
+
+  Future<void> changeNotificationStatus() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? savedRegionId = prefs.getString('staffRegionId');
+    if (savedRegionId == null) return;
+    QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+        .collection('NOTIFICATIONS')
+        .where("REGION_ID", isEqualTo: savedRegionId)
+        .where("TYPE", isEqualTo: "LOW_STOCK")
+        .where("STATUS", isEqualTo: "NEW")
+        .get();
+    for (var doc in querySnapshot.docs) {
+      await doc.reference.update({"STATUS": "READ"});
+    }
+  }
+
+}

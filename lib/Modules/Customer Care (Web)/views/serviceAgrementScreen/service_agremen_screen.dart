@@ -1012,16 +1012,16 @@ class ServiceAgremenScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(27),
                             ),
                             alignment: Alignment.center,
-                            child: Row(
+                            child: const Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(
-                                  Icons.search,
-                                  color: whiteFFFF,
-                                ),
-                                sizedBoxWT5,
-                                const Text_Widget(
-                                  text: 'Search',
+                                // const Icon(
+                                //   Icons.search,
+                                //   color: whiteFFFF,
+                                // ),
+                                // sizedBoxWT5,
+                                Text_Widget(
+                                  text: 'Apply',
                                   fontSize: 15,
                                   fontweight: FontWeight.w500,
                                   color: whiteF4F4,

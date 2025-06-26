@@ -1116,12 +1116,12 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                           //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
                                           // ],
                                         ),
-                                        child: Row(
+                                        child: const Row(
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
-                                            Icon(Icons.search, color: whiteFFFF,size: 15, ),
-                                            sizedBoxWT5,
-                                            Text_Widget(text: "Search", fontSize: 14, fontweight: wt500, color: Colors.white),
+                                            // Icon(Icons.search, color: whiteFFFF,size: 15, ),
+                                            // sizedBoxWT5,
+                                            Text_Widget(text: "Apply", fontSize: 14, fontweight: wt500, color: Colors.white),
                                           ],
                                         ),
                                       ),
@@ -1242,9 +1242,6 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
         return PendingTaskNewCustomer();
      case 'New Connection':
         return PendingTaskNewConnection();
-
-
-
       // case 'Split Account':
       //   return splitAccountForAssignedTabs(context);
       case 'Other':

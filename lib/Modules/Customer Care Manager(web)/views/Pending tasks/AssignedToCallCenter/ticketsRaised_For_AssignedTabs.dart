@@ -891,7 +891,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                               SizedBox(
                                                 width: width / 10,
                                                 child: Text(
-                                                  "Edit",
+                                                  "",
                                                   style: GoogleFonts.poppins(
                                                     color: Colors.black,
                                                     fontWeight: FontWeight.w500,
@@ -1084,22 +1084,96 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                               ),
                                                               ///status
                                                               TableCell(
-                                                                child: Container(
-                                                                  alignment: Alignment.centerLeft,
-                                                                  height: height / 15,
-                                                                  child: Container(
-                                                                    width: width/18,
-                                                                    height: height/26,
-                                                                    decoration: BoxDecoration(
-                                                                      color:activity.customerStatus.trim().toLowerCase() == "resolved" ?   webFC7:webBC8,
-                                                                      borderRadius: BorderRadius.circular(12),
-                                                                    ),
-                                                                    child: Center(
-                                                                        child: Text_Widget(text: activity.customerStatus=="-"?"Pending":"", fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
-                                                                    ),
-                                                                  ),
+                                                                child: Consumer<CustomerCareWebMainProvider>(
+                                                                  builder: (context, value, child) {
+                                                                    return Container(
+                                                                      alignment: Alignment.centerLeft,
+                                                                      height: height / 15,
+                                                                      child: Container(
+                                                                        width: width / 10,
+                                                                        height: height / 26,
+                                                                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                                                                        decoration: BoxDecoration(
+                                                                          color: activity.customerStatus.toUpperCase() == "COMPLETED"
+                                                                              ? Colors.green.shade100
+                                                                              : Colors.red.shade100,
+                                                                          borderRadius: BorderRadius.circular(12),
+                                                                          // border: Border.all(
+                                                                          //   color: activity.customerStatus.toUpperCase() == "COMPLETED"
+                                                                          //       ? Colors.green
+                                                                          //       : Colors.red,
+                                                                          //   width: 1,
+                                                                          // ),
+                                                                        ),
+                                                                        child: DropdownButtonHideUnderline(
+                                                                          child: StatefulBuilder(
+                                                                            builder: (context, setState) {
+                                                                              String selectedStatus = activity.customerStatus == "-" ? "PENDING" : activity.customerStatus.toUpperCase();
+
+                                                                              return DropdownButton<String>(
+                                                                                value: selectedStatus,
+                                                                                icon: const Icon(Icons.arrow_drop_down),
+                                                                                items: ["PENDING", "COMPLETED"].map((String value) {
+                                                                                  return DropdownMenuItem<String>(
+                                                                                    value: value,
+                                                                                    child: Text(
+                                                                                      value,
+                                                                                      style: TextStyle(
+                                                                                        fontSize: width / 135,
+                                                                                        fontWeight: FontWeight.w500,
+                                                                                      ),
+                                                                                    ),
+                                                                                  );
+                                                                                }).toList(),
+                                                                                onChanged: (newValue) {
+                                                                                  if (newValue != null && newValue != selectedStatus) {
+                                                                                    showDialog(
+                                                                                      context: context,
+                                                                                      builder: (context) => AlertDialog(
+                                                                                        title: const Text("Confirm Status Change"),
+                                                                                        content: Text("Change status to \"$newValue\"?"),
+                                                                                        actions: [
+                                                                                          TextButton(
+                                                                                            onPressed: () => Navigator.pop(context),
+                                                                                            child: const Text("Cancel"),
+                                                                                          ),
+                                                                                          TextButton(
+                                                                                            onPressed: () {
+                                                                                              setState(() {
+                                                                                                selectedStatus = newValue;
+                                                                                                activity.customerStatus = newValue;
+                                                                                                value.updateCustomerCareTicketStatus(
+                                                                                                  activity.id,
+                                                                                                  newValue,
+                                                                                                );
+                                                                                              });
+                                                                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                                                                SnackBar(
+                                                                                                  content: const Text('Status changed successfully'),
+                                                                                                  duration: const Duration(seconds: 2),
+                                                                                                  backgroundColor: Colors.green,
+                                                                                                  behavior: SnackBarBehavior.floating,
+                                                                                                ),
+                                                                                              );
+                                                                                              Navigator.pop(context);
+                                                                                            },
+                                                                                            child: const Text("Confirm"),
+                                                                                          ),
+                                                                                        ],
+                                                                                      ),
+                                                                                    );
+                                                                                  }
+                                                                                },
+                                                                              );
+                                                                            },
+                                                                          ),
+                                                                        ),
+                                                                      ),
+                                                                    );
+                                                                  },
                                                                 ),
                                                               ),
+
                                                             ],
                                                           );
                                                         }),

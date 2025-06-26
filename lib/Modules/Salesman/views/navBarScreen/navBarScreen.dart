@@ -523,7 +523,6 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                     case 2:
                       salesManPro.fetchDailyClosingStatus(regionId,route);
                       driverProvider.getDamageData(route);
-
                       driverProvider.fetchDriverStatus(routeId);
                       break;
                     case 3:

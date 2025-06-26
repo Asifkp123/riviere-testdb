@@ -365,7 +365,9 @@ class ActiveCustomersScreen extends StatelessWidget {
                            ),
                            const SizedBox(width: 10.0),
                            InkWell(
-                             onTap: () {}, //extraProvider.searchAgreements(),
+                             onTap: () {
+                               provider.getFilteredCustomers([]);
+                             }, //extraProvider.searchAgreements(),
                              child: Container(
                                height: 40,
                                width: 150,
@@ -397,6 +399,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                              onTap: () {
                                provider.resetFilters();
                                provider.clearDateFilters();
+                               provider.resetActiveCusFilter();
                              },
                              child: Container(
                                width: 40,
@@ -953,6 +956,7 @@ class ActiveCustomersScreen extends StatelessWidget {
               child: provider.customerList.isEmpty
                   ? const Center(child: Text("No customers found"))
                   : _buildActiveCustomerTable(provider.getFilteredCustomers(provider.customerList), context),
+                  // : _buildActiveCustomerTable(provider.customerList, context),
             ),
             const PaginationForActiveCustomerTaskWidget()
             // Container(

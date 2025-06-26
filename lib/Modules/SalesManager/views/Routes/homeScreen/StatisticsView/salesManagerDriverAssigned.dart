@@ -29,7 +29,9 @@ class SalesmanAssignedDriverScreen extends StatelessWidget {
   String userName;
   String userPhone;
   String userRouteNumber;
-  SalesmanAssignedDriverScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.userRouteNumber});
+  String userRegionId;
+  SalesmanAssignedDriverScreen({super.key,required this.userId,required this.userName,
+    required this.userPhone,required this.userRouteNumber,required this.userRegionId});
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +54,7 @@ class SalesmanAssignedDriverScreen extends StatelessWidget {
                       onCategorySelected: (category) {
                         val.setSelectedSalesmanCategory(category);
                         driverPro.clearSharedDataCt();
-                      }, userRouteNumber: userRouteNumber,
+                      }, userRouteNumber: userRouteNumber, userRegionId: '',
                     ),
                     sizedBoxHT15,
                     SizedBox(
