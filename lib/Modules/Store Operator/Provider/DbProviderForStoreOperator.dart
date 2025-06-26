@@ -832,8 +832,76 @@ class DbProviderForStoreOperator with ChangeNotifier {
   bool isApprovedByNull = true;
   Map<String, dynamic>? transferData;
 
-  Future<void> checkApprovedByStatus(String searchValue,
-      {bool isExecutive = false}) async {
+  // Future<void> checkApprovedByStatus(String searchValue,
+  //     {bool isExecutive = false}) async {
+  //   try {
+  //     if (isExecutive) {
+  //       print("Checking approval status for executive: $searchValue");
+  //     } else {
+  //       print("Checking approval status for route number: $searchValue");
+  //     }
+  //
+  //     QuerySnapshot querySnapshot;
+  //
+  //
+  //     if (isExecutive) {
+  //       DateTime day = DateTime.now();
+  //       DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //       DateTime endDate = firstDate.add(
+  //           const Duration(hours: 23, seconds: 59, minutes: 59));
+  //
+  //       querySnapshot = await FirebaseFirestore.instance
+  //           .collection("STOCK_TRANSFER")
+  //           .where("SALES_EXECUTIVE_NAME", isEqualTo: searchValue)
+  //           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //           .get();
+  //     } else {
+  //       DateTime day = DateTime.now();
+  //       DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //       DateTime endDate = firstDate.add(
+  //           const Duration(hours: 23, seconds: 59, minutes: 59));
+  //       querySnapshot = await FirebaseFirestore.instance
+  //           .collection("STOCK_TRANSFER")
+  //           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //           .where("ROUTE_NUMBER", isEqualTo: searchValue)
+  //           .get();
+  //     }
+  //
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       DocumentSnapshot snapshot = querySnapshot.docs.first;
+  //       Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
+  //
+  //
+  //       transferData = data;
+  //       // print("APPROVED_BY value: ${data['APPROVED_BY']}");
+  //
+  //       isApprovedByNull = !(data.containsKey('APPROVED_USER_TYPE') &&
+  //           data['APPROVED_USER_TYPE'] == 'Driver')
+  //               .toString()
+  //               .isEmpty;
+  //
+  //       // print("isApprovedByNull: $isApprovedByNull");
+  //     } else {
+  //       if (isExecutive) {
+  //         print("No document found for executive: $searchValue");
+  //       } else {
+  //         print("No document found with ROUTE_NUMBER: $searchValue");
+  //       }
+  //       isApprovedByNull = true;
+  //       transferData = null;
+  //     }
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("Error checking approval status: $e");
+  //     isApprovedByNull = true;
+  //     transferData = null;
+  //     notifyListeners();
+  //   }
+  // }
+
+  Future<void> checkApprovedByStatus(String searchValue, {bool isExecutive = false}) async {
     try {
       if (isExecutive) {
         print("Checking approval status for executive: $searchValue");
@@ -843,13 +911,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       QuerySnapshot querySnapshot;
 
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       if (isExecutive) {
-        DateTime day = DateTime.now();
-        DateTime firstDate = DateTime(day.year, day.month, day.day);
-        DateTime endDate = firstDate.add(
-            const Duration(hours: 23, seconds: 59, minutes: 59));
-
         querySnapshot = await FirebaseFirestore.instance
             .collection("STOCK_TRANSFER")
             .where("SALES_EXECUTIVE_NAME", isEqualTo: searchValue)
@@ -857,10 +923,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get();
       } else {
-        DateTime day = DateTime.now();
-        DateTime firstDate = DateTime(day.year, day.month, day.day);
-        DateTime endDate = firstDate.add(
-            const Duration(hours: 23, seconds: 59, minutes: 59));
         querySnapshot = await FirebaseFirestore.instance
             .collection("STOCK_TRANSFER")
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -870,33 +932,32 @@ class DbProviderForStoreOperator with ChangeNotifier {
       }
 
       if (querySnapshot.docs.isNotEmpty) {
-        DocumentSnapshot snapshot = querySnapshot.docs.first;
-        Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
+        // Assuming you want to check all documents, not just the first one
+        bool isDriverApproved = false;
+        for (var snapshot in querySnapshot.docs) {
+          Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
+          transferData = data;
 
+          if (data.containsKey('APPROVED_USER_TYPE') && data['APPROVED_USER_TYPE'] == 'Driver') {
+            isDriverApproved = true;
+            break; // Exit loop if a valid document is found
+          }
+        }
 
-        transferData = data;
-        // print("APPROVED_BY value: ${data['APPROVED_BY']}");
-
-        isApprovedByNull = !data.containsKey('APPROVED_BY') ||
-            data['APPROVED_BY'] == null ||
-            data['APPROVED_BY']
-                .toString()
-                .isEmpty;
-
-        // print("isApprovedByNull: $isApprovedByNull");
+        isApprovedByNull = isDriverApproved; // Set to true only if a document with APPROVED_USER_TYPE == 'Driver' is found
       } else {
         if (isExecutive) {
           print("No document found for executive: $searchValue");
         } else {
           print("No document found with ROUTE_NUMBER: $searchValue");
         }
-        isApprovedByNull = true;
+        isApprovedByNull = false; // No data, so button should not be shown
         transferData = null;
       }
       notifyListeners();
     } catch (e) {
       print("Error checking approval status: $e");
-      isApprovedByNull = true;
+      isApprovedByNull = false; // Error case, hide button
       transferData = null;
       notifyListeners();
     }
