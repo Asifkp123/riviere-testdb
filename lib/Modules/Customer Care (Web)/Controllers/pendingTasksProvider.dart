@@ -1360,7 +1360,7 @@ class PendingTasksProvider with ChangeNotifier {
         bottleRack.toString(),
         hotcoolDispenser.toString(),
           deliveryDate,
-          map["CUSTOMER_STATUS"]??"-",
+          map["COMPLAINT_STATUS"]??"-",
           formattedNextDeliveryDate,
         imageBytes,
         map["PAYMENT_TYPE"]??"-",
