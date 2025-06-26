@@ -671,7 +671,7 @@ String addedByType;
                             onPressed: () {
                               if (_formKey.currentState!.validate()) {
                                 String requestId = DateTime.now().millisecondsSinceEpoch.toString();
-                                print('customerId'+customerId);
+                                print('customerId$customerId');
                                 customerProvider.submitShiftLocation(context, requestId,customerId,regionId,addedById,addedByPhone,addedByType,addedByName);
                                 back(context);
                               }

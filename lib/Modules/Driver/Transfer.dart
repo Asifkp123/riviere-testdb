@@ -73,9 +73,11 @@ class Transfer extends StatelessWidget {
           return Scaffold(
             appBar: Appbar_Widget(
               title: 'Stock Transfer',
-              onBackPressed: () {
+              onBackPressed: () async {
+                SharedPreferences prefs = await SharedPreferences.getInstance();
+                String? driverRouteId = prefs.getString('driverrouteId') ?? '';
                 callNextReplacement(NavBarScreen_Driver(userName: addedByName,userId: addedById,userPhone: addedByPhone,
-                  userRouteNumber: userRoute, userRegionId: '', userRegion: '', userDesignation: '', userRouteId: '',), context);
+                  userRouteNumber: userRoute, userRegionId: '', userRegion: '', userDesignation: '', userRouteId:driverRouteId,), context);
               },
               height: height / 12.7,
             ),
@@ -89,39 +91,7 @@ class Transfer extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => value.selectStaffType('Sales Executive'),
-                          child: Container(
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: value.staffType == 'Sales Executive'
-                                  ? Color(0xFF008ED0)
-                                  : Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.12),
-                                  blurRadius: 5,
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Center(
-                              child: Text(
-                                'Sales Executive',
-                                style: TextStyle(
-                                  color: value.staffType == 'Sales Executive'
-                                      ? Colors.white
-                                      : Color(0xFF111111),
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT10,
+
                       Expanded(
                         child: GestureDetector(
                           onTap: () => value.selectStaffType('Route'),
@@ -154,6 +124,40 @@ class Transfer extends StatelessWidget {
                           ),
                         ),
                       ),
+                      sizedBoxWT10,
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => value.selectStaffType('Sales Executive'),
+                          child: Container(
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: value.staffType == 'Sales Executive'
+                                  ? Color(0xFF008ED0)
+                                  : Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.12),
+                                  blurRadius: 5,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                              child: Text(
+                                'Sales Executive',
+                                style: TextStyle(
+                                  color: value.staffType == 'Sales Executive'
+                                      ? Colors.white
+                                      : Color(0xFF111111),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+
                     ],
                   ),
 
@@ -335,150 +339,7 @@ class Transfer extends StatelessWidget {
                       SizedBox(
                         height: 25,
                       ),
-                      // Row(
-                      //   children: [
-                      //     Icon(
-                      //       CupertinoIcons.arrow_down_circle_fill,
-                      //     ),
-                      //     sizedBoxWT10,
-                      //     Text_Widget(
-                      //       text: 'Unloading',
-                      //       fontSize: font22,
-                      //       fontweight: wt500,
-                      //       color: black1111,
-                      //     ),
-                      //   ],
-                      // ),
-                      // sizedBoxHT15,
-                      // BottleInputWidget(
-                      //   controller: value.unloadedFiveGallonBottleController,
-                      //   backgroundColor: redD0CA,
-                      //   bottleImagePath: 'assets/bottleFilled_Img.png',
-                      //   quantityBoxColor: redDFDB,
-                      //   bottleText: value.fiveGallonList.isNotEmpty
-                      //       ? value.fiveGallonList.first.productName
-                      //       : 'loading.....',
-                      //   packageImagePath: 'assets/icons/package-received.png',
-                      //   bottleType: "FILLED",
-                      //   // productId: value.fiveGallonList.first.productId,
-                      // ),
-                      // sizedBoxHT10,
-                      // BottleInputWidget(
-                      //   controller: value.unloadedEmptyFiveGallonBottleController,
-                      //   backgroundColor: redD0CA,
-                      //   bottleImagePath: 'assets/bottleEmpty_Img.png',
-                      //   quantityBoxColor: redDFDB,
-                      //   bottleText: value.emptyFiveGallonList.isNotEmpty
-                      //       ? value.emptyFiveGallonList.first.productName
-                      //       : 'Loading...',
-                      //   packageImagePath: 'assets/icons/package-received.png',
-                      //   bottleType: "EMPTY",
-                      //   // productId: '',
-                      // ),
-                      // sizedBoxHT10,
-                      // InkWell(
-                      //   onTap: value.toggleDropdown2,
-                      //   child: Container(
-                      //     padding: EdgeInsets.only(bottom: 10),
-                      //     child: Row(
-                      //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      //       children: [
-                      //         Text_Widget(
-                      //           text: "Other Products",
-                      //           fontSize: font20,
-                      //           fontweight: wt400,
-                      //           color: black1111,
-                      //         ),
-                      //         InkWell(
-                      //           onTap: value.toggleDropdown2,
-                      //           child: CircleAvatar(
-                      //             backgroundColor: whiteFFFF,
-                      //             radius: 15,
-                      //             child: Center(
-                      //               child: Icon(
-                      //                 value.isDropdownVisible2
-                      //                     ? Icons.keyboard_arrow_up
-                      //                     : Icons.keyboard_arrow_down,
-                      //                 color: black1111,
-                      //                 weight: 2,
-                      //               ),
-                      //             ),
-                      //           ),
-                      //         ),
-                      //       ],
-                      //     ),
-                      //   ),
-                      // ),
-                      // if (value.isDropdownVisible2)
-                      //   Column(
-                      //     children: [
-                      //       Align(
-                      //         alignment: Alignment.centerLeft,
-                      //         child: Text_Widget(
-                      //           text: "Pet Bottles",
-                      //           fontSize: font16,
-                      //           fontweight: wt400,
-                      //           color: black1111,
-                      //         ),
-                      //       ),
-                      //       sizedBoxHT10,
-                      //       ListView.builder(
-                      //         shrinkWrap: true,
-                      //         physics: const NeverScrollableScrollPhysics(),
-                      //         itemCount: petBottlesUnloadedList.length,
-                      //         itemBuilder: (context, index) {
-                      //           final item = petBottlesUnloadedList[index];
-                      //           return Padding(
-                      //             padding: const EdgeInsets.only(bottom: 10),
-                      //             child: ProductsWidget(
-                      //               controller: item.controller,
-                      //               iconData: Icons.arrow_downward_sharp,
-                      //               productColor: redD0CA,
-                      //               backgroundColor: Colors.white,
-                      //               quantityBoxColor: whiteF7F7,
-                      //               bottleText: item.productName,
-                      //               packageImagePath:
-                      //               'assets/icons/package-received.png',
-                      //               productId: item.productId,
-                      //             ),
-                      //           );
-                      //         },
-                      //       ),
-                      //       Align(
-                      //         alignment: Alignment.centerLeft,
-                      //         child: Text_Widget(
-                      //           text: "Accessories",
-                      //           fontSize: font16,
-                      //           fontweight: wt400,
-                      //           color: black1111,
-                      //         ),
-                      //       ),
-                      //       sizedBoxHT10,
-                      //       ListView.builder(
-                      //         shrinkWrap: true,
-                      //         physics: const NeverScrollableScrollPhysics(),
-                      //         itemCount: accessoriesUnloadedList.length,
-                      //         itemBuilder: (context, index) {
-                      //           final item = accessoriesUnloadedList[index];
-                      //           return Padding(
-                      //             padding: const EdgeInsets.only(bottom: 10),
-                      //             child: ProductsWidget(
-                      //               controller: item.controller,
-                      //               iconData: Icons.arrow_downward_sharp,
-                      //               productColor: redD0CA,
-                      //               backgroundColor: Colors.white,
-                      //               quantityBoxColor: whiteF7F7,
-                      //               bottleText: item.productName,
-                      //               packageImagePath:
-                      //               'assets/icons/package-received.png',
-                      //               productId: item.productId,
-                      //             ),
-                      //           );
-                      //         },
-                      //       ),
-                      //     ],
-                      //   ),
-                      // sizedBoxHT40
+
                     ],
                   ]),
                 ),
@@ -587,6 +448,8 @@ class Transfer extends StatelessWidget {
                         'quantity':
                         int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Pet Bottles',
+                        'productImage': item.productImage,
+
                       })
                           .toList();
 
@@ -600,6 +463,7 @@ class Transfer extends StatelessWidget {
                         'quantity':
                         int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Accessories',
+                        'productImage': item.productImage,
                       })
                           .toList();
 
@@ -613,6 +477,7 @@ class Transfer extends StatelessWidget {
                         'quantity':
                         int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Pet Bottles',
+                        'productImage': item.productImage,
                       })
                           .toList();
 
@@ -626,6 +491,7 @@ class Transfer extends StatelessWidget {
                         'quantity':
                         int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Accessories',
+                        'productImage': item.productImage,
                       })
                           .toList();
                       List<Map<String, dynamic>> loadedOthersData = value.loadingList
@@ -637,6 +503,7 @@ class Transfer extends StatelessWidget {
                         'quantity': int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Others',
                         'productId': item.productId ?? '',
+                        'productImage': item.productImage,
                       })
                           .toList();
 
@@ -649,6 +516,7 @@ class Transfer extends StatelessWidget {
                         'quantity': int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Others',
                         'productId': item.productId ?? '',
+                        'productImage': item.productImage,
                       })
                           .toList();
 

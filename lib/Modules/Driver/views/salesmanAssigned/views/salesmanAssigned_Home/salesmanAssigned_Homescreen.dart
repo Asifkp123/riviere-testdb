@@ -30,7 +30,9 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
   String userName;
   String userPhone;
   String userRouteNumber;
-   SalesmanAssignedHomeScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.userRouteNumber});
+  String userRegionId;
+   SalesmanAssignedHomeScreen({super.key,required this.userId,required this.userName,
+     required this.userPhone,required this.userRouteNumber,required this.userRegionId});
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +52,7 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                   onCategorySelected: (category) {
                     val.setSelectedSalesmanCategory(category);
                     driverPro.clearSharedDataCt();
-                  }, userRouteNumber: userRouteNumber,
+                  }, userRouteNumber: userRouteNumber, userRegionId: userRegionId,
                 ),
                 sizedBoxHT15,
                 SizedBox(

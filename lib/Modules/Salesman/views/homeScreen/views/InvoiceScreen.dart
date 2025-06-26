@@ -406,10 +406,10 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                 return const SizedBox.shrink();
                                               }
                                               return DataTable(
-                                                columnSpacing: 20,
-                                                horizontalMargin: 3,
+                                                columnSpacing: 13,
+                                                horizontalMargin: 2,
                                                 dataRowMinHeight: 7,
-                                                dataRowMaxHeight: 18,
+                                                dataRowMaxHeight: 20,
                                                 headingRowColor: MaterialStateColor.resolveWith(
                                                       (states) => whiteFFFF,
                                                 ),
@@ -481,7 +481,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                     DataCell(
                                                       Text(
                                                         item.itemName,
-                                                        textAlign: TextAlign.center,
+                                                        textAlign: TextAlign.start,
                                                         style: GoogleFonts.inter(
                                                           fontSize: 7.45,
                                                           color: Colors.black,
@@ -951,10 +951,10 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                 return const SizedBox.shrink();
                                               }
                                               return DataTable(
-                                                columnSpacing: 20,
-                                                horizontalMargin: 3,
+                                                columnSpacing: 13,
+                                                horizontalMargin: 2,
                                                 dataRowMinHeight: 7,
-                                                dataRowMaxHeight: 18,
+                                                dataRowMaxHeight: 20,
                                                 headingRowColor: MaterialStateColor.resolveWith(
                                                       (states) => whiteFFFF,
                                                 ),
@@ -1233,7 +1233,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                           DateTime day = DateTime.now();
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                          driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,route!);
+                          driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,route!,regionId!);
                           pushAndRemoveUntil(NavBarScreen_Driver(userId: userId!, userName: userName!, userPhone: phoneNumber!, userRouteNumber: route, userRegionId: regionId!, userRegion: region!, userDesignation:jobRole!, userRouteId: routeId!.first,), context);
                         }else if(fromWhere=="SALES_EXECUTIVE"||(userDesignation=="Sales Executive"&&fromWhere=="PHONE_ORDER")){
                           pushAndRemoveUntil(BottomNavigation(userId: userId!, userName: userName!, userPhone: phoneNumber!, region: region!, regionId: regionId!,), context);
@@ -1627,10 +1627,10 @@ class ServiceAgreementContainer extends StatelessWidget {
                       return const SizedBox.shrink();
                     }
                     return DataTable(
-                      columnSpacing: 20,
-                      horizontalMargin: 3,
+                      columnSpacing: 13,
+                      horizontalMargin: 2,
                       dataRowMinHeight: 7,
-                      dataRowMaxHeight: 18,
+                      dataRowMaxHeight: 20,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(5),
                         border: Border.all(color: Colors.grey.shade200)

@@ -6,6 +6,7 @@ import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Dr
 import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottomNavigation_Widget.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
 import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
@@ -98,7 +99,9 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                   ),
                   sizedBoxWT10,
                   InkWell(
-                    onTap: () {
+                    onTap: () async{
+                      SharedPreferences prefs = await SharedPreferences.getInstance();
+                      String? driverRouteId = prefs.getString('driverrouteId') ?? '';
                       finish(context);
                       showDialog(
                         context: context,
@@ -109,7 +112,7 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                                 fromStoreManagerStockTransfer == true) {
                               callNext(NavBarStoreManager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                             } else if (stockTransferScreenForDriver == true) {
-                              callNext(NavBarScreen_Driver(userName: addedByName,userId: addedById,userPhone: addedByPhone, userRouteNumber: '', userRegionId: '', userRegion: '', userDesignation: '', userRouteId: '',), context);
+                              callNext(NavBarScreen_Driver(userName: addedByName,userId: addedById,userPhone: addedByPhone, userRouteNumber: '', userRegionId: '', userRegion: '', userDesignation: '', userRouteId: driverRouteId,), context);
                             } else if (stockTransfer3ForStoreOperator == true) {
                               callNext(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: '',), context);
                             }else if (stockTransferScreenForSalesExecutive == true) {

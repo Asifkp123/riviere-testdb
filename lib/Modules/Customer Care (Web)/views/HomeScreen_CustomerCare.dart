@@ -187,37 +187,44 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                               builder: (context2,customerPro,child) {
                                               return InkWell(
                                                 onTap: () async {
-                                                  if(carePro.searchController.text.isNotEmpty){
+                                                  if (carePro.searchController.text.isNotEmpty) {
                                                     carePro.tempCustomerMessageController.clear();
                                                     carePro.messageController.clear();
                                                     carePro.notifyListeners();
-                                                    var customers = await carePro.fetchCustomerDetailsNewStructure(carePro.searchController.text,context);
-                                                    if (customers != null) {
-                                                      String? region = customers.first['REGION']; // Use first customer's region
-                                                      String? cusID = customers.first['CUSTOMER_ID'];
-                                                      carePro.setCustomerID(carePro.customers .first['CUSTOMER_ID'], context, carePro.customers .first['REGION'],
-                                                        carePro.customers .first['ROUTE_ID'],carePro.customers .first['ROUTE_NUMBER'],);
+
+                                                    var customers = await carePro.fetchCustomerDetailsNewStructure(carePro.searchController.text, context);
+                                                    if (customers != null && customers.isNotEmpty) { // Ensure customers is not null and not empty
+                                                      String? region = customers.first['REGION']?.toString() ?? '-'; // Convert to String
+                                                      String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-'; // Convert to String
+
+                                                      // Ensure all parameters to setCustomerID are Strings
+                                                      carePro.setCustomerID(
+                                                        cusID,
+                                                        context,
+                                                        (carePro.customers.isNotEmpty ? carePro.customers.first['REGION']?.toString() ?? '-' : '-'),
+                                                        (carePro.customers.isNotEmpty ? carePro.customers.first['ROUTE_ID']?.toString() ?? '-' : '-'),
+                                                        (carePro.customers.isNotEmpty ? carePro.customers.first['ROUTE_NUMBER']?.toString() ?? '-' : '-'),
+                                                      );
 
                                                       print("customer id ... ${activityLogPro.selectedCustomerID}");
                                                       carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
                                                       carePro.getGreetingMessage();
-                                                    carePro.getAllProducts(region);
+                                                      carePro.getAllProducts(region);
                                                       activityLogPro.applyInitalActivityLogs("");
                                                       activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
                                                       activityLogPro.getUserName();
                                                       await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
-                                                    callNext(
-                                                      ExistingCustomer_Details(
-                                                        customer: activityLogPro.selectedCustomerID,
-                                                        region: activityLogPro.selectedCustomerRegion,
-                                                        customers:customers ,
 
-                                                      ),
-                                                      context,
-                                                    );
+                                                      callNext(
+                                                        ExistingCustomer_Details(
+                                                          customer: activityLogPro.selectedCustomerID,
+                                                          region: activityLogPro.selectedCustomerRegion,
+                                                          customers: customers,
+                                                        ),
+                                                        context,
+                                                      );
+                                                    }
                                                   }
-                                                  }
-
                                                 },
                                                 child: carePro.isLoadingCustomerData?
                                                 CircularProgressIndicator(color: Colors.black,)
@@ -657,7 +664,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                           servicePro.fetchInitalPendingTasks("NEW",'home',context);
                                           servicePro.resetPendingFilters();
                                           servicePro.fetchActivityRegions();
-
+                                          servicePro.initializeTabOptions(context, 'home');
                                           callNext( ServiceAgremenScreen(fromWhere: 'home',), context);
                                         },
                                         child: Container(

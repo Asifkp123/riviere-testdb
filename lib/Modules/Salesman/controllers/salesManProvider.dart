@@ -551,7 +551,7 @@ setSalesmanSection(String value) async {
    }
 
 
-   shareToDriverSalesBuildings(String buildingId,String buildingName,) async {
+   shareToDriverSalesBuildings(String buildingId,String buildingName,String section) async {
      HashMap<String, Object> shareMap = HashMap();
      final userData = await getUserData();
      String key = "DS${DateTime.now().millisecondsSinceEpoch}";
@@ -566,6 +566,7 @@ setSalesmanSection(String value) async {
      shareMap["REGION_ID"]=userData["regionId"]??"";
      shareMap["BUILDING_ID"]=buildingId;
      shareMap["BUILDING_NAME"]=buildingName;
+     shareMap["SECTION"]=section;
      await db.collection("DRIVER_SALES").doc(key).set(shareMap);
 
    }
@@ -775,7 +776,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
   int dsrSaleCount=0;
   int dsrReturnCount=0;
    void incrementSale(int activeDsr) {
-
+     numberOfCoupons=0;
      int netReturnQty = 0;
      if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
        netReturnQty = lostDepositQuantity;
@@ -796,6 +797,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
    }
 
   void decrementSale(int activeDsr) {
+    numberOfCoupons=0;
     // int salesDsr = activeDsr+extraFiveGallonDepositQty+extraFiveGallonFacilityQty-(fiveGallonReturnQuantity-lostDepositQuantity);
     // int returnDsr = activeDsr-(fiveGallonReturnQuantity-lostDepositQuantity);
     if (dsrReturnCount > 0) {
@@ -1064,8 +1066,9 @@ bool customerDetailsLoading=false;
   }
 
      await db.collection("PHONE_ORDERS").doc(key).set({...phoneMap, "VIEWED_BY": null,});
-  await db.collection("PHONE_ORDER_CUSTOMER").doc(key).set(phoneMap,SetOptions(merge: true));
-  await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap,SetOptions(merge: true));
+  await db.collection("CUSTOMER_LOGS").doc(key).set(phoneMap,SetOptions(merge: true));
+  // await db.collection("CUSTOMER_CARE_LOGS").doc(key).set(phoneMap,SetOptions(merge: true));
+  // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap,SetOptions(merge: true));
   // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(phoneMap,SetOptions(merge: true));
   // await db.collection("CUSTOMER_ACTIVITY_LOGS").doc(key).set(phoneMap,SetOptions(merge: true));
 notifyListeners();
@@ -1412,6 +1415,10 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
    List<ProductModel> getSelectedProductsItems() {
      return petBottlesWithTissueList.where((e)=>e.isSelected&&e.salesCount!=0).toList();
    }
+
+   List<CouponDetailsModel> getSelectedCouponItems() {
+     return couponsDataList.where((e)=>e.isSelected).toList();
+   }
   bool isLoadingSale=false;
    loadingSales(bool value){
      isLoadingSale=value;
@@ -1421,27 +1428,40 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
    double salesDetailsGrandTotal=0;
    String? errorText1;
    String? errorText2;
+   String? errorText3;
    bool checkGrandAmountEqual=false;
    int numberOfCoupons=0;
-   void checkGrandTotalAmount(String field) {
-     double amount1 = double.tryParse(paymentControllers["Cash"]?.text ?? '') ?? 0.0;
-     double amount2 = double.tryParse(paymentControllers["Card"]?.text ?? '') ?? 0.0;
-     double amount3 = double.tryParse(paymentControllers["Coupon"]?.text ?? '') ?? 0;
-     double combined = amount1 + amount2;
-     numberOfCoupons=amount3.toInt();
-     if (combined != salesDetailsGrandTotal) {
+
+   void checkGrandTotalAmount(BuildContext context, String field, CustomerDetailsModel customerData) {
+     final double cashAmount = double.tryParse(paymentControllers["Cash"]?.text ?? '') ?? 0.0;
+     final double cardAmount = double.tryParse(paymentControllers["Card"]?.text ?? '') ?? 0.0;
+     final int couponCount = int.tryParse(paymentControllers["Coupon"]?.text ?? '') ?? 0;
+     numberOfCoupons=couponCount;
+     final double couponAmount = couponCount * customerData.customerPrice;
+     final double totalEntered = cashAmount + cardAmount + couponAmount;
+
+     // Call method to update salesDetailsGrandTotal
+     salesDetailsGrandTotalSum(customerData);
+
+     // Reset all errors
+     errorText1 = null;
+     errorText2 = null;
+     errorText3 = null;
+     checkGrandAmountEqual = false;
+
+     if (couponCount > dsrSaleCount) {
+       errorText3 = "Coupon count cannot exceed $dsrSaleCount";
+       paymentControllers["Coupon"]?.clear();
+       checkGrandAmountEqual = true;
+     } else if (totalEntered != salesDetailsGrandTotal) {
        if (field == "Cash") {
          errorText1 = "Amount must equal Total";
-         errorText2 = null;
        } else if (field == "Card") {
          errorText2 = "Amount must equal Total";
-         errorText1 = null;
+       } else if (field == "Coupon") {
+         errorText3 = "Amount must equal Total";
        }
-       checkGrandAmountEqual=true;
-     } else {
-       checkGrandAmountEqual=false;
-       errorText1 = null;
-       errorText2 = null;
+       checkGrandAmountEqual = true;
      }
 
      notifyListeners();
@@ -1453,6 +1473,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
   selectedSalePaymentType = '';
   isCancelAgreement="";
   errorText2='';
+  errorText3='';
   errorText1='';
   salesDetailsGrandTotal=0;
   extraAgreementGrandTotal=0;
@@ -1492,12 +1513,13 @@ notifySalesShowCount(CustomerDetailsModel customerData){
 
    void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
      salesDetailsGrandTotal = 0; // Ensure it's a double
-     double productTotal = petBottlesWithTissueList
-         .where((e) => e.isSelected)
+     double productTotal = petBottlesWithTissueList.where((e) => e.isSelected)
          .fold(0.0, (total, product) => total + (product.price * product.salesCount));
+     double couponAmount = couponsDataList.where((e) => e.isSelected)
+         .fold(0.0, (total, product) => total + (product.couponPrice));
      salesDetailsGrandTotal = (customerData.customerPrice *
          (dsrSaleCount + extraFiveGallonFacilityQty + extraFiveGallonDepositQty)) +
-         productTotal +
+         productTotal +couponAmount+
          extraAgreementGrandTotal +
          returnAgreementGrandTotal +
          cancelAgreementGrandTotal +
@@ -1626,13 +1648,34 @@ notifyAgreementPdf(bool value){
            "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",
            "GRAND_TOTAL": salesDetailsGrandTotal,
          },SetOptions(merge: true));
-         await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set({
+         await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).set({
            "PHONE_ORDER_STATUS":"COMPLETED",
            "COMPLETED_BY_DATE":DateTime.now(),
            "COMPLETED_BY_DATE_MILLI":DateTime.now().microsecondsSinceEpoch,
            "COMPLETED_BY_ID":userData["userId"] ?? "",
            "COMPLETED_BY_NAME":userData["userName"] ?? "",
-           "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",},SetOptions(merge: true));
+           "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",
+           "GRAND_TOTAL": salesDetailsGrandTotal,
+         },SetOptions(merge: true));
+
+         await db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set({
+           "PHONE_ORDER_STATUS":"COMPLETED",
+           "COMPLETED_BY_DATE":DateTime.now(),
+           "COMPLETED_BY_DATE_MILLI":DateTime.now().microsecondsSinceEpoch,
+           "COMPLETED_BY_ID":userData["userId"] ?? "",
+           "COMPLETED_BY_NAME":userData["userName"] ?? "",
+           "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",
+           "GRAND_TOTAL": salesDetailsGrandTotal,
+         },SetOptions(merge: true));
+
+
+         // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set({
+         //   "PHONE_ORDER_STATUS":"COMPLETED",
+         //   "COMPLETED_BY_DATE":DateTime.now(),
+         //   "COMPLETED_BY_DATE_MILLI":DateTime.now().microsecondsSinceEpoch,
+         //   "COMPLETED_BY_ID":userData["userId"] ?? "",
+         //   "COMPLETED_BY_NAME":userData["userName"] ?? "",
+         //   "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",},SetOptions(merge: true));
        }
 
        salesMap["CASH"] = 0.0;
@@ -1652,7 +1695,11 @@ notifyAgreementPdf(bool value){
              for (var paymentType in selectedPaymentTypes) {
                String textValue = paymentControllers[paymentType]?.text ?? '0';
                double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
-               salesMap[paymentType.toUpperCase()] = parsedValue;
+               if(paymentType.toUpperCase()=="COUPON"){
+                 salesMap[paymentType.toUpperCase()] = parsedValue*customerData.customerPrice;
+               }else{
+                 salesMap[paymentType.toUpperCase()] = parsedValue;
+               }
                if (parsedValue > 0 && !paymentTypeList.contains(paymentType.toUpperCase())) {
                  // paymentTypeList.add(paymentType.toUpperCase());
                  if(paymentType=="Cash"){
@@ -1663,8 +1710,10 @@ notifyAgreementPdf(bool value){
              }
            }
          }else{
+
            if(isCancelAgreement != "YES"){
              String selectedType = selectedPaymentTypes.first.toUpperCase();
+
              for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
                salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal : 0;
                if(type=="CASH"){
@@ -1684,11 +1733,16 @@ notifyAgreementPdf(bool value){
        lostAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
        cancelAgreementMap["PAYMENT_TYPE"] = paymentTypeList;
        // Base sales data
+
        populateBaseSalesData(salesMap, userData, customerData,key);
        await processExtraAgreement(salesMap, extraAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
        await processReturnAgreement(salesMap, returnAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
        await processPetBottles(salesMap, customerData, key,fromWhere,phoneOrderId);
-
+       Map<String, dynamic> couponMap = {};
+       for (var coupon in couponsDataList.where((item) => item.isSelected)) {
+         couponMap[coupon.couponName] = createCouponMap(coupon, customerData.route, key);
+       }
+       salesMap["COUPON_DATA"] = couponMap;
        if (isCancelAgreement == "YES") {
          // Check if there are any lost items
          bool hasLostItems = getSelectedLostAgreementItems().any((item) => item.salesCount > 0) || lostDepositQuantity != 0;
@@ -1746,7 +1800,7 @@ notifyAgreementPdf(bool value){
        "FILLED_FIVE_GALLON_BOTTLE": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
        "LAST_SERVICE_QUANTITY": dsrSaleCount,
        "RETURN_BOTTLES": dsrSaleCount,
-       "NUMBER_OF_COUPONS": numberOfCoupons,
+       "NUMBER_OF_COUPONS":numberOfCoupons,
        "TOTAL_FIVE_GALLON_BOTTLE_PRICE": customerData.customerPrice * dsrSaleCount,
        "CUSTOMER_ID": customerData.customerId,
        "CUSTOMER_PHONE": customerData.customerPhone,
@@ -1787,6 +1841,7 @@ notifyAgreementPdf(bool value){
        String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
      Map<String, dynamic> extraProductsMap = {};
+
 
      for (var accessory in getSelectedExtraAgreementItems().where((item) => item.isSelected)) {
        extraProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
@@ -1994,11 +2049,23 @@ notifyAgreementPdf(bool value){
        'BILL_ID': "${route}_$key",
        'PRODUCT_ID': item.productId,
        'NAME': item.productName,
+       'IMAGE_URL': item.productImage,
        'PRICE': isReturn ? 0 : item.price,
        if (isReturn) 'ORIGINAL_PRICE': item.price,
        'QUANTITY': item.salesCount ?? item.salesCount,
        'PLAN': item.plans,
        'CATEGORY': item.productCategory ?? item.productCategory,
+     };
+   }
+
+   Map<String, dynamic> createCouponMap(dynamic item, String route, String key,) {
+     return {
+       'BILL_ID': "${route}_$key",
+       'COUPON_ID': item.couponId,
+       'NAME': item.couponName,
+       'PRICE': item.couponPrice,
+       'NUMBER_OF_BOTTLES': item.numberOfBottles,
+       'COUPON_IMAGE': item.couponImage,
      };
    }
 
@@ -2723,7 +2790,8 @@ clearExtraAgreementControllers(){
          'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
          'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
          'REGION': customerData['REGION'] ?? '',
-         'ROUTE': customerData['ROUTE'] ?? '',
+         'REGION_ID': customerData['REGION_ID'] ?? '',
+         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
          'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
          "ADDED_BY_ID": userData["userId"] ?? "",
          "ADDED_BY_NAME": userData["userName"] ?? "",
@@ -2744,7 +2812,7 @@ clearExtraAgreementControllers(){
          'ADDED_BY_DATE_MILLIS': FieldValue.serverTimestamp(),
          'CREATED_AT': FieldValue.serverTimestamp(),
          'CALL_TYPE': "MARK VACATION",
-         'VACATION_STATUS': 'On Vacation',
+         'VACATION_STATUS': 'ON_VACATION',
          'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
          'VACATION_TO': Timestamp.fromDate(vacationToDate!),
          'REMARKS': vacationRemarkController.text.trim(),
@@ -2752,11 +2820,8 @@ clearExtraAgreementControllers(){
 
          'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
        };
-       String key = DateTime
-           .now()
-           .millisecondsSinceEpoch
-           .toString();
-       db.collection("CUSTOMER_LOGS").doc(key).set(vacationData, SetOptions(merge: true));
+       String key = DateTime.now().millisecondsSinceEpoch.toString();
+      await db.collection("CUSTOMER_LOGS").doc(key).set(vacationData, SetOptions(merge: true));
        clearVacationData();
        debugPrint('Vacation marked successfully');
        return true;
@@ -3308,7 +3373,29 @@ fetchCoupons(String regionId) async {
 
 }
 
-   void selectCoupon(String couponId) {
+String dailyClosingStatus="";
+fetchDailyClosingStatus(String regionId,String routeNumber) async {
+  dailyClosingStatus="";
+  DateTime now = DateTime.now();
+  DateTime firstDate = DateTime(now.year, now.month, now.day);
+  DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+ final query=await db.collection("DAILY_CLOSING")
+     .where("APPROVED_BY_REGION_ID",isEqualTo: regionId)
+      .where("APPROVED_ROUTE_NUMBER",isEqualTo: routeNumber)
+      .where("ADDED_BY_DATE",isGreaterThanOrEqualTo: firstDate)
+      .where("ADDED_BY_DATE",isLessThanOrEqualTo: endDate)
+     .get();
+ if(query.docs.isNotEmpty){
+   Map<dynamic,dynamic>map=query.docs.first.data();
+   dailyClosingStatus=map["STATUS "]??"";
+notifyListeners();
+ }
+  
+  
+}
+   
+void selectCoupon(String couponId) {
+  selectedPaymentTypes.clear();
      for (var coupon in couponsDataList) {
        if (coupon.couponId == couponId) {
          coupon.isSelected = !coupon.isSelected; // Toggle selection

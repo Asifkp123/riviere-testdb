@@ -16,6 +16,7 @@ import 'package:flutter_sms_inbox/flutter_sms_inbox.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/myColors.dart';
@@ -485,6 +486,7 @@ userAuthorizedForSE(phoneNumber, context);
      salesExecutiveRouteList.clear();
     debugPrint("ddddddddddd "+phoneNumber!);
     SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+    SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
 
     final QuerySnapshot staffSnapshot = await db
         .collection("STAFF_DETAILS")
@@ -558,6 +560,7 @@ userAuthorizedForSE(phoneNumber, context);
                      salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
                      salesExecutiveProvider.setHomeFromDate(day);
                      salesExecutiveProvider.setHomeToDate(day);
+      salesManProvider.fetchCoupons(staffRegionId,);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
                      salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
                      salesExecutiveProvider.fetchDeliveryDays();

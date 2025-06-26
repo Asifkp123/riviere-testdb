@@ -782,7 +782,12 @@ class LostServiceAgreementScreen extends StatelessWidget {
     }
 
     // Update total items for pagination
-    extraProvider.setLostTotalItems(filteredAgreements.length);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) {
+        Provider.of<CustomerCareWebProvider>(context, listen: false).setLostTotalItems(filteredAgreements.length);
+      }
+    });
+    // extraProvider.setLostTotalItems(filteredAgreements.length);
 
     // Apply pagination
     filteredAgreements = filteredAgreements.sublist(

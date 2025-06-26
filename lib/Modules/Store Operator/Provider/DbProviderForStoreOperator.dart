@@ -503,15 +503,19 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   void selectType(String value) {
     _selected = value;
-    _selected = value;
     _isRouteSelected = true;
     _selectedRoute = value;
-    RouteModel? foundRoute = routeModels.firstWhere(
-          (route) => route.routeNo == value,
-    );
 
-    if (foundRoute != null) {
+    var matchingRoutes = routeModels.where((route) => route.routeNo == value);
+
+    if (matchingRoutes.isNotEmpty) {
+      RouteModel foundRoute = matchingRoutes.first;
       selectedRouteId = foundRoute.routeId;
+      print("Route found: ${foundRoute.routeNo}, ID: ${foundRoute.routeId}");
+    } else {
+      print("Route not found in routeModels: $value");
+      print("Available routes: ${routeModels.map((r) => r.routeNo).toList()}");
+      selectedRouteId = '';
     }
 
     notifyListeners();
@@ -630,7 +634,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
           subCategoryId:  productMap['SUB_CATEGORY_ID'] ?? '',
           subCategoryName:  productMap['SUB_CATEGORY_NAME'] ?? '',
-
+          productImage: productMap['PRODUCT_IMAGE'] ?? '',
           quantity: 0,
         );
 
@@ -640,6 +644,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
           subCategoryId:  productMap['SUB_CATEGORY_ID'] ?? '',
           subCategoryName:  productMap['SUB_CATEGORY_NAME'] ?? '',
+          productImage: productMap['PRODUCT_IMAGE'] ?? '',
           quantity: 0,
         );
 
@@ -827,8 +832,76 @@ class DbProviderForStoreOperator with ChangeNotifier {
   bool isApprovedByNull = true;
   Map<String, dynamic>? transferData;
 
-  Future<void> checkApprovedByStatus(String searchValue,
-      {bool isExecutive = false}) async {
+  // Future<void> checkApprovedByStatus(String searchValue,
+  //     {bool isExecutive = false}) async {
+  //   try {
+  //     if (isExecutive) {
+  //       print("Checking approval status for executive: $searchValue");
+  //     } else {
+  //       print("Checking approval status for route number: $searchValue");
+  //     }
+  //
+  //     QuerySnapshot querySnapshot;
+  //
+  //
+  //     if (isExecutive) {
+  //       DateTime day = DateTime.now();
+  //       DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //       DateTime endDate = firstDate.add(
+  //           const Duration(hours: 23, seconds: 59, minutes: 59));
+  //
+  //       querySnapshot = await FirebaseFirestore.instance
+  //           .collection("STOCK_TRANSFER")
+  //           .where("SALES_EXECUTIVE_NAME", isEqualTo: searchValue)
+  //           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //           .get();
+  //     } else {
+  //       DateTime day = DateTime.now();
+  //       DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //       DateTime endDate = firstDate.add(
+  //           const Duration(hours: 23, seconds: 59, minutes: 59));
+  //       querySnapshot = await FirebaseFirestore.instance
+  //           .collection("STOCK_TRANSFER")
+  //           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //           .where("ROUTE_NUMBER", isEqualTo: searchValue)
+  //           .get();
+  //     }
+  //
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       DocumentSnapshot snapshot = querySnapshot.docs.first;
+  //       Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
+  //
+  //
+  //       transferData = data;
+  //       // print("APPROVED_BY value: ${data['APPROVED_BY']}");
+  //
+  //       isApprovedByNull = !(data.containsKey('APPROVED_USER_TYPE') &&
+  //           data['APPROVED_USER_TYPE'] == 'Driver')
+  //               .toString()
+  //               .isEmpty;
+  //
+  //       // print("isApprovedByNull: $isApprovedByNull");
+  //     } else {
+  //       if (isExecutive) {
+  //         print("No document found for executive: $searchValue");
+  //       } else {
+  //         print("No document found with ROUTE_NUMBER: $searchValue");
+  //       }
+  //       isApprovedByNull = true;
+  //       transferData = null;
+  //     }
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("Error checking approval status: $e");
+  //     isApprovedByNull = true;
+  //     transferData = null;
+  //     notifyListeners();
+  //   }
+  // }
+
+  Future<void> checkApprovedByStatus(String searchValue, {bool isExecutive = false}) async {
     try {
       if (isExecutive) {
         print("Checking approval status for executive: $searchValue");
@@ -838,13 +911,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       QuerySnapshot querySnapshot;
 
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       if (isExecutive) {
-        DateTime day = DateTime.now();
-        DateTime firstDate = DateTime(day.year, day.month, day.day);
-        DateTime endDate = firstDate.add(
-            const Duration(hours: 23, seconds: 59, minutes: 59));
-
         querySnapshot = await FirebaseFirestore.instance
             .collection("STOCK_TRANSFER")
             .where("SALES_EXECUTIVE_NAME", isEqualTo: searchValue)
@@ -852,10 +923,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get();
       } else {
-        DateTime day = DateTime.now();
-        DateTime firstDate = DateTime(day.year, day.month, day.day);
-        DateTime endDate = firstDate.add(
-            const Duration(hours: 23, seconds: 59, minutes: 59));
         querySnapshot = await FirebaseFirestore.instance
             .collection("STOCK_TRANSFER")
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -865,33 +932,32 @@ class DbProviderForStoreOperator with ChangeNotifier {
       }
 
       if (querySnapshot.docs.isNotEmpty) {
-        DocumentSnapshot snapshot = querySnapshot.docs.first;
-        Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
+        // Assuming you want to check all documents, not just the first one
+        bool isDriverApproved = false;
+        for (var snapshot in querySnapshot.docs) {
+          Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
+          transferData = data;
 
+          if (data.containsKey('APPROVED_USER_TYPE') && data['APPROVED_USER_TYPE'] == 'Driver') {
+            isDriverApproved = true;
+            break; // Exit loop if a valid document is found
+          }
+        }
 
-        transferData = data;
-        // print("APPROVED_BY value: ${data['APPROVED_BY']}");
-
-        isApprovedByNull = !data.containsKey('APPROVED_BY') ||
-            data['APPROVED_BY'] == null ||
-            data['APPROVED_BY']
-                .toString()
-                .isEmpty;
-
-        // print("isApprovedByNull: $isApprovedByNull");
+        isApprovedByNull = isDriverApproved; // Set to true only if a document with APPROVED_USER_TYPE == 'Driver' is found
       } else {
         if (isExecutive) {
           print("No document found for executive: $searchValue");
         } else {
           print("No document found with ROUTE_NUMBER: $searchValue");
         }
-        isApprovedByNull = true;
+        isApprovedByNull = false; // No data, so button should not be shown
         transferData = null;
       }
       notifyListeners();
     } catch (e) {
       print("Error checking approval status: $e");
-      isApprovedByNull = true;
+      isApprovedByNull = false; // Error case, hide button
       transferData = null;
       notifyListeners();
     }
@@ -3919,7 +3985,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
-          .where('ADDED_BY_TYPE', whereIn: ["Store Manager", "Store Operator"]);
+          .where('ADDED_BY_TYPE', whereIn: ["Store Manager", "Store Operator","Driver","Sales Executive"]);
       query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
           .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
           .where('TRANSFER_STATUS', isLessThanOrEqualTo: 'Approved');
@@ -3971,22 +4037,21 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   List<List<String>> prepareRouteData(List<StockTransferClass> transfers) {
     List<List<String>> rows = [];
-
     for (var transfer in transfers) {
       if (transfer.transferTo == "Route" &&
           (selectedRouteForReport.isEmpty ||
-              transfer.routeNumber == selectedRouteForReport)) {
+              transfer.routeNumber == selectedRouteForReport ||
+              transfer.transferToRouteNumber == selectedRouteForReport)) {
         final date = transfer.addedDate != null
-            ?
-        DateFormat('dd/MM/yyyy').format(DateTime.parse(transfer.addedDate!))
+            ? DateFormat('dd/MM/yyyy').format(DateTime.parse(transfer.addedDate!))
             : '';
-        final time = transfer.addedDate != null ?
-        DateFormat('hh:mm a').format(DateTime.parse(transfer.addedDate!)) : '';
-
-        final routeName = transfer.routeNumber != null &&
-            transfer.routeNumber!.isNotEmpty
-            ? " ${transfer.routeNumber}"
-            : " ${transfer.routeNumber}";
+        final time = transfer.addedDate != null
+            ? DateFormat('hh:mm a').format(DateTime.parse(transfer.addedDate!))
+            : '';
+        final routeName = transfer.transferToRouteNumber != null &&
+            transfer.transferToRouteNumber!.isNotEmpty
+            ? " ${transfer.transferToRouteNumber}"
+            : " ${transfer.routeNumber ?? ''}";
 
         String loadedValue = "0";
         String unloadedValue = "0";
@@ -4007,7 +4072,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
             }
           }
 
-
           if (transfer.emptyFiveGallonBottle != null &&
               transfer.emptyFiveGallonBottle! > 0) {
             if (selectedProduct.isEmpty ||
@@ -4025,8 +4089,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
           if (transfer.otherProducts != null &&
               transfer.otherProducts?['OTHER_PRODUCTS'] != null) {
-            List<dynamic> products = transfer
-                .otherProducts?['OTHER_PRODUCTS'] ?? [];
+            List<dynamic> products = transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
             for (var product in products) {
               if (selectedProduct.isEmpty ||
                   selectedProduct == product['productName']) {
@@ -4041,8 +4104,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               }
             }
           }
-        }
-        else if (transfer.transferType == "UNLOADED") {
+        } else if (transfer.transferType == "UNLOADED") {
           if (transfer.fiveGallonBottle != null &&
               transfer.fiveGallonBottle! > 0) {
             if (selectedProduct.isEmpty ||
@@ -4075,8 +4137,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
           if (transfer.otherProducts != null &&
               transfer.otherProducts?['OTHER_PRODUCTS'] != null) {
-            List<dynamic> products = transfer
-                .otherProducts?['OTHER_PRODUCTS'] ?? [];
+            List<dynamic> products = transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
             for (var product in products) {
               if (selectedProduct.isEmpty ||
                   selectedProduct == product['productName']) {
@@ -4225,7 +4286,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<String> assignedRoutesForReport = [];
 
   void setSelectedRouteForReport(String route) {
-    selectedRouteForReport = route;
+    selectedRouteForReport = route.trim();
+    print("Selected Route Set: '$selectedRouteForReport'");
     notifyListeners();
   }
 

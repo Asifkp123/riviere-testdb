@@ -25,7 +25,7 @@ void showMarkVacationForSMDialog(
     builder: (BuildContext context) {
       return Consumer<SalesManProvider>(
         builder: (context, provider, child) => AlertDialog(
-          insetPadding: EdgeInsets.symmetric(horizontal: 15),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 15),
           backgroundColor: whiteF7F7,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20.0),

@@ -196,7 +196,6 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text_Widget(
                                             text: "Customer Name", fontSize: font11),
@@ -205,7 +204,7 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                                           const EdgeInsets.symmetric(horizontal: 6),
                                           margin: const EdgeInsets.symmetric(horizontal: 5),
                                           constraints:
-                                          BoxConstraints(maxWidth: width /2.9),
+                                          BoxConstraints(maxWidth: width / 1.6),
                                           decoration: BoxDecoration(
                                             color: greyF3F3,
                                             borderRadius: BorderRadius.circular(16),
@@ -220,42 +219,32 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                                     ),
                                     if (!item.isExpandedList)
                                       Text_Widget(
-                                        text: "${item.totalAmount} AED", fontSize: font12,fontweight: FontWeight.w600,),
+                                        text: "${item.totalAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
 
                                   ],
                                 ),
                                 Padding(
                                   padding: const EdgeInsets.only(top: 6),
                                   child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Row(
-                                        children: [
-                                          Text_Widget(
-                                              text: "Bottle count", fontSize: font11),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 8),
-                                            margin: const EdgeInsets.symmetric(
-                                                horizontal: 5),
-                                            constraints:
-                                            BoxConstraints(maxWidth: width / 1.6),
-                                            decoration: BoxDecoration(
-                                              color: greyF3F3,
-                                              borderRadius: BorderRadius.circular(16),
-                                            ),
-                                            child: Text_Widget(
-                                              text:item.bottleCount.toString(),
-                                              fontSize: font12,fontweight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      if (!item.isExpandedList)
-                                        Text_Widget(
-                                          text: outputDateTimeFormat.format(item.saleDate),
-                                          fontSize: font11,fontweight: FontWeight.w500,color: Colors.grey,),
-
+                                      Text_Widget(
+                                          text: "Bottle count", fontSize: font11),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 6),
+                                        margin: const EdgeInsets.symmetric(
+                                            horizontal: 5),
+                                        constraints:
+                                        BoxConstraints(maxWidth: width / 1.6),
+                                        decoration: BoxDecoration(
+                                          color: greyF3F3,
+                                          borderRadius: BorderRadius.circular(16),
+                                        ),
+                                        child: Text_Widget(
+                                            text:item.bottleCount.toString(),
+                                            fontSize: font14,fontweight: FontWeight.w600
+                                        ),
+                                      )
                                     ],
                                   ),
                                 ),
@@ -296,30 +285,6 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                                         child: Row(
                                           children: [
                                             Text_Widget(
-                                                text: "Building Name", fontSize: font11),
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 6),
-                                              margin: const EdgeInsets.only(left: 5),
-                                              constraints:
-                                              BoxConstraints(maxWidth: width / 1.75),
-                                              decoration: BoxDecoration(
-                                                color: greyF3F3,
-                                                borderRadius: BorderRadius.circular(16),
-                                              ),
-                                              child: Text_Widget(
-                                                text: item.buildingName,
-                                                fontSize: font11,
-                                                color: blue3F9D,
-                                              ),
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 6),
-                                        child: Row(
-                                          children: [
-                                            Text_Widget(
                                                 text: "Mobile Number",
                                                 fontSize: font11),
                                             Container(
@@ -335,6 +300,30 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                                               ),
                                               child: Text_Widget(
                                                 text:item.phone,
+                                                fontSize: font11,
+                                                color: blue3F9D,
+                                              ),
+                                            )
+                                          ],
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 6),
+                                        child: Row(
+                                          children: [
+                                            Text_Widget(
+                                                text: "Building Name", fontSize: font11),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 6),
+                                              margin: const EdgeInsets.only(left: 5),
+                                              constraints:
+                                              BoxConstraints(maxWidth: width / 1.75),
+                                              decoration: BoxDecoration(
+                                                color: greyF3F3,
+                                                borderRadius: BorderRadius.circular(16),
+                                              ),
+                                              child: Text_Widget(
+                                                text: item.buildingName,
                                                 fontSize: font11,
                                                 color: blue3F9D,
                                               ),
@@ -369,6 +358,7 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                                           ],
                                         ),
                                       ),
+
                                       Padding(
                                         padding: const EdgeInsets.only(top: 6,right: 1),
                                         child: Row(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
 import 'package:riviere/Modules/Store%20Operator/Widgets/dailyFinalClosingScreen.dart';
@@ -310,9 +311,10 @@ class RoutePendingScreen extends StatelessWidget {
                 ListView.builder(
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: value.petBottleStockList.length,
+
                   shrinkWrap: true,
                   itemBuilder: (BuildContext context, int index) {
-
+                    final petBottle = value.petBottleStockList[index];
                     return Container(
                       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
                       margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
@@ -339,10 +341,23 @@ class RoutePendingScreen extends StatelessWidget {
                               ],
                               color: whiteFFFF,
                             ),
-                            child: Image.asset(
-                               "assets/petBottles/petBottle.png",
-                            ),
-                          ),
+                        child: petBottle.productImage.isNotEmpty
+                            ? Image.network(
+                          petBottle.productImage,
+                          scale: 3,
+                          errorBuilder: (context, error, stackTrace) {
+                            print("Image Load Error for ${petBottle.name}: $error");
+                            return Image.asset(
+                              'assets/petBottles/petBottle.png',
+                              scale: 3,
+                            );
+                          },
+                        )
+                            : Image.asset(
+                          'assets/petBottles/petBottle.png',
+                          scale: 3,
+                        ),
+                      ),
 
                           Text_Widget(
                             text:'${ value.petBottleStockList[index].name}',
@@ -376,7 +391,7 @@ class RoutePendingScreen extends StatelessWidget {
                   itemCount: value.accessoryStockList.length,
                   shrinkWrap: true,
                   itemBuilder: (BuildContext context, int index) {
-
+                    final accessory = value.accessoryStockList[index];
                     return Container(
                       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
                       margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
@@ -403,8 +418,21 @@ class RoutePendingScreen extends StatelessWidget {
                               ],
                               color: whiteFFFF,
                             ),
-                            child: Image.asset(
-                              "assets/petBottles/petBottle.png",
+                            child: accessory.productImage.isNotEmpty
+                                ? Image.network(
+                              accessory.productImage,
+                              scale: 3,
+                              errorBuilder: (context, error, stackTrace) {
+                                print("Image Load Error for ${accessory.name}: $error");
+                                return Image.asset(
+                                  'assets/petBottles/petBottle.png',
+                                  scale: 3,
+                                );
+                              },
+                            )
+                                : Image.asset(
+                              'assets/petBottles/petBottle.png',
+                              scale: 3,
                             ),
                           ),
                           Text_Widget(
@@ -443,7 +471,7 @@ class RoutePendingScreen extends StatelessWidget {
                   itemCount: value.otherStockList.length,
                   shrinkWrap: true,
                   itemBuilder: (BuildContext context, int index) {
-
+                    final other = value.otherStockList[index];
                     return Container(
                       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
                       margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
@@ -470,8 +498,21 @@ class RoutePendingScreen extends StatelessWidget {
                               ],
                               color: whiteFFFF,
                             ),
-                            child: Image.asset(
-                              "assets/petBottles/petBottle.png",
+                            child: other.productImage.isNotEmpty
+                                ? Image.network(
+                              other.productImage,
+                              scale: 3,
+                              errorBuilder: (context, error, stackTrace) {
+                                print("Image Load Error for ${other.name}: $error");
+                                return Image.asset(
+                                  'assets/petBottles/petBottle.png',
+                                  scale: 3,
+                                );
+                              },
+                            )
+                                : Image.asset(
+                              'assets/petBottles/petBottle.png',
+                              scale: 3,
                             ),
                           ),
                           Text_Widget(
@@ -550,22 +591,16 @@ class RoutePendingScreen extends StatelessWidget {
                         provider.clearAllControllers();
                         provider.selectStaffType("Route");
                         provider.setSelectedRoute(routeNumber,routeid);
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  DetailsPageStockTransferForRoute(
-                                addedByName: addedByName,
-                                addedById: addedById,
-                                addedByPhone: addedByPhone,
-                                routeNumber: routeNumber,
-                                    routeId: routeid,
-                              ),
-                            ));
+                         callNext(    DetailsPageStockTransferForRoute(
+                           addedByName: addedByName,
+                           addedById: addedById,
+                           addedByPhone: addedByPhone,
+                           routeNumber: routeNumber,
+                           routeId: routeid,), context);
+
                       }),
                 ),
-                value.transferData?['APPROVED_BY'] != null &&
-                        value.transferData!['APPROVED_BY'].toString().isNotEmpty
+                value.isApprovedByNull
                     ? Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         child: PrimaryButton_Widget(
