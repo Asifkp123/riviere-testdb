@@ -773,7 +773,7 @@ class ServiceAgremenScreen extends StatelessWidget {
                                     height: 40,
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                                     decoration: BoxDecoration(
-                                      border: Border.all(color: Colors.grey.shade600),
+                                      border: Border.all(color: Colors.grey.shade400),
                                       borderRadius: BorderRadius.circular(30),
                                     ),
                                     child: Row(
@@ -786,7 +786,7 @@ class ServiceAgremenScreen extends StatelessWidget {
                                               : " Date ",
                                           style: TextStyle(
                                             fontSize: 14,
-                                            color: pendPro.fromDate != null && pendPro.toDate != null ? Colors.black : Colors.black,
+                                            color: pendPro.fromDate != null && pendPro.toDate != null ? Colors.black : grey9B9B,
                                           ),
                                         ),
                                       ],
@@ -800,12 +800,12 @@ class ServiceAgremenScreen extends StatelessWidget {
                             Consumer<ServiceAgreementProvider>(
                               builder: (context, dropdownState, child) {
                                 return Container(
-                                  width: width / 9.3,
-                                  height: height / 17,
+                                  width: width / 7,
+                                  height: 40,
                                   decoration: BoxDecoration(
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(30),
-                                    border: Border.all(color: Colors.grey),
+                                    border: Border.all(color: Colors.grey.shade400),
                                     // boxShadow: [
                                     //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
                                     //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
@@ -816,11 +816,11 @@ class ServiceAgremenScreen extends StatelessWidget {
                                     child: Center(
                                       child: DropdownButtonHideUnderline(
                                         child: DropdownButton2<dynamic>(
-                                          iconStyleData: IconStyleData(
+                                          iconStyleData: const IconStyleData(
                                             icon: Icon(
                                               Icons.keyboard_arrow_down_outlined,
-                                              color: cl000000,
-                                              size: width / 123.42857,
+                                              color: grey4F4F,
+                                              size: 20,
                                             ),
                                           ),
                                           isExpanded: true,
@@ -866,10 +866,11 @@ class ServiceAgremenScreen extends StatelessWidget {
                                                 alignment: Alignment.centerLeft,
                                                 child: Text(
                                                   item,
-                                                  style: GoogleFonts.poppins(
+                                                  style: TextStyle(
+                                                    fontFamily: 'Poppins',
                                                     color: dropdownState.selectedWeek == "Select Week" ? clB4B4B4 : cl000000,
                                                     fontWeight: FontWeight.w500,
-                                                    fontSize: width / 125,
+                                                    fontSize: 14,
                                                   ),
                                                 ),
                                               );
@@ -905,12 +906,12 @@ class ServiceAgremenScreen extends StatelessWidget {
                                   "December"
                                 ];
                                 return Container(
-                                  width: width / 9.3,
-                                  height: height / 17,
+                                  width: width / 7,
+                                  height: 40,
                                   decoration: BoxDecoration(
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(30),
-                                    border: Border.all(color: Colors.grey),
+                                    border: Border.all(color: Colors.grey.shade400),
                                     // boxShadow: [
                                     //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
                                     //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
@@ -921,11 +922,11 @@ class ServiceAgremenScreen extends StatelessWidget {
                                     child: Center(
                                       child: DropdownButtonHideUnderline(
                                         child: DropdownButton2<dynamic>(
-                                          iconStyleData: IconStyleData(
+                                          iconStyleData: const IconStyleData(
                                             icon: Icon(
                                               Icons.keyboard_arrow_down_outlined,
-                                              color: cl000000,
-                                              size: width / 120,
+                                              color: grey4F4F,
+                                              size: 20,
                                             ),
                                           ),
                                           isExpanded: true,
@@ -939,7 +940,7 @@ class ServiceAgremenScreen extends StatelessWidget {
                                                   Text(
                                                     item,
                                                     style: TextStyle(
-                                                      fontSize: width / 125,
+                                                      fontSize: 14,
                                                       color: cl000000,
                                                     ),
                                                   ),
@@ -969,10 +970,11 @@ class ServiceAgremenScreen extends StatelessWidget {
                                                 alignment: Alignment.centerLeft,
                                                 child: Text(
                                                   item,
-                                                  style: GoogleFonts.poppins(
+                                                  style: TextStyle(
+                                                    fontFamily: 'Google Poppins',
                                                     color: dropdownState.selectedMonth == "Select Month" ? clB4B4B4 : cl000000,
                                                     fontWeight: FontWeight.w500,
-                                                    fontSize: width / 125,
+                                                    fontSize: 14,
                                                   ),
                                                 ),
                                               );
@@ -1002,12 +1004,14 @@ class ServiceAgremenScreen extends StatelessWidget {
                         InkWell(
                           onTap: () => value100.fetchInitalPendingTasks(servicePro.tabOptions[servicePro.selectedTabIndex]['label'], fromWhere, context),
                           child: Container(
+                            height: 40,
                             width: 160,
-                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(
                               color: blue3F9D,
                               borderRadius: BorderRadius.circular(27),
                             ),
+                            alignment: Alignment.center,
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -1032,7 +1036,7 @@ class ServiceAgremenScreen extends StatelessWidget {
                             value100.resetAndFetchPendingTaskProvider(servicePro.tabOptions[servicePro.selectedTabIndex]['label'], fromWhere, context);
                           },
                           child: Container(
-                            width: 50,
+                            width: 40,
                             padding: const EdgeInsets.all(10),
                             decoration: const BoxDecoration(
                               shape: BoxShape.circle,
@@ -1040,7 +1044,7 @@ class ServiceAgremenScreen extends StatelessWidget {
                             ),
                             child: const Icon(
                               Icons.replay,
-                              size: 30,
+                              size: 20,
                               color: whiteFFFF,
                             ),
                           ),
@@ -1127,7 +1131,7 @@ class _IconDropDownState extends State<IconDropDown> {
             fontWeight: FontWeight.w400,
             color: Colors.black,
           ),
-          icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
+          icon: const Icon(Icons.keyboard_arrow_down, color: grey4F4F, size: 20,),
           isExpanded: true,
           items: [
             DropdownMenuItem<int>(
@@ -1167,6 +1171,7 @@ class _IconDropDownState extends State<IconDropDown> {
               });
             }
           },
+
         ),
       ),
     );

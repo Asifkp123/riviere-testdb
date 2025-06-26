@@ -296,19 +296,29 @@ class salesReport_dashboardScreen extends StatelessWidget {
         //       countData: '30',
         //       textColor: blueAFC2),
         // ),
-        // InkWell(
-        //   onTap:(){
-        //     Navigator.push(
-        //       context,
-        //       MaterialPageRoute(builder: (context) =>saleByOfflineCouponScreen()),);},
-        //
-        //   child: const Container_Widget(
-        //       backgroundColor:blueE0F4,
-        //       title: 'Sale By Offline Coupon',
-        //       paymentData: '170',
-        //       countData: '20',
-        //       textColor: blue51C2),
-        // ),
+        Consumer<SaleReportScreenProvider>(
+            builder: (context,sa,_) {
+            return InkWell(
+              onTap:(){
+                DateTime day = DateTime.now();
+                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                // sa.setSalesByCardDefault(day);
+                // sa.paymentByCardListCollapse();
+                sa.fetchCouponsData(userId,firstDate,endDate);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => saleByOfflineCouponScreen(userId: userId,)),);},
+
+              child: Container_Widget(
+                  backgroundColor:blueE0F4,
+                  title: 'Sale By Coupon',
+                  paymentData:"${sa.amountFormat(sa.totalSalesCoupon.toDouble())}AED",
+                  countData: sa.totalSalesCouponCount.toString(),
+                  textColor: blue51C2),
+            );
+          }
+        ),
         // InkWell(
         //   onTap:(){
         //     Navigator.push(

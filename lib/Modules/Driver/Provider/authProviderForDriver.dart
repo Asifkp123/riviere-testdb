@@ -744,6 +744,7 @@ print("jcnjnusuvbsuhvbshub ");
                       prefs.clear();
 
                       mobileController.clear();
+                      otpController.clear();
                       _mobileNumber = '';
                       // You'll need to create or use an existing Login screen for drivers
                       Navigator.of(context).pushAndRemoveUntil(

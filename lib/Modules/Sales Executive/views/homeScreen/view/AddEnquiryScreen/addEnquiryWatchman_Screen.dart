@@ -1166,7 +1166,7 @@ const SizedBox(height: 10,),
                               if (formKey.currentState!.validate()) {
                                 value3.continueEnquiryOff();
                                 salesmanPro.notifySubmitButton(false);
-                                value3.clearSalesDetailsControllers();
+                                value3.clearSalesDetailsControllers(context);
                                 if (loginUserType == "SALESMAN") {
                                   if (value3.selectedCustomerCategory.isNotEmpty) {
                                     final prefs = await SharedPreferences.getInstance();

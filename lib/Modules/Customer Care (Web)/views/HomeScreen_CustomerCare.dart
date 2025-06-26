@@ -34,7 +34,7 @@ import '../modalClass/customerSearch.dart';
 import 'activities_custom_tab_care_web.dart';
 
 class HomeScreen_CustomerCare extends StatelessWidget {
-  const   HomeScreen_CustomerCare({super.key});
+     HomeScreen_CustomerCare({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -195,6 +195,9 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                     if (customers != null) {
                                                       String? region = customers.first['REGION']; // Use first customer's region
                                                       String? cusID = customers.first['CUSTOMER_ID'];
+                                                      carePro.setCustomerID(carePro.customers .first['CUSTOMER_ID'], context, carePro.customers .first['REGION'],
+                                                        carePro.customers .first['ROUTE_ID'],carePro.customers .first['ROUTE_NUMBER'],);
+
                                                       print("customer id ... ${activityLogPro.selectedCustomerID}");
                                                       carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
                                                       carePro.getGreetingMessage();
@@ -869,6 +872,9 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                 String? region = carePro.customers .first['REGION']; // Use first customer's region
                 String? cusID = carePro.customers .first['CUSTOMER_ID'];
                 carePro.getAllProducts(region);
+                carePro.setCustomerID(carePro.customers .first['CUSTOMER_ID'], context, carePro.customers .first['REGION'],
+                  carePro.customers .first['ROUTE_ID'],carePro.customers .first['ROUTE_NUMBER'],);
+
 
                 activityLogPro.applyInitalActivityLogs("");
                 activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);

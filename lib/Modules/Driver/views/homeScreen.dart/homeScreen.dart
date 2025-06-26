@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -105,7 +107,7 @@ class HomeScreen_Driver extends StatelessWidget {
                     children: [
                       Container(
                         padding:
-                            EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+                            const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
                         decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(8)),
@@ -130,17 +132,17 @@ class HomeScreen_Driver extends StatelessWidget {
                                 sizedBoxWT8,
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               height: 13,
                             ),
                             Row(
                               children: [
                                 Image.asset("assets/icons/shortege_Icon.png",
                                     scale: 2),
-                                SizedBox(
+                                const SizedBox(
                                   width: 4,
                                 ),
-                                Text_Widget(
+                                const Text_Widget(
                                   text: "Shortage",
                                   fontSize: 14,
                                   color: black0000,
@@ -148,7 +150,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               height: 16,
                             ),
                             Wrap(
@@ -162,7 +164,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                       horizontal: 10, vertical: 5),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(8),
-                                    color: Color.fromARGB(255, 255, 232, 229),
+                                    color: const Color.fromARGB(255, 255, 232, 229),
                                   ),
                                   child: Text_Widget(
                                     text:
@@ -271,7 +273,7 @@ class HomeScreen_Driver extends StatelessWidget {
                               CrossAxisAlignment.start,
                               children: [
 
-                                SizedBox(
+                                const SizedBox(
                                   height: 13,
                                 ),
 
@@ -424,7 +426,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   height: 20,
                                 ),
 
@@ -439,6 +441,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                   shrinkWrap: true,
                                   itemBuilder: (BuildContext context, int index) {
                                     final petBottle = driverPro.driverCurrentStatus!.petBottles[index];
+                                    final base64Str = petBottle.productImageBase64.split(',').last;
                                     return Container(
                                       padding: const EdgeInsets.symmetric(
                                           vertical: 10, horizontal: 10),
@@ -454,8 +457,8 @@ class HomeScreen_Driver extends StatelessWidget {
                                           Container(
                                             height: 40,
                                             width: 40,
-                                            margin: EdgeInsets.only(right: 10),
-                                            padding: EdgeInsets.all(3),
+                                            margin: const EdgeInsets.only(right: 10),
+                                            padding: const EdgeInsets.all(3),
                                             decoration: BoxDecoration(
                                               borderRadius: BorderRadius.circular(10),
                                               boxShadow: const [
@@ -468,7 +471,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                               color: whiteFFFF,
                                             ),
                                             child:
-                                            Image.asset('assets/petBottles/petBottle.png',scale: 3,
+                                            Image.network(petBottle.productImage,scale: 3,
                                               // scale: scales[index]
                                             ),
                                           ),
@@ -492,11 +495,11 @@ class HomeScreen_Driver extends StatelessWidget {
                                   fontSize: font14,
                                   fontweight: wt600,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   height: 13,
                                 ),
                                 ListView.builder(
-                                  physics: NeverScrollableScrollPhysics(),
+                                  physics: const NeverScrollableScrollPhysics(),
                                   itemCount: driverPro.driverCurrentStatus!.accessories.length,
                                   shrinkWrap: true,
                                   itemBuilder: (BuildContext context, int index) {
@@ -504,7 +507,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                     return Container(
                                       padding: const EdgeInsets.symmetric(
                                           vertical: 10, horizontal: 10),
-                                      margin: EdgeInsets.symmetric(
+                                      margin: const EdgeInsets.symmetric(
                                           horizontal: 3, vertical: 8),
                                       width: width / 1.1,
                                       decoration: BoxDecoration(
@@ -516,8 +519,8 @@ class HomeScreen_Driver extends StatelessWidget {
                                           Container(
                                             height:40,
                                             width: 40,
-                                            margin: EdgeInsets.only(right: 10),
-                                            padding: EdgeInsets.all(6),
+                                            margin: const EdgeInsets.only(right: 10),
+                                            padding: const EdgeInsets.all(6),
                                             decoration: BoxDecoration(
                                               borderRadius: BorderRadius.circular(10),
                                               boxShadow: const [
@@ -531,7 +534,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                             ),
                                             child: Image(
                                               image:
-                                              AssetImage("assets/petBottles/petBottle.png",),
+                                              NetworkImage(accessory.productImage,),
                                             ),
                                           ),
                                           Text_Widget(
@@ -549,7 +552,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                     );
                                   },
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   height: 20,
                                 ),
                                 Text_Widget(
@@ -557,11 +560,11 @@ class HomeScreen_Driver extends StatelessWidget {
                                   fontSize: font14,
                                   fontweight: wt600,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   height: 13,
                                 ),
                                 ListView.builder(
-                                  physics: NeverScrollableScrollPhysics(),
+                                  physics: const NeverScrollableScrollPhysics(),
                                   itemCount: driverPro.driverCurrentStatus!.others.length,
                                   shrinkWrap: true,
                                   itemBuilder: (BuildContext context, int index) {
@@ -569,7 +572,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                     return Container(
                                       padding: const EdgeInsets.symmetric(
                                           vertical: 10, horizontal: 10),
-                                      margin: EdgeInsets.symmetric(
+                                      margin: const EdgeInsets.symmetric(
                                           horizontal: 3, vertical: 8),
                                       width: width / 1.1,
                                       decoration: BoxDecoration(
@@ -581,8 +584,8 @@ class HomeScreen_Driver extends StatelessWidget {
                                           Container(
                                             height: 40,
                                             width: 40,
-                                            margin: EdgeInsets.only(right: 10),
-                                            padding: EdgeInsets.all(6),
+                                            margin: const EdgeInsets.only(right: 10),
+                                            padding: const EdgeInsets.all(6),
                                             decoration: BoxDecoration(
                                               borderRadius: BorderRadius.circular(10),
                                               boxShadow: const [
@@ -594,16 +597,16 @@ class HomeScreen_Driver extends StatelessWidget {
                                               ],
                                               color: whiteFFFF,
                                             ),
-                                            child: Image(
+                                            child:  Image(
                                               image:
-                                              AssetImage("assets/petBottles/petBottle.png",),
+                                              NetworkImage(otherItem.productImage,),
                                             ),
                                           ),
                                           Text_Widget(
                                             text: otherItem.name,
                                             fontSize: font14,
                                           ),
-                                          Spacer(),
+                                          const Spacer(),
                                           Text_Widget(
                                             text: '${otherItem.stock}',
                                             fontSize: font16,
@@ -622,26 +625,26 @@ class HomeScreen_Driver extends StatelessWidget {
                           }
                       ),
                       sizedBoxHT25,
-                      SpecialOrderSection(),
-                      SizedBox(
+                      const SpecialOrderSection(),
+                      const SizedBox(
                         height: 13,
                       ),
                       // SpecialOrderDialog
                       InkWell(
                           onTap: () {
-                            callNext(specialOrderRequest(), context);
+                            callNext(const specialOrderRequest(), context);
                           },
-                          child: ButtonContainer(
+                          child: const ButtonContainer(
                               ButtonName: 'Special Order Request')),
                       sizedBoxHT15,
 
                       InkWell(
                           onTap: () {
-                            callNext(markExess(), context);
+                            callNext(const markExess(), context);
                           },
-                          child: ButtonContainer(
+                          child: const ButtonContainer(
                               ButtonName: 'Mark Shortage or Excess')),
-                      SizedBox(
+                      const SizedBox(
                         height: 13,
                       ),
                       InkWell(
@@ -650,7 +653,7 @@ class HomeScreen_Driver extends StatelessWidget {
                             context: context,
                             builder: (BuildContext context) {
                               return Dialog(
-                                insetPadding: EdgeInsets.symmetric(
+                                insetPadding: const EdgeInsets.symmetric(
                                     horizontal: 20, vertical: 24),
                                 child: Container(
                                   height: 300,
@@ -660,14 +663,14 @@ class HomeScreen_Driver extends StatelessWidget {
                                   ),
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(12),
-                                    child: MarckDamage(),
+                                    child: const MarckDamage(),
                                   ),
                                 ),
                               );
                             },
                           );
                         },
-                        child: ButtonContainer(ButtonName: 'Mark Damage'),
+                        child: const ButtonContainer(ButtonName: 'Mark Damage'),
                       ),
                     ],
                   ),
@@ -727,7 +730,7 @@ class StatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(8),
+      padding: const EdgeInsets.all(8),
       height: 51,
       decoration: BoxDecoration(
           color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
@@ -751,7 +754,7 @@ class StatusCard extends StatelessWidget {
               child: Image.asset(iconName),
             ),
           ),
-          SizedBox(
+          const SizedBox(
             width: 8,
           ),
           Text_Widget(
@@ -760,7 +763,7 @@ class StatusCard extends StatelessWidget {
             fontSize: 13,
             fontweight: FontWeight.w400,
           ),
-          Spacer(),
+          const Spacer(),
           Text_Widget(
             color: black0000,
             text: count.toString(),
@@ -786,7 +789,7 @@ class SpecialOrderStatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       height: 71,
       decoration: BoxDecoration(
           color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
@@ -810,7 +813,7 @@ class SpecialOrderStatusCard extends StatelessWidget {
               child: Image.asset(iconName),
             ),
           ),
-          SizedBox(
+          const SizedBox(
             width: 8,
           ),
           Text_Widget(
@@ -819,10 +822,10 @@ class SpecialOrderStatusCard extends StatelessWidget {
             fontSize: 13,
             fontweight: FontWeight.w400,
           ),
-          Spacer(),
+          const Spacer(),
           Container(
             width: 100,
-            padding: EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             height: 43,
             decoration: BoxDecoration(
                 color: greyF4F5, borderRadius: BorderRadius.circular(6)),
@@ -832,7 +835,7 @@ class SpecialOrderStatusCard extends StatelessWidget {
                   "assets/icons/package-sent.png",
                   color: black0000,
                 ),
-                SizedBox(
+                const SizedBox(
                   width: 1,
                 ),
                 Text_Widget(
@@ -841,8 +844,8 @@ class SpecialOrderStatusCard extends StatelessWidget {
                   fontSize: 15,
                   fontweight: FontWeight.w600,
                 ),
-                Spacer(),
-                Text(' ')
+                const Spacer(),
+                const Text(' ')
               ],
             ),
           ),
@@ -892,7 +895,7 @@ class SpecialOrderSection extends StatelessWidget {
             children: [
               Image.asset("assets/icons/package-sent.png", scale: 4),
               sizedBoxWT8,
-              Text_Widget(
+              const Text_Widget(
                 text: "Special Orders",
                 fontSize: 13,
                 color: black0000,
@@ -900,18 +903,18 @@ class SpecialOrderSection extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(
+          const SizedBox(
             height: 12,
           ),
           Container(
             width: double.infinity,
-            padding: EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
             decoration: BoxDecoration(
               color: blueF3FF,
               borderRadius: BorderRadius.circular(11),
             ),
             child: value.isLoadingSpecialOrders
-                ? Center(child: CircularProgressIndicator())
+                ? const Center(child: CircularProgressIndicator())
                 : (() {
                     print("UI Rebuilding. Items: ${value.specialOrderItems}");
                     return value.specialOrderItems.isEmpty
@@ -975,15 +978,15 @@ class NotificationScreen_Driver extends StatelessWidget {
               children: [
                 sizedBoxHT5,
                 value.notificationList.isEmpty
-                    ? Center(child: Text("No Notification"))
+                    ? const Center(child: Text("No Notification"))
                     : ListView.builder(
                         itemCount: value.notificationList.length,
                         shrinkWrap: true,
                         itemBuilder: (context, index) {
                           final item = value.notificationList[index];
                           return Container(
-                            margin: EdgeInsets.only(bottom: 10),
-                            padding: EdgeInsets.symmetric(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 20),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(23),
@@ -993,7 +996,7 @@ class NotificationScreen_Driver extends StatelessWidget {
                                   color: Colors.black.withOpacity(0.10),
                                   blurRadius: 8,
                                   spreadRadius: 1,
-                                  offset: Offset(0, 4),
+                                  offset: const Offset(0, 4),
                                 ),
                               ],
                             ),

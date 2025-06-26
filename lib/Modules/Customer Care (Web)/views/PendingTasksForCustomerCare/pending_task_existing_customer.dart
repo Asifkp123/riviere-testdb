@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasksProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
 
@@ -11,8 +12,12 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Admin(web)/views/customersScreen/addCustomerScreen.dart';
 import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
+import '../../Widgets/showDialogs/ExistingCustomer_showDialog.dart';
+import '../../Widgets/showDialogs/NewCustomer_showDialog.dart';
+import 'editPendingTasks.dart';
 import 'loadMoreForPendingTask.dart';
 
 
@@ -705,8 +710,8 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                         children: [
                           Flexible(
                             fit: FlexFit.tight,
-                            child: Consumer<MainProvider>(
-                                builder: (context, val, child) {
+                            child: Consumer2<MainProvider,CustomerCareWebMainProvider>(
+                                builder: (context, val,value, child) {
                                   return SingleChildScrollView(
                                     scrollDirection: Axis.horizontal,
                                     child: Column(
@@ -990,6 +995,21 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                                                   ],
                                                 ),
                                               ),
+                                              SizedBox(
+                                                width: width / 10,
+                                                child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      "",
+                                                      style: GoogleFonts.poppins(
+                                                        color: Colors.black,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize: width/ 120,
+                                                      ),
+                                                    ),
+                                                  ]
+                                                ),
+                                              ),
                                               Scrollbar(
                                                 controller: verticalScrollCT,
                                                 scrollbarOrientation:
@@ -1050,91 +1070,126 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                                                       ],
                                                     ),
                                                   );
-                                                } else {
-                                                  return Table(
-                                                    columnWidths: {
-                                                      0: FixedColumnWidth(width / 19),
-                                                      1: FixedColumnWidth(width / 8),
-                                                      2: FixedColumnWidth(width / 9),
-                                                      3: FixedColumnWidth(width / 9),
-                                                      4: FixedColumnWidth(width / 7),
-                                                      5: FixedColumnWidth(width / 10),
-                                                      6: FixedColumnWidth(width / 9),
-                                                      7: FixedColumnWidth(width / 9),
-                                                      8: FixedColumnWidth(width / 9.5),
-                                                      9:FixedColumnWidth(width/9.5),
-                                                      10:FixedColumnWidth(width/9),
-                                                      11:FixedColumnWidth(width/8),
-                                                      12:FixedColumnWidth(width/9),
-                                                      13:FixedColumnWidth(width/7),
-                                                      14:FixedColumnWidth(width/9),
-                                                      15:FixedColumnWidth(width/8.5),
-                                                      16:FixedColumnWidth(width/9),
-                                                      17:FixedColumnWidth(width/10),
-                                                      18:FixedColumnWidth(width/10),
-                                                      19:FixedColumnWidth(width/10),
-                                                    },
-                                                    children:List.generate(tValue.pendingTaskList.length, (index) {
-                                                      var activity=tValue.pendingTaskList[index];
-                                                      Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-                                                      return TableRow(
-                                                        decoration: BoxDecoration(
-                                                          color: colorRow,
-                                                        ),
-                                                        children: [
-                                                          tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
-                                                          tableCellText(activity.agentName, width, height),
-                                                          tableCellText(activity.customerRegion, width, height),
-                                                          tableCellText(activity.customerRoute, width, height),
-                                                          tableCellText(activity.customerName, width, height),
-                                                          tableCellText(activity.customerId, width, height),
-                                                          tableCellText("${activity.customerPhoneNumber[0]}", width, height),
-                                                          tableCellText(activity.deliveryDay, width, height),
-                                                          tableCellText(activity.dsrBottles, width, height),
-                                                          tableCellText(activity.fiveGallon, width, height),
-                                                          TableCell(
-                                                            child: Container(
-                                                              alignment: Alignment.centerLeft,
-                                                              height: height / 15,
-                                                              child: Text(
-                                                                "0",
-                                                                style: GoogleFonts.poppins(
-                                                                  color:Colors.black,
-                                                                  fontWeight: FontWeight.w500,
-                                                                  fontSize:  width/ 135,
-                                                                ),
+                                                } else {                                                return Table(
+                                                  columnWidths: {
+                                                    0: FixedColumnWidth(width / 19),
+                                                    1: FixedColumnWidth(width / 8),
+                                                    2: FixedColumnWidth(width / 9),
+                                                    3: FixedColumnWidth(width / 9),
+                                                    4: FixedColumnWidth(width / 7),
+                                                    5: FixedColumnWidth(width / 10),
+                                                    6: FixedColumnWidth(width / 9),
+                                                    7: FixedColumnWidth(width / 9),
+                                                    8: FixedColumnWidth(width / 9.5),
+                                                    9:FixedColumnWidth(width/9.5),
+                                                    10:FixedColumnWidth(width/9),
+                                                    11:FixedColumnWidth(width/8),
+                                                    12:FixedColumnWidth(width/9),
+                                                    13:FixedColumnWidth(width/7),
+                                                    14:FixedColumnWidth(width/9),
+                                                    15:FixedColumnWidth(width/8.5),
+                                                    16:FixedColumnWidth(width/9),
+                                                    17:FixedColumnWidth(width/10),
+                                                    18:FixedColumnWidth(width/10),
+                                                    19:FixedColumnWidth(width/10),
+                                                    20:FixedColumnWidth(width/10),
+                                                  },
+                                                  children:List.generate(tValue.pendingTaskList.length, (index) {
+                                                    var activity=tValue.pendingTaskList[index];
+                                                    Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+                                                    return TableRow(
+                                                      decoration: BoxDecoration(
+                                                        color: colorRow,
+                                                      ),
+                                                      children: [
+                                                        tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
+                                                        tableCellText(activity.agentName, width, height),
+                                                        tableCellText(activity.customerRegion, width, height),
+                                                        tableCellText(activity.customerRoute, width, height),
+                                                        tableCellText(activity.customerName, width, height),
+                                                        tableCellText(activity.customerId, width, height),
+                                                        tableCellText("${activity.customerPhoneNumber[0]}", width, height),
+                                                        tableCellText(activity.deliveryDay, width, height),
+                                                        tableCellText(activity.dsrBottles, width, height),
+                                                        tableCellText(activity.fiveGallon, width, height),
+                                                        TableCell(
+                                                          child: Container(
+                                                            alignment: Alignment.centerLeft,
+                                                            height: height / 15,
+                                                            child: Text(
+                                                              "0",
+                                                              style: GoogleFonts.poppins(
+                                                                color:Colors.black,
+                                                                fontWeight: FontWeight.w500,
+                                                                fontSize:  width/ 135,
                                                               ),
                                                             ),
                                                           ),
+                                                        ),
 
-                                                          tableCellText("${activity.streetName},${activity.mainRoad},${activity.landMark}", width, height),
-                                                          tableCellText(activity.customerBuildingName, width, height),
-                                                          tableCellText(activity.customerFloorNo, width, height),
-                                                          tableCellText(activity.customerRoomNo, width, height),
-                                                          tableCellText(activity.customerMessage, width, height),
-                                                          tableCellText(activity.assignedTo, width, height),
-                                                          tableCellText(activity.date, width, height),
-                                                          tableCellText(activity.time, width, height),
-                                                          TableCell(
+                                                        tableCellText("${activity.streetName},${activity.mainRoad},${activity.landMark}", width, height),
+                                                        tableCellText(activity.customerBuildingName, width, height),
+                                                        tableCellText(activity.customerFloorNo, width, height),
+                                                        tableCellText(activity.customerRoomNo, width, height),
+                                                        tableCellText(activity.customerMessage, width, height),
+                                                        tableCellText(activity.assignedTo, width, height),
+                                                        tableCellText(activity.date, width, height),
+                                                        tableCellText(activity.time, width, height),
+                                                        TableCell(
+                                                          child: Container(
+                                                            alignment: Alignment.centerLeft,
+                                                            height: height / 15,
                                                             child: Container(
-                                                              alignment: Alignment.centerLeft,
-                                                              height: height / 15,
+                                                              width: width/18,
+                                                              height: height/26,
+                                                              decoration: BoxDecoration(
+                                                                color: index==1||index==2?webBC8:webFC7,
+                                                                borderRadius: BorderRadius.circular(12),
+                                                              ),
+                                                              child: Center(
+                                                                  child: Text_Widget(text:index==1||index==2? "Pending":"Completed", fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        TableCell(
+                                                          child: Container(
+                                                            alignment: Alignment.centerLeft,
+                                                            height: height / 15,
+                                                            child: InkWell(
+                                                              onTap: (){
+                                                                value.fetchDataForEdit(context,activity.id);
+                                                                value.fetchBottlePriceCalculation(value.bottlePriceController.text);
+
+
+                                                                  Navigator.push(
+                                                                    context,
+                                                                    MaterialPageRoute(
+                                                                      builder: (context) =>  CustomerFormScreen(id: activity.id,from: "Existing",isEditing: true,
+                                                                        existingMobileNumbers: value.fetchedMobileNumbers,
+                                                                        existingWhatsAppIndexes: {0}, // First mobile number is WhatsApp
+                                                                        existingManualWhatsApp:value.fetchedWhatsAppNumbers),
+                                                                    ),
+                                                                  );
+
+                                                              },
                                                               child: Container(
                                                                 width: width/18,
                                                                 height: height/26,
                                                                 decoration: BoxDecoration(
-                                                                  color: index==1||index==2?webBC8:webFC7,
+                                                                  color:webFC7,
                                                                   borderRadius: BorderRadius.circular(12),
                                                                 ),
                                                                 child: Center(
-                                                                    child: Text_Widget(text:index==1||index==2? "Pending":"Completed", fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
+                                                                    child: Text_Widget(text:"Edit", fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
                                                                 ),
                                                               ),
                                                             ),
                                                           ),
-                                                        ],
-                                                      );
-                                                    }),
+                                                        ),
+                                                      ],
+                                                    );
+                                                  }),
 
                                                   );
                                                 }

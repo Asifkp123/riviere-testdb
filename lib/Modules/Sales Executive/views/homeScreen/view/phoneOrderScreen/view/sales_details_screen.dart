@@ -213,7 +213,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             Consumer2<SalesManProvider,SalesExecutiveProvider>(
                               builder: (context23,salesManPro,saleExPro,child) {
                                 return Text_Widget(
-                                  text:"${customerData.customerPrice*(salesManPro.dsrSaleCount-salesmanPro.numberOfCoupons)} AED",
+                                  text:"${customerData.customerPrice*(salesManPro.dsrSaleCount)} AED",
                                   fontSize: font16,
                                   fontweight: wt600,
                                   color: blue3F9D,
@@ -600,6 +600,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                 return GestureDetector(
                                   onTap: () {
                                     salesManPro.selectCoupon(item.couponId);
+                                    salesManPro.salesDetailsGrandTotalSum(customerData);
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
@@ -714,9 +715,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                   buildPaymentCheckbox(context, 'Coupon'),
                                 ],
                               ),
-
-                              // Show TextFormFields only when multiple items are selected
-                              if (salesmanPro.selectedPaymentTypes.length > 1)
+                              
+                              if (salesmanPro.selectedPaymentTypes.length > 1||salesmanPro.selectedPaymentTypes.contains("Coupon"))
                                 Column(
                                   children: salesmanPro.selectedPaymentTypes.map((payment) {
                                     return Padding(
@@ -738,11 +738,11 @@ class SalesDetailsScreen extends StatelessWidget {
                                           controller: salesmanPro.paymentControllers[payment],
                                           decoration: InputDecoration(
                                             contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                                            hintText:payment=="Coupon"?"Enter coupons":"$payment Amount",
+                                            hintText:payment=="Coupon"?"Enter the number of coupons":"Enter $payment Amount",
                                             hintStyle: TextStyle(
                                                 fontSize: font14, fontWeight: wt400, color: Colors.black54),
                                             // hintText: hintText,
-                                            errorText:payment=="Cash"?salesmanPro.errorText1:payment=="Card"?salesmanPro.errorText2:"",
+                                            errorText:payment=="Cash"?salesmanPro.errorText1:payment=="Card"?salesmanPro.errorText2:salesmanPro.errorText3,
                                             labelStyle: GoogleFonts.poppins(
                                               textStyle: TextStyle(
                                                 fontSize: font14,
@@ -757,7 +757,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                               borderSide: BorderSide(color: Colors.black12)
                                             ),
                                           ),
-                                           onChanged: (value) => salesmanPro.checkGrandTotalAmount(payment),
+                                           onChanged: (value) => salesmanPro.checkGrandTotalAmount(context,payment,customerData),
                                           keyboardType: TextInputType.number,
                                           validator: (String? value ) {
                                             if (value == null || value.isEmpty) {
@@ -827,7 +827,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                   fontSize: font14,
                                 ),
                                 Text_Widget(
-                                  text:"${customerData.customerPrice*(salesManPro.dsrSaleCount-salesmanPro.numberOfCoupons)} AED",
+                                  text:"${customerData.customerPrice*(salesManPro.dsrSaleCount)} AED",
                                   fontSize: font14,
                                 ),
                               ],
@@ -836,7 +836,7 @@ class SalesDetailsScreen extends StatelessWidget {
                         ),
                         Consumer<SalesManProvider>(
                             builder: (context33,salesmanPro,child) {
-                            return salesmanPro.petBottlesWithTissueList.any((e)=>e.isSelected&&e.salesCount!=0)?
+                            return salesmanPro.petBottlesWithTissueList.any((e)=>e.isSelected&&e.salesCount!=0)||salesmanPro.getSelectedCouponItems().isNotEmpty?
                               Padding(
                                 padding: const EdgeInsets.only(top: 5),
                                 child: Row(
@@ -860,7 +860,7 @@ class SalesDetailsScreen extends StatelessWidget {
                         Consumer<SalesManProvider>(
                             builder: (context33,salesmanPro,child) {
                               return salesmanPro.getSelectedProductsItems().isNotEmpty?
-                                Padding(
+                              Padding(
                                 padding: const EdgeInsets.only(top: 10),
                                 child: ListView.builder(
                                     itemCount:salesmanPro.getSelectedProductsItems().length,
@@ -886,6 +886,40 @@ class SalesDetailsScreen extends StatelessWidget {
                               ):const SizedBox.shrink();
                             }
                         ),
+                        Consumer<SalesManProvider>(
+                            builder: (context33,salesmanPro,child) {
+                              return salesmanPro.getSelectedCouponItems().isNotEmpty?
+                                Padding(
+                                padding: const EdgeInsets.only(top: 10),
+                                child: ListView.builder(
+                                    itemCount:salesmanPro.getSelectedCouponItems().length,
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    shrinkWrap: true,
+                                    itemBuilder: (BuildContext context5,int index){
+                                      var item=salesmanPro.getSelectedCouponItems()[index];
+                                      return  Padding(
+                                        padding: const EdgeInsets.only(bottom:5),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                              text: item.couponName,
+                                              fontSize: font13,
+                                              fontweight: FontWeight.w400,
+                                            ),
+                                            Text_Widget(
+                                              text: '${item.couponPrice} AED',
+                                              fontSize: font13,
+                                            )
+                                          ],
+                                        ),
+                                      );
+
+                                    }),
+                              ):const SizedBox.shrink();
+                            }
+                        ),
+
                         /// extra
                         Consumer<SalesManProvider>(
                             builder: (context33,salesmanPro,child) {
@@ -1323,7 +1357,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           color: grey9B9B,
                           thickness: 1,
                         ),
-                        sizedBoxHT3,
+                        sizedBoxHT5,
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
