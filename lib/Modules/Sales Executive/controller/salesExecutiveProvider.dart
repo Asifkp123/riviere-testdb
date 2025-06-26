@@ -4077,14 +4077,21 @@ loadSalesReport(bool value){
   //     print("Stack trace: $stackTrace");
   //   }
   // }
-  fetchStockTransfer(String regionId) async {
+
+
+  fetchStockTransfer() async {
     try {
       String docId=DateTime.now().millisecondsSinceEpoch.toString();
       final prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('userId');
       String? userName = prefs.getString('userName');
+      String? regionId = prefs.getString('regionId');
       stockTransferSubscription?.cancel();
       stockTransferSubscription2?.cancel();
+
+      // Temporary lists for each listener
+      List<StockTransferModel> executiveTransfers = [];
+      List<StockTransferModel> routeTransfers = [];
 
       stockTransferList.clear();
       filterStockTransferList.clear();
@@ -4092,6 +4099,15 @@ loadSalesReport(bool value){
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+      // Function to combine both lists
+      void combineLists() {
+        stockTransferList.clear();
+        stockTransferList.addAll(executiveTransfers);
+        stockTransferList.addAll(routeTransfers);
+        filterStockTransferList = List.from(stockTransferList);
+        notifyListeners();
+      }
 
       stockTransferSubscription = db.collection("STOCK_TRANSFER")
           .where("TRANSFER_STATUS", isEqualTo: "Pending")
@@ -4104,10 +4120,9 @@ loadSalesReport(bool value){
           .snapshots()
           .listen((QuerySnapshot querySnapshot) {
 
-        if (querySnapshot.docs.isNotEmpty) {
-          stockTransferList.clear();
-          filterStockTransferList.clear();
+        executiveTransfers.clear(); // Clear only executive transfers
 
+        if (querySnapshot.docs.isNotEmpty) {
           for (var element in querySnapshot.docs) {
             Map<dynamic, dynamic> map = element.data() as Map<dynamic, dynamic>;
             DateTime addedDate = DateTime.now();
@@ -4142,7 +4157,7 @@ loadSalesReport(bool value){
                 routeNumbers = [map["ROUTE_NUMBER"].toString()];
               }
             }
-            stockTransferList.add(StockTransferModel(
+            executiveTransfers.add(StockTransferModel(
               element.id,
               map["ADDED_BY"] ?? "",
               map["TRANSFER_ID"] ?? "",
@@ -4162,10 +4177,9 @@ loadSalesReport(bool value){
               loadedProducts,
             ));
           }
-
-          filterStockTransferList = stockTransferList;
-          notifyListeners();
         }
+
+        combineLists(); // Combine both lists after executive data update
       });
 
 
@@ -4180,6 +4194,8 @@ loadSalesReport(bool value){
           .snapshots()
           .listen((QuerySnapshot querySnapshot) {
 
+        routeTransfers.clear(); // Clear only route transfers
+
         if (querySnapshot.docs.isNotEmpty) {
           for (var element in querySnapshot.docs) {
             Map<dynamic, dynamic> map = element.data() as Map<dynamic, dynamic>;
@@ -4215,7 +4231,7 @@ loadSalesReport(bool value){
                 routeNumbers = [map["ROUTE_NUMBER"].toString()];
               }
             }
-            stockTransferList.add(StockTransferModel(
+            routeTransfers.add(StockTransferModel(
               element.id,
               map["ADDED_BY"] ?? "",
               map["TRANSFER_ID"] ?? "",
@@ -4235,9 +4251,9 @@ loadSalesReport(bool value){
               loadedProducts,
             ));
           }
-          filterStockTransferList = stockTransferList;
-          notifyListeners();
         }
+
+        combineLists(); // Combine both lists after route data update
       });
 
     } catch (e, stackTrace) {
@@ -4245,6 +4261,173 @@ loadSalesReport(bool value){
       print("Stack trace: $stackTrace");
     }
   }
+
+  // fetchStockTransferReal() async {
+  //   try {
+  //     String docId=DateTime.now().millisecondsSinceEpoch.toString();
+  //     final prefs = await SharedPreferences.getInstance();
+  //     String? userId = prefs.getString('userId');
+  //     String? userName = prefs.getString('userName');
+  //     String? regionId = prefs.setString('regionId');
+  //     print("userId.............."+userId!);
+  //     print("user regionId .............."+regionId!);
+  //     // stockTransferSubscription?.cancel();
+  //     // stockTransferSubscription2?.cancel();
+  //
+  //     stockTransferList.clear();
+  //     filterStockTransferList.clear();
+  //
+  //     DateTime day = DateTime.now();
+  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+  //
+  //     // Combining both queries to run concurrently
+  //     final [querySnapshot, querySnapshot2] = await Future.wait([
+  //       db.collection("STOCK_TRANSFER")
+  //           .where("TRANSFER_STATUS", isEqualTo: "Pending")
+  //           .where("REGION_ID", isEqualTo: regionId)
+  //           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //           .where('TRANSFER_TO', isEqualTo: "Sales Executive")
+  //           .where('SALES_EXECUTIVE_NAME', isEqualTo: userName)
+  //           .orderBy('ADDED_DATE', descending: true)
+  //           .get(),
+  //       db.collection("STOCK_TRANSFER")
+  //           .where("TRANSFER_STATUS", isEqualTo: "Pending")
+  //           .where("REGION_ID", isEqualTo: regionId)
+  //           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //           .where('TRANSFER_TO', isEqualTo: "Route")
+  //           .where('ADDED_BY', isEqualTo: userId)
+  //           .orderBy('ADDED_DATE', descending: true)
+  //           .get(),
+  //     ]);
+  //
+  //     if (querySnapshot.docs.isNotEmpty || querySnapshot2.docs.isNotEmpty) {
+  //       stockTransferList.clear();
+  //       filterStockTransferList.clear();
+  //
+  //       // Process first query results
+  //       for (var element in querySnapshot.docs) {
+  //         Map<dynamic, dynamic> map = element.data() as Map<dynamic, dynamic>;
+  //         DateTime addedDate = DateTime.now();
+  //         if (map['ADDED_DATE'] != null) {
+  //           Timestamp timestamp = map['ADDED_DATE'];
+  //           addedDate = timestamp.toDate();
+  //         }
+  //         DateTime approvedDate = DateTime.now();
+  //         if (map['APPROVED_DATE'] != "" && map['APPROVED_DATE'] != null) {
+  //           Timestamp timestamp = map['APPROVED_DATE'];
+  //           approvedDate = timestamp.toDate();
+  //         }
+  //         List<OtherProductModel> loadedProducts = [];
+  //         if (map.containsKey('OTHER_PRODUCTS')) {
+  //           List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
+  //           for (var product in otherProducts) {
+  //             loadedProducts.add(OtherProductModel(
+  //               product['productId'] ?? "",
+  //               product['productName'] ?? "",
+  //               product['productCategory'] ?? "",
+  //               product['quantity'] ?? 0,
+  //               product['transferId'] ?? "",
+  //               product['transferType'] ?? "",
+  //             ));
+  //           }
+  //         }
+  //         List<dynamic> routeNumbers = [];
+  //         if (map["ROUTE_NUMBER"] != null) {
+  //           if (map["ROUTE_NUMBER"] is List) {
+  //             routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
+  //           } else {
+  //             routeNumbers = [map["ROUTE_NUMBER"].toString()];
+  //           }
+  //         }
+  //         stockTransferList.add(StockTransferModel(
+  //           element.id,
+  //           map["ADDED_BY"] ?? "",
+  //           map["TRANSFER_ID"] ?? "",
+  //           map["UNIT_NAME"] ?? "",
+  //           map["ADDED_BY_TYPE"] ?? "",
+  //           map["REGION_NAME"] ?? "",
+  //           map["REGION_ID"] ?? "",
+  //           map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
+  //           routeNumbers,
+  //           map["TRANSFER_STATUS"] ?? "",
+  //           map["TRANSFER_TYPE"] ?? "",
+  //           map["TRANSFER_TO"] ?? "",
+  //           map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
+  //           map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
+  //           addedDate,
+  //           approvedDate,
+  //           loadedProducts,
+  //         ));
+  //       }
+  //
+  //       // Process second query results
+  //       for (var element in querySnapshot2.docs) {
+  //         Map<dynamic, dynamic> map = element.data() as Map<dynamic, dynamic>;
+  //         DateTime addedDate = DateTime.now();
+  //         if (map['ADDED_DATE'] != null) {
+  //           Timestamp timestamp = map['ADDED_DATE'];
+  //           addedDate = timestamp.toDate();
+  //         }
+  //         DateTime approvedDate = DateTime.now();
+  //         if (map['APPROVED_DATE'] != "" && map['APPROVED_DATE'] != null) {
+  //           Timestamp timestamp = map['APPROVED_DATE'];
+  //           approvedDate = timestamp.toDate();
+  //         }
+  //         List<OtherProductModel> loadedProducts = [];
+  //         if (map.containsKey('OTHER_PRODUCTS')) {
+  //           List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
+  //           for (var product in otherProducts) {
+  //             loadedProducts.add(OtherProductModel(
+  //               product['productId'] ?? "",
+  //               product['productName'] ?? "",
+  //               product['productCategory'] ?? "",
+  //               product['quantity'] ?? 0,
+  //               product['transferId'] ?? "",
+  //               product['transferType'] ?? "",
+  //             ));
+  //           }
+  //         }
+  //         List<dynamic> routeNumbers = [];
+  //         if (map["ROUTE_NUMBER"] != null) {
+  //           if (map["ROUTE_NUMBER"] is List) {
+  //             routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
+  //           } else {
+  //             routeNumbers = [map["ROUTE_NUMBER"].toString()];
+  //           }
+  //         }
+  //         stockTransferList.add(StockTransferModel(
+  //           element.id,
+  //           map["ADDED_BY"] ?? "",
+  //           map["TRANSFER_ID"] ?? "",
+  //           map["UNIT_NAME"] ?? "",
+  //           map["ADDED_BY_TYPE"] ?? "",
+  //           map["REGION_NAME"] ?? "",
+  //           map["REGION_ID"] ?? "",
+  //           map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
+  //           routeNumbers,
+  //           map["TRANSFER_STATUS"] ?? "",
+  //           map["TRANSFER_TYPE"] ?? "",
+  //           map["TRANSFER_TO"] ?? "",
+  //           map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
+  //           map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
+  //           addedDate,
+  //           approvedDate,
+  //           loadedProducts,
+  //         ));
+  //       }
+  //
+  //       filterStockTransferList = stockTransferList;
+  //       notifyListeners();
+  //     }
+  //
+  //   } catch (e, stackTrace) {
+  //     print("Error in fetchStockTransfer: $e");
+  //     print("Stack trace: $stackTrace");
+  //   }
+  // }
   String stockTransferDate="";
   DateTime? stockTransferDateTime=DateTime.now();
   setStockTransferDate(DateTime date){
@@ -4256,7 +4439,11 @@ loadSalesReport(bool value){
 
   List<StockTransferModel>approveStockTransferList=[];
   List<StockTransferModel>approveFilterStockTransferList=[];
-  fetchApproveStockTransfer(String regionId,String userId, DateTime startDate, DateTime endDate) async {
+  fetchApproveStockTransfer(String userId, DateTime startDate, DateTime endDate) async {
+    final prefs = await SharedPreferences.getInstance();
+    String? userId = prefs.getString('userId');
+    String? userName = prefs.getString('userName');
+    String? regionId = prefs.getString('regionId');
     approveStockTransferList.clear();
     approveFilterStockTransferList.clear();
     Timestamp startTimestamp = Timestamp.fromDate(startDate);
@@ -4638,6 +4825,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
 
       try {
         await batch.commit();
+        await fetchStockTransfer();
         clearControllers();
 
         isLoadingStock = false;
@@ -4657,471 +4845,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
   }
 
   bool isLoadingStock = false;
-  Future<void> addStockTransfer() async {
 
-    isLoadingStock = true;
-    notifyListeners();
-
-    Map<String, String?> userData = await getUserData();
-
-    String? userId = userData['userId'];
-    String? userName = userData['userName'];
-    String? userPhone = userData['phoneNumber'];
-    String? userRoute = userData['route'];
-    String? userRegion = userData['region'];
-    String? userRegionId = userData['regionId'];
-    String? userJobRole = userData['job_role'];
-
-
-    String LdocumentId = DateTime.now()
-        .add(Duration(milliseconds: 5))
-        .millisecondsSinceEpoch
-        .toString();
-    String UdocumentId = DateTime.now()
-        .add(Duration(milliseconds: 6))
-        .millisecondsSinceEpoch
-        .toString();
-    String loadedTransferId = DateTime.now()
-        .add(Duration(milliseconds: 1))
-        .millisecondsSinceEpoch
-        .toString();
-    String unloadedTransferId = DateTime.now()
-        .add(Duration(milliseconds: 2))
-        .millisecondsSinceEpoch
-        .toString();
-    String commonId = DateTime.now()
-        .add(Duration(milliseconds: 3))
-        .millisecondsSinceEpoch
-        .toString();
-
-
-    WriteBatch batch = db.batch();
-
-    DocumentReference? currentUserStocksDocRef;
-    DocumentReference? warehouseDocRef;
-    DocumentReference? routeDocRef;
-    String? filledBottleProductId;
-
-    List<Map<String, dynamic>> loadedProducts = [];
-    List<Map<String, dynamic>> unloadedProducts = [];
-
-
-    List<LoadedClass> loadedProductsWithQuantity = loadingList
-        .where((product) =>
-    product.controller.text.isNotEmpty &&
-        int.parse(product.controller.text) > 0)
-        .toList();
-
-    List<UnloadedClass> unloadedProductsWithQuantity = unloadedList
-        .where((product) =>
-    product.controller.text.isNotEmpty &&
-        int.parse(product.controller.text) > 0)
-        .toList();
-
-    bool hasFiveGallonBottleOperations =
-        (int.tryParse(loadingFiveGallonBottleController.text) ?? 0) > 0 ||
-            (int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0) > 0 ||
-            (int.tryParse(unloadedFiveGallonBottleController.text) ?? 0) > 0 ||
-            (int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0) > 0;
-
-
-    QuerySnapshot currentUserStocksSnapshot = await db
-        .collection("STOCKS")
-        .where("TYPE", isEqualTo: "Sales Executive")
-        .where("TYPE_NAME", isEqualTo: userName)
-        .get();
-
-    if (currentUserStocksSnapshot.docs.isNotEmpty) {
-      currentUserStocksDocRef = db.collection("STOCKS").doc(currentUserStocksSnapshot.docs.first.id);
-    }
-
-    // 2. Get Warehouse doc
-    QuerySnapshot warehouseSnapshot = await db
-        .collection("STOCKS")
-        .where("TYPE", isEqualTo: "WAREHOUSE")
-        .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
-        .get();
-
-    if (warehouseSnapshot.docs.isNotEmpty) {
-      warehouseDocRef =
-          db.collection("STOCKS").doc(warehouseSnapshot.docs.first.id);
-    }
-
-    // 4. Get recipient stock doc (Route)
-    QuerySnapshot routeSnapshot = await db
-        .collection("STOCKS")
-        .where("TYPE", isEqualTo: "Route")
-        .where("TYPE_NAME", isEqualTo: selectedRoute)
-        .get();
-
-    if (routeSnapshot.docs.isNotEmpty) {
-      routeDocRef = db.collection("STOCKS").doc(routeSnapshot.docs.first.id);
-    }
-
-    if (hasFiveGallonBottleOperations) {
-      QuerySnapshot filledBottleQuery = await db
-          .collection("PRODUCTS")
-          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
-          .get();
-
-      String emptyBottleProductId = "1743759795190";
-
-      for (var doc in filledBottleQuery.docs) {
-        String id = doc.get("PRODUCT_ID");
-        if (id != emptyBottleProductId) {
-          filledBottleProductId = id;
-          break;
-        }
-      }
-    }
-
-    print("Required documents fetched, preparing batch operations...");
-
-    if (loadedProductsWithQuantity.isNotEmpty) {
-      for (var product in loadedProductsWithQuantity) {
-        int quantityToTransfer = int.parse(product.controller.text);
-
-        loadedProducts.add({
-          'productName': product.productName,
-          'productCategory': product.productCategory,
-          'productId': product.productId,
-          'quantity': quantityToTransfer,
-          'transferType': 'LOADED',
-          'transferId': (unloadedProductsWithQuantity.isNotEmpty)
-              ? commonId
-              : loadedTransferId,
-        });
-
-
-        if (currentUserStocksDocRef != null) {
-          DocumentReference prodRef = currentUserStocksDocRef
-              .collection("PRODUCTS")
-              .doc(product.productId);
-
-          batch.update(prodRef, {"STOCK": FieldValue.increment(-quantityToTransfer)});
-        }
-
-
-        if (warehouseDocRef != null) {
-          DocumentReference warehouseProdRef =
-          warehouseDocRef.collection("PRODUCTS").doc(product.productId);
-
-          batch.update(warehouseProdRef, {
-            "STOCK": FieldValue.increment(-quantityToTransfer),
-            "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
-          });
-        }
-
-
-        if (routeDocRef != null) {
-          DocumentReference recipientProdRef =
-          routeDocRef.collection("PRODUCTS").doc(product.productId);
-          DocumentSnapshot recipientProdDoc = await recipientProdRef.get();
-
-          if (recipientProdDoc.exists) {
-            batch.update(recipientProdRef, {"STOCK": FieldValue.increment(quantityToTransfer)});
-          } else {
-            batch.set(recipientProdRef, {
-              "STOCK": quantityToTransfer,
-              "PRODUCT_NAME": product.productName,
-              "PRODUCT_CATEGORY": product.productCategory
-            });
-          }
-        }
-      }
-    }
-
-    if (unloadedProductsWithQuantity.isNotEmpty) {
-      for (var product in unloadedProductsWithQuantity) {
-        int quantityToTransfer = int.parse(product.controller.text);
-
-        unloadedProducts.add({
-          'productName': product.productName,
-          'productCategory': product.productCategory,
-          'productId': product.productId,
-          'quantity': quantityToTransfer,
-          'transferType': 'UNLOADED',
-          'transferId': (loadedProductsWithQuantity.isNotEmpty)
-              ? commonId
-              : unloadedTransferId,
-        });
-
-
-        if (routeDocRef != null) {
-          DocumentReference recipientProdRef =
-          routeDocRef.collection("PRODUCTS").doc(product.productId);
-
-          batch.update(recipientProdRef, {"STOCK": FieldValue.increment(-quantityToTransfer)});
-        }
-
-
-        if (currentUserStocksDocRef != null) {
-          DocumentReference prodRef = currentUserStocksDocRef
-              .collection("PRODUCTS")
-              .doc(product.productId);
-          DocumentSnapshot prodDoc = await prodRef.get();
-
-          if (prodDoc.exists) {
-            batch.update(prodRef, {"STOCK": FieldValue.increment(quantityToTransfer)});
-          } else {
-            QuerySnapshot productQuery = await db
-                .collection("PRODUCTS")
-                .where("PRODUCT_ID", isEqualTo: product.productId)
-                .get();
-            String productName = "";
-            String productCategory = "";
-
-            if (productQuery.docs.isNotEmpty) {
-              productName = productQuery.docs.first.get("PRODUCT_NAME") ?? "";
-              productCategory =
-                  productQuery.docs.first.get("PRODUCT_CATEGORY_NAME") ?? "";
-            }
-
-            batch.set(prodRef, {
-              "STOCK": quantityToTransfer,
-              "PRODUCT_NAME": productName,
-              "PRODUCT_CATEGORY": productCategory
-            });
-          }
-        }
-
-
-        if (warehouseDocRef != null) {
-          DocumentReference warehouseProdRef =
-          warehouseDocRef.collection("PRODUCTS").doc(product.productId);
-          DocumentSnapshot warehouseProdDoc = await warehouseProdRef.get();
-
-          if (warehouseProdDoc.exists) {
-            batch.update(warehouseProdRef, {
-              "STOCK": FieldValue.increment(quantityToTransfer),
-              "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
-            });
-          } else {
-            QuerySnapshot productQuery = await db
-                .collection("PRODUCTS")
-                .where("PRODUCT_ID", isEqualTo: product.productId)
-                .get();
-            String productName = "";
-            String productCategory = "";
-
-            if (productQuery.docs.isNotEmpty) {
-              productName = productQuery.docs.first.get("PRODUCT_NAME") ?? "";
-              productCategory =
-                  productQuery.docs.first.get("PRODUCT_CATEGORY_NAME") ?? "";
-            }
-
-            batch.set(warehouseProdRef, {
-              "STOCK": quantityToTransfer,
-              "PRODUCT_NAME": productName,
-              "PRODUCT_CATEGORY": productCategory,
-              "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
-            });
-          }
-        }
-      }
-    }
-
-
-    if (hasFiveGallonBottleOperations) {
-      int loadedFilledBottles =
-          int.tryParse(loadingFiveGallonBottleController.text) ?? 0;
-      int loadedEmptyBottles =
-          int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0;
-      int unloadedFilledBottles =
-          int.tryParse(unloadedFiveGallonBottleController.text) ?? 0;
-      int unloadedEmptyBottles =
-          int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0;
-
-      String emptyBottleProductId = "1743759795190";
-
-
-      if (warehouseDocRef != null) {
-        batch.update(warehouseDocRef, {
-          'FILLED_FIVE_GALLON_BOTTLE_STOCK': FieldValue.increment(-loadedFilledBottles + unloadedFilledBottles),
-          'EMPTY_FIVE_GALLON_BOTTLE_STOCK': FieldValue.increment(-loadedEmptyBottles + unloadedEmptyBottles),
-          'LAST_UPDATED': DateTime.now().millisecondsSinceEpoch.toString()
-        });
-
-
-        if (filledBottleProductId != null &&
-            (loadedFilledBottles > 0 || unloadedFilledBottles > 0)) {
-          DocumentReference filledBottleDocRef =
-          warehouseDocRef.collection("PRODUCTS").doc(filledBottleProductId);
-
-          batch.update(filledBottleDocRef, {
-            "STOCK": FieldValue.increment(-loadedFilledBottles + unloadedFilledBottles),
-            "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
-          });
-        }
-
-        if (loadedEmptyBottles > 0 || unloadedEmptyBottles > 0) {
-          DocumentReference emptyBottleDocRef =
-          warehouseDocRef.collection("PRODUCTS").doc(emptyBottleProductId);
-
-          batch.update(emptyBottleDocRef, {
-            "STOCK": FieldValue.increment(-loadedEmptyBottles + unloadedEmptyBottles),
-            "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
-          });
-        }
-      }
-
-
-      if (currentUserStocksDocRef != null &&
-          (loadedFilledBottles > 0 || loadedEmptyBottles > 0)) {
-        batch.update(currentUserStocksDocRef, {
-          'FILLED_FIVE_GALLON_BOTTLE_STOCK': FieldValue.increment(-loadedFilledBottles),
-          'EMPTY_FIVE_GALLON_BOTTLE_STOCK': FieldValue.increment(-loadedEmptyBottles),
-          'LAST_UPDATED': DateTime.now().millisecondsSinceEpoch.toString()
-        });
-
-
-        if (filledBottleProductId != null && loadedFilledBottles > 0) {
-          DocumentReference filledBottleDocRef =
-          currentUserStocksDocRef.collection("PRODUCTS").doc(filledBottleProductId);
-
-          batch.update(filledBottleDocRef,
-              {"STOCK": FieldValue.increment(-loadedFilledBottles)}
-          );
-        }
-
-        if (loadedEmptyBottles > 0) {
-          DocumentReference emptyBottleDocRef =
-          currentUserStocksDocRef.collection("PRODUCTS").doc(emptyBottleProductId);
-
-          batch.update(emptyBottleDocRef,
-              {"STOCK": FieldValue.increment(-loadedEmptyBottles)}
-          );
-        }
-      }
-
-
-      if (routeDocRef != null &&
-          (loadedFilledBottles > 0 || loadedEmptyBottles > 0)) {
-        batch.update(routeDocRef, {
-          'FILLED_FIVE_GALLON_BOTTLE_STOCK': FieldValue.increment(loadedFilledBottles - unloadedFilledBottles),
-          'EMPTY_FIVE_GALLON_BOTTLE_STOCK': FieldValue.increment(loadedEmptyBottles - unloadedEmptyBottles),
-          'LAST_UPDATED': DateTime.now().millisecondsSinceEpoch.toString()
-        });
-
-
-        if (filledBottleProductId != null && loadedFilledBottles > 0) {
-          DocumentReference filledBottleDocRef =
-          routeDocRef.collection("PRODUCTS").doc(filledBottleProductId);
-          DocumentSnapshot filledBottleDoc = await filledBottleDocRef.get();
-
-          if (filledBottleDoc.exists) {
-            batch.update(filledBottleDocRef,
-                {"STOCK": FieldValue.increment(loadedFilledBottles)});
-          } else {
-            batch.set(filledBottleDocRef, {
-              "STOCK": loadedFilledBottles,
-              "PRODUCT_NAME": "Filled Fivegallon Bottle",
-              "PRODUCT_CATEGORY": "Five Gallon Bottle"
-            });
-          }
-        }
-
-        if (loadedEmptyBottles > 0) {
-          DocumentReference emptyBottleDocRef =
-          routeDocRef.collection("PRODUCTS").doc(emptyBottleProductId);
-          DocumentSnapshot emptyBottleDoc = await emptyBottleDocRef.get();
-
-          if (emptyBottleDoc.exists) {
-            batch.update(emptyBottleDocRef,
-                {"STOCK": FieldValue.increment(loadedEmptyBottles)});
-          } else {
-            batch.set(emptyBottleDocRef, {
-              "STOCK": loadedEmptyBottles,
-              "PRODUCT_NAME": "Empty Fivegallon Bottle",
-              "PRODUCT_CATEGORY": "Five Gallon Bottle"
-            });
-          }
-        }
-      }
-    }
-
-    if (loadedProductsWithQuantity.isNotEmpty ||
-        (int.tryParse(loadingFiveGallonBottleController.text) ?? 0) > 0 ||
-        (int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0) > 0) {
-      DocumentReference loadedDocRef = db.collection("STOCK_TRANSFER").doc(LdocumentId);
-
-      batch.set(loadedDocRef, {
-        "ROUTE_NUMBER": userRoute,
-        "TRANSFER_TO_ROUTE_NUMBER": selectedRoute,
-        "REGION_NAME": userRegion,
-        "REGION_ID": userRegionId,
-        "TRANSFER_TYPE": "LOADED",
-        "TRANSFER_ID": (unloadedProductsWithQuantity.isNotEmpty ||
-            (int.tryParse(unloadedFiveGallonBottleController.text) ?? 0) > 0 ||
-            (int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0) > 0)
-            ? commonId
-            : loadedTransferId,
-        "ID": LdocumentId,
-        "FILLED_FIVE_GALLON_BOTTLE":
-        int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
-        "EMPTY_FIVE_GALLON_BOTTLE":
-        int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
-        "OTHER_PRODUCTS": loadedProducts,
-        "ADDED_BY": userId,
-        "ADDED_BY_TYPE": userJobRole,
-        "ADDED_DATE": DateTime.now(),
-        "TRANSFER_TO": "Route",
-        "TRANSFER_STATUS": "Pending",
-        "APPROVED_DATE": '',
-        "APPROVED_BY": '',
-        "APPROVED_USER_TYPE": '',
-        "DAILY_CLOSING_STATUS": "Pending",
-        "DAILY_CLOSING_UPDATED_BY_DATE": "",
-        "DAILY_CLOSING_UPDATED_BY_TYPE": "",
-      });
-    }
-
-    if (unloadedProductsWithQuantity.isNotEmpty ||
-        (int.tryParse(unloadedFiveGallonBottleController.text) ?? 0) > 0 ||
-        (int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0) > 0) {
-      DocumentReference unloadedDocRef =
-      db.collection("STOCK_TRANSFER").doc(UdocumentId);
-
-      batch.set(unloadedDocRef, {
-        "ROUTE_NUMBER": userRoute,
-        "TRANSFER_TO_ROUTE_NUMBER": selectedRoute,
-        "REGION_NAME": userRegion,
-        "REGION_ID": userRegionId,
-        "TRANSFER_TYPE": "UNLOADED",
-        "TRANSFER_ID": (loadedProductsWithQuantity.isNotEmpty ||
-            (int.tryParse(loadingFiveGallonBottleController.text) ?? 0) > 0 ||
-            (int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0) > 0)
-            ? commonId
-            : unloadedTransferId,
-        "ID": UdocumentId,
-        "FILLED_FIVE_GALLON_BOTTLE":
-        int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
-        "EMPTY_FIVE_GALLON_BOTTLE":
-        int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
-        "OTHER_PRODUCTS": unloadedProducts,
-        "ADDED_BY": userId,
-        "ADDED_BY_TYPE": userJobRole,
-        "ADDED_DATE": DateTime.now(),
-        "TRANSFER_TO": "Route",
-        "TRANSFER_STATUS": "Pending",
-        "APPROVED_DATE": '',
-        "APPROVED_BY": '',
-        "APPROVED_USER_TYPE": '',
-        "DAILY_CLOSING_STATUS": "Pending",
-        "DAILY_CLOSING_UPDATED_BY_DATE": "",
-        "DAILY_CLOSING_UPDATED_BY_TYPE": "",
-      });
-    }
-
-
-    print("Executing batch write operations...");
-    await batch.commit();
-    print("Batch operations completed successfully!");
-    await fetchStockTransfer(userRegionId!);
-    clearControllers();
-    isLoadingStock = false;
-    notifyListeners();
-  }
 
 
 

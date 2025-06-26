@@ -2299,7 +2299,7 @@ getSpecialOrders();
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('ADDED_BY_TYPE', whereIn: ["Driver", "Store Operator", "Store Manager","Sales Executive"])
           .where('REGION_ID', isEqualTo: staffRegionId)
-          .where('ROUTE_NUMBER', isEqualTo: staffRoute)
+
           .snapshots()
           .listen((QuerySnapshot allPendingSnapshot) {
 

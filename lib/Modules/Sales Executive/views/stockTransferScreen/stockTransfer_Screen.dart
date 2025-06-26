@@ -120,7 +120,7 @@ class StockTransferScreen extends StatelessWidget {
                                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                 salesExPro.setStockTransferDate(day);
-                                salesExPro.fetchApproveStockTransfer(regionId,addedById,firstDate,endDate);
+                                salesExPro.fetchApproveStockTransfer(addedById,firstDate,endDate);
                                 value.updateStockTransferTab('Approved');
                               },
                             );
