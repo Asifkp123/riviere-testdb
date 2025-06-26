@@ -81,7 +81,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
         databaseProvider.mobileNumberControllerForAddCustomer.text =
             widget.existingCustomer!.mobileNumber ?? '';
         databaseProvider.whatsappNumberControllerForAddCustomer.text =
-            widget.existingCustomer!.whatsappNumber ?? '';
+        widget.existingCustomer!.whatsappNumber.isNotEmpty?
+            widget.existingCustomer!.whatsappNumber[0] : '';
         databaseProvider.emailControllerForAddCustomer.text =
             widget.existingCustomer!.email ?? '';
         databaseProvider.streetNameControllerForAddCustomer.text =

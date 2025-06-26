@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
 import 'package:riviere/Modules/Store%20Operator/Widgets/dailyFinalClosingScreen.dart';
@@ -590,18 +591,13 @@ class RoutePendingScreen extends StatelessWidget {
                         provider.clearAllControllers();
                         provider.selectStaffType("Route");
                         provider.setSelectedRoute(routeNumber,routeid);
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  DetailsPageStockTransferForRoute(
-                                addedByName: addedByName,
-                                addedById: addedById,
-                                addedByPhone: addedByPhone,
-                                routeNumber: routeNumber,
-                                    routeId: routeid,
-                              ),
-                            ));
+                         callNext(    DetailsPageStockTransferForRoute(
+                           addedByName: addedByName,
+                           addedById: addedById,
+                           addedByPhone: addedByPhone,
+                           routeNumber: routeNumber,
+                           routeId: routeid,), context);
+
                       }),
                 ),
                 value.transferData?['APPROVED_BY'] != null &&
