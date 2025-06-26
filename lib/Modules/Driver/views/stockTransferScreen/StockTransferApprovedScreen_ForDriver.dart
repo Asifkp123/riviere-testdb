@@ -247,7 +247,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                             item.transferStatus ?? 'no status',
                                         fontSize: font14,
                                         fontweight: wt500,
-                                        color: red30000,
+                                        color: Colors.green,
                                       ),
                                       Text_Widget(
                                         text: formattedTime,
@@ -423,7 +423,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                             item.transferStatus ?? 'no Status',
                                         fontSize: font14,
                                         fontweight: wt400,
-                                        color: red30000,
+                                        color: Colors.green,
                                       ),
                                       Text_Widget(
                                         text: formattedTime,
@@ -585,7 +585,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                             item.transferStatus ?? 'no Status',
                                         fontSize: font14,
                                         fontweight: wt500,
-                                        color: red30000,
+                                        color: Colors.green,
                                       ),
                                       Text_Widget(
                                         text: formattedTime,
