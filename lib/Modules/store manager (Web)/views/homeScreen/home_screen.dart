@@ -21,12 +21,13 @@ import 'package:riviere/Modules/store%20manager%20(Web)/views/storeOperator/stor
 import 'package:riviere/Modules/store%20manager%20(Web)/views/widgets/sideBar.dart';
 import '../../../../Constants/myColors.dart';
 import '../DeliveryOrderReport/deliveryOrderReportScreen.dart';
+import '../NotificationsScreen/NotificationsScreen.dart';
 import '../Stock Transfer/dailyClosingPageForStoreManager.dart';
 
 class HomeScreenForStoreManagerWeb extends StatelessWidget {
   String? regionId;
   String? routeId;
-  HomeScreenForStoreManagerWeb({Key? key, this.regionId,this.routeId}) : super(key: key);
+  HomeScreenForStoreManagerWeb({super.key, this.regionId,this.routeId});
   // final List<Widget> sections = [
   //   RouteStoreweb(),
   //   StockTransferTabStoreweb(),
@@ -45,6 +46,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
       CurrentStatusStoremanager(),
       StoreOperatorsScreen(),
       DeliveryOrderReportScreen(),
+      StoreManagerNotificationScreen(),
     ];
   }
 
