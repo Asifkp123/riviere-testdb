@@ -11,6 +11,7 @@ class LoadedClassStoreManager {
   String productCategory;
   String subCategoryName;
   String subCategoryId;
+  String productImage;
   int quantity;
 
   LoadedClassStoreManager({
@@ -20,6 +21,7 @@ class LoadedClassStoreManager {
     this.subCategoryName = '',
     this.subCategoryId= '',
     this.quantity = 0,
+    this.productImage = '',
   }) : controller = TextEditingController();
 }
 
@@ -31,6 +33,7 @@ class UnloadedClassStoreManager {
   String productCategory;
   String subCategoryName;
   String subCategoryId;
+  String productImage;
   int quantity;
 
   UnloadedClassStoreManager({
@@ -40,6 +43,7 @@ class UnloadedClassStoreManager {
     this.subCategoryName = '',
     this.subCategoryId= '',
     this.quantity = 0,
+    this.productImage = '',
   }) : controller = TextEditingController();
 }
 

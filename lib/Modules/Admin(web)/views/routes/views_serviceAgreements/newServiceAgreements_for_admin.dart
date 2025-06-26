@@ -2,7 +2,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -239,350 +241,359 @@ class NewServiceAgreementsForAdmin extends StatelessWidget {
         SizedBox(
           height: height / 29,
         ),
-        ListView.builder(
-            shrinkWrap: true,
-            itemCount: 5,
-            itemBuilder: (context, i) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Container(
-                  // width: width/20,
-                  padding: EdgeInsets.all(width / 160),
-                  decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(width / 106.66),
-                      border: Border.all(color: whiteEBEB)),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Container(
-                          // color: yellowFFC1,
-                          child: Column(
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+        Consumer<DashboardScreenProviderForAdmin>(
+          builder: (context,pro,__) {
+            return ListView.builder(
+                shrinkWrap: true,
+                itemCount:5,
+                itemBuilder: (context, i) {
+                  // var item = pro.serviceAgreementsBySalesManager[i];
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Container(
+                      // width: width/20,
+                      padding: EdgeInsets.all(width / 160),
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(width / 106.66),
+                          border: Border.all(color: whiteEBEB)),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Container(
+                              // color: yellowFFC1,
+                              child: Column(
                                 children: [
-                                  Text_Widget(
-                                    text: 'Five Gallon Bottle ',
-                                    fontSize: width / 120,
-                                    color: blue3F9D,
-                                    fontweight: wt500,
-                                  ),
-                                  Text_Widget(
-                                    text: '20 AED / Bottle',
-                                    fontSize: width / 120,
-                                    color: blue3F9D,
-                                    fontweight: wt500,
-                                  ),
-                                ],
-                              ),
-                              SizedBox(
-                                height: height / 63,
-                              ),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                    text: 'Deposit ',
-                                    fontSize: width / 120,
-                                    color: black0000,
-                                    fontweight: wt600,
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: 'Five Gallon Bottle ',
+                                        fontSize: width / 120,
+                                        color: blue3F9D,
+                                        fontweight: wt500,
+                                      ),
+                                      Text_Widget(
+                                        text: '20 AED / Bottle',
+                                        fontSize: width / 120,
+                                        color: blue3F9D,
+                                        fontweight: wt500,
+                                      ),
+                                    ],
                                   ),
                                   SizedBox(
-                                    child: Row(
-                                      children: [
-                                        Text_Widget(
-                                          text: '2',
-                                          fontSize: width / 120,
-                                          color: black0000,
-                                          fontweight: wt500,
-                                        ),
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 16),
-                                          child: Container(
-                                            height: height / 70,
-                                            width: width / 1900,
-                                            color: grey5454,
-                                          ),
-                                        ),
-                                        Text_Widget(
-                                          text: '40 AED',
-                                          fontSize: width / 120,
-                                          color: black0000,
-                                          fontweight: wt500,
-                                        ),
-                                      ],
-                                    ),
+                                    height: height / 63,
                                   ),
-                                ],
-                              ),
-                              SizedBox(
-                                height: height / 118,
-                              ),
-                              Row(
-                                children: [
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: 'Deposit ',
+                                        fontSize: width / 120,
+                                        color: black0000,
+                                        fontweight: wt600,
+                                      ),
+                                      SizedBox(
+                                        child: Row(
+                                          children: [
+                                            Text_Widget(
+                                              text:
+                                              // item.products.isNotEmpty
+                                              //     ? '${item.products.values.first.deposit} AED'
+                                              //     :
+                                              '0 AED',                  // Fallback if no products
+                                              fontSize: width / 120,
+                                              color: black0000,
+                                              fontweight: wt500,
+                                            ),
+                                            Padding(
+                                              padding: const EdgeInsets.symmetric(
+                                                  horizontal: 16),
+                                              child: Container(
+                                                height: height / 70,
+                                                width: width / 1900,
+                                                color: grey5454,
+                                              ),
+                                            ),
+                                            Text_Widget(
+                                              text: '40 AED',
+                                              fontSize: width / 120,
+                                              color: black0000,
+                                              fontweight: wt500,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                   SizedBox(
+                                    height: height / 118,
+                                  ),
+                                  Row(
+                                    children: [
+                                      SizedBox(
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              CupertinoIcons.person,
+                                              color: black0000,
+                                              size: width / 96,
+                                            ),
+                                            SizedBox(
+                                              width: width / 240,
+                                            ),
+                                            Text_Widget(
+                                                text: 'Rahman Ali',
+                                                fontSize: width / 137.14)
+                                          ],
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                  SizedBox(
+                                    height: height / 78,
+                                  ),
+                                  Container(
+                                    padding: EdgeInsets.all(width / 160),
+                                    decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius:
+                                            BorderRadius.circular(width / 106.66),
+                                        border: Border.all(color: whiteEBEB)),
                                     child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
                                       children: [
-                                        Icon(
-                                          CupertinoIcons.person,
-                                          color: black0000,
-                                          size: width / 96,
+                                        Image(
+                                          image: AssetImage(
+                                              'assets/images/pdf_Img.png'),
+                                          width: width / 137,
                                         ),
                                         SizedBox(
-                                          width: width / 240,
+                                          width: width / 192,
                                         ),
                                         Text_Widget(
-                                            text: 'Rahman Ali',
-                                            fontSize: width / 137.14)
+                                          text: 'Agreement PDF',
+                                          fontSize: width / 137.14,
+                                          fontweight: wt500,
+                                        ),
                                       ],
                                     ),
-                                  )
+                                  ),
                                 ],
                               ),
-                              SizedBox(
-                                height: height / 78,
-                              ),
-                              Container(
-                                padding: EdgeInsets.all(width / 160),
-                                decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius:
-                                        BorderRadius.circular(width / 106.66),
-                                    border: Border.all(color: whiteEBEB)),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Image(
-                                      image: AssetImage(
-                                          'assets/images/pdf_Img.png'),
-                                      width: width / 137,
-                                    ),
-                                    SizedBox(
-                                      width: width / 192,
-                                    ),
-                                    Text_Widget(
-                                      text: 'Agreement PDF',
-                                      fontSize: width / 137.14,
-                                      fontweight: wt500,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width / 48,
-                      ),
-                      Container(
-                        height: height / 6,
-                        width: width / 1920,
-                        color: grey9B9B,
-                      ),
-                      SizedBox(
-                        width: width / 48,
-                      ),
-                      Expanded(
-                        child: Container(
-                          //  color: yellowFFC1,
-                          child: Column(
-                            children: [
-                              Row(
-                                children: [
-                                  Image(
-                                    image: AssetImage(
-                                        'assets/icons/person2_Icon.png'),
-                                    width: width / 106.66,
-                                  ),
-                                  SizedBox(
-                                    width: width / 192,
-                                  ),
-                                  Text_Widget(
-                                    text: 'Muhammed Irfan',
-                                    fontSize: width / 137.14,
-                                    fontweight: wt500,
-                                  )
-                                ],
-                              ),
-                              SizedBox(
-                                height: height / 75,
-                              ),
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.phone_outlined,
-                                    color: black0000,
-                                    size: width / 106.66,
-                                  ),
-                                  SizedBox(
-                                    width: width / 192,
-                                  ),
-                                  Text_Widget(
-                                    text: '055 748 3347',
-                                    fontSize: width / 137.14,
-                                    fontweight: wt500,
-                                  ),
-                                ],
-                              ),
-                              SizedBox(
-                                height: height / 75,
-                              ),
-                              Row(
-                                children: [
-                                  Icon(
-                                    CupertinoIcons.building_2_fill,
-                                    color: black0000,
-                                    size: width / 106.66,
-                                  ),
-                                  SizedBox(
-                                    width: width / 192,
-                                  ),
-                                  Text_Widget(
-                                    text: 'Shadiya Buliding - 101 A',
-                                    fontSize: width / 137.14,
-                                    fontweight: wt500,
-                                  ),
-                                ],
-                              ),
-                              SizedBox(
-                                height: height / 75,
-                              ),
-                              Row(
-                                children: [
-                                  SizedBox(
-                                    child: Row(
-                                      children: [
-                                        Image(
-                                          image: AssetImage(
-                                              'assets/icons/bottleOutlined.png'),
-                                          width: width / 200,
-                                        ),
-                                        SizedBox(
-                                          width: width / 192,
-                                        ),
-                                        Text_Widget(
-                                          text: '2',
-                                          fontSize: width / 137.14,
-                                          fontweight: wt500,
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: width / 80,
-                                  ),
-                                  SizedBox(
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          CupertinoIcons.square_stack_3d_up,
-                                          color: black0000,
-                                          size: width / 106.66,
-                                        ),
-                                        SizedBox(
-                                          width: width / 192,
-                                        ),
-                                        Text_Widget(
-                                          text: '5',
-                                          fontSize: width / 137.14,
-                                          fontweight: wt500,
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: width / 80,
-                                  ),
-                                  SizedBox(
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          Icons.bed_outlined,
-                                          color: black0000,
-                                          size: width / 106.66,
-                                        ),
-                                        SizedBox(
-                                          width: width / 192,
-                                        ),
-                                        Text_Widget(
-                                          text: '306',
-                                          fontSize: width / 137.14,
-                                          fontweight: wt500,
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: width / 80,
-                                  ),
-                                  SizedBox(
-                                    child: Row(
-                                      children: [
-                                        Image(
-                                          image: AssetImage(
-                                              'assets/icons/location.png'),
-                                          width: width / 106.66,
-                                        ),
-                                        SizedBox(
-                                          width: width / 192,
-                                        ),
-                                        Text_Widget(
-                                          text: 'Ajman',
-                                          fontSize: width / 137.14,
-                                          fontweight: wt500,
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: width / 80,
-                                  ),
-                                  SizedBox(
-                                    child: Row(
-                                      children: [
-                                        Image(
-                                          image: AssetImage(
-                                              'assets/icons/route-03New.png'),
-                                          color: black0000,
-                                          width: width / 106.66,
-                                        ),
-                                        SizedBox(
-                                          width: width / 192,
-                                        ),
-                                        Text_Widget(
-                                          text: '2',
-                                          fontSize: width / 137.14,
-                                          fontweight: wt500,
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: width / 80,
-                                  ),
-                                  Spacer(),
-                                  Text_Widget(
-                                    text: '05-07-2024',
-                                    fontSize: width / 137.14,
-                                    fontweight: wt500,
-                                  )
-                                ],
-                              ),
-                            ],
+                          SizedBox(
+                            width: width / 48,
                           ),
-                        ),
-                      )
-                    ],
-                  ),
-                ),
-              );
-            }),
+                          Container(
+                            height: height / 6,
+                            width: width / 1920,
+                            color: grey9B9B,
+                          ),
+                          SizedBox(
+                            width: width / 48,
+                          ),
+                          Expanded(
+                            child: Container(
+                              //  color: yellowFFC1,
+                              child: Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      Image(
+                                        image: AssetImage(
+                                            'assets/icons/person2_Icon.png'),
+                                        width: width / 106.66,
+                                      ),
+                                      SizedBox(
+                                        width: width / 192,
+                                      ),
+                                      Text_Widget(
+                                        text: 'Muhammed Irfan',
+                                        fontSize: width / 137.14,
+                                        fontweight: wt500,
+                                      )
+                                    ],
+                                  ),
+                                  SizedBox(
+                                    height: height / 75,
+                                  ),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.phone_outlined,
+                                        color: black0000,
+                                        size: width / 106.66,
+                                      ),
+                                      SizedBox(
+                                        width: width / 192,
+                                      ),
+                                      Text_Widget(
+                                        text: '055 748 3347',
+                                        fontSize: width / 137.14,
+                                        fontweight: wt500,
+                                      ),
+                                    ],
+                                  ),
+                                  SizedBox(
+                                    height: height / 75,
+                                  ),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        CupertinoIcons.building_2_fill,
+                                        color: black0000,
+                                        size: width / 106.66,
+                                      ),
+                                      SizedBox(
+                                        width: width / 192,
+                                      ),
+                                      Text_Widget(
+                                        text: 'Shadiya Buliding - 101 A',
+                                        fontSize: width / 137.14,
+                                        fontweight: wt500,
+                                      ),
+                                    ],
+                                  ),
+                                  SizedBox(
+                                    height: height / 75,
+                                  ),
+                                  Row(
+                                    children: [
+                                      SizedBox(
+                                        child: Row(
+                                          children: [
+                                            Image(
+                                              image: AssetImage(
+                                                  'assets/icons/bottleOutlined.png'),
+                                              width: width / 200,
+                                            ),
+                                            SizedBox(
+                                              width: width / 192,
+                                            ),
+                                            Text_Widget(
+                                              text: '2',
+                                              fontSize: width / 137.14,
+                                              fontweight: wt500,
+                                            )
+                                          ],
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        width: width / 80,
+                                      ),
+                                      SizedBox(
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              CupertinoIcons.square_stack_3d_up,
+                                              color: black0000,
+                                              size: width / 106.66,
+                                            ),
+                                            SizedBox(
+                                              width: width / 192,
+                                            ),
+                                            Text_Widget(
+                                              text: '5',
+                                              fontSize: width / 137.14,
+                                              fontweight: wt500,
+                                            )
+                                          ],
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        width: width / 80,
+                                      ),
+                                      SizedBox(
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              Icons.bed_outlined,
+                                              color: black0000,
+                                              size: width / 106.66,
+                                            ),
+                                            SizedBox(
+                                              width: width / 192,
+                                            ),
+                                            Text_Widget(
+                                              text: '306',
+                                              fontSize: width / 137.14,
+                                              fontweight: wt500,
+                                            )
+                                          ],
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        width: width / 80,
+                                      ),
+                                      SizedBox(
+                                        child: Row(
+                                          children: [
+                                            Image(
+                                              image: AssetImage(
+                                                  'assets/icons/location.png'),
+                                              width: width / 106.66,
+                                            ),
+                                            SizedBox(
+                                              width: width / 192,
+                                            ),
+                                            Text_Widget(
+                                              text: 'Ajman',
+                                              fontSize: width / 137.14,
+                                              fontweight: wt500,
+                                            )
+                                          ],
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        width: width / 80,
+                                      ),
+                                      SizedBox(
+                                        child: Row(
+                                          children: [
+                                            Image(
+                                              image: AssetImage(
+                                                  'assets/icons/route-03New.png'),
+                                              color: black0000,
+                                              width: width / 106.66,
+                                            ),
+                                            SizedBox(
+                                              width: width / 192,
+                                            ),
+                                            Text_Widget(
+                                              text: '2',
+                                              fontSize: width / 137.14,
+                                              fontweight: wt500,
+                                            )
+                                          ],
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        width: width / 80,
+                                      ),
+                                      Spacer(),
+                                      Text_Widget(
+                                        text: '05-07-2024',
+                                        fontSize: width / 137.14,
+                                        fontweight: wt500,
+                                      )
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
+                  );
+                });
+          }
+        ),
       ],
     );
   }

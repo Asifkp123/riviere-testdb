@@ -145,7 +145,7 @@ class Information_TransparentContainer extends StatelessWidget {
                             ),
                             Text_Widget(
                               text:
-                                  "Enhancing our network with newer technology and expanded capacity.",
+                                  "Enhancing our network with newer technology and \nexpanded capacity.",
                               fontSize: font11,
                               fontweight: wt400,
                               color: whiteFFFF,

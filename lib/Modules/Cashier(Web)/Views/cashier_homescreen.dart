@@ -146,9 +146,23 @@ class CashierHomeScreen extends StatelessWidget {
                     children: [
                       Row(
                         children: [
+                          Consumer<CashierProvider>(
+                              builder: (context25,cashierPro,child) {
+                                return Text(' STATUS : ${cashierPro.dialyClosingStatus}'
+                                  ,
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                );
+                              }
+                          ),
+                          SizedBox(width: 10,),
                           SizedBox(
+                            // color: Colors.red,
                             height: 50,
-                            width: width * 0.75,
+                            width: width * 0.7,
                             child: Consumer<CashierProvider>(
                               builder: (context98, cashierPro, child) {
                                 return StreamBuilder<List<SearchTabsModel>>(
@@ -1584,8 +1598,13 @@ class CashierHomeScreen extends StatelessWidget {
                                                   if (cashierPro.totalSalesByCashAmount == 0) {
                                                     showSnackbar(context, "Your receivable amount is empty");
                                                   } else if (cashierPro.receiveAmountCt.text.isNotEmpty) {
-                                                    showSalesSubmitDialog(context,cashierPro.receiveAmountCt.text.toString(),
-                                                      cashierPro.salesPendingAmount.toString());
+                                                    if(cashierPro.dialyClosingStatus=='CLOSED'){
+                                                      showSalesSubmitDialog(context,cashierPro.receiveAmountCt.text.toString(),
+                                                          cashierPro.salesPendingAmount.toString());
+                                                    }else{
+                                                      showSnackbar(context, "Dialy Closing Not Done Yet");
+                                                    }
+
 
                                                     // cashierPro.addDailySettlement(
                                                     //   context,

@@ -56,7 +56,7 @@ class _SplashScreenState extends State<SplashScreen> {
           if (result == "Login Success") {
 
             if (designation == "Customer Care") {
-              pushAndRemoveUntil(const HomeScreen_CustomerCare(), context);
+              pushAndRemoveUntil( HomeScreen_CustomerCare(), context);
               log.usernameController.clear();
               log.passwordController.clear();
             }

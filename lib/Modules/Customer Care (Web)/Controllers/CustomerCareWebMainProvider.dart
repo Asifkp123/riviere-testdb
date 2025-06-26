@@ -395,8 +395,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String docID,
       String customerId,
       BuildContext context,
+      String routeId
       ) async {
     try {
+      print("fvjnfjvnfv "+routeId);
       addCustomerPhoneOrderLoading = true;
       notifyListeners(); //
       // Providers and dependencies
@@ -461,6 +463,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'PAYMENT_TYPE': _radioVal,
         'CUSTOMER_MESSAGE': messageController.text,
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
+        'ASSIGNED_ROUTE': routeId,
         'ASSIGNED_STAFF_ID':selectedAgents.map((a) => a.agentID).toList(),
         'ADDED_ADMIN_TYPE': adminType,
         'ORDER_TIME': DateTime.now(),
@@ -4878,63 +4881,50 @@ print("key   $key");
   ValueNotifier<String?>("Select Status");
 
   Future<void> applyInitialActivityFilter(String callType) async {
+
     print("Applying initial pending filter for call type: $callType");
     isLoadingFetchActivity = true;
     notifyListeners();
 
     try {
-      // Base query for the collection
       var baseQuery;
       if (callType == "Pending") {
         baseQuery = db.collection("CUSTOMER_CARE_LOGS");
       } else {
-        baseQuery = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: callType);
+        baseQuery = db.collection("CUSTOMER_CARE_LOGS").where("CALL_TYPE", isEqualTo: callType);
       }
 
-      // Apply search filter (NAME, CUSTOMER_ID, PHONE)
       if (activitySearchController.text.isNotEmpty) {
-        baseQuery = baseQuery.where("SEARCHABLE_FIELD",
-            arrayContainsAny: [activitySearchController.text]);
+        baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [activitySearchController.text]);
       }
 
       if(selectedProductName != null && selectedProductName != "Product"){
         baseQuery = baseQuery.where("PRODUCTS_IDS", arrayContains: selectedProductName.value?.productId!);
       }
 
-   if(selectedComplaintType != null && selectedComplaintType != "Complaint"){
+      if(selectedComplaintType != null && selectedComplaintType != "Complaint"){
         baseQuery = baseQuery.where("MAIN_ISSUE_ID", isEqualTo: selectedComplaintType.value?.id!);
       }
 
-
-
-      // Apply date range filters
       if (fromDate != null) {
-        baseQuery =
-            baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
-      }
-      if (toDate != null) {
-        DateTime endOfDay =
-        DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        baseQuery =
-            baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+        baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
       }
 
-      // Apply region and route filters if selected
+      if (toDate != null) {
+        DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+      }
+
       if (selectedActivityRegionn != null &&
           selectedActivityRegionn!.isNotEmpty &&
           selectedActivityRegionn != "Select Region") {
-        baseQuery =
-            baseQuery.where("REGION", isEqualTo: selectedActivityRegionn);
+        baseQuery = baseQuery.where("REGION", isEqualTo: selectedActivityRegionn);
       }
 
-      // Only add route if truly valid
       if (selectedActivityRoute.value != null &&
           selectedActivityRoute.value!.isNotEmpty &&
           selectedActivityRoute.value != "Select Route") {
-        baseQuery =
-            baseQuery.where("ROUTE", isEqualTo: selectedActivityRoute.value);
+        baseQuery = baseQuery.where("ROUTE", isEqualTo: selectedActivityRoute.value);
       }
       if (callType == "TICKET" || callType == "SERVICE_REQUEST") {
 
@@ -8566,9 +8556,9 @@ print("pro.selectedCustomerID");
       errorMessageNew = null;
       notifyListeners();
 
-      // Clear previous list
-      jobRollsList.clear();
+
       fetchPhoneOrderJobRolesList.clear();
+      notifyListeners();
 
       // Manually add job role
       JobRolls manualJobRole = JobRolls(
@@ -10923,6 +10913,274 @@ String paymentType='';
 
 
   }
+  List<String> fetchedMobileNumbers = [];
+  List<String> fetchedWhatsAppNumbers = [];
+   bool isSameAsMobileNumber=false;
+  Future<void> fetchDataForEdit(BuildContext context, String documentId) async {
+    print("fjhbkjdnkjdnkj");
+    fetchedMobileNumbers.clear();
+    fetchedWhatsAppNumbers.clear();
+    try {
+      DocumentSnapshot doc = await db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .doc(documentId)
+          .get();
+
+      if (doc.exists) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        // Fetch mobile numbers
+        if (data["CUSTOMER_PHONE_NUMBERS"] != null) {
+          fetchedMobileNumbers = List<String>.from(data["CUSTOMER_PHONE_NUMBERS"]);
+        } else if (data["CUSTOMER_PHONE"] != null) {
+          fetchedMobileNumbers = [data["CUSTOMER_PHONE"]];
+        }
+
+        // Fetch WhatsApp numbers
+        if (data["CUSTOMER_WHATSAPP_NUMBERS"] != null) {
+          fetchedWhatsAppNumbers = List<String>.from(data["CUSTOMER_WHATSAPP_NUMBERS"]);
+        } else if (data["CUSTOMER_WHATSAP"] != null) {
+          fetchedWhatsAppNumbers = [data["CUSTOMER_WHATSAP"]];
+        }
+
+        // ✅ Map WhatsApp numbers to selected indexes
+        selectedWhatsAppIndexes.clear();
+        for (int i = 0; i < fetchedMobileNumbers.length; i++) {
+          if (fetchedWhatsAppNumbers.contains(fetchedMobileNumbers[i])) {
+            selectedWhatsAppIndexes.add(i);
+          }
+        }
+
+        // ✅ Optional: update total WhatsApp numbers if you're using this
+        // totalWhatsappNumbers = selectedWhatsAppIndexes.length;
+
+        // ✅ Check if all WhatsApp numbers are also mobile numbers
+        bool areAllWhatsAppNumbersInMobileNumbers(
+            List<String> mobileNumbers, List<String> whatsappNumbers) {
+          List<String> normalize(List<String> list) =>
+              list.map((e) => e.trim()).toList(); // Add +91 stripping if needed
+          final normalizedMobile = normalize(mobileNumbers);
+          final normalizedWhatsApp = normalize(whatsappNumbers);
+
+          return normalizedWhatsApp.every(
+                  (whatsAppNum) => normalizedMobile.contains(whatsAppNum));
+        }
+
+        isSameAsMobileNumber = areAllWhatsAppNumbersInMobileNumbers(
+          fetchedMobileNumbers,
+          fetchedWhatsAppNumbers,
+        );
+
+        print("87583y4thi34");
+
+
+        // Set controller values from fetched data
+        weeklyConsumptionController.text = data["WEEKLY_CONSUMPTION"] ?? "";
+        bottlePriceController.text = data["CUSTOMER_PRICE"] ?? "";
+        customerNameController.text = data["CUSTOMER_NAME"] ?? "";
+        remarkController.text = data["REMARKS"] ?? "";
+        customerBuildingLocation.text = data["BUILDING_LOCATION"] ?? "";
+        streetNameController.text = data["STREET_NAME"] ?? "";
+        mainRoadController.text = data["MAIN_ROAD"] ?? "";
+        landMarkController.text = data["LAND_MARK"] ?? "";
+        buildingNumberController.text = data["BUILDING_NUMBER"] ?? "";
+        floorController.text = data["FLOOR"] ?? "";
+        roomController.text = data["ROOM_NUMBER"] ?? "";
+
+        // Route
+        final route = data["ROUTE_NUMBER"];
+        if (route != null && route is String) {
+          setRouteSelection(route);
+        }
+
+        // Location
+        final location = data["LOCATION"];
+        if (location != null && location is String) {
+          setLocationSelection(location);
+        }
+
+        // Building
+        final buildingName = data["BUILDING_NAME"];
+        if (buildingName != null && buildingName is String) {
+          setBuildingNameSelection(buildingName);
+          final buildingId = buildingIdMap[buildingName] ?? "";
+          setBuildingId(buildingId);
+        }
+
+        // Five Gallon Bottle Info
+        final bottleMap = data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>?;
+        if (bottleMap != null) {
+          _bottleCountNewForm = bottleMap["DEPOSIT"] ?? 0;
+
+          bottlePriceController.text =
+          (bottleMap["DEPOSIT_PRICE"] != null && _bottleCountNewForm != 0)
+              ? (double.parse(bottleMap["DEPOSIT_PRICE"].toString()) / _bottleCountNewForm).toStringAsFixed(2)
+              : "";
+
+          fiveGallonFacilityController.text =
+              (bottleMap["FACILITY"] ?? "").toString();
+
+          fiveGallonDepositController.text =
+              ((bottleMap["TOTAL_COUNT"] ?? 0) -
+                  (_bottleCountNewForm.toDouble()) -
+                  (double.tryParse(fiveGallonFacilityController.text) ?? 0))
+                  .toString();
+        }
+
+        // Facility Products: Mini Water Dispenser
+        final facilityProducts = data["PRODUCTS"] as Map<String, dynamic>?;
+        if (facilityProducts != null && facilityProducts.containsKey("Mini Water Dispenser")) {
+          final miniDispenser = facilityProducts["Mini Water Dispenser"] as Map<String, dynamic>;
+          final quantity = miniDispenser["QUANTITY"] ?? 0;
+          miniDispenserFacilityController.text = quantity.toString();
+        }
+
+        // DND
+        final dnd = data["DND_STATUS"];
+        if (dnd != null && (dnd == "yes" || dnd == "no")) {
+          toggleDND(dnd);
+        }
+
+        notifyListeners();
+        print("✅ Data fetched successfully for edit");
+        print("Mobile Numbers: $fetchedMobileNumbers");
+        print("WhatsApp Numbers: $fetchedWhatsAppNumbers");
+        print("Selected WhatsApp Indexes: $selectedWhatsAppIndexes");
+        print("Same as Mobile: $isSameAsMobileNumber");
+      } else {
+        print("⚠️ Document does not exist");
+      }
+    } catch (e) {
+      print("❌ Error fetching data: $e");
+    }
+  }
+
+  bool isSubmitting = false;
+
+  void setIsSubmitting(bool value) {
+    isSubmitting = value;
+    notifyListeners();
+  }
+
+  Future<bool> submitData(BuildContext context,String documentId) async {
+    setIsSubmitting(true);
+
+    print("✅ Data fetched successfully");
+    try {
+      Map<String, dynamic> map = {};
+
+      // Basic Info
+      // map["CALL_TYPE"] = "EXISTING CUSTOMER";
+      map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
+      map["CUSTOMER_NAME"] = customerNameController.text;
+      map["CUSTOMER_NAME_LOWERCASE"] = customerNameController.text.toLowerCase();
+      map["REMARKS"] = remarkController.text;
+      map["CUSTOMER_PRICE"] = bottlePriceController.text;
+
+      // Mobile Numbers
+      if (customerMobileNumbers.isNotEmpty) {
+        map["CUSTOMER_PHONE"] = customerMobileNumbers[0]; // primary
+        map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
+      }
+
+      // WhatsApp Numbers (from selected index + manual entries)
+      List<String> allWhatsappNumbers = [];
+
+      for (int index in selectedWhatsAppIndexes) {
+        if (index < customerMobileNumbers.length) {
+          allWhatsappNumbers.add(customerMobileNumbers[index]);
+        }
+      }
+
+      allWhatsappNumbers.addAll(whatsappNumbers);
+
+      if (allWhatsappNumbers.isNotEmpty) {
+        map["CUSTOMER_WHATSAP"] = allWhatsappNumbers[0];
+        map["CUSTOMER_WHATSAPP_NUMBERS"] = allWhatsappNumbers;
+      }
+      print("✅ 3745y87yu8ruiiy");
+      // Address Fields
+      map["BUILDING_LOCATION"] = customerBuildingLocation.text;
+      map["STREET_NAME"] = streetNameController.text;
+      map["MAIN_ROAD"] = mainRoadController.text;
+      map["LAND_MARK"] = landMarkController.text;
+      map["BUILDING_NUMBER"] = buildingNumberController.text;
+      map["FLOOR"] = floorController.text;
+      map["ROOM_NUMBER"] = roomController.text;
+
+      // Route, Location, Building Info
+      if (selectedRoute != null) map["ROUTE_NUMBER"] = selectedRoute;
+      if (_selectedLocations != null) map["LOCATION"] = _selectedLocations;
+      if (selectedBuildingName != null) map["BUILDING_NAME"] = selectedBuildingName;
+      if (buildingId != null) map["BUILDING_ID"] = buildingId;
+
+      // Five Gallon Bottle Info
+      map["FIVE_GALLON_BOTTLE"] = {
+        "DEPOSIT": _bottleCountNewForm,
+        "DEPOSIT_PRICE": bottlePriceController.text,
+        "FACILITY": fiveGallonFacilityController.text,
+        "TOTAL_COUNT": (_bottleCountNewForm.toDouble() +
+            (double.tryParse(fiveGallonDepositController.text) ?? 0.0) +
+            (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
+      };
+
+      // Facility Product: Mini Water Dispenser
+      if (miniDispenserFacilityController.text.isNotEmpty) {
+        map["PRODUCTS"] = {
+          "Mini Water Dispenser": {
+            "QUANTITY": int.tryParse(miniDispenserFacilityController.text) ?? 0
+          }
+        };
+      }
+
+
+        map["DND_STATUS"] = isDoNotDisturb;
+
+
+      // Update timestamp
+      map["UPDATED_AT"] = FieldValue.serverTimestamp();
+      map["UPDATED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
+
+      // Submit to Firestore
+      await db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .doc(documentId)
+          .set(map, SetOptions(merge: true));
+
+      print("✅ Data submitted successfully");
+      print("📱 Mobile Numbers: $customerMobileNumbers");
+      print("💬 WhatsApp Numbers: $allWhatsappNumbers");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Customer details updated successfully!"),
+            backgroundColor: Colors.green,
+          ),
+        );
+        Navigator.pop(context); // or Navigator.pop(context, true); if expecting result
+      }
+
+
+
+      return true;
+    }catch (e) {
+      print("❌ Error submitting data: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Failed to update data."),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+      return false;
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+
+
 
 
 }

@@ -6,6 +6,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Providers/storeManagerProvider.dart';
@@ -1775,6 +1776,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   'quantity':
                   int.tryParse(item.controller.text) ?? 0,
                   'productCategory': 'Pet Bottles',
+                  'productImage': item.productImage,
                 })
                     .toList();
 
@@ -1790,6 +1792,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   'quantity':
                   int.tryParse(item.controller.text) ?? 0,
                   'productCategory': 'Accessories',
+                  'productImage': item.productImage,
                 })
                     .toList();
 
@@ -1804,6 +1807,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   'quantity':
                   int.tryParse(item.controller.text) ?? 0,
                   'productCategory': 'Pet Bottles',
+                  'productImage': item.productImage,
                 })
                     .toList();
 
@@ -1818,6 +1822,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   'quantity':
                   int.tryParse(item.controller.text) ?? 0,
                   'productCategory': 'Accessories',
+                  'productImage': item.productImage,
                 })
                     .toList();
 
@@ -1832,6 +1837,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   'quantity': int.tryParse(item.controller.text) ?? 0,
                   'productCategory': 'Others',  // Force category to Others
                   'productId': item.productId,
+                  'productImage': item.productImage,
                 })
                     .toList();
 
@@ -1846,6 +1852,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   'quantity': int.tryParse(item.controller.text) ?? 0,
                   'productCategory': 'Others',  // Force category to Others
                   'productId': item.productId,
+                  'productImage': item.productImage,
                 })
                     .toList();
                 // print(" LOADED OTHERS DEBUG:");
@@ -1872,10 +1879,9 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   ...(otherProducts['LOADED'] as List<dynamic>? ?? [])
                       .where((product) =>
                   product is Map &&
-                      product['productCategory']?.toString() !=
-                          'Pet Bottles' &&
-                      product['productCategory']?.toString() !=
-                          'Accessories')
+                      product['productCategory']?.toString() != 'Pet Bottles' &&
+                      product['productCategory']?.toString() != 'Accessories' &&
+                      product['productCategory']?.toString() != 'Others')
                       .toList(),
                   ...loadedPetBottleData,
                   ...loadedAccessoriesData,
@@ -1887,10 +1893,9 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   ...(otherProducts['UNLOADED'] as List<dynamic>? ?? [])
                       .where((product) =>
                   product is Map &&
-                      product['productCategory']?.toString() !=
-                          'Pet Bottles' &&
-                      product['productCategory']?.toString() !=
-                          'Accessories')
+                      product['productCategory']?.toString() != 'Pet Bottles' &&
+                      product['productCategory']?.toString() != 'Accessories' &&
+                      product['productCategory']?.toString() != 'Others')
                       .toList(),
                   ...unloadedPetBottleData,
                   ...unloadedAccessoriesData,
@@ -1915,14 +1920,10 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   otherProducts: otherProducts,
                 ));
                 provider.calculateAndUpdateRemainingStock();
-
-                Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => StockTransferDetailPage(
-                            addedByName: addedByName,
-                            addedById: addedById,
-                            addedByPhone: addedByPhone,executiveName: '',routeNumber: '',from: '',type:value.staffType)));
+                callNext(StockTransferDetailPage(
+                    addedByName: addedByName,
+                    addedById: addedById,
+                    addedByPhone: addedByPhone,executiveName: '',routeNumber: '',from: '',type:value.staffType), context);
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(

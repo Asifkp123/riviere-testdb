@@ -445,6 +445,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                               );
 
                                             } else {
+                                              print('F REOFERJKERF ');
                                               await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
                                               if (cashierPro.searchedSalesMansList.isNotEmpty) {
                                                 cashierPro.clearSettlementControllers();

@@ -503,15 +503,19 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   void selectType(String value) {
     _selected = value;
-    _selected = value;
     _isRouteSelected = true;
     _selectedRoute = value;
-    RouteModel? foundRoute = routeModels.firstWhere(
-          (route) => route.routeNo == value,
-    );
 
-    if (foundRoute != null) {
+    var matchingRoutes = routeModels.where((route) => route.routeNo == value);
+
+    if (matchingRoutes.isNotEmpty) {
+      RouteModel foundRoute = matchingRoutes.first;
       selectedRouteId = foundRoute.routeId;
+      print("Route found: ${foundRoute.routeNo}, ID: ${foundRoute.routeId}");
+    } else {
+      print("Route not found in routeModels: $value");
+      print("Available routes: ${routeModels.map((r) => r.routeNo).toList()}");
+      selectedRouteId = '';
     }
 
     notifyListeners();
@@ -630,7 +634,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
           subCategoryId:  productMap['SUB_CATEGORY_ID'] ?? '',
           subCategoryName:  productMap['SUB_CATEGORY_NAME'] ?? '',
-
+          productImage: productMap['PRODUCT_IMAGE'] ?? '',
           quantity: 0,
         );
 
@@ -640,6 +644,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
           subCategoryId:  productMap['SUB_CATEGORY_ID'] ?? '',
           subCategoryName:  productMap['SUB_CATEGORY_NAME'] ?? '',
+          productImage: productMap['PRODUCT_IMAGE'] ?? '',
           quantity: 0,
         );
 
@@ -3919,7 +3924,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
-          .where('ADDED_BY_TYPE', whereIn: ["Store Manager", "Store Operator"]);
+          .where('ADDED_BY_TYPE', whereIn: ["Store Manager", "Store Operator","Driver","Sales Executive"]);
       query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
           .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
           .where('TRANSFER_STATUS', isLessThanOrEqualTo: 'Approved');
@@ -3971,22 +3976,21 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   List<List<String>> prepareRouteData(List<StockTransferClass> transfers) {
     List<List<String>> rows = [];
-
     for (var transfer in transfers) {
       if (transfer.transferTo == "Route" &&
           (selectedRouteForReport.isEmpty ||
-              transfer.routeNumber == selectedRouteForReport)) {
+              transfer.routeNumber == selectedRouteForReport ||
+              transfer.transferToRouteNumber == selectedRouteForReport)) {
         final date = transfer.addedDate != null
-            ?
-        DateFormat('dd/MM/yyyy').format(DateTime.parse(transfer.addedDate!))
+            ? DateFormat('dd/MM/yyyy').format(DateTime.parse(transfer.addedDate!))
             : '';
-        final time = transfer.addedDate != null ?
-        DateFormat('hh:mm a').format(DateTime.parse(transfer.addedDate!)) : '';
-
-        final routeName = transfer.routeNumber != null &&
-            transfer.routeNumber!.isNotEmpty
-            ? " ${transfer.routeNumber}"
-            : " ${transfer.routeNumber}";
+        final time = transfer.addedDate != null
+            ? DateFormat('hh:mm a').format(DateTime.parse(transfer.addedDate!))
+            : '';
+        final routeName = transfer.transferToRouteNumber != null &&
+            transfer.transferToRouteNumber!.isNotEmpty
+            ? " ${transfer.transferToRouteNumber}"
+            : " ${transfer.routeNumber ?? ''}";
 
         String loadedValue = "0";
         String unloadedValue = "0";
@@ -4007,7 +4011,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
             }
           }
 
-
           if (transfer.emptyFiveGallonBottle != null &&
               transfer.emptyFiveGallonBottle! > 0) {
             if (selectedProduct.isEmpty ||
@@ -4025,8 +4028,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
           if (transfer.otherProducts != null &&
               transfer.otherProducts?['OTHER_PRODUCTS'] != null) {
-            List<dynamic> products = transfer
-                .otherProducts?['OTHER_PRODUCTS'] ?? [];
+            List<dynamic> products = transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
             for (var product in products) {
               if (selectedProduct.isEmpty ||
                   selectedProduct == product['productName']) {
@@ -4041,8 +4043,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               }
             }
           }
-        }
-        else if (transfer.transferType == "UNLOADED") {
+        } else if (transfer.transferType == "UNLOADED") {
           if (transfer.fiveGallonBottle != null &&
               transfer.fiveGallonBottle! > 0) {
             if (selectedProduct.isEmpty ||
@@ -4075,8 +4076,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
           if (transfer.otherProducts != null &&
               transfer.otherProducts?['OTHER_PRODUCTS'] != null) {
-            List<dynamic> products = transfer
-                .otherProducts?['OTHER_PRODUCTS'] ?? [];
+            List<dynamic> products = transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
             for (var product in products) {
               if (selectedProduct.isEmpty ||
                   selectedProduct == product['productName']) {
@@ -4225,7 +4225,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<String> assignedRoutesForReport = [];
 
   void setSelectedRouteForReport(String route) {
-    selectedRouteForReport = route;
+    selectedRouteForReport = route.trim();
+    print("Selected Route Set: '$selectedRouteForReport'");
     notifyListeners();
   }
 

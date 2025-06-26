@@ -141,7 +141,7 @@ Widget buildDropdownField(
                   hint: Text(
                     label,
                     style: GoogleFonts.poppins(
-                      color: Colors.black,
+                      color: const Color(0xFF545454),
                       fontWeight: FontWeight.w500,
                       fontSize: fontSize,
                     ),
@@ -155,7 +155,7 @@ Widget buildDropdownField(
                   ),
                   isExpanded: true,
                   underline: Container(),
-                  icon: Icon(Icons.keyboard_arrow_down, size: iconSize),
+                  icon: Icon(Icons.keyboard_arrow_down, size: iconSize, color: const Color(0xFF545454),),
                   onChanged: (value) {
                     selectedValueNotifier.value = value;
                     onChanged(value);
@@ -225,7 +225,8 @@ Widget buildProductDropdownField(
                     label,
                     style: TextStyle(
                       fontSize: fontSize,
-                      color: Colors.black,fontWeight: FontWeight.w400
+                      color: const Color(0xFF545454),
+                        fontWeight: FontWeight.w400
 
                     ),
                   ),
@@ -313,7 +314,7 @@ Widget buildComplaintTypeDropdownField(
                   hint: Text(
                     label,
                     style: GoogleFonts.poppins(
-                      color: Colors.black,
+                      color: const Color(0xFF545454),
                       fontWeight: FontWeight.w500,
                       fontSize: fontSize,
                     ),

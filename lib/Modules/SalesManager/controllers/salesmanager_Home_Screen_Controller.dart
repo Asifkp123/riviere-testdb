@@ -237,8 +237,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     try {
       QuerySnapshot snapshot = await db.collection("CUSTOMER_CARE_LOGS")
 
-          .where('CALL_TYPE', isEqualTo: 'PHONEORDER')
-          .where("ASSIGNED_TO", isEqualTo: "Sales Manager")
+          .where('CALL_TYPE', isNotEqualTo: 'PHONEORDER')
+          // .where("ASSIGNED_TO", isEqualTo: "Sales Manager")
           .where("ASSIGNED_STAFF_ID", arrayContains: loginid)
           .where("CUSTOMER_STATUS", isNotEqualTo: "ASSIGNED")
           .orderBy("CREATED_AT",descending: true)
@@ -369,22 +369,30 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           );
         },
       );
+
       print("sadddasdasd");
+      print(requestId);
+
 
       // Update the request status in Firestore
-      await db.collection('CUSTOMER_CARE_LOGS').doc("PHORD$requestId").update({
+      await db.collection('CUSTOMER_CARE_LOGS').doc(requestId).set({
         'CUSTOMER_STATUS': 'ASSIGNED',
-      });  await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc("PHORD$requestId").update({
+      }, SetOptions(merge: true));
+      await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(requestId).set({
         'CUSTOMER_STATUS': 'ASSIGNED',
-      });  await db.collection('PHONE_ORDERS').doc("CCE_PHORD$requestId").update({
+      },SetOptions(merge: true));
+
+      await db.collection('PHONE_ORDERS').doc("CCE_$requestId").set({
         'CUSTOMER_STATUS': 'ASSIGNED',
-      });  await db.collection('PHONE_ORDER_CUSTOMER').doc("PHORD$requestId").update({
+      },SetOptions(merge: true));
+      await db.collection('PHONE_ORDER_CUSTOMER').doc(requestId).set({
         'CUSTOMER_STATUS': 'ASSIGNED',
-      });
+      },SetOptions(merge: true));
 
       print("knblk");
       pendingCustomerCareList.removeWhere((element) => element.docId==requestId,);
       filteredPendingCustomerCareList.removeWhere((element) => element.docId==requestId,);
+      taskCount--;
       // Close the loading dialog
       Navigator.pop(context);
 
@@ -1011,6 +1019,7 @@ notifyListeners();
   int NewEnquiryCount=0;
   int dSRClearenceRequestCount=0;
   Future<void> fetchAllTabsCount(
+      String loginid,
       // String addedByRegion,String agreementType
       String regionId,String routeNumber,String addedRegion,
       ) async {
@@ -1022,8 +1031,10 @@ notifyListeners();
      print (firstDate.toString()+"Ffffffffffffff"+endDate.toString());
     try {
       final aggregateQuery = await db.collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', isEqualTo: 'PHONEORDER')
-          .where("ASSIGNED_TO", isEqualTo: "Sales Manager")
+          .where('CALL_TYPE', isNotEqualTo: 'PHONEORDER')
+          .where("ASSIGNED_STAFF_ID", arrayContains: loginid)
+
+      // .where("ASSIGNED_TO", isEqualTo: "Sales Manager")
           .where("CUSTOMER_STATUS", isNotEqualTo: "ASSIGNED")
           .count()
           .get();
@@ -1603,4 +1614,70 @@ sendDsrClearanceRequestFromSM(BuildContext context,String docId,String addedbyna
 }
 
 
-}
+
+  Future<void> updateStockProductsWithImages() async {
+    print("🔄 Starting update of stock product images...");
+
+    final FirebaseFirestore firestore = FirebaseFirestore.instance;
+
+    // Step 1: Fetch master PRODUCTS collection
+    final productsSnapshot = await firestore.collection('PRODUCTS').get();
+
+    // Step 2: Map PRODUCT_ID -> Image data
+    Map<String, Map<String, String>> productImageMap = {
+      for (var doc in productsSnapshot.docs)
+        doc['PRODUCT_ID']: {
+          'PRODUCT_IMAGE': doc.data()['PRODUCT_IMAGE'] ?? '',
+          'PRODUCT_IMAGE_BASE64': doc.data()['PRODUCT_IMAGE_BASE64'] ?? '',
+        }
+    };
+
+    // Step 3: Fetch STOCKS
+    final stocksSnapshot = await firestore.collection('STOCKS').get();
+
+    int stockIndex = 0;
+
+    for (var stockDoc in stocksSnapshot.docs) {
+      stockIndex++;
+      final stockId = stockDoc.id;
+      print("📦 Processing stock [$stockIndex/${stocksSnapshot.docs.length}]: $stockId");
+
+      final productsSubcollection = firestore
+          .collection('STOCKS')
+          .doc(stockId)
+          .collection('PRODUCTS');
+
+      final subProductsSnapshot = await productsSubcollection.get();
+
+      WriteBatch batch = firestore.batch();
+
+      int productIndex = 0;
+
+      for (var productDoc in subProductsSnapshot.docs) {
+        productIndex++;
+        final productId = productDoc.id;
+        final imageData = productImageMap[productId];
+
+        if (imageData != null) {
+          batch.update(
+            productsSubcollection.doc(productDoc.id),
+            {
+              'PRODUCT_IMAGE': imageData['PRODUCT_IMAGE'],
+              'PRODUCT_IMAGE_BASE64': imageData['PRODUCT_IMAGE_BASE64'],
+            },
+          );
+
+          debugPrint(
+              "  ✅ Updated product [$productIndex/${subProductsSnapshot.docs.length}] in stock $stockId: $productId");
+        } else {
+          debugPrint(
+              "  ⚠️ No image found for product [$productIndex/${subProductsSnapshot.docs.length}] in stock $stockId: $productId");
+        }
+      }
+
+      await batch.commit();
+      print("✅ Finished stock: $stockId");
+    }
+
+    print("🎉 All product images and base64 updates completed.");
+  }}
