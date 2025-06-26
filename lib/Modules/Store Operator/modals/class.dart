@@ -17,6 +17,7 @@ class LoadedClass {
   int quantity;
   String transferType;
   String transferId;
+  String productImage;
 
   LoadedClass({
     this.productId = '',
@@ -29,6 +30,7 @@ class LoadedClass {
     this.quantity = 0,
     this.transferType = '',
     this.transferId = '',
+    this.productImage = '',
   }) : controller = TextEditingController();
 }
 
@@ -47,7 +49,7 @@ class UnloadedClass {
   int quantity;
   String transferType;
   String transferId;
-
+  String productImage;
   UnloadedClass({
     this.productId = '',
     this.productName = '',
@@ -58,6 +60,7 @@ class UnloadedClass {
     this.quantity = 0,
     this.transferType = '',
     this.transferId = '',
+    this.productImage = '',
   }) : controller = TextEditingController();
 }
 
@@ -502,6 +505,7 @@ class ProductStock {
   final String categoryName;
   final int stock;
   final DateTime lastUpdated;
+  final String productImage;
 
   ProductStock({
     required this.productId,
@@ -509,6 +513,7 @@ class ProductStock {
     required this.categoryName,
     required this.stock,
     required this.lastUpdated,
+    required this.productImage,
   });
 
   factory ProductStock.fromMap(Map<String, dynamic> map) {
@@ -520,6 +525,7 @@ class ProductStock {
       lastUpdated: map['LAST_UPDATE'] is Timestamp
           ? (map['LAST_UPDATE'] as Timestamp).toDate()
           : DateTime.now(),
+      productImage: map['PRODUCT_IMAGE'] ?? '',
     );
   }
 }

@@ -1775,6 +1775,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   'quantity':
                   int.tryParse(item.controller.text) ?? 0,
                   'productCategory': 'Pet Bottles',
+                  'productImage': item.productImage,
                 })
                     .toList();
 
@@ -1790,6 +1791,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   'quantity':
                   int.tryParse(item.controller.text) ?? 0,
                   'productCategory': 'Accessories',
+                  'productImage': item.productImage,
                 })
                     .toList();
 
@@ -1804,6 +1806,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   'quantity':
                   int.tryParse(item.controller.text) ?? 0,
                   'productCategory': 'Pet Bottles',
+                  'productImage': item.productImage,
                 })
                     .toList();
 
@@ -1818,6 +1821,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   'quantity':
                   int.tryParse(item.controller.text) ?? 0,
                   'productCategory': 'Accessories',
+                  'productImage': item.productImage,
                 })
                     .toList();
 
@@ -1832,6 +1836,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   'quantity': int.tryParse(item.controller.text) ?? 0,
                   'productCategory': 'Others',  // Force category to Others
                   'productId': item.productId,
+                  'productImage': item.productImage,
                 })
                     .toList();
 
@@ -1846,6 +1851,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   'quantity': int.tryParse(item.controller.text) ?? 0,
                   'productCategory': 'Others',  // Force category to Others
                   'productId': item.productId,
+                  'productImage': item.productImage,
                 })
                     .toList();
                 // print(" LOADED OTHERS DEBUG:");

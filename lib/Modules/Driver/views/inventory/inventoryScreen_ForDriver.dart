@@ -208,17 +208,17 @@ class InventoryReport_driver extends StatelessWidget {
 
                     return Column(children: [
                       sizedBoxHT15,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildCard('Opening Balance', '150'),
-                          ),
-                          sizedBoxWT20,
-                          Expanded(
-                            child: _buildCard('Closing Balance', '80'),
-                          ),
-                        ],
-                      ),
+                      // Row(
+                      //   children: [
+                      //     Expanded(
+                      //       child: _buildCard('Opening Balance', '150'),
+                      //     ),
+                      //     sizedBoxWT20,
+                      //     Expanded(
+                      //       child: _buildCard('Closing Balance', '80'),
+                      //     ),
+                      //   ],
+                      // ),
                       sizedBoxHT10,
                       _buildDataTable(allColumns, rowData),
                     ]);
@@ -232,17 +232,17 @@ class InventoryReport_driver extends StatelessWidget {
 
                     return Column(children: [
                       sizedBoxHT15,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildCard('Opening Balance', '200'),
-                          ),
-                          sizedBoxWT20,
-                          Expanded(
-                            child: _buildCard('Closing Balance', '0'),
-                          ),
-                        ],
-                      ),
+                      // Row(
+                      //   children: [
+                      //     Expanded(
+                      //       child: _buildCard('Opening Balance', '200'),
+                      //     ),
+                      //     sizedBoxWT20,
+                      //     Expanded(
+                      //       child: _buildCard('Closing Balance', '0'),
+                      //     ),
+                      //   ],
+                      // ),
                       sizedBoxHT10,
                       _buildDataTable(inventoryInColumns, rowData),
                     ]);
