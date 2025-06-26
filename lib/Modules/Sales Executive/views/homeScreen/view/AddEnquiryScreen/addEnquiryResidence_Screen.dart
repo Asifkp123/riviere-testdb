@@ -1119,7 +1119,7 @@ const SizedBox(height: 10,),
                                 value3.continueEnquiryOff();
                                 print("entered to se    .. ");
 
-                                value3.clearSalesDetailsControllers();
+                                value3.clearSalesDetailsControllers(context);
                                 salesmanPro.notifySubmitButton(false);
                                 if (loginUserType == "SALESMAN") {
                                   if (value3.selectedCustomerCategory.isNotEmpty) {

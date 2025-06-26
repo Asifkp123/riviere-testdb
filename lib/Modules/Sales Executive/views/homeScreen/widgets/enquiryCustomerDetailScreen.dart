@@ -11,6 +11,7 @@ import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeS
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/EditCustomerProfileScreen/editCustomerDetails.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
@@ -934,8 +935,8 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
           ],
         ),
       ),
-      bottomNavigationBar: Consumer<SalesExecutiveProvider>(
-        builder: (context223,provider,child) {
+      bottomNavigationBar: Consumer2<SalesExecutiveProvider,SalesManProvider>(
+        builder: (context223,provider,salesManPro,child) {
           return Padding(
             padding: const EdgeInsets.all(16),
             child: PrimaryButton_Widget(
@@ -946,8 +947,9 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                     provider.clearAddEnquiryControllers();
                     provider.continueEnquiryOff();
                     provider.updateIndex(customerData.classification);
-                    print("enquiry id : ${customerData.enquiryId}");
-                    print("customerId id : ${customerData.customerId}");
+                    for(var element in salesManPro.couponsDataList){
+                      element.isSelected=false;
+                    }
 
                     // callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
 

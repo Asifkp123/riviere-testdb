@@ -470,6 +470,7 @@ class TransferForSalesExecutives extends StatelessWidget {
                       'quantity':
                       int.tryParse(item.controller.text) ?? 0,
                       'productCategory': 'Pet Bottles',
+                      'productImage': item.productImage,
                     })
                         .toList();
 
@@ -483,6 +484,7 @@ class TransferForSalesExecutives extends StatelessWidget {
                       'quantity':
                       int.tryParse(item.controller.text) ?? 0,
                       'productCategory': 'Accessories',
+                      'productImage': item.productImage,
                     })
                         .toList();
 
@@ -496,6 +498,7 @@ class TransferForSalesExecutives extends StatelessWidget {
                       'quantity':
                       int.tryParse(item.controller.text) ?? 0,
                       'productCategory': 'Pet Bottles',
+                      'productImage': item.productImage,
                     })
                         .toList();
 
@@ -509,6 +512,7 @@ class TransferForSalesExecutives extends StatelessWidget {
                       'quantity':
                       int.tryParse(item.controller.text) ?? 0,
                       'productCategory': 'Accessories',
+                      'productImage': item.productImage,
                     })
                         .toList();
                     List<Map<String, dynamic>> loadedOthersData = value.loadingList
@@ -520,6 +524,7 @@ class TransferForSalesExecutives extends StatelessWidget {
                       'quantity': int.tryParse(item.controller.text) ?? 0,
                       'productCategory': 'Others',
                       'productId': item.productId ?? '',
+                      'productImage': item.productImage,
                     })
                         .toList();
 
@@ -532,6 +537,7 @@ class TransferForSalesExecutives extends StatelessWidget {
                       'quantity': int.tryParse(item.controller.text) ?? 0,
                       'productCategory': 'Others',
                       'productId': item.productId ?? '',
+                      'productImage': item.productImage,
                     })
                         .toList();
 

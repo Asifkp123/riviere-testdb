@@ -1725,6 +1725,9 @@ class DetailsPageStockTransfer extends StatelessWidget {
                       'quantity':
                       int.tryParse(item.controller.text) ?? 0,
                       'productCategory': 'Pet Bottles',
+                      'productImage': item.productImage,
+
+
                     })
                         .toList();
 
@@ -1739,6 +1742,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
                       'quantity':
                       int.tryParse(item.controller.text) ?? 0,
                       'productCategory': 'Accessories',
+                      'productImage': item.productImage,
                     })
                         .toList();
 
@@ -1753,6 +1757,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
                       'quantity':
                       int.tryParse(item.controller.text) ?? 0,
                       'productCategory': 'Pet Bottles',
+                      'productImage': item.productImage,
                     })
                         .toList();
 
@@ -1766,6 +1771,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
                       'quantity':
                       int.tryParse(item.controller.text) ?? 0,
                       'productCategory': 'Accessories',
+                      'productImage': item.productImage,
                     })
                         .toList();
 
@@ -1780,6 +1786,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
                       'quantity': int.tryParse(item.controller.text) ?? 0,
                       'productCategory': 'Others',  // Force category to Others
                       'productId': item.productId,
+                      'productImage': item.productImage,
                     })
                         .toList();
 
@@ -1792,8 +1799,9 @@ class DetailsPageStockTransfer extends StatelessWidget {
                         .map((item) => {
                       'productName': item.productName,
                       'quantity': int.tryParse(item.controller.text) ?? 0,
-                      'productCategory': 'Others',  // Force category to Others
+                      'productCategory': 'Others',
                       'productId': item.productId,
+                      'productImage': item.productImage,
                     })
                         .toList();
                     // print(" LOADED OTHERS DEBUG:");
@@ -3592,6 +3600,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                         'quantity':
                         int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Pet Bottles',
+                        'productImage': item.productImage,
                       })
                           .toList();
 
@@ -3606,6 +3615,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                         'quantity':
                         int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Accessories',
+                        'productImage': item.productImage,
                       })
                           .toList();
 
@@ -3620,6 +3630,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                         'quantity':
                         int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Pet Bottles',
+                        'productImage': item.productImage,
                       })
                           .toList();
 
@@ -3633,6 +3644,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                         'quantity':
                         int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Accessories',
+                        'productImage': item.productImage,
                       })
                           .toList();
 
@@ -3647,6 +3659,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                         'quantity': int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Others',  // Force category to Others
                         'productId': item.productId,
+                        'productImage': item.productImage,
                       })
                           .toList();
 
@@ -3661,6 +3674,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                         'quantity': int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Others',  // Force category to Others
                         'productId': item.productId,
+                        'productImage': item.productImage,
                       })
                           .toList();
                       // print(" LOADED OTHERS DEBUG:");

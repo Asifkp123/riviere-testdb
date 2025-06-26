@@ -1598,8 +1598,13 @@ class CashierHomeScreen extends StatelessWidget {
                                                   if (cashierPro.totalSalesByCashAmount == 0) {
                                                     showSnackbar(context, "Your receivable amount is empty");
                                                   } else if (cashierPro.receiveAmountCt.text.isNotEmpty) {
-                                                    showSalesSubmitDialog(context,cashierPro.receiveAmountCt.text.toString(),
-                                                      cashierPro.salesPendingAmount.toString());
+                                                    if(cashierPro.dialyClosingStatus=='CLOSED'){
+                                                      showSalesSubmitDialog(context,cashierPro.receiveAmountCt.text.toString(),
+                                                          cashierPro.salesPendingAmount.toString());
+                                                    }else{
+                                                      showSnackbar(context, "Dialy Closing Not Done Yet");
+                                                    }
+
 
                                                     // cashierPro.addDailySettlement(
                                                     //   context,

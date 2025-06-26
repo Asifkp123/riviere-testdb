@@ -150,7 +150,7 @@ import 'modals/class.dart';
           appBar: Appbar_Widget(
             title: 'Stock Transfer',
             onBackPressed: () {
-              store.clearControllers();
+              // store.clearControllers();
               from=='route'?
               callNextReplacement(DetailsPageStockTransferForRoute(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,routeNumber: routeNumber,routeId: routeNumber,), context):
 
@@ -415,9 +415,20 @@ import 'modals/class.dart';
                                                 ],
                                                 color: whiteFFFF,
                                               ),
-                                              child: Image.asset(
-                                                  "assets/petBottles/petBottle.png",
-                                                  scale: 3),
+                                              child: petBottle['productImage'] != null &&
+                                                  petBottle['productImage'].isNotEmpty
+                                                  ? Image.network(
+                                                petBottle['productImage'],
+                                                scale: 3,
+                                                errorBuilder: (context, error, stackTrace) => Image.asset(
+                                                  'assets/petBottles/petBottle.png',
+                                                  scale: 3,
+                                                ),
+                                              )
+                                                  : Image.asset(
+                                                'assets/petBottles/petBottle.png',
+                                                scale: 3,
+                                              ),
                                             ),
                                             Text_Widget(
                                               text: petBottle['productName'] ??
@@ -489,10 +500,20 @@ import 'modals/class.dart';
                                                 ],
                                                 color: whiteFFFF,
                                               ),
-                                              child: Image.asset(
-                                                  'assets/petBottles/petBottle.png',
-                                                  scale: 3),
-
+                                              child: accessories['productImage'] != null &&
+                                                  accessories['productImage'].isNotEmpty
+                                                  ? Image.network(
+                                                accessories['productImage'],
+                                                scale: 3,
+                                                errorBuilder: (context, error, stackTrace) => Image.asset(
+                                                  'assets/icons/package-received.png',
+                                                  scale: 3,
+                                                ),
+                                              )
+                                                  : Image.asset(
+                                                'assets/icons/package-received.png',
+                                                scale: 3,
+                                              ),
                                             ),
                                             Text_Widget(
                                               text: accessories['productName'] ??
@@ -566,10 +587,20 @@ import 'modals/class.dart';
                                           ],
                                           color: whiteFFFF,
                                         ),
-                                        child: Image.asset(
-                                            'assets/petBottles/petBottle.png',
-                                            scale: 3),
-
+                                        child: others['productImage'] != null &&
+                                            others['productImage'].isNotEmpty
+                                            ? Image.network(
+                                          others['productImage'],
+                                          scale: 3,
+                                          errorBuilder: (context, error, stackTrace) => Image.asset(
+                                            'assets/icons/package-received.png',
+                                            scale: 3,
+                                          ),
+                                        )
+                                            : Image.asset(
+                                          'assets/icons/package-received.png',
+                                          scale: 3,
+                                        ),
                                       ),
                                       Text_Widget(
                                         text: others['productName'] ??

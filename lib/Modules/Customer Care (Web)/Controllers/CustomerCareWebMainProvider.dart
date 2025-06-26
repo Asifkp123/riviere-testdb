@@ -395,8 +395,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String docID,
       String customerId,
       BuildContext context,
+      String routeId
       ) async {
     try {
+      print("fvjnfjvnfv "+routeId);
       addCustomerPhoneOrderLoading = true;
       notifyListeners(); //
       // Providers and dependencies
@@ -462,6 +464,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'PAYMENT_TYPE': _radioVal,
         'CUSTOMER_MESSAGE': messageController.text,
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
+        'ASSIGNED_ROUTE': routeId,
         'ASSIGNED_STAFF_ID':selectedAgents.map((a) => a.agentID).toList(),
         'ADDED_ADMIN_TYPE': adminType,
         'ORDER_TIME': DateTime.now(),
@@ -4454,63 +4457,50 @@ print("key   $key");
   ValueNotifier<String?>("Select Status");
 
   Future<void> applyInitialActivityFilter(String callType) async {
+
     print("Applying initial pending filter for call type: $callType");
     isLoadingFetchActivity = true;
     notifyListeners();
 
     try {
-      // Base query for the collection
       var baseQuery;
       if (callType == "Pending") {
         baseQuery = db.collection("CUSTOMER_CARE_LOGS");
       } else {
-        baseQuery = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: callType);
+        baseQuery = db.collection("CUSTOMER_CARE_LOGS").where("CALL_TYPE", isEqualTo: callType);
       }
 
-      // Apply search filter (NAME, CUSTOMER_ID, PHONE)
       if (activitySearchController.text.isNotEmpty) {
-        baseQuery = baseQuery.where("SEARCHABLE_FIELD",
-            arrayContainsAny: [activitySearchController.text]);
+        baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [activitySearchController.text]);
       }
 
       if(selectedProductName != null && selectedProductName != "Product"){
         baseQuery = baseQuery.where("PRODUCTS_IDS", arrayContains: selectedProductName.value?.productId!);
       }
 
-   if(selectedComplaintType != null && selectedComplaintType != "Complaint"){
+      if(selectedComplaintType != null && selectedComplaintType != "Complaint"){
         baseQuery = baseQuery.where("MAIN_ISSUE_ID", isEqualTo: selectedComplaintType.value?.id!);
       }
 
-
-
-      // Apply date range filters
       if (fromDate != null) {
-        baseQuery =
-            baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
-      }
-      if (toDate != null) {
-        DateTime endOfDay =
-        DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        baseQuery =
-            baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+        baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
       }
 
-      // Apply region and route filters if selected
+      if (toDate != null) {
+        DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+      }
+
       if (selectedActivityRegionn != null &&
           selectedActivityRegionn!.isNotEmpty &&
           selectedActivityRegionn != "Select Region") {
-        baseQuery =
-            baseQuery.where("REGION", isEqualTo: selectedActivityRegionn);
+        baseQuery = baseQuery.where("REGION", isEqualTo: selectedActivityRegionn);
       }
 
-      // Only add route if truly valid
       if (selectedActivityRoute.value != null &&
           selectedActivityRoute.value!.isNotEmpty &&
           selectedActivityRoute.value != "Select Route") {
-        baseQuery =
-            baseQuery.where("ROUTE", isEqualTo: selectedActivityRoute.value);
+        baseQuery = baseQuery.where("ROUTE", isEqualTo: selectedActivityRoute.value);
       }
       if (callType == "TICKET" || callType == "SERVICE_REQUEST") {
 
@@ -8138,9 +8128,9 @@ print("pro.selectedCustomerID");
       errorMessageNew = null;
       notifyListeners();
 
-      // Clear previous list
-      jobRollsList.clear();
+
       fetchPhoneOrderJobRolesList.clear();
+      notifyListeners();
 
       // Manually add job role
       JobRolls manualJobRole = JobRolls(

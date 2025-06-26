@@ -652,6 +652,7 @@ getSpecialOrders();
             subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
             quantity: 0,
             regionalPrices: regionalPrices,
+            productImage: productMap['PRODUCT_IMAGE'] ?? '',
           );
 
           UnloadedClass unloadedProduct = UnloadedClass(
@@ -661,6 +662,7 @@ getSpecialOrders();
             subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
             quantity: 0,
             regionalPrices: regionalPrices,
+            productImage: productMap['PRODUCT_IMAGE'] ?? '',
           );
 
 
@@ -2235,7 +2237,22 @@ getSpecialOrders();
       String? staffRoute = prefs.getString('route');
       String? staffName = prefs.getString('userName');
       String? jobRole = prefs.getString('job_role');
-
+      String? userId = prefs.getString('userId');
+      String routeString = '';
+      if (staffRoute != null && staffRoute.isNotEmpty) {
+        try {
+          // Check if staffRoute is a JSON array
+          var decoded = jsonDecode(staffRoute);
+          if (decoded is List && decoded.isNotEmpty) {
+            routeString = decoded[0].toString(); // Take the first element
+          } else {
+            routeString = staffRoute; // Use raw string if not a list
+          }
+        } catch (e) {
+          print("Error decoding route array: $e");
+          routeString = staffRoute; // Fallback to raw string
+        }
+      }
       print("SharedPreferences Data:");
       print("Staff Name: $staffName");
       print("Job Role: $jobRole");
@@ -2274,13 +2291,15 @@ getSpecialOrders();
       // print("Date range: $firstDate to $endDate");
       // print("Setting up real-time listener...");
 
-      stockTransferPendingSubscription =db
+      // First database query (removed "Sales Executive" from whereIn)
+      stockTransferPendingSubscription = db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: "Pending")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('ADDED_BY_TYPE', whereIn: ["Driver", "Store Operator", "Store Manager","Sales Executive"])
           .where('REGION_ID', isEqualTo: staffRegionId)
+          .orderBy('ADDED_DATE', descending: true)
           .snapshots()
           .listen((QuerySnapshot allPendingSnapshot) {
 
@@ -2311,7 +2330,6 @@ getSpecialOrders();
             isMatch = true;
           }
 
-
           if ((transferTo == "Sales Executive" || transferTo == "Route") && isMatch) {
             filteredDocs.add(doc);
             print("Document matched and added to filtered list");
@@ -2319,7 +2337,6 @@ getSpecialOrders();
         }
 
         print("Filtered documents count: ${filteredDocs.length}");
-
 
         Map<String, List<StockTransferClass>> groupedByTransferId = {};
 
@@ -2333,7 +2350,6 @@ getSpecialOrders();
           String transferId = data['TRANSFER_ID'];
           String transferType = data['TRANSFER_TYPE'] ?? '';
 
-
           Map<String, dynamic> otherProductsMap = {};
           if (data['OTHER_PRODUCTS'] != null) {
             if (data['OTHER_PRODUCTS'] is List) {
@@ -2345,7 +2361,6 @@ getSpecialOrders();
               otherProductsMap = Map<String, dynamic>.from(data['OTHER_PRODUCTS']);
             }
           }
-
 
           dynamic routeNumberData = data['ROUTE_NUMBER'];
           String routeNumberValue;
@@ -2409,7 +2424,6 @@ getSpecialOrders();
           }
         }
 
-
         filteredLoadedOnlyList = List.from(loadedOnlyList);
         filteredUnloadedOnlyList = List.from(unloadedOnlyList);
         filteredLoadedAndUnloadedList = List.from(loadedAndUnloadedList);
@@ -2420,6 +2434,29 @@ getSpecialOrders();
         // print("Loaded and unloaded list: ${loadedAndUnloadedList.length}");
 
         notifyListeners();
+      });
+
+      // Second database query for Sales Executive transfers
+      db.collection("STOCK_TRANSFER")
+          .where('TRANSFER_STATUS', isEqualTo: "Pending")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('REGION_ID', isEqualTo: staffRegionId)
+          .where('TRANSFER_TO', isEqualTo: "Sales Executive")
+          .where('ADDED_BY', isEqualTo: userId)
+          .orderBy('ADDED_DATE', descending: true)
+          .snapshots()
+          .listen((QuerySnapshot salesExecutiveSnapshot) {
+
+        // Process sales executive transfers here
+        for (var doc in salesExecutiveSnapshot.docs) {
+          Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
+
+          if (data == null) continue;
+
+          // Add your processing logic for Sales Executive transfers here
+          print("Processing Sales Executive transfer: ${data['TRANSFER_ID']}");
+        }
       });
 
       print("Listener setup completed successfully");
