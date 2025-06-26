@@ -680,7 +680,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       phoneOrderList.clear();
 
       for (var element in datas.docs) {
-        print("Data: $element");
+        // print("Data: $element");
         Map<String, dynamic> map = element.data();
 
         if (map.containsKey("PRODUCTS")) {
@@ -7518,9 +7518,17 @@ print("iddddddddddddddd");
   void resetFilters() {
     _searchQuery = null;
     _selectedRegion = 'Selected Region';
-    _selectedRoute = 'Selected Rout';
+    _selectedRoute = 'Selected Route';
     notifyListeners();
     fetchData();
+  }
+
+  resetActiveCusFilter(){
+    _selectedCustomerRegion = '';
+    _selectedCustomerRoute = '';
+    _selectedStatusForFilterActiveCustomer = 'Selected Status';
+    _searchQuery = null;
+    notifyListeners();
   }
 
   DateTime? vacationFromDate;
@@ -8623,16 +8631,40 @@ print("pro.selectedCustomerID");
       notifyListeners();
 
       var snapshot = await db
-          .collection("customers_test")
+          .collection("CUSTOMERS")//.collection("customers_test")
           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
           .get();
 
       _allCustomers.clear();
       customerList.clear();
 
+
+
       if (snapshot.docs.isNotEmpty) {
         for (var doc in snapshot.docs) {
           Map<String, dynamic> data = doc.data();
+
+          List<dynamic> whatsapp = [];
+          if(data['WHATSAPP_NUMBER'] is String){
+            whatsapp.add(data['WHATSAPP_NUMBER']);
+          }
+          else if(data['WHATSAPP_NUMBER'] is List){
+            whatsapp = data['WHATSAPP_NUMBER'];
+          }
+
+          int weekly_consumption = 0;
+          if(data['WEEKLY_CONSUMPTION'] != "" && data['WEEKLY_CONSUMPTION'] != null){
+            weekly_consumption = int.tryParse(data['WEEKLY_CONSUMPTION'].toString())?? 0;
+          }
+          int current_weekly_consumption = 0;
+          if(data['CURRENT_WEEKLY_CONSUMPTION'] != "" && data['CURRENT_WEEKLY_CONSUMPTION'] != null){
+            current_weekly_consumption = int.tryParse(data['CURRENT_WEEKLY_CONSUMPTION'].toString()) ?? 0;
+          }
+          int dispenser_count = 0;
+          if(data['NUMBER_OF_DISPENSER'] != "" && data['NUMBER_OF_DISPENSER'] != null){
+            dispenser_count = int.tryParse(data['NUMBER_OF_DISPENSER'].toString()) ?? 0;
+          }
+
           CustomerDetails customer = CustomerDetails(
             customerId: doc.id,
             customerName: data['CUSTOMER_NAME'] ?? '',
@@ -8642,18 +8674,20 @@ print("pro.selectedCustomerID");
             streetName: data['STREET_NAME'] ?? '',
             mainRoad: data['MAIN_ROAD'] ?? '',
             mobileNumber: data['CUSTOMER_PHONE'] ?? '',
-            whatsappNumber: data['WHATSAPP_NUMBER'] ?? '',
+            whatsappNumber: whatsapp,        //data['WHATSAPP_NUMBER'] ?? '',
             buildingName: data['BUILDING_NAME'] ?? '',
             buildingNumber: data['BUILDING_NUMBER'] ?? '',
             floor: data['FLOOR'] ?? '',
             roomNumber: data['ROOM_NUMBER'] ?? '',
             email: data['EMAIL_ID'] ?? '',
             currentSupplier: data['CURRENT_SUPPLIER'] ?? '',
-            weeklyConsumption: data['WEEKLY_CONSUMPTION'] ?? 0,
-            currentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? 0,
+            // weeklyConsumption: int.tryParse(data['WEEKLY_CONSUMPTION'].toString()?? '0') ?? 0,
+            weeklyConsumption: weekly_consumption,
+            currentWeeklyConsumption: current_weekly_consumption,
+            // currentWeeklyConsumption: int.tryParse(data['CURRENT_WEEKLY_CONSUMPTION'].toString()?? '0') ?? 0,
             bottlePrice:
             double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
-            numberOfDispensers: data['NUMBER_OF_DISPENSER'] ?? 0,
+            numberOfDispensers: dispenser_count,
             landMark: data['LAND_MARK'] ?? '',
             remark: data['REMARKS'] ?? '',
             isBachelor: data['BACHELOR'] == 'YES',
@@ -8678,12 +8712,14 @@ print("pro.selectedCustomerID");
       customerList.clear();
     } finally {
       _isLoading = false;
-      print("Customer data fetched" + customerList.toString());
+      // print("Customer data fetched" + customerList.toString());
       notifyListeners();
     }
   }
 
   void searchCustomer(String query) {
+    print("1111111111111 $query");
+    print("customerList.length = ${customerList.length}");
     if (query.isEmpty) {
       customerList = List.from(_allCustomers);
     } else {
@@ -8790,8 +8826,10 @@ print("pro.selectedCustomerID");
     return true;
   }
 
-  List<CustomerDetails> getFilteredCustomers() {
-    var filtered = List<CustomerDetails>.from(_allCustomers);
+  List<CustomerDetails> getFilteredCustomers(List<CustomerDetails> filtered) {
+    if(filtered.isEmpty) {
+      filtered = List<CustomerDetails>.from(_allCustomers);
+    }
 
     // Apply date filter
     filtered = filtered
@@ -8833,7 +8871,8 @@ print("pro.selectedCustomerID");
           .toList();
     }
 
-    setTotalItems(filtered.length);
+    // setTotalItems(filtered.length);
+    _totalItems = filtered.length;
 
     // Apply pagination
     final start = startIndex;
@@ -9005,7 +9044,7 @@ print("pro.selectedCustomerID");
       // Filter routes by the selected region
       return routeDetailsList
           .where((route) => route.region == region)
-          .map((route) => route.routeNo)
+          .map((route) => route.routeNo).toSet()
           .toList();
     }
   }
@@ -10924,7 +10963,6 @@ String paymentType='';
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(documentId)
           .get();
-
       if (doc.exists) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
@@ -10934,15 +10972,11 @@ String paymentType='';
         } else if (data["CUSTOMER_PHONE"] != null) {
           fetchedMobileNumbers = [data["CUSTOMER_PHONE"]];
         }
-
-        // Fetch WhatsApp numbers
         if (data["CUSTOMER_WHATSAPP_NUMBERS"] != null) {
           fetchedWhatsAppNumbers = List<String>.from(data["CUSTOMER_WHATSAPP_NUMBERS"]);
         } else if (data["CUSTOMER_WHATSAP"] != null) {
           fetchedWhatsAppNumbers = [data["CUSTOMER_WHATSAP"]];
         }
-
-        // ✅ Map WhatsApp numbers to selected indexes
         selectedWhatsAppIndexes.clear();
         for (int i = 0; i < fetchedMobileNumbers.length; i++) {
           if (fetchedWhatsAppNumbers.contains(fetchedMobileNumbers[i])) {
@@ -10950,10 +10984,7 @@ String paymentType='';
           }
         }
 
-        // ✅ Optional: update total WhatsApp numbers if you're using this
-        // totalWhatsappNumbers = selectedWhatsAppIndexes.length;
 
-        // ✅ Check if all WhatsApp numbers are also mobile numbers
         bool areAllWhatsAppNumbersInMobileNumbers(
             List<String> mobileNumbers, List<String> whatsappNumbers) {
           List<String> normalize(List<String> list) =>
@@ -11033,13 +11064,11 @@ String paymentType='';
           final quantity = miniDispenser["QUANTITY"] ?? 0;
           miniDispenserFacilityController.text = quantity.toString();
         }
-
         // DND
         final dnd = data["DND_STATUS"];
         if (dnd != null && (dnd == "yes" || dnd == "no")) {
           toggleDND(dnd);
         }
-
         notifyListeners();
         print("✅ Data fetched successfully for edit");
         print("Mobile Numbers: $fetchedMobileNumbers");
@@ -11177,7 +11206,47 @@ String paymentType='';
       setIsSubmitting(false);
     }
   }
+/// tickets raised status change
+  Future<void> updateCustomerCareTicketStatus(
+    String docId,
+   String newStatus, // Pass the ID of the user making the change
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    String calledByID = prefs.getString('id') ?? 'Unknown';
+    String calledBYName = prefs.getString('user_name') ?? 'Unknown';
+    final taskRef = FirebaseFirestore.instance
+        .collection('CUSTOMER_CARE_PENDING_TASKS')
+        .doc(docId);
 
+    try {
+      if (newStatus == "COMPLETED") {
+        await taskRef.update({
+          'COMPLAINT_STATUS': newStatus,
+          'CALL_TYPE_STATUS': newStatus,
+          'STATUS_CHANGED_BY_ID': calledByID,
+          'STATUS_CHANGED_BY_NAME': calledBYName,
+          'STATUS_CHANGED_TIME': FieldValue.serverTimestamp(),
+        });
+      } else if (newStatus == "PENDING") {
+        await taskRef.update({
+          'COMPLAINT_STATUS': newStatus,
+          'CALL_TYPE_STATUS': newStatus,
+          'STATUS_CHANGED_BY_ID': FieldValue.delete(),
+          'STATUS_CHANGED_BY_NAME': FieldValue.delete(),
+          'STATUS_CHANGED_TIME': FieldValue.delete(),
+        });
+      } else {
+        // fallback: update only status
+        await taskRef.update({
+          'COMPLAINT_STATUS': newStatus,
+        });
+      }
+      print("Status updated to $newStatus for doc $docId");
+    } catch (e) {
+      print("Error updating status: $e");
+      rethrow;
+    }
+  }
 
 
 

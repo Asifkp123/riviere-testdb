@@ -500,14 +500,14 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                           const Icon(
                             CupertinoIcons.person,
                             color: blue3F9D,
-                            size: 13,
+                            size: 12,
                           ),
                           Padding(
                             padding:
                             const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                             child: Text_Widget(
                               text: customerData.customerCategory,
-                              fontSize: font11,
+                              fontSize: font10,
                               color: blue3F9D,
                             ),
                           ),

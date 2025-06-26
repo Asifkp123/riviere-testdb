@@ -959,10 +959,11 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                           builder: (context1,driverPro,child) {
                                           return InkWell(
                                             onTap:(){
+
                                                           DateTime day = DateTime.now();
                                                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                                                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                                          driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate, widget.executive!.staffRoute.first);
+                                                          driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate, widget.executive!.staffRoute.first,widget.executive!.staffRegionId);
                                                           driverPro.clearSharedDataCt();
                                                           Navigator.push(
                                                           context,
@@ -972,6 +973,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                                           userId:widget.executive!.staffId,
                                                           userPhone: widget.executive!.staffPhoneNumber,
                                                           userName: widget.executive!.staffName, userRouteNumber: widget.executive!.staffRoute.first,
+                                                                userRegionId: widget.executive!.staffRegionId,
                                                           ),
                                                           ));
         

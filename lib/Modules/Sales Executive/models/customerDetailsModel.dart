@@ -618,7 +618,7 @@ class CustomerDetailsModel {
       latitude: (map['LATITUDE'] ?? 0).toDouble(),
       longitude: (map['LONGITUDE'] ?? 0).toDouble(),
       requiredBottles: (map['REQUIRED_BOTTLES'] ?? 0).toInt(),
-      noOfDispensers: (map['NUMBER_OF_DISPENSER'] ?? 0).toInt(),
+      noOfDispensers: (map['NUMBER_OF_DISPENSER'] ?? 0),
       previousSupplier: map['CURRENT_SUPPLIER'] ?? '',
       currentPrice: (map['CURRENT_PRICE'] ?? 0).toDouble(),
       weeklyConsumption: (map['CURRENT_WEEKLY_CONSUMPTION'] ?? 0).toInt(),

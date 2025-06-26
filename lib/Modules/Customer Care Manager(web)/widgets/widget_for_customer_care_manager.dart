@@ -301,6 +301,7 @@ Widget buildComplaintTypeDropdownField(
       //   ),
       // ],
     ),
+    alignment: Alignment.center,
     child: Row(
       children: [
         Expanded(
@@ -313,16 +314,16 @@ Widget buildComplaintTypeDropdownField(
                 child: DropdownButton<ComplaintType>(
                   hint: Text(
                     label,
-                    style: GoogleFonts.poppins(
-                      color: const Color(0xFF545454),
-                      fontWeight: FontWeight.w500,
+                    style: TextStyle(
+                      color: grey9B9B,
+                      fontWeight: FontWeight.w400,
                       fontSize: fontSize,
                     ),
                   ),
                   value: selectedValue,
-                  style: GoogleFonts.poppins(
+                  style: TextStyle(
                     color: Colors.black,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w400,
                     fontSize: fontSize,
                   ),
                   isExpanded: true,

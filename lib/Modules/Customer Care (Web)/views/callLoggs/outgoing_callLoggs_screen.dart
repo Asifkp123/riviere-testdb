@@ -195,13 +195,13 @@ class OutgoingCallLoggsScreen extends StatelessWidget {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(
-                                      Icons.search,
-                                      color: whiteFFFF,
-                                    ),
-                                    sizedBoxWT5,
+                                    // Icon(
+                                    //   Icons.search,
+                                    //   color: whiteFFFF,
+                                    // ),
+                                    // sizedBoxWT5,
                                     Text_Widget(
-                                      text: 'Search',
+                                      text: 'Apply',
                                       fontSize: 15,
                                       fontweight: FontWeight.w500,
                                       color: whiteF4F4,
@@ -214,17 +214,17 @@ class OutgoingCallLoggsScreen extends StatelessWidget {
                             Expanded(
                               flex: 2,
                               child: Container(
-                                  padding: EdgeInsets.all(10),
+                                height: 180,
+                                  width: 180,
+                                  // padding: EdgeInsets.all(10),
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     color: blue3F9D,
                                   ),
-                                  child: Center(
-                                    child: Icon(
-                                      Icons.replay,
-                                      size: 30,
-                                      color: whiteFFFF,
-                                    ),
+                                  child: Icon(
+                                    Icons.replay,
+                                    size: 25,
+                                    color: whiteFFFF,
                                   )),
                             ),
                           ],

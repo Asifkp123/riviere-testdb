@@ -355,7 +355,7 @@ class CustomerDetails {
   final String streetName;
   final String mainRoad;
   final String mobileNumber;
-  final String whatsappNumber;
+  final List<dynamic> whatsappNumber;
   final String buildingName;
   final String buildingNumber;
   final String floor;

@@ -597,17 +597,17 @@ class _ActivitiesCustomTabCareWebState
                                           decoration: BoxDecoration(
                                             color: blue3F9D,
                                             borderRadius: BorderRadius.circular(28),
-                                            boxShadow: [
-                                              BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                              BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                            ],
+                                            // boxShadow: [
+                                            //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                                            //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                                            // ],
                                           ),
                                           child: Row(
                                             mainAxisAlignment: MainAxisAlignment.center,
                                             children: [
-                                              const Icon(Icons.search, color: whiteFFFF,size: 15, ),
-                                              sizedBoxWT5,
-                                              Text_Widget(text: "Search", fontSize: width / 118, fontweight: wt500, color: Colors.white),
+                                              // const Icon(Icons.search, color: whiteFFFF,size: 15, ),
+                                              // sizedBoxWT5,
+                                              Text_Widget(text: "Apply", fontSize: width / 118, fontweight: wt500, color: Colors.white),
                                             ],
                                           ),
                                         ),
@@ -617,7 +617,8 @@ class _ActivitiesCustomTabCareWebState
                                         style: ElevatedButton.styleFrom(
                                           elevation: 0,
                                           padding: EdgeInsets.zero,
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                                          // shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                                          shape: const CircleBorder()
                                         ),
                                         onPressed: () {
                                           carePro.resetAndFetchActivities(carePro.tabOptions[ carePro. selectedTabIndex]['tab']);
