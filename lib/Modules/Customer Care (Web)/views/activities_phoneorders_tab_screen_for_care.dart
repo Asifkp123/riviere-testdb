@@ -47,13 +47,13 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                 child: Consumer<CustomerCareWebMainProvider>(
                   builder: (context, value, child) {
                     int deliveredCount = value.activityList
-                        .where((activity) => activity.customerStatus.trim().toLowerCase() == "delivered")
+                        .where((activity) => activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "completed")
                         .length;
                     int cancelledCount = value.activityList
-                        .where((activity) => activity.customerStatus.trim().toLowerCase() == "cancelled")
+                        .where((activity) => activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "cancelled")
                         .length;
                     int pendingCount = value.activityList
-                        .where((activity) => activity.customerStatus.trim().toLowerCase() == "pending")
+                        .where((activity) => activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "pending")
                         .length;
 
                     return Row(
@@ -107,7 +107,7 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                               children: [
                                 Text_Widget(text: "Pending Orders", fontSize: width / 138, fontweight: FontWeight.w500),
                                 sizedBoxHT5,
-                                Text_Widget(text: pendingCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
+                                  Text_Widget(text: pendingCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
                               ],
                             ),
                           ),
@@ -703,12 +703,12 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                         width: width / 18,
                                                         height: height / 26,
                                                         decoration: BoxDecoration(
-                                                          color: activity.customerStatus.trim().toLowerCase() == "delivered" ? webFC7 : webBC8,
+                                                          color: activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "completed" ? webFC7 : webBC8,
                                                           borderRadius: BorderRadius.circular(12),
                                                         ),
                                                         child: Center(
                                                           child: Text_Widget(
-                                                            text: activity.customerStatus,
+                                                            text: activity.phoneOrderDeliveryStatus,
                                                             fontSize: width / 135,
                                                             color: Colors.black,
                                                             fontweight: FontWeight.w500,

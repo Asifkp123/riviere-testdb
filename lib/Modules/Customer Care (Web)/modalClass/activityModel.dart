@@ -640,7 +640,7 @@ class CustomerModel2 {
   final String customerName;
   final String bachelorStatus;
   final List<dynamic> customerPhone;
-  final List<dynamic> customerWhatsapp;
+  final String customerWhatsapp;
   final String customerEmail;
   final num customerLatitude;
   final num customerLongitude;
@@ -648,12 +648,12 @@ class CustomerModel2 {
   final String customerMainRoad;
   final String customerLandmark;
   final String customerBuildingName;
-  final num customerBuildingNumber;
+  final String customerBuildingNumber;
   final String customerRegion;
   final String customerRoute;
   final String customerDeliveryDay;
-  final num customerFloor;
-  final num customerRoomNo;
+  final String customerFloor;
+  final String customerRoomNo;
   final String customerCurrentSupplier;
   final String customerCurrentWeeklyConsumption;
   final num customerRequiredBottleCount;
