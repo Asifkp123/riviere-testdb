@@ -406,10 +406,10 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                 return const SizedBox.shrink();
                                               }
                                               return DataTable(
-                                                columnSpacing: 20,
-                                                horizontalMargin: 3,
+                                                columnSpacing: 13,
+                                                horizontalMargin: 2,
                                                 dataRowMinHeight: 7,
-                                                dataRowMaxHeight: 18,
+                                                dataRowMaxHeight: 20,
                                                 headingRowColor: MaterialStateColor.resolveWith(
                                                       (states) => whiteFFFF,
                                                 ),
@@ -481,7 +481,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                     DataCell(
                                                       Text(
                                                         item.itemName,
-                                                        textAlign: TextAlign.center,
+                                                        textAlign: TextAlign.start,
                                                         style: GoogleFonts.inter(
                                                           fontSize: 7.45,
                                                           color: Colors.black,
@@ -951,10 +951,10 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                 return const SizedBox.shrink();
                                               }
                                               return DataTable(
-                                                columnSpacing: 20,
-                                                horizontalMargin: 3,
+                                                columnSpacing: 13,
+                                                horizontalMargin: 2,
                                                 dataRowMinHeight: 7,
-                                                dataRowMaxHeight: 18,
+                                                dataRowMaxHeight: 20,
                                                 headingRowColor: MaterialStateColor.resolveWith(
                                                       (states) => whiteFFFF,
                                                 ),
@@ -1627,10 +1627,10 @@ class ServiceAgreementContainer extends StatelessWidget {
                       return const SizedBox.shrink();
                     }
                     return DataTable(
-                      columnSpacing: 20,
-                      horizontalMargin: 3,
+                      columnSpacing: 13,
+                      horizontalMargin: 2,
                       dataRowMinHeight: 7,
-                      dataRowMaxHeight: 18,
+                      dataRowMaxHeight: 20,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(5),
                         border: Border.all(color: Colors.grey.shade200)
