@@ -56,7 +56,7 @@ class CurrentStatusScreen extends StatelessWidget {
             builder: (context12,driverPro,child) {
               return ListView(
                 children: [
-                  ///Daily Closing Status
+                  ///
                   Container(
                     height: 41,
                     decoration: BoxDecoration(
@@ -65,7 +65,7 @@ class CurrentStatusScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Text_Widget(
-                          text: "Daily Closing Status : ",
+                          text: " : ",
                           fontSize: 12,
                           color: grey5454,
                         ),
