@@ -1199,6 +1199,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
       setState(() {
         allExecutives = regionExecutives;
         filteredExecutivesNotifier.value = regionExecutives;
+        statusCounts = _getFilteredStatusCounts(filteredExecutivesNotifier.value);
       });
     }
   }
@@ -1210,7 +1211,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
       'Approval Pending': 0,
     };
 
-    for (var executive in executives) {
+    for (var executive in allExecutives) {
       String status = executiveStatusMap[executive.staffName] ?? "";
       if (status == "Closed") {
         statusCounts['Closed'] = (statusCounts['Closed'] ?? 0) + 1;
@@ -1297,7 +1298,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
         String currentRegion = value.currentStaffDetails?.staffRegion ?? '';
         List<StaffDetailsClass> regionExecutives = value.regionSalesExecutives[currentRegion] ?? [];
 
-        if (pro.selectedTabIndex == 1 && pro.execsearchController.text.isEmpty) {
+        if (pro.selectedTabIndex == 1 && pro.execsearchController.text.isEmpty && selectedStatus == 'All') {
           filteredExecutivesNotifier.value = regionExecutives;
         }
 
@@ -1362,7 +1363,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                             children: [
                               _buildStatusContainer(
                                 context,
-                                value: filteredExecutivesNotifier.value.length,
+                                value: allExecutives.length,
                                 label: "Total Executive",
                                 colors: [
                                   Color.fromARGB(255, 5, 150, 253),

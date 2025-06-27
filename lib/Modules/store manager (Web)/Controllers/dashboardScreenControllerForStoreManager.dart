@@ -40,6 +40,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   bool? showRouteBottleStoreWeb;
   bool? showDailyClosing;
   bool? showDailyClosingForRoute;
+  bool? showDailyClosingSecond;
   bool? showTransferStatus;
   bool? showTransferStatusForRoute;
   bool? showTransferStatusCopyyyyy;
@@ -102,11 +103,15 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     notifyListeners();
   }
 
-  void showDailyClosingPageForRoute({bool executive = false}) {
-    showDailyClosingForRoute = true;
+  void showDailyClosingPageSecond({bool executive = false, String? regionId,String? route,String? executiveName}) {
+    showDailyClosingSecond = true;
     isExecutiveClosing = executive;
+    this.regionId = regionId;
+    this.route = regionId;
+    this.selectedExecutiveName = executiveName;
     notifyListeners();
   }
+
 
   void showTransferStatusScreenForRoute({bool executive = false}) {
     showTransferStatusForRoute = true;
@@ -204,6 +209,11 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
   void backToPreviusDailyClosing() {
     showDailyClosing = false;
+    notifyListeners();
+  }
+
+  void backToPreviusDailyClosingSecond() {
+    showDailyClosingSecond = false;
     notifyListeners();
   }
 
