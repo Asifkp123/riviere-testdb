@@ -1230,7 +1230,7 @@ if(addedType=="Continue"){
         addMap["ROUTE_NUMBER"] =route;
         addMap["FLOOR"]=enquiryCustomerFloorCt.text.toLowerCase();
         addMap["ROOM_ID"]=roomId;
-        addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.toLowerCase();
+        addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
         db.collection("ROOM_NUMBERS").doc(roomId).set(addMap);
       }
 
@@ -1368,7 +1368,7 @@ if(fromWhere == "NEW"){
       customerMap["SECTION"]=enquiryCustomerBuildingSectionCt.text;
       customerMap["REQUIRED_BOTTLES"] = enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text);
       customerMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
-      customerMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.toLowerCase();
+      customerMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
       customerMap["DND_STATUS"] = enquiryDndStatus ?"YES":"NO";
       customerMap["VACATION_STATUS"]="NO";
       customerMap["REMARKS"] = enquiryCustomerRemarkCt.text;
@@ -1411,12 +1411,12 @@ if(fromWhere == "NEW"){
         addMap["ROUTE_NUMBER"] =route;
         addMap["FLOOR"]=enquiryCustomerFloorCt.text.toLowerCase();
         addMap["FLOOR_ID"]=floorId;
-        addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.toLowerCase();
+        addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
         db.collection("FLOOR_NUMBERS").doc(floorId).set(addMap);
       }
     }
     if( enquiryCustomerRoomNumberCt.text.isNotEmpty){
-      bool roomExists = await checkRoomNumberExist(enquiryCustomerRoomNumberCt.text.toLowerCase(),enquiryCustomerBuildingIdCt.text,enquiryCustomerFloorCt.text.toLowerCase());
+      bool roomExists = await checkRoomNumberExist(enquiryCustomerRoomNumberCt.text.toUpperCase(),enquiryCustomerBuildingIdCt.text,enquiryCustomerFloorCt.text.toLowerCase());
       if(!roomExists){
         HashMap<String, Object> addMap = HashMap();
         String roomId=DateTime.now().microsecondsSinceEpoch.toString();
@@ -1437,7 +1437,7 @@ if(fromWhere == "NEW"){
         addMap["ROUTE_NUMBER"] =route;
         addMap["FLOOR"]=enquiryCustomerFloorCt.text.toLowerCase();
         addMap["ROOM_ID"]=roomId;
-        addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.toLowerCase();
+        addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
         db.collection("ROOM_NUMBERS").doc(roomId).set(addMap);
       }
 
@@ -1526,7 +1526,7 @@ if(fromWhere == "NEW"){
     enquiryMap["SECTION"]=enquiryCustomerBuildingSectionCt.text;
     enquiryMap["REQUIRED_BOTTLES"]=enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text);
     enquiryMap["FLOOR"]=enquiryCustomerFloorCt.text;
-    enquiryMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text;
+    enquiryMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
     enquiryMap["DND_STATUS"]=enquiryDndStatus?"YES":"NO";
     enquiryMap["VACATION_STATUS"]="NO";
     enquiryMap["REMARKS"]=enquiryCustomerRemarkCt.text;
@@ -1640,7 +1640,7 @@ if(fromWhere == "NEW"){
       customerMap["SECTION"]=enquiryCustomerBuildingSectionCt.text;
       customerMap["REQUIRED_BOTTLES"] = enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text);
       customerMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
-      customerMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.toLowerCase();
+      customerMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
       customerMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
       enquiryMap["VACATION_STATUS"]="NO";
       customerMap["REMARKS"] = enquiryCustomerRemarkCt.text;
