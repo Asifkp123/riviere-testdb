@@ -423,6 +423,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                         padding: const EdgeInsets.only(left: 15.0,),
                         child: TextFormField2_Widget(
                           controller: value3.enquiryCustomerRoomNumberCt,
+                          textCapitalization:  TextCapitalization.characters,
                           showMandatoryIcon: false,
                           inputFormatters: [ LengthLimitingTextInputFormatter(5),],
                           title: "Room Number",
