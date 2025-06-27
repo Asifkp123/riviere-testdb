@@ -26,7 +26,7 @@ import '../../coupon_book_for_executive.dart';
 
 class ReportDashboard_Screen extends StatelessWidget {
   String userId;
-   ReportDashboard_Screen({super.key,required this.userId});
+  ReportDashboard_Screen({super.key, required this.userId});
 
   @override
   Widget build(BuildContext context) {
@@ -36,69 +36,71 @@ class ReportDashboard_Screen extends StatelessWidget {
     return Column(
       children: [
         Consumer<SalesExecutiveHomeScreenProvider>(
-            builder: (context45,saleExHomePro,child) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  Expanded(
-                    child: Container(
-                      width: width / 1.3,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-                      child: TextFormField(
-                        controller: saleExHomePro.datePickerDashBoardController,
-                        keyboardType: const TextInputType.numberWithOptions(),
-                        style: GoogleFonts.poppins(
-                          textStyle: TextStyle(
-                            fontSize: font14,
-                            color: black0000,
-                          ),
-                        ),
-                        readOnly: true,
-                        decoration: InputDecoration(
-                          hintText: DateFormat('dd-MM-yyyy').format(DateTime.now()),
-                          contentPadding: const EdgeInsets.only(left: 10),
-                          focusedBorder: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          errorBorder: InputBorder.none,
-                          disabledBorder: InputBorder.none,
-                        ),
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT10,
-                  Container(
-                    height: 50,
-                    width: 50,
+            builder: (context45, saleExHomePro, child) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 15.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                Expanded(
+                  child: Container(
+                    width: width / 1.3,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(14),
                       color: whiteFFFF,
                     ),
-                    child: IconButton(
-                      color: black0000,
-                      icon: const Icon(Icons.calendar_month_outlined, color: Colors.black),
-                      onPressed: () {
-                        saleExHomePro.toggleDashBoardContainerVisibility(true);
-                      },
+                    child: TextFormField(
+                      controller: saleExHomePro.datePickerDashBoardController,
+                      keyboardType: const TextInputType.numberWithOptions(),
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          fontSize: font14,
+                          color: black0000,
+                        ),
+                      ),
+                      readOnly: true,
+                      decoration: InputDecoration(
+                        hintText:
+                            DateFormat('dd-MM-yyyy').format(DateTime.now()),
+                        contentPadding: const EdgeInsets.only(left: 10),
+                        focusedBorder: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                      ),
                     ),
                   ),
-                ],
-              ),
-            );
-          }
-        ),
+                ),
+                sizedBoxWT10,
+                Container(
+                  height: 50,
+                  width: 50,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: whiteFFFF,
+                  ),
+                  child: IconButton(
+                    color: black0000,
+                    icon: const Icon(Icons.calendar_month_outlined,
+                        color: Colors.black),
+                    onPressed: () {
+                      saleExHomePro.toggleDashBoardContainerVisibility(true);
+                    },
+                  ),
+                ),
+              ],
+            ),
+          );
+        }),
         sizedBoxHT5,
         Consumer<SalesExecutiveHomeScreenProvider>(
-          builder: (context45,saleExHomePro,child) {
-            return saleExHomePro.isDashBoardContainerVisible?
-              DashBoardContainerDatePicker(userId: userId,)
-                :const SizedBox.shrink();
-          }
-        ),
+            builder: (context45, saleExHomePro, child) {
+          return saleExHomePro.isDashBoardContainerVisible
+              ? DashBoardContainerDatePicker(
+                  userId: userId,
+                )
+              : const SizedBox.shrink();
+        }),
         sizedBoxHT5,
         // Padding(
         //   padding: const EdgeInsets.symmetric(horizontal: 15.0),
@@ -180,15 +182,15 @@ class ReportDashboard_Screen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Consumer<SalesExecutiveProvider>(
-                builder: (context58,salesExPro,child) {
-                  return Text_Widget(
-                    text: '${salesExPro.amountFormat(salesExPro.totalSalesAmount)} AED',
-                    fontSize: font32,
-                    fontweight: wt800,
-                    color: blue3F9D,
-                  );
-                }
-              ),
+                  builder: (context58, salesExPro, child) {
+                return Text_Widget(
+                  text:
+                      '${salesExPro.amountFormat(salesExPro.totalSalesAmount)} AED',
+                  fontSize: font32,
+                  fontweight: wt800,
+                  color: blue3F9D,
+                );
+              }),
               Text_Widget(
                 text: 'Total Sales Amount',
                 fontSize: font14,
@@ -199,44 +201,61 @@ class ReportDashboard_Screen extends StatelessWidget {
           ),
         ),
         Consumer<SalesExecutiveProvider>(
-          builder: (context23,saleExPro,child) {
-            return InkWell(
-              onTap: () {
-                DateTime day=DateTime.now();
-                DateTime firstDate = DateTime(day.year, day.month, day.day);
-                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                saleExPro.fetchSalesByCashOrCard(userId,"CARD",firstDate,endDate);
-              callNext(salesByCardScreen(userId: userId,), context);
-              },
-              child:  Consumer<SalesExecutiveProvider>(
-                  builder: (context58,salesExPro,child) {
-                  return  Container_Widget(
-                      backgroundColor: greenF0CC,
-                      title: 'Sales By Card',
-                      paymentData: '${salesExPro.amountFormat(salesExPro.totalSalesByCardAmount)} AED',
-                      countData: salesExPro.totalCountByCard.toString(),
-                      textColor: green7100);
-                }
-              ),
-            );
-          }
-        ),
+            builder: (context23, saleExPro, child) {
+          return InkWell(
+            onTap: () {
+              DateTime day = DateTime.now();
+              DateTime firstDate = DateTime(day.year, day.month, day.day);
+              DateTime endDate = firstDate
+                  .add(const Duration(hours: 23, seconds: 59, minutes: 59));
+              saleExPro.fetchSalesByCashOrCard(
+                  userId, "CARD", firstDate, endDate);
+              callNext(
+                  salesByCardScreen(
+                    userId: userId,
+                  ),
+                  context);
+            },
+            child: Consumer<SalesExecutiveProvider>(
+                builder: (context58, salesExPro, child) {
+              return Container_Widget(
+                  backgroundColor: greenF0CC,
+                  title: 'Sales By Card',
+                  paymentData:
+                      '${salesExPro.amountFormat(salesExPro.totalSalesByCardAmount)} AED',
+                  countData: salesExPro.totalCountByCard.toString(),
+                  textColor: green7100);
+            }),
+          );
+        }),
 
-        // InkWell(
-        //   onTap: () {
-        //     Navigator.push(
-        //       context,
-        //       MaterialPageRoute(
-        //           builder: (context) => saleByOfflineCouponScreen()),
-        //     );
-        //   },
-        //   child: const Container_Widget(
-        //       backgroundColor: blueE0F4,
-        //       title: 'Sale By Offline Coupon',
-        //       paymentData: '170',
-        //       countData: '20',
-        //       textColor: blue51C2),
-        // ),
+
+        InkWell(
+          onTap: () {
+            SalesExecutiveProvider saleExPro =
+                Provider.of<SalesExecutiveProvider>(context, listen: false);
+            DateTime day = DateTime.now();
+            DateTime firstDate = DateTime(day.year, day.month, day.day);
+            DateTime endDate = firstDate
+                .add(const Duration(hours: 23, seconds: 59, minutes: 59));
+            saleExPro.fetchSalesByCoupen(userId, firstDate, endDate);
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (context) =>  saleByOfflineCouponScreen(userId: userId,)),
+            );
+          },
+          child: Consumer<SalesExecutiveProvider>(
+              builder: (context23, saleExPro, child) {
+            return Container_Widget(
+                backgroundColor: blueE0F4,
+                title: 'Sale By Coupon',
+                paymentData:
+                    '${saleExPro.amountFormat(saleExPro.totalSalesByCouponAmount)} AED',
+                countData: saleExPro.totalCountByCouponCount.toString(),
+                textColor: blue51C2);
+          }),
+        ),
         // InkWell(
         //   onTap: () {
         //     Navigator.push(
@@ -296,29 +315,37 @@ class ReportDashboard_Screen extends StatelessWidget {
         //   ),
         // ),
 
-        Consumer2<SalesExecutiveProvider,SalesExecutiveHomeScreenProvider>(
-            builder: (context58,salesExPro,homePro,child) {
-            return InkWell(
-              onTap: () {
-                // String dateText = homePro.datePickerDashBoardController.text;
-                // DateTime day = DateFormat('dd-MM-yyyy').parse(dateText);
-                DateTime day=DateTime.now();
-                print('${day}Ffffffffffffffffffffffff');
-                DateTime firstDate = DateTime(day.year, day.month, day.day);
-                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                salesExPro.fetchSalesByCashOrCard(userId,"CASH",firstDate,endDate);
-                homePro.datePickerDashBoardController.text=DateFormat('dd-MM-yyyy').format(day);
-                callNext(SalesByCashScreen(userId: userId,from: 'SE',), context);
-              },
-              child:  Container_Widget(
-                  backgroundColor: orangeE6D2,
-                  title: 'Sales By Cash',
-                  paymentData: '${salesExPro.amountFormat(salesExPro.totalSalesByCashAmount)} AED',
-                  countData: salesExPro.totalCountByCash.toString(),
-                  textColor: orange770A),
-            );
-          }
-        ),
+        Consumer2<SalesExecutiveProvider, SalesExecutiveHomeScreenProvider>(
+            builder: (context58, salesExPro, homePro, child) {
+          return InkWell(
+            onTap: () {
+              // String dateText = homePro.datePickerDashBoardController.text;
+              // DateTime day = DateFormat('dd-MM-yyyy').parse(dateText);
+              DateTime day = DateTime.now();
+              print('${day}Ffffffffffffffffffffffff');
+              DateTime firstDate = DateTime(day.year, day.month, day.day);
+              DateTime endDate = firstDate
+                  .add(const Duration(hours: 23, seconds: 59, minutes: 59));
+              salesExPro.fetchSalesByCashOrCard(
+                  userId, "CASH", firstDate, endDate);
+              homePro.datePickerDashBoardController.text =
+                  DateFormat('dd-MM-yyyy').format(day);
+              callNext(
+                  SalesByCashScreen(
+                    userId: userId,
+                    from: 'SE',
+                  ),
+                  context);
+            },
+            child: Container_Widget(
+                backgroundColor: orangeE6D2,
+                title: 'Sales By Cash',
+                paymentData:
+                    '${salesExPro.amountFormat(salesExPro.totalSalesByCashAmount)} AED',
+                countData: salesExPro.totalCountByCash.toString(),
+                textColor: orange770A),
+          );
+        }),
         // Consumer<SalesExecutiveProvider>(
         //     builder: (context58,salesExPro,child) {
         //     return InkWell(
@@ -340,30 +367,35 @@ class ReportDashboard_Screen extends StatelessWidget {
         // ),
 
         Consumer<SaleReportScreenProvider>(
-            builder: (context22,reportPro,child) {
-              return InkWell(
-                onTap:(){
-                  DateTime day = DateTime.now();
-                  DateTime firstDate = DateTime(day.year, day.month, day.day);
-                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                  reportPro.setSalesCorporateDateDefault(day);
-                  reportPro.paymentCorporateCollapse();
-                  reportPro.fetchCorporateReportForSalesman(userId,firstDate,endDate);
-                  callNext(CorporateCustomersScreenSM(userId: userId,), context);
-                },
-                child: Consumer<SalesExecutiveProvider>(
-                    builder: (context22,saleExPro,child) {
-                      return Container_Widget(
-                          backgroundColor:violetCCF0,
-                          title: 'Corporate Customers',
-                          paymentData:"${reportPro.amountFormat(saleExPro.totalSalesByCorporateAmount)}AED",
-                          countData: saleExPro.totalCountByCorporate.toString(),
-                          textColor: violet2E9E);
-                    }
-                ),
-              );
-            }
-        ),
+            builder: (context22, reportPro, child) {
+          return InkWell(
+            onTap: () {
+              DateTime day = DateTime.now();
+              DateTime firstDate = DateTime(day.year, day.month, day.day);
+              DateTime endDate = firstDate
+                  .add(const Duration(hours: 23, seconds: 59, minutes: 59));
+              reportPro.setSalesCorporateDateDefault(day);
+              reportPro.paymentCorporateCollapse();
+              reportPro.fetchCorporateReportForSalesman(
+                  userId, firstDate, endDate);
+              callNext(
+                  CorporateCustomersScreenSM(
+                    userId: userId,
+                  ),
+                  context);
+            },
+            child: Consumer<SalesExecutiveProvider>(
+                builder: (context22, saleExPro, child) {
+              return Container_Widget(
+                  backgroundColor: violetCCF0,
+                  title: 'Corporate Customers',
+                  paymentData:
+                      "${reportPro.amountFormat(saleExPro.totalSalesByCorporateAmount)}AED",
+                  countData: saleExPro.totalCountByCorporate.toString(),
+                  textColor: violet2E9E);
+            }),
+          );
+        }),
 
         Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
@@ -372,15 +404,15 @@ class ReportDashboard_Screen extends StatelessWidget {
           margin: const EdgeInsets.all(17),
           child: Center(
             child: Consumer<SalesExecutiveProvider>(
-                builder: (context58,salesExPro,child) {
-                return Text_Widget(
-                  text: 'Total Cash Payable ${salesExPro.totalSalesByCashAmount} AED ',
-                  fontSize: font14,
-                  fontweight: wt700,
-                  color: blue3F9D,
-                );
-              }
-            ),
+                builder: (context58, salesExPro, child) {
+              return Text_Widget(
+                text:
+                    'Total Cash Payable ${salesExPro.totalSalesByCashAmount} AED ',
+                fontSize: font14,
+                fontweight: wt700,
+                color: blue3F9D,
+              );
+            }),
           ),
         ),
         const SizedBox(
