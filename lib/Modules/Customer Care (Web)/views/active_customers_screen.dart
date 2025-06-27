@@ -85,16 +85,35 @@ class ActiveCustomersScreen extends StatelessWidget {
                                //   ),
                                // ],
                              ),
+                             alignment: Alignment.center,
                              child: TextField(
+                               controller: provider.searchCustomerCtrl,
                                onChanged: (value) {
-                                 provider.searchCustomer(value);
+                                 provider.setSearchQuery(value);
                                },
                                decoration: InputDecoration(
                                  contentPadding: EdgeInsets.symmetric(
                                      horizontal: 27, vertical: 12),
-                                 prefixIcon: const Icon(
-                                   Icons.search,
-                                   color: grey9B9B,
+                                 suffix: InkWell(
+                                   onTap: (){
+
+                                     provider.fetchInitialCustomers();
+                                   },
+                                   child: Container(
+                                     margin: EdgeInsets.only(top: 10),
+                                     width: 35,
+                                     height: 35,
+                                     // padding: EdgeInsets.all(5),
+                                     decoration: BoxDecoration(
+                                       shape: BoxShape.circle,
+                                       color: blue3F9D,
+                                     ),
+                                     alignment: Alignment.center,
+                                     child: const Icon(
+                                       Icons.search,
+                                       color: Colors.white,
+                                     ),
+                                   ),
                                  ),
                                  hintText: 'Search by Name and ID',
                                  hintStyle: TextStyle(
@@ -366,7 +385,8 @@ class ActiveCustomersScreen extends StatelessWidget {
                            const SizedBox(width: 10.0),
                            InkWell(
                              onTap: () {
-                               provider.getFilteredCustomers([]);
+                               // provider.getFilteredCustomers([]);
+                               provider.fetchInitialCustomers();
                              }, //extraProvider.searchAgreements(),
                              child: Container(
                                height: 40,
@@ -400,6 +420,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                                provider.resetFilters();
                                provider.clearDateFilters();
                                provider.resetActiveCusFilter();
+                               provider.refreshCustomers();
                              },
                              child: Container(
                                width: 40,
@@ -955,8 +976,8 @@ class ActiveCustomersScreen extends StatelessWidget {
               fit: FlexFit.tight,
               child: provider.customerList.isEmpty
                   ? const Center(child: Text("No customers found"))
-                  : _buildActiveCustomerTable(provider.getFilteredCustomers(provider.customerList), context),
-                  // : _buildActiveCustomerTable(provider.customerList, context),
+                  // : _buildActiveCustomerTable(provider.getFilteredCustomers(provider.customerList), context),
+                  : _buildActiveCustomerTable(provider.customerList, context),
             ),
             const PaginationForActiveCustomerTaskWidget()
             // Container(
