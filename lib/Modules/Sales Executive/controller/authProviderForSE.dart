@@ -510,7 +510,7 @@ userAuthorizedForSE(phoneNumber, context);
       List<String> staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
       prefs.setString('userName', staffName);
       prefs.setString('userId', staffId);
-      print("id..............."+staffId);
+      print("id...............$staffId");
       prefs.setString('employeeId', staffEmployeeId);
       prefs.setString('phoneNumber', phoneNumber);
       prefs.setString('region', staffRegion);

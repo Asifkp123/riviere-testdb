@@ -406,10 +406,10 @@ print("selected product id  : ${selectProduct!.productId}");
       int loadedProduct = 0;
       int unloadedProduct = 0;
       if (transfer.transferType == "LOADED") {
-        if(selectProduct!.productId=="1747818474929"){
+        if(selectProduct!.productName=="Filled Five Gallon Bottle"){
           loadedProduct = transfer.fiveGallonBottle!;
         }
-        else if(selectProduct!.productId=="1747818651623"){
+        else if(selectProduct!.productName=="Empty Five Gallon Bottle"){
           loadedProduct = transfer.emptyFiveGallonBottle!;
         }
         else{
@@ -444,9 +444,9 @@ print("selected product id  : ${selectProduct!.productId}");
         }
       } else {
 
-        if(selectProduct!.productId=="1747818474929"){
+        if(selectProduct!.productName=="Filled Five Gallon Bottle"){
           unloadedProduct = transfer.fiveGallonBottle!;
-        }else if(selectProduct!.productId=="1747818651623"){
+        }else if(selectProduct!.productName=="Empty Five Gallon Bottle"){
           unloadedProduct = transfer.emptyFiveGallonBottle!;
         }
         else{
