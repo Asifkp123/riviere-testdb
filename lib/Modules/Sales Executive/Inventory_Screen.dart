@@ -599,6 +599,7 @@ print("unloadedProduct product : $unloadedProduct");
             salesExPro.filterTransfersReportList,
               productType, salesExPro.selectedProduct,context
           );
+
           return salesExPro.filterTransfersReportList.isNotEmpty?
             DataTable(
             dividerThickness: 0,
