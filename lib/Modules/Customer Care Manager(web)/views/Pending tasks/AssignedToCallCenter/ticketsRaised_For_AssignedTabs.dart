@@ -640,569 +640,241 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                   ),
                   sizedBoxHT20,
                   Flexible(
-                    fit: FlexFit.tight,
-                    child: Container(
-                      height: height / 1.2,
-                      // width: width,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        color: Colors.white,
-                      ),
-                      child: Column(
-                        children: [
-                          Flexible(
-                            fit: FlexFit.tight,
-                            child: Consumer<PendingTasksProvider>(
-                                builder: (context, val, child) {
-                                  return SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Container(
-                                          decoration: BoxDecoration(
-                                            color: tableblue,
-                                            borderRadius: BorderRadius.circular(8),
-                                          ),
-                                          height: 54,
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.start,
-                                            children: [
-                                              SizedBox(
-                                                width: width / 19,
-                                                child: Text(
-                                                  "SL.No",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 8,
-                                                child: Text(
-                                                  "Region",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 9,
-                                                child: Text(
-                                                  "Route",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 9,
-                                                child: Text(
-                                                  "Agent Name",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 7,
-                                                child: Text(
-                                                  "Customer type",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 10,
-                                                child: Text(
-                                                  "Customer Name",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 9,
-                                                child: Text(
-                                                  "Customer ID",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 9,
-                                                child: Text(
-                                                  "Mobile Number",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 9.5,
-                                                child: Text(
-                                                  "Service Day",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 9.5,
-                                                child: Text(
-                                                  "Building Name",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 9,
-                                                child: Text(
-                                                  "Floor Number",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 8,
-                                                child: Text(
-                                                  "Room Number",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 9,
-                                                child: Text(
-                                                  "Ticket Raised Date",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 7,
-                                                child: Text(
-                                                  "Ticket Raised Time",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 9,
-                                                child: Text(
-                                                  "Customer Message",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 9,
-                                                child: Text(
-                                                  "Complaint Category",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 9,
-                                                child: Text(
-                                                  "Complaint Type",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 9,
-                                                child: Text(
-                                                  "Category of Issue",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 8.5,
-                                                child: Text(
-                                                  "Complaint Brief",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 10,
-                                                child: Text(
-                                                  "Assigned to",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 10,
-                                                child: Text(
-                                                  "",
-                                                  style: GoogleFonts.poppins(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: width / 120,
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(
-                                                width: width / 9,
-                                                child: Row(
-                                                  mainAxisAlignment: MainAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      "Status",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(width: 8),
-                                                    Image.asset("assets/images/sort icon.png", scale: height / 125),
-                                                  ],
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),                                      Flexible(
-                                          fit: FlexFit.tight,
-                                          child: SingleChildScrollView(
-                                              scrollDirection: Axis.vertical,
-                                              child: Consumer<PendingTasksProvider>(
-                                                  builder: (context, tValue, _) {
-                                                    if (tValue.isLoadingFetchpendingTask) {
-                                                      return Container(
-                                                        height: height / 2,
-                                                        width: width,
-                                                        alignment: Alignment.center,
-                                                        child: const Column(
-                                                          mainAxisAlignment: MainAxisAlignment.center,
-                                                          children: [
-                                                            Center(
-                                                              child: CircularProgressIndicator(color: Colors.blue,),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      );
-                                                    }
-                                                    else if (tValue.pendingTaskList.isEmpty) {
-                                                      return Container(
-                                                        height: height / 2,
-                                                        width: width,
-                                                        alignment: Alignment.center,
-                                                        child: Column(
-                                                          mainAxisAlignment: MainAxisAlignment.center,
-                                                          children: [
-                                                            Text(
-                                                              "No records found",
-                                                              style: GoogleFonts.poppins(
-                                                                color: Colors.black54,
-                                                                fontWeight: FontWeight.w500,
-                                                                fontSize: width / 80,
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      );
-                                                    } else {
-                                                      return Table(
-                                                        columnWidths: {
-                                                          0: FixedColumnWidth(width / 19),
-                                                          1: FixedColumnWidth(width / 8),
-                                                          2: FixedColumnWidth(width / 9),
-                                                          3: FixedColumnWidth(width / 9),
-                                                          4: FixedColumnWidth(width / 7),
-                                                          5: FixedColumnWidth(width / 10),
-                                                          6: FixedColumnWidth(width / 9),
-                                                          7: FixedColumnWidth(width / 9),
-                                                          8: FixedColumnWidth(width / 9.5),
-                                                          9:FixedColumnWidth(width/9.5),
-                                                          10:FixedColumnWidth(width/9),
-                                                          11:FixedColumnWidth(width/8),
-                                                          12:FixedColumnWidth(width/9),
-                                                          12:FixedColumnWidth(width/9),
-                                                          13:FixedColumnWidth(width/7),
-                                                          14:FixedColumnWidth(width/9),
-                                                          15:FixedColumnWidth(width/8.5),
-                                                          16:FixedColumnWidth(width/8.5),
-                                                          17:FixedColumnWidth(width/8.5),
-                                                          // 16:FixedColumnWidth(width/9),
-                                                          18:FixedColumnWidth(width/10),
-                                                          19:FixedColumnWidth(width/10),
-                                                          19:FixedColumnWidth(width/10),
-                                                          20:FixedColumnWidth(width/9),
-                                                          21:FixedColumnWidth(width/10),
+                  fit: FlexFit.tight,
+              child: Container(
+              height: height / 1.2,
+              decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              color: Colors.white,
+              ),
+              child: Column(
+              children: [
+              Flexible(
+              fit: FlexFit.tight,
+              child: Consumer<PendingTasksProvider>(
+              builder: (context, val, child) {
+              return Row(
+              children: [
+              // Scrollable content area
+              Expanded(
+              child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+              // Header row (without status column)
+              Container(
+              decoration: BoxDecoration(
+              color: tableblue,
+              borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(8),
+              bottomLeft: Radius.circular(0),
+              ),
+              ),
+              height: 54,
+              child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+              _buildHeaderCell("SL.No", width / 19, width),
+              _buildHeaderCell("Region", width / 8, width),
+              _buildHeaderCell("Route", width / 9, width),
+              _buildHeaderCell("Agent Name", width / 9, width),
+              _buildHeaderCell("Customer type", width / 7, width),
+              _buildHeaderCell("Customer Name", width / 10, width),
+              _buildHeaderCell("Customer ID", width / 9, width),
+              _buildHeaderCell("Mobile Number", width / 9, width),
+              _buildHeaderCell("Service Day", width / 9.5, width),
+              _buildHeaderCell("Building Name", width / 9.5, width),
+              _buildHeaderCell("Floor Number", width / 9, width),
+              _buildHeaderCell("Room Number", width / 8, width),
+              _buildHeaderCell("Ticket Raised Date", width / 9, width),
+              _buildHeaderCell("Ticket Raised Time", width / 7, width),
+              _buildHeaderCell("Customer Message", width / 9, width),
+              _buildHeaderCell("Complaint Category", width / 9, width),
+              _buildHeaderCell("Complaint Type", width / 9, width),
+              _buildHeaderCell("Category of Issue", width / 9, width),
+              _buildHeaderCell("Complaint Brief", width / 8.5, width),
+              _buildHeaderCell("Assigned to", width / 10, width),
+              _buildHeaderCell("", width / 10, width), // Edit column
+              ],
+              ),
+              ),
+              // Data rows (without status column)
+              Expanded(
+              child: SingleChildScrollView(
+              scrollDirection: Axis.vertical,
+              child: Consumer<PendingTasksProvider>(
+              builder: (context, tValue, _) {
+              if (tValue.isLoadingFetchpendingTask) {
+              return Container(
+              height: height / 2,
+              width: width,
+              alignment: Alignment.center,
+              child: const Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+              Center(
+              child: CircularProgressIndicator(color: Colors.blue),
+              ),
+              ],
+              ),
+              );
+              } else if (tValue.pendingTaskList.isEmpty) {
+              return Container(
+              height: height / 2,
+              width: width,
+              alignment: Alignment.center,
+              child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+              Text(
+              "No records found",
+              style: GoogleFonts.poppins(
+              color: Colors.black54,
+              fontWeight: FontWeight.w500,
+              fontSize: width / 80,
+              ),
+              ),
+              ],
+              ),
+              );
+              } else {
+              return Column(
+              children: List.generate(tValue.pendingTaskList.length, (index) {
+              var activity = tValue.pendingTaskList[index];
+              Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+              return Container(
+              decoration: BoxDecoration(color: colorRow),
+              height: height / 15,
+              child: Row(
+              children: [
+              _buildDataCell((activity.sl).toString(), width / 19, width, height),
+              _buildDataCell(activity.customerRegion, width / 8, width, height),
+              _buildDataCell(activity.customerRoute, width / 9, width, height),
+              _buildDataCell(activity.agentName, width / 9, width, height),
+              _buildDataCell(activity.customerCategory, width / 7, width, height),
+              _buildDataCell(activity.customerName, width / 10, width, height),
+              _buildDataCell(activity.customerId, width / 9, width, height),
+              _buildDataCell(
+              activity.customerPhoneNumber != null && activity.customerPhoneNumber.isNotEmpty
+              ? "+ ${activity.customerPhoneNumber[0]}"
+                  : "",
+              width / 9, width, height
+              ),
+              _buildDataCell(activity.deliveryDay, width / 9.5, width, height),
+              _buildDataCell(activity.customerBuildingName, width / 9.5, width, height),
+              _buildDataCell(activity.customerFloorNo, width / 9, width, height),
+              _buildDataCell(activity.customerRoomNo, width / 8, width, height),
+              _buildDataCell(activity.date, width / 9, width, height),
+              _buildDataCell(activity.time, width / 7, width, height),
+              _buildDataCell(activity.customerMessage, width / 9, width, height),
+              _buildDataCell(activity.mainIssue, width / 9, width, height),
+              _buildDataCell(activity.subIssue, width / 9, width, height),
+              _buildDataCell(
+              activity.subDetailIssue.isNotEmpty ? activity.subDetailIssue : "-----------",
+              width / 9, width, height
+              ),
+              _buildDataCell(activity.complaintBrief, width / 8.5, width, height),
+              _buildDataCell(activity.assignedTo, width / 10, width, height),
+              // Edit button
+              _buildEditCell(activity, width, height, context),
+              ],
+              ),
+              );
+              }),
+              );
+              }
+              }
+              ),
+              ),
+              ),
+              ],
+              ),
+              ),
+              ),
+              // Fixed Status Column
+              Container(
+              width: width / 9,
+              decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border(
+              left: BorderSide(color: Colors.grey.shade300, width: 1),
+              ),
+              ),
+              child: Column(
+              children: [
+              // Status Header
+              Container(
+              height: 54,
+              decoration: BoxDecoration(
+              color: tableblue,
+              borderRadius: const BorderRadius.only(
+              topRight: Radius.circular(8),
+              ),
+              ),
+              child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+              Text(
+              "Status",
+              style: GoogleFonts.poppins(
+              color: Colors.black,
+              fontWeight: FontWeight.w500,
+              fontSize: width / 120,
+              ),
+              ),
+              const SizedBox(width: 8),
+              Image.asset("assets/images/sort icon.png", scale: height / 125),
+              ],
+              ),
+              ),
+              // Status Data
+              Expanded(
+              child: SingleChildScrollView(
+              scrollDirection: Axis.vertical,
+              child: Consumer<PendingTasksProvider>(
+              builder: (context, tValue, _) {
+              if (tValue.isLoadingFetchpendingTask) {
+              return Container(
+              height: height / 2,
+              alignment: Alignment.center,
+              child: const SizedBox.shrink(),
+              );
+              } else if (tValue.pendingTaskList.isEmpty) {
+              return Container(
+              height: height / 2,
+              alignment: Alignment.center,
+              child: const SizedBox.shrink(),
+              );
+              } else {
+              return Column(
+              children: List.generate(tValue.pendingTaskList.length, (index) {
+              var activity = tValue.pendingTaskList[index];
+              Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+              return _buildStatusCell(activity, width, height, context, colorRow);
+              }),
+              );
+              }
+              }
+              ),
+              ),
+              ),
+              ],
+              ),
+              ),
+              ],
+              );
+              }
+              ),
+              ),
+              // Pagination
+              PaginationForPendingTaskWidget(callType: "TICKET")
+              ],
+              ),
+              ),
+              ),
 
-                                                        },
-                                                        children:List.generate(tValue.pendingTaskList.length, (index) {
-                                                          var activity=tValue.pendingTaskList[index];
-                                                          Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-                                                          return TableRow(
-                                                            decoration: BoxDecoration(
-                                                              color: colorRow,
-                                                            ),
-                                                            children: [
-                                                              tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
-                                                              tableCellText(activity.customerRegion, width, height),
-                                                              tableCellText(activity.customerRoute, width, height),
-                                                              tableCellText(activity. agentName, width, height),
-                                                              tableCellText(activity.customerCategory, width, height),
-                                                              tableCellText(activity.customerName, width, height),
-                                                              tableCellText(activity.customerId, width, height),
-                                                              tableCellText(activity.customerPhoneNumber != null && activity.customerPhoneNumber.isNotEmpty ? "+ ${activity.customerPhoneNumber[0]}" : "", width, height),                                                 tableCellText(activity.deliveryDay, width, height),
-                                                              tableCellText(activity.customerBuildingName, width, height),
-                                                              tableCellText(activity.customerFloorNo, width, height),
-                                                              tableCellText(activity.customerRoomNo, width, height),
-                                                              tableCellText(activity.date, width, height),
-                                                              tableCellText(activity.time, width, height),
-                                                              tableCellText(activity.customerMessage, width, height),
-                                                              tableCellText(activity.mainIssue, width, height),
-                                                              tableCellText(activity.subIssue, width, height),
-                                                              tableCellText(activity.subDetailIssue.isNotEmpty?activity.subDetailIssue:"-----------", width, height),
-                                                              tableCellText(activity.complaintBrief, width, height),
-                                                              // tableCellText("-----------", width, height),
-                                                              tableCellText(activity.assignedTo, width, height),
-                                                              ///edit
-                                                              TableCell(
-                                                                child: Consumer<CustomerCareWebMainProvider>(
-                                                                    builder: (context,provider1,child) {
-                                                                      return InkWell(
-                                                                        onTap: () {
-                                                                          print("wdsaasdadsadsasd");
-                                                                          // print(activity.photo);
-                                                                          // print(provider1.selectedTicetImage);
-
-                                                                          provider1 .initializeTicketData(
-                                                                              mainIssue: activity.mainIssue,
-                                                                              subIssue: activity.subIssue,
-                                                                              subDetailsIssue: activity.subDetailIssue,
-
-                                                                              briefComplaint: activity.complaintBrief,
-                                                                              customerMessage: activity.customerMessage,
-                                                                              assignedTo: activity.assignedTo,
-                                                                              photo: activity.photo
-
-
-                                                                          );
-
-                                                                          showDialog(
-                                                                            context: context,
-                                                                            builder: (context) {
-
-                                                                              print("Customer issue+${activity .mainIssue}");
-                                                                              print("Customer issue+${activity .subIssue}");
-                                                                              print("Customer issue+${activity .subDetailIssue}");
-                                                                              print("Assigned to+${activity .assignedTo}");
-                                                                              return raise_a_ticket(
-                                                                                id: activity.id,
-                                                                                customerMessage: activity.customerMessage,
-                                                                                mainIssue: activity.mainIssue,
-                                                                                subIssue: activity.subIssue,
-                                                                                subDetailsIssue: activity.subDetailIssue,
-
-                                                                                briefComplaint: activity.complaintBrief,
-                                                                                assignedTo: activity.assignedTo,
-                                                                                // from: "edit",
-
-                                                                              );
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                        child: Container(
-                                                                          alignment: Alignment.centerLeft,
-                                                                          height: height / 15,
-                                                                          child: Container(
-                                                                            width: width/18,
-                                                                            height: height/26,
-                                                                            decoration: BoxDecoration(
-                                                                              color: Colors.blueAccent,
-                                                                              borderRadius: BorderRadius.circular(8),
-                                                                            ),
-                                                                            child: Center(
-                                                                                child: Text_Widget(text: "Edit", fontSize: width/ 135,color: Colors.white,)
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                      );
-                                                                    }
-                                                                ),
-                                                              ),
-                                                              ///status
-                                                              TableCell(
-                                                                child: Consumer<CustomerCareWebMainProvider>(
-                                                                  builder: (context, value, child) {
-                                                                    return Container(
-                                                                      alignment: Alignment.centerLeft,
-                                                                      height: height / 15,
-                                                                      child: Container(
-                                                                        width: width / 10,
-                                                                        height: height / 26,
-                                                                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                                                                        decoration: BoxDecoration(
-                                                                          color: activity.customerStatus.toUpperCase() == "COMPLETED"
-                                                                              ? Colors.green.shade100
-                                                                              : Colors.red.shade100,
-                                                                          borderRadius: BorderRadius.circular(12),
-                                                                          // border: Border.all(
-                                                                          //   color: activity.customerStatus.toUpperCase() == "COMPLETED"
-                                                                          //       ? Colors.green
-                                                                          //       : Colors.red,
-                                                                          //   width: 1,
-                                                                          // ),
-                                                                        ),
-                                                                        child: DropdownButtonHideUnderline(
-                                                                          child: StatefulBuilder(
-                                                                            builder: (context, setState) {
-                                                                              String selectedStatus = activity.customerStatus == "-" ? "PENDING" : activity.customerStatus.toUpperCase();
-
-                                                                              return DropdownButton<String>(
-                                                                                value: selectedStatus,
-                                                                                icon: const Icon(Icons.arrow_drop_down),
-                                                                                items: ["PENDING", "COMPLETED"].map((String value) {
-                                                                                  return DropdownMenuItem<String>(
-                                                                                    value: value,
-                                                                                    child: Text(
-                                                                                      value,
-                                                                                      style: TextStyle(
-                                                                                        fontSize: width / 135,
-                                                                                        fontWeight: FontWeight.w500,
-                                                                                      ),
-                                                                                    ),
-                                                                                  );
-                                                                                }).toList(),
-                                                                                onChanged: (newValue) {
-                                                                                  if (newValue != null && newValue != selectedStatus) {
-                                                                                    showDialog(
-                                                                                      context: context,
-                                                                                      builder: (context) => AlertDialog(
-                                                                                        title: const Text("Confirm Status Change"),
-                                                                                        content: Text("Change status to \"$newValue\"?"),
-                                                                                        actions: [
-                                                                                          TextButton(
-                                                                                            onPressed: () => Navigator.pop(context),
-                                                                                            child: const Text("Cancel"),
-                                                                                          ),
-                                                                                          TextButton(
-                                                                                            onPressed: () {
-                                                                                              setState(() {
-                                                                                                selectedStatus = newValue;
-                                                                                                activity.customerStatus = newValue;
-                                                                                                value.updateCustomerCareTicketStatus(
-                                                                                                  activity.id,
-                                                                                                  newValue,
-                                                                                                );
-                                                                                              });
-                                                                                              ScaffoldMessenger.of(context).showSnackBar(
-                                                                                                SnackBar(
-                                                                                                  content: const Text('Status changed successfully'),
-                                                                                                  duration: const Duration(seconds: 2),
-                                                                                                  backgroundColor: Colors.green,
-                                                                                                  behavior: SnackBarBehavior.floating,
-                                                                                                ),
-                                                                                              );
-                                                                                              Navigator.pop(context);
-                                                                                            },
-                                                                                            child: const Text("Confirm"),
-                                                                                          ),
-                                                                                        ],
-                                                                                      ),
-                                                                                    );
-                                                                                  }
-                                                                                },
-                                                                              );
-                                                                            },
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    );
-                                                                  },
-                                                                ),
-                                                              ),
-
-                                                            ],
-                                                          );
-                                                        }),
-
-                                                      );
-                                                    }
-
-
-
-
-                                                  })),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                }
-                            ),
-                          ),
-
-                          ///pagination
-
-
-                          PaginationForPendingTaskWidget(callType: "TICKET")
-
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+              ],
               );
 
 
@@ -1232,4 +904,189 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
       ),
     );
   }
+}
+Widget _buildHeaderCell(String text, double width, double screenWidth) {
+  return SizedBox(
+    width: width,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      child: Text(
+        text,
+        style: GoogleFonts.poppins(
+          color: Colors.black,
+          fontWeight: FontWeight.w500,
+          fontSize: screenWidth / 120,
+        ),
+      ),
+    ),
+  );
+}
+
+// Helper method for data cells
+Widget _buildDataCell(String text, double width, double screenWidth, double screenHeight) {
+  return SizedBox(
+    width: width,
+    height: screenHeight / 15,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          text,
+          style: GoogleFonts.poppins(
+            color: Colors.black87,
+            fontWeight: FontWeight.w400,
+            fontSize: screenWidth / 125,
+          ),
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    ),
+  );
+}
+
+// Helper method for edit cell
+Widget _buildEditCell(dynamic activity, double width, double height, BuildContext context) {
+  return SizedBox(
+    width: width / 10,
+    height: height / 15,
+    child: Consumer<CustomerCareWebMainProvider>(
+        builder: (context, provider1, child) {
+          return InkWell(
+            onTap: () {
+              provider1.initializeTicketData(
+                  mainIssue: activity.mainIssue,
+                  subIssue: activity.subIssue,
+                  subDetailsIssue: activity.subDetailIssue,
+                  briefComplaint: activity.complaintBrief,
+                  customerMessage: activity.customerMessage,
+                  assignedTo: activity.assignedTo,
+                  photo: activity.photo
+              );
+
+              showDialog(
+                context: context,
+                builder: (context) {
+                  return raise_a_ticket(
+                    id: activity.id,
+                    customerMessage: activity.customerMessage,
+                    mainIssue: activity.mainIssue,
+                    subIssue: activity.subIssue,
+                    subDetailsIssue: activity.subDetailIssue,
+                    briefComplaint: activity.complaintBrief,
+                    assignedTo: activity.assignedTo,
+                  );
+                },
+              );
+            },
+            child: Center(
+              child: Container(
+                width: width / 18,
+                height: height / 26,
+                decoration: BoxDecoration(
+                  color: Colors.blueAccent,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Center(
+                    child: Text_Widget(
+                      text: "Edit",
+                      fontSize: width / 135,
+                      color: Colors.white,
+                    )
+                ),
+              ),
+            ),
+          );
+        }
+    ),
+  );
+}
+
+// Helper method for status cell
+Widget _buildStatusCell(dynamic activity, double width, double height, BuildContext context, Color colorRow) {
+  return Container(
+    height: height / 15,
+    decoration: BoxDecoration(color: colorRow),
+    child: Consumer<CustomerCareWebMainProvider>(
+      builder: (context, value, child) {
+        return Center(
+          child: Container(
+            width: width / 12,
+            height: height / 26,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              color: activity.customerStatus.toUpperCase() == "COMPLETED"
+                  ? Colors.green.shade100
+                  : Colors.red.shade100,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: StatefulBuilder(
+                builder: (context, setState) {
+                  String selectedStatus = activity.customerStatus == "-" ? "PENDING" : activity.customerStatus.toUpperCase();
+
+                  return DropdownButton<String>(
+                    value: selectedStatus,
+                    icon: const Icon(Icons.arrow_drop_down, size: 16),
+                    isExpanded: true,
+                    items: ["PENDING", "COMPLETED"].map((String value) {
+                      return DropdownMenuItem<String>(
+                        value: value,
+                        child: Text(
+                          value,
+                          style: TextStyle(
+                            fontSize: width / 145,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                    onChanged: (newValue) {
+                      if (newValue != null && newValue != selectedStatus) {
+                        showDialog(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: const Text("Confirm Status Change"),
+                            content: Text("Change status to \"$newValue\"?"),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: const Text("Cancel"),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  setState(() {
+                                    selectedStatus = newValue;
+                                    activity.customerStatus = newValue;
+                                    value.updateCustomerCareTicketStatus(
+                                      activity.id,
+                                      newValue,
+                                    );
+                                  });
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Status changed successfully'),
+                                      duration: Duration(seconds: 2),
+                                      backgroundColor: Colors.green,
+                                      behavior: SnackBarBehavior.floating,
+                                    ),
+                                  );
+                                  Navigator.pop(context);
+                                },
+                                child: const Text("Confirm"),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
+                    },
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+  );
 }
