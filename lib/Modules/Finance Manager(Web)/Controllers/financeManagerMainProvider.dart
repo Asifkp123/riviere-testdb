@@ -10,10 +10,10 @@ import '../../Head Cashier/model/CorpurateCustomerListModel.dart';
 import '../../Head Cashier/model/modelClass.dart';
 import '../model/modelClass.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:universal_html/html.dart' as html;
+// import 'package:universal_html/html.dart' as html;
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as excel;
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'dart:html' as html;
+// import 'dart:html' as html;
 class FinanaceManagerMainProvider with ChangeNotifier {
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -951,39 +951,40 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final List<int> bytes = workbook.saveAsStream();
       workbook.dispose();
 
-      if (kIsWeb) {
-        // For web platform
-        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        try {
-          final anchor = html.document.createElement('a') as html.AnchorElement
-            ..href = url
-            ..style.display = 'none'
-            ..download = "finance_manager_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx";
-
-          html.document.body?.append(anchor);
-          anchor.click();
-          anchor.remove();
-        } catch (e) {
-          print('Download approach 1 failed: $e');
-          html.window.open(url, "_blank");
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("Excel file opened in new tab. Please save it manually."),
-              duration: Duration(seconds: 5),
-            ),
-          );
-        }
-
-        Future.delayed(Duration(seconds: 5), () {
-          html.Url.revokeObjectUrl(url);
-        });
-      } else {
-        // Handle non-web platforms if needed
-        // You can implement file_saver package for mobile platforms
-      }
+      // if (kIsWeb) {
+      //   // For web platform
+      //   final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //
+      //   try {
+      //     final anchor = html.document.createElement('a') as html.AnchorElement
+      //       ..href = url
+      //       ..style.display = 'none'
+      //       ..download = "finance_manager_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx";
+      //
+      //     html.document.body?.append(anchor);
+      //     anchor.click();
+      //     anchor.remove();
+      //   } catch (e) {
+      //     print('Download approach 1 failed: $e');
+      //     html.window.open(url, "_blank");
+      //
+      //     ScaffoldMessenger.of(context).showSnackBar(
+      //       SnackBar(
+      //         content: Text("Excel file opened in new tab. Please save it manually."),
+      //         duration: Duration(seconds: 5),
+      //       ),
+      //     );
+      //   }
+      //
+      //   Future.delayed(Duration(seconds: 5), () {
+      //     html.Url.revokeObjectUrl(url);
+      //   });
+      // }
+      // else {
+      //   // Handle non-web platforms if needed
+      //   // You can implement file_saver package for mobile platforms
+      // }
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -1322,37 +1323,37 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
     try {
       final bytes = await pdf.save();
-      if (kIsWeb) {
-        final blob = html.Blob([bytes], 'application/pdf');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        try {
-          final anchor = html.document.createElement('a') as html.AnchorElement
-            ..href = url
-            ..style.display = 'none'
-            ..download = "finance_manager_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf";
-
-          html.document.body?.append(anchor);
-          anchor.click();
-          anchor.remove();
-        } catch (e) {
-          print('Download approach 1 failed: $e');
-          html.window.open(url, "_blank");
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("PDF opened in new tab. Please save it manually."),
-              duration: Duration(seconds: 5),
-            ),
-          );
-        }
-
-        Future.delayed(Duration(seconds: 5), () {
-          html.Url.revokeObjectUrl(url);
-        });
-      } else {
-
-      }
+      // if (kIsWeb) {
+      //   final blob = html.Blob([bytes], 'application/pdf');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //
+      //   try {
+      //     final anchor = html.document.createElement('a') as html.AnchorElement
+      //       ..href = url
+      //       ..style.display = 'none'
+      //       ..download = "finance_manager_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf";
+      //
+      //     html.document.body?.append(anchor);
+      //     anchor.click();
+      //     anchor.remove();
+      //   } catch (e) {
+      //     print('Download approach 1 failed: $e');
+      //     html.window.open(url, "_blank");
+      //
+      //     ScaffoldMessenger.of(context).showSnackBar(
+      //       SnackBar(
+      //         content: Text("PDF opened in new tab. Please save it manually."),
+      //         duration: Duration(seconds: 5),
+      //       ),
+      //     );
+      //   }
+      //
+      //   Future.delayed(Duration(seconds: 5), () {
+      //     html.Url.revokeObjectUrl(url);
+      //   });
+      // } else {
+      //
+      // }
     } catch (e) {
       print('Error generating PDF: $e');
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1783,35 +1784,35 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       );
 
       final bytes = await pdf.save();
-      if (kIsWeb) {
-        final blob = html.Blob([bytes], 'application/pdf');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        try {
-          final anchor = html.document.createElement('a') as html.AnchorElement
-            ..href = url
-            ..style.display = 'none'
-            ..download = "route_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf";
-
-          html.document.body?.append(anchor);
-          anchor.click();
-          anchor.remove();
-        } catch (e) {
-          print('Download approach 1 failed: $e');
-          html.window.open(url, "_blank");
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("PDF opened in a new tab. Please save manually."),
-              duration: Duration(seconds: 5),
-            ),
-          );
-        }
-
-        Future.delayed(Duration(seconds: 5), () {
-          html.Url.revokeObjectUrl(url);
-        });
-      }
+      // if (kIsWeb) {
+      //   final blob = html.Blob([bytes], 'application/pdf');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //
+      //   try {
+      //     final anchor = html.document.createElement('a') as html.AnchorElement
+      //       ..href = url
+      //       ..style.display = 'none'
+      //       ..download = "route_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf";
+      //
+      //     html.document.body?.append(anchor);
+      //     anchor.click();
+      //     anchor.remove();
+      //   } catch (e) {
+      //     print('Download approach 1 failed: $e');
+      //     html.window.open(url, "_blank");
+      //
+      //     ScaffoldMessenger.of(context).showSnackBar(
+      //       SnackBar(
+      //         content: Text("PDF opened in a new tab. Please save manually."),
+      //         duration: Duration(seconds: 5),
+      //       ),
+      //     );
+      //   }
+      //
+      //   Future.delayed(Duration(seconds: 5), () {
+      //     html.Url.revokeObjectUrl(url);
+      //   });
+      // }
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -1993,35 +1994,35 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final List<int> bytes = workbook.saveAsStream();
       workbook.dispose();
 
-      if (kIsWeb) {
-        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        try {
-          final anchor = html.document.createElement('a') as html.AnchorElement
-            ..href = url
-            ..style.display = 'none'
-            ..download = "route_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx";
-
-          html.document.body?.append(anchor);
-          anchor.click();
-          anchor.remove();
-        } catch (e) {
-          print('Download approach 1 failed: $e');
-          html.window.open(url, "_blank");
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("Excel file opened in a new tab. Please save manually."),
-              duration: Duration(seconds: 5),
-            ),
-          );
-        }
-
-        Future.delayed(Duration(seconds: 5), () {
-          html.Url.revokeObjectUrl(url);
-        });
-      }
+      // if (kIsWeb) {
+      //   final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //
+      //   try {
+      //     final anchor = html.document.createElement('a') as html.AnchorElement
+      //       ..href = url
+      //       ..style.display = 'none'
+      //       ..download = "route_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx";
+      //
+      //     html.document.body?.append(anchor);
+      //     anchor.click();
+      //     anchor.remove();
+      //   } catch (e) {
+      //     print('Download approach 1 failed: $e');
+      //     html.window.open(url, "_blank");
+      //
+      //     ScaffoldMessenger.of(context).showSnackBar(
+      //       SnackBar(
+      //         content: Text("Excel file opened in a new tab. Please save manually."),
+      //         duration: Duration(seconds: 5),
+      //       ),
+      //     );
+      //   }
+      //
+      //   Future.delayed(Duration(seconds: 5), () {
+      //     html.Url.revokeObjectUrl(url);
+      //   });
+      // }
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -2303,35 +2304,35 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       );
 
       final bytes = await pdf.save();
-      if (kIsWeb) {
-        final blob = html.Blob([bytes], 'application/pdf');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        try {
-          final anchor = html.document.createElement('a') as html.AnchorElement
-            ..href = url
-            ..style.display = 'none'
-            ..download = "settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf";
-
-          html.document.body?.append(anchor);
-          anchor.click();
-          anchor.remove();
-        } catch (e) {
-          print('Download approach 1 failed: $e');
-          html.window.open(url, "_blank");
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("PDF opened in a new tab. Please save manually."),
-              duration: Duration(seconds: 5),
-            ),
-          );
-        }
-
-        Future.delayed(Duration(seconds: 5), () {
-          html.Url.revokeObjectUrl(url);
-        });
-      }
+      // if (kIsWeb) {
+      //   final blob = html.Blob([bytes], 'application/pdf');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //
+      //   try {
+      //     final anchor = html.document.createElement('a') as html.AnchorElement
+      //       ..href = url
+      //       ..style.display = 'none'
+      //       ..download = "settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf";
+      //
+      //     html.document.body?.append(anchor);
+      //     anchor.click();
+      //     anchor.remove();
+      //   } catch (e) {
+      //     print('Download approach 1 failed: $e');
+      //     html.window.open(url, "_blank");
+      //
+      //     ScaffoldMessenger.of(context).showSnackBar(
+      //       SnackBar(
+      //         content: Text("PDF opened in a new tab. Please save manually."),
+      //         duration: Duration(seconds: 5),
+      //       ),
+      //     );
+      //   }
+      //
+      //   Future.delayed(Duration(seconds: 5), () {
+      //     html.Url.revokeObjectUrl(url);
+      //   });
+      // }
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -2508,35 +2509,35 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final List<int> bytes = workbook.saveAsStream();
       workbook.dispose();
 
-      if (kIsWeb) {
-        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        try {
-          final anchor = html.document.createElement('a') as html.AnchorElement
-            ..href = url
-            ..style.display = 'none'
-            ..download = "settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx";
-
-          html.document.body?.append(anchor);
-          anchor.click();
-          anchor.remove();
-        } catch (e) {
-          print('Download approach 1 failed: $e');
-          html.window.open(url, "_blank");
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("Excel file opened in a new tab. Please save manually."),
-              duration: Duration(seconds: 5),
-            ),
-          );
-        }
-
-        Future.delayed(Duration(seconds: 5), () {
-          html.Url.revokeObjectUrl(url);
-        });
-      }
+      // if (kIsWeb) {
+      //   final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //
+      //   try {
+      //     final anchor = html.document.createElement('a') as html.AnchorElement
+      //       ..href = url
+      //       ..style.display = 'none'
+      //       ..download = "settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx";
+      //
+      //     html.document.body?.append(anchor);
+      //     anchor.click();
+      //     anchor.remove();
+      //   } catch (e) {
+      //     print('Download approach 1 failed: $e');
+      //     html.window.open(url, "_blank");
+      //
+      //     ScaffoldMessenger.of(context).showSnackBar(
+      //       SnackBar(
+      //         content: Text("Excel file opened in a new tab. Please save manually."),
+      //         duration: Duration(seconds: 5),
+      //       ),
+      //     );
+      //   }
+      //
+      //   Future.delayed(Duration(seconds: 5), () {
+      //     html.Url.revokeObjectUrl(url);
+      //   });
+      // }
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -2936,35 +2937,35 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       );
 
       final bytes = await pdf.save();
-      if (kIsWeb) {
-        final blob = html.Blob([bytes], 'application/pdf');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        try {
-          final anchor = html.document.createElement('a') as html.AnchorElement
-            ..href = url
-            ..style.display = 'none'
-            ..download = "credit_settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf";
-
-          html.document.body?.append(anchor);
-          anchor.click();
-          anchor.remove();
-        } catch (e) {
-          print('Download approach 1 failed: $e');
-          html.window.open(url, "_blank");
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("PDF opened in a new tab. Please save manually."),
-              duration: Duration(seconds: 5),
-            ),
-          );
-        }
-
-        Future.delayed(Duration(seconds: 5), () {
-          html.Url.revokeObjectUrl(url);
-        });
-      }
+      // if (kIsWeb) {
+      //   final blob = html.Blob([bytes], 'application/pdf');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //
+      //   try {
+      //     final anchor = html.document.createElement('a') as html.AnchorElement
+      //       ..href = url
+      //       ..style.display = 'none'
+      //       ..download = "credit_settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf";
+      //
+      //     html.document.body?.append(anchor);
+      //     anchor.click();
+      //     anchor.remove();
+      //   } catch (e) {
+      //     print('Download approach 1 failed: $e');
+      //     html.window.open(url, "_blank");
+      //
+      //     ScaffoldMessenger.of(context).showSnackBar(
+      //       SnackBar(
+      //         content: Text("PDF opened in a new tab. Please save manually."),
+      //         duration: Duration(seconds: 5),
+      //       ),
+      //     );
+      //   }
+      //
+      //   Future.delayed(Duration(seconds: 5), () {
+      //     html.Url.revokeObjectUrl(url);
+      //   });
+      // }
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -3135,35 +3136,35 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final List<int> bytes = workbook.saveAsStream();
       workbook.dispose();
 
-      if (kIsWeb) {
-        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        try {
-          final anchor = html.document.createElement('a') as html.AnchorElement
-            ..href = url
-            ..style.display = 'none'
-            ..download = "credit_settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx";
-
-          html.document.body?.append(anchor);
-          anchor.click();
-          anchor.remove();
-        } catch (e) {
-          print('Download approach 1 failed: $e');
-          html.window.open(url, "_blank");
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("Excel file opened in a new tab. Please save manually."),
-              duration: Duration(seconds: 5),
-            ),
-          );
-        }
-
-        Future.delayed(Duration(seconds: 5), () {
-          html.Url.revokeObjectUrl(url);
-        });
-      }
+      // if (kIsWeb) {
+      //   final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //
+      //   try {
+      //     final anchor = html.document.createElement('a') as html.AnchorElement
+      //       ..href = url
+      //       ..style.display = 'none'
+      //       ..download = "credit_settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx";
+      //
+      //     html.document.body?.append(anchor);
+      //     anchor.click();
+      //     anchor.remove();
+      //   } catch (e) {
+      //     print('Download approach 1 failed: $e');
+      //     html.window.open(url, "_blank");
+      //
+      //     ScaffoldMessenger.of(context).showSnackBar(
+      //       SnackBar(
+      //         content: Text("Excel file opened in a new tab. Please save manually."),
+      //         duration: Duration(seconds: 5),
+      //       ),
+      //     );
+      //   }
+      //
+      //   Future.delayed(Duration(seconds: 5), () {
+      //     html.Url.revokeObjectUrl(url);
+      //   });
+      // }
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

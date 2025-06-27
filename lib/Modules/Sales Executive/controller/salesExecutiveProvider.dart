@@ -23,6 +23,7 @@ import '../../../Models/productModel.dart';
 import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
+import '../../SalesManager/views/Routes/homeScreen/statistics_view_screen.dart';
 import '../../Store Operator/modals/class.dart';
 import '../models/EnquiryModel.dart';
 import '../models/ProductDistributionReportModel.dart';
@@ -143,7 +144,7 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
     focMap["BUILDING_ID"]=enquiryCustomerBuildingIdCt.text;
     focMap["REQUIRED_BOTTLES"]=enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text);
     focMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
-    focMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.toLowerCase();
+    focMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
     focMap["DND_STATUS"]=enquiryDndStatus?"YES":"NO";
     focMap["VACATION_STATUS"]="NO";
     focMap["REMARKS"]=enquiryCustomerRemarkCt.text;
@@ -1043,8 +1044,8 @@ if(addedType=="Continue"){
     enquiryMap["SECTION"]=enquiryCustomerBuildingSectionCt.text;
     enquiryMap["BUILDING_ID"]=enquiryCustomerBuildingIdCt.text;
     enquiryMap["REQUIRED_BOTTLES"]=enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text);
-    enquiryMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
-    enquiryMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.toLowerCase();
+    enquiryMap["FLOOR"] = enquiryCustomerFloorCt.text.toUpperCase();
+    enquiryMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.toUpperCase();
     enquiryMap["DND_STATUS"]=enquiryDndStatus?"YES":"NO";
     enquiryMap["VACATION_STATUS"]="NO";
     enquiryMap["REMARKS"]=enquiryCustomerRemarkCt.text;
@@ -1159,8 +1160,8 @@ if(addedType=="Continue"){
       customerMap["SECTION"] = enquiryCustomerBuildingSectionCt.text;
       customerMap["BUILDING_ID"]=enquiryCustomerBuildingIdCt.text;
       customerMap["REQUIRED_BOTTLES"] = enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text);
-      customerMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
-      customerMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.toLowerCase();
+      customerMap["FLOOR"] = enquiryCustomerFloorCt.text.toUpperCase();
+      customerMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
       customerMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
       customerMap["VACATION_STATUS"]="NO";
       customerMap["REMARKS"] = enquiryCustomerRemarkCt.text;
@@ -1203,12 +1204,12 @@ if(addedType=="Continue"){
         addMap["ROUTE_NUMBER"] =route;
         addMap["FLOOR"]=enquiryCustomerFloorCt.text.toLowerCase();
         addMap["FLOOR_ID"]=floorId;
-        addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.toLowerCase();
+        addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
         db.collection("FLOOR_NUMBERS").doc(floorId).set(addMap);
       }
     }
     if( enquiryCustomerRoomNumberCt.text.isNotEmpty){
-      bool roomExists = await checkRoomNumberExist(enquiryCustomerRoomNumberCt.text.toLowerCase(),enquiryCustomerBuildingIdCt.text,enquiryCustomerFloorCt.text.toLowerCase());
+      bool roomExists = await checkRoomNumberExist(enquiryCustomerRoomNumberCt.text.toUpperCase(),enquiryCustomerBuildingIdCt.text,enquiryCustomerFloorCt.text.toLowerCase());
       if(!roomExists){
         HashMap<String, Object> addMap = HashMap();
         String roomId=DateTime.now().microsecondsSinceEpoch.toString();
@@ -1229,7 +1230,7 @@ if(addedType=="Continue"){
         addMap["ROUTE_NUMBER"] =route;
         addMap["FLOOR"]=enquiryCustomerFloorCt.text.toLowerCase();
         addMap["ROOM_ID"]=roomId;
-        addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.toLowerCase();
+        addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
         db.collection("ROOM_NUMBERS").doc(roomId).set(addMap);
       }
 
@@ -1367,7 +1368,7 @@ if(fromWhere == "NEW"){
       customerMap["SECTION"]=enquiryCustomerBuildingSectionCt.text;
       customerMap["REQUIRED_BOTTLES"] = enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text);
       customerMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
-      customerMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.toLowerCase();
+      customerMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
       customerMap["DND_STATUS"] = enquiryDndStatus ?"YES":"NO";
       customerMap["VACATION_STATUS"]="NO";
       customerMap["REMARKS"] = enquiryCustomerRemarkCt.text;
@@ -1410,12 +1411,12 @@ if(fromWhere == "NEW"){
         addMap["ROUTE_NUMBER"] =route;
         addMap["FLOOR"]=enquiryCustomerFloorCt.text.toLowerCase();
         addMap["FLOOR_ID"]=floorId;
-        addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.toLowerCase();
+        addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
         db.collection("FLOOR_NUMBERS").doc(floorId).set(addMap);
       }
     }
     if( enquiryCustomerRoomNumberCt.text.isNotEmpty){
-      bool roomExists = await checkRoomNumberExist(enquiryCustomerRoomNumberCt.text.toLowerCase(),enquiryCustomerBuildingIdCt.text,enquiryCustomerFloorCt.text.toLowerCase());
+      bool roomExists = await checkRoomNumberExist(enquiryCustomerRoomNumberCt.text.toUpperCase(),enquiryCustomerBuildingIdCt.text,enquiryCustomerFloorCt.text.toLowerCase());
       if(!roomExists){
         HashMap<String, Object> addMap = HashMap();
         String roomId=DateTime.now().microsecondsSinceEpoch.toString();
@@ -1436,7 +1437,7 @@ if(fromWhere == "NEW"){
         addMap["ROUTE_NUMBER"] =route;
         addMap["FLOOR"]=enquiryCustomerFloorCt.text.toLowerCase();
         addMap["ROOM_ID"]=roomId;
-        addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.toLowerCase();
+        addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
         db.collection("ROOM_NUMBERS").doc(roomId).set(addMap);
       }
 
@@ -1465,7 +1466,7 @@ if(fromWhere == "NEW"){
       String userPhone,String docId,String addedType,String fromWhere,String loginUserType) async {
     HashMap<String, Object> enquiryMap = HashMap();
     HashMap<String, Object> customerMap = HashMap();
-    print("djjjjjjjjjjjjjjj : "+docId);
+
     DateTime now = DateTime.now();
     String enquiryId="";
     String recentlyAdded="NO";
@@ -1525,7 +1526,7 @@ if(fromWhere == "NEW"){
     enquiryMap["SECTION"]=enquiryCustomerBuildingSectionCt.text;
     enquiryMap["REQUIRED_BOTTLES"]=enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text);
     enquiryMap["FLOOR"]=enquiryCustomerFloorCt.text;
-    enquiryMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text;
+    enquiryMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
     enquiryMap["DND_STATUS"]=enquiryDndStatus?"YES":"NO";
     enquiryMap["VACATION_STATUS"]="NO";
     enquiryMap["REMARKS"]=enquiryCustomerRemarkCt.text;
@@ -1639,7 +1640,7 @@ if(fromWhere == "NEW"){
       customerMap["SECTION"]=enquiryCustomerBuildingSectionCt.text;
       customerMap["REQUIRED_BOTTLES"] = enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text);
       customerMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
-      customerMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.toLowerCase();
+      customerMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
       customerMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
       enquiryMap["VACATION_STATUS"]="NO";
       customerMap["REMARKS"] = enquiryCustomerRemarkCt.text;
@@ -1682,12 +1683,12 @@ if(fromWhere == "NEW"){
         addMap["ROUTE_NUMBER"] =route;
         addMap["FLOOR"]=enquiryCustomerFloorCt.text.toLowerCase();
         addMap["FLOOR_ID"]=floorId;
-        addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.toLowerCase();
+        addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
         db.collection("FLOOR_NUMBERS").doc(floorId).set(addMap);
       }
     }
     if( enquiryCustomerRoomNumberCt.text.isNotEmpty){
-      bool roomExists = await checkRoomNumberExist(enquiryCustomerRoomNumberCt.text.toLowerCase(),enquiryCustomerBuildingIdCt.text,enquiryCustomerFloorCt.text.toLowerCase());
+      bool roomExists = await checkRoomNumberExist(enquiryCustomerRoomNumberCt.text.toUpperCase(),enquiryCustomerBuildingIdCt.text,enquiryCustomerFloorCt.text.toLowerCase());
       if(!roomExists){
         HashMap<String, Object> addMap = HashMap();
         String roomId=DateTime.now().microsecondsSinceEpoch.toString();
@@ -1708,7 +1709,7 @@ if(fromWhere == "NEW"){
         addMap["ROUTE_NUMBER"] =route;
         addMap["FLOOR"]=enquiryCustomerFloorCt.text.toLowerCase();
         addMap["FLOOR_ID"]=roomId;
-        addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.toLowerCase();
+        addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
         db.collection("FLOOR_NUMBERS").doc(roomId).set(addMap);
       }
 
@@ -1979,7 +1980,7 @@ if(fromWhere == "NEW"){
     String? userName = prefs.getString('userName');
     String? phoneNumber = prefs.getString('phoneNumber');
     String? route =  prefs.getString('route');
-    String? routeId =  prefs.getString('routeId');
+    // String? routeId =  prefs.getString('routeId');
     String? region =   prefs.getString('region');
     String? regionId = prefs.getString('regionId');
     String? jobRole = prefs.getString('job_role');
@@ -1989,7 +1990,7 @@ if(fromWhere == "NEW"){
       'userName': userName,
       'phoneNumber': phoneNumber,
       'route': route,
-      'routeId': routeId,
+      // 'routeId': routeId,
       'region': region,
       'regionId': regionId,
       'job_role': jobRole,
@@ -2733,7 +2734,7 @@ addNewBuildingName(String route,String region,String regionId,String userId,Stri
   addMap["REGION_ID"] =regionId;
   addMap["ROUTE_NUMBER"] =route;
   addMap["FLOOR"]=enquiryCustomerFloorCt.text.toLowerCase();
-  addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.toLowerCase();
+  addMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
   addMap["STREET_NAME"] =enquiryCustomerStreetCt.text;
   addMap["LATITUDE"] =enquiryBuildingLocationLatitude;
   addMap["LONGITUDE"] =enquiryBuildingLocationLongitude;
@@ -3446,7 +3447,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
       lastDate: DateTime.now(),
     );
 
-    if (pickedDate == null) return; // If user cancels, do nothing.
+    if (pickedDate == null) return; // If ser cancels, do nothing.
     if (fromWhere == "FROM_DATE") {
       debugPrint("entered to from");
       customerCalenderFromDate = pickedDate;
@@ -3517,6 +3518,8 @@ int totalCountByCard=0;
 
   double totalSalesByCorporateAmount=0;
   int totalCountByCorporate=0;
+  double totalSalesByCouponAmount=0;
+  int totalCountByCouponCount=0;
   bool isFetchingSalesReport = false;
 
   Future<void> fetchSalesReportForSalesExecutive(String userId,var startDate,var endDate) async {
@@ -3536,6 +3539,8 @@ int totalCountByCard=0;
       totalCountByCard = 0;
       totalCountByCash = 0;
       totalCouponBookSaleCount = 0;
+       totalSalesByCouponAmount=0;
+       totalCountByCouponCount=0;
 
       // Use Future.wait to run queries in parallel
       final results = await Future.wait([
@@ -3594,6 +3599,20 @@ int totalCountByCard=0;
             .where("CREDIT", isGreaterThan: 0)
             .count()
             .get(),
+        db.collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .aggregate(sum('COUPON'))
+            .get(),
+
+        db.collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .where("COUPON", isGreaterThan: 0)
+            .count()
+            .get(),
 
         // Get coupon book sales amount
         // db.collection("ENQUIRIES")
@@ -3622,6 +3641,8 @@ int totalCountByCard=0;
       totalCountByCash = results[4].count ?? 0;
       totalSalesByCorporateAmount = results[5].getSum('CREDIT') ?? 0;
       totalCountByCorporate = results[6].count ?? 0;
+      totalSalesByCouponAmount = results[7].getSum('COUPON') ?? 0;
+      totalCountByCouponCount = results[8].count ?? 0;
       // totalCouponBookSaleAmount = results[5].getSum('COUPON_AMOUNT') ?? 0;
       // totalCouponBookSaleCount = (results[6].getSum('COUPON_COUNT') ?? 0).toInt();
 
@@ -3717,6 +3738,8 @@ loadSalesReport(bool value){
       }
     });
   }
+
+
   searchSaleReport(String query){
     filterSalesReportListForSe = salesReportListForSe.where((element) =>
     element.buildingName.toLowerCase().contains(query.toLowerCase()) ||
@@ -3818,6 +3841,12 @@ loadSalesReport(bool value){
       filterSalesReportListForSe.clear();
     }
   }
+  bool isLoadSalesCouponReport=false;
+
+  loadSalesCouponReport(bool value){
+    isLoadSalesCouponReport=value;
+    notifyListeners();
+  }
 
   double couponBookAmount=0;
   double couponBookCount=0;
@@ -3901,6 +3930,109 @@ loadSalesReport(bool value){
        salesReportListForSe.clear();
        filterSalesReportListForSe.clear();
      }
+  }
+
+  searchCoupenSaleReport(String query){
+    filterSalesCouponReportListForSe = salesCouponReportListForSe.where((element) =>
+    element.buildingName.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerType.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerName.toLowerCase().contains(query.toLowerCase()) ||
+        element.phone.toString().contains(query.toString()) ||
+        element.roomNumber.toString().contains(query) ||
+        element.floorNumber.toString().contains(query)).toList();
+    notifyListeners();
+  }
+  salesCoupenReportListExpand(int index){
+    filterSalesCouponReportListForSe[index].isExpandedList=!filterSalesCouponReportListForSe[index].isExpandedList;
+    notifyListeners();
+  }
+
+  double salesByCouponAmount=0;
+  int salesByCouponCount=0;
+  List<SalesReportModelForSe>salesCouponReportListForSe=[];
+  List<SalesReportModelForSe>filterSalesCouponReportListForSe=[];
+  fetchSalesByCoupen(String userId, var startDate, var endDate) async {
+    salesByCouponAmount = 0;
+    salesByCouponCount = 0;
+    loadSalesReport(true);
+    filterSalesReportListForSe.clear();
+    filterSalesCouponReportListForSe.clear();
+
+    final QuerySnapshot snapshot;
+    final salesAmount = await   db.collection("BILLS")
+        .where("ADDED_BY_ID", isEqualTo: userId)
+        .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+        .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+        .aggregate(sum("COUPON"))
+        .get();
+
+    salesByCouponAmount = salesAmount.getSum("COUPON") ?? 0;
+
+    final salesCount = await db.collection("BILLS")
+        .where("ADDED_BY_ID", isEqualTo: userId)
+        .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+        .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+        .where("COUPON", isGreaterThan: 0)
+        .count()
+        .get();
+
+    salesByCouponCount = salesCount.count ?? 0;
+
+    snapshot = await db.collection("BILLS")
+        .where("ADDED_BY_ID", isEqualTo: userId)
+        .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+        .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+        .where("COUPON", isGreaterThan: 0).orderBy('ADDED_BY_DATE',descending: true)
+        .get();
+
+    if (snapshot.docs.isNotEmpty) {
+      salesCouponReportListForSe.clear();
+      filterSalesCouponReportListForSe.clear();
+      for (var element in snapshot.docs) {
+        print("dddddddddddddd  "+element.id);
+        Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+        DateTime saleDate = DateTime.now();
+        if (map['ADDED_BY_DATE'] != null) {
+          Timestamp timestamp = map['ADDED_BY_DATE'];
+          saleDate = timestamp.toDate();
+        }
+        List<String> couponNames=[];
+        if (map['COUPONS'] != null) {
+          if (map['COUPONS'] is List) {
+            List<dynamic> coupons = map['COUPONS'];
+            couponNames = coupons.map<String>((coupon) => coupon["NAME"].toString()).toList();
+          } else if (map['COUPONS'] is Map) {
+            Map<String, dynamic> couponMap = map['COUPONS'];
+            couponNames = couponMap.values.map<String>((coupon) => coupon["NAME"].toString()).toList();
+          } else {
+            debugPrint("Unexpected type for COUPONS: ${map['COUPONS'].runtimeType}");
+          }
+        }
+        salesCouponReportListForSe.add(SalesReportModelForSe(
+            map["CUSTOMER_ID"] ?? "",
+            map["CUSTOMER_NAME"] ?? "",
+            map["CUSTOMER_CATEGORY"] ?? "",
+            map["BUILDING_NAME"] ?? "",
+            map["INVOICE_NUMBER"] ?? "",
+            map["CUSTOMER_PHONE"] ?? "",
+            map["FLOOR"] ?? "",
+            map["ROOM_NUMBER"] ?? "",
+            map["DSR_BOTTLES"] ?? 0,
+            map["PAYMENT_TYPE"] ?? "",
+            saleDate,
+            (map["COUPON"] ?? 0).toDouble(),
+            (map["COUPON_AMOUNT"] ?? 0).toDouble(),
+            false,couponNames
+        ));
+      }
+      filterSalesCouponReportListForSe = salesCouponReportListForSe;
+      loadSalesReport(false);
+      notifyListeners();
+    } else {
+      loadSalesReport(false);
+      salesCouponReportListForSe.clear();
+      filterSalesCouponReportListForSe.clear();
+    }
   }
 
   /// fetch stock transfer
@@ -4603,20 +4735,40 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
       "TRANSFER_STATUS": "Approved",
     }, SetOptions(merge: true));
 
-    filterStockTransferList[filterStockTransferList.indexWhere((e) => e.docId == transferDocId)].transferStatus = "Approved";
-    filterStockTransferList.removeWhere((e) => e.docId == transferDocId);
-    notifyListeners();
-  }
-  searchStockList(String item,String status){
-    if(status=="Pending"){
-      filterStockTransferList = stockTransferList.where((element) =>
-          element.transferRoute.toLowerCase().contains(item.toLowerCase())).toList();
-    }else{
-      approveFilterStockTransferList = approveStockTransferList.where((element) =>
-          element.transferRoute.toLowerCase().contains(item.toLowerCase())).toList();
+    int index = filterStockTransferList.indexWhere((e) => e.docId == transferDocId);
+    if (index != -1) {
+      filterStockTransferList[index].transferStatus = "Approved";
+      filterStockTransferList.removeAt(index);
     }
     notifyListeners();
   }
+  void searchStockList(String item, String status) {
+    final lowerItem = item.toLowerCase();
+    List<String> searchRoles = [];
+
+    if (lowerItem.contains("w")) {
+      searchRoles = ["Store Operator", "Store Manager"];
+    }
+
+    bool matches(String route, String addedByType) {
+      final routeMatch = route.toLowerCase().contains(lowerItem);
+      final roleMatch = searchRoles.isEmpty
+          ? false
+          : searchRoles.contains(addedByType.toLowerCase());
+      return routeMatch || roleMatch;
+    }
+
+    if (status == "Pending") {
+      filterStockTransferList = stockTransferList.where((element) =>
+          matches(element.transferRoute, element.addedByType)).toList();
+    } else {
+      approveFilterStockTransferList = approveStockTransferList.where((element) =>
+          matches(element.transferRoute, element.addedByType)).toList();
+    }
+
+    notifyListeners();
+  }
+
 
   // add Stock transfer ......
 
@@ -8188,6 +8340,7 @@ notifyListeners();
   /// stock transfer report
   List<StockTransferClass> transfersReportList =[];
   List<StockTransferClass> filterTransfersReportList =[];
+
 fetchStockTransferReport(String regionId,String userId,DateTime startDate,DateTime endDate) async {
   transfersReportList.clear();
   filterTransfersReportList.clear();
@@ -8414,6 +8567,8 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     selectedProduct=items;
     notifyListeners();
   }
+
+
   Future<void> fetchAllProductForFilter() async {
     try {
       allProductDetailsList.clear();

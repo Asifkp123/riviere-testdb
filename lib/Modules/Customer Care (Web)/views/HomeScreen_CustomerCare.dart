@@ -192,6 +192,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                     carePro.messageController.clear();
                                                     carePro.notifyListeners();
 
+
                                                     var customers = await carePro.fetchCustomerDetailsNewStructure(carePro.searchController.text, context);
                                                     if (customers != null && customers.isNotEmpty) { // Ensure customers is not null and not empty
                                                       String? region = customers.first['REGION']?.toString() ?? '-'; // Convert to String
