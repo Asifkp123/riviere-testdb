@@ -1517,8 +1517,8 @@ notifySalesShowCount(CustomerDetailsModel customerData){
          .fold(0.0, (total, product) => total + (product.price * product.salesCount));
      double couponAmount = couponsDataList.where((e) => e.isSelected)
          .fold(0.0, (total, product) => total + (product.couponPrice));
-     salesDetailsGrandTotal = (customerData.customerPrice *
-         (dsrSaleCount + extraFiveGallonFacilityQty + extraFiveGallonDepositQty)) +
+     salesDetailsGrandTotal = (customerData.customerPrice *dsrSaleCount) +
+         // (dsrSaleCount + extraFiveGallonFacilityQty + extraFiveGallonDepositQty)) +
          productTotal +couponAmount+
          extraAgreementGrandTotal +
          returnAgreementGrandTotal +
