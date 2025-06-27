@@ -22,7 +22,7 @@ class _LoopScreenState extends State<LoopScreen> {
   @override
   void initState() {
     super.initState();
-    enquiriesData = generateBulkData(10); // Initialize here
+    enquiriesData = generateBulkData(40); // Initialize here
 
   }
 
