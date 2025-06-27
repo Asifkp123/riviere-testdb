@@ -223,7 +223,8 @@ class _ProductStatus_ViewMoreState extends State<ProductStatus_ViewMore> {
 
     if (totalCount > 0) {
     // Use network image if available, otherwise use a default asset
-    String imagePath = imageUrl.isNotEmpty ? imageUrl : getProductImage(productName);
+    // String imagePath = imageUrl.isNotEmpty ? imageUrl : getProductImage(productName);
+    String imagePath = getProductImage(productName);
     bool isNetworkImage = imageUrl.isNotEmpty;
 
     productColumns.add(
@@ -560,8 +561,8 @@ class ProductGridView extends StatelessWidget {
       allProducts.add(
         ProductDisplayWidget(
           productName: "Five Gallon Bottle",
-          // imageAsset: "assets/Bottle.png",
-          imageAsset: inHandProductData['fiveGallonBottle']['image'],
+          imageAsset: "assets/Bottle.png",
+          // imageAsset: inHandProductData['fiveGallonBottle']['image'],
           facilityData: inHandProductData['fiveGallonBottle']['facility'],
           secondRowData: inHandProductData['fiveGallonBottle']['deposit'],
           secondRowLabel: "Deposit",
