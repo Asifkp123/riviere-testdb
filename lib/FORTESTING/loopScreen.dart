@@ -22,33 +22,23 @@ class _LoopScreenState extends State<LoopScreen> {
   @override
   void initState() {
     super.initState();
-    enquiriesData = generateBulkData(99); // Initialize here
+    enquiriesData = generateBulkData(10); // Initialize here
 
   }
 
   List<String> customerNames = [
-    "Ayaan Khan", "Zain Malik", "Ali Rehman", "Fatima Ahmad", "Noor Khan",
-    "Imran Malik", "Ayesha Shah", "Hasan Ali", "Mariam Begum", "Omar Siddiqui",
-    "Sara Khan", "Khalid Farooq", "Sumayya Ali", "Ahmed Tariq", "Laila Zafar",
-    "Usman Shaikh", "Hina Khan", "Bilal Sheikh", "Zainab Shah", "Abdul Rahman",
-    "Raheel Iqbal", "Hafsa Ahmed", "Abdul Ghaffar", "Sana Tariq", "Ibrahim Shahid",
-    "Nadia Iqbal", "Tariq Jameel", "Yasmin Khan", "Sami Malik", "Bilal Ahmed",
-    "Rida Hassan", "Farhan Qureshi", "Salma Bashir",
-    "Aarav Patel", "Aadhya Sharma", "Arjun Gupta", "Priya Mehta", "Rohit Yadav",
-    "Sneha Joshi", "Krishna Reddy", "Diya Verma", "Ananya Desai", "Rishi Kumar",
-    "Lakshmi Iyer", "Om Prakash", "Shruti Singh", "Vivek Joshi", "Neha Rathi",
-    "Nikhil Sharma", "Pooja Agarwal", "Sanjay Chauhan", "Radhika Rao", "Vishal Patel",
-    "Sakshi Gupta", "Abhishek Pandey", "Aarti Sharma", "Manish Kumar", "Simran Kapoor",
-    "Akash Jain", "Shreya Gupta", "Vikram Reddy", "Kajal Deshmukh", "Tarun Bhat",
-    "Meera Gupta", "Karan Soni", "Charulata Singh",
-    "John Smith", "Mary Johnson", "Michael Brown", "Sarah Davis", "David Wilson",
-    "Emma Taylor", "James Anderson", "Olivia Thomas", "Daniel Martinez", "Sophia Robinson",
-    "Robert Clark", "Emily Harris", "William Lewis", "Ava Walker", "Christopher Hall",
-    "Lily Allen", "Matthew Young", "Grace Scott", "Joshua Green", "Hannah Adams",
-    "Benjamin Baker", "Abigail Nelson", "Jack King", "Chloe Wright", "Samuel Harris",
-    "Zoe Carter", "Nathan Mitchell", "Audrey Campbell", "Owen Reed", "Rachel Morgan",
-    "Thomas Bennett", "Isabella Brooks", "Ryan Foster", "Elizabeth Simmons"
+    "Aiza Farooq", "Babar Kamran", "Chandni Riaz", "Daniyal Shahid", "Eshaal Ahmed",
+    "Fahad Javed", "Gulnaz Akhtar", "Haris Siddiqui", "Iffat Zahoor", "Jibran Khalid",
+    "Komal Naeem", "Luqman Hayat", "Mehreen Tariq", "Naveed Anjum", "Omair Baig",
+    "Parisa Malik", "Qaiser Abbas", "Rafia Sohail", "Saad Mansoor", "Tahira Khalil",
+    "Usman Ghani", "Vaneeza Ali", "Waqas Aziz", "Xara Fatima", "Yasir Rizvi",
+    "Zara Imran", "Asif Kareem", "Bushra Nadeem", "Danisha Khan", "Fawad Rauf",
+    "Geeti Ara", "Hadiqa Noor", "Ismail Farooqi", "Javeria Qureshi", "Kashif Mahmood",
+    "Laila Mustafa", "Muneeb Hassan", "Nida Faisal", "Omar Jahangir", "Palwasha Amir",
+    "Qamar Zaman", "Rumaisa Iqbal", "Shoaib Akhtar", "Tania Azhar", "Umar Farouk",
+    "Varda Sheikh", "Wahaj Ahmed", "Xahir Naqvi", "Yusuf Masood", "Zainab Khalil"
   ];
+
   List<Map<String, dynamic>> generateBulkData(int count) {
     List<Map<String, dynamic>> data = [];
 
@@ -58,21 +48,40 @@ class _LoopScreenState extends State<LoopScreen> {
         "ENQUIRY_ID": "EN$timestamp",
         "CUSTOMER_ID": "CT$timestamp",
         "CUSTOMER_NAME": customerNames[i],
-        "CUSTOMER_PHONE": "12595678${i.toString().padLeft(2, '0')}",
+        "CUSTOMER_PHONE": "98465378${i.toString().padLeft(2, '0')}",
         "EMAIL": "user$i@example.com",
         "BACHELOR": i % 2 == 0 ? "YES" : "NO",
         "SECTION": i % 2 == 0 ? "Section A" : "Section B",
         "EXISTING_CUSTOMER": "NO",
         "SAME_AS_MOBILE": i % 2 == 0 ? "YES" : "NO",
         "DND_STATUS": i % 2 == 0 ? "YES" : "NO",
-        "BUILDING_NAME": ["The Index Tower", "World Trade Centre", "Gevora Hotel", "Almas Tower", "Burj Al Arab","JW Marriott Marquis Dubai","One Za'abeel","Marina Pinnacle","The Torch"][i % 5],
-        "BUILDING_ID": ["B1743056515783992_98","B1743056515784265_99","B1743056515783729_97","B1743056515783432_96","B1743056515782279_95","B1743056515781347_94","B1743056515781085_92","B1743056515780237_90","B1743056515779968_89"][i % 5],
+        "BUILDING_NAME": ["Emirates Towers",
+          "Princess Tower",
+          "Cayan Tower",
+          "The Opus",
+          "DAMAC Heights",
+          "Ocean Heights",
+          "Elite Residence",
+          "The Address Downtown",
+          "Dubai Frame",
+          "Sapphire Tower"][i % 5],
+        "BUILDING_ID": [ "B1743056515790001_101",
+          "B1743056515790102_102",
+          "B1743056515790203_103",
+          "B1743056515790304_104",
+          "B1743056515790405_105",
+          "B1743056515790506_106",
+          "B1743056515790607_107",
+          "B1743056515790708_108",
+          "B1743056515790809_109",
+          "B1743056515790910_110"][i % 5],
         "BUILDING_NUMBER": "$i" "01",
         "REQUIRED_BOTTLES": i % 5 + 1,  // Store as integer
         "DSR_BOTTLES": i % 5 + 1,  // Store as integer
         "FLOOR": (i % 2 + 1).toString(),
         "ROOM_NUMBER": "$i" "01",
         "ENQUIRY_STATUS": 'SAVED',
+        "ROUTE_ID": 'SAVED',
         "FOLLOWUP_STATUS": 'NOT_VIEWED',
           "RECENTLY_ADDED": 'YES',
           "VACATION_STATUS": 'YES',
@@ -80,8 +89,8 @@ class _LoopScreenState extends State<LoopScreen> {
         "CUSTOMER_PRICE": 6.5,
         "LOCATION": i % 2 == 0 ? "Downtown" : "Uptown",
         "REMARKS": i % 3 == 0 ? "Existing customer" : "New customer",
-        "DELIVERY_DAY": "Wednesday",
-        // "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Thursday", "Saturday","Sunday"][i % 5],
+        // "DELIVERY_DAY": "Wednesday",
+        "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Friday","Thursday", "Saturday","Sunday"][i % 5],
         "CUSTOMER_CATEGORY": ["Residence Customer", "Watchman", "Corporate Customer", "Shop"][i % 4], // Fixed index
 
       });
@@ -106,7 +115,7 @@ class _LoopScreenState extends State<LoopScreen> {
         enquiriesData,
         '8181', // Pass your current route
         'Dubai', // Pass your current region
-        'R1739871714485000', // Pass your current region ID
+        '1739871714485000', // Pass your current region ID
         'Fasil', // Pass the logged-in user's name
         '1740480391667', // Pass the logged-in user's ID
         '9846123123', // Pass the logged-in user's phone
