@@ -74,7 +74,7 @@ class DailyClosingPageSecond extends StatelessWidget {
                     children: [
                       InkWell(
                         onTap: () {
-                          provider.backToPreviusDailyClosing();
+                          provider.backToPreviusDailyClosingSecond();
                         },
                         child: Container(
                           height: 30,
