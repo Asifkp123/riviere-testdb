@@ -463,12 +463,12 @@ class MyApp extends StatelessWidget {
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
-            // home: SplashScreenForSalesMan(),
+            home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: SplashScreenForSalesManager(),
             // home: LoopScreen(),
             // home: SplashScreenForAdmin(),
-            // home:  const SplashScreen(),
+            // home: const SplashScreen(),
             // home: LoginScreenForCustomerCare(),
             // home:SplashScreenForStoreOperator(),
             //  home: SplashScreenForAdmin(),
@@ -478,7 +478,7 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForCashier(),
             // home: LoopScreen(),
             // home: SplashScreenForCashier(),
-            home: const SplashScreenForSE(),
+            // home: const SplashScreenForSE(),
             // home: SplashScreenForServiceTechnician(),
             // home: SplashScreenForHeadCashier(),
             // home: LoginScreenForHC(),
@@ -501,7 +501,6 @@ class NoBouncingScrollBehavior extends ScrollBehavior {
   }
 
 }
-
 class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) {
@@ -516,7 +515,6 @@ class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
     PointerDeviceKind.trackpad,
     PointerDeviceKind.unknown,
   };
-
   @override
   Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) {
     return child;
