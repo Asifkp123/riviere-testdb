@@ -5007,396 +5007,7 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
 
 
 
-  // update Stocks after Approval ..........
 
-  Future<void> updateStockOnApproval(String transferDocId) async {
-    try {
-      DocumentSnapshot transferDoc = await db.collection("STOCK_TRANSFER").doc(transferDocId).get();
-
-      String transferType = transferDoc['TRANSFER_TYPE'];
-
-      String transferToRouteNumber;
-
-      Map<String, dynamic> docData = transferDoc.data() as Map<String, dynamic>;
-
-      if (docData.containsKey('TRANSFER_TO_ROUTE_NUMBER') &&
-          transferDoc['TRANSFER_TO_ROUTE_NUMBER'] != null) {
-        transferToRouteNumber = transferDoc['TRANSFER_TO_ROUTE_NUMBER'];
-      } else if (docData.containsKey('ROUTE_NUMBER') &&
-          transferDoc['ROUTE_NUMBER'] != null &&
-          transferDoc['ROUTE_NUMBER'].isNotEmpty) {
-
-        List<dynamic> routeNumbers = transferDoc['ROUTE_NUMBER'];
-        transferToRouteNumber = routeNumbers.first.toString();
-      } else {
-        return;
-      }
-
-      WriteBatch batch = db.batch();
-
-      DocumentReference? currentUserStocksDocRef;
-      DocumentReference? warehouseDocRef;
-      DocumentReference? routeDocRef;
-
-      QuerySnapshot currentUserStocksSnapshot = await db
-          .collection("STOCKS")
-          .where("TYPE", isEqualTo: "Sales Executive")
-          .where("TYPE_NAME", isEqualTo: transferDoc['SALES_EXECUTIVE_NAME'])
-          .get();
-
-      print("Found ${currentUserStocksSnapshot.docs.length} Sales Executive documents");
-
-      if (currentUserStocksSnapshot.docs.isNotEmpty) {
-        currentUserStocksDocRef = db.collection("STOCKS").doc(currentUserStocksSnapshot.docs.first.id);
-        print("Selected Sales Executive document ID: ${currentUserStocksSnapshot.docs.first.id}");
-      } else {
-        print("WARNING: No Sales Executive stock document found!");
-      }
-
-      QuerySnapshot warehouseSnapshot = await db
-          .collection("STOCKS")
-          .where("TYPE", isEqualTo: "WAREHOUSE")
-          .where("UNIT_NAME", isEqualTo: "Production Unit DXB")
-          .get();
-
-      print("Found ${warehouseSnapshot.docs.length} warehouse documents");
-
-      if (warehouseSnapshot.docs.isNotEmpty) {
-        warehouseDocRef = db.collection("STOCKS").doc(warehouseSnapshot.docs.first.id);
-        print("Selected warehouse document ID: ${warehouseSnapshot.docs.first.id}");
-      } else {
-        print("WARNING: No warehouse document found!");
-      }
-
-      QuerySnapshot routeSnapshot = await db
-          .collection("STOCKS")
-          .where("TYPE", isEqualTo: "Route")
-          .where("TYPE_NAME", isEqualTo: transferToRouteNumber)
-          .get();
-
-      print("Found ${routeSnapshot.docs.length} route documents with number: $transferToRouteNumber");
-
-      if (routeSnapshot.docs.isNotEmpty) {
-        routeDocRef = db.collection("STOCKS").doc(routeSnapshot.docs.first.id);
-        print("Selected route document ID: ${routeSnapshot.docs.first.id}");
-      } else {
-        print("WARNING: No route document found for route number: $transferToRouteNumber");
-      }
-
-      int filledBottles = transferDoc['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-      int emptyBottles = transferDoc['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
-
-      print("Processing bottles - Filled: $filledBottles, Empty: $emptyBottles");
-
-      if (filledBottles > 0 || emptyBottles > 0) {
-        String emptyBottleProductId = "1743759795190";
-        String? filledBottleProductId;
-
-        QuerySnapshot filledBottleQuery = await db
-            .collection("PRODUCTS")
-            .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
-            .get();
-
-        for (var doc in filledBottleQuery.docs) {
-          String id = doc.get("PRODUCT_ID");
-          if (id != emptyBottleProductId) {
-            filledBottleProductId = id;
-            print("Found filled bottle product ID: $filledBottleProductId");
-            break;
-          }
-        }
-
-        if (transferType == "LOADED") {
-          print("Processing LOADED transfer...");
-          if (currentUserStocksDocRef != null) {
-            if (filledBottleProductId != null && filledBottles > 0) {
-              DocumentReference filledBottleDocRef = currentUserStocksDocRef
-                  .collection("PRODUCTS")
-                  .doc(filledBottleProductId);
-              DocumentSnapshot filledBottleDoc = await filledBottleDocRef.get();
-
-              if (filledBottleDoc.exists) {
-                batch.update(filledBottleDocRef, {"STOCK": FieldValue.increment(filledBottles)});
-                print("Incremented $filledBottles filled bottles to executive stock (update)");
-              } else {
-                batch.set(filledBottleDocRef, {
-                  "STOCK": filledBottles,
-                  "PRODUCT_NAME": "Filled Fivegallon Bottle",
-                  "PRODUCT_CATEGORY": "Five Gallon Bottle"
-                });
-                print("Incremented $filledBottles filled bottles to executive stock (new)");
-              }
-            }
-
-            if (emptyBottles > 0) {
-              DocumentReference emptyBottleDocRef = currentUserStocksDocRef
-                  .collection("PRODUCTS")
-                  .doc(emptyBottleProductId);
-              DocumentSnapshot emptyBottleDoc = await emptyBottleDocRef.get();
-
-              if (emptyBottleDoc.exists) {
-                batch.update(emptyBottleDocRef, {"STOCK": FieldValue.increment(emptyBottles)});
-                print("Incremented $emptyBottles empty bottles to executive stock (update)");
-              } else {
-                batch.set(emptyBottleDocRef, {
-                  "STOCK": emptyBottles,
-                  "PRODUCT_NAME": "Empty Fivegallon Bottle",
-                  "PRODUCT_CATEGORY": "Five Gallon Bottle"
-                });
-                print("Incremented $emptyBottles empty bottles to executive stock (new)");
-              }
-            }
-
-            batch.update(currentUserStocksDocRef, {
-              'FILLED_FIVE_GALLON_BOTTLE_STOCK': FieldValue.increment(filledBottles),
-              'EMPTY_FIVE_GALLON_BOTTLE_STOCK': FieldValue.increment(emptyBottles),
-              'LAST_UPDATED': DateTime.now().millisecondsSinceEpoch.toString()
-            });
-          }
-
-          if (warehouseDocRef != null) {
-            if (filledBottleProductId != null && filledBottles > 0) {
-              DocumentReference warehouseFilledBottleDocRef = warehouseDocRef
-                  .collection("PRODUCTS")
-                  .doc(filledBottleProductId);
-              batch.update(warehouseFilledBottleDocRef, {
-                "STOCK": FieldValue.increment(-filledBottles),
-                "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
-              });
-              print("Decremented $filledBottles filled bottles from warehouse stock");
-            }
-
-            if (emptyBottles > 0) {
-              DocumentReference warehouseEmptyBottleDocRef = warehouseDocRef
-                  .collection("PRODUCTS")
-                  .doc(emptyBottleProductId);
-              batch.update(warehouseEmptyBottleDocRef, {
-                "STOCK": FieldValue.increment(-emptyBottles),
-                "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
-              });
-              print("Decremented $emptyBottles empty bottles from warehouse stock");
-            }
-
-            batch.update(warehouseDocRef, {
-              'FILLED_FIVE_GALLON_BOTTLE_STOCK': FieldValue.increment(-filledBottles),
-              'EMPTY_FIVE_GALLON_BOTTLE_STOCK': FieldValue.increment(-emptyBottles),
-              'LAST_UPDATED': DateTime.now().millisecondsSinceEpoch.toString()
-            });
-          }
-        } else if (transferType == "UNLOADED") {
-
-          print("Processing UNLOADED transfer...");
-          if (routeDocRef != null && filledBottles > 0) {
-            if (filledBottleProductId != null) {
-              DocumentReference filledBottleDocRef = routeDocRef
-                  .collection("PRODUCTS")
-                  .doc(filledBottleProductId);
-              batch.update(filledBottleDocRef, {"STOCK": FieldValue.increment(-filledBottles)});
-              print("Decremented $filledBottles filled bottles from route stock");
-            }
-
-            batch.update(routeDocRef, {
-              'FILLED_FIVE_GALLON_BOTTLE_STOCK': FieldValue.increment(-filledBottles),
-              'LAST_UPDATED': DateTime.now().millisecondsSinceEpoch.toString()
-            });
-          }
-
-          if (routeDocRef != null && emptyBottles > 0) {
-
-            DocumentReference emptyBottleDocRef = routeDocRef
-                .collection("PRODUCTS")
-                .doc(emptyBottleProductId);
-            batch.update(emptyBottleDocRef, {"STOCK": FieldValue.increment(-emptyBottles)});
-            print("Decremented $emptyBottles empty bottles from route stock");
-
-            batch.update(routeDocRef, {
-              'EMPTY_FIVE_GALLON_BOTTLE_STOCK': FieldValue.increment(-emptyBottles),
-              'LAST_UPDATED': DateTime.now().millisecondsSinceEpoch.toString()
-            });
-          }
-
-          if (currentUserStocksDocRef != null) {
-            if (filledBottleProductId != null && filledBottles > 0) {
-              DocumentReference filledBottleDocRef = currentUserStocksDocRef
-                  .collection("PRODUCTS")
-                  .doc(filledBottleProductId);
-              DocumentSnapshot filledBottleDoc = await filledBottleDocRef.get();
-
-              if (filledBottleDoc.exists) {
-                batch.update(filledBottleDocRef, {"STOCK": FieldValue.increment(filledBottles)});
-                print("Incremented $filledBottles filled bottles to executive stock (update)");
-              } else {
-                batch.set(filledBottleDocRef, {
-                  "STOCK": filledBottles,
-                  "PRODUCT_NAME": "Filled Fivegallon Bottle",
-                  "PRODUCT_CATEGORY": "Five Gallon Bottle"
-                });
-                print("Incremented $filledBottles filled bottles to executive stock (new)");
-              }
-            }
-
-            if (emptyBottles > 0) {
-              DocumentReference emptyBottleDocRef = currentUserStocksDocRef
-                  .collection("PRODUCTS")
-                  .doc(emptyBottleProductId);
-              DocumentSnapshot emptyBottleDoc = await emptyBottleDocRef.get();
-
-              if (emptyBottleDoc.exists) {
-                batch.update(emptyBottleDocRef, {"STOCK": FieldValue.increment(emptyBottles)});
-                print("Incremented $emptyBottles empty bottles to executive stock (update)");
-              } else {
-                batch.set(emptyBottleDocRef, {
-                  "STOCK": emptyBottles,
-                  "PRODUCT_NAME": "Empty Fivegallon Bottle",
-                  "PRODUCT_CATEGORY": "Five Gallon Bottle"
-                });
-                print("Incremented $emptyBottles empty bottles to executive stock (new)");
-              }
-            }
-
-            batch.update(currentUserStocksDocRef, {
-              'FILLED_FIVE_GALLON_BOTTLE_STOCK': FieldValue.increment(filledBottles),
-              'EMPTY_FIVE_GALLON_BOTTLE_STOCK': FieldValue.increment(emptyBottles),
-              'LAST_UPDATED': DateTime.now().millisecondsSinceEpoch.toString()
-            });
-          }
-
-          if (warehouseDocRef != null) {
-            if (filledBottleProductId != null && filledBottles > 0) {
-              DocumentReference warehouseFilledBottleDocRef = warehouseDocRef
-                  .collection("PRODUCTS")
-                  .doc(filledBottleProductId);
-              batch.update(warehouseFilledBottleDocRef, {
-                "STOCK": FieldValue.increment(filledBottles),
-                "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
-              });
-              print("Incremented $filledBottles filled bottles to warehouse stock");
-            }
-
-            if (emptyBottles > 0) {
-              DocumentReference warehouseEmptyBottleDocRef = warehouseDocRef
-                  .collection("PRODUCTS")
-                  .doc(emptyBottleProductId);
-              batch.update(warehouseEmptyBottleDocRef, {
-                "STOCK": FieldValue.increment(emptyBottles),
-                "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
-              });
-              print("Incremented $emptyBottles empty bottles to warehouse stock");
-            }
-
-            batch.update(warehouseDocRef, {
-              'FILLED_FIVE_GALLON_BOTTLE_STOCK': FieldValue.increment(filledBottles),
-              'EMPTY_FIVE_GALLON_BOTTLE_STOCK': FieldValue.increment(emptyBottles),
-              'LAST_UPDATED': DateTime.now().millisecondsSinceEpoch.toString()
-            });
-          }
-        }
-      }
-
-      List<dynamic> otherProducts = transferDoc['OTHER_PRODUCTS'] ?? [];
-      print("Processing ${otherProducts.length} other products");
-
-      for (var product in otherProducts) {
-        String productId = product['productId'];
-        int quantity = product['quantity'];
-        print("Processing product ID: $productId, quantity: $quantity");
-
-        if (transferType == "LOADED") {
-
-          if (currentUserStocksDocRef != null) {
-            DocumentReference prodRef = currentUserStocksDocRef
-                .collection("PRODUCTS")
-                .doc(productId);
-            DocumentSnapshot prodDoc = await prodRef.get();
-
-            if (prodDoc.exists) {
-              batch.update(prodRef, {"STOCK": FieldValue.increment(quantity)});
-              print("Incremented $quantity of product $productId to executive stock (update)");
-            } else {
-              batch.set(prodRef, {
-                "STOCK": quantity,
-                "PRODUCT_NAME": product['productName'],
-                "PRODUCT_CATEGORY": product['productCategory']
-              });
-              print("Added $quantity of product $productId to executive stock (new)");
-            }
-          }
-
-          if (warehouseDocRef != null) {
-            DocumentReference warehouseProdRef = warehouseDocRef
-                .collection("PRODUCTS")
-                .doc(productId);
-            batch.update(warehouseProdRef, {
-              "STOCK": FieldValue.increment(-quantity),
-              "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
-            });
-            print("Decremented $quantity of product $productId from warehouse stock");
-          }
-        } else if (transferType == "UNLOADED") {
-          if (routeDocRef != null) {
-            DocumentReference recipientProdRef = routeDocRef
-                .collection("PRODUCTS")
-                .doc(productId);
-            batch.update(recipientProdRef, {"STOCK": FieldValue.increment(-quantity)});
-            print("Decremented $quantity of product $productId from route stock");
-          }
-
-          if (currentUserStocksDocRef != null) {
-            DocumentReference prodRef = currentUserStocksDocRef
-                .collection("PRODUCTS")
-                .doc(productId);
-            DocumentSnapshot prodDoc = await prodRef.get();
-
-            if (prodDoc.exists) {
-              batch.update(prodRef, {"STOCK": FieldValue.increment(quantity)});
-              print("Incremented $quantity of product $productId to executive stock (update)");
-            } else {
-              batch.set(prodRef, {
-                "STOCK": quantity,
-                "PRODUCT_NAME": product['productName'],
-                "PRODUCT_CATEGORY": product['productCategory']
-              });
-              print("Incremented $quantity of product $productId to executive stock (new)");
-            }
-          }
-
-          if (warehouseDocRef != null) {
-            DocumentReference warehouseProdRef = warehouseDocRef
-                .collection("PRODUCTS")
-                .doc(productId);
-            DocumentSnapshot warehouseProdDoc = await warehouseProdRef.get();
-
-            if (warehouseProdDoc.exists) {
-              batch.update(warehouseProdRef, {
-                "STOCK": FieldValue.increment(quantity),
-                "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
-              });
-              print("Incremented $quantity of product $productId to warehouse stock (update)");
-            } else {
-              batch.set(warehouseProdRef, {
-                "STOCK": quantity,
-                "PRODUCT_NAME": product['productName'],
-                "PRODUCT_CATEGORY": product['productCategory'],
-                "LAST_UPDATE": DateTime.now().millisecondsSinceEpoch.toString()
-              });
-              print("Incremented $quantity of product $productId to warehouse stock (new)");
-            }
-          }
-        }
-      }
-
-      // Execute the batch
-      print("Committing all updates...");
-      try {
-        await batch.commit();
-        print("Stock updated successfully after approval!");
-      } catch (e) {
-        print("Error in batch commit: $e");
-      }
-    } catch (e) {
-      print("Error updating stock after approval: $e");
-    }
-  }
 
 
 
@@ -7721,8 +7332,9 @@ notifyListeners();
         int filledBottles = transferData["FILLED_FIVE_GALLON_BOTTLE"] ?? 0;
         int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
 
-        // Main stock update
-        if (filledBottles > 0 || emptyBottles > 0) {
+        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
+
+        if (filledBottles > 0 || emptyBottles > 0 || otherProducts.isNotEmpty) {
           DocumentReference mainStockRef = FirebaseFirestore.instance
               .collection("STOCKS")
               .doc(stockDocId);
@@ -7785,7 +7397,7 @@ notifyListeners();
         }
 
         // Update other products
-        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
+        // List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
         for (var product in otherProducts) {
           String productId = product["productId"] ?? "";
           int quantity = product["quantity"] ?? 0;
@@ -7836,7 +7448,9 @@ notifyListeners();
       int filledBottles = transferData["FILLED_FIVE_GALLON_BOTTLE"] ?? 0;
       int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
 
-      if (filledBottles > 0 || emptyBottles > 0) {
+      List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
+
+      if (filledBottles > 0 || emptyBottles > 0 || otherProducts.isNotEmpty) {
         DocumentReference mainStockRef = FirebaseFirestore.instance
             .collection("STOCKS")
             .doc(stockDocId);
@@ -7898,7 +7512,7 @@ notifyListeners();
       }
 
       // Update other products
-      List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
+      // List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
       for (var product in otherProducts) {
         String productId = product["productId"] ?? "";
         int quantity = product["quantity"] ?? 0;

@@ -6892,8 +6892,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Five gallon bottles decrement
       int filledBottles = transferData["FILLED_FIVE_GALLON_BOTTLE"] ?? 0;
       int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
+      List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
 
-      if (filledBottles > 0 || emptyBottles > 0) {
+      if (filledBottles > 0 || emptyBottles > 0 || otherProducts.isNotEmpty) {
         await FirebaseFirestore.instance.collection("STOCKS")
             .doc(warehouseId)
             .update({
@@ -6959,8 +6960,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // Other products decrement ..........
-      List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
       for (var product in otherProducts) {
         String productId = product["productId"];
         int quantity = product["quantity"];
@@ -7002,8 +7001,9 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         int filledBottles = transferData["FILLED_FIVE_GALLON_BOTTLE"] ?? 0;
         int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
+        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
 
-        if (filledBottles > 0 || emptyBottles > 0) {
+        if (filledBottles > 0 || emptyBottles > 0 || otherProducts.isNotEmpty) {
           // Main collection update
           await FirebaseFirestore.instance.collection("STOCKS")
               .doc(warehouseId)
@@ -7074,7 +7074,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         // Other products increment ....
-        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
+        // List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
         for (var product in otherProducts) {
           String productId = product["productId"];
           int quantity = product["quantity"];
@@ -7434,8 +7434,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
 
         List<Future<void>> batchOperations = [];
+        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
 
-        if (filledBottles > 0 || emptyBottles > 0) {
+        if (filledBottles > 0 || emptyBottles > 0 || otherProducts.isNotEmpty) {
           int filledIncrement = isDecrement ? -filledBottles : filledBottles;
           int emptyIncrement = isDecrement ? -emptyBottles : emptyBottles;
 
@@ -7469,7 +7470,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         // Other products updates
-        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
+        // List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
         for (var product in otherProducts) {
           String productId = product["productId"];
           int quantity = product["quantity"];
@@ -7511,8 +7512,9 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
         List<Future<void>> batchOperations = [];
+        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
 
-        if (filledBottles > 0 || emptyBottles > 0) {
+        if (filledBottles > 0 || emptyBottles > 0 || otherProducts.isNotEmpty) {
           int filledIncrement = isDecrement ? -filledBottles : filledBottles;
           int emptyIncrement = isDecrement ? -emptyBottles : emptyBottles;
 
@@ -7546,7 +7548,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
         }
 
-        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
+        // List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
         for (var product in otherProducts) {
           String productId = product["productId"];
           int quantity = product["quantity"];
@@ -8043,8 +8045,9 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         int filledBottles = transferData["FILLED_FIVE_GALLON_BOTTLE"] ?? 0;
         int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
+        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
 
-        if (filledBottles > 0 || emptyBottles > 0) {
+        if (filledBottles > 0 || emptyBottles > 0 || otherProducts.isNotEmpty) {
           int filledIncrement = isDecrement ? -filledBottles : filledBottles;
           int emptyIncrement = isDecrement ? -emptyBottles : emptyBottles;
           DocumentReference mainStockRef = FirebaseFirestore.instance
