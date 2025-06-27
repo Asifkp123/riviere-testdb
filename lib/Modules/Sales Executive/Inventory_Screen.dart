@@ -391,8 +391,7 @@ class InventoryScreen extends StatelessWidget {
   // }
 
 
-  List<DataRow> buildDataRows(List<StockTransferClass> transfers,String  filterSelection,
-      AllProductDetailsModel? selectProduct,BuildContext context) {
+  List<DataRow> buildDataRows(List<StockTransferClass> transfers,String  filterSelection, AllProductDetailsModel? selectProduct,BuildContext context) {
 print("selected product id  : ${selectProduct!.productId}");
     return transfers.asMap().entries.map((entry) {
       final index = entry.key;
@@ -407,10 +406,10 @@ print("selected product id  : ${selectProduct!.productId}");
       int loadedProduct = 0;
       int unloadedProduct = 0;
       if (transfer.transferType == "LOADED") {
-        if(selectProduct!.productId=="1747818474929"){
+        if(selectProduct!.productName=="Filled Five Gallon Bottle"){
           loadedProduct = transfer.fiveGallonBottle!;
         }
-        else if(selectProduct!.productId=="1747818651623"){
+        else if(selectProduct!.productName=="Empty Five Gallon Bottle"){
           loadedProduct = transfer.emptyFiveGallonBottle!;
         }
         else{
@@ -445,9 +444,9 @@ print("selected product id  : ${selectProduct!.productId}");
         }
       } else {
 
-        if(selectProduct!.productId=="1747818474929"){
+        if(selectProduct!.productName=="Filled Five Gallon Bottle"){
           unloadedProduct = transfer.fiveGallonBottle!;
-        }else if(selectProduct!.productId=="1747818651623"){
+        }else if(selectProduct!.productName=="Empty Five Gallon Bottle"){
           unloadedProduct = transfer.emptyFiveGallonBottle!;
         }
         else{
@@ -517,18 +516,18 @@ print("unloadedProduct product : $unloadedProduct");
       case 'All':
         return Column(
           children: [
-            sizedBoxHT20,
-            Row(
-              children: [
-                Expanded(
-                  child: _buildCard('Opening Balance', '200'),
-                ),
-                sizedBoxWT20,
-                Expanded(
-                  child: _buildCard('Closing Balance', '0'),
-                ),
-              ],
-            ),
+            // sizedBoxHT20,
+            // Row(
+            //   children: [
+            //     Expanded(
+            //       child: _buildCard('Opening Balance', '200'),
+            //     ),
+            //     sizedBoxWT20,
+            //     Expanded(
+            //       child: _buildCard('Closing Balance', '0'),
+            //     ),
+            //   ],
+            // ),
             sizedBoxHT10,
             _buildDataTable(allColumns,filter,context),
           ],
@@ -536,35 +535,35 @@ print("unloadedProduct product : $unloadedProduct");
 
       case 'Route':
         return Column(children: [
-          sizedBoxHT20,
-          Row(
-            children: [
-              Expanded(
-                child: _buildCard('Opening Balance', '200'),
-              ),
-              sizedBoxWT20,
-              Expanded(
-                child: _buildCard('Closing Balance', '0'),
-              ),
-            ],
-          ),
+          // sizedBoxHT20,
+          // Row(
+          //   children: [
+          //     Expanded(
+          //       child: _buildCard('Opening Balance', '200'),
+          //     ),
+          //     sizedBoxWT20,
+          //     Expanded(
+          //       child: _buildCard('Closing Balance', '0'),
+          //     ),
+          //   ],
+          // ),
           sizedBoxHT10,
           _buildDataTable(allColumns,filter,context),
         ]);
       case 'Warehouse':
         return Column(children: [
-          sizedBoxHT20,
-          Row(
-            children: [
-              Expanded(
-                child: _buildCard('Opening Balance', '200'),
-              ),
-              sizedBoxWT20,
-              Expanded(
-                child: _buildCard('Closing Balance', '0'),
-              ),
-            ],
-          ),
+          // sizedBoxHT20,
+          // Row(
+          //   children: [
+          //     Expanded(
+          //       child: _buildCard('Opening Balance', '200'),
+          //     ),
+          //     sizedBoxWT20,
+          //     Expanded(
+          //       child: _buildCard('Closing Balance', '0'),
+          //     ),
+          //   ],
+          // ),
           sizedBoxHT10,
           _buildDataTable(allColumns,filter,context),
         ]);
@@ -599,6 +598,7 @@ print("unloadedProduct product : $unloadedProduct");
             salesExPro.filterTransfersReportList,
               productType, salesExPro.selectedProduct,context
           );
+
           return salesExPro.filterTransfersReportList.isNotEmpty?
             DataTable(
             dividerThickness: 0,
