@@ -11017,30 +11017,21 @@ String paymentType='';
         roomController.text = data["ROOM_NUMBER"] ?? "";
         mobileNumberController.text = data["CUSTOMER_PHONE"] ?? "";
         whatsAppNumberController.text = data["CUSTOMER_WHATSAP"] ?? "";
-
-
-
-        // Route
+        emailController.text = data["EMAIL_ID"] ?? "";
         final route = data["ROUTE_NUMBER"];
         if (route != null && route is String) {
           setRouteSelection(route);
         }
-
-        // Location
         final location = data["LOCATION"];
         if (location != null && location is String) {
           setLocationSelection(location);
         }
-
-        // Building
         final buildingName = data["BUILDING_NAME"];
         if (buildingName != null && buildingName is String) {
           setBuildingNameSelection(buildingName);
           final buildingId = buildingIdMap[buildingName] ?? "";
           setBuildingId(buildingId);
         }
-
-        // Five Gallon Bottle Info
         final bottleMap = data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>?;
         if (bottleMap != null) {
           _bottleCountNewForm = bottleMap["DEPOSIT"] ?? 0;
@@ -11059,15 +11050,12 @@ String paymentType='';
                   (double.tryParse(fiveGallonFacilityController.text) ?? 0))
                   .toString();
         }
-
-        // Facility Products: Mini Water Dispenser
         final facilityProducts = data["PRODUCTS"] as Map<String, dynamic>?;
         if (facilityProducts != null && facilityProducts.containsKey("Mini Water Dispenser")) {
           final miniDispenser = facilityProducts["Mini Water Dispenser"] as Map<String, dynamic>;
           final quantity = miniDispenser["QUANTITY"] ?? 0;
           miniDispenserFacilityController.text = quantity.toString();
         }
-        // DND
         final dnd = data["DND_STATUS"];
         if (dnd != null && (dnd == "yes" || dnd == "no")) {
           toggleDND(dnd);
@@ -11085,7 +11073,6 @@ String paymentType='';
       print("❌ Error fetching data: $e");
     }
   }
-
   bool isSubmitting = false;
 
   void setIsSubmitting(bool value) {
@@ -11107,6 +11094,8 @@ String paymentType='';
       map["CUSTOMER_NAME_LOWERCASE"] = customerNameController.text.toLowerCase();
       map["REMARKS"] = remarkController.text;
       map["CUSTOMER_PRICE"] = bottlePriceController.text;
+      map["EMAIL_ID"] = emailController.text;
+
 
       // Mobile Numbers
       // if (customerMobileNumbers.isNotEmpty) {
