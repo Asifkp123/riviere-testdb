@@ -425,7 +425,11 @@ void main() async {
           create: (context) => MapProvider(),),
         ChangeNotifierProvider(
           create: (context) => Servicerequestcontrollers(),
-        ), ChangeNotifierProvider(
+        ),
+        ChangeNotifierProvider(
+          create: (context) => FinanaceManagerMainProvider(),
+        ),
+        ChangeNotifierProvider(
           create: (context) => FinanaceManagerMainProvider(),
         ),
         ChangeNotifierProvider(   create: (context) => ServiceTechnicianProvider()),
