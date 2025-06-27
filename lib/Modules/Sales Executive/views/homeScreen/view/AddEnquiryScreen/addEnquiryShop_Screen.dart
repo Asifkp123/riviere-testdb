@@ -258,7 +258,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   CheckboxListTile(
                     title: const Text('Same as Mobile Number '),
                     value: provider.isSameAsMobile,
-                    onChanged: (value) => provider.toggleSameAsMobileNumber(value ?? false),
+                    onChanged: (value) => provider.toggleSameAsMobileNumber(value!),
                   ),
                   TextFormField_Widget(
                     controller: provider.enquiryCustomerWhatsappCt,

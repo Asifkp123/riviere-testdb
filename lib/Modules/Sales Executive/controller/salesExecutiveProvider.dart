@@ -784,16 +784,12 @@ debugPrint("manualCouponList : ${manualCouponList.length}");
   String mobileNumber = '';
   String whatsappNumber = '';
   bool isSameAsMobile = false;
-  void toggleSameAsMobile(bool value) {
-    isSameAsMobile = value;
-    enquiryCustomerWhatsappCt.text = isSameAsMobile ? enquiryCustomerPhoneCt.text : '';
-    notifyListeners();
-  }
 
   void toggleSameAsMobileNumber(bool value) {
     isSameAsMobile = value;
     if (isSameAsMobile && customerPhoneControllers[0].text.isNotEmpty) {
       enquiryCustomerWhatsappCt.text = customerPhoneControllers[0].text;
+      print("eeeeeeeeeeeeeeeeeeee : ${enquiryCustomerWhatsappCt.text}");
     } else {
       enquiryCustomerWhatsappCt.clear();
     }
@@ -802,10 +798,8 @@ debugPrint("manualCouponList : ${manualCouponList.length}");
   }
 
   void updateWhatsAppNumber(String value) {
-    if (isSameAsMobile) {
-      enquiryCustomerWhatsappCt.text = value;
-      notifyListeners();
-    }
+    enquiryCustomerWhatsappCt.text = value;
+    notifyListeners();
   }
 
 
@@ -1033,7 +1027,7 @@ if(addedType=="Continue"){
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
     enquiryMap["SAME_AS_MOBILE"]=isSameAsMobile;
     if(isSameAsMobile){
-      enquiryMap["WHATSAPP_NUMBER"]=enquiryCustomerPhoneCt.text;
+      enquiryMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
     }else{
       enquiryMap["WHATSAPP_NUMBER"]=enquiryCustomerWhatsappCt.text;
     }
@@ -1515,7 +1509,7 @@ if(fromWhere == "NEW"){
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
     enquiryMap["SAME_AS_MOBILE"]=isSameAsMobile;
     if(isSameAsMobile){
-      enquiryMap["WHATSAPP_NUMBER"]=enquiryCustomerPhoneCt.text;
+      enquiryMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
     }else{
       enquiryMap["WHATSAPP_NUMBER"]=enquiryCustomerWhatsappCt.text;
     }
@@ -1628,7 +1622,7 @@ if(fromWhere == "NEW"){
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
       customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if(isSameAsMobile){
-        customerMap["WHATSAPP_NUMBER"] = enquiryCustomerPhoneCt.text;
+        customerMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
       } else {
         customerMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
       }
