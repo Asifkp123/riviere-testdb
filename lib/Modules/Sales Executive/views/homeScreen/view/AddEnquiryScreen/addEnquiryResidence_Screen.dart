@@ -405,6 +405,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                       padding: const EdgeInsets.only(left: 15.0,),
                       child: TextFormField2_Widget(
                         controller: value3.enquiryCustomerRoomNumberCt,
+                        textCapitalization:  TextCapitalization.characters,
                         showMandatoryIcon: false,
                         title: "Room Number",
                         inputFormatters: [ LengthLimitingTextInputFormatter(5),],
@@ -815,7 +816,10 @@ const SizedBox(height: 10,),
                                   showMandatoryIcon: false,
                                   title: "Facility",
                                   keyboardType: TextInputType.phone,
-                                  inputFormatters: [ LengthLimitingTextInputFormatter(5),],
+                                  inputFormatters: [
+                                    LengthLimitingTextInputFormatter(5),
+
+                                  ],
                                   validator: (value) {
                                     // if (value == null || value.isEmpty) {
                                     //   return 'Please enter your Room Number';
