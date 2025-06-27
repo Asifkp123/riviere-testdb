@@ -460,6 +460,7 @@ class MyApp extends StatelessWidget {
 
             //storeoperator
             //salesexecutive
+            //salesmanager
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
@@ -484,7 +485,7 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForHC(),
             //  home: LoginScreenForHC(),
             // home:LoginScreenForStoreManager(),
-            // home:SplashScreenForFinanceManager(),
+            home:SplashScreenForFinanceManager(),
           );
         });
   }
