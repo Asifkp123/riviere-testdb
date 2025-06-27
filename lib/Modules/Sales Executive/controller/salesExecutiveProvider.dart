@@ -1466,7 +1466,7 @@ if(fromWhere == "NEW"){
       String userPhone,String docId,String addedType,String fromWhere,String loginUserType) async {
     HashMap<String, Object> enquiryMap = HashMap();
     HashMap<String, Object> customerMap = HashMap();
-    print("djjjjjjjjjjjjjjj : "+docId);
+
     DateTime now = DateTime.now();
     String enquiryId="";
     String recentlyAdded="NO";
@@ -1980,7 +1980,7 @@ if(fromWhere == "NEW"){
     String? userName = prefs.getString('userName');
     String? phoneNumber = prefs.getString('phoneNumber');
     String? route =  prefs.getString('route');
-    String? routeId =  prefs.getString('routeId');
+    // String? routeId =  prefs.getString('routeId');
     String? region =   prefs.getString('region');
     String? regionId = prefs.getString('regionId');
     String? jobRole = prefs.getString('job_role');
@@ -1990,7 +1990,7 @@ if(fromWhere == "NEW"){
       'userName': userName,
       'phoneNumber': phoneNumber,
       'route': route,
-      'routeId': routeId,
+      // 'routeId': routeId,
       'region': region,
       'regionId': regionId,
       'job_role': jobRole,
@@ -4604,8 +4604,11 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
       "TRANSFER_STATUS": "Approved",
     }, SetOptions(merge: true));
 
-    filterStockTransferList[filterStockTransferList.indexWhere((e) => e.docId == transferDocId)].transferStatus = "Approved";
-    filterStockTransferList.removeWhere((e) => e.docId == transferDocId);
+    int index = filterStockTransferList.indexWhere((e) => e.docId == transferDocId);
+    if (index != -1) {
+      filterStockTransferList[index].transferStatus = "Approved";
+      filterStockTransferList.removeAt(index);
+    }
     notifyListeners();
   }
   void searchStockList(String item, String status) {

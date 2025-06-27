@@ -516,18 +516,18 @@ print("unloadedProduct product : $unloadedProduct");
       case 'All':
         return Column(
           children: [
-            sizedBoxHT20,
-            Row(
-              children: [
-                Expanded(
-                  child: _buildCard('Opening Balance', '200'),
-                ),
-                sizedBoxWT20,
-                Expanded(
-                  child: _buildCard('Closing Balance', '0'),
-                ),
-              ],
-            ),
+            // sizedBoxHT20,
+            // Row(
+            //   children: [
+            //     Expanded(
+            //       child: _buildCard('Opening Balance', '200'),
+            //     ),
+            //     sizedBoxWT20,
+            //     Expanded(
+            //       child: _buildCard('Closing Balance', '0'),
+            //     ),
+            //   ],
+            // ),
             sizedBoxHT10,
             _buildDataTable(allColumns,filter,context),
           ],
@@ -535,35 +535,35 @@ print("unloadedProduct product : $unloadedProduct");
 
       case 'Route':
         return Column(children: [
-          sizedBoxHT20,
-          Row(
-            children: [
-              Expanded(
-                child: _buildCard('Opening Balance', '200'),
-              ),
-              sizedBoxWT20,
-              Expanded(
-                child: _buildCard('Closing Balance', '0'),
-              ),
-            ],
-          ),
+          // sizedBoxHT20,
+          // Row(
+          //   children: [
+          //     Expanded(
+          //       child: _buildCard('Opening Balance', '200'),
+          //     ),
+          //     sizedBoxWT20,
+          //     Expanded(
+          //       child: _buildCard('Closing Balance', '0'),
+          //     ),
+          //   ],
+          // ),
           sizedBoxHT10,
           _buildDataTable(allColumns,filter,context),
         ]);
       case 'Warehouse':
         return Column(children: [
-          sizedBoxHT20,
-          Row(
-            children: [
-              Expanded(
-                child: _buildCard('Opening Balance', '200'),
-              ),
-              sizedBoxWT20,
-              Expanded(
-                child: _buildCard('Closing Balance', '0'),
-              ),
-            ],
-          ),
+          // sizedBoxHT20,
+          // Row(
+          //   children: [
+          //     Expanded(
+          //       child: _buildCard('Opening Balance', '200'),
+          //     ),
+          //     sizedBoxWT20,
+          //     Expanded(
+          //       child: _buildCard('Closing Balance', '0'),
+          //     ),
+          //   ],
+          // ),
           sizedBoxHT10,
           _buildDataTable(allColumns,filter,context),
         ]);
