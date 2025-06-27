@@ -100,7 +100,10 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         InkWell(
-                                          onTap: provider.decreaseDepositQuantity,
+                                          onTap:(){
+                                             provider.decreaseDepositQuantity();
+                                             provider.calculateOrderTotal(context);
+                                          },
                                           child: const CircleAvatar(
                                             radius: 15,
                                             backgroundColor: blueF3FF,
@@ -117,7 +120,10 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                           fontweight: wt500,
                                         ),
                                         InkWell(
-                                          onTap: provider.increaseDepositQuantity,
+                                          onTap: (){
+                                            provider.increaseDepositQuantity();
+                                            provider.calculateOrderTotal(context);
+                                          },
                                           child: const CircleAvatar(
                                             radius: 15,
                                             backgroundColor: blueF3FF,
@@ -165,7 +171,10 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         InkWell(
-                                          onTap: provider.decreaseFacilityQuantity,
+                                          onTap: (){
+                                            provider.increaseDepositQuantity();
+                                            provider.calculateOrderTotal(context);
+                                          },
                                           child: const CircleAvatar(
                                             radius: 15,
                                             backgroundColor: blueF3FF,
@@ -182,7 +191,10 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                           fontweight: wt500,
                                         ),
                                         InkWell(
-                                          onTap: provider.increaseFacilityQuantity,
+                                          onTap:(){
+                                            provider.increaseFacilityQuantity();
+                                            provider.calculateOrderTotal(context);
+                                          },
                                           child: const CircleAvatar(
                                             radius: 15,
                                             backgroundColor: blueF3FF,
@@ -226,24 +238,24 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                           ],
                         ),
                         sizedBoxHT10,
-                        if (salesExecutiveProvider.currentIndexName == "Watchman")
-                          if (salesExecutiveProvider.isExpanded == false) // Only show this button if not expanded
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: 16,
-                              ),
-                              child: PrimaryButton_Widget(
-                                  text: 'Add FOC +',
-                                  backgroundColor: blueF3FF,
-                                  textColor: blue3F9D,
-                                  height: 41,
-                                  width: width / 1.1,
-                                  fontweight: wt400,
-                                  onPressed: () {
-                                    salesExecutiveProvider.showAddFOC();
-                                  }),
-                            )
-                          else const SizedBox(),
+                        // if (salesExecutiveProvider.currentIndexName == "Watchman")
+                        //   if (salesExecutiveProvider.isExpanded == false) // Only show this button if not expanded
+                        //     Padding(
+                        //       padding: const EdgeInsets.only(
+                        //         top: 16,
+                        //       ),
+                        //       child: PrimaryButton_Widget(
+                        //           text: 'Add FOC +',
+                        //           backgroundColor: blueF3FF,
+                        //           textColor: blue3F9D,
+                        //           height: 41,
+                        //           width: width / 1.1,
+                        //           fontweight: wt400,
+                        //           onPressed: () {
+                        //             salesExecutiveProvider.showAddFOC();
+                        //           }),
+                        //     )
+                        //   else const SizedBox(),
                         // salesExecutiveProvider.currentIndexName == "Watchman"?
                         // salesExecutiveProvider.isExpanded&&!salesExecutiveProvider.isFocRequestSuccess?
                         // Column(
@@ -469,6 +481,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                                 IconButton(
                                                     onPressed: () {
                                                       provider.unselectPetBottles(item.productName);
+                                                      provider.calculateOrderTotal(context);
                                                     },
                                                     icon: const Icon(Icons.close,))
                                               ],
@@ -511,6 +524,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                                             return InkWell(
                                                               onTap: (){
                                                                 value.decrementPetBottleSale(item.productName);
+                                                                value.calculateOrderTotal(context);
                                                               },
                                                               child: const CircleAvatar(
                                                                 radius: 15,
@@ -533,6 +547,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                                             return InkWell(
                                                               onTap: (){
                                                                 value.incrementPetBottleSale(item.productName);
+                                                                value.calculateOrderTotal(context);
                                                               },
                                                               child: const CircleAvatar(
                                                                 radius: 15,
@@ -719,6 +734,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                                             return InkWell(
                                                               onTap: (){
                                                                 value.decrementAccessoriesSale(item.productName);
+                                                                value.calculateOrderTotal(context);
                                                               },
                                                               child: const CircleAvatar(
                                                                 radius: 15,
@@ -742,6 +758,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                                             return InkWell(
                                                               onTap: (){
                                                                 value.incrementAccessoriesSale(item.productName);
+                                                                value.calculateOrderTotal(context);
                                                               },
                                                               child: const CircleAvatar(
                                                                 radius: 15,

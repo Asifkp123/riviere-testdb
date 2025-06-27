@@ -510,7 +510,7 @@ userAuthorizedForSE(phoneNumber, context);
       List<String> staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
       prefs.setString('userName', staffName);
       prefs.setString('userId', staffId);
-      print("id..............."+staffId);
+      print("id...............$staffId");
       prefs.setString('employeeId', staffEmployeeId);
       prefs.setString('phoneNumber', phoneNumber);
       prefs.setString('region', staffRegion);
@@ -519,10 +519,8 @@ userAuthorizedForSE(phoneNumber, context);
       await prefs.setStringList('routeId', staffRouteId);
       salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
           ? List<dynamic>.from(map['STAFF_ROUTE']) : [];
-
       salesExecutiveProvider.underSalesExecutiveIdList = (map['UNDER_SALES_EXECUTIVE_ID'] is List)
           ? List<dynamic>.from(map['UNDER_SALES_EXECUTIVE_ID']) : [];
-
       salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
       salesExecutiveAllRouteList = List<String>.from(salesExecutiveRouteList);
       String staffRoute=salesExecutiveRouteList.first;

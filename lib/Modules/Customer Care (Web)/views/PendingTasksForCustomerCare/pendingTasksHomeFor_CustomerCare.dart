@@ -1202,10 +1202,6 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
 
               },
             ): SizedBox(),
-
-
-
-
                   // buildPagination(
                   //   context,
                   //   Provider.of<MainProvider>(context),
@@ -1225,7 +1221,6 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
     if (label == null) {
       return const Center(child: Text("No content available"));
     }
-
     switch (label) {
       case 'Tickets Raised':
         return TicketsraisedForAssignedtabs();

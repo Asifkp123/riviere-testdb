@@ -63,30 +63,50 @@ class _ComplaintFormState extends State<ComplaintForm> {
                         color: grey5454,
                       ),
                       sizedBoxHT10,
-                      ...type.subOptions.map((subOption) => Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: _buildSubOption(context, subOption, type.name),
-                      )),
 
-                      // Render sub-option details (e.g., Taste, Odor for Water Quality)
-                      if (type.subOptionDetails.containsKey(provider.selectedSubOption)) ...[
-                        sizedBoxHT10,
-                        Text_Widget(
-                          text: 'Select ${provider.selectedSubOption} Issues',
-                          fontSize: font11,
-                          fontweight: wt400,
-                          color: grey5454,
-                        ),
-                        sizedBoxHT10,
-                        ...type.subOptionDetails[provider.selectedSubOption]!.map((detail) => Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: _buildSubOptionDetail(
-                            context,
-                            provider.selectedSubOptionDetails[type.name] ?? [],
-                            detail,
-                          ),
-                        )),
-                      ],
+                      ...type.subOptions.map((subOption) {
+                        final isSelected = provider.selectedSubOption == subOption;
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: _buildSubOption(context, subOption, type.name),
+                            ),
+
+                            if (isSelected &&
+                                type.subOptionDetails.containsKey(subOption) &&
+                                type.subOptionDetails[subOption]!.isNotEmpty) ...[
+                              sizedBoxHT10,
+                              Text_Widget(
+                                text: 'Select ${subOption} Issues',
+                                fontSize: font11,
+                                fontweight: wt400,
+                                color: grey5454,
+                              ),
+                              sizedBoxHT10,
+                              Wrap(
+                                spacing: 10,
+                                runSpacing: 10,
+                                children: type.subOptionDetails[subOption]!.map((detail) {
+                                  return _buildSubOptionDetail(
+                                    context,
+                                    provider.selectedSubOptionDetails[type.name] ?? [],
+                                    detail,
+                                  );
+                                }).toList(),
+                              ),
+                              // ✅ Add spacing below the issue block
+                              SizedBox(height: 20),
+                            ],
+                          ],
+                        );
+                      }),
+
+
+                      // ✅ Add spacing after entire type block
+                      SizedBox(height: 20),
                     ],
 
                     // Render bottle count if required

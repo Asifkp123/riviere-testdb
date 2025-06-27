@@ -82,6 +82,7 @@ class Sidebar extends StatelessWidget {
                 onTap: () {
                   sidebarProvider.setSelectedIndex(2);
                   value.getWarehousePending();
+                  value.getWarehouseApproved();
                 }),
             SidebarItem(
               unselectedicon:

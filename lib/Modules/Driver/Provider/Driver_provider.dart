@@ -1535,8 +1535,9 @@ getSpecialOrders();
 
         // Create batch operations list for parallel execution
         List<Future<void>> batchOperations = [];
+        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
 
-        if (filledBottles > 0 || emptyBottles > 0) {
+        if (filledBottles > 0 || emptyBottles > 0 || otherProducts.isNotEmpty) {
           // Main stock update
           batchOperations.add(
               FirebaseFirestore.instance
@@ -1573,7 +1574,7 @@ getSpecialOrders();
         }
 
         // Other products updates
-        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
+        // List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
         for (var product in otherProducts) {
           String productId = product["productId"] ?? "";
           int quantity = product["quantity"] ?? 0;
@@ -1619,8 +1620,9 @@ getSpecialOrders();
 
 
         List<Future<void>> batchOperations = [];
+        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
 
-        if (filledBottles > 0 || emptyBottles > 0) {
+        if (filledBottles > 0 || emptyBottles > 0 || otherProducts.isNotEmpty) {
           // Main stock update
           batchOperations.add(
               FirebaseFirestore.instance
@@ -1657,7 +1659,7 @@ getSpecialOrders();
         }
 
         // Other products updates
-        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
+        // List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
         for (var product in otherProducts) {
           String productId = product["productId"] ?? "";
           int quantity = product["quantity"] ?? 0;
@@ -1766,7 +1768,7 @@ getSpecialOrders();
 
       if (productQuery.docs.isNotEmpty) {
         await productQuery.docs.first.reference.update({
-          "STOCK": FieldValue.increment(quantityIncrement), // Receiver increment (positive value)
+          "STOCK": FieldValue.increment(quantityIncrement),
           "LAST_UPDATE": Timestamp.now()
         });
         // print("Receiver Driver - Product $productId incremented by $quantityIncrement");
@@ -1803,7 +1805,9 @@ getSpecialOrders();
         // Create batch operations list for parallel execution
         List<Future<void>> batchOperations = [];
 
-        if (filledBottles > 0 || emptyBottles > 0) {
+        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
+
+        if (filledBottles > 0 || emptyBottles > 0 || otherProducts.isNotEmpty) {
           // Main stock update
           batchOperations.add(
               FirebaseFirestore.instance
@@ -1840,7 +1844,7 @@ getSpecialOrders();
         }
 
         // Other products updates
-        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
+        // List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
         for (var product in otherProducts) {
           String productId = product["productId"] ?? "";
           int quantity = product["quantity"] ?? 0;

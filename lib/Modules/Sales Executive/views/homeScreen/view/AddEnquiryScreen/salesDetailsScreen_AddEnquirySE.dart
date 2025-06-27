@@ -485,6 +485,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                               IconButton(
                                                   onPressed: () {
                                                     provider.unselectPetBottles(item.productName);
+                                                    provider.calculateOrderTotal(context);
                                                   },
                                                   icon: const Icon(Icons.close,))
                                             ],
@@ -527,6 +528,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                           return InkWell(
                                                             onTap: (){
                                                               value.decrementPetBottleSale(item.productName);
+                                                              value.calculateOrderTotal(context);
                                                             },
                                                             child: const CircleAvatar(
                                                               radius: 15,
@@ -549,6 +551,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                           return InkWell(
                                                             onTap: (){
                                                               value.incrementPetBottleSale(item.productName);
+                                                              value.calculateOrderTotal(context);
                                                             },
                                                             child: const CircleAvatar(
                                                               radius: 15,
@@ -693,6 +696,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                               IconButton(
                                                   onPressed: () {
                                                     provider.unselectAccessories(item.productName,provider.accessoriesList);
+                                                    provider.calculateOrderTotal(context);
                                                   },
                                                   icon: const Icon(Icons.close))
                                             ],
@@ -735,6 +739,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                           return InkWell(
                                                             onTap: (){
                                                               value.decrementAccessoriesSale(item.productName);
+                                                              value.calculateOrderTotal(context);
                                                             },
                                                             child: const CircleAvatar(
                                                               radius: 15,
@@ -763,6 +768,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                                 // Show QR dialog immediately after increment
                                                                 value.showQRScannerDialog(context5,provider.accessoriesList);
                                                               }
+                                                              value.calculateOrderTotal(context);
 
                                                             },
                                                             child: const CircleAvatar(
@@ -1390,7 +1396,8 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                       controller: value1.salesPaymentControllers[payment],
                                       decoration: InputDecoration(
                                         contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                                        hintText:  "$payment Amount",
+                                        // hintText:  "$payment Amount",
+                                        hintText:payment=="Coupon"?"Enter the number of coupons":"Enter $payment Amount",
                                         hintStyle: TextStyle(
                                             fontSize: font14, fontWeight: wt400, color: Colors.black54),
                                         // hintText: hintText,

@@ -864,27 +864,27 @@ class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledO
                                   ),
                                 ),
                               ),
-                              SizedBox(
-                                width: width / 9,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      "Delivery Status",
-                                      style: GoogleFonts.poppins(
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: width / 120,
-                                      ),
-                                    ),
-                                    SizedBox(width: 8),
-                                    Image.asset(
-                                      "assets/images/sort icon.png",
-                                      scale: height / 125,
-                                    ),
-                                  ],
-                                ),
-                              ),
+                              // SizedBox(
+                              //   width: width / 9,
+                              //   child: Row(
+                              //     mainAxisAlignment: MainAxisAlignment.start,
+                              //     children: [
+                              //       Text(
+                              //         "Delivery Status",
+                              //         style: GoogleFonts.poppins(
+                              //           color: Colors.black,
+                              //           fontWeight: FontWeight.w500,
+                              //           fontSize: width / 120,
+                              //         ),
+                              //       ),
+                              //       SizedBox(width: 8),
+                              //       Image.asset(
+                              //         "assets/images/sort icon.png",
+                              //         scale: height / 125,
+                              //       ),
+                              //     ],
+                              //   ),
+                              // ),
                             ],
                           ),
                         ),
@@ -919,7 +919,7 @@ class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledO
                                     20: FixedColumnWidth(width / 10), // Assigned To
                                     21: FixedColumnWidth(width / 10), // Date Of Delivery
                                     22: FixedColumnWidth(width / 10), // Edit
-                                    23: FixedColumnWidth(width / 9), // Delivery Status
+                                    // 23: FixedColumnWidth(width / 9), // Delivery Status
                                   },
                                   children: List.generate(tValue.pendingTaskList.length, (index) {
                                     var activity = tValue.pendingTaskList[index];
@@ -1122,28 +1122,28 @@ class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledO
                                             ),
                                           ),
                                         ),
-                                        TableCell(
-                                          child: Container(
-                                            alignment: Alignment.centerLeft,
-                                            height: height / 15,
-                                            child: Container(
-                                              width: width / 18,
-                                              height: height / 26,
-                                              decoration: BoxDecoration(
-                                                color: activity.customerStatus.trim().toLowerCase() == "delivered" ? webFC7 : webBC8,
-                                                borderRadius: BorderRadius.circular(12),
-                                              ),
-                                              child: Center(
-                                                child: Text_Widget(
-                                                  text: activity.customerStatus,
-                                                  fontSize: width / 135,
-                                                  color: Colors.black,
-                                                  fontweight: FontWeight.w500,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
+                                        // TableCell(
+                                        //   child: Container(
+                                        //     alignment: Alignment.centerLeft,
+                                        //     height: height / 15,
+                                        //     child: Container(
+                                        //       width: width / 18,
+                                        //       height: height / 26,
+                                        //       decoration: BoxDecoration(
+                                        //         color: activity.customerStatus.trim().toLowerCase() == "delivered" ? webFC7 : webBC8,
+                                        //         borderRadius: BorderRadius.circular(12),
+                                        //       ),
+                                        //       child: Center(
+                                        //         child: Text_Widget(
+                                        //           text: activity.customerStatus,
+                                        //           fontSize: width / 135,
+                                        //           color: Colors.black,
+                                        //           fontweight: FontWeight.w500,
+                                        //         ),
+                                        //       ),
+                                        //     ),
+                                        //   ),
+                                        // ),
                                       ],
                                     );
                                   }),

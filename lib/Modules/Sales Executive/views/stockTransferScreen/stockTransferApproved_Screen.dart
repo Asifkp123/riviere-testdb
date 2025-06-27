@@ -250,7 +250,7 @@ class StockTransferApproved_Screen extends StatelessWidget {
                         emptyCount: item.emptyFiveGallonBottle,
                         items: item.otherProductsList.map((product) {
                           return {
-                            'label': product.productName,
+                            'label': '${product.productName} -',
                             'count': product.quantity.toString(),
                           };
                         }).toList(),

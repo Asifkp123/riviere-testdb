@@ -23,6 +23,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     getAllProducts();
     getProductsForInventory();
     getRegion();
+    getWarehouseApproved();
 
 
     // fetchSalesExecutives();
@@ -2842,6 +2843,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffRegionId = prefs.getString('staffRegionId');
+      print("DEBUG: Current staffRegionId = '$staffRegionId'");
       loadedOnlyPendingListForInventory.clear();
       unloadedOnlyPendingListForInventory.clear();
       loadedAndUnloadedListForInventory.clear();
@@ -2850,7 +2852,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           .collection('STOCK_TRANSFER')
           .where("TRANSFER_STATUS", isEqualTo: "Pending")
           .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
-          .where("TRANSFER_TO_ID", isEqualTo: staffRegionId)
           .where("TYPE", isEqualTo: "wareHouse")
           .snapshots()
           .listen((QuerySnapshot snapshot) {
@@ -2972,11 +2973,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       unloadedOnlyApprovedListForInventory.clear();
       loadedAndUnloadedApprovedListForInventory.clear();
 
-      // Temporary maps to help identify pairs
       Map<String, TransferModel2> loadedItemsForInventory = {};
       Map<String, TransferModel2> unloadedItemsForInventory = {};
 
-      // Perform Firebase query with multiple filters
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where("TRANSFER_STATUS", isEqualTo: "Approved")
@@ -3190,7 +3189,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-// പുതിയ fixed function
+
   Future<void> fetchStockDataFromStocksCollectionFixed(
       StockTransferClass selectedObject) async {
     try {
@@ -3219,7 +3218,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where("ROUTE", arrayContains: routeNumber)
           .get();
 
-      // print("📊 STOCKS query results: ${stocksSnapshot.docs.length} documents found");
+      // print(" STOCKS query results: ${stocksSnapshot.docs.length} documents found");
 
       if (stocksSnapshot.docs.isEmpty) {
         // print(" No stocks found for Region: $regionId, Route: $routeNumber");
@@ -6893,8 +6892,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Five gallon bottles decrement
       int filledBottles = transferData["FILLED_FIVE_GALLON_BOTTLE"] ?? 0;
       int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
+      List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
 
-      if (filledBottles > 0 || emptyBottles > 0) {
+      if (filledBottles > 0 || emptyBottles > 0 || otherProducts.isNotEmpty) {
         await FirebaseFirestore.instance.collection("STOCKS")
             .doc(warehouseId)
             .update({
@@ -6960,8 +6960,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // Other products decrement ..........
-      List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
       for (var product in otherProducts) {
         String productId = product["productId"];
         int quantity = product["quantity"];
@@ -7003,8 +7001,9 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         int filledBottles = transferData["FILLED_FIVE_GALLON_BOTTLE"] ?? 0;
         int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
+        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
 
-        if (filledBottles > 0 || emptyBottles > 0) {
+        if (filledBottles > 0 || emptyBottles > 0 || otherProducts.isNotEmpty) {
           // Main collection update
           await FirebaseFirestore.instance.collection("STOCKS")
               .doc(warehouseId)
@@ -7075,7 +7074,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         // Other products increment ....
-        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
+        // List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
         for (var product in otherProducts) {
           String productId = product["productId"];
           int quantity = product["quantity"];
@@ -7435,8 +7434,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
 
         List<Future<void>> batchOperations = [];
+        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
 
-        if (filledBottles > 0 || emptyBottles > 0) {
+        if (filledBottles > 0 || emptyBottles > 0 || otherProducts.isNotEmpty) {
           int filledIncrement = isDecrement ? -filledBottles : filledBottles;
           int emptyIncrement = isDecrement ? -emptyBottles : emptyBottles;
 
@@ -7470,7 +7470,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         // Other products updates
-        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
+        // List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
         for (var product in otherProducts) {
           String productId = product["productId"];
           int quantity = product["quantity"];
@@ -7512,8 +7512,9 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
         List<Future<void>> batchOperations = [];
+        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
 
-        if (filledBottles > 0 || emptyBottles > 0) {
+        if (filledBottles > 0 || emptyBottles > 0 || otherProducts.isNotEmpty) {
           int filledIncrement = isDecrement ? -filledBottles : filledBottles;
           int emptyIncrement = isDecrement ? -emptyBottles : emptyBottles;
 
@@ -7547,7 +7548,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
         }
 
-        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
+        // List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
         for (var product in otherProducts) {
           String productId = product["productId"];
           int quantity = product["quantity"];
@@ -8044,8 +8045,9 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         int filledBottles = transferData["FILLED_FIVE_GALLON_BOTTLE"] ?? 0;
         int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
+        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
 
-        if (filledBottles > 0 || emptyBottles > 0) {
+        if (filledBottles > 0 || emptyBottles > 0 || otherProducts.isNotEmpty) {
           int filledIncrement = isDecrement ? -filledBottles : filledBottles;
           int emptyIncrement = isDecrement ? -emptyBottles : emptyBottles;
           DocumentReference mainStockRef = FirebaseFirestore.instance
@@ -9397,7 +9399,112 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
 
+  String warehouseDocId = "";
 
+  Map<String, TextEditingController> moqControllers = {};
+  Map<String, String> productPaths = {}; // productKey => productId
+  Map<String, String> initialValues = {};
+
+  Future<Map<String, List<Map<String, dynamic>>>> fetchMinimumStockGroupedByCategory() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('staffRegionId');
+
+    final Map<String, List<Map<String, dynamic>>> categoryMap = {};
+
+    try {
+      QuerySnapshot warehouseSnapshot = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TYPE", isEqualTo: "WAREHOUSE")
+          .get();
+
+      if (warehouseSnapshot.docs.isNotEmpty) {
+        warehouseDocId = warehouseSnapshot.docs.first.id;
+
+        QuerySnapshot productSnapshot = await FirebaseFirestore.instance
+            .collection("STOCKS")
+            .doc(warehouseDocId)
+            .collection("PRODUCTS")
+            .get();
+
+        for (var doc in productSnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          String categoryName = data["PRODUCT_CATEGORY_NAME"] ?? "Uncategorized";
+          if (!categoryMap.containsKey(categoryName)) {
+            categoryMap[categoryName] = [];
+          }
+
+          final productId = doc.id;
+          final key = "$warehouseDocId|$productId";
+
+          categoryMap[categoryName]!.add({
+            "id": productId,
+            ...data,
+          });
+
+          // Initialize controller
+          if (!moqControllers.containsKey(key)) {
+            final moqText = data["MINIMUM_STOCK"]?.toString() ?? "0";
+            moqControllers[key] = TextEditingController(text: moqText);
+            productPaths[key] = productId; // ✅ Save only productId
+            initialValues[key] = moqText;
+          }
+        }
+      }
+    } catch (e) {
+      print("Error fetching MOQ: $e");
+    }
+
+    return categoryMap;
+  }
+
+  Future<void> updateChangedMOQsToFirestore() async {
+    try {
+      for (final key in moqControllers.keys) {
+        final controller = moqControllers[key];
+        final newValue = controller?.text.trim();
+
+        if (controller == null || newValue == null) {
+          print("⚠️ Controller or value is null for key: $key");
+          continue;
+        }
+
+        final initial = initialValues[key];
+        final productId = productPaths[key];
+
+        if (initial == null || productId == null) {
+          print("⚠️ Missing initial or product ID for key: $key");
+          continue;
+        }
+
+        if (newValue != initial && newValue.isNotEmpty) {
+          try {
+            await FirebaseFirestore.instance
+                .collection("STOCKS")
+                .doc(warehouseDocId)
+                .collection("PRODUCTS")
+                .doc(productId)
+                .set({"MINIMUM_STOCK": int.tryParse(newValue) ?? 0}, SetOptions(merge: true));
+
+            print("✅ Updated $productId with new MOQ: $newValue");
+          } catch (e) {
+            print("❌ Error updating product $productId: $e");
+          }
+        }
+      }
+    } catch (e) {
+      print("❌ Unexpected error while updating MOQs: $e");
+    }
+  }
+
+  void clearMoqData() {
+    for (var controller in moqControllers.values) {
+      controller.dispose();
+    }
+    moqControllers.clear();
+    productPaths.clear();
+    initialValues.clear();
+  }
 
 }
 
