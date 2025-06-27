@@ -52,10 +52,10 @@ class NavBarScreenForSaleMan extends StatelessWidget {
     final List<Widget> pages = [
       HomeScreenForSalesMan(
         userName: userName,
-        route: route,
+        route: routeId,
         userPhone: userPhone,
         userId: userId,
-        userDesignation: 'Salesman', regionId: regionId,
+        userDesignation: 'Salesman', regionId: regionId, routeId: routeId,
       ),
       SalesReportScreen(
         userId: userId,
