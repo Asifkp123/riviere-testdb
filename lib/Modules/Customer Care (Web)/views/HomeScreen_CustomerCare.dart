@@ -174,7 +174,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                             child: TextFormField(
                                               controller: carePro.searchController,
                                               // focusNode: _focusNode,
-                                              style: TextStyle(fontSize: font10, fontWeight: wt400, color: grey5454),
+                                              style: TextStyle(fontSize: font16, fontWeight: wt800, color: grey5454),
                                               decoration: InputDecoration(
                                                 contentPadding: EdgeInsets.symmetric(horizontal: 5),
                                                 hintText: carePro.isTyping ? "" : "Mobile Number or CustomerID",

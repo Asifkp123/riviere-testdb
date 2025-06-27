@@ -1237,12 +1237,13 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
   DateTime now =DateTime.now();
   DateTime firstDate = DateTime(now.year, now.month,now.day);
   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
   final querySnapshot;
   switch(orderStatus){
     case "PENDING":
       querySnapshot= await db.collection("PHONE_ORDERS")
           .where("REGION_ID",isEqualTo:regionId)
-          .where("ROUTE_NUMBER",isEqualTo:routeNumber)
+          .where("ASSIGNED_ROUTE",isEqualTo:routeNumber)
           .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
       .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
       .where('ADDED_DATE', isLessThanOrEqualTo: endDate).orderBy("ADDED_DATE",descending: true).get();
@@ -1250,14 +1251,14 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
     case "COMPLETED":
       querySnapshot= await db.collection("PHONE_ORDERS")
           .where("REGION_ID",isEqualTo:regionId)
-          .where("ROUTE_NUMBER",isEqualTo:routeNumber)
+          .where("ASSIGNED_ROUTE",isEqualTo:routeNumber)
           .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
           .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate).orderBy("COMPLETED_BY_DATE",descending: true).get();
       break;
     default:
       querySnapshot= await db.collection("PHONE_ORDERS")
-          .where("ROUTE_NUMBER",isEqualTo:routeNumber)
+          .where("ASSIGNED_ROUTE",isEqualTo:routeNumber)
           .where("REGION_ID",isEqualTo:regionId)
           .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
           .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)

@@ -598,7 +598,6 @@ class CustomerDetailsModel {
       customerPrice: (map['CUSTOMER_PRICE'] ?? 0.0).toDouble(),
       buildingName: map['BUILDING_NAME'] ?? '',
       buildingNumber: map['BUILDING_NUMBER'] ??'',
-
       buildingId: map['BUILDING_ID'] ?? '',
       location: map['LOCATION'] ?? '',
       region: map['REGION'] ?? '',

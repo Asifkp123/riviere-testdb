@@ -194,7 +194,7 @@ class StockTransferApproved_Screen extends StatelessWidget {
                                     fontweight: wt500,
                                   ),
                                   Text_Widget(
-                                    text: item.transferRoute,
+                                    text:item.routeNumber.first,
                                     fontSize: font16,
                                     fontweight: wt500,
                                   ),
@@ -208,7 +208,7 @@ class StockTransferApproved_Screen extends StatelessWidget {
                             ]
                                 : [
                               Text_Widget(
-                                text: "Warehouse AUH",
+                                text: "Warehouse",
                                 fontSize: font16,
                                 fontweight: wt500,
                               ),

@@ -501,7 +501,6 @@ class NoBouncingScrollBehavior extends ScrollBehavior {
   }
 
 }
-
 class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) {
@@ -516,7 +515,6 @@ class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
     PointerDeviceKind.trackpad,
     PointerDeviceKind.unknown,
   };
-
   @override
   Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) {
     return child;
