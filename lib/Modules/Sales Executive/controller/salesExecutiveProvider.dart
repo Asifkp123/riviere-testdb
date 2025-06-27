@@ -3447,7 +3447,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
       lastDate: DateTime.now(),
     );
 
-    if (pickedDate == null) return; // If user cancels, do nothing.
+    if (pickedDate == null) return; // If ser cancels, do nothing.
     if (fromWhere == "FROM_DATE") {
       debugPrint("entered to from");
       customerCalenderFromDate = pickedDate;
@@ -3518,6 +3518,8 @@ int totalCountByCard=0;
 
   double totalSalesByCorporateAmount=0;
   int totalCountByCorporate=0;
+  double totalSalesByCouponAmount=0;
+  int totalCountByCouponCount=0;
   bool isFetchingSalesReport = false;
 
   Future<void> fetchSalesReportForSalesExecutive(String userId,var startDate,var endDate) async {
@@ -3537,6 +3539,8 @@ int totalCountByCard=0;
       totalCountByCard = 0;
       totalCountByCash = 0;
       totalCouponBookSaleCount = 0;
+       totalSalesByCouponAmount=0;
+       totalCountByCouponCount=0;
 
       // Use Future.wait to run queries in parallel
       final results = await Future.wait([
@@ -3595,6 +3599,20 @@ int totalCountByCard=0;
             .where("CREDIT", isGreaterThan: 0)
             .count()
             .get(),
+        db.collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .aggregate(sum('COUPON'))
+            .get(),
+
+        db.collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .where("COUPON", isGreaterThan: 0)
+            .count()
+            .get(),
 
         // Get coupon book sales amount
         // db.collection("ENQUIRIES")
@@ -3623,6 +3641,8 @@ int totalCountByCard=0;
       totalCountByCash = results[4].count ?? 0;
       totalSalesByCorporateAmount = results[5].getSum('CREDIT') ?? 0;
       totalCountByCorporate = results[6].count ?? 0;
+      totalSalesByCouponAmount = results[7].getSum('COUPON') ?? 0;
+      totalCountByCouponCount = results[8].count ?? 0;
       // totalCouponBookSaleAmount = results[5].getSum('COUPON_AMOUNT') ?? 0;
       // totalCouponBookSaleCount = (results[6].getSum('COUPON_COUNT') ?? 0).toInt();
 
@@ -3718,6 +3738,8 @@ loadSalesReport(bool value){
       }
     });
   }
+
+
   searchSaleReport(String query){
     filterSalesReportListForSe = salesReportListForSe.where((element) =>
     element.buildingName.toLowerCase().contains(query.toLowerCase()) ||
@@ -3819,6 +3841,12 @@ loadSalesReport(bool value){
       filterSalesReportListForSe.clear();
     }
   }
+  bool isLoadSalesCouponReport=false;
+
+  loadSalesCouponReport(bool value){
+    isLoadSalesCouponReport=value;
+    notifyListeners();
+  }
 
   double couponBookAmount=0;
   double couponBookCount=0;
@@ -3902,6 +3930,109 @@ loadSalesReport(bool value){
        salesReportListForSe.clear();
        filterSalesReportListForSe.clear();
      }
+  }
+
+  searchCoupenSaleReport(String query){
+    filterSalesCouponReportListForSe = salesCouponReportListForSe.where((element) =>
+    element.buildingName.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerType.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerName.toLowerCase().contains(query.toLowerCase()) ||
+        element.phone.toString().contains(query.toString()) ||
+        element.roomNumber.toString().contains(query) ||
+        element.floorNumber.toString().contains(query)).toList();
+    notifyListeners();
+  }
+  salesCoupenReportListExpand(int index){
+    filterSalesCouponReportListForSe[index].isExpandedList=!filterSalesCouponReportListForSe[index].isExpandedList;
+    notifyListeners();
+  }
+
+  double salesByCouponAmount=0;
+  int salesByCouponCount=0;
+  List<SalesReportModelForSe>salesCouponReportListForSe=[];
+  List<SalesReportModelForSe>filterSalesCouponReportListForSe=[];
+  fetchSalesByCoupen(String userId, var startDate, var endDate) async {
+    salesByCouponAmount = 0;
+    salesByCouponCount = 0;
+    loadSalesReport(true);
+    filterSalesReportListForSe.clear();
+    filterSalesCouponReportListForSe.clear();
+
+    final QuerySnapshot snapshot;
+    final salesAmount = await   db.collection("BILLS")
+        .where("ADDED_BY_ID", isEqualTo: userId)
+        .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+        .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+        .aggregate(sum("COUPON"))
+        .get();
+
+    salesByCouponAmount = salesAmount.getSum("COUPON") ?? 0;
+
+    final salesCount = await db.collection("BILLS")
+        .where("ADDED_BY_ID", isEqualTo: userId)
+        .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+        .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+        .where("COUPON", isGreaterThan: 0)
+        .count()
+        .get();
+
+    salesByCouponCount = salesCount.count ?? 0;
+
+    snapshot = await db.collection("BILLS")
+        .where("ADDED_BY_ID", isEqualTo: userId)
+        .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+        .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+        .where("COUPON", isGreaterThan: 0).orderBy('ADDED_BY_DATE',descending: true)
+        .get();
+
+    if (snapshot.docs.isNotEmpty) {
+      salesCouponReportListForSe.clear();
+      filterSalesCouponReportListForSe.clear();
+      for (var element in snapshot.docs) {
+        print("dddddddddddddd  "+element.id);
+        Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+        DateTime saleDate = DateTime.now();
+        if (map['ADDED_BY_DATE'] != null) {
+          Timestamp timestamp = map['ADDED_BY_DATE'];
+          saleDate = timestamp.toDate();
+        }
+        List<String> couponNames=[];
+        if (map['COUPONS'] != null) {
+          if (map['COUPONS'] is List) {
+            List<dynamic> coupons = map['COUPONS'];
+            couponNames = coupons.map<String>((coupon) => coupon["NAME"].toString()).toList();
+          } else if (map['COUPONS'] is Map) {
+            Map<String, dynamic> couponMap = map['COUPONS'];
+            couponNames = couponMap.values.map<String>((coupon) => coupon["NAME"].toString()).toList();
+          } else {
+            debugPrint("Unexpected type for COUPONS: ${map['COUPONS'].runtimeType}");
+          }
+        }
+        salesCouponReportListForSe.add(SalesReportModelForSe(
+            map["CUSTOMER_ID"] ?? "",
+            map["CUSTOMER_NAME"] ?? "",
+            map["CUSTOMER_CATEGORY"] ?? "",
+            map["BUILDING_NAME"] ?? "",
+            map["INVOICE_NUMBER"] ?? "",
+            map["CUSTOMER_PHONE"] ?? "",
+            map["FLOOR"] ?? "",
+            map["ROOM_NUMBER"] ?? "",
+            map["DSR_BOTTLES"] ?? 0,
+            map["PAYMENT_TYPE"] ?? "",
+            saleDate,
+            (map["COUPON"] ?? 0).toDouble(),
+            (map["COUPON_AMOUNT"] ?? 0).toDouble(),
+            false,couponNames
+        ));
+      }
+      filterSalesCouponReportListForSe = salesCouponReportListForSe;
+      loadSalesReport(false);
+      notifyListeners();
+    } else {
+      loadSalesReport(false);
+      salesCouponReportListForSe.clear();
+      filterSalesCouponReportListForSe.clear();
+    }
   }
 
   /// fetch stock transfer
