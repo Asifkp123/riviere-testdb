@@ -2044,31 +2044,6 @@ if(fromWhere == "NEW"){
         "FACILITY_PRICE":waterPrice,
       };
 
-      if(loginUserJobRole=="Sales Executive"){
-        await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS").doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
-        await db
-            .collection("STOCKS")
-            .doc(loginUserId).set({
-          "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-(facilityQuantity+depositQuantity)),
-        }, SetOptions(merge: true));
-
-      }else{
-        await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS").doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
-        await db
-            .collection("STOCKS")
-            .doc(staffRouteId!.first).set({
-          "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-(facilityQuantity+depositQuantity)),
-        }, SetOptions(merge: true));
-      }
-
-
-
-      // enquiryMap["PRODUCTS"]={
-      //   "DEPOSIT":depositQuantity,
-      //   "FACILITY":facilityQuantity,
-      //   "TOTAL_PRICE":fiveGallonTotalPrize,
-      //   "TOTAL_COUNT":facilityQuantity+depositQuantity,
-      // };
       for (var petBottle in petBottleList.where((product) => product.isSelected).toSet().toList()) {
         productsMap[petBottle.productName] = {
           'PRODUCT_ID': petBottle.productId,
@@ -2107,26 +2082,44 @@ if(fromWhere == "NEW"){
         }
 
       }
-    // for (var coupon in manualCouponList.where((product) => product.isSelected!).toSet().toList()) {
-    //   couponMap[coupon.name] = {
-    //     'COUPON_ID': coupon.couponId,
-    //     'NAME': coupon.name,
-    //     'PRICE': coupon.price,
-    //     'OFFER_PRICE': coupon.offerPrice,
-    //     'REGION': coupon.region,
-    //     'SYMBOL': coupon.symbol,
-    //     'OFFER': coupon.offer,
-    //     'OFFER_PERCENTAGE': coupon.offerPercentage,
-    //   };
-    // }
-    double couponsTotal = manualCouponList.where((coupon) => coupon.isSelected!).map((item) =>item.price ).fold(0.0, (total, price) => total+price);
-      enquiryMap["COUPON_PURCHASED"]=manualCouponList.where((product) => product.isSelected!).isNotEmpty?"YES":"NO";
+    for (var coupon in salesmanPro.getSelectedCouponItems()) {
+      couponMap[coupon.couponName] = {
+        'COUPON_ID': coupon.couponId,
+        'NAME': coupon.couponName,
+        'PRICE': coupon.couponPrice,
+        'OFFER_PRICE': coupon.couponOfferPrice,
+        'IMAGE_URL': coupon.couponImage,
+        'REGION': coupon.region,
+        'SYMBOL': coupon.symbol,
+        'NUMBER_OF_BOTTLES': coupon.numberOfBottles,
+        'OFFER': coupon.couponOfferPrice,
+      };
+    }
+    double couponsTotal = salesmanPro.getSelectedCouponItems().map((item) =>item.couponPrice ).fold(0.0, (total, price) => total+price);
+      enquiryMap["COUPON_PURCHASED"]=salesmanPro.getSelectedCouponItems().isNotEmpty?"YES":"NO";
       enquiryMap["COUPON_AMOUNT"]=couponsTotal;
-      enquiryMap["COUPON_COUNT"]=manualCouponList.where((product) => product.isSelected!).length;
+      enquiryMap["COUPON_COUNT"]=salesmanPro.getSelectedCouponItems().length;
       enquiryMap["COUPONS"]=couponMap;
       enquiryMap["PRODUCTS"]=productsMap;
       enquiryMap["LAST_SERVICE_DATE"]=DateTime.now();
       enquiryMap["LAST_SERVICE_QUANTITY"]=depositQuantity + facilityQuantity;
+
+    if(loginUserJobRole=="Sales Executive"){
+      await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS").doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
+      await db
+          .collection("STOCKS")
+          .doc(loginUserId).set({
+        "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-(facilityQuantity+depositQuantity)),
+      }, SetOptions(merge: true));
+
+    }else{
+      await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS").doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
+      await db
+          .collection("STOCKS")
+          .doc(staffRouteId!.first).set({
+        "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-(facilityQuantity+depositQuantity)),
+      }, SetOptions(merge: true));
+    }
     await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
     // await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
@@ -2258,14 +2251,17 @@ if(fromWhere == "NEW"){
 
     SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
     // Add manual coupons
-    for (var coupon in salesManProvider.couponsDataList.where((coupon) => coupon.isSelected).toList()) {
+    for (var coupon in salesManProvider.getSelectedCouponItems()) {
       couponMap[coupon.couponName] = {
-        'BILL_ID': "${customerData.route}_$key",
         'COUPON_ID': coupon.couponId,
         'NAME': coupon.couponName,
         'PRICE': coupon.couponPrice,
+        'OFFER_PRICE': coupon.couponOfferPrice,
+        'IMAGE_URL': coupon.couponImage,
+        'REGION': coupon.region,
+        'SYMBOL': coupon.symbol,
         'NUMBER_OF_BOTTLES': coupon.numberOfBottles,
-        'COUPON_IMAGE': coupon.couponImage,
+        'OFFER': coupon.couponOfferPrice,
       };
     }
 
