@@ -802,7 +802,12 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
     }
 
     // Update total items for pagination
-    extraProvider.setExtraTotalItems(filteredAgreements.length);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) {
+        Provider.of<CustomerCareWebProvider>(context, listen: false).setExtraTotalItems(filteredAgreements.length);
+      }
+    });
+    // extraProvider.setExtraTotalItems(filteredAgreements.length);
 
     // Apply pagination
     filteredAgreements = filteredAgreements.sublist(

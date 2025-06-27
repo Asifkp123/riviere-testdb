@@ -457,7 +457,10 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
     }
 
     // Update total items for pagination
-    extraProvider.setExtraTotalItems(filteredAgreements.length);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<CustomerCareWebProvider>(context, listen: false).setExtraTotalItems(filteredAgreements.length);
+    });
+    // extraProvider.setExtraTotalItems(filteredAgreements.length);
 
     // Apply pagination
     filteredAgreements = filteredAgreements.sublist(
@@ -479,6 +482,8 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
       "Remarks",
       "Pdf"
     ];
+
+
 
     return WillPopScope(
       onWillPop: () async => false,

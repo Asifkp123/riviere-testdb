@@ -805,7 +805,12 @@ class _CancelServiceAgreementScreen extends StatelessWidget {
     }
 
     // Update total items for pagination
-    cancelProvider.setExtraTotalItems(filteredAgreements.length);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) {
+        Provider.of<CustomerCareWebProvider>(context, listen: false).setExtraTotalItems(filteredAgreements.length);
+      }
+    });
+    // cancelProvider.setExtraTotalItems(filteredAgreements.length);
 
     // Apply pagination
     filteredAgreements = filteredAgreements.sublist(

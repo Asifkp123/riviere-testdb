@@ -7937,8 +7937,10 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   /// incremet and decrement....... Executive....
 
-    bool isApprovingExecutiveStoreManager = false;
+  bool isApprovingExecutiveStoreManager = false;
   bool isCancellingExecutiveStoreManager = false;
+
+
   Future<void> updateExecutiveApproval(String transferId, BuildContext context) async {
     try {
       isApprovingExecutiveStoreManager = true;
