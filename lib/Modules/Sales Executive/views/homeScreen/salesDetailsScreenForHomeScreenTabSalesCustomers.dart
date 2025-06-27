@@ -960,7 +960,8 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
           'name': 'Five Gallon Bottle',
           'type': 'Deposit',
           'quantity': bottle.deposit,
-          'rate': (provider.fiveGallonBottlePrice + provider.waterPrice).toString(),
+          // 'rate': (provider.fiveGallonBottlePrice + provider.waterPrice).toString(),
+          'rate': (provider.fiveGallonBottlePrice).toString(),
           'amount': depositAmount.toString(),
         });
       }

@@ -651,7 +651,7 @@ class VehicleStatusScreen extends StatelessWidget {
                             IconButton(
                               onPressed: () {
                               },
-                              icon: Icon(Icons.navigate_next_outlined,
+                              icon: const Icon(Icons.navigate_next_outlined,
                                   color: whiteFFFF, size: 17),
                             ),
                           ],

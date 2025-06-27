@@ -23,6 +23,7 @@ import '../../../Models/productModel.dart';
 import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
+import '../../SalesManager/views/Routes/homeScreen/statistics_view_screen.dart';
 import '../../Store Operator/modals/class.dart';
 import '../models/EnquiryModel.dart';
 import '../models/ProductDistributionReportModel.dart';
@@ -4606,16 +4607,33 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
     filterStockTransferList.removeWhere((e) => e.docId == transferDocId);
     notifyListeners();
   }
-  searchStockList(String item,String status){
-    if(status=="Pending"){
-      filterStockTransferList = stockTransferList.where((element) =>
-          element.transferRoute.toLowerCase().contains(item.toLowerCase())).toList();
-    }else{
-      approveFilterStockTransferList = approveStockTransferList.where((element) =>
-          element.transferRoute.toLowerCase().contains(item.toLowerCase())).toList();
+  void searchStockList(String item, String status) {
+    final lowerItem = item.toLowerCase();
+    List<String> searchRoles = [];
+
+    if (lowerItem.contains("w")) {
+      searchRoles = ["Store Operator", "Store Manager"];
     }
+
+    bool matches(String route, String addedByType) {
+      final routeMatch = route.toLowerCase().contains(lowerItem);
+      final roleMatch = searchRoles.isEmpty
+          ? false
+          : searchRoles.contains(addedByType.toLowerCase());
+      return routeMatch || roleMatch;
+    }
+
+    if (status == "Pending") {
+      filterStockTransferList = stockTransferList.where((element) =>
+          matches(element.transferRoute, element.addedByType)).toList();
+    } else {
+      approveFilterStockTransferList = approveStockTransferList.where((element) =>
+          matches(element.transferRoute, element.addedByType)).toList();
+    }
+
     notifyListeners();
   }
+
 
   // add Stock transfer ......
 
@@ -8413,6 +8431,8 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     selectedProduct=items;
     notifyListeners();
   }
+
+
   Future<void> fetchAllProductForFilter() async {
     try {
       allProductDetailsList.clear();
