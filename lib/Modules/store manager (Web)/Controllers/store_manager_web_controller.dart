@@ -7618,6 +7618,35 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
+  Future<void> cancelRouteTransfer(String transferId) async {
+    try {
+      isCancellingDriverStoreManager = true;
+      notifyListeners();
+
+
+      QuerySnapshot transferDocs = await db
+          .collection("STOCK_TRANSFER")
+          .where("TRANSFER_ID", isEqualTo: transferId)
+          .get();
+
+      WriteBatch batch = db.batch();
+
+      for (var doc in transferDocs.docs) {
+        batch.delete(doc.reference);
+      }
+
+      await batch.commit();
+
+      isCancellingDriverStoreManager = false;
+      notifyListeners();
+
+      print("Route transfer successfully cancelled");
+    } catch (e) {
+      print("Route transfer cancel error: $e");
+      isCancellingDriverStoreManager = false;
+      notifyListeners();
+    }
+  }
 
 
 
@@ -7904,35 +7933,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   //   }
   // }
 
-  Future<void> cancelRouteTransfer(String transferId) async {
-    try {
-      isCancellingDriverStoreManager = true;
-      notifyListeners();
 
-
-      QuerySnapshot transferDocs = await db
-          .collection("STOCK_TRANSFER")
-          .where("TRANSFER_ID", isEqualTo: transferId)
-          .get();
-
-      WriteBatch batch = db.batch();
-
-      for (var doc in transferDocs.docs) {
-        batch.delete(doc.reference);
-      }
-
-      await batch.commit();
-
-      isCancellingDriverStoreManager = false;
-      notifyListeners();
-
-      print("Route transfer successfully cancelled");
-    } catch (e) {
-      print("Route transfer cancel error: $e");
-      isCancellingDriverStoreManager = false;
-      notifyListeners();
-    }
-  }
 
 
   /// incremet and decrement....... Executive....
@@ -7941,6 +7942,48 @@ class StoreManagerWebProvider with ChangeNotifier {
   bool isCancellingExecutiveStoreManager = false;
 
 
+  // Future<void> updateExecutiveApproval(String transferId, BuildContext context) async {
+  //   try {
+  //     isApprovingExecutiveStoreManager = true;
+  //     notifyListeners();
+  //
+  //     QuerySnapshot transferDocs = await FirebaseFirestore.instance
+  //         .collection("STOCK_TRANSFER")
+  //         .where("TRANSFER_ID", isEqualTo: transferId)
+  //         .get();
+  //
+  //     for (var doc in transferDocs.docs) {
+  //       var data = doc.data() as Map<String, dynamic>;
+  //       String transferType = data["TRANSFER_TYPE"] ?? "";
+  //
+  //       if (transferType == "LOADED") {
+  //
+  //         await updateStoreManagerStock(data, isDecrement: true);  // Manager stock
+  //         await updateExecutiveStock(data, isDecrement: false);    // Executive stock
+  //         print("LOADED transfer processed - Manager decreased, Executive increased");
+  //
+  //       } else if (transferType == "UNLOADED") {
+  //         // UNLOADED: Executive decrement, Manager increment
+  //         await updateExecutiveStock(data, isDecrement: true);     // Executive stock
+  //         await updateStoreManagerStock(data, isDecrement: false); // Manager stock
+  //         print("UNLOADED transfer processed - Executive decreased, Manager increased");
+  //       }
+  //
+  //
+  //       // final executiveProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+  //
+  //     }
+  //
+  //     isApprovingExecutiveStoreManager = false;
+  //     notifyListeners();
+  //
+  //     print("Executive approval successfully completed");
+  //   } catch (e) {
+  //     print("Executive approval error: $e");
+  //     isApprovingExecutiveStoreManager = false;
+  //     notifyListeners();
+  //   }
+  // }
   Future<void> updateExecutiveApproval(String transferId, BuildContext context) async {
     try {
       isApprovingExecutiveStoreManager = true;
@@ -7951,27 +7994,25 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where("TRANSFER_ID", isEqualTo: transferId)
           .get();
 
+      List<Future> operations = [];
+
       for (var doc in transferDocs.docs) {
         var data = doc.data() as Map<String, dynamic>;
         String transferType = data["TRANSFER_TYPE"] ?? "";
 
         if (transferType == "LOADED") {
-
-          await updateStoreManagerStock(data, isDecrement: true);  // Manager stock
-          await updateExecutiveStock(data, isDecrement: false);    // Executive stock
+          operations.add(updateStoreManagerStock(data, isDecrement: true));
+          operations.add(updateExecutiveStock(data, isDecrement: false));
           print("LOADED transfer processed - Manager decreased, Executive increased");
 
         } else if (transferType == "UNLOADED") {
-          // UNLOADED: Executive decrement, Manager increment
-          await updateExecutiveStock(data, isDecrement: true);     // Executive stock
-          await updateStoreManagerStock(data, isDecrement: false); // Manager stock
+          operations.add(updateExecutiveStock(data, isDecrement: true));
+          operations.add(updateStoreManagerStock(data, isDecrement: false));
           print("UNLOADED transfer processed - Executive decreased, Manager increased");
         }
-
-
-        // final executiveProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
-
       }
+
+      await Future.wait(operations);
 
       isApprovingExecutiveStoreManager = false;
       notifyListeners();
@@ -7983,7 +8024,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
   Future<void> updateExecutiveStock(Map<String, dynamic> transferData, {required bool isDecrement}) async {
     try {
       String regionId = transferData["REGION_ID"];
@@ -8000,24 +8040,38 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       if (executiveStock.docs.isNotEmpty) {
         String stockId = executiveStock.docs.first.id;
+        WriteBatch batch = FirebaseFirestore.instance.batch();
 
         int filledBottles = transferData["FILLED_FIVE_GALLON_BOTTLE"] ?? 0;
         int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
 
         if (filledBottles > 0 || emptyBottles > 0) {
-
           int filledIncrement = isDecrement ? -filledBottles : filledBottles;
           int emptyIncrement = isDecrement ? -emptyBottles : emptyBottles;
+          DocumentReference mainStockRef = FirebaseFirestore.instance
+              .collection("STOCKS")
+              .doc(stockId);
 
-          // Main STOCKS collection update
-          await FirebaseFirestore.instance.collection("STOCKS")
-              .doc(stockId)
-              .update({
+          batch.update(mainStockRef, {
             "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledIncrement),
             "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyIncrement),
             "LAST_UPDATED": Timestamp.now()
           });
 
+          QuerySnapshot allProducts = await FirebaseFirestore.instance
+              .collection("STOCKS")
+              .doc(stockId)
+              .collection("PRODUCTS")
+              .get();
+
+          Map<String, DocumentSnapshot> productMap = {};
+          for (var doc in allProducts.docs) {
+            var data = doc.data() as Map<String, dynamic>;
+            String productId = data["PRODUCT_ID"] ?? "";
+            if (productId.isNotEmpty) {
+              productMap[productId] = doc;
+            }
+          }
 
           if (filledBottles > 0) {
             String? filledProductId = await getProductId(
@@ -8026,30 +8080,18 @@ class StoreManagerWebProvider with ChangeNotifier {
                 ProductConstants.FIVE_GALLON_CATEGORY
             );
 
-            if (filledProductId != null) {
-              QuerySnapshot filledProductQuery = await FirebaseFirestore.instance
-                  .collection("STOCKS")
-                  .doc(stockId)
-                  .collection("PRODUCTS")
-                  .where("PRODUCT_ID", isEqualTo: filledProductId)
-                  .get();
-
-              if (filledProductQuery.docs.isNotEmpty) {
-                await filledProductQuery.docs.first.reference.update({
-                  "STOCK": FieldValue.increment(filledIncrement),
-                  "LAST_UPDATE": Timestamp.now()
-                });
-                String operation = isDecrement ? "Reduced" : "Added";
-                print("$operation $filledBottles filled bottles ${isDecrement ? 'from' : 'to'} Executive stock");
-              } else {
-                print("Filled bottle product not found in Executive stock - needs to be created");
-              }
+            if (filledProductId != null && productMap.containsKey(filledProductId)) {
+              batch.update(productMap[filledProductId]!.reference, {
+                "STOCK": FieldValue.increment(filledIncrement),
+                "LAST_UPDATE": Timestamp.now()
+              });
+              String operation = isDecrement ? "Reduced" : "Added";
+              print("$operation $filledBottles filled bottles ${isDecrement ? 'from' : 'to'} Executive stock");
             } else {
-              print("Filled bottle product ID not found for Executive");
+              print("Filled bottle product not found in Executive stock - needs to be created");
             }
           }
 
-          // Empty bottles PRODUCTS subcollection update
           if (emptyBottles > 0) {
             String? emptyProductId = await getProductId(
                 stockId,
@@ -8057,54 +8099,37 @@ class StoreManagerWebProvider with ChangeNotifier {
                 ProductConstants.FIVE_GALLON_CATEGORY
             );
 
-            if (emptyProductId != null) {
-              QuerySnapshot emptyProductQuery = await FirebaseFirestore.instance
-                  .collection("STOCKS")
-                  .doc(stockId)
-                  .collection("PRODUCTS")
-                  .where("PRODUCT_ID", isEqualTo: emptyProductId)
-                  .get();
-
-              if (emptyProductQuery.docs.isNotEmpty) {
-                await emptyProductQuery.docs.first.reference.update({
-                  "STOCK": FieldValue.increment(emptyIncrement),
-                  "LAST_UPDATE": Timestamp.now()
-                });
-                String operation = isDecrement ? "Reduced" : "Added";
-                print("$operation $emptyBottles empty bottles ${isDecrement ? 'from' : 'to'} Executive stock");
-              } else {
-                print("Empty bottle product not found in Executive stock - needs to be created");
-              }
+            if (emptyProductId != null && productMap.containsKey(emptyProductId)) {
+              batch.update(productMap[emptyProductId]!.reference, {
+                "STOCK": FieldValue.increment(emptyIncrement),
+                "LAST_UPDATE": Timestamp.now()
+              });
+              String operation = isDecrement ? "Reduced" : "Added";
+              print("$operation $emptyBottles empty bottles ${isDecrement ? 'from' : 'to'} Executive stock");
             } else {
-              print("Empty bottle product ID not found for Executive");
+              print("Empty bottle product not found in Executive stock - needs to be created");
             }
           }
-        }
 
-        // Other products handling
-        List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
-        for (var product in otherProducts) {
-          String productId = product["productId"];
-          int quantity = product["quantity"];
-          int quantityIncrement = isDecrement ? -quantity : quantity;
+          List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
+          for (var product in otherProducts) {
+            String productId = product["productId"];
+            int quantity = product["quantity"];
+            int quantityIncrement = isDecrement ? -quantity : quantity;
 
-          QuerySnapshot productQuery = await FirebaseFirestore.instance
-              .collection("STOCKS")
-              .doc(stockId)
-              .collection("PRODUCTS")
-              .where("PRODUCT_ID", isEqualTo: productId)
-              .get();
-
-          if (productQuery.docs.isNotEmpty) {
-            await productQuery.docs.first.reference.update({
-              "STOCK": FieldValue.increment(quantityIncrement),
-              "LAST_UPDATE": Timestamp.now()
-            });
-            String operation = isDecrement ? "Reduced" : "Added";
-            print("$operation $quantity of ${product["productName"]} ${isDecrement ? 'from' : 'to'} Executive stock");
-          } else {
-            print("${product["productName"]} not found in Executive stock - needs to be created");
+            if (productMap.containsKey(productId)) {
+              batch.update(productMap[productId]!.reference, {
+                "STOCK": FieldValue.increment(quantityIncrement),
+                "LAST_UPDATE": Timestamp.now()
+              });
+              String operation = isDecrement ? "Reduced" : "Added";
+              print("$operation $quantity of ${product["productName"]} ${isDecrement ? 'from' : 'to'} Executive stock");
+            } else {
+              print("${product["productName"]} not found in Executive stock - needs to be created");
+            }
           }
+
+          await batch.commit();
         }
       } else {
         print("Could not find Executive stock for region: $regionId, executiveId: $executiveId");
@@ -8113,7 +8138,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Executive stock update error: $e");
     }
   }
-
   Future<void> cancelRouteTransferExecutive(String transferId) async {
     try {
       isCancellingExecutiveStoreManager = true;
