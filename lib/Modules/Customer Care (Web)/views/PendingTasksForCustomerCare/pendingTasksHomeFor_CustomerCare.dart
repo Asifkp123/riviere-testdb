@@ -1850,8 +1850,9 @@ class _IconDropDownState extends State<IconDropDown> {
             }
           },
           selectedItemBuilder: (BuildContext context) {
-            print("item selected");
+
             return tabOptions.map((item) {
+              print("item selected vvvvvvvvvvvv ${item['label']}");
               return Container(
                 alignment: Alignment.centerLeft,
                 child: Text(

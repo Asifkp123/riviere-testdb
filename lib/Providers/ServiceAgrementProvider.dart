@@ -91,8 +91,7 @@ class ServiceAgreementProvider with ChangeNotifier {
     });
   }
 
-  ValueNotifier<String?> SelectedNewStatus =
-  ValueNotifier<String?>("Select Status");
+  ValueNotifier<String?> SelectedNewStatus = ValueNotifier<String?>("Select Status");
 
   void setFromDate(DateTime? date) {
     fromDate = date;
@@ -123,6 +122,18 @@ class ServiceAgreementProvider with ChangeNotifier {
       currentPage++;
       notifyListeners();
     }
+  }
+
+  // Firestore instance
+  void setActivityAllDate(dynamic args) {
+    fromDate = args.value.startDate;
+    toDate = args.value.endDate;
+    notifyListeners();
+  }
+  void setActivityAllDateClear() {
+    fromDate = null;
+    toDate = null;
+    notifyListeners();
   }
 
   Future<void> fetchNextActivity(String callType) async {
@@ -639,6 +650,7 @@ class ServiceAgreementProvider with ChangeNotifier {
   }
 
 
+
   // Future<void> fetchNextActivity(String callType) async {
   //   print("Next activity fetch started");
   //   print(pendingTaskDocCount);
@@ -821,6 +833,8 @@ class ServiceAgreementProvider with ChangeNotifier {
     // Clear lists
     pendingTaskList.clear();
     filterpendingTaskList.clear();
+
+    selectedTabIndex = 0;
 
     print("All activity filters have been reset");
 

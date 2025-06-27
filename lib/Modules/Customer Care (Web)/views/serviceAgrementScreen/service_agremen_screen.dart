@@ -737,7 +737,7 @@ class ServiceAgremenScreen extends StatelessWidget {
                         return Row(
                           children: [
                             sizedBoxWT5,
-                            Consumer<PendingTasksProvider>(
+                            Consumer<ServiceAgreementProvider>(
                               builder: (context, pendPro, child) {
                                 return GestureDetector(
                                   onTap: () {
