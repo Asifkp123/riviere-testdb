@@ -80,10 +80,11 @@ class PhoneOrderScreen extends StatelessWidget {
                       final prefs = await SharedPreferences.getInstance();
                       String? region =   prefs.getString('region');
                       String? regionId = prefs.getString('regionId');
+                      String? routeId =  prefs.getString('routeId');
+
                       salesHomePro.selectCategoryPhoneOrder(category);
-                      salesmanPro.fetchPhoneOrdersForSalesMan(regionId!,userRouteNumber,category.toUpperCase());
-                    },
-                  );
+                      salesmanPro.fetchPhoneOrdersForSalesMan(regionId!,routeId!,category.toUpperCase());
+                    });
                 }
               ),
               sizedBoxHT10,

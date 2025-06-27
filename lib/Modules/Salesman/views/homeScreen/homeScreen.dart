@@ -21,9 +21,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../controllers/salesManProvider.dart';
 
 class HomeScreenForSalesMan extends StatelessWidget {
-  String userName,route,userId,userPhone,userDesignation,regionId;
+  String userName,route,userId,userPhone,userDesignation,regionId,routeId;
    HomeScreenForSalesMan({super.key,required this.userName,required this.route,
-     required this.userId,required this.userPhone,required this.userDesignation,required this.regionId,});
+     required this.userId,required this.userPhone,required this.userDesignation,required this.regionId,required this.routeId,});
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -126,7 +126,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                           String? region =   prefs.getString('region');
                                           String? regionId = prefs.getString('regionId');
                                           salesManPro.buildingSearchClear();
-                                          await salesManPro.fetchPhoneOrdersForSalesMan(regionId!,route, "PENDING");
+                                          await salesManPro.fetchPhoneOrdersForSalesMan(regionId!,routeId, "PENDING");
                                           salesHomePro.selectCategoryPhoneOrder('Pending');
                                           callNext(PhoneOrderScreen(
                                             addedByName: userName,

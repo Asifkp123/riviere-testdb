@@ -92,7 +92,7 @@ class VehicleStatusScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Text_Widget(
-                            text: "Daily Closing Status : ",
+                            text: " : ",
                             fontSize: 14,
                             color: grey5454,
                             fontweight: FontWeight.w400,
