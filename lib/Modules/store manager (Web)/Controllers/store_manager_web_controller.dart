@@ -23,6 +23,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     getAllProducts();
     getProductsForInventory();
     getRegion();
+    getWarehouseApproved();
 
 
     // fetchSalesExecutives();
@@ -2842,6 +2843,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffRegionId = prefs.getString('staffRegionId');
+      print("DEBUG: Current staffRegionId = '$staffRegionId'");
       loadedOnlyPendingListForInventory.clear();
       unloadedOnlyPendingListForInventory.clear();
       loadedAndUnloadedListForInventory.clear();
@@ -2850,7 +2852,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           .collection('STOCK_TRANSFER')
           .where("TRANSFER_STATUS", isEqualTo: "Pending")
           .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
-          .where("TRANSFER_TO_ID", isEqualTo: staffRegionId)
           .where("TYPE", isEqualTo: "wareHouse")
           .snapshots()
           .listen((QuerySnapshot snapshot) {
@@ -2972,11 +2973,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       unloadedOnlyApprovedListForInventory.clear();
       loadedAndUnloadedApprovedListForInventory.clear();
 
-      // Temporary maps to help identify pairs
       Map<String, TransferModel2> loadedItemsForInventory = {};
       Map<String, TransferModel2> unloadedItemsForInventory = {};
 
-      // Perform Firebase query with multiple filters
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where("TRANSFER_STATUS", isEqualTo: "Approved")
@@ -3190,7 +3189,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-// പുതിയ fixed function
+
   Future<void> fetchStockDataFromStocksCollectionFixed(
       StockTransferClass selectedObject) async {
     try {
@@ -3219,7 +3218,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where("ROUTE", arrayContains: routeNumber)
           .get();
 
-      // print("📊 STOCKS query results: ${stocksSnapshot.docs.length} documents found");
+      // print(" STOCKS query results: ${stocksSnapshot.docs.length} documents found");
 
       if (stocksSnapshot.docs.isEmpty) {
         // print(" No stocks found for Region: $regionId, Route: $routeNumber");

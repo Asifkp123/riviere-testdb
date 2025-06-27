@@ -1159,6 +1159,7 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                                                             child: InkWell(
                                                               onTap: (){
                                                                 value.fetchDataForEdit(context,activity.id);
+                                                                value.getRegionsForAddNewCustomer();
                                                                 value.fetchBottlePriceCalculation(value.bottlePriceController.text);
 
 

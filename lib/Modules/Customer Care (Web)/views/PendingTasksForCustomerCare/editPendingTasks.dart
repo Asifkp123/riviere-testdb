@@ -473,22 +473,32 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
         ),
 
         // Mobile Number Form
-        MobileNumberForms(
-          initialMobileNumbers: widget.existingMobileNumbers,
-          initialSelectedWhatsAppIndexes: widget.existingWhatsAppIndexes,
-          initialManualWhatsappNumbers: widget.existingManualWhatsApp,
-          onNumbersChanged: (List<String> mobileNumbers, Set<int> whatsappIndexes, [List<String> manualWhatsappNumbers = const []]) {
-            log.updateMobileNumbers(mobileNumbers, whatsappIndexes, manualWhatsappNumbers);
-            // Handle the updated data
-            print('Mobile Numbers: $mobileNumbers');
-            print('WhatsApp Indexes: $whatsappIndexes');
-            print('Manual WhatsApp: $manualWhatsappNumbers');
-          },
+        // MobileNumberForms(
+        //   initialMobileNumbers: widget.existingMobileNumbers,
+        //   initialSelectedWhatsAppIndexes: widget.existingWhatsAppIndexes,
+        //   initialManualWhatsappNumbers: widget.existingManualWhatsApp,
+        //   onNumbersChanged: (List<String> mobileNumbers, Set<int> whatsappIndexes, [List<String> manualWhatsappNumbers = const []]) {
+        //     log.updateMobileNumbers(mobileNumbers, whatsappIndexes, manualWhatsappNumbers);
+        //     // Handle the updated data
+        //     print('Mobile Numbers: $mobileNumbers');
+        //     print('WhatsApp Indexes: $whatsappIndexes');
+        //     print('Manual WhatsApp: $manualWhatsappNumbers');
+        //   },
+        // ),
+        //
+        // // // WhatsApp Numbers Display
+        // if (log.whatsappNumbers.isNotEmpty) _buildWhatsAppNumbersList(log),
+
+        _buildFormField(
+          controller: log.mobileNumberController,
+          label: "Mobile Number",
+          hint: "Enter Mobile Number",
+          focusNode:
+          _customerFormData.mobileNumberFocus,
+          nextFocus: _customerFormData.whatsappNumberFocus,
+          keyboardType: TextInputType.phone,
+
         ),
-
-        // // WhatsApp Numbers Display
-        if (log.whatsappNumbers.isNotEmpty) _buildWhatsAppNumbersList(log),
-
         _buildFormField(
           controller: log.whatsAppNumberController,
           label: "WhatsApp Number",
