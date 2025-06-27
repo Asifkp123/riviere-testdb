@@ -255,7 +255,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                   CheckboxListTile(
                     title: const Text('Same as Primary Number '),
                     value: provider.isSameAsMobile,
-                    onChanged: (value) => provider.toggleSameAsMobileNumber(value ?? false),
+                    onChanged: (value) => provider.toggleSameAsMobileNumber(value!),
                   ),
                   TextFormField_Widget(
                     controller: provider.enquiryCustomerWhatsappCt,
