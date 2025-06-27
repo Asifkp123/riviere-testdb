@@ -391,8 +391,7 @@ class InventoryScreen extends StatelessWidget {
   // }
 
 
-  List<DataRow> buildDataRows(List<StockTransferClass> transfers,String  filterSelection,
-      AllProductDetailsModel? selectProduct,BuildContext context) {
+  List<DataRow> buildDataRows(List<StockTransferClass> transfers,String  filterSelection, AllProductDetailsModel? selectProduct,BuildContext context) {
 print("selected product id  : ${selectProduct!.productId}");
     return transfers.asMap().entries.map((entry) {
       final index = entry.key;
