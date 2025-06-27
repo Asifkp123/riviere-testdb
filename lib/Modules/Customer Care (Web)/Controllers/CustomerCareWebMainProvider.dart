@@ -886,6 +886,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void toggleAssignedTo(String method) {
     _assignedTo = method;
+    print(_assignedTo+"fjhdfh");
     notifyListeners();
   }
 
@@ -2626,15 +2627,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 
 
-
-
-
   Future<void> addNewCustomerForCC(
       BuildContext context, String connectionAddedBy, String fromWhere) async {
+    print("dfhjksdfhj");
     try {
       addNewCustomerForCCloader = true;
       notifyListeners();
-
       String id = "CCE" + DateTime.now().millisecondsSinceEpoch.toString();
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userName = prefs.getString('user_name');
@@ -2646,10 +2644,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             (role) => role.isJobRollSelected,
         orElse: () => JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
       );
-
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
-
-      // Common fields
       if (fromWhere == "New Connection") {
         DocumentSnapshot customerDoc = await db.collection("CUSTOMERS").doc(connectionAddedBy).get();
         Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
@@ -2685,7 +2680,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
         }
       }
-
       map["CUSTOMER_ID"] = id;
       map["CREATED_AT"] = FieldValue.serverTimestamp();
       map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
@@ -2694,14 +2688,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_MESSAGE"] = messageController.text;
       map["CUSTOMER_NAME"] = customerNameController.text;
       map["CUSTOMER_NAME_LOWERCASE"] = customerNameController.text.toLowerCase();
-
       String mainNumber = mobileNumberController.text.trim();
       map["CUSTOMER_PHONE"] = customerMobileNumbers[0];
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
-
       map["CUSTOMER_WHATSAP"] = whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : mainNumber;
       map["CUSTOMER_WHATSAPP_NUMBERS"] = whatsappNumbers;
-
       map["EMAIL_ID"] = emailController.text;
       map["EMAIL_ID_LOWERCASE"] = emailController.text.toLowerCase();
       map["REMARKS"] = remarkController.text;
@@ -2729,16 +2720,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["PAYMENT_METHOD"] = selectedPaymentMethod;
       map["ASSIGNED_TO"] = selectedJobRoll.jobRollName;
       map["ASSIGNED_STAFF_ID"] = selectedAgents.map((a) => a.agentID).toList();
-
       map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy').format(selectedDeliveryDate);
       map["DELIVERY_DAY"] = DateFormat('EEEE').format(selectedDeliveryDate);
       map["BUILDING_LOCATION"] = customerBuildingLocation.text;
       map["BUILDING_LOCATION_LOWERCASE"] = customerBuildingLocation.text.toLowerCase();
-
       String customerCategory = selectedCustomerType;
       map["CUSTOMER_CATEGORY"] = customerCategory;
       map["CUSTOMER_CATEGORY_LOWERCASE"] = customerCategory.toLowerCase();
-
       List<String> searchableFields = [
         map["CUSTOMER_NAME_LOWERCASE"] ?? '',
         map["CUSTOMER_PHONE"] ?? '',
@@ -2755,9 +2743,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         id,
       ];
       map["SEARCHABLE_FIELD"] = _generateTrigrams(map["CUSTOMER_NAME_LOWERCASE"], map["CUSTOMER_PHONE"]);
-
       Map<String, Map<String, dynamic>> productsMap = {};
-
       if (selectedIndex == 0) {
         map["CALL_TYPE"] = "NEW CUSTOMER";
         map["CURRENT_SUPPLIER"] = currentSupplierController.text;
@@ -2765,7 +2751,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
         map["BOTTLE_PRIZE"] = bottlePriceController.text;
         map["NUMBER_OF_DISPENSER"] = noOfDispenserController.text;
-
         for (var product in selectedProductsForCC) {
           productsMap[product.productName] = {
             'PRODUCT_ID': product.productID ?? '',
@@ -2792,11 +2777,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["CUSTOMER_PRICE"] = bottlePriceController.text;
         map["CUSTOMER_STATUS"] = "PENDING";
         map["TIME"] = formattedTime;
-
         Map<String, Map<String, dynamic>> saleProductsMap = {};
         Map<String, Map<String, dynamic>> facilityProductsMap = {};
         String plan = '';
-
         if (miniDispenserSaleController.text.isNotEmpty) {
           final qty = int.tryParse(miniDispenserSaleController.text) ?? 0;
           saleProductsMap['Mini Water Dispenser'] = {
@@ -2823,11 +2806,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           plan = 'Facility';
         }
 
-        map["PRODUCTS"] = selectedIndex == 0
-            ? productsMap
-            : selectedIndex == 1 && plan == "Sale"
-            ? saleProductsMap
-            : facilityProductsMap;
+        // map["PRODUCTS"] = selectedIndex == 0
+        //     ? productsMap
+        //     : selectedIndex == 1 && plan == "Sale"
+        //     ? saleProductsMap
+        //     : facilityProductsMap;
+        ///feb added this section
+        for (var product in selectedProductsForCC) {
+          productsMap[product.productName] = {
+            'PRODUCT_ID': product.productID ?? '',
+            'NAME': product.productName ?? '',
+            'PRICE': product.productPrice ?? 0.0,
+            'QUANTITY': product.quantity ?? 1,
+            'PLAN': product.productPlan ?? '',
+            'CATEGORY': product.productCategory ?? '',
+          };
+        }
+        map["PRODUCTS"] = productsMap;
 
         map["FIVE_GALLON_BOTTLE"] = {
           "DEPOSIT": _bottleCountNewForm,
@@ -2920,7 +2915,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         await db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
       }
 
-      if (designationID == selectedJobRoll.jobRollID) {
+      if (_assignedTo == "Call Center Team") {
+        print(designationID+"dfvhfukjvkdsj");
         await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
       } else {
         await db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
