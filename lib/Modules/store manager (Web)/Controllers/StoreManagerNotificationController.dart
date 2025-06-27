@@ -31,6 +31,7 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
       _notifications = snapshot.docs.map((doc) => doc.data()).toList();
       _error = null;
     } catch (e) {
+      print("Error fetching notifications: $e");
       _error = e.toString();
     } finally {
       _isLoading = false;

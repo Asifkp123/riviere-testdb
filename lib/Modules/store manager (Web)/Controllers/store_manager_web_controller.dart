@@ -9399,7 +9399,112 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
 
+  String warehouseDocId = "";
 
+  Map<String, TextEditingController> moqControllers = {};
+  Map<String, String> productPaths = {}; // productKey => productId
+  Map<String, String> initialValues = {};
+
+  Future<Map<String, List<Map<String, dynamic>>>> fetchMinimumStockGroupedByCategory() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('staffRegionId');
+
+    final Map<String, List<Map<String, dynamic>>> categoryMap = {};
+
+    try {
+      QuerySnapshot warehouseSnapshot = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TYPE", isEqualTo: "WAREHOUSE")
+          .get();
+
+      if (warehouseSnapshot.docs.isNotEmpty) {
+        warehouseDocId = warehouseSnapshot.docs.first.id;
+
+        QuerySnapshot productSnapshot = await FirebaseFirestore.instance
+            .collection("STOCKS")
+            .doc(warehouseDocId)
+            .collection("PRODUCTS")
+            .get();
+
+        for (var doc in productSnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          String categoryName = data["PRODUCT_CATEGORY_NAME"] ?? "Uncategorized";
+          if (!categoryMap.containsKey(categoryName)) {
+            categoryMap[categoryName] = [];
+          }
+
+          final productId = doc.id;
+          final key = "$warehouseDocId|$productId";
+
+          categoryMap[categoryName]!.add({
+            "id": productId,
+            ...data,
+          });
+
+          // Initialize controller
+          if (!moqControllers.containsKey(key)) {
+            final moqText = data["MINIMUM_STOCK"]?.toString() ?? "0";
+            moqControllers[key] = TextEditingController(text: moqText);
+            productPaths[key] = productId; // ✅ Save only productId
+            initialValues[key] = moqText;
+          }
+        }
+      }
+    } catch (e) {
+      print("Error fetching MOQ: $e");
+    }
+
+    return categoryMap;
+  }
+
+  Future<void> updateChangedMOQsToFirestore() async {
+    try {
+      for (final key in moqControllers.keys) {
+        final controller = moqControllers[key];
+        final newValue = controller?.text.trim();
+
+        if (controller == null || newValue == null) {
+          print("⚠️ Controller or value is null for key: $key");
+          continue;
+        }
+
+        final initial = initialValues[key];
+        final productId = productPaths[key];
+
+        if (initial == null || productId == null) {
+          print("⚠️ Missing initial or product ID for key: $key");
+          continue;
+        }
+
+        if (newValue != initial && newValue.isNotEmpty) {
+          try {
+            await FirebaseFirestore.instance
+                .collection("STOCKS")
+                .doc(warehouseDocId)
+                .collection("PRODUCTS")
+                .doc(productId)
+                .set({"MINIMUM_STOCK": int.tryParse(newValue) ?? 0}, SetOptions(merge: true));
+
+            print("✅ Updated $productId with new MOQ: $newValue");
+          } catch (e) {
+            print("❌ Error updating product $productId: $e");
+          }
+        }
+      }
+    } catch (e) {
+      print("❌ Unexpected error while updating MOQs: $e");
+    }
+  }
+
+  void clearMoqData() {
+    for (var controller in moqControllers.values) {
+      controller.dispose();
+    }
+    moqControllers.clear();
+    productPaths.clear();
+    initialValues.clear();
+  }
 
 }
 

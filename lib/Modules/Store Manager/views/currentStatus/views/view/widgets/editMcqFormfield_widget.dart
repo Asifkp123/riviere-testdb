@@ -23,16 +23,17 @@ class EditMcqFormfield_Widget extends StatelessWidget {
 
         children: [
           sizedBoxWT8,
-          Image(image: AssetImage('assets/icons/editMcq_Icon.png'),width: 20,),
+           const Image(image: AssetImage('assets/icons/editMcq_Icon.png'),width: 20,),
           sizedBoxWT5,
           ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: 75,minHeight: 40,maxHeight: 40),
+            constraints:  const BoxConstraints(maxWidth: 75,minHeight: 40,maxHeight: 40),
             child: Center(
               child: TextFormField(
                   keyboardType: TextInputType.phone,
                   decoration: InputDecoration(
                     hintText: '1000',
-                    hintStyle: GoogleFonts.poppins(textStyle: TextStyle(
+                    hintStyle: GoogleFonts.poppins(
+                        textStyle:  const TextStyle(
                       color: greyB2B2,
                     )),
                     labelStyle: GoogleFonts.poppins(
@@ -57,6 +58,69 @@ class EditMcqFormfield_Widget extends StatelessWidget {
                     }
                     return null;
                   }
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+class EditMcqFormfield_WidgetNew extends StatelessWidget {
+  final String initialValue;
+  final TextEditingController controller;
+
+  const EditMcqFormfield_WidgetNew({
+    super.key,
+    required this.initialValue,
+    required this.controller,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    controller.text = initialValue;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: whiteF7F7,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          sizedBoxWT8,
+          const Image(
+            image: AssetImage('assets/icons/editMcq_Icon.png'),
+            width: 20,
+          ),
+          sizedBoxWT5,
+          ConstrainedBox(
+            constraints:
+            const BoxConstraints(maxWidth: 75, minHeight: 40, maxHeight: 50),
+            child: Center(
+              child: TextFormField(
+                controller: controller,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  hintText: '1000',
+                  hintStyle: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: greyB2B2,
+                    ),
+                  ),
+                  border: const OutlineInputBorder(
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(20),
+                ],
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Enter MOQ';
+                  }
+                  return null;
+                },
               ),
             ),
           ),
