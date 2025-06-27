@@ -3600,7 +3600,6 @@ int totalCountByCard=0;
             .get(),
         db.collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("STATUS", isEqualTo: "COMPLETED")
             .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
             .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
             .aggregate(sum('COUPON'))
@@ -3608,7 +3607,6 @@ int totalCountByCard=0;
 
         db.collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("STATUS", isEqualTo: "COMPLETED")
             .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
             .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
             .where("COUPON", isGreaterThan: 0)
@@ -3934,7 +3932,7 @@ loadSalesReport(bool value){
   }
 
   searchCoupenSaleReport(String query){
-    filterSalesReportListForSe = salesReportListForSe.where((element) =>
+    filterSalesCouponReportListForSe = salesCouponReportListForSe.where((element) =>
     element.buildingName.toLowerCase().contains(query.toLowerCase()) ||
         element.customerType.toLowerCase().contains(query.toLowerCase()) ||
         element.customerName.toLowerCase().contains(query.toLowerCase()) ||
@@ -3944,7 +3942,7 @@ loadSalesReport(bool value){
     notifyListeners();
   }
   salesCoupenReportListExpand(int index){
-    filterSalesReportListForSe[index].isExpandedList=!filterSalesReportListForSe[index].isExpandedList;
+    filterSalesCouponReportListForSe[index].isExpandedList=!filterSalesCouponReportListForSe[index].isExpandedList;
     notifyListeners();
   }
 
