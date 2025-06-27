@@ -232,7 +232,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                   CheckboxListTile(
                     title: const Text('Same as Primary Number '),
                     value: provider.isSameAsMobile,
-                    onChanged: (value) => provider.toggleSameAsMobileNumber(value ?? false),
+                    onChanged: (value) => provider.toggleSameAsMobileNumber(value!),
                   ),
                   TextFormField_Widget(
                     controller: provider.enquiryCustomerWhatsappCt,
@@ -1019,7 +1019,8 @@ const SizedBox(height: 10,),
                     ),
                   );
                 }
-              ) : Consumer3<SalesExecutiveProvider,MainProvider,SalesManProvider>(
+              ) :
+              Consumer3<SalesExecutiveProvider,MainProvider,SalesManProvider>(
                   builder: (context523,value3,mainPro,salesmanPro,child) {
                     // value3.isEnquiryLoading=false;
                     return value3.isEnquiryLoading?

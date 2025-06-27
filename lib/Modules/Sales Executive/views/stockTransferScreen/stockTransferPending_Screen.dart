@@ -411,7 +411,7 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                       child: PrimaryButton_Widget(
                         text: "Ok",
                         onPressed: () async {
-                          print("cliked......................");
+                          // print("cliked......................");
 
                           if (item.addedByType == "Driver") {
                             exeProv.stockTransferApprove(item.docId);
