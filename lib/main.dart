@@ -430,7 +430,7 @@ void main() async {
           create: (context) => FinanaceManagerMainProvider(),
         ),
         ChangeNotifierProvider(
-          create: (context) => FinanaceManagerMainProvider(),
+          create: (context) => StoreManagerNotificationProvider(),
         ),
         ChangeNotifierProvider(   create: (context) => ServiceTechnicianProvider()),
 
