@@ -10966,39 +10966,39 @@ String paymentType='';
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
         // Fetch mobile numbers
-        if (data["CUSTOMER_PHONE_NUMBERS"] != null) {
-          fetchedMobileNumbers = List<String>.from(data["CUSTOMER_PHONE_NUMBERS"]);
-        } else if (data["CUSTOMER_PHONE"] != null) {
-          fetchedMobileNumbers = [data["CUSTOMER_PHONE"]];
-        }
-        if (data["CUSTOMER_WHATSAPP_NUMBERS"] != null) {
-          fetchedWhatsAppNumbers = List<String>.from(data["CUSTOMER_WHATSAPP_NUMBERS"]);
-        } else if (data["CUSTOMER_WHATSAP"] != null) {
-          fetchedWhatsAppNumbers = [data["CUSTOMER_WHATSAP"]];
-        }
-        selectedWhatsAppIndexes.clear();
-        for (int i = 0; i < fetchedMobileNumbers.length; i++) {
-          if (fetchedWhatsAppNumbers.contains(fetchedMobileNumbers[i])) {
-            selectedWhatsAppIndexes.add(i);
-          }
-        }
+        // if (data["CUSTOMER_PHONE_NUMBERS"] != null) {
+        //   fetchedMobileNumbers = List<String>.from(data["CUSTOMER_PHONE_NUMBERS"]);
+        // } else if (data["CUSTOMER_PHONE"] != null) {
+        //   fetchedMobileNumbers = [data["CUSTOMER_PHONE"]];
+        // }
+        // if (data["CUSTOMER_WHATSAPP_NUMBERS"] != null) {
+        //   fetchedWhatsAppNumbers = List<String>.from(data["CUSTOMER_WHATSAPP_NUMBERS"]);
+        // } else if (data["CUSTOMER_WHATSAP"] != null) {
+        //   fetchedWhatsAppNumbers = [data["CUSTOMER_WHATSAP"]];
+        // }
+        // selectedWhatsAppIndexes.clear();
+        // for (int i = 0; i < fetchedMobileNumbers.length; i++) {
+        //   if (fetchedWhatsAppNumbers.contains(fetchedMobileNumbers[i])) {
+        //     selectedWhatsAppIndexes.add(i);
+        //   }
+        // }
 
 
-        bool areAllWhatsAppNumbersInMobileNumbers(
-            List<String> mobileNumbers, List<String> whatsappNumbers) {
-          List<String> normalize(List<String> list) =>
-              list.map((e) => e.trim()).toList(); // Add +91 stripping if needed
-          final normalizedMobile = normalize(mobileNumbers);
-          final normalizedWhatsApp = normalize(whatsappNumbers);
-
-          return normalizedWhatsApp.every(
-                  (whatsAppNum) => normalizedMobile.contains(whatsAppNum));
-        }
-
-        isSameAsMobileNumber = areAllWhatsAppNumbersInMobileNumbers(
-          fetchedMobileNumbers,
-          fetchedWhatsAppNumbers,
-        );
+        // bool areAllWhatsAppNumbersInMobileNumbers(
+        //     List<String> mobileNumbers, List<String> whatsappNumbers) {
+        //   List<String> normalize(List<String> list) =>
+        //       list.map((e) => e.trim()).toList(); // Add +91 stripping if needed
+        //   final normalizedMobile = normalize(mobileNumbers);
+        //   final normalizedWhatsApp = normalize(whatsappNumbers);
+        //
+        //   return normalizedWhatsApp.every(
+        //           (whatsAppNum) => normalizedMobile.contains(whatsAppNum));
+        // }
+        //
+        // isSameAsMobileNumber = areAllWhatsAppNumbersInMobileNumbers(
+        //   fetchedMobileNumbers,
+        //   fetchedWhatsAppNumbers,
+        // );
 
         print("87583y4thi34");
 
@@ -11015,6 +11015,10 @@ String paymentType='';
         buildingNumberController.text = data["BUILDING_NUMBER"] ?? "";
         floorController.text = data["FLOOR"] ?? "";
         roomController.text = data["ROOM_NUMBER"] ?? "";
+        mobileNumberController.text = data["CUSTOMER_PHONE"] ?? "";
+        whatsAppNumberController.text = data["CUSTOMER_WHATSAP"] ?? "";
+
+
 
         // Route
         final route = data["ROUTE_NUMBER"];
@@ -11105,26 +11109,26 @@ String paymentType='';
       map["CUSTOMER_PRICE"] = bottlePriceController.text;
 
       // Mobile Numbers
-      if (customerMobileNumbers.isNotEmpty) {
-        map["CUSTOMER_PHONE"] = customerMobileNumbers[0]; // primary
-        map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
-      }
-
-      // WhatsApp Numbers (from selected index + manual entries)
-      List<String> allWhatsappNumbers = [];
-
-      for (int index in selectedWhatsAppIndexes) {
-        if (index < customerMobileNumbers.length) {
-          allWhatsappNumbers.add(customerMobileNumbers[index]);
-        }
-      }
-
-      allWhatsappNumbers.addAll(whatsappNumbers);
-
-      if (allWhatsappNumbers.isNotEmpty) {
-        map["CUSTOMER_WHATSAP"] = allWhatsappNumbers[0];
-        map["CUSTOMER_WHATSAPP_NUMBERS"] = allWhatsappNumbers;
-      }
+      // if (customerMobileNumbers.isNotEmpty) {
+      //   map["CUSTOMER_PHONE"] = customerMobileNumbers[0]; // primary
+      //   map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
+      // }
+      //
+      // // WhatsApp Numbers (from selected index + manual entries)
+      // List<String> allWhatsappNumbers = [];
+      //
+      // for (int index in selectedWhatsAppIndexes) {
+      //   if (index < customerMobileNumbers.length) {
+      //     allWhatsappNumbers.add(customerMobileNumbers[index]);
+      //   }
+      // }
+      //
+      // allWhatsappNumbers.addAll(whatsappNumbers);
+      //
+      // if (allWhatsappNumbers.isNotEmpty) {
+      //   map["CUSTOMER_WHATSAP"] = allWhatsappNumbers[0];
+      //   map["CUSTOMER_WHATSAPP_NUMBERS"] = allWhatsappNumbers;
+      // }
       print("✅ 3745y87yu8ruiiy");
       // Address Fields
       map["BUILDING_LOCATION"] = customerBuildingLocation.text;
@@ -11134,6 +11138,8 @@ String paymentType='';
       map["BUILDING_NUMBER"] = buildingNumberController.text;
       map["FLOOR"] = floorController.text;
       map["ROOM_NUMBER"] = roomController.text;
+      map["CUSTOMER_WHATSAP"] = whatsAppNumberController.text;
+      map["CUSTOMER_PHONE"] = mobileNumberController.text;
 
       // Route, Location, Building Info
       if (selectedRoute != null) map["ROUTE_NUMBER"] = selectedRoute;
@@ -11176,7 +11182,7 @@ String paymentType='';
 
       print("✅ Data submitted successfully");
       print("📱 Mobile Numbers: $customerMobileNumbers");
-      print("💬 WhatsApp Numbers: $allWhatsappNumbers");
+      // print("💬 WhatsApp Numbers: $allWhatsappNumbers");
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
