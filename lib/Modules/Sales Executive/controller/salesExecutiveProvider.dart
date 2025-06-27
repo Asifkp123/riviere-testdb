@@ -40,7 +40,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
   SalesExecutiveProvider(){
-    fetchBuildings();
+    // fetchBuildings();
     getAllProducts();
     fetchSuppliers();
     _initPrefs();
@@ -2631,12 +2631,14 @@ editFollowUpDate(DateTime followUpDateNew,String remark){
   List<BuildingModel>buildingsList=[];
   List<BuildingModel>filteredBuildingsList=[];
 
-  fetchBuildings() async {
+  fetchBuildings(String region,String route,String location) async {
     try {
       filteredBuildingsList.clear();
       buildingsList.clear();
       final QuerySnapshot querySnapshot = await db.collection("BUILDINGS")
-          // .where("ROUTE",isEqualTo:route).where("REGION",isEqualTo:region)
+          .where("REGION",isEqualTo:region)
+          .where("ROUTE_NUMBER",isEqualTo:route)
+          .where("LOCATION",isEqualTo:location)
           .get();
       if (querySnapshot.docs.isNotEmpty) {
         buildingsList = querySnapshot.docs.map((doc) {
@@ -2658,6 +2660,9 @@ editFollowUpDate(DateTime followUpDateNew,String remark){
         debugPrint("fetching buildings length: ${filteredBuildingsList.length}");
 
         notifyListeners();
+      }else{
+        filteredBuildingsList.clear();
+        buildingsList.clear();
       }
     } catch (error) {
       debugPrint("Error fetching buildings: $error");

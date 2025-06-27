@@ -17,15 +17,8 @@ class LoopScreen extends StatefulWidget {
 class _LoopScreenState extends State<LoopScreen> {
   @override
 
+
   late List<Map<String, dynamic>> enquiriesData;
-
-  @override
-  void initState() {
-    super.initState();
-    enquiriesData = generateBulkData(40); // Initialize here
-
-  }
-
   List<String> customerNames = [
     "Aiza Farooq", "Babar Kamran", "Chandni Riaz", "Daniyal Shahid", "Eshaal Ahmed",
     "Fahad Javed", "Gulnaz Akhtar", "Haris Siddiqui", "Iffat Zahoor", "Jibran Khalid",
@@ -38,6 +31,175 @@ class _LoopScreenState extends State<LoopScreen> {
     "Qamar Zaman", "Rumaisa Iqbal", "Shoaib Akhtar", "Tania Azhar", "Umar Farouk",
     "Varda Sheikh", "Wahaj Ahmed", "Xahir Naqvi", "Yusuf Masood", "Zainab Khalil"
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    enquiriesData = generateBulkData(40); // Initialize here
+
+  }
+  Future<void> addDummyBuildingsToFirestore(int count) async {
+    final db = FirebaseFirestore.instance;
+    final batch = db.batch();
+    List<String> dubaiLocations = [
+      "Deira",
+      "Bur Dubai",
+      "Downtown Dubai",
+      "Al Barsha",
+      "Jumeirah",
+      "Al Karama",
+      "Al Qusais",
+      "Al Nahda",
+      "Al Quoz",
+      "Al Satwa",
+      "Al Twar",
+      "Al Warqa",
+      "Discovery Gardens",
+      "Dubai Marina",
+      "Dubai Silicon Oasis",
+      "International City",
+      "Jebel Ali",
+      "Mirdif",
+      "Oud Metha",
+      "Port Rashid",
+      "Ras Al Khor",
+      "Al Garhoud",
+      "Al Sufouh",
+      "Business Bay",
+      "DIFC (Dubai International Financial Centre)",
+      "Dubai Healthcare City",
+      "Dubai Hills",
+      "Dubai Investment Park",
+      "Dubai Sports City",
+      "IMPZ (International Media Production Zone)",
+      "Jumeirah Lakes Towers (JLT)",
+      "Jumeirah Village Circle (JVC)",
+      "Motor City",
+      "Production City (IMPZ)",
+      "Remraam",
+      "The Greens",
+      "The Springs",
+      "The Villa",
+      "Umm Ramool",
+      "Umm Suqeim",
+      "Warsan",
+      "Za’abeel",
+      "Al Hudaiba",
+      "Al Manara",
+      "Al Mizhar",
+      "Al Rashidiya",
+      "Al Safa",
+      "Al Wasl",
+      "Arabian Ranches",
+      "Dubai Creek Harbour",
+      "Dubai Festival City",
+      "Dubai South",
+      "Emirates Hills",
+      "Liwan",
+      "Mudon",
+      "Nad Al Sheba",
+      "Reem",
+      "The Meadows",
+      "The Lakes",
+      "The Palm Jumeirah",
+      "The World Islands",
+      "Al Furjan",
+      "Al Jaddaf",
+      "Al Khawaneej",
+      "Al Qudra",
+      "Al Yalayis",
+      "Bluewaters Island",
+      "City Walk",
+      "Damac Hills",
+      "Dubai Harbour",
+      "Dubai Industrial Park",
+      "Dubai Production City",
+      "Dubai Studio City",
+      "Dubai Waterfront",
+      "Jumeirah Beach Residence (JBR)",
+      "Jumeirah Golf Estates",
+      "Meydan City",
+      "Mohammed Bin Rashid City (MBR City)",
+      "Pearl Jumeirah",
+      "Serena",
+      "Sustainable City",
+      "Town Square",
+      "Al Barari",
+      "Al Habtoor City",
+      "Al Hebiah",
+      "Al Kheeran",
+      "Al Meydan",
+      "Al Thanyah",
+      "Dubai Design District (d3)",
+      "Dubai Industrial City",
+      "Dubai Science Park",
+      "Dubai South Residential District",
+      "Emaar South",
+      "Jumeirah Park",
+      "Mina Rashid",
+      "Mirdif Hills",
+      "Nad Al Hamar",
+      "Sheikh Zayed Road",
+      "Wadi Al Safa",
+      "Al Bada’a",
+      "Al Dhagaya",
+      "Al Hamriya",
+      "Al Kifaf",
+      "Al Mankhool",
+      "Al Murar",
+      "Al Qouz Industrial Area",
+      "Al Raffa",
+      "Al Ras",
+      "Al Rigga",
+      "Al Sabkha",
+      "Al Shindagha",
+      "Al Souq Al Kabeer",
+      "Al Tawun",
+      "Hor Al Anz",
+      "Naif",
+      "Rigga Al Buteen",
+      "Umm Hurair",
+      "Umm Shief"
+    ];
+    for (int i = 0; i < count; i++) {
+      final key = db.collection("BUILDINGS").doc().id;
+      final now = DateTime.now();
+      final location = [
+        'Deira', 'Al jabal','Hilal city'
+      ][i % 3];
+
+      final addMap = {
+        "BUILDING_ID": "B$key",
+        "ADDED_BY": "AKHIL",
+        "ADDED_BY_NAME":"AKHIL",
+        "ADDED_BY_PHONE":"98585378${i.toString().padLeft(2, '0')}",
+        "ADDED_BY_ID":customerNames[i],
+        "ADDED_BY_TYPE": ["admin", "agent", "manager"][i % 3],
+        "ADDED_DATE": now,
+        "ADDED_DATE_MILLI": now.millisecondsSinceEpoch,
+        "BUILDING_NAME": dubaiLocations[i],
+        "BUILDING_NUMBER": (i + 1).toString(),
+        "SECTION": ["Section A","Section B",][i % 2],
+        "LOCATION": location,
+        "REGION": "Dubai",
+        "REGION_ID": "1739871714485000",
+        "ROUTE_NUMBER": "8181",
+        "FLOOR": (i % 20 + 1).toString(),
+        "ROOM_NUMBER": "${(i % 10 + 1).toString().padLeft(2, '0')}${['A', 'B', 'C'][i % 3]}",
+        "STREET_NAME": '',
+        "LATITUDE": 25.1 + (i * 0.01),
+        "LONGITUDE": 55.2 + (i * 0.01),
+        "BUILDING_LOCATION": "$location, Dubai",
+        "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"][i % 5],
+      };
+
+      batch.set(db.collection("BUILDINGS").doc(key), addMap);
+    }
+
+    await batch.commit();
+    print("✅ Successfully added $count dummy buildings!");
+  }
+
 
   List<Map<String, dynamic>> generateBulkData(int count) {
     List<Map<String, dynamic>> data = [];
@@ -89,8 +251,8 @@ class _LoopScreenState extends State<LoopScreen> {
         "CUSTOMER_PRICE": 6.5,
         "LOCATION": i % 2 == 0 ? "Downtown" : "Uptown",
         "REMARKS": i % 3 == 0 ? "Existing customer" : "New customer",
-        // "DELIVERY_DAY": "Wednesday",
-        "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Friday","Thursday", "Saturday","Sunday"][i % 5],
+        "DELIVERY_DAY": "Friday",
+        // "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Friday","Thursday", "Saturday","Sunday"][i % 5],
         "CUSTOMER_CATEGORY": ["Residence Customer", "Watchman", "Corporate Customer", "Shop"][i % 4], // Fixed index
 
       });
@@ -548,6 +710,17 @@ class _LoopScreenState extends State<LoopScreen> {
             color: Colors.red,
               child: Text('Loop Base 64'),
             ),
+          ),
+          SizedBox(height: 20,),
+          InkWell(onTap: (){
+            addDummyBuildingsToFirestore(15);
+          },
+            child: Container(
+              alignment: Alignment.center,
+              height: 50,width: 150,
+            color: Colors.red,
+              child: Text('Loop dummy building'),
+            ),
           )
         ],
       ),
@@ -804,4 +977,5 @@ Future<void> bulkAddEnquiriesToFirestore(
     );
   }
 }
+
 
