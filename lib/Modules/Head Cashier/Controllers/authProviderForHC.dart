@@ -8,7 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/homeScreenForHeadCashier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-// import 'package:universal_html/js.dart';
+import 'package:universal_html/js.dart';
 
 import '../../Admin(web)/models/adminModels.dart';
 import 'HeadCashierMainProvider.dart';
