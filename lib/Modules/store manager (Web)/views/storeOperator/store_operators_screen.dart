@@ -65,55 +65,55 @@ class StoreOperatorsScreen extends StatelessWidget {
                 const SizedBox(
                   height: 20,
                 ),
-                Row(
-                  children: [
-                    const CircleAvatar(
-                      radius: 8,
-                      backgroundColor: blueF3FF,
-                    ),
-                    const SizedBox(
-                      width: 2,
-                    ),
-                    Text_Widget(
-                      text: 'Total',
-                      fontSize: font12,
-                      fontweight: FontWeight.w500,
-                      color: grey5454,
-                    ),
-                    const SizedBox(
-                      width: 10,
-                    ),
-                    const CircleAvatar(
-                      radius: 8,
-                      backgroundColor: greenC759,
-                    ),
-                    const SizedBox(
-                      width: 2,
-                    ),
-                    Text_Widget(
-                      text: 'Closed',
-                      fontSize: font12,
-                      fontweight: FontWeight.w500,
-                      color: grey5454,
-                    ),
-                    const SizedBox(
-                      width: 10,
-                    ),
-                    const CircleAvatar(
-                      radius: 8,
-                      backgroundColor: orange9500,
-                    ),
-                    const SizedBox(
-                      width: 2,
-                    ),
-                    Text_Widget(
-                      text: 'Pending',
-                      fontSize: font12,
-                      fontweight: FontWeight.w500,
-                      color: grey5454,
-                    ),
-                  ],
-                ),
+                // Row(
+                //   children: [
+                //     const CircleAvatar(
+                //       radius: 8,
+                //       backgroundColor: blueF3FF,
+                //     ),
+                //     const SizedBox(
+                //       width: 2,
+                //     ),
+                //     Text_Widget(
+                //       text: 'Total',
+                //       fontSize: font12,
+                //       fontweight: FontWeight.w500,
+                //       color: grey5454,
+                //     ),
+                //     const SizedBox(
+                //       width: 10,
+                //     ),
+                //     const CircleAvatar(
+                //       radius: 8,
+                //       backgroundColor: greenC759,
+                //     ),
+                //     const SizedBox(
+                //       width: 2,
+                //     ),
+                //     Text_Widget(
+                //       text: 'Closed',
+                //       fontSize: font12,
+                //       fontweight: FontWeight.w500,
+                //       color: grey5454,
+                //     ),
+                //     const SizedBox(
+                //       width: 10,
+                //     ),
+                //     const CircleAvatar(
+                //       radius: 8,
+                //       backgroundColor: orange9500,
+                //     ),
+                //     const SizedBox(
+                //       width: 2,
+                //     ),
+                //     Text_Widget(
+                //       text: 'Pending',
+                //       fontSize: font12,
+                //       fontweight: FontWeight.w500,
+                //       color: grey5454,
+                //     ),
+                //   ],
+                // ),
                 const SizedBox(
                   height: 20,
                 ),
