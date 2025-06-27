@@ -188,6 +188,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
+
+
   void decrement(int index) {
     if (index >= 0 && index < selectedProductsForCC.length) {
       // Update quantity logic
@@ -199,7 +201,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
     }
   }
-
   void updateQuantity(int index, double newValue) {
     if (index >= 0 && index < selectedProductsForCC.length) {
       selectedProductsForCC[index].quantity =
