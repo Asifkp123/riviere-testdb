@@ -221,37 +221,44 @@ class ReportDashboard_Screen extends StatelessWidget {
             );
           }
         ),
-
-        // InkWell(
-        //   onTap: () {
-        //     Navigator.push(
-        //       context,
-        //       MaterialPageRoute(
-        //           builder: (context) => saleByOfflineCouponScreen()),
-        //     );
-        //   },
-        //   child: const Container_Widget(
-        //       backgroundColor: blueE0F4,
-        //       title: 'Sale By Offline Coupon',
-        //       paymentData: '170',
-        //       countData: '20',
-        //       textColor: blue51C2),
-        // ),
-        // InkWell(
-        //   onTap: () {
-        //     Navigator.push(
-        //       context,
-        //       MaterialPageRoute(
-        //           builder: (context) => saleByOnlineCouponScreen()),
-        //     );
-        //   },
-        //   child: const Container_Widget(
-        //       backgroundColor: yellowFFC1,
-        //       title: 'Sale by Online coupon',
-        //       paymentData: '340',
-        //       countData: '40',
-        //       textColor: yellowB500),
-        // ),
+        Consumer<SalesExecutiveProvider>(
+            builder: (context,saleCoPro,child) {
+            return InkWell(
+              onTap: () {
+                DateTime day=DateTime.now();
+                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                saleCoPro.fetchSalesByCoupen(userId,firstDate,endDate);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => const saleByOfflineCouponScreen()),
+                );
+              },
+              child:  Container_Widget(
+                  backgroundColor: blueE0F4,
+                  title: 'Sale By Coupon',
+                  paymentData: '${saleCoPro.amountFormat(saleCoPro.salesByCouponAmount)} AED',
+                  countData: saleCoPro.totalCountByCouponCount.toString(),
+                  textColor: blue51C2),
+            );
+          }
+        ),
+        InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (context) => saleByOnlineCouponScreen()),
+            );
+          },
+          child: const Container_Widget(
+              backgroundColor: yellowFFC1,
+              title: 'Sale by Online coupon',
+              paymentData: '340',
+              countData: '40',
+              textColor: yellowB500),
+        ),
         // InkWell(
         //   onTap: () {
         //     Navigator.push(

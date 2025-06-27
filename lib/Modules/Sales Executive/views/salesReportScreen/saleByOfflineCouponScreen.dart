@@ -12,6 +12,8 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/containerWidgets/container_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../controller/salesExecutiveProvider.dart';
+
 class saleByOfflineCouponScreen extends StatelessWidget {
   const saleByOfflineCouponScreen({super.key});
 
@@ -22,7 +24,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: 'Sale By Offline Coupon',
+        title: 'Sale By Coupon',
         fontSize: 16,
         backgroundColor: whiteFFFF,
         fontWeight: wt600,
@@ -41,7 +43,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
+                    const Expanded(
                       flex: 2,
                       child: SearchBar_Widget_SalseReport(
                         label: "Search ",
@@ -49,7 +51,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
                       ),
                     ),
                     sizedBoxWT5,
-                    SizedBox(
+                    const SizedBox(
                       height: 46,
                       child: CalenderBoxWithDate_Widget_SalesByOfflineCoupon(
                         iconColor: blue3F9D,
@@ -60,19 +62,23 @@ class saleByOfflineCouponScreen extends StatelessWidget {
               ),
             ),
             sizedBoxHT5,
-            const Container_Widget(
-                backgroundColor: blueE0F4,
-                title: 'Sale By Offline Coupon',
-                paymentData: '170',
-                countData: '20',
-                textColor: blue51C2),
+            Consumer<SalesExecutiveProvider>(
+              builder: (context,val,_) {
+                return  Container_Widget(
+                    backgroundColor: blueE0F4,
+                    title: 'Sale By Coupon',
+                    paymentData: '${val.amountFormat(val.totalSalesByCouponAmount)} AED',
+                    countData: val.totalCountByCouponCount.toString(),
+                    textColor: blue51C2);
+              }
+            ),
             sizedBoxHT10,
             Consumer<SaleReportScreenProvider>(
                 builder: (context, provider, child) {
               return ListView.builder(
                   itemCount: 10,
                   shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
+                  physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (context, index) {
                     return InkWell(
                       onTap: () {
@@ -391,8 +397,8 @@ class CalenderBoxWithDate_Widget_SalesByOfflineCoupon extends StatelessWidget {
           children: [
             if (value.isDateTextVisible)
               Container(
-                padding: EdgeInsets.only(left: 8),
-                constraints: BoxConstraints(
+                padding: const EdgeInsets.only(left: 8),
+                constraints: const BoxConstraints(
                   minWidth: 80,
                   maxWidth: 83,
                 ),
