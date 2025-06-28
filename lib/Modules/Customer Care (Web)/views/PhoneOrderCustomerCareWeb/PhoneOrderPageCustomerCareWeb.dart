@@ -471,7 +471,8 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                           Expanded(
                             child: Consumer<CustomerCareWebMainProvider>(
                               builder: (context1,value1,child) {
-                                return value1.addCustomerPhoneOrderLoading? CircularProgressIndicator(color: Colors.blue,):InkWell(
+                                return value1.addCustomerPhoneOrderLoading?
+                                CircularProgressIndicator(color: Colors.blue,):InkWell(
                                   onTap: () {
 
                                     final selectedJobRoll = value1.fetchPhoneOrderJobRolesList.firstWhere(
