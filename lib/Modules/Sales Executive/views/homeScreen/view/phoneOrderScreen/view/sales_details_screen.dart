@@ -946,28 +946,28 @@ class SalesDetailsScreen extends StatelessWidget {
                               ):const SizedBox();
                             }
                         ),
-                        Consumer<SalesManProvider>(
-                            builder: (context12,salesManPro,child) {
-                              return salesmanPro.extraFiveGallonDepositQty!=0||
-                                  salesmanPro.extraFiveGallonFacilityQty!=0?
-                                Padding(
-                                padding: const EdgeInsets.only(top: 8),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
-                                      text: 'Water (${(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty)} Item)',
-                                      fontSize: font14,
-                                    ),
-                                    Text_Widget(
-                                      text:"${customerData.customerPrice*(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty)} AED",
-                                      fontSize: font14,
-                                    ),
-                                  ],
-                                ),
-                              ):const SizedBox.shrink();
-                            }
-                        ),
+                        // Consumer<SalesManProvider>(
+                        //     builder: (context12,salesManPro,child) {
+                        //       return salesmanPro.extraFiveGallonDepositQty!=0||
+                        //           salesmanPro.extraFiveGallonFacilityQty!=0?
+                        //         Padding(
+                        //         padding: const EdgeInsets.only(top: 8),
+                        //         child: Row(
+                        //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //           children: [
+                        //             Text_Widget(
+                        //               text: 'Water (${(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty)} Item)',
+                        //               fontSize: font14,
+                        //             ),
+                        //             Text_Widget(
+                        //               text:"${customerData.customerPrice*(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty)} AED",
+                        //               fontSize: font14,
+                        //             ),
+                        //           ],
+                        //         ),
+                        //       ):const SizedBox.shrink();
+                        //     }
+                        // ),
                         Consumer<SalesManProvider>(
                             builder: (context23,salesManPro,child) {
                               return salesManPro.extraFiveGallonDepositQty!=0?

@@ -258,7 +258,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   CheckboxListTile(
                     title: const Text('Same as Mobile Number '),
                     value: provider.isSameAsMobile,
-                    onChanged: (value) => provider.toggleSameAsMobileNumber(value ?? false),
+                    onChanged: (value) => provider.toggleSameAsMobileNumber(value!),
                   ),
                   TextFormField_Widget(
                     controller: provider.enquiryCustomerWhatsappCt,
@@ -487,6 +487,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                         padding: const EdgeInsets.only(left: 15.0,),
                         child: TextFormField2_Widget(
                           controller: value3.enquiryCustomerRoomNumberCt,
+                          textCapitalization:  TextCapitalization.characters,
                           showMandatoryIcon: false,
                           title: "Room Number",
                           inputFormatters: [ LengthLimitingTextInputFormatter(5),],

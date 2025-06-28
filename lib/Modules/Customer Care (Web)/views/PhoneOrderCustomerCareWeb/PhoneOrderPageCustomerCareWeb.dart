@@ -24,7 +24,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print(docID+" fvfvkfmvkfmv "+cusID);
+    print(docID+" fvfvkfmvkfmv "+cusID +" M   "+routeId);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<AdminProvider>(builder: (context2, admin, child) {
@@ -231,7 +231,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                                     print(value.selectedProductsForCC.length.toString()+"asdvascasd");
                                                     value.decrement(index);
                                                     value.selectedProducts[index].proQuantity.text =
-                                                        value.getCount(index).toStringAsFixed(1); // Sync controller
+                                                        value.getCount(index).toStringAsFixed(0); // Sync controller
                                                   },
                                                   child: const CircleAvatar(
                                                     backgroundColor: blueF3FF,
@@ -274,7 +274,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                                   onTap: () {
                                                     value.increment(index);
                                                     value.selectedProducts[index].proQuantity.text =
-                                                        value.getCount(index).toStringAsFixed(1); // Sync controller
+                                                        value.getCount(index).toStringAsFixed(0); // Sync controller
                                                   },
                                                   child: const CircleAvatar(
                                                     radius: 12,

@@ -174,7 +174,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                             child: TextFormField(
                                               controller: carePro.searchController,
                                               // focusNode: _focusNode,
-                                              style: TextStyle(fontSize: font10, fontWeight: wt400, color: grey5454),
+                                              style: TextStyle(fontSize: font16, fontWeight: wt800, color: grey5454),
                                               decoration: InputDecoration(
                                                 contentPadding: EdgeInsets.symmetric(horizontal: 5),
                                                 hintText: carePro.isTyping ? "" : "Mobile Number or CustomerID",
@@ -191,6 +191,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                                     carePro.tempCustomerMessageController.clear();
                                                     carePro.messageController.clear();
                                                     carePro.notifyListeners();
+
 
                                                     var customers = await carePro.fetchCustomerDetailsNewStructure(carePro.searchController.text, context);
                                                     if (customers != null && customers.isNotEmpty) { // Ensure customers is not null and not empty

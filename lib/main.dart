@@ -117,6 +117,7 @@ import 'Modules/Store Operator/Provider/DbProviderForStoreOperator.dart';
 import 'Modules/Store Operator/Provider/StoreOperator_provider.dart';
 import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'Modules/Store Operator/views/splashScreen/splashScreenForStoreOperator.dart';
+import 'Modules/store manager (Web)/Controllers/StoreManagerNotificationController.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
 import 'Modules/store manager (Web)/views/LoginScreen/loginScreenForStoreManager.dart';
@@ -425,8 +426,12 @@ void main() async {
           create: (context) => MapProvider(),),
         ChangeNotifierProvider(
           create: (context) => Servicerequestcontrollers(),
-        ), ChangeNotifierProvider(
+        ),
+        ChangeNotifierProvider(
           create: (context) => FinanaceManagerMainProvider(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => StoreManagerNotificationProvider(),
         ),
         ChangeNotifierProvider(   create: (context) => ServiceTechnicianProvider()),
 
@@ -473,7 +478,7 @@ class MyApp extends StatelessWidget {
             // home:SplashScreenForStoreOperator(),
             //  home: SplashScreenForAdmin(),
             // home: SplashScreenForDriver(),
-            //  home: SplashScreenForStoreManager(),
+            //    home: SplashScreenForStoreManager(),
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
             // home: LoginScreenForCashier(),
             // home: LoopScreen(),

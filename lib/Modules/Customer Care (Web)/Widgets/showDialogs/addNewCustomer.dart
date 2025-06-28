@@ -628,43 +628,43 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   }
 
   // Payment section
-  Widget _buildPaymentSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Padding(
-          padding: EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(
-            "Payment Method",
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: Color(0xFF545454),
-            ),
-          ),
-        ),
-        Row(
-          children: [
-            _buildPaymentOption(
-              title: "Cash",
-              value: "Cash",
-            ),
-            const SizedBox(width: 12),
-            _buildPaymentOption(
-              title: "Card",
-              value: "Card",
-            ),
-            const SizedBox(width: 12),
-            _buildPaymentOption(
-              title: "Bank Transfer",
-              value: "Bank Transfer",
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-      ],
-    );
-  }
+  // Widget _buildPaymentSection() {
+  //   return Column(
+  //     crossAxisAlignment: CrossAxisAlignment.start,
+  //     children: [
+  //       const Padding(
+  //         padding: EdgeInsets.only(left: 4, bottom: 8),
+  //         child: Text(
+  //           "Payment Method",
+  //           style: TextStyle(
+  //             fontSize: 12,
+  //             fontWeight: FontWeight.w500,
+  //             color: Color(0xFF545454),
+  //           ),
+  //         ),
+  //       ),
+  //       Row(
+  //         children: [
+  //           _buildPaymentOption(
+  //             title: "Cash",
+  //             value: "Cash",
+  //           ),
+  //           const SizedBox(width: 12),
+  //           _buildPaymentOption(
+  //             title: "Card",
+  //             value: "Card",
+  //           ),
+  //           const SizedBox(width: 12),
+  //           _buildPaymentOption(
+  //             title: "Bank Transfer",
+  //             value: "Bank Transfer",
+  //           ),
+  //         ],
+  //       ),
+  //       const SizedBox(height: 16),
+  //     ],
+  //   );
+  // }
 
   Widget _buildPaymentOption({
     required String title,
@@ -2626,8 +2626,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               shrinkWrap: true,
                               itemCount: value.selectedProductsForCC.length,
                               itemBuilder: (context, index) {
+
                                 final product = value.selectedProductsForCC[index];
-                                return Container(
+                                print("fvkmfkvmfv "+product.productName);
+                                return product.productName=="Empty Five Gallon Bottle"?SizedBox(): Container(
                                   padding: const EdgeInsets.symmetric(vertical: 4),
                                   margin: const EdgeInsets.symmetric(vertical: 4),
                                   decoration: BoxDecoration(
@@ -2684,7 +2686,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                     print(value.selectedProductsForCC.length.toString()+"asdvascasd");
                                                     value.decrement(index);
                                                     value.selectedProducts[index].proQuantity.text =
-                                                        value.getCount(index).toStringAsFixed(1); // Sync controller
+                                                        value.getCount(index).toStringAsFixed(0); // Sync controller
                                                   },
                                                   child: const CircleAvatar(
                                                     backgroundColor: blueF3FF,
@@ -2717,9 +2719,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                       FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')), // Allow up to 2 decimals
                                                     ],
                                                     onChanged: (newValue) {
+
                                                       final parsedValue = double.tryParse(newValue) ?? 1.0;
                                                       value.updateQuantity(index, parsedValue);
                                                     },
+
                                                   ),
                                                 ),
                                                 sizedBoxWT10, // Ensure this is SizedBox(width: 10)
@@ -2727,7 +2731,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   onTap: () {
                                                     value.increment(index);
                                                     value.selectedProducts[index].proQuantity.text =
-                                                        value.getCount(index).toStringAsFixed(1); // Sync controller
+                                                        value.getCount(index).toStringAsFixed(0); // Sync controller
                                                   },
                                                   child: const CircleAvatar(
                                                     radius: 12,
@@ -2807,7 +2811,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                             // Urgent order checkbox
 
                             // Payment section
-                            _buildPaymentSection(),
+                            // _buildPaymentSection(),
 
                             // Assignment section
                             _buildAssignmentSection(),
@@ -3203,6 +3207,18 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
   List<String> manualWhatsappNumbers = [];
   String? lastSelectedWhatsAppNumber; // Track the most recently selected WhatsApp number
 
+  String getMobileHintText(int count) {
+    switch (count) {
+      case 0:
+        return 'Enter mobile number';
+      case 1:
+        return 'Enter second mobile number';
+      case 2:
+        return 'Enter third mobile number';
+      default:
+        return 'Enter fourth mobile number';
+    }
+  }
   void _addMobileNumber() {
     String number = _mobileController.text.trim();
 
@@ -3401,66 +3417,9 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
         _buildFormField(
           controller: _mobileController,
           label: 'Mobile Number',
-          hint: 'Enter mobile number',
+          hint: getMobileHintText(mobileNumbers.length),
           focusNode: _mobileFocus,
           onAddPressed: _addMobileNumber,
-        ),
-
-        // WhatsApp entry field
-        Padding(
-          padding: const EdgeInsets.only(top: 8, bottom: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (!canAddMoreWhatsApp)
-              Row(
-                children: [
-                  const Text(
-                    'WhatsApp Number',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF545454),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  if (!canAddMoreWhatsApp)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: Colors.red.shade100,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: const Text(
-                        'Max 2 Reached',
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: Colors.red,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              if (!canAddMoreWhatsApp)
-              const SizedBox(height: 5),
-              if (canAddMoreWhatsApp)
-                _buildFormField(
-                  controller: _whatsappController,
-                  label: 'WhatsApp Number',
-                  hint: 'Enter separate WhatsApp number',
-                  focusNode: _whatsappFocus,
-                  onAddPressed: _addWhatsappNumber,
-                ),
-              const Text(
-                'Note: You can select up to 2 WhatsApp numbers in total',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontStyle: FontStyle.italic,
-                  color: Color(0xFF888888),
-                ),
-              ),
-            ],
-          ),
         ),
 
         // Display manually entered WhatsApp numbers
@@ -3607,6 +3566,64 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
             );
           }).toList(),
         ),
+
+        // WhatsApp entry field
+        Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (!canAddMoreWhatsApp)
+              Row(
+                children: [
+                  const Text(
+                    'WhatsApp Number',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF545454),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  if (!canAddMoreWhatsApp)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.red.shade100,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Text(
+                        'Max 2 Reached',
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: Colors.red,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              if (!canAddMoreWhatsApp)
+              const SizedBox(height: 5),
+              if (canAddMoreWhatsApp)
+                _buildFormField(
+                  controller: _whatsappController,
+                  label: 'WhatsApp Number',
+                  hint: 'Enter separate WhatsApp number',
+                  focusNode: _whatsappFocus,
+                  onAddPressed: _addWhatsappNumber,
+                ),
+              const Text(
+                'Note: You can select up to 2 WhatsApp numbers in total',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontStyle: FontStyle.italic,
+                  color: Color(0xFF888888),
+                ),
+              ),
+            ],
+          ),
+        ),
+
       ],
     );
   }

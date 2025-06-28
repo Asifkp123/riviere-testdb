@@ -67,7 +67,7 @@ class CurrentStatusScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Text_Widget(
-                          text: "Daily Closing Status : ",
+                          text: " : ",
                           fontSize: 12,
                           color: grey5454,
                         ),

@@ -217,7 +217,7 @@ class StockTransferPending_Screen extends StatelessWidget {
                           emptyCount: item.emptyFiveGallonBottle,
                           items:item.otherProductsList.map((product) {
                             return {
-                              'label': product.productName,
+                              'label': '${product.productName} -',
                               'count': product.quantity.toString(),
                             };
                           }).toList(),
@@ -303,7 +303,7 @@ class StockTransferPending_Screen extends StatelessWidget {
                           emptyCount: item.emptyFiveGallonBottle,
                           items: item.otherProductsList.map((product) {
                             return {
-                              'label': product.productName,
+                              'label': '${product.productName} -',
                               'count': product.quantity.toString(),
                             };
                           }).toList(),
@@ -411,7 +411,7 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                       child: PrimaryButton_Widget(
                         text: "Ok",
                         onPressed: () async {
-                          print("cliked......................");
+                          // print("cliked......................");
 
                           if (item.addedByType == "Driver") {
                             exeProv.stockTransferApprove(item.docId);

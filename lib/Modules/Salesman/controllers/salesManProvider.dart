@@ -1237,12 +1237,13 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
   DateTime now =DateTime.now();
   DateTime firstDate = DateTime(now.year, now.month,now.day);
   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
   final querySnapshot;
   switch(orderStatus){
     case "PENDING":
       querySnapshot= await db.collection("PHONE_ORDERS")
           .where("REGION_ID",isEqualTo:regionId)
-          .where("ROUTE_NUMBER",isEqualTo:routeNumber)
+          .where("ASSIGNED_ROUTE",isEqualTo:routeNumber)
           .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
       .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
       .where('ADDED_DATE', isLessThanOrEqualTo: endDate).orderBy("ADDED_DATE",descending: true).get();
@@ -1250,14 +1251,14 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
     case "COMPLETED":
       querySnapshot= await db.collection("PHONE_ORDERS")
           .where("REGION_ID",isEqualTo:regionId)
-          .where("ROUTE_NUMBER",isEqualTo:routeNumber)
+          .where("ASSIGNED_ROUTE",isEqualTo:routeNumber)
           .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
           .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate).orderBy("COMPLETED_BY_DATE",descending: true).get();
       break;
     default:
       querySnapshot= await db.collection("PHONE_ORDERS")
-          .where("ROUTE_NUMBER",isEqualTo:routeNumber)
+          .where("ASSIGNED_ROUTE",isEqualTo:routeNumber)
           .where("REGION_ID",isEqualTo:regionId)
           .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
           .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -1516,8 +1517,8 @@ notifySalesShowCount(CustomerDetailsModel customerData){
          .fold(0.0, (total, product) => total + (product.price * product.salesCount));
      double couponAmount = couponsDataList.where((e) => e.isSelected)
          .fold(0.0, (total, product) => total + (product.couponPrice));
-     salesDetailsGrandTotal = (customerData.customerPrice *
-         (dsrSaleCount + extraFiveGallonFacilityQty + extraFiveGallonDepositQty)) +
+     salesDetailsGrandTotal = (customerData.customerPrice *dsrSaleCount) +
+         // (dsrSaleCount + extraFiveGallonFacilityQty + extraFiveGallonDepositQty)) +
          productTotal +couponAmount+
          extraAgreementGrandTotal +
          returnAgreementGrandTotal +
@@ -2057,14 +2058,19 @@ notifyAgreementPdf(bool value){
      };
    }
 
+
    Map<String, dynamic> createCouponMap(dynamic item, String route, String key,) {
      return {
        'BILL_ID': "${route}_$key",
-       'COUPON_ID': item.couponId,
-       'NAME': item.couponName,
-       'PRICE': item.couponPrice,
+       'COUPON_ID': item.itemId,
+       'NAME': item.itemName,
+       'PRICE': item.itemPrice,
+       'OFFER_PRICE': item.itemOfferPrice,
+       'IMAGE_URL': item.itemImage,
+       'REGION': item.region,
+       'SYMBOL': item.symbol,
        'NUMBER_OF_BOTTLES': item.numberOfBottles,
-       'COUPON_IMAGE': item.couponImage,
+       'OFFER': item.couponOfferPrice,
      };
    }
 

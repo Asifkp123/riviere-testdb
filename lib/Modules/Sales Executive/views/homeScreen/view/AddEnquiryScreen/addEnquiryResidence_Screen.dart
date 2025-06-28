@@ -232,7 +232,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                   CheckboxListTile(
                     title: const Text('Same as Primary Number '),
                     value: provider.isSameAsMobile,
-                    onChanged: (value) => provider.toggleSameAsMobileNumber(value ?? false),
+                    onChanged: (value) => provider.toggleSameAsMobileNumber(value!),
                   ),
                   TextFormField_Widget(
                     controller: provider.enquiryCustomerWhatsappCt,
@@ -405,6 +405,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                       padding: const EdgeInsets.only(left: 15.0,),
                       child: TextFormField2_Widget(
                         controller: value3.enquiryCustomerRoomNumberCt,
+                        textCapitalization:  TextCapitalization.characters,
                         showMandatoryIcon: false,
                         title: "Room Number",
                         inputFormatters: [ LengthLimitingTextInputFormatter(5),],
@@ -815,7 +816,10 @@ const SizedBox(height: 10,),
                                   showMandatoryIcon: false,
                                   title: "Facility",
                                   keyboardType: TextInputType.phone,
-                                  inputFormatters: [ LengthLimitingTextInputFormatter(5),],
+                                  inputFormatters: [
+                                    LengthLimitingTextInputFormatter(5),
+
+                                  ],
                                   validator: (value) {
                                     // if (value == null || value.isEmpty) {
                                     //   return 'Please enter your Room Number';
@@ -1019,7 +1023,8 @@ const SizedBox(height: 10,),
                     ),
                   );
                 }
-              ) : Consumer3<SalesExecutiveProvider,MainProvider,SalesManProvider>(
+              ) :
+              Consumer3<SalesExecutiveProvider,MainProvider,SalesManProvider>(
                   builder: (context523,value3,mainPro,salesmanPro,child) {
                     // value3.isEnquiryLoading=false;
                     return value3.isEnquiryLoading?
