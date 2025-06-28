@@ -385,12 +385,12 @@ class PendingTasksProvider with ChangeNotifier {
   //   }
   // }
 
-  void fetchInitalPendingTasks(String type, BuildContext context) {
+  Future<void> fetchInitalPendingTasks(String type, BuildContext context) async {
     // Set some initial filter values
-
+print("hrer reachedddddd");
 
     // Apply the filter and fetch data
-    applyInitialPendingFilter(type,context);
+    await   applyInitialPendingFilter(type,context);
   }
 
 
@@ -2349,5 +2349,7 @@ finish(context);
     selectedCallTypeNotifier.value = "CALL_BACK";
     notifyListeners();
   }
+
+
 
 }
