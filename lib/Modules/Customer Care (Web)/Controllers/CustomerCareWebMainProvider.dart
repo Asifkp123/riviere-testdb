@@ -52,6 +52,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 
     getAllProducts("");
+    fetchPhoneOrderJobRoles();
     // fetchTicketImage();
     initRecentSearches();
 
@@ -391,6 +392,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // selected Product add.........
 
   bool addCustomerPhoneOrderLoading = false;
+
+
+  bool phoneOrderLoading=false;
+
+  void togglePhoneOrderLoading(bool value) {
+    phoneOrderLoading = value;
+    notifyListeners();
+  }
+
   Future<void> addCustomerPhoneOrder(
       bool isEdit,
       String docID,
@@ -399,6 +409,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String routeId
       ) async {
     try {
+
+      // togglePhoneOrderLoading (true);
+print(isEdit);
+print("isEdit");
 
       print("fvjnfjvnfv "+routeId);
       addCustomerPhoneOrderLoading = true;
@@ -547,11 +561,39 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Update pending tasks and activities
 
       if (isEdit) {
-        Provider.of<PendingTasksProvider>(context, listen: false).fetchInitalPendingTasks('PHONEORDER',context);
+        print("herere asyrr");
+        if (designationID != selectedJobRoll.jobRollID) {
+          print("herere asyrraaaa");
+
+          // Fetch data from CUSTOMER_CARE_PENDING_TASKS
+          final pendingDoc = await db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(phoneOrderId)
+              .get();
+
+          final pendingData = pendingDoc.data() ?? {};
+
+          // Transfer full pendingData to CUSTOMER_CARE_LOGS
+          await db
+              .collection("CUSTOMER_CARE_LOGS")
+              .doc(phoneOrderId)
+              .set(pendingData, SetOptions(merge: true));
+
+          // Optionally, delete the document from CUSTOMER_CARE_PENDING_TASKS
+          await db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(phoneOrderId)
+              .delete();
+        }
+
+
+       await Provider.of<PendingTasksProvider>(context, listen: false).fetchInitalPendingTasks('PHONEORDER',context);
+
       }
       activityLogsPro.fetchLastThreeActivityLogs(activityLogsPro.selectedCustomerID);
 
 
+      // togglePhoneOrderLoading (false);
 
       // fetchInitalActivities('PHONEORDER');
       // Clear form data
