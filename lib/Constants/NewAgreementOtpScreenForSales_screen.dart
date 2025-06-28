@@ -303,9 +303,9 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           if (customerDetailsModel.coupons.isNotEmpty) {
                             customerDetailsModel.coupons.forEach((key, value) {
                               items.add({
-                                'name': value.productName,
+                                'name': value.name,
                                 'type': 'Sale',
-                                'quantity': value.quantity,
+                                'quantity':1,
                                 'rate': value.price?.toString() ?? '0.00',
                                 'amount': value.price.toString(),
                               });

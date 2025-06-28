@@ -467,9 +467,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                 ),
                                                               ),
                                                             ],
-                                                            rows: items
-                                                                .map(
-                                                                    (item) =>
+                                                            rows: items.map((item) =>
                                                                         DataRow(
                                                                           cells: [
                                                                             DataCell(
