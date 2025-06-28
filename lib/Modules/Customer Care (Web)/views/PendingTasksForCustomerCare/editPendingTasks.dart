@@ -334,7 +334,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                             const SizedBox(
                               height: 8,
                             ),
-                            AddOtherProductDropDown(region: _selectedRegion,),
+                            AddOtherProductDropDown(region: _selectedRegion, from: '',),
                             const SizedBox(
                               height: 8,
                             ),

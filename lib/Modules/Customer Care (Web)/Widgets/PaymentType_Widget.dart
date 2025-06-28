@@ -48,28 +48,47 @@ class PaymentType_Widget extends StatelessWidget {
     );
   }
 
-  Widget _buildRadioOption(BuildContext context, CustomerCareWebMainProvider provider, int value, String text) {
-    return Row(
-      children: [
-        Transform.scale(
-          scale: 1,
-          child: Radio<int>(
-            value: value,
-            visualDensity: VisualDensity(horizontal: -4, vertical: -4), // Makes the ring thinner
-            groupValue: provider.radioSelected,
-            activeColor: blue8ED0,
-            onChanged: (int? newValue) {
-              provider.setRadioSelection(newValue!, text);
-            },
-          ),
+  Widget _buildRadioOption(
+      BuildContext context, CustomerCareWebMainProvider provider, int value, String text) {
+    final isSelected = provider.radioSelected == value;
+
+    return GestureDetector(
+      onTap: () {
+        provider.setRadioSelection(value, text); // ✅ on full tap
+      },
+      child: Container(
+        width: 160,
+        height: 42,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(60),
+          border: Border.all(color: const Color(0xffEBEBEB), width: 1),
+          color: isSelected ? blue8ED0 : Colors.white,
         ),
-        Text_Widget(
-          text: text,
-          fontSize: font12,
-          fontweight: wt500,
-          color: black1111,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Transform.scale(
+              scale: 1,
+              child: Radio<int>(
+                value: value,
+                groupValue: provider.radioSelected,
+                activeColor: Colors.white,
+                visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
+                onChanged: (int? newValue) {
+                  provider.setRadioSelection(newValue!, text);
+                },
+              ),
+            ),
+            Text_Widget(
+              text: text,
+              fontSize: font12,
+              fontweight: wt500,
+              color: isSelected ? Colors.white : Colors.black,
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
+
 }

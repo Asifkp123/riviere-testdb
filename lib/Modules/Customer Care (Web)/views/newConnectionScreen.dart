@@ -2692,7 +2692,7 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                                     : const Text("No Products"),
 
                                 sizedBoxHT10,
-                                AddOtherProductDropDown(region: _selectedRegion,),
+                                AddOtherProductDropDown(region: _selectedRegion, from: '',),
                                 const SizedBox(
                                   height: 8,
                                 ),
