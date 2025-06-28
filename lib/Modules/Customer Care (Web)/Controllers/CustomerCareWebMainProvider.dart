@@ -1607,6 +1607,9 @@ print("isEdit");
     }
   }
 
+  bool isProductSelected(String productId) {
+    return selectedProductsForCC.any((item) => item.productID == productId);
+  }
   void updateProductPricesForRegion(String newRegion,
       AdminProvider adminProvider) {
     // Update prices for all products in selectedProductsForCC
