@@ -1057,15 +1057,15 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                             color: Color(0xFF545454),
                                           ),
                                         ),
-                                        ///removed *
-                                        // Text(
-                                        //   ' *',
-                                        //   style: TextStyle(
-                                        //     fontSize: 12,
-                                        //     color: Colors.red,
-                                        //     fontWeight: FontWeight.bold,
-                                        //   ),
-                                        // ),
+
+                                        Text(
+                                          ' *',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: Colors.red,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -1111,7 +1111,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       _customerFormData.customerNameFocus,
                                   nextFocus:
                                       _customerFormData.mobileNumberFocus,
-                                  isRequired: false, ///removed *
+                                  isRequired: true,
                                   keyboardType: TextInputType.number),
                               // _buildFormField(
                               //   controller: log.mobileNumberController,
@@ -1547,7 +1547,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     focusNode:
                                         _customerFormData.buildingLocationFocus,
                                     nextFocus: _customerFormData.streetNameFocus,
-                                    isRequired: false,  ///removed *
+                                    isRequired: true,
                                     onTap: () async {
                                       await mapPro.clearMapControllers();
                                       callNext(
