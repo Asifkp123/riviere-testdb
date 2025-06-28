@@ -7081,66 +7081,163 @@ String mainIssue = "";
   }
 
 // Update ticket
+//   Future<Map<String, dynamic>> updateTicket({
+//     required BuildContext context,
+//     required String id,
+//     required String customerMessage,
+//     required String issue,
+//     required String briefComplaint,
+//     // required String assignedTo,
+//     Uint8List? imageBytes,
+//     required String callType,
+//     required String mainIssue,
+//     required String subIssue,
+//     required String subDrtailIssue,
+//
+//   }) async {
+//     PendingTasksProvider pendingTasksProvider=Provider.of<PendingTasksProvider>(context,listen: false);
+//
+//     final prefs = await SharedPreferences.getInstance();
+//     String forwardedById = prefs.getString('id') ?? 'Unknown';
+//     String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+//     final db = FirebaseFirestore.instance;
+// print(_mainComplaint);
+// print(_subComplaint);
+// print(_subDetailComplaint);
+// print(_subDetailComplaint);
+//     try {
+//       String formattedTime = DateFormat('h:mm a').format(DateTime.now());
+//       Map<String, dynamic> updatedData = {
+//         'CUSTOMER_MESSAGE': messageController.text,
+//         'COMPLAINT_BRIEF': briefForTicketsController.text,
+//         'MAIN_ISSUE': _mainComplaint,
+//         'SUB_ISSUE': _subComplaint,
+//         'SUB_DETAILS_ISSUE': _subDetailComplaint,
+//         'COMPLAINT_BRIEF': briefComplaint,
+//         // 'ASSIGNED_TO': assignedTo,
+//         'EDITED_BY_NAME': forwardedByName,
+//         'EDITED_BY_ID': forwardedById,
+//         'EDITED_TIME': formattedTime,
+//       // 'image': Blob(compressedImage!)
+//       };
+//
+//       if (compressedImage != null) {
+//         updatedData['image'] = Blob(compressedImage!); // Use imageBytes
+//       }
+// print(id);
+// print("iddddddddddddddd");
+//
+//       // Update Firestore documents
+//        db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(id).update(
+//           updatedData);
+//        db.collection('CUSTOMER_CARE_LOGS').doc(id).update(updatedData);
+//       pendingTasksProvider.fetchInitalPendingTasks(callType,context);
+//
+//       print("✅ Ticket updated successfully");
+//       return {
+//         'message': 'Ticket updated successfully',
+//         'success': true,
+//       };
+//     } catch (e) {
+//       print("❌ Failed to update ticket: $e");
+//       return {
+//         'message': 'Failed to update ticket: $e',
+//         'success': false,
+//       };
+//     }
+//   }
+
+
+  bool editTicketLoading = false;
+
+void setEditTicketLoading(bool value) {
+    editTicketLoading = value;
+    notifyListeners();
+  }
+
   Future<Map<String, dynamic>> updateTicket({
     required BuildContext context,
     required String id,
     required String customerMessage,
     required String issue,
     required String briefComplaint,
-    // required String assignedTo,
     Uint8List? imageBytes,
     required String callType,
     required String mainIssue,
     required String subIssue,
-    required String subDrtailIssue,
+    required String subDetailIssue,
 
   }) async {
-    PendingTasksProvider pendingTasksProvider=Provider.of<PendingTasksProvider>(context,listen: false);
+    setEditTicketLoading(true);
+    PendingTasksProvider pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
 
     final prefs = await SharedPreferences.getInstance();
     String forwardedById = prefs.getString('id') ?? 'Unknown';
     String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
     final db = FirebaseFirestore.instance;
-print(_mainComplaint);
-print(_subComplaint);
-print(_subDetailComplaint);
-print(_subDetailComplaint);
+    String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
     try {
       String formattedTime = DateFormat('h:mm a').format(DateTime.now());
       Map<String, dynamic> updatedData = {
-        'CUSTOMER_MESSAGE': messageController.text,
-        'COMPLAINT_BRIEF': briefForTicketsController.text,
-        'MAIN_ISSUE': _mainComplaint,
-        'SUB_ISSUE': _subComplaint,
-        'SUB_DETAILS_ISSUE': _subDetailComplaint,
+        'CUSTOMER_MESSAGE': customerMessage,
         'COMPLAINT_BRIEF': briefComplaint,
-        // 'ASSIGNED_TO': assignedTo,
+        'MAIN_ISSUE': mainIssue,
+        'SUB_ISSUE': subIssue,
+        'SUB_DETAILS_ISSUE': subDetailIssue,
         'EDITED_BY_NAME': forwardedByName,
         'EDITED_BY_ID': forwardedById,
         'EDITED_TIME': formattedTime,
-      // 'image': Blob(compressedImage!)
       };
 
-      if (compressedImage != null) {
-        updatedData['image'] = Blob(compressedImage!); // Use imageBytes
+      if (imageBytes != null) {
+        updatedData['image'] = Blob(imageBytes);
       }
-print(id);
-print("iddddddddddddddd");
 
-      // Update Firestore documents
-       db.collection('TICKETS').doc(id).update(updatedData);
-       db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(id).update(
-          updatedData);
-       db.collection('CUSTOMER_CARE_LOGS').doc(id).update(updatedData);
-      pendingTasksProvider.fetchInitalPendingTasks(callType,context);
+      // Update both collections with updatedData
+      await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(id).update(updatedData);
+      // await db.collection('CUSTOMER_CARE_LOGS').doc(id).update(updatedData);
 
-      print("✅ Ticket updated successfully");
+      // Fetch selected job role
+      final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
+            (role) => role.isJobRollSelected,
+        orElse: () => JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
+      );
+
+      // Transfer data based on designationID condition
+      if (designationID != selectedJobRoll.jobRollID) {
+        // Fetch data from CUSTOMER_CARE_PENDING_TASKS
+        final pendingDoc = await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(id)
+            .get();
+
+        final pendingData = pendingDoc.data() ?? {};
+
+        // Transfer full pendingData to CUSTOMER_CARE_LOGS
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(id)
+            .set(pendingData, SetOptions(merge: true));
+
+        // Optionally, delete the document from CUSTOMER_CARE_PENDING_TASKS
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(id)
+            .delete();
+      }
+
+      // Fetch updated pending tasks
+      await pendingTasksProvider.fetchInitalPendingTasks(callType, context);
+
+      setEditTicketLoading(false);
+
+  // finish(context);
       return {
         'message': 'Ticket updated successfully',
         'success': true,
       };
     } catch (e) {
-      print("❌ Failed to update ticket: $e");
       return {
         'message': 'Failed to update ticket: $e',
         'success': false,
@@ -10421,6 +10518,7 @@ print(item.phoneOrderDeliveryDate);
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
+        print("hehasjdasd");
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           salesAgentList.add(
@@ -10440,6 +10538,7 @@ print(item.phoneOrderDeliveryDate);
     } finally {
       isLoadingAgents = false;
     }
+    notifyListeners();
   }
 
   Future<TicketResult> addCustomerMessageToFirestore({
