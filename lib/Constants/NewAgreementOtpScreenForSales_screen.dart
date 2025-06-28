@@ -314,9 +314,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           agreementPro.updateIndex(1);
                           agreementPro.notifyAgreementPdf(true);
                           double totalAmount = items.fold(
-                              0.0,
-                                  (price, item) =>
-                              price + double.parse(item['amount']) ?? 0.0);
+                              0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);
 
                           callNextReplacement(
                             AgreementReceiptScreenSE(

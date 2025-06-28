@@ -629,6 +629,7 @@ class CustomerDetailsProvider with ChangeNotifier {
         'deposit': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
         'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
         'total': 0.0,
+        'image':'',
         'totalFiveGallon': 0.0,
       },
       'products': {},
@@ -642,7 +643,7 @@ class CustomerDetailsProvider with ChangeNotifier {
       double facilityIssuedCount = 0.0;
       double facilityReturnCount = 0.0;
       double depositPricePerUnit = 0.0;
-
+String productImage="";
       for (var doc in billQuerySnapshot.docs) {
         final map = Map<String, dynamic>.from(doc.data());
         final isNewOrExtra = map["AGREEMENT_TYPE"] == "NEW" || map["AGREEMENT_TYPE"] == "EXTRA";
@@ -653,6 +654,7 @@ class CustomerDetailsProvider with ChangeNotifier {
 
           final deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
           final facility = (bottleData["FACILITY"] ?? 0).toDouble();
+          final productImage = (bottleData["PRODUCT_IMAGE"]??"").toString();
            depositPricePerUnit = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
 
           if (isNewOrExtra) {
@@ -719,6 +721,7 @@ class CustomerDetailsProvider with ChangeNotifier {
         'issued': depositIssuedCount,
         'return': depositReturnCount,
         'net': depositNet,
+        'image': productImage,
         'total': depositNet * depositPricePerUnit,
         'totalFiveGallon': depositNet +facilityNet,
 
@@ -729,6 +732,7 @@ class CustomerDetailsProvider with ChangeNotifier {
         'return': facilityReturnCount,
         'net': facilityNet,
         'total': 0.0,
+        'image': productImage,
         'totalFiveGallon': depositNet +facilityNet,
       };
 

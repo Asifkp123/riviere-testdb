@@ -725,7 +725,8 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                     sizedBoxWT10,
                     Consumer<CustomerCareWebMainProvider>(
                         builder: (context1,value1,child) {
-                          return value1.addCustomerPhoneOrderLoading? CircularProgressIndicator(color: Colors.blue,):InkWell(
+                          return value1.addCustomerPhoneOrderLoading?
+                                CircularProgressIndicator(color: Colors.blue,):InkWell(
                             onTap: () {
 
                               final selectedJobRoll = value1.fetchPhoneOrderJobRolesList.firstWhere(
@@ -866,7 +867,6 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
       children: [
         Transform.scale(
           scale: 0.99,
-
           child: Checkbox(
             value: provider.fetchPhoneOrderJobRolesList[index].isJobRollSelected,
             activeColor: blue8ED0,
@@ -875,7 +875,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
 
                 provider.selectSingleRolePhoneOrder(index);
 
-                print("vmbjdd "+provider.fetchPhoneOrderJobRolesList[index].jobRollID.toString());// Call method to select only this role
+                // print("vmbjdd "+provider.fetchPhoneOrderJobRolesList[index].jobRollID.toString());// Call method to select only this role
               }
             },
           ),

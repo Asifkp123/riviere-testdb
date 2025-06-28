@@ -1674,6 +1674,58 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
   // update status ...........
+  // Future<void> updateRouteStatus(String routeNumber) async {
+  //   try {
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     String? operatorRegionId = prefs.getString('operatorRegionId');
+  //     print("Starting update for route: $routeNumber, region: $operatorRegionId");
+  //     WriteBatch batch = FirebaseFirestore.instance.batch();
+  //     int documentsFound = 0;
+  //
+  //     DateTime day = DateTime.now();
+  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //     DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+  //
+  //     QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+  //         .collection("STOCK_TRANSFER")
+  //         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+  //         .where("REGION_ID", isEqualTo: operatorRegionId)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     print("Found ${querySnapshot.docs.length} documents for route: $routeNumber, region: $operatorRegionId");
+  //
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       for (DocumentSnapshot doc in querySnapshot.docs) {
+  //         print("Updating document with TRANSFER_ID: ${doc['TRANSFER_ID']}");
+  //         batch.update(
+  //           doc.reference,
+  //           {
+  //             "DAILY_CLOSING_STATUS": "Approval Pending",
+  //             "DAILY_CLOSING_UPDATED_BY_DATE": Timestamp.now(),
+  //             "DAILY_CLOSING_UPDATED_BY_TYPE": currentStaffDetails?.staffJobRole ?? '',
+  //           },
+  //         );
+  //         documentsFound++;
+  //       }
+  //     } else {
+  //       print("No documents found for route: $routeNumber, region: $operatorRegionId");
+  //     }
+  //
+  //     if (documentsFound > 0) {
+  //       await batch.commit();
+  //       print("Batch update completed successfully for $documentsFound documents");
+  //     } else {
+  //       print("ℹNo documents to update, skipping batch commit");
+  //     }
+  //
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("Error updating executive status: $e");
+  //     throw e;
+  //   }
+  // }
   Future<void> updateRouteStatus(String routeNumber) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -1698,7 +1750,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       if (querySnapshot.docs.isNotEmpty) {
         for (DocumentSnapshot doc in querySnapshot.docs) {
-          print("Updating document with TRANSFER_ID: ${doc['TRANSFER_ID']}");
+          // Fix: Use doc.data() to access field values
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          String transferId = data['TRANSFER_ID'] ?? 'Unknown';
+
+          print("Updating document with TRANSFER_ID: $transferId");
           batch.update(
             doc.reference,
             {
@@ -1726,7 +1782,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       throw e;
     }
   }
-
 
   Future<void> updateExecutiveStatus(String executiverid,) async {
     try {
@@ -3295,20 +3350,20 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-  void updateTransferStatus(String documentId, String newStatus) async {
-    try {
-      await FirebaseFirestore.instance
-          .collection("STOCK_TRANSFER")
-          .doc(documentId)
-          .update({"TRANSFER_STATUS": newStatus});
-
-      print("Status updated successfully to $newStatus");
-
-      await getDailyClosingData("YourRouteName");
-    } catch (error) {
-      print("Error updating status: $error");
-    }
-  }
+  // void updateTransferStatus(String documentId, String newStatus) async {
+  //   try {
+  //     await FirebaseFirestore.instance
+  //         .collection("STOCK_TRANSFER")
+  //         .doc(documentId)
+  //         .update({"TRANSFER_STATUS": newStatus});
+  //
+  //     print("Status updated successfully to $newStatus");
+  //
+  //     await getDailyClosingData("YourRouteName");
+  //   } catch (error) {
+  //     print("Error updating status: $error");
+  //   }
+  // }
 
   String selectedExecutiveForStock = '';
 
@@ -4798,7 +4853,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           final quantity = int.tryParse(quantityStr) ?? 0;
 
           if (quantity == 0) {
-            debugPrint("⚠️ Invalid or zero quantity: $quantityStr for product $productName");
+            debugPrint("Invalid or zero quantity: $quantityStr for product $productName");
           }
 
           if (transferType == 'LOADED') {

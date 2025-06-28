@@ -80,7 +80,7 @@ class VehicleStatusScreen extends StatelessWidget {
               children: [
                 Container(
                   padding:
-                  EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+                  const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
                   decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(8)),
@@ -92,7 +92,7 @@ class VehicleStatusScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Text_Widget(
-                            text: " : ",
+                            text: "Daily closing status : ",
                             fontSize: 14,
                             color: grey5454,
                             fontweight: FontWeight.w400,
@@ -651,7 +651,7 @@ class VehicleStatusScreen extends StatelessWidget {
                             IconButton(
                               onPressed: () {
                               },
-                              icon: Icon(Icons.navigate_next_outlined,
+                              icon: const Icon(Icons.navigate_next_outlined,
                                   color: whiteFFFF, size: 17),
                             ),
                           ],

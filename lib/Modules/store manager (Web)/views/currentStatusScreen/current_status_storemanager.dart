@@ -134,7 +134,7 @@ class CurrentStatusStoremanager extends StatelessWidget {
                                                 color: blue3F9D,
                                                 fontSize: font14,
                                               ),
-                                              Spacer(),
+                                              const Spacer(),
                                               IconButton(
                                                 onPressed: () {
                                                   provider.showMinimumOrderScreen();

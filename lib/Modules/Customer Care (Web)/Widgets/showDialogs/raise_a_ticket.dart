@@ -196,11 +196,15 @@ class raise_a_ticket extends StatelessWidget {
                   // sizedBoxHT5,
                   // const Assigncheckboxforcustomer(),
                   sizedBoxHT15,
+                  const Assigncheckboxforcustomer(),
+
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       InkWell(
                         onTap: () {
+                          print(provider.jobRollsList.length.toString() );
+
                           print("Cancel pressed, clearing form");
                           provider.clearForm();
                           back(context);
@@ -226,7 +230,10 @@ class raise_a_ticket extends StatelessWidget {
                         ),
                       ),
                       InkWell(
+
                         onTap: () async {
+                          if (provider.editTicketLoading) return; // Prevent multiple taps
+
                           if (provider.validateForm()) {
                             final result = await provider.updateTicket(
                               context: context,
@@ -239,7 +246,8 @@ class raise_a_ticket extends StatelessWidget {
                               callType: 'TICKET',
                               mainIssue: mainIssue,
                               subIssue: subIssue,
-                              subDrtailIssue: subDetailsIssue
+                              subDetailIssue: subDetailsIssue,
+
                             );
 
                             if (result['success']) {
@@ -271,7 +279,11 @@ class raise_a_ticket extends StatelessWidget {
                             );
                           }
                         },
-                        child: Container(
+                        child:
+
+              provider.editTicketLoading? const Center(child: CircularProgressIndicator()):
+
+                        Container(
                           height: height / 23,
                           width: formElementWidth / 3,
                           decoration: BoxDecoration(

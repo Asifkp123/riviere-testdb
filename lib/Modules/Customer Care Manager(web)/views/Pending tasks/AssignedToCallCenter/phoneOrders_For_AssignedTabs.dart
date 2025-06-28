@@ -2144,11 +2144,13 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                       TableCell(
                                                         child: InkWell(
                                                           onTap: () async {
+
                                                             val2.updatePhoneOrder(activity);
                                                             val3.selectedCustomerRegion = activity.customerRegion;
                                                             val3.selectedCustomerID = activity.customerId;
                                                             val3.selectedCustomerRouteId = activity.customerRoute;
-                                                            var customers = await val2.fetchCustomerDetails(activity.customerMainPhoneNumber);
+                                                            // var customers = await val2.fetchCustomerDetails(activity.customerMainPhoneNumber);
+                                                            print("dhfvkdfjk");
                                                             callNext(
                                                               PhoneOrderPage_CustomerCareWeb(
                                                                 region: activity.customerRegion,
