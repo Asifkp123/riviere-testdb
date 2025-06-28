@@ -127,7 +127,14 @@ class ServiceAgreementProvider with ChangeNotifier {
   // Firestore instance
   void setActivityAllDate(dynamic args) {
     fromDate = args.value.startDate;
-    toDate = args.value.endDate;
+    if(args.value.endDate == null)
+      {
+        toDate = args.value.startDate;
+      }
+    else{
+      toDate = args.value.endDate;
+    }
+
     notifyListeners();
   }
   void setActivityAllDateClear() {
@@ -467,6 +474,7 @@ class ServiceAgreementProvider with ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     String userID = prefs.getString('id') ?? 'Unknown';
     print("User ID: $userID");
+    print("fromWhere: $fromWhere");
     print("fromDate: $fromDate");
     print("toDate: $toDate");
     print("selectedRegion: ${selectedPendingTaskRegion.value}");
@@ -485,6 +493,10 @@ class ServiceAgreementProvider with ChangeNotifier {
       // .where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
       print("Initial query with SPECIFIED_ASSIGNED_ID: $userID");
 
+      final valueeeee = await query.get();
+      List<QueryDocumentSnapshot> matchedDocsssssss = valueeeee.docs;
+      print("Fetcheddddddddddddd ${matchedDocsssssss.length} documents with applied filters  callType $callType");
+
 
       if(fromWhere !="home"){
 
@@ -496,11 +508,11 @@ class ServiceAgreementProvider with ChangeNotifier {
 
       }
       // Apply search filter
-      if (pendingSearchController.text.isNotEmpty) {
-        query = query.where("SEARCHABLE_FIELD",
-            arrayContainsAny: [pendingSearchController.text]);
-        print("Applied search filter: ${pendingSearchController.text}");
-      }
+      // if (pendingSearchController.text.isNotEmpty) {
+      //   query = query.where("SEARCHABLE_FIELD",
+      //       arrayContainsAny: [pendingSearchController.text]);
+      //   print("Applied search filter: ${pendingSearchController.text}");
+      // }
 
       // Apply date range filters
 

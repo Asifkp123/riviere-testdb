@@ -974,7 +974,13 @@ class ActiveCustomersScreen extends StatelessWidget {
             sizedBoxHT20,
             Flexible(
               fit: FlexFit.tight,
-              child: provider.customerList.isEmpty
+              child: provider.isLoading?
+                  const Center(
+                    child: CircularProgressIndicator(
+                      color: blue0DED,
+                    ),
+                  ):
+              provider.customerList.isEmpty
                   ? const Center(child: Text("No customers found"))
                   // : _buildActiveCustomerTable(provider.getFilteredCustomers(provider.customerList), context),
                   : _buildActiveCustomerTable(provider.customerList, context),

@@ -537,7 +537,7 @@ class NewServiceAgreementScreen extends StatelessWidget {
           child: servicePro.isLoadingFetchpendingTask
               ? const Center(child: CircularProgressIndicator())
               : servicePro.pendingTaskList.isEmpty
-              ? const Center(child: Text("No New service agreements found"))
+              ? const Center(child: Text("No service agreements found"))
               : _buildAgreementsTable(servicePro.pendingTaskList,
               context: context),
         ),
