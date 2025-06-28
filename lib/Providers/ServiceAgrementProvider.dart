@@ -471,6 +471,7 @@ class ServiceAgreementProvider with ChangeNotifier {
   // }
   Future<void> applyInitialPendingFilter(String callType,String fromWhere,BuildContext context) async {
     print("callType: $callType");
+    callType = callType.toUpperCase();
     final prefs = await SharedPreferences.getInstance();
     String userID = prefs.getString('id') ?? 'Unknown';
     print("User ID: $userID");
