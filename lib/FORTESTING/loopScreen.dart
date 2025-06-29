@@ -35,7 +35,7 @@ class _LoopScreenState extends State<LoopScreen> {
   @override
   void initState() {
     super.initState();
-    enquiriesData = generateBulkData(40); // Initialize here
+    enquiriesData = generateBulkData(10); // Initialize here
 
   }
   Future<void> addDummyBuildingsToFirestore(int count) async {
@@ -183,7 +183,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "LOCATION": location,
         "REGION": "Dubai",
         "REGION_ID": "1739871714485000",
-        "ROUTE_NUMBER": "8181",
+        "ROUTE_NUMBER": "101",
         "FLOOR": (i % 20 + 1).toString(),
         "ROOM_NUMBER": "${(i % 10 + 1).toString().padLeft(2, '0')}${['A', 'B', 'C'][i % 3]}",
         "STREET_NAME": '',
@@ -210,13 +210,14 @@ class _LoopScreenState extends State<LoopScreen> {
         "ENQUIRY_ID": "EN$timestamp",
         "CUSTOMER_ID": "CT$timestamp",
         "CUSTOMER_NAME": customerNames[i],
-        "CUSTOMER_PHONE": "98465378${i.toString().padLeft(2, '0')}",
+        "CUSTOMER_PHONE": "98262888${i.toString().padLeft(2, '0')}",
         "EMAIL": "user$i@example.com",
         "BACHELOR": i % 2 == 0 ? "YES" : "NO",
         "SECTION": i % 2 == 0 ? "Section A" : "Section B",
         "EXISTING_CUSTOMER": "NO",
         "SAME_AS_MOBILE": i % 2 == 0 ? "YES" : "NO",
         "DND_STATUS": i % 2 == 0 ? "YES" : "NO",
+        'DSR_BOTTLES': 4,
         "BUILDING_NAME": ["Emirates Towers",
           "Princess Tower",
           "Cayan Tower",
@@ -238,8 +239,7 @@ class _LoopScreenState extends State<LoopScreen> {
           "B1743056515790809_109",
           "B1743056515790910_110"][i % 5],
         "BUILDING_NUMBER": "$i" "01",
-        "REQUIRED_BOTTLES": i % 5 + 1,  // Store as integer
-        "DSR_BOTTLES": i % 5 + 1,  // Store as integer
+        "REQUIRED_BOTTLES": i % 5 + 1,  // Store as integer// Store as integer
         "FLOOR": (i % 2 + 1).toString(),
         "ROOM_NUMBER": "$i" "01",
         "ENQUIRY_STATUS": 'SAVED',
@@ -251,7 +251,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "CUSTOMER_PRICE": 6.5,
         "LOCATION": i % 2 == 0 ? "Downtown" : "Uptown",
         "REMARKS": i % 3 == 0 ? "Existing customer" : "New customer",
-        "DELIVERY_DAY": "Friday",
+        "DELIVERY_DAY": "Thursday",
         // "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Friday","Thursday", "Saturday","Sunday"][i % 5],
         "CUSTOMER_CATEGORY": ["Residence Customer", "Watchman", "Corporate Customer", "Shop"][i % 4], // Fixed index
 
@@ -275,7 +275,7 @@ class _LoopScreenState extends State<LoopScreen> {
       await bulkAddEnquiriesToFirestore(
         context,
         enquiriesData,
-        '8181', // Pass your current route
+        '101', // Pass your current route
         'Dubai', // Pass your current region
         '1739871714485000', // Pass your current region ID
         'Fasil', // Pass the logged-in user's name
@@ -370,7 +370,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "BUILDING_NAME": buildingName,
         "BUILDING_NUMBER": "${random.nextInt(200) + 1}",
         "REGION": "Dubai",
-        "REGION_ID": "R1739871714485000",
+        "REGION_ID": "1739871714485000",
         "ROUTE_NUMBER": "106",
         "FLOOR": "${random.nextInt(10) + 1}",
         "FLOOR_ID": floorId,
@@ -426,7 +426,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "BUILDING_NAME": buildingName, // Using real Dubai building names
         "BUILDING_NUMBER": "${random.nextInt(200) + 1}",
         "REGION": "Dubai",
-        "REGION_ID": "R1739871714485000",
+        "REGION_ID": "1739871714485000",
         "ROUTE_NUMBER": "106",
         "FLOOR": "Floor-${random.nextInt(10) + 1}",
         "ROOM_NUMBER": "${random.nextInt(500) + 1}",
@@ -784,8 +784,9 @@ Future<void> bulkAddEnquiriesToFirestore(
       // Calculate five gallon bottle data
       int depositQuantity = Random().nextInt(3) + 1; // Random deposit quantity (1-3)
       int facilityQuantity = enquiry['REQUIRED_BOTTLES'] as int; // Use required bottles as facility quantity
-      double fiveGallonBottlePrice = 40.0; // Deposit price
+      double fiveGallonBottlePrice = 20.0; // Deposit price
       double waterPrice = 6.5; // Facility price (water price)
+
       double totalFiveGallonPrice = (depositQuantity * fiveGallonBottlePrice) + (facilityQuantity * waterPrice);
 
       // Create products map with sample data
@@ -921,8 +922,8 @@ Future<void> bulkAddEnquiriesToFirestore(
 
       // For customers collection, use the CUSTOMER_ID as the document ID
       final customerRef = firestore.collection('CUSTOMERS').doc(enquiry['CUSTOMER_ID']);
-
-      // Add data to the batch
+print("2333333333333333 : ${depositQuantity+facilityQuantity}");
+  // Add data to the batch
       batch.set(docRef, {
         ...updatedEnquiry, // Spread the updated enquiry data
         'ROUTE_NUMBER': currentRoute,
