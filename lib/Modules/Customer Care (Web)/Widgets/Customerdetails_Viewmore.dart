@@ -83,6 +83,7 @@ print("phoneNumbers");
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text_Widget(
                             text: value.getCustomerValue("CUSTOMER_NAME", "-"),

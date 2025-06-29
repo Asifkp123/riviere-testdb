@@ -672,7 +672,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                 ),
               ),
               sizedBoxHT10,
-              AddOtherProductDropDown(region: "",),
+              AddOtherProductDropDown(region: "", from: '',),
               sizedBoxHT10,
               Row(
                 children: [

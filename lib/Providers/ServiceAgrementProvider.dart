@@ -91,8 +91,7 @@ class ServiceAgreementProvider with ChangeNotifier {
     });
   }
 
-  ValueNotifier<String?> SelectedNewStatus =
-  ValueNotifier<String?>("Select Status");
+  ValueNotifier<String?> SelectedNewStatus = ValueNotifier<String?>("Select Status");
 
   void setFromDate(DateTime? date) {
     fromDate = date;
@@ -123,6 +122,25 @@ class ServiceAgreementProvider with ChangeNotifier {
       currentPage++;
       notifyListeners();
     }
+  }
+
+  // Firestore instance
+  void setActivityAllDate(dynamic args) {
+    fromDate = args.value.startDate;
+    if(args.value.endDate == null)
+      {
+        toDate = args.value.startDate;
+      }
+    else{
+      toDate = args.value.endDate;
+    }
+
+    notifyListeners();
+  }
+  void setActivityAllDateClear() {
+    fromDate = null;
+    toDate = null;
+    notifyListeners();
   }
 
   Future<void> fetchNextActivity(String callType) async {
@@ -453,9 +471,11 @@ class ServiceAgreementProvider with ChangeNotifier {
   // }
   Future<void> applyInitialPendingFilter(String callType,String fromWhere,BuildContext context) async {
     print("callType: $callType");
+    callType = callType.toUpperCase();
     final prefs = await SharedPreferences.getInstance();
     String userID = prefs.getString('id') ?? 'Unknown';
     print("User ID: $userID");
+    print("fromWhere: $fromWhere");
     print("fromDate: $fromDate");
     print("toDate: $toDate");
     print("selectedRegion: ${selectedPendingTaskRegion.value}");
@@ -474,6 +494,10 @@ class ServiceAgreementProvider with ChangeNotifier {
       // .where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
       print("Initial query with SPECIFIED_ASSIGNED_ID: $userID");
 
+      final valueeeee = await query.get();
+      List<QueryDocumentSnapshot> matchedDocsssssss = valueeeee.docs;
+      print("Fetcheddddddddddddd ${matchedDocsssssss.length} documents with applied filters  callType $callType");
+
 
       if(fromWhere !="home"){
 
@@ -485,11 +509,11 @@ class ServiceAgreementProvider with ChangeNotifier {
 
       }
       // Apply search filter
-      if (pendingSearchController.text.isNotEmpty) {
-        query = query.where("SEARCHABLE_FIELD",
-            arrayContainsAny: [pendingSearchController.text]);
-        print("Applied search filter: ${pendingSearchController.text}");
-      }
+      // if (pendingSearchController.text.isNotEmpty) {
+      //   query = query.where("SEARCHABLE_FIELD",
+      //       arrayContainsAny: [pendingSearchController.text]);
+      //   print("Applied search filter: ${pendingSearchController.text}");
+      // }
 
       // Apply date range filters
 
@@ -637,6 +661,7 @@ class ServiceAgreementProvider with ChangeNotifier {
     isLoadingFetchpendingTask = false;
     notifyListeners();
   }
+
 
 
   // Future<void> fetchNextActivity(String callType) async {
@@ -821,6 +846,8 @@ class ServiceAgreementProvider with ChangeNotifier {
     // Clear lists
     pendingTaskList.clear();
     filterpendingTaskList.clear();
+
+    selectedTabIndex = 0;
 
     print("All activity filters have been reset");
 
