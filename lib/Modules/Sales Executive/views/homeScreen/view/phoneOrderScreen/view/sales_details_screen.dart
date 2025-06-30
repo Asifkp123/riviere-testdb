@@ -220,7 +220,7 @@ class SalesDetailsScreen extends StatelessWidget {
                               ],
                             ),
                             Consumer<SalesManProvider>(
-                              builder: (context, salesManPro, child) {
+                              builder: (context8, salesManPro, child) {
 
                                 return Row(
                                   children: [
@@ -233,11 +233,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                       child: const CircleAvatar(
                                         radius: 15,
                                         backgroundColor: blueF3FF,
-                                        child: Icon(
-                                          CupertinoIcons.minus,
-                                          color: blue3F9D,
-                                          size: 18,
-                                        ),
+                                        child: Icon(CupertinoIcons.minus, color: blue3F9D, size: 18),
                                       ),
                                     ),
                                     const SizedBox(width: 8),
@@ -253,15 +249,15 @@ class SalesDetailsScreen extends StatelessWidget {
                                         controller: salesManPro.returnDsrCt,
                                         textAlign: TextAlign.center,
                                         keyboardType: TextInputType.number,
-                                        onFieldSubmitted: (value) {
-                                          final intCount = int.tryParse(value) ?? 0;
-                                          salesManPro.setReturnCount(intCount,customerData.dsrBottles);
-                                          salesManPro.salesDetailsGrandTotalSum(customerData);
-                                        },
                                         onChanged: (value) {
-                                          final intCount = int.tryParse(value) ?? 0;
-                                          salesManPro.setReturnCount(intCount,customerData.dsrBottles);
-                                          salesManPro.salesDetailsGrandTotalSum(customerData);
+                                          final int count = int.tryParse(value) ?? 0;
+                                          if(customerData.dsrBottles>=count){
+                                            salesManPro.setReturnCount(customerData.dsrBottles);
+                                            salesManPro.salesDetailsGrandTotalSum(customerData);
+                                          }else{
+                                            salesManPro.returnDsrCt.clear();
+                                            salesManPro.notifyListeners();
+                                          }
                                         },
                                         decoration: const InputDecoration(
                                           isDense: true,
@@ -280,17 +276,14 @@ class SalesDetailsScreen extends StatelessWidget {
                                       child: const CircleAvatar(
                                         radius: 15,
                                         backgroundColor: blueF3FF,
-                                        child: Icon(
-                                          CupertinoIcons.plus,
-                                          color: blue3F9D,
-                                          size: 18,
-                                        ),
+                                        child: Icon(CupertinoIcons.plus, color: blue3F9D, size: 18),
                                       ),
                                     ),
                                   ],
                                 );
                               },
                             ),
+
                           ],
                         ),
 

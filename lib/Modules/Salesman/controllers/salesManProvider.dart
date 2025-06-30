@@ -780,7 +780,8 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      int netReturnQty = 0;
      if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
        netReturnQty = lostDepositQuantity;
-     } else {
+     }
+     else {
        netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
      }
 
@@ -792,6 +793,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      if(dsrReturnCount<returnDsr){
        dsrReturnCount++;
      }
+     returnDsrCt.text=dsrReturnCount.toString();
      selectedPaymentTypes.clear();
      notifyListeners();
    }
@@ -803,6 +805,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
     if (dsrReturnCount > 0) {
       dsrSaleCount--;
       dsrReturnCount--;
+      returnDsrCt.text=dsrReturnCount.toString();
       selectedPaymentTypes.clear();
       notifyListeners();
     }
@@ -1466,6 +1469,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
 
 
    clearSaleDetailsControllers(){
+     returnDsrCt.text="0";
   selectedPaymentTypes = [];
   selectedSalePaymentType = '';
   isCancelAgreement="";
@@ -1510,34 +1514,27 @@ notifySalesShowCount(CustomerDetailsModel customerData){
 
    TextEditingController returnDsrCt = TextEditingController();
 
-   void setReturnCount(int count, int activeDsr) {
+   void setReturnCount(int activeDsr) {
      numberOfCoupons = 0;
+
+     final int count = int.tryParse(returnDsrCt.text) ?? 0;
 
      int netReturnQty = (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0)
          ? lostDepositQuantity
          : fiveGallonReturnQuantity - lostDepositQuantity;
 
-     int returnDsr = activeDsr - netReturnQty;
-     int salesDsr = activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
+     int maxReturnable = activeDsr - netReturnQty;
+     int maxCount = extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
 
-     // ✅ Limit return count between 0 and returnDsr
-     dsrReturnCount = count.clamp(0, returnDsr);
+     // Clamp count to valid return range
+     // dsrReturnCount = count.clamp(0, maxReturnable);
+     dsrReturnCount = count;
 
-     // ✅ Sale count should always follow return count
-     dsrSaleCount = dsrReturnCount.clamp(0, salesDsr);
-
-     // ✅ Only update the text field if needed
-     if (returnDsrCt.text != dsrReturnCount.toString()) {
-       returnDsrCt.text = dsrReturnCount.toString();
-       returnDsrCt.selection = TextSelection.fromPosition(
-         TextPosition(offset: returnDsrCt.text.length),
-       );
-     }
+     dsrSaleCount=maxCount+count;
 
      selectedPaymentTypes.clear();
      notifyListeners();
    }
-
 
 
    void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
