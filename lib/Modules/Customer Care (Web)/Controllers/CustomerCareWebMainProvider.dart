@@ -22,6 +22,7 @@ import '../../../Models/newProductModel.dart';
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
+import '../../Store Operator/modals/staffDetails.dart';
 import '../Widgets/showDialogs/MarkVacation_showDialog.dart';
 import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
@@ -406,19 +407,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String docID,
       String customerId,
       BuildContext context,
-      String routeId
+      String routeId,
       ) async {
+    // Check if the widget is still mounted before proceeding
+    if (!context.mounted) return;
+
     try {
+      print('isEdit: $isEdit');
+      print('routeId: $routeId');
 
-      // togglePhoneOrderLoading (true);
-print(isEdit);
-print("isEdit");
-
-      print("fvjnfjvnfv "+routeId);
       addCustomerPhoneOrderLoading = true;
-      notifyListeners(); //
+      notifyListeners();
+
       // Providers and dependencies
       final activityLogsPro = Provider.of<ActivityLogsProvider>(context, listen: false);
+      PendingTasksProvider pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+
       final prefs = await SharedPreferences.getInstance();
 
       // Get selected job role
@@ -453,10 +457,11 @@ print("isEdit");
             }
         };
       }
-      List< String>productIdLists=[];
-      List<String> convertProductsid(List<SelectedProduct> products) {
-          for (var product in products){
-        productIdLists.add(product.productID!) ;
+
+      List<String> convertProductsId(List<SelectedProduct> products) {
+        List<String> productIdLists = [];
+        for (var product in products) {
+          productIdLists.add(product.productID!);
         }
         return productIdLists;
       }
@@ -473,15 +478,14 @@ print("isEdit");
         'DELIVERY_DATE': formattedDate,
         'DELIVERY_DATE_MILLIES': selectedDate,
         'PRODUCTS': convertProductsToMap(selectedProductsForCC),
-        'PRODUCTS_IDS': convertProductsid(selectedProductsForCC),
+        'PRODUCTS_IDS': convertProductsId(selectedProductsForCC),
         'DOCUMENT_IMAGE': '',
         'URGENT_ORDER': isUrgentOrderSelected ? 'Yes' : 'No',
         'PAYMENT_TYPE': _radioVal,
         'CUSTOMER_MESSAGE': messageController.text,
-
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
         'ASSIGNED_ROUTE': routeId,
-        'ASSIGNED_STAFF_ID':selectedAgents.map((a) => a.agentID).toList(),
+        'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
         'ADDED_ADMIN_TYPE': adminType,
         'ORDER_TIME': DateTime.now(),
         'CALL_TYPE': 'PHONEORDER',
@@ -506,7 +510,7 @@ print("isEdit");
         'ADDED_BY_NAME': forwardedByName,
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
-            customerData['CUSTOMER_PHONE'] ?? '',
+          customerData['CUSTOMER_PHONE'] ?? '',
           customerId,
         ],
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
@@ -514,8 +518,8 @@ print("isEdit");
         'ADDED_DATE': DateTime.now(),
         'FORWARDED_BY_ID': forwardedById,
         'CREATED_AT': FieldValue.serverTimestamp(),
-        'ID': "CCE_PHORD"+phoneOrderId,
-        'PHONE_ORDER_ID': "CCE_PHORD"+phoneOrderId,
+        'ID': "CCE_PHORD" + phoneOrderId,
+        'PHONE_ORDER_ID': "CCE_PHORD" + phoneOrderId,
         'CUSTOMER_STATUS': 'PENDING',
         'PHONE_ORDER_STATUS': 'PENDING',
         'VIEWED_BY': null,
@@ -525,87 +529,98 @@ print("isEdit");
       if (compressedImage != null) {
         phoneOrderData['TRANSACTION_IMAGE'] = Blob(compressedImage!);
         phoneOrderData['PHONE_ORDER_PAYMENT_STATUS'] = "PAID";
-
       }
 
       // Write to Firestore in a batch for efficiency
-      print("vkkfvbjkvb "+phoneOrderId);
+      print('phoneOrderId: $phoneOrderId');
       final db = FirebaseFirestore.instance;
       final batch = db.batch();
-      final collections = [
-        'CUSTOMER_LOGS',
-
-      ];
+      const collections = ['CUSTOMER_LOGS'];
 
       for (var collection in collections) {
-        batch.set(db.collection(collection).doc("CCE_PHORD"+phoneOrderId), phoneOrderData, SetOptions(merge: true));
+        batch.set(
+          db.collection(collection).doc("CCE_PHORD" + phoneOrderId),
+          phoneOrderData,
+          SetOptions(merge: true),
+        );
       }
-      db.collection('PHONE_ORDERS').doc("CCE_PHORD$phoneOrderId"). set(phoneOrderData, SetOptions(merge: true));
+      batch.set(
+        db.collection('PHONE_ORDERS').doc("CCE_PHORD$phoneOrderId"),
+        phoneOrderData,
+        SetOptions(merge: true),
+      );
 
-
-
-      print(designationID + selectedJobRoll.jobRollID);
       if (designationID == selectedJobRoll.jobRollID) {
-        db
-            .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .doc("CCE_PHORD$phoneOrderId")
-            .set(phoneOrderData, SetOptions(merge: true));
+        batch.set(
+          db.collection("CUSTOMER_CARE_PENDING_TASKS").doc("CCE_PHORD$phoneOrderId"),
+          phoneOrderData,
+          SetOptions(merge: true),
+        );
       } else {
-        db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc("CCE_PHORD$phoneOrderId")
-            .set(phoneOrderData, SetOptions(merge: true));
+        batch.set(
+          db.collection("CUSTOMER_CARE_LOGS").doc("CCE_PHORD$phoneOrderId"),
+          phoneOrderData,
+          SetOptions(merge: true),
+        );
       }
       await batch.commit();
 
       // Update pending tasks and activities
-
       if (isEdit) {
-        print("herere asyrr");
-        if (designationID != selectedJobRoll.jobRollID) {
-          print("herere asyrraaaa");
+        // if (designationID != selectedJobRoll.jobRollID) {
+        //   // Fetch data from CUSTOMER_CARE_PENDING_TASKS
+        //   final pendingDoc = await db
+        //       .collection("CUSTOMER_CARE_PENDING_TASKS")
+        //       .doc("CCE_PHORD$phoneOrderId")
+        //       .get();
+        //
+        //   final pendingData = pendingDoc.data() ?? {};
+        //
+        //   // Transfer full pendingData to CUSTOMER_CARE_LOGS
+        //   await db
+        //       .collection("CUSTOMER_CARE_LOGS")
+        //       .doc("CCE_PHORD$phoneOrderId")
+        //       .set(pendingData, SetOptions(merge: true));
+        //
+        //   // Delete the document from CUSTOMER_CARE_PENDING_TASKS
+        //   await db
+        //       .collection("CUSTOMER_CARE_PENDING_TASKS")
+        //       .doc("CCE_PHORD$phoneOrderId")
+        //       .delete();
+        // }
 
-          // Fetch data from CUSTOMER_CARE_PENDING_TASKS
-          final pendingDoc = await db
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .doc(phoneOrderId)
-              .get();
-
-          final pendingData = pendingDoc.data() ?? {};
-
-          // Transfer full pendingData to CUSTOMER_CARE_LOGS
-          await db
-              .collection("CUSTOMER_CARE_LOGS")
-              .doc(phoneOrderId)
-              .set(pendingData, SetOptions(merge: true));
-
-          // Optionally, delete the document from CUSTOMER_CARE_PENDING_TASKS
-          await db
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .doc(phoneOrderId)
-              .delete();
-        }
+        // Check if mounted before accessing provider with context
+        // if (context.mounted) {
 
 
-       await Provider.of<PendingTasksProvider>(context, listen: false).fetchInitalPendingTasks('PHONEORDER',context);
-
+          print("hhasdjasdasdasd");
+          await
+          pendingTasksProvider.fetchInitalPendingTasks('PHONEORDER', context);
+        // }
       }
+
+      // Fetch activity logs
       activityLogsPro.fetchLastThreeActivityLogs(activityLogsPro.selectedCustomerID);
 
-
-      // togglePhoneOrderLoading (false);
-
-      // fetchInitalActivities('PHONEORDER');
       // Clear form data
       clearPhoneOrder();
       notifyListeners();
+
+      // Show success message if mounted
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Phone order saved successfully')),
+        );
+      }
     } catch (e) {
       print('Error in addCustomerPhoneOrder: $e');
-      // Optionally, show a user-facing error message
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to save phone order: $e')),
-      );
-    }finally{
+      // Show error message only if mounted
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to save phone order: $e')),
+        );
+      }
+    } finally {
       addCustomerPhoneOrderLoading = false;
       notifyListeners();
     }
@@ -942,13 +957,15 @@ print("isEdit");
   String get regionId => _regionId;
 
   List<String> routesList = [];
-  void toggleRegion(String regionName, String regionId) {
+  void toggleRegion(String regionName, String regionIdddd) {
     _regionName = regionName;
     routesList.clear(); // Clear routes when region changes
     routeController.clear(); // Clear route input
     _routeNo = ''; // Reset route selection
+    _regionId=  regionIdddd;
 
-    print(_regionName+"asdasdadasd");
+      print(_regionName+"asdasdadasd");
+    print(regionId+"aasawqweqeqw");
     notifyListeners(); // Notify to rebuild FutureBuilder
   }
   void setroute(String route) {
@@ -980,40 +997,33 @@ print("isEdit");
     );
   }
 
-  Future<List<String>> getRoutesByRegionCC(BuildContext context,
+  Future<List<RouteModel>> getRoutesByRegionCC(BuildContext context,
       String region) async {
-    if (region.isEmpty) {
-      print("No region selected, no routes to display");
-      return [];
-    } else {
-      try {
-        // Query Firestore for routes matching the region
-        final querySnapshot = await db
-            .collection("ROUTES")
-            .where("REGION_NAME", isEqualTo: region)
-            .get();
+    try {
+      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: regionName)
+          .get();
 
-        // Process the results
-        List<String> routesList = [];
+      print("Found ${querySnapshot.docs.length} routes for region $regionName");
 
-        for (var doc in querySnapshot.docs) {
-          // Assuming ROUTE_NO is the field you want to extract
-          String routeNo = doc.data()["ROUTE_NO"];
-          routesList.add(routeNo);
-        }
-
-        print("Routes for region $region: $routesList");
-        return routesList;
-      } catch (e) {
-        print("Error fetching routes for region $region: $e");
-        return [];
+      List<RouteModel> routes = [];
+      for (var doc in querySnapshot.docs) {
+        routes.add(RouteModel.fromFirestore(doc.data() as Map<String, dynamic>));
       }
+      return routes;
+    } catch (e) {
+      print("Error fetching routes by region: $e");
+      return [];
     }
   }
 
   String _routeNo = "";
 
   String get routeNo => _routeNo;
+  String _routeID = "";
+
+  String get routeID => _routeID;
   //
   // void setroute(String route) {
   //   _routeNo = route;
@@ -2744,6 +2754,7 @@ print("isEdit");
       map["ADDED_ADMIN_TYPE"] = "Customer Care";
       map["REGION"] = regionName;
       map["REGION_ID"] = regionId;
+      map["ROUTE_ID"] = routeID;
       map["ROUTE_NUMBER"] = _selectedRoutes;
       map["LOCATION"] = _selectedLocations;
       map["LOCATION_LOWERCASE"] = _selectedLocations!.toLowerCase();

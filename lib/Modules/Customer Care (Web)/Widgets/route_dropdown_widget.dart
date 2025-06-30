@@ -5,6 +5,7 @@ import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../Admin(web)/widgets/keyboardAutoCompleteTextField.dart';
+import '../../Store Operator/modals/staffDetails.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../views/AdvancedSearch.dart';
 
@@ -21,15 +22,15 @@ class RouteSelector extends StatelessWidget {
       builder: (context, routeValue, child) {
         final selectedRegion = routeValue.regionName;
 
-        return FutureBuilder<List<String>>(
+        return FutureBuilder<List<RouteModel>>(
           future: routeValue.getRoutesByRegionCC(context, selectedRegion),
           builder: (context, snapshot) {
-            List<String> availableRoutes = [];
+            List<RouteModel> availableRoutes = [];
             if (snapshot.hasData) {
               availableRoutes = snapshot.data!;
             }
 
-            return KeyboardAutocompleteTextField(
+            return KeyboardAutocompleteTextFieldForRoute(
               width: width / 4,
               options: availableRoutes,
               title: 'Route',

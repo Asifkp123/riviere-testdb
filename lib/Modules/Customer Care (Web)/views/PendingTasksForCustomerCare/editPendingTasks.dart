@@ -11,6 +11,7 @@ import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Admin(web)/widgets/custom_dropdown_for_add_customer.dart';
 import '../../../Admin(web)/widgets/keyboardAutoCompleteTextField.dart';
+import '../../../Store Operator/modals/staffDetails.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/pendingTasksProvider.dart';
 import '../../Widgets/AddotherProduct_DropDown.dart';
@@ -914,11 +915,11 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
       builder: (context, routeValue, child) {
         final selectedRegion = routeValue.regionName;
 
-        return FutureBuilder<List<String>>(
+        return FutureBuilder<List<RouteModel>>(
           key: ValueKey(selectedRegion),
           future: routeValue.getRoutesByRegionCC(context, selectedRegion),
           builder: (context, snapshot) {
-            List<String> availableRoutes = [];
+            List<RouteModel> availableRoutes = [];
 
             if (snapshot.connectionState == ConnectionState.waiting) {
               return _buildRouteField(
@@ -967,7 +968,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
 
   Widget _buildRouteField({
     required String hint,
-    required List<String> options,
+    required List<RouteModel> options,
     required TextEditingController controller,
     required Function(String) onOptionSelected,
   }) {
@@ -982,7 +983,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
           ),
         ),
         const SizedBox(height: 5),
-        KeyboardAutocompleteTextFieldNew(
+        KeyboardAutocompleteTextFieldNewForRoute(
           hint: hint,
           nextFocusNode: _customerFormData.locationFocus,
           options: options,

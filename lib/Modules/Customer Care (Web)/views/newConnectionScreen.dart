@@ -22,6 +22,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../GoogleMapLocation/locationPicker.dart';
 import '../../../GoogleMapLocation/locationPickerWeb.dart';
+import '../../Store Operator/modals/staffDetails.dart';
 import '../Controllers/mapProvider.dart';
 import '../Widgets/AssignCheckBoxForCustomer.dart';
 
@@ -101,7 +102,7 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                             context,
                             listen: false);
                         rValue.toggleRegion(region.regionName ,region.regionId);
-                          List<String> regionRoutes = await rValue.getRoutesByRegionCC(context, region.regionName);
+                          List<RouteModel> regionRoutes = await rValue.getRoutesByRegionCC(context, region.regionName);
                         print(
                             "Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
                         // rValue.fetchCoupons(region.regionName);
@@ -1274,11 +1275,11 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                                     //     .toList();
                                     final selectedRegion = routeValue.regionName;
 
-                                    return FutureBuilder<List<String>>(
+                                    return FutureBuilder<List<RouteModel>>(
                                         future: routeValue.getRoutesByRegionCC(
                                             context, selectedRegion),
                                         builder: (context, snapshot) {
-                                          List<String> availableRoutes = [];
+                                          List<RouteModel> availableRoutes = [];
                                           // When data is available, use it
                                           if (snapshot.hasData) {
                                             availableRoutes = snapshot.data!;
@@ -1296,7 +1297,7 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                                               ),
                                               const SizedBox(height: 5),
 
-                                              KeyboardAutocompleteTextFieldNew(
+                                              KeyboardAutocompleteTextFieldNewForRoute(
                                                 hint: 'Select Route',
                                                 nextFocusNode: _customerFormData.locationFocus,
                                                 options: availableRoutes,
