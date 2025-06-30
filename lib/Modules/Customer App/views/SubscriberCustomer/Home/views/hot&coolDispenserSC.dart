@@ -393,7 +393,7 @@ class CustomCarousel extends StatelessWidget {
 List<String> bottleName = [
   "Riviere Manual Pump",
   "Mini Water Dispenser",
-  "Riviere Tissue",
+  "Fresh RiviereTissue",
   "5 Gallon Bottles",
 ];
 

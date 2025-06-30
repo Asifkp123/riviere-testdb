@@ -17,7 +17,20 @@ class LoopScreen extends StatefulWidget {
 class _LoopScreenState extends State<LoopScreen> {
   @override
 
+
   late List<Map<String, dynamic>> enquiriesData;
+  List<String> customerNames = [
+    "Aiza Farooq", "Babar Kamran", "Chandni Riaz", "Daniyal Shahid", "Eshaal Ahmed",
+    "Fahad Javed", "Gulnaz Akhtar", "Haris Siddiqui", "Iffat Zahoor", "Jibran Khalid",
+    "Komal Naeem", "Luqman Hayat", "Mehreen Tariq", "Naveed Anjum", "Omair Baig",
+    "Parisa Malik", "Qaiser Abbas", "Rafia Sohail", "Saad Mansoor", "Tahira Khalil",
+    "Usman Ghani", "Vaneeza Ali", "Waqas Aziz", "Xara Fatima", "Yasir Rizvi",
+    "Zara Imran", "Asif Kareem", "Bushra Nadeem", "Danisha Khan", "Fawad Rauf",
+    "Geeti Ara", "Hadiqa Noor", "Ismail Farooqi", "Javeria Qureshi", "Kashif Mahmood",
+    "Laila Mustafa", "Muneeb Hassan", "Nida Faisal", "Omar Jahangir", "Palwasha Amir",
+    "Qamar Zaman", "Rumaisa Iqbal", "Shoaib Akhtar", "Tania Azhar", "Umar Farouk",
+    "Varda Sheikh", "Wahaj Ahmed", "Xahir Naqvi", "Yusuf Masood", "Zainab Khalil"
+  ];
 
   @override
   void initState() {
@@ -25,30 +38,169 @@ class _LoopScreenState extends State<LoopScreen> {
     enquiriesData = generateBulkData(10); // Initialize here
 
   }
+  Future<void> addDummyBuildingsToFirestore(int count) async {
+    final db = FirebaseFirestore.instance;
+    final batch = db.batch();
+    List<String> dubaiLocations = [
+      "Deira",
+      "Bur Dubai",
+      "Downtown Dubai",
+      "Al Barsha",
+      "Jumeirah",
+      "Al Karama",
+      "Al Qusais",
+      "Al Nahda",
+      "Al Quoz",
+      "Al Satwa",
+      "Al Twar",
+      "Al Warqa",
+      "Discovery Gardens",
+      "Dubai Marina",
+      "Dubai Silicon Oasis",
+      "International City",
+      "Jebel Ali",
+      "Mirdif",
+      "Oud Metha",
+      "Port Rashid",
+      "Ras Al Khor",
+      "Al Garhoud",
+      "Al Sufouh",
+      "Business Bay",
+      "DIFC (Dubai International Financial Centre)",
+      "Dubai Healthcare City",
+      "Dubai Hills",
+      "Dubai Investment Park",
+      "Dubai Sports City",
+      "IMPZ (International Media Production Zone)",
+      "Jumeirah Lakes Towers (JLT)",
+      "Jumeirah Village Circle (JVC)",
+      "Motor City",
+      "Production City (IMPZ)",
+      "Remraam",
+      "The Greens",
+      "The Springs",
+      "The Villa",
+      "Umm Ramool",
+      "Umm Suqeim",
+      "Warsan",
+      "Za’abeel",
+      "Al Hudaiba",
+      "Al Manara",
+      "Al Mizhar",
+      "Al Rashidiya",
+      "Al Safa",
+      "Al Wasl",
+      "Arabian Ranches",
+      "Dubai Creek Harbour",
+      "Dubai Festival City",
+      "Dubai South",
+      "Emirates Hills",
+      "Liwan",
+      "Mudon",
+      "Nad Al Sheba",
+      "Reem",
+      "The Meadows",
+      "The Lakes",
+      "The Palm Jumeirah",
+      "The World Islands",
+      "Al Furjan",
+      "Al Jaddaf",
+      "Al Khawaneej",
+      "Al Qudra",
+      "Al Yalayis",
+      "Bluewaters Island",
+      "City Walk",
+      "Damac Hills",
+      "Dubai Harbour",
+      "Dubai Industrial Park",
+      "Dubai Production City",
+      "Dubai Studio City",
+      "Dubai Waterfront",
+      "Jumeirah Beach Residence (JBR)",
+      "Jumeirah Golf Estates",
+      "Meydan City",
+      "Mohammed Bin Rashid City (MBR City)",
+      "Pearl Jumeirah",
+      "Serena",
+      "Sustainable City",
+      "Town Square",
+      "Al Barari",
+      "Al Habtoor City",
+      "Al Hebiah",
+      "Al Kheeran",
+      "Al Meydan",
+      "Al Thanyah",
+      "Dubai Design District (d3)",
+      "Dubai Industrial City",
+      "Dubai Science Park",
+      "Dubai South Residential District",
+      "Emaar South",
+      "Jumeirah Park",
+      "Mina Rashid",
+      "Mirdif Hills",
+      "Nad Al Hamar",
+      "Sheikh Zayed Road",
+      "Wadi Al Safa",
+      "Al Bada’a",
+      "Al Dhagaya",
+      "Al Hamriya",
+      "Al Kifaf",
+      "Al Mankhool",
+      "Al Murar",
+      "Al Qouz Industrial Area",
+      "Al Raffa",
+      "Al Ras",
+      "Al Rigga",
+      "Al Sabkha",
+      "Al Shindagha",
+      "Al Souq Al Kabeer",
+      "Al Tawun",
+      "Hor Al Anz",
+      "Naif",
+      "Rigga Al Buteen",
+      "Umm Hurair",
+      "Umm Shief"
+    ];
+    for (int i = 0; i < count; i++) {
+      final key = db.collection("BUILDINGS").doc().id;
+      final now = DateTime.now();
+      final location = [
+        'Deira', 'Al jabal','Hilal city'
+      ][i % 3];
 
-  List<String> customerNames = [
-    "Ayaan Khan", "Zain Malik", "Ali Rehman", "Fatima Ahmad", "Noor Khan",
-    "Imran Malik", "Ayesha Shah", "Hasan Ali", "Mariam Begum", "Omar Siddiqui",
-    "Sara Khan", "Khalid Farooq", "Sumayya Ali", "Ahmed Tariq", "Laila Zafar",
-    "Usman Shaikh", "Hina Khan", "Bilal Sheikh", "Zainab Shah", "Abdul Rahman",
-    "Raheel Iqbal", "Hafsa Ahmed", "Abdul Ghaffar", "Sana Tariq", "Ibrahim Shahid",
-    "Nadia Iqbal", "Tariq Jameel", "Yasmin Khan", "Sami Malik", "Bilal Ahmed",
-    "Rida Hassan", "Farhan Qureshi", "Salma Bashir",
-    "Aarav Patel", "Aadhya Sharma", "Arjun Gupta", "Priya Mehta", "Rohit Yadav",
-    "Sneha Joshi", "Krishna Reddy", "Diya Verma", "Ananya Desai", "Rishi Kumar",
-    "Lakshmi Iyer", "Om Prakash", "Shruti Singh", "Vivek Joshi", "Neha Rathi",
-    "Nikhil Sharma", "Pooja Agarwal", "Sanjay Chauhan", "Radhika Rao", "Vishal Patel",
-    "Sakshi Gupta", "Abhishek Pandey", "Aarti Sharma", "Manish Kumar", "Simran Kapoor",
-    "Akash Jain", "Shreya Gupta", "Vikram Reddy", "Kajal Deshmukh", "Tarun Bhat",
-    "Meera Gupta", "Karan Soni", "Charulata Singh",
-    "John Smith", "Mary Johnson", "Michael Brown", "Sarah Davis", "David Wilson",
-    "Emma Taylor", "James Anderson", "Olivia Thomas", "Daniel Martinez", "Sophia Robinson",
-    "Robert Clark", "Emily Harris", "William Lewis", "Ava Walker", "Christopher Hall",
-    "Lily Allen", "Matthew Young", "Grace Scott", "Joshua Green", "Hannah Adams",
-    "Benjamin Baker", "Abigail Nelson", "Jack King", "Chloe Wright", "Samuel Harris",
-    "Zoe Carter", "Nathan Mitchell", "Audrey Campbell", "Owen Reed", "Rachel Morgan",
-    "Thomas Bennett", "Isabella Brooks", "Ryan Foster", "Elizabeth Simmons"
-  ];
+      final addMap = {
+        "BUILDING_ID": "B$key",
+        "ADDED_BY": "AKHIL",
+        "ADDED_BY_NAME":"AKHIL",
+        "ADDED_BY_PHONE":"98585378${i.toString().padLeft(2, '0')}",
+        "ADDED_BY_ID":customerNames[i],
+        "ADDED_BY_TYPE": ["admin", "agent", "manager"][i % 3],
+        "ADDED_DATE": now,
+        "ADDED_DATE_MILLI": now.millisecondsSinceEpoch,
+        "BUILDING_NAME": dubaiLocations[i],
+        "BUILDING_NUMBER": (i + 1).toString(),
+        "SECTION": ["Section A","Section B",][i % 2],
+        "LOCATION": location,
+        "REGION": "Dubai",
+        "REGION_ID": "1739871714485000",
+        "ROUTE_NUMBER": "101",
+        "FLOOR": (i % 20 + 1).toString(),
+        "ROOM_NUMBER": "${(i % 10 + 1).toString().padLeft(2, '0')}${['A', 'B', 'C'][i % 3]}",
+        "STREET_NAME": '',
+        "LATITUDE": 25.1 + (i * 0.01),
+        "LONGITUDE": 55.2 + (i * 0.01),
+        "BUILDING_LOCATION": "$location, Dubai",
+        "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"][i % 5],
+      };
+
+      batch.set(db.collection("BUILDINGS").doc(key), addMap);
+    }
+
+    await batch.commit();
+    print("✅ Successfully added $count dummy buildings!");
+  }
+
+
   List<Map<String, dynamic>> generateBulkData(int count) {
     List<Map<String, dynamic>> data = [];
 
@@ -58,20 +210,40 @@ class _LoopScreenState extends State<LoopScreen> {
         "ENQUIRY_ID": "EN$timestamp",
         "CUSTOMER_ID": "CT$timestamp",
         "CUSTOMER_NAME": customerNames[i],
-        "CUSTOMER_PHONE": "12345678${i.toString().padLeft(2, '0')}",
+        "CUSTOMER_PHONE": "98262888${i.toString().padLeft(2, '0')}",
         "EMAIL": "user$i@example.com",
         "BACHELOR": i % 2 == 0 ? "YES" : "NO",
+        "SECTION": i % 2 == 0 ? "Section A" : "Section B",
         "EXISTING_CUSTOMER": "NO",
         "SAME_AS_MOBILE": i % 2 == 0 ? "YES" : "NO",
         "DND_STATUS": i % 2 == 0 ? "YES" : "NO",
-        "BUILDING_NAME": ["The Index Tower", "World Trade Centre", "Gevora Hotel", "Almas Tower", "Burj Al Arab","JW Marriott Marquis Dubai","One Za'abeel","Marina Pinnacle","The Torch"][i % 5],
-        "BUILDING_ID": ["B1743056515783992_98","B1743056515784265_99","B1743056515783729_97","B1743056515783432_96","B1743056515782279_95","B1743056515781347_94","B1743056515781085_92","B1743056515780237_90","B1743056515779968_89"][i % 5],
+        'DSR_BOTTLES': 4,
+        "BUILDING_NAME": ["Emirates Towers",
+          "Princess Tower",
+          "Cayan Tower",
+          "The Opus",
+          "DAMAC Heights",
+          "Ocean Heights",
+          "Elite Residence",
+          "The Address Downtown",
+          "Dubai Frame",
+          "Sapphire Tower"][i % 5],
+        "BUILDING_ID": [ "B1743056515790001_101",
+          "B1743056515790102_102",
+          "B1743056515790203_103",
+          "B1743056515790304_104",
+          "B1743056515790405_105",
+          "B1743056515790506_106",
+          "B1743056515790607_107",
+          "B1743056515790708_108",
+          "B1743056515790809_109",
+          "B1743056515790910_110"][i % 5],
         "BUILDING_NUMBER": "$i" "01",
-        "REQUIRED_BOTTLES": i % 5 + 1,  // Store as integer
-        "DSR_BOTTLES": i % 5 + 1,  // Store as integer
+        "REQUIRED_BOTTLES": i % 5 + 1,  // Store as integer// Store as integer
         "FLOOR": (i % 2 + 1).toString(),
         "ROOM_NUMBER": "$i" "01",
         "ENQUIRY_STATUS": 'SAVED',
+        "ROUTE_ID": 'SAVED',
         "FOLLOWUP_STATUS": 'NOT_VIEWED',
           "RECENTLY_ADDED": 'YES',
           "VACATION_STATUS": 'YES',
@@ -80,7 +252,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "LOCATION": i % 2 == 0 ? "Downtown" : "Uptown",
         "REMARKS": i % 3 == 0 ? "Existing customer" : "New customer",
         "DELIVERY_DAY": "Thursday",
-        // "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Thursday", "Saturday","Sunday"][i % 5],
+        // "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Friday","Thursday", "Saturday","Sunday"][i % 5],
         "CUSTOMER_CATEGORY": ["Residence Customer", "Watchman", "Corporate Customer", "Shop"][i % 4], // Fixed index
 
       });
@@ -103,9 +275,9 @@ class _LoopScreenState extends State<LoopScreen> {
       await bulkAddEnquiriesToFirestore(
         context,
         enquiriesData,
-        '106', // Pass your current route
+        '101', // Pass your current route
         'Dubai', // Pass your current region
-        'R1739871714485000', // Pass your current region ID
+        '1739871714485000', // Pass your current region ID
         'Fasil', // Pass the logged-in user's name
         '1740480391667', // Pass the logged-in user's ID
         '9846123123', // Pass the logged-in user's phone
@@ -198,7 +370,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "BUILDING_NAME": buildingName,
         "BUILDING_NUMBER": "${random.nextInt(200) + 1}",
         "REGION": "Dubai",
-        "REGION_ID": "R1739871714485000",
+        "REGION_ID": "1739871714485000",
         "ROUTE_NUMBER": "106",
         "FLOOR": "${random.nextInt(10) + 1}",
         "FLOOR_ID": floorId,
@@ -254,7 +426,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "BUILDING_NAME": buildingName, // Using real Dubai building names
         "BUILDING_NUMBER": "${random.nextInt(200) + 1}",
         "REGION": "Dubai",
-        "REGION_ID": "R1739871714485000",
+        "REGION_ID": "1739871714485000",
         "ROUTE_NUMBER": "106",
         "FLOOR": "Floor-${random.nextInt(10) + 1}",
         "ROOM_NUMBER": "${random.nextInt(500) + 1}",
@@ -530,12 +702,24 @@ class _LoopScreenState extends State<LoopScreen> {
           SizedBox(height: 20,),
           InkWell(onTap: (){
             final provider = Provider.of<AdminProvider>(context, listen: false);
-            provider.uploadBase64Images();
+            // provider.uploadBase64Images();
+            // updateCouponId();
           },
             child: Container(height:
               50,width: 150,
             color: Colors.red,
               child: Text('Loop Base 64'),
+            ),
+          ),
+          SizedBox(height: 20,),
+          InkWell(onTap: (){
+            addDummyBuildingsToFirestore(15);
+          },
+            child: Container(
+              alignment: Alignment.center,
+              height: 50,width: 150,
+            color: Colors.red,
+              child: Text('Loop dummy building'),
             ),
           )
         ],
@@ -545,9 +729,36 @@ class _LoopScreenState extends State<LoopScreen> {
 }
 
 
+addCouponsToDb(){
+  final db = FirebaseFirestore.instance;
 
+  List<double> couponPrices = [320, 160, 65, 425];
+  List<double> couponOfferPrices = [377, 182, 71.5, 0];
+  List<String> descriptions = ["58 Bottles", "28 Bottles", "11 Bottles", "28 Bottles + Cooler"];
 
+  for (int i = 0; i < couponPrices.length; i++) {
+    Map<String, dynamic> couponsMap = {
+      "COUPON_IMAGE": "https://firebasestorage.googleapis.com/v0/b/riviere-a1ff4.firebasestorage.app/o/coupen_Img.png?alt=media&token=d793df20-4c5a-4ef4-9a39-9e959b398575",
+      "COUPON_PRICE": couponPrices[i],
+      "COUPON_OFFER_PRICE": couponOfferPrices[i],
+      "DESCRIPTION": descriptions[i],
+      "SYMBOL": "AED",
+      "REGION": "Abu Dhabi",
+      "REGION_ID": "R1739871723728000",
+    };
 
+    db.collection("COUPONS").add(couponsMap);
+  }
+
+}
+
+updateCouponId() async {
+  final db = FirebaseFirestore.instance;
+ final query=await db.collection("COUPONS").get();
+ for(var eee in query.docs){
+   db.collection("COUPONS").doc(eee.id).set({"NAME":eee.get('DESCRIPTION')},SetOptions(merge: true));
+ }
+}
 
 
 Future<void> bulkAddEnquiriesToFirestore(
@@ -573,8 +784,9 @@ Future<void> bulkAddEnquiriesToFirestore(
       // Calculate five gallon bottle data
       int depositQuantity = Random().nextInt(3) + 1; // Random deposit quantity (1-3)
       int facilityQuantity = enquiry['REQUIRED_BOTTLES'] as int; // Use required bottles as facility quantity
-      double fiveGallonBottlePrice = 40.0; // Deposit price
+      double fiveGallonBottlePrice = 20.0; // Deposit price
       double waterPrice = 6.5; // Facility price (water price)
+
       double totalFiveGallonPrice = (depositQuantity * fiveGallonBottlePrice) + (facilityQuantity * waterPrice);
 
       // Create products map with sample data
@@ -710,8 +922,8 @@ Future<void> bulkAddEnquiriesToFirestore(
 
       // For customers collection, use the CUSTOMER_ID as the document ID
       final customerRef = firestore.collection('CUSTOMERS').doc(enquiry['CUSTOMER_ID']);
-
-      // Add data to the batch
+print("2333333333333333 : ${depositQuantity+facilityQuantity}");
+  // Add data to the batch
       batch.set(docRef, {
         ...updatedEnquiry, // Spread the updated enquiry data
         'ROUTE_NUMBER': currentRoute,
@@ -766,4 +978,5 @@ Future<void> bulkAddEnquiriesToFirestore(
     );
   }
 }
+
 

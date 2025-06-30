@@ -21,9 +21,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../controllers/salesManProvider.dart';
 
 class HomeScreenForSalesMan extends StatelessWidget {
-  String userName,route,userId,userPhone,userDesignation,regionId;
+  String userName,route,userId,userPhone,userDesignation,regionId,routeId;
    HomeScreenForSalesMan({super.key,required this.userName,required this.route,
-     required this.userId,required this.userPhone,required this.userDesignation,required this.regionId,});
+     required this.userId,required this.userPhone,required this.userDesignation,required this.regionId,required this.routeId,});
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -60,26 +60,27 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                           onDateSelected: (DateTime selectedDate) async {
                                             final prefs = await SharedPreferences.getInstance();
                                             String? section = prefs.getString('section');
+                                            String? route =  prefs.getString('route');
                                             DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                                            DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                            // DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                             // DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                                            // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                             salesManPro.buildingSearchClear();
                                             switch(homeProvider.selectedStatusCategory){
                                               case "Pending":
-                                                await salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate, endDate,route,section!);
+                                                await salesManPro.fetchPendingSaleBuildings(firstDate, endDate,route!,section!);
                                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   salesManPro.collapseAllBuildings();
                                                 }
                                                 break;
                                               case "Completed":
-                                                await salesManPro.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate,route,section!);
+                                                await salesManPro.fetchCompletedSaleBuildings(firstDate, endDate,route!,section!);
                                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   salesManPro.collapseAllBuildings();
                                                 }
                                                 break;
                                               default:
-                                                await salesManPro.fetchCancelledForBuilding(firstDate, endDate,route,section!);
+                                                await salesManPro.fetchCancelledSaleBuilding(firstDate, endDate,route!,section!);
                                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   salesManPro.collapseAllBuildings();
                                                 }
@@ -126,7 +127,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                           String? region =   prefs.getString('region');
                                           String? regionId = prefs.getString('regionId');
                                           salesManPro.buildingSearchClear();
-                                          await salesManPro.fetchPhoneOrdersForSalesMan(regionId!,route, "PENDING");
+                                          await salesManPro.fetchPhoneOrdersForSalesMan(regionId!,routeId, "PENDING");
                                           salesHomePro.selectCategoryPhoneOrder('Pending');
                                           callNext(PhoneOrderScreen(
                                             addedByName: userName,

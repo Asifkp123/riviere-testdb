@@ -140,16 +140,22 @@ Widget buildDropdownField(
                 child: DropdownButton<String>(
                   hint: Text(
                     label,
-                    style: TextStyle(
+                    style: GoogleFonts.poppins(
+                      color: const Color(0xFF545454),
+                      fontWeight: FontWeight.w500,
                       fontSize: fontSize,
-                      color: Colors.black,
-                      fontWeight: FontWeight.w400
                     ),
+
                   ),
                   value: selectedValue,
+                  style: GoogleFonts.poppins(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w500,
+                    fontSize: fontSize,
+                  ),
                   isExpanded: true,
                   underline: Container(),
-                  icon: Icon(Icons.keyboard_arrow_down, size: iconSize),
+                  icon: Icon(Icons.keyboard_arrow_down, size: iconSize, color: const Color(0xFF545454),),
                   onChanged: (value) {
                     selectedValueNotifier.value = value;
                     onChanged(value);
@@ -162,7 +168,7 @@ Widget buildDropdownField(
                         style: TextStyle(
                           fontSize: fontSize,
                           color: Colors.black,
-                          fontWeight: FontWeight.w400
+                          fontWeight: FontWeight.w500
                         ),
                       ),
                     );
@@ -192,8 +198,7 @@ Widget buildProductDropdownField(
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(30),
       color: Colors.white,
-      border: Border.all(color: const Color(0xFF9B9B9B),width: 1),
-      // boxShadow: [
+      border: Border.all(color: Color(0xfff9B9B9B)),      // boxShadow: [
       //   BoxShadow(
       //     color: Colors.black.withOpacity(0.1),
       //     blurRadius: 4,
@@ -220,11 +225,17 @@ Widget buildProductDropdownField(
                     label,
                     style: TextStyle(
                       fontSize: fontSize,
-                      color: Colors.black,fontWeight: FontWeight.w400
+                      color: const Color(0xFF545454),
+                        fontWeight: FontWeight.w400
 
                     ),
                   ),
                   value: selectedValue,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.black,
+                    fontWeight: FontWeight.w400
+                  ),
                   isExpanded: true,
                   underline: Container(),
                   icon: Icon(Icons.keyboard_arrow_down, size: iconSize),
@@ -240,6 +251,7 @@ Widget buildProductDropdownField(
                         style: TextStyle(
                           fontSize: fontSize,
                           color: Colors.black,
+                          fontWeight: FontWeight.w400
                         ),
                       ),
                     );
@@ -274,7 +286,7 @@ Widget buildComplaintTypeDropdownField(
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(30),
       color: Colors.white,
-      border: Border.all(color: const Color(0xFF9B9B9B),width: 1),
+      border: Border.all(color: Color(0xfff9B9B9B)),
       // boxShadow: [
       //   BoxShadow(
       //     color: Colors.black.withOpacity(0.1),
@@ -289,11 +301,13 @@ Widget buildComplaintTypeDropdownField(
       //   ),
       // ],
     ),
+    alignment: Alignment.center,
     child: Row(
       children: [
         Expanded(
           child: ValueListenableBuilder<ComplaintType?>(
             valueListenable: selectedValueNotifier,
+
             builder: (context, selectedValue, child) {
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -301,12 +315,17 @@ Widget buildComplaintTypeDropdownField(
                   hint: Text(
                     label,
                     style: TextStyle(
+                      color: grey9B9B,
+                      fontWeight: FontWeight.w400,
                       fontSize: fontSize,
-                      color: Colors.black,
-                      fontWeight: FontWeight.w400
                     ),
                   ),
                   value: selectedValue,
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w400,
+                    fontSize: fontSize,
+                  ),
                   isExpanded: true,
                   underline: Container(),
                   icon: Icon(Icons.keyboard_arrow_down, size: iconSize),
@@ -322,6 +341,7 @@ Widget buildComplaintTypeDropdownField(
                         style: TextStyle(
                           fontSize: fontSize,
                           color: Colors.black,
+                          fontWeight: FontWeight.w400
                         ),
                       ),
                     );

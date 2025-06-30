@@ -242,10 +242,26 @@ class DbProviderForStoreOperator with ChangeNotifier {
   //
   //   notifyListeners();
   // }
-  Future<void> loadRoutesForRegion(String regionName) async {
-    final List<RouteModel> routeModels = await getRouteNumbersByRegion(regionName);
+  List<RouteModel> routeModels = [];
+  // Future<void> loadRoutesForRegion(String regionName) async {
+  //   final List<RouteModel> routeModels = await getRouteNumbersByRegion(regionName);
+  //
+  //   assignedRoutes = routeModels.map((route) => route.routeNo).toList();
+  //
+  //   if (assignedRoutes.isEmpty) {
+  //     assignedRoutes = ['No routes found for your region'];
+  //   }
+  //
+  //   notifyListeners();
+  // }
 
-    assignedRoutes = routeModels.map((route) => route.routeNo).toList();
+  Future<void> loadRoutesForRegion(String regionName) async {
+    final List<RouteModel> fetchedRoutes = await getRouteNumbersByRegion(regionName);
+
+
+    routeModels = fetchedRoutes;
+
+    assignedRoutes = fetchedRoutes.map((route) => route.routeNo).toList();
 
     if (assignedRoutes.isEmpty) {
       assignedRoutes = ['No routes found for your region'];
@@ -283,116 +299,168 @@ class DbProviderForStoreOperator with ChangeNotifier {
     });
   }
 
-  // Future<String> getRouteStatus(String nameOrRoute,
-  //     {bool isExecutive = false}) async {
+  // Stream<String> getRouteStatus(String nameOrRoute, {bool isExecutive = false}) {
   //   try {
-  //     QuerySnapshot querySnapshot;
+  //     DateTime day = DateTime.now();
+  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+  //
+  //     Stream<QuerySnapshot> querySnapshotStream;
   //
   //     if (isExecutive) {
-  //       DateTime day = DateTime.now();
-  //       DateTime firstDate = DateTime(day.year, day.month, day.day);
-  //       DateTime endDate = firstDate.add(
-  //           const Duration(hours: 23, seconds: 59, minutes: 59));
-  //       querySnapshot = await FirebaseFirestore.instance
+  //       querySnapshotStream = FirebaseFirestore.instance
   //           .collection("STOCK_TRANSFER")
   //           .where("SALES_EXECUTIVE_NAME", isEqualTo: nameOrRoute)
   //           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
   //           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-  //           .where(
-  //           "ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
-  //           .get();
+  //           .where("ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
+  //           .orderBy('ADDED_DATE', descending: true)
+  //           .snapshots();
   //     } else {
-  //       DateTime day = DateTime.now();
-  //       DateTime firstDate = DateTime(day.year, day.month, day.day);
-  //       DateTime endDate = firstDate.add(
-  //           const Duration(hours: 23, seconds: 59, minutes: 59));
-  //       querySnapshot = await FirebaseFirestore.instance
+  //       querySnapshotStream = FirebaseFirestore.instance
   //           .collection("STOCK_TRANSFER")
   //           .where("ROUTE_NUMBER", isEqualTo: nameOrRoute)
   //           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
   //           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-  //           .where(
-  //           "ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
-  //           .get();
+  //           .where("ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
+  //           .orderBy('ADDED_DATE', descending: true)
+  //           .snapshots();
+  //     }
   //
-  //       if (querySnapshot.docs.isEmpty) {
-  //         DateTime day = DateTime.now();
-  //         DateTime firstDate = DateTime(day.year, day.month, day.day);
-  //         DateTime endDate = firstDate.add( Duration(hours: 23, seconds: 59, minutes: 59));
-  //         querySnapshot = await FirebaseFirestore.instance
+  //     return querySnapshotStream.asyncMap((querySnapshot) async {
+  //       if (querySnapshot.docs.isNotEmpty) {
+  //         String dailyClosingStatus = querySnapshot.docs.first.get("DAILY_CLOSING_STATUS") ?? "";
+  //         return dailyClosingStatus;
+  //       }
+  //
+  //       if (!isExecutive) {
+  //
+  //         QuerySnapshot arraySnapshot = await FirebaseFirestore.instance
   //             .collection("STOCK_TRANSFER")
   //             .where("ROUTE_NUMBER", arrayContains: nameOrRoute)
   //             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
   //             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-  //             .where(
-  //             "ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
+  //             .where("ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
+  //             .orderBy('ADDED_DATE', descending: true)
   //             .get();
+  //
+  //         if (arraySnapshot.docs.isNotEmpty) {
+  //           String dailyClosingStatus = arraySnapshot.docs.first.get("DAILY_CLOSING_STATUS") ?? "";
+  //           return dailyClosingStatus;
+  //         }
   //       }
-  //     }
   //
-  //     if (querySnapshot.docs.isEmpty) {
   //       return "";
-  //     }
-  //
-  //     String dailyClosingStatus = querySnapshot.docs.first.get(
-  //         "DAILY_CLOSING_STATUS") ?? "";
-  //     return dailyClosingStatus;
+  //     }).handleError((e) {
+  //       print("Error getting route status: $e");
+  //       return "";
+  //     });
   //   } catch (e) {
-  //     print("Error getting route status: $e");
-  //     return "";
+  //     print("Error setting up route status stream: $e");
+  //     return Stream.value("");
   //   }
   // }
+
   Stream<String> getRouteStatus(String nameOrRoute, {bool isExecutive = false}) {
     try {
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-
       Stream<QuerySnapshot> querySnapshotStream;
 
       if (isExecutive) {
         querySnapshotStream = FirebaseFirestore.instance
             .collection("STOCK_TRANSFER")
             .where("SALES_EXECUTIVE_NAME", isEqualTo: nameOrRoute)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
             .where("ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
             .orderBy('ADDED_DATE', descending: true)
             .snapshots();
       } else {
         querySnapshotStream = FirebaseFirestore.instance
             .collection("STOCK_TRANSFER")
+            .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
             .where("ROUTE_NUMBER", isEqualTo: nameOrRoute)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .where("ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
             .orderBy('ADDED_DATE', descending: true)
             .snapshots();
       }
 
+      // print("region id................" + currentStaffDetails!.staffRegionId!);
+
       return querySnapshotStream.asyncMap((querySnapshot) async {
         if (querySnapshot.docs.isNotEmpty) {
-          String dailyClosingStatus = querySnapshot.docs.first.get("DAILY_CLOSING_STATUS") ?? "";
-          return dailyClosingStatus;
+          DateTime now = DateTime.now();
+
+
+          print("Current DateTime for testing: $now");
+
+          for (var doc in querySnapshot.docs) {
+            String dailyClosingStatus = doc.get("DAILY_CLOSING_STATUS") ?? "";
+            DateTime addedDate = (doc.get("ADDED_DATE") as Timestamp).toDate();
+
+            print("Document ADDED_DATE: $addedDate");
+            print("Document DAILY_CLOSING_STATUS: $dailyClosingStatus");
+
+            if (dailyClosingStatus == "Closed") {
+
+              DateTime addedDay = DateTime(addedDate.year, addedDate.month, addedDate.day);
+              DateTime expiryTime = addedDay.add(const Duration(days: 1, hours: 6));
+
+              print("Added Day (date only): $addedDay");
+              print("Expiry Time (next day 6 AM): $expiryTime");
+              print("Is current time before expiry? ${now.isBefore(expiryTime)}");
+
+              if (now.isBefore(expiryTime)) {
+                print("Returning: $dailyClosingStatus");
+                return dailyClosingStatus;
+              } else {
+                print("Expiry time passed, continuing to next document...");
+              }
+            } else {
+              if (dailyClosingStatus.isNotEmpty) {
+                print("Returning non-closed status: $dailyClosingStatus");
+                return dailyClosingStatus;
+              }
+            }
+          }
         }
 
+        // Array check for routes (if not executive)
         if (!isExecutive) {
-
           QuerySnapshot arraySnapshot = await FirebaseFirestore.instance
               .collection("STOCK_TRANSFER")
+              .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
               .where("ROUTE_NUMBER", arrayContains: nameOrRoute)
-              .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-              .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
               .where("ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
               .orderBy('ADDED_DATE', descending: true)
               .get();
 
           if (arraySnapshot.docs.isNotEmpty) {
-            String dailyClosingStatus = arraySnapshot.docs.first.get("DAILY_CLOSING_STATUS") ?? "";
-            return dailyClosingStatus;
+            DateTime now = DateTime.now();
+
+            // TEST PURPOSE - same as above
+            // DateTime now = DateTime(2025, 6, 24, 5, 59);
+            // DateTime now = DateTime(2025, 6, 24, 6, 1);
+
+            for (var doc in arraySnapshot.docs) {
+              String dailyClosingStatus = doc.get("DAILY_CLOSING_STATUS") ?? "";
+              DateTime addedDate = (doc.get("ADDED_DATE") as Timestamp).toDate();
+
+              if (dailyClosingStatus == "Closed") {
+                DateTime addedDay = DateTime(addedDate.year, addedDate.month, addedDate.day);
+                DateTime expiryTime = addedDay.add(const Duration(days: 1, hours: 6));
+
+                if (now.isBefore(expiryTime)) {
+                  return dailyClosingStatus;
+                }
+              } else {
+                if (dailyClosingStatus.isNotEmpty) {
+                  return dailyClosingStatus;
+                }
+              }
+            }
           }
         }
 
+        // print("No valid status found, returning empty string");
         return "";
       }).handleError((e) {
         print("Error getting route status: $e");
@@ -403,6 +471,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       return Stream.value("");
     }
   }
+
 
   Future<void> clearFirebaseCache() async {
     await FirebaseFirestore.instance.terminate();
@@ -415,14 +484,16 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   String _selectedRoute = '';
   bool _isRouteSelected = false;
-
+  String selectedRouteId = '';
+  bool get isRouteSelected => isRouteSelected;
+  String get selectedRouteIdFor => selectedRouteId;
   String get selectedRoute => _selectedRoute;
 
-  bool get isRouteSelected => _isRouteSelected;
-
-  void setSelectedRoute(String route) {
+  void setSelectedRoute(String route,String routeId) {
     _selectedRoute = route;
+    selectedRouteId = routeId;
     _isRouteSelected = true;
+
     notifyListeners();
   }
 
@@ -432,9 +503,21 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   void selectType(String value) {
     _selected = value;
-    _selected = value;
     _isRouteSelected = true;
     _selectedRoute = value;
+
+    var matchingRoutes = routeModels.where((route) => route.routeNo == value);
+
+    if (matchingRoutes.isNotEmpty) {
+      RouteModel foundRoute = matchingRoutes.first;
+      selectedRouteId = foundRoute.routeId;
+      print("Route found: ${foundRoute.routeNo}, ID: ${foundRoute.routeId}");
+    } else {
+      print("Route not found in routeModels: $value");
+      print("Available routes: ${routeModels.map((r) => r.routeNo).toList()}");
+      selectedRouteId = '';
+    }
+
     notifyListeners();
   }
 
@@ -551,7 +634,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
           subCategoryId:  productMap['SUB_CATEGORY_ID'] ?? '',
           subCategoryName:  productMap['SUB_CATEGORY_NAME'] ?? '',
-
+          productImage: productMap['PRODUCT_IMAGE'] ?? '',
           quantity: 0,
         );
 
@@ -561,6 +644,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
           subCategoryId:  productMap['SUB_CATEGORY_ID'] ?? '',
           subCategoryName:  productMap['SUB_CATEGORY_NAME'] ?? '',
+          productImage: productMap['PRODUCT_IMAGE'] ?? '',
           quantity: 0,
         );
 
@@ -748,8 +832,76 @@ class DbProviderForStoreOperator with ChangeNotifier {
   bool isApprovedByNull = true;
   Map<String, dynamic>? transferData;
 
-  Future<void> checkApprovedByStatus(String searchValue,
-      {bool isExecutive = false}) async {
+  // Future<void> checkApprovedByStatus(String searchValue,
+  //     {bool isExecutive = false}) async {
+  //   try {
+  //     if (isExecutive) {
+  //       print("Checking approval status for executive: $searchValue");
+  //     } else {
+  //       print("Checking approval status for route number: $searchValue");
+  //     }
+  //
+  //     QuerySnapshot querySnapshot;
+  //
+  //
+  //     if (isExecutive) {
+  //       DateTime day = DateTime.now();
+  //       DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //       DateTime endDate = firstDate.add(
+  //           const Duration(hours: 23, seconds: 59, minutes: 59));
+  //
+  //       querySnapshot = await FirebaseFirestore.instance
+  //           .collection("STOCK_TRANSFER")
+  //           .where("SALES_EXECUTIVE_NAME", isEqualTo: searchValue)
+  //           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //           .get();
+  //     } else {
+  //       DateTime day = DateTime.now();
+  //       DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //       DateTime endDate = firstDate.add(
+  //           const Duration(hours: 23, seconds: 59, minutes: 59));
+  //       querySnapshot = await FirebaseFirestore.instance
+  //           .collection("STOCK_TRANSFER")
+  //           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //           .where("ROUTE_NUMBER", isEqualTo: searchValue)
+  //           .get();
+  //     }
+  //
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       DocumentSnapshot snapshot = querySnapshot.docs.first;
+  //       Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
+  //
+  //
+  //       transferData = data;
+  //       // print("APPROVED_BY value: ${data['APPROVED_BY']}");
+  //
+  //       isApprovedByNull = !(data.containsKey('APPROVED_USER_TYPE') &&
+  //           data['APPROVED_USER_TYPE'] == 'Driver')
+  //               .toString()
+  //               .isEmpty;
+  //
+  //       // print("isApprovedByNull: $isApprovedByNull");
+  //     } else {
+  //       if (isExecutive) {
+  //         print("No document found for executive: $searchValue");
+  //       } else {
+  //         print("No document found with ROUTE_NUMBER: $searchValue");
+  //       }
+  //       isApprovedByNull = true;
+  //       transferData = null;
+  //     }
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("Error checking approval status: $e");
+  //     isApprovedByNull = true;
+  //     transferData = null;
+  //     notifyListeners();
+  //   }
+  // }
+
+  Future<void> checkApprovedByStatus(String searchValue, {bool isExecutive = false}) async {
     try {
       if (isExecutive) {
         print("Checking approval status for executive: $searchValue");
@@ -759,13 +911,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       QuerySnapshot querySnapshot;
 
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       if (isExecutive) {
-        DateTime day = DateTime.now();
-        DateTime firstDate = DateTime(day.year, day.month, day.day);
-        DateTime endDate = firstDate.add(
-            const Duration(hours: 23, seconds: 59, minutes: 59));
-
         querySnapshot = await FirebaseFirestore.instance
             .collection("STOCK_TRANSFER")
             .where("SALES_EXECUTIVE_NAME", isEqualTo: searchValue)
@@ -773,10 +923,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get();
       } else {
-        DateTime day = DateTime.now();
-        DateTime firstDate = DateTime(day.year, day.month, day.day);
-        DateTime endDate = firstDate.add(
-            const Duration(hours: 23, seconds: 59, minutes: 59));
         querySnapshot = await FirebaseFirestore.instance
             .collection("STOCK_TRANSFER")
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -786,33 +932,32 @@ class DbProviderForStoreOperator with ChangeNotifier {
       }
 
       if (querySnapshot.docs.isNotEmpty) {
-        DocumentSnapshot snapshot = querySnapshot.docs.first;
-        Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
+        // Assuming you want to check all documents, not just the first one
+        bool isDriverApproved = false;
+        for (var snapshot in querySnapshot.docs) {
+          Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
+          transferData = data;
 
+          if (data.containsKey('APPROVED_USER_TYPE') && data['APPROVED_USER_TYPE'] == 'Driver') {
+            isDriverApproved = true;
+            break; // Exit loop if a valid document is found
+          }
+        }
 
-        transferData = data;
-        // print("APPROVED_BY value: ${data['APPROVED_BY']}");
-
-        isApprovedByNull = !data.containsKey('APPROVED_BY') ||
-            data['APPROVED_BY'] == null ||
-            data['APPROVED_BY']
-                .toString()
-                .isEmpty;
-
-        // print("isApprovedByNull: $isApprovedByNull");
+        isApprovedByNull = isDriverApproved; // Set to true only if a document with APPROVED_USER_TYPE == 'Driver' is found
       } else {
         if (isExecutive) {
           print("No document found for executive: $searchValue");
         } else {
           print("No document found with ROUTE_NUMBER: $searchValue");
         }
-        isApprovedByNull = true;
+        isApprovedByNull = false; // No data, so button should not be shown
         transferData = null;
       }
       notifyListeners();
     } catch (e) {
       print("Error checking approval status: $e");
-      isApprovedByNull = true;
+      isApprovedByNull = false; // Error case, hide button
       transferData = null;
       notifyListeners();
     }
@@ -964,6 +1109,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
         var loadedData = {
           "ROUTE_NUMBER": currentRoute,
+          "ROUTE_ID": selectedRouteId,
           "REGION_NAME": currentStaffDetails?.staffRegion,
           "REGION_ID": currentStaffDetails?.staffRegionId,
           "TRANSFER_TYPE": "LOADED",
@@ -1003,6 +1149,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
         var unloadedData = {
           "ROUTE_NUMBER": currentRoute,
+          "ROUTE_ID": selectedRouteId,
           "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
           "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
           "TRANSFER_TYPE": "UNLOADED",
@@ -1043,6 +1190,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       try {
         await batch.commit();
+
+        if (staffType == 'Sales Executive') {
+          await pendingStatusAddExe(_selectedExecutiveDetails?.staffId ?? '', selectedExecutive);
+        } else {
+          await pendingStatusAddRoute(selectedRouteId, currentRoute);
+        }
         clearControllers();
 
         isLoadingStock = false;
@@ -1060,16 +1213,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-  // void clearControllers() {
-  //   loadingList.forEach((product) => product.controller.clear());
-  //   unloadedList.forEach((product) => product.controller.clear());
-  //
-  //   loadingFiveGallonBottleController.clear();
-  //   loadedEmptyFiveGallonBottleController.clear();
-  //   unloadedFiveGallonBottleController.clear();
-  //   unloadedEmptyFiveGallonBottleController.clear();
-  //
-  // }
+
+
+
   void clearControllers() {
     loadingList.forEach((product) => product.controller.clear());
     unloadedList.forEach((product) => product.controller.clear());
@@ -1528,6 +1674,58 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
   // update status ...........
+  // Future<void> updateRouteStatus(String routeNumber) async {
+  //   try {
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     String? operatorRegionId = prefs.getString('operatorRegionId');
+  //     print("Starting update for route: $routeNumber, region: $operatorRegionId");
+  //     WriteBatch batch = FirebaseFirestore.instance.batch();
+  //     int documentsFound = 0;
+  //
+  //     DateTime day = DateTime.now();
+  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //     DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+  //
+  //     QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+  //         .collection("STOCK_TRANSFER")
+  //         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+  //         .where("REGION_ID", isEqualTo: operatorRegionId)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     print("Found ${querySnapshot.docs.length} documents for route: $routeNumber, region: $operatorRegionId");
+  //
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       for (DocumentSnapshot doc in querySnapshot.docs) {
+  //         print("Updating document with TRANSFER_ID: ${doc['TRANSFER_ID']}");
+  //         batch.update(
+  //           doc.reference,
+  //           {
+  //             "DAILY_CLOSING_STATUS": "Approval Pending",
+  //             "DAILY_CLOSING_UPDATED_BY_DATE": Timestamp.now(),
+  //             "DAILY_CLOSING_UPDATED_BY_TYPE": currentStaffDetails?.staffJobRole ?? '',
+  //           },
+  //         );
+  //         documentsFound++;
+  //       }
+  //     } else {
+  //       print("No documents found for route: $routeNumber, region: $operatorRegionId");
+  //     }
+  //
+  //     if (documentsFound > 0) {
+  //       await batch.commit();
+  //       print("Batch update completed successfully for $documentsFound documents");
+  //     } else {
+  //       print("ℹNo documents to update, skipping batch commit");
+  //     }
+  //
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("Error updating executive status: $e");
+  //     throw e;
+  //   }
+  // }
   Future<void> updateRouteStatus(String routeNumber) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -1552,7 +1750,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       if (querySnapshot.docs.isNotEmpty) {
         for (DocumentSnapshot doc in querySnapshot.docs) {
-          print("Updating document with TRANSFER_ID: ${doc['TRANSFER_ID']}");
+          // Fix: Use doc.data() to access field values
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          String transferId = data['TRANSFER_ID'] ?? 'Unknown';
+
+          print("Updating document with TRANSFER_ID: $transferId");
           batch.update(
             doc.reference,
             {
@@ -1581,7 +1783,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-
   Future<void> updateExecutiveStatus(String executiverid,) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -1597,6 +1798,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
           .where("SALES_EXECUTIVE_NAME", isEqualTo: executiverid)
+          // .where("TRANSFER_STATUS", isEqualTo: 'Approved')
           .where("REGION_ID", isEqualTo: operatorRegionId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -3148,20 +3350,20 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-  void updateTransferStatus(String documentId, String newStatus) async {
-    try {
-      await FirebaseFirestore.instance
-          .collection("STOCK_TRANSFER")
-          .doc(documentId)
-          .update({"TRANSFER_STATUS": newStatus});
-
-      print("Status updated successfully to $newStatus");
-
-      await getDailyClosingData("YourRouteName");
-    } catch (error) {
-      print("Error updating status: $error");
-    }
-  }
+  // void updateTransferStatus(String documentId, String newStatus) async {
+  //   try {
+  //     await FirebaseFirestore.instance
+  //         .collection("STOCK_TRANSFER")
+  //         .doc(documentId)
+  //         .update({"TRANSFER_STATUS": newStatus});
+  //
+  //     print("Status updated successfully to $newStatus");
+  //
+  //     await getDailyClosingData("YourRouteName");
+  //   } catch (error) {
+  //     print("Error updating status: $error");
+  //   }
+  // }
 
   String selectedExecutiveForStock = '';
 
@@ -3838,7 +4040,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
-          .where('ADDED_BY_TYPE', whereIn: ["Store Manager", "Store Operator"]);
+          .where('ADDED_BY_TYPE', whereIn: ["Store Manager", "Store Operator","Driver","Sales Executive"]);
       query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
           .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
           .where('TRANSFER_STATUS', isLessThanOrEqualTo: 'Approved');
@@ -3890,22 +4092,21 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   List<List<String>> prepareRouteData(List<StockTransferClass> transfers) {
     List<List<String>> rows = [];
-
     for (var transfer in transfers) {
       if (transfer.transferTo == "Route" &&
           (selectedRouteForReport.isEmpty ||
-              transfer.routeNumber == selectedRouteForReport)) {
+              transfer.routeNumber == selectedRouteForReport ||
+              transfer.transferToRouteNumber == selectedRouteForReport)) {
         final date = transfer.addedDate != null
-            ?
-        DateFormat('dd/MM/yyyy').format(DateTime.parse(transfer.addedDate!))
+            ? DateFormat('dd/MM/yyyy').format(DateTime.parse(transfer.addedDate!))
             : '';
-        final time = transfer.addedDate != null ?
-        DateFormat('hh:mm a').format(DateTime.parse(transfer.addedDate!)) : '';
-
-        final routeName = transfer.routeNumber != null &&
-            transfer.routeNumber!.isNotEmpty
-            ? " ${transfer.routeNumber}"
-            : " ${transfer.routeNumber}";
+        final time = transfer.addedDate != null
+            ? DateFormat('hh:mm a').format(DateTime.parse(transfer.addedDate!))
+            : '';
+        final routeName = transfer.transferToRouteNumber != null &&
+            transfer.transferToRouteNumber!.isNotEmpty
+            ? " ${transfer.transferToRouteNumber}"
+            : " ${transfer.routeNumber ?? ''}";
 
         String loadedValue = "0";
         String unloadedValue = "0";
@@ -3926,7 +4127,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
             }
           }
 
-
           if (transfer.emptyFiveGallonBottle != null &&
               transfer.emptyFiveGallonBottle! > 0) {
             if (selectedProduct.isEmpty ||
@@ -3944,8 +4144,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
           if (transfer.otherProducts != null &&
               transfer.otherProducts?['OTHER_PRODUCTS'] != null) {
-            List<dynamic> products = transfer
-                .otherProducts?['OTHER_PRODUCTS'] ?? [];
+            List<dynamic> products = transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
             for (var product in products) {
               if (selectedProduct.isEmpty ||
                   selectedProduct == product['productName']) {
@@ -3960,8 +4159,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
               }
             }
           }
-        }
-        else if (transfer.transferType == "UNLOADED") {
+        } else if (transfer.transferType == "UNLOADED") {
           if (transfer.fiveGallonBottle != null &&
               transfer.fiveGallonBottle! > 0) {
             if (selectedProduct.isEmpty ||
@@ -3994,8 +4192,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
           if (transfer.otherProducts != null &&
               transfer.otherProducts?['OTHER_PRODUCTS'] != null) {
-            List<dynamic> products = transfer
-                .otherProducts?['OTHER_PRODUCTS'] ?? [];
+            List<dynamic> products = transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
             for (var product in products) {
               if (selectedProduct.isEmpty ||
                   selectedProduct == product['productName']) {
@@ -4144,7 +4341,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<String> assignedRoutesForReport = [];
 
   void setSelectedRouteForReport(String route) {
-    selectedRouteForReport = route;
+    selectedRouteForReport = route.trim();
+    print("Selected Route Set: '$selectedRouteForReport'");
     notifyListeners();
   }
 
@@ -4655,7 +4853,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           final quantity = int.tryParse(quantityStr) ?? 0;
 
           if (quantity == 0) {
-            debugPrint("⚠️ Invalid or zero quantity: $quantityStr for product $productName");
+            debugPrint("Invalid or zero quantity: $quantityStr for product $productName");
           }
 
           if (transferType == 'LOADED') {
@@ -4906,8 +5104,154 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
 /// Approvel pending update funciton ..
 
+/// route
+  Future<void> addApprovalStatusForRoute(String routeId, String route) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? operatorRegionId = prefs.getString('operatorRegionId');
+      String? operatorRegion = prefs.getString('operatorRegion');
+      String? operatorId = prefs.getString('operatorId');
+      String? operatorName = prefs.getString('operatorName');
+      String? operatorPhone = prefs.getString('operatorPhoneNumber');
 
-    Future<void> addApprovalStatusForRoute(String routeId,String route) async {
+      final db = FirebaseFirestore.instance;
+
+      // Today's date range
+      DateTime now = DateTime.now();
+      DateTime startOfDay = DateTime(now.year, now.month, now.day);
+      DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
+      // Find existing pending document for this route today
+      QuerySnapshot existingEntries = await db
+          .collection("DAILY_CLOSING")
+          .where("ADDED_ROUTE_ID", isEqualTo: routeId)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .where("STATUS", isEqualTo: "Pending")
+          .get();
+
+      if (existingEntries.docs.isNotEmpty) {
+        // Update existing document
+        String existingDocId = existingEntries.docs.first.id;
+
+        await db.collection("DAILY_CLOSING").doc(existingDocId).update({
+          "APPROVED_BY_REGION_ID": operatorRegionId,
+          "APPROVED_BY_REGION": operatorRegion,
+          "APPROVED_BY_ID": operatorId,
+          "APPROVED_BY_NAME": operatorName,
+          "APPROVED_BY_PHONE": operatorPhone,
+          "APPROVED_BY_DATE": Timestamp.now(),
+          "STATUS": "Approval Pending",
+        });
+
+        print("Route approval status updated for existing document: $existingDocId");
+      } else {
+        print("No pending document found for route $routeId today.");
+      }
+
+    } catch (e) {
+      print("Error updating approval status for route: $e");
+    }
+  }
+  Future<void> pendingStatusAddRoute(String routeId, String route) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? operatorRegionId = prefs.getString('operatorRegionId');
+      String? operatorRegion = prefs.getString('operatorRegion');
+      String? operatorId = prefs.getString('operatorId');
+      String? operatorName = prefs.getString('operatorName');
+      String? operatorPhone = prefs.getString('operatorPhoneNumber');
+
+      final db = FirebaseFirestore.instance;
+
+
+      DateTime now = DateTime.now();
+      DateTime startOfDay = DateTime(now.year, now.month, now.day);
+      DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
+      QuerySnapshot existingEntries = await db
+          .collection("DAILY_CLOSING")
+          .where("ADDED_ROUTE_ID", isEqualTo: routeId)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .get();
+
+      if (existingEntries.docs.isNotEmpty) {
+        print("Daily closing entry already exists for route $route today. Skipping...");
+        return;
+      }
+
+      String id = DateTime.now().millisecondsSinceEpoch.toString();
+      final docRef = db.collection("DAILY_CLOSING").doc(id);
+
+      final data = {
+        "ID": id,
+        "ADDED_BY_REGION_ID": operatorRegionId,
+        "ADDED_BY_ID": operatorId,
+        "ADDED_NAME": operatorName,
+        "ADDED_BY_PHONE": operatorPhone,
+        "ADDED_DATE": Timestamp.now(),
+        "STATUS": "Pending",
+        "ADDED_ROUTE_ID": routeId,
+        "ADDED_ROUTE_NUMBER": route,
+      };
+
+      await docRef.set(data, SetOptions(merge: true));
+      print("Daily closing entry added successfully for route: $route");
+
+    } catch (e) {
+    }
+  }
+
+  /// executive
+  Future<void> addApprovalStatusForExe(String exeId, String exeName) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? operatorRegionId = prefs.getString('operatorRegionId');
+      String? operatorRegion = prefs.getString('operatorRegion');
+      String? operatorId = prefs.getString('operatorId');
+      String? operatorName = prefs.getString('operatorName');
+      String? operatorPhone = prefs.getString('operatorPhoneNumber');
+
+      final db = FirebaseFirestore.instance;
+
+      // Today's date range
+      DateTime now = DateTime.now();
+      DateTime startOfDay = DateTime(now.year, now.month, now.day);
+      DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
+      // Find existing pending document for this executive today
+      QuerySnapshot existingEntries = await db
+          .collection("DAILY_CLOSING")
+          .where("ADDED_EXECUTIVE_ID", isEqualTo: exeId)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .where("STATUS", isEqualTo: "Pending")
+          .get();
+
+      if (existingEntries.docs.isNotEmpty) {
+        String existingDocId = existingEntries.docs.first.id;
+
+        await db.collection("DAILY_CLOSING").doc(existingDocId).update({
+          "APPROVED_BY_REGION_ID": operatorRegionId,
+          "APPROVED_BY_REGION": operatorRegion,
+          "APPROVED_BY_ID": operatorId,
+          "APPROVED_BY_PHONE": operatorPhone,
+          "APPROVED_BY_NAME": operatorName,
+          "APPROVED_DATE": Timestamp.now(),
+          "STATUS": "Approval Pending",
+        });
+
+        print("Executive approval status updated for existing document: $existingDocId");
+      } else {
+        print("No pending document found for executive $exeId today.");
+      }
+
+    } catch (e) {
+      print("Error updating approval status for executive: $e");
+    }
+  }
+  Future<void> pendingStatusAddExe(String exeId, String exeName) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? operatorRegionId = prefs.getString('operatorRegionId');
@@ -4916,75 +5260,45 @@ class DbProviderForStoreOperator with ChangeNotifier {
       String? operatorName = prefs.getString('operatorName');
       String? operatorPhone = prefs.getString('operatorPhoneNumber');
 
-
       String id = DateTime.now().millisecondsSinceEpoch.toString();
 
+      DateTime now = DateTime.now();
+      DateTime startOfDay = DateTime(now.year, now.month, now.day);
+      DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
-      final db = FirebaseFirestore.instance;
+      QuerySnapshot existingEntries = await db
+          .collection("DAILY_CLOSING")
+          .where("ADDED_EXECUTIVE_ID", isEqualTo: exeId)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .get();
+
+      if (existingEntries.docs.isNotEmpty) {
+        print("Daily closing entry already exists for executive $exeId today. Skipping...");
+        return;
+      }
       final docRef = db.collection("DAILY_CLOSING").doc(id);
-
-
       final data = {
         "ID": id,
-        "APPROVED_BY_REGION_ID": operatorRegionId,
-        "APPROVED_BY_REGION": operatorRegion,
-        "APPROVED_BY_ID": operadtorId,
-        "APPROVED_BY_NAME": operatorName,
-        "APPROVED_BY_PHONE": operatorPhone,
-        "APPROVED_BY_TIME": Timestamp.now(),
-        "STATUS": "Approval Pending",
-        "APPROVED_ROUTE_ID": routeId,
-        "APPROVED_ROUTE_NUMBER": route,
+        "ADDED_BY_REGION_ID": operatorRegionId,
+        "ADDED_BY_REGION": operatorRegion,
+        "ADDED_BY_ID": operadtorId,
+        "ADDED_BY_PHONE": operatorPhone,
+        "ADDED_BY_NAME": operatorName,
+        "ADDED_DATE": Timestamp.now(),
+        "ADDED_EXECUTIVE_ID": exeId,
+        "STATUS": "Pending",
+        "ADDED_EXECUTIVE_NAME": exeName,
       };
 
-
       await docRef.set(data, SetOptions(merge: true));
-
-      // print("Approval status added successfully for TRANSFER_ID: $transferId");
+      print("Daily closing entry added successfully for executive: $exeId");
     } catch (e) {
       print("Error adding approval status: $e");
     }
   }
 
 
-  Future<void> addApprovalStatusForExe(String exeId,String exeName) async {
-    try {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? operatorRegionId = prefs.getString('operatorRegionId');
-      String? operatorRegion = prefs.getString('operatorRegion');
-      String? operadtorId = prefs.getString('operatorId');
-      String? operatorName = prefs.getString('operatorName');
-      String? operatorPhone = prefs.getString('operatorPhoneNumber');
-
-
-      String id = DateTime.now().millisecondsSinceEpoch.toString();
-
-
-      final db = FirebaseFirestore.instance;
-      final docRef = db.collection("DAILY_CLOSING").doc(id);
-
-
-      final data = {
-        "ID": id,
-        "APPROVED_BY_REGION_ID": operatorRegionId,
-        "APPROVED_BY_REGION": operatorRegion,
-        "APPROVED_BY_ID": operadtorId,
-        "APPROVED_BY_PHONE": operatorPhone,
-        "APPROVED_BY_NAME": operatorName,
-        "APPROVED_BY_TIME": Timestamp.now(),
-        "STATUS": "Approval Pending",
-        "APPROVED_EXECUTIVE_ID": exeId,
-        "APPROVED_EXECUTIVE_NAME": exeName,
-      };
-
-
-      await docRef.set(data, SetOptions(merge: true));
-
-      // print("Approval status added successfully for TRANSFER_ID: $transferId");
-    } catch (e) {
-      print("Error adding approval status: $e");
-    }
-  }
 
   Map<String, bool> hasShownStockWarning = {};
   Timer? stockCheckTimer;
@@ -5154,10 +5468,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print("Error in checkProductStockRealTime: $e");
     }
   }
-
-
-
-
 
 
 }

@@ -15,6 +15,7 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../Constants/pdfGenerate.dart';
 import '../../../../../../Widgets/AlertBoxes/alertBox_Approved.dart';
@@ -68,7 +69,9 @@ class AgreementReceiptScreenSE extends StatelessWidget {
           backgroundColor: whiteFFFF,
           fontSize: 15,
           fontWeight: wt500,
-          onBackPressed: () {
+          onBackPressed: () async {
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            List<String>? routeId = prefs.getStringList('routeId');
             if (loginUserType == "SALES_EXECUTIVE") {
               pushAndRemoveUntil(
                   BottomNavigation(
@@ -87,7 +90,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                     userPhone: userPhone,
                     region: region,
                     regionId: regionId,
-                    route: route, userDesignation: '',
+                    route: route, userDesignation: '', routeId: routeId!.first,
                   ),
                   context);
             }
@@ -319,7 +322,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                             style: const TextStyle(
                                                                 fontWeight:
                                                                     FontWeight
-                                                                        .w600,
+                                                                        .w500,
                                                                 fontSize: 10),
                                                           ),
                                                           Consumer<SalesExecutiveProvider>(
@@ -329,7 +332,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                               style: const TextStyle(
                                                                   fontWeight:
                                                                       FontWeight
-                                                                          .w600,
+                                                                          .w500,
                                                                   fontSize: 10),
                                                             );
                                                           }),
@@ -338,7 +341,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                             style: const TextStyle(
                                                                 fontWeight:
                                                                     FontWeight
-                                                                        .w600,
+                                                                        .w500,
                                                                 fontSize: 10),
                                                           ),
                                                         ],
@@ -464,9 +467,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                 ),
                                                               ),
                                                             ],
-                                                            rows: items
-                                                                .map(
-                                                                    (item) =>
+                                                            rows: items.map((item) =>
                                                                         DataRow(
                                                                           cells: [
                                                                             DataCell(
@@ -1234,7 +1235,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                 userPhone: userPhone,
                                 region: region,
                                 regionId: regionId,
-                                route: route, userDesignation: 'Salesman',
+                                route: route, userDesignation: 'Salesman', routeId: userData["routeId"]??"",
                               ),
                               context);
                         }

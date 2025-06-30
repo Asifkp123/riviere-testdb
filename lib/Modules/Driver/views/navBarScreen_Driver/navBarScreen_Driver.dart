@@ -6,8 +6,16 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/homeScreen.dart';
+import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/profileScreenForDriver.dart' show ProfileScreenForDriver;
+import 'package:riviere/Modules/Salesman/controllers/authProviderForSalesMan.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/DriverAppbar_WidgetNew.dart';
 
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/my_functions.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Sales Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../Salesman/views/serviceAgreementScreen/serviceAgreementScreen.dart';
 import '../inventory/inventoryScreen_ForDriver.dart';
@@ -22,6 +30,7 @@ class NavBarScreen_Driver extends StatelessWidget {
   String userRegionId;
   String userRegion;
   String userDesignation;
+  String userRouteId;
   NavBarScreen_Driver({
     super.key,
     required this.userName,
@@ -31,48 +40,272 @@ class NavBarScreen_Driver extends StatelessWidget {
     required this.userRegionId,
     required this.userRegion,
     required this.userDesignation,
+    required this.userRouteId,
   });
 
   @override
   Widget build(BuildContext context) {
-    print("userid "+userId);
+    print("userid $userId");
     final List<Widget> _pages = [
       HomeScreen_Driver(
         userName: userName,
         userId: userId,
-        userPhone: userPhone, userRoute: userRouteNumber, userRegionId: userRegionId, userRegion: userRegionId, userDesignation: userDesignation,
+        userPhone: userPhone, userRoute: userRouteNumber, userRegionId: userRegionId, userRegion: userRegion, userDesignation: userDesignation, userRouteId: userRouteId,
       ),
       stockTransferScreenForDriver(
         addedByPhone: userPhone,
         addedById: userId,
         addedByName: userName,
-        userRoute: userRouteNumber,
+        userRoute: userRouteNumber, userRegionId: userRegionId, userRegion: userRegion, userRouteId: userRouteId,
       ),
       SalesmanAssignedHomeScreen(
         userId: userId,
         userPhone: userPhone,
-        userName: userName, userRouteNumber: userRouteNumber,
+        userName: userName, userRouteNumber: userRouteNumber, userRegionId: userRegionId,
       ),
       ServiceAgreementScreenForSalesMan(
         userName: userName,route:userRouteNumber,userPhone: userPhone,userId: userId,),
       InventoryReport_driver(),
     ];
-
     final driverProvider = Provider.of<DriverProvider>(context, listen: false);
+    final salesManPro = Provider.of<SalesManProvider>(context, listen: false);
     return Consumer<DriverProvider>(builder: (context1, value, child) {
       return WillPopScope(
           onWillPop: () async {
-        return showExitPopup(context);
+            final smData = await salesManPro.fetchSMSharedPrefs();
+            if(smData['SM_userId']!=null){
+              salesManPro.switchToSalesman();
+              return true;
+            }else{
+              return showExitPopup(context);
+            }
+
       },
+
         child: Scaffold(
-          appBar: DriverAppbar_WidgetNew(
-            addedById: userId,
-            addedByName:userName,
-            addedByPhone: userPhone,
-            title: driverProvider.currentStaffDetails?.staffName ?? "User Name",
-            subtitle: driverProvider.currentStaffDetails?.staffRoute.first ??
-                "Route",
-            height: 66,
+          // appBar: DriverAppbar_WidgetNew(
+          //   addedById: userId,
+          //   addedByName:userName,
+          //   addedByPhone: userPhone,
+          //   title: driverProvider.currentStaffDetails?.staffName ?? "User Name",
+          //   subtitle: driverProvider.currentStaffDetails?.staffRoute.first ??
+          //       "Route",
+          //   height: 66,
+          // ),
+
+          appBar: AppBar(
+            scrolledUnderElevation: 0,
+            backgroundColor: Colors.white,
+            toolbarHeight: 66,
+            elevation: 0,
+            titleSpacing: 0,
+            leading: InkWell(
+              onTap: () {
+                callNext(
+                  ProfileScreenForDriver(
+                    userId: userId,
+                    userName: userName,
+                    userPhone: userPhone,
+                  ),
+                  context,
+                );
+              },
+              child: Transform.scale(
+                scale: 0.6,
+                child: CircleAvatar(
+                  radius: 15,
+                  backgroundColor: Colors.white,
+                  child: ClipOval(
+                    child: value.currentStaffDetails != null &&
+                        value.currentStaffDetails!.staffImage.isNotEmpty
+                        ? Image.network(
+                      value.currentStaffDetails!.staffImage,
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                      height: double.infinity,
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) {
+                          return child;
+                        } else {
+                          return const Center(
+                            child: SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                      errorBuilder: (context, error, stackTrace) {
+                        return Image.asset('assets/person.png', fit: BoxFit.cover);
+                      },
+                    )
+                        : Image.asset('assets/person.png', fit: BoxFit.cover),
+                  ),
+                ),
+              ),
+            ),
+
+
+            title: FittedBox(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text_Widget(
+                        text: userName ,
+                        fontSize: font14,
+                        color: blue3F9D,
+                        fontweight: wt600,
+                      ),
+                      Text_Widget(
+                        text: driverProvider.currentStaffDetails!.staffRoute.first,
+                        fontSize: font14,
+                        color: grey5454,
+                        fontweight: wt600,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              // Stack(
+              //   children: [
+              //     Container(
+              //       margin: const EdgeInsets.symmetric(horizontal: 10),
+              //       height: height,
+              //       width: width / 4.8,
+              //       child: Icon(
+              //         Icons.notifications_none,
+              //         color: blue3F9D,
+              //         size: 28,
+              //       ),
+              //     ),
+              //     Positioned(
+              //       left: 50,
+              //       top: 18,
+              //       child: CircleAvatar(
+              //         radius: 8,
+              //         backgroundColor: red3B30,
+              //         child: Text_Widget(
+              //           text: "3",
+              //           fontSize: font12,
+              //           fontweight: wt400,
+              //           color: whiteFFFF,
+              //         ),
+              //       ),
+              //     )
+              //   ],
+              // )
+              //
+              Consumer<DriverProvider>(
+                  builder: (context4,value4,child) {
+                    return Stack(
+                      children: [
+                        InkWell(
+                          onTap: () async{
+                            await  value4.fetchNotifications();
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => NotificationScreen_Driver(),
+                                ));
+                          },
+                          child: const Icon(
+                            Icons.notifications_outlined,
+                            size: 28,
+                            color: blue3F9D,
+                          ),
+                        ),
+                        Consumer<DriverProvider>(
+                            builder: (context1,value,child) {
+                              return Positioned(
+                                right: 0,
+                                top: 0,
+                                child: CircleAvatar(
+                                  radius: 7,
+                                  backgroundColor: red3B30,
+                                  child: Center(
+                                    child: Text_Widget(
+                                      text: value.notificationList.length.toString(),
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: whiteFFFF,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }
+                        )
+                      ],
+                    );
+                  }
+              ),
+              sizedBoxWT10,
+              IconButton(
+                  onPressed: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => Information_Screen(),
+                        ));
+                  },
+                  icon: const Icon(
+                    Icons.info_outline,
+                    color: blue3F9D,
+                    size: 28,
+                  )),
+
+
+              Consumer2<AuthProviderForSalesMan, SalesManProvider>(
+                builder: (context88, salesManAuthPro, salesManPro, child) {
+                  return FutureBuilder<String?>(
+                    future: salesManPro.salesmanSection(),
+                    builder: (context88, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Text('');
+                      } else if (snapshot.hasData) {
+                        return FutureBuilder<Map<String, dynamic>>(
+                          future: salesManPro.fetchSMSharedPrefs(),
+                          builder: (context, smSnapshot) {
+                            if (smSnapshot.connectionState == ConnectionState.waiting) {
+                              return const Text('');
+                            } else if (smSnapshot.hasData &&
+                                smSnapshot.data?["SM_phoneNumber"] != null) {
+                              return IconButton(
+                                onPressed: () async {
+                                  final smData = smSnapshot.data!;
+                                  salesManAuthPro.userAuthorizedForSalesMan(
+                                    smData["SM_phoneNumber"],
+                                    context,
+                                  );
+                                },
+                                icon: const Icon(
+                                  Icons.manage_accounts_rounded,
+                                  color: blue3F9D,
+                                  size: 28,
+                                ),
+                              );
+                            } else {
+                              return const Text('');
+                            }
+                          },
+                        );
+                      } else {
+                        return const Text('');
+                      }
+                    },
+                  );
+                },
+              ),
+
+            ],
           ),
           body: _pages[driverProvider.selectedIndex],
           bottomNavigationBar: Consumer2<ServiceAgreementProviderForSalesMan,DriverProvider>(
@@ -95,6 +328,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                   // onTap: driverProvider.setSelectedIndex,
                   onTap: (index){
                     value.fetchDriverDailyClosingStatus();
+                    value.fetchDriverStatus(userRouteId);
                     value.setSelectedIndex(index);
                     switch(index){
                       case 1:
@@ -105,7 +339,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                         DateTime day = DateTime.now();
                         DateTime firstDate = DateTime(day.year, day.month, day.day);
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                        value.fetchSharedToDriverPendingBuilding(firstDate,endDate,userRouteNumber);
+                        value.fetchSharedToDriverPendingBuilding(firstDate,endDate,userRouteNumber,userRegionId);
                         value.clearSharedDataCt();
 
                         break;
@@ -153,22 +387,44 @@ class NavBarScreen_Driver extends StatelessWidget {
                       label: 'Current Status',
                     ),
                     BottomNavigationBarItem(
-                      icon:
-                          Consumer<DriverProvider>(builder: (context1, value, child) {
-                        return Container(
-                          height: 29,
-                          width: 29,
-                          decoration: BoxDecoration(
-                              color: driverProvider.selectedIndex == 1
-                                  ? blue3F9D
-                                  : null,
-                              borderRadius: BorderRadius.circular(9)),
-                          child: Image.asset(
-                              color: driverProvider.selectedIndex == 1
-                                  ? whiteFFFF
-                                  : black0000,
-                              scale: 2.5,
-                              'assets/icons/stockTransfer_Icon.png'),
+                      icon: Consumer<DriverProvider>(builder: (context1, value, child) {
+                        int totalCount = (value.loadedOnlyList.length +
+                            value.unloadedOnlyList.length +
+                            value.loadedAndUnloadedList.length);
+                        return Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Container(
+                              height: 29,
+                              width: 29,
+                              decoration: BoxDecoration(
+                                color: driverProvider.selectedIndex == 1 ? blue3F9D : null,
+                                borderRadius: BorderRadius.circular(9),
+                              ),
+                              child: Image.asset(
+                                color: driverProvider.selectedIndex == 1 ? whiteFFFF : black0000,
+                                scale: 2.5,
+                                'assets/icons/stockTransfer_Icon.png',
+                              ),
+                            ),
+                            if (value.loadingList.isNotEmpty)
+                              Positioned(
+                                right: -5,
+                                top: -5,
+                                child: CircleAvatar(
+                                  radius: 10,
+                                  backgroundColor: red3B30,
+                                  child: Center(
+                                    child: Text_Widget(
+                                      text: totalCount.toString(),
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: whiteFFFF,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
                         );
                       }),
                       label: 'Stock Transfer',

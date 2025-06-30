@@ -697,6 +697,23 @@ class _RouteListWidgetState extends State<RouteListWidget> {
     filteredRoutesNotifier.dispose();
     super.dispose();
   }
+
+  String selectedStatus = 'All';
+
+  void filterRoutesByStatus(String status) {
+    if (status == 'All') {
+      filteredRoutesNotifier.value = List.from(allRoutes);
+    } else {
+      List<RouteModel> filteredRoutes = allRoutes.where((route) {
+        String routeStatus = routeStatusMap[route.routeNo] ?? '';
+        bool matches = routeStatus == status;
+        return matches;
+      }).toList();
+
+      filteredRoutesNotifier.value = List.from(filteredRoutes);
+    }
+  }
+
   Future<void> _loadData() async {
     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
     String? userRegion = widget.currentStaffDetails?.staffRegion;
@@ -705,10 +722,11 @@ class _RouteListWidgetState extends State<RouteListWidget> {
 
     if (userRegion != null) {
       final routes = await provider.getRouteNumbersByRegion(userRegion);
+      final uniqueRoutes = routes.toSet().toList();
       Map<String, int> counts = {'Pending': 0, 'Approval Pending': 0, 'Closed': 0};
       List<StreamSubscription> subscriptions = [];
 
-      for (var route in routes) {
+      for (var route in uniqueRoutes) {
         var subscription = provider.getRouteStatus(route.routeNo).listen((status) {
           if (mounted) {
             setState(() {
@@ -729,8 +747,8 @@ class _RouteListWidgetState extends State<RouteListWidget> {
 
       if (mounted) {
         setState(() {
-          allRoutes = routes;
-          filteredRoutesNotifier.value = routes;
+          allRoutes = uniqueRoutes;
+          filteredRoutesNotifier.value = uniqueRoutes;
           statusCounts = counts;
           isLoading = false;
           isStatusLoading = false;
@@ -916,6 +934,8 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                               Color.fromARGB(255, 5, 150, 253),
                               Color.fromARGB(255, 0, 127, 230),
                             ],
+                            onTap: () => filterRoutesByStatus("All"),
+                            statusType: "All",
                           ),
                           sizedBoxWT5,
                           _buildStatusContainer(
@@ -926,6 +946,8 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                               Color.fromARGB(255, 0, 207, 117),
                               Color.fromARGB(255, 0, 188, 94),
                             ],
+                            onTap: () => filterRoutesByStatus("Closed"),
+                            statusType: "Closed",
                           ),
                           sizedBoxWT5,
                           _buildStatusContainer(
@@ -936,6 +958,8 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                               Color.fromARGB(255, 255, 0, 0),
                               Color.fromARGB(255, 220, 0, 0),
                             ],
+                            onTap: () => filterRoutesByStatus("Pending"),
+                            statusType: "Pending",
                           ),
                           sizedBoxWT5,
                           _buildStatusContainer(
@@ -946,6 +970,8 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                               Color.fromARGB(255, 248, 186, 0),
                               Color.fromARGB(255, 246, 169, 0),
                             ],
+                            onTap: () => filterRoutesByStatus("Approval Pending"),
+                            statusType: "Approval Pending",
                           ),
                         ],
                       ),
@@ -1001,6 +1027,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
               ValueListenableBuilder<List<RouteModel>>(
                 valueListenable: filteredRoutesNotifier,
                 builder: (context, filteredRoutes, _) {
+                  // print("ValueListenableBuilder: Filtered Routes Count: ${filteredRoutes.length}");
                 return  filteredRoutes.isEmpty
                   ? Center(child: Text("No routes found")):
                    ListView.builder(
@@ -1116,6 +1143,8 @@ class SalesExecutiveList extends StatefulWidget {
 class _SalesExecutiveListState extends State<SalesExecutiveList> {
   final ValueNotifier<List<StaffDetailsClass>> filteredExecutivesNotifier = ValueNotifier([]);
   Map<String, String> executiveStatusMap = {};
+  List<StaffDetailsClass> allExecutives = [];
+  String selectedStatus = 'All';
   Map<String, int> statusCounts = {'Total': 0, 'Closed': 0, 'Pending': 0, 'Approval Pending': 0};
 
 
@@ -1124,7 +1153,31 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
     super.initState();
     _loadData();
   }
+  void filterExecutivesByStatus(String status) {
+    print('=== FILTER DEBUG ===');
+    print('Filter status: $status');
+    print('allExecutives length: ${allExecutives.length}');
+    print('executiveStatusMap: $executiveStatusMap');
 
+    if (status == 'All') {
+      filteredExecutivesNotifier.value = List.from(allExecutives);
+      print('Showing all executives: ${allExecutives.length}');
+    } else {
+      List<StaffDetailsClass> filteredExecutives = allExecutives.where((executive) {
+        String executiveStatus = executiveStatusMap[executive.staffName] ?? '';
+        bool matches = executiveStatus == status;
+        print('Executive: ${executive.staffName}, Status: $executiveStatus, Matches: $matches');
+        return matches;
+      }).toList();
+
+      filteredExecutivesNotifier.value = List.from(filteredExecutives);
+      print('Filtered executives count: ${filteredExecutives.length}');
+    }
+
+    setState(() {
+      selectedStatus = status;
+    });
+  }
   Future<void> _loadData() async {
     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
     String currentRegion = provider.currentStaffDetails?.staffRegion ?? '';
@@ -1141,19 +1194,24 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
           }
         });
       }
-      filteredExecutivesNotifier.value = regionExecutives;
+
+
+      setState(() {
+        allExecutives = regionExecutives;
+        filteredExecutivesNotifier.value = regionExecutives;
+        statusCounts = _getFilteredStatusCounts(filteredExecutivesNotifier.value);
+      });
     }
   }
-
   Map<String, int> _getFilteredStatusCounts(List<StaffDetailsClass> executives) {
     Map<String, int> statusCounts = {
-      'Total': executives.length,
+      'Total': allExecutives.length,
       'Closed': 0,
       'Pending': 0,
       'Approval Pending': 0,
     };
 
-    for (var executive in executives) {
+    for (var executive in allExecutives) {
       String status = executiveStatusMap[executive.staffName] ?? "";
       if (status == "Closed") {
         statusCounts['Closed'] = (statusCounts['Closed'] ?? 0) + 1;
@@ -1240,7 +1298,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
         String currentRegion = value.currentStaffDetails?.staffRegion ?? '';
         List<StaffDetailsClass> regionExecutives = value.regionSalesExecutives[currentRegion] ?? [];
 
-        if (pro.selectedTabIndex == 1 && pro.execsearchController.text.isEmpty) {
+        if (pro.selectedTabIndex == 1 && pro.execsearchController.text.isEmpty && selectedStatus == 'All') {
           filteredExecutivesNotifier.value = regionExecutives;
         }
 
@@ -1305,12 +1363,15 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                             children: [
                               _buildStatusContainer(
                                 context,
-                                value: filteredExecutivesNotifier.value.length,
+                                value: allExecutives.length,
                                 label: "Total Executive",
                                 colors: [
                                   Color.fromARGB(255, 5, 150, 253),
                                   Color.fromARGB(255, 0, 127, 230),
                                 ],
+
+                                onTap: () => filterExecutivesByStatus("All"),
+                                statusType: "All",
                               ),
                               sizedBoxWT5,
                               _buildStatusContainer(
@@ -1321,6 +1382,10 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                                   Color.fromARGB(255, 0, 207, 117),
                                   Color.fromARGB(255, 0, 188, 94),
                                 ],
+                                onTap: () {
+                                  print('Closed container clicked');
+                                  filterExecutivesByStatus("Closed");
+                                },
                               ),
                               sizedBoxWT5,
                               _buildStatusContainer(
@@ -1331,6 +1396,8 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                                   Color.fromARGB(255, 255, 0, 0),
                                   Color.fromARGB(255, 220, 0, 0),
                                 ],
+                                onTap: () => filterExecutivesByStatus("Pending"),
+                                statusType: "Pending",
                               ),
                               sizedBoxWT5,
                               _buildStatusContainer(
@@ -1341,6 +1408,8 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                                   Color.fromARGB(255, 248, 186, 0),
                                   Color.fromARGB(255, 246, 169, 0),
                                 ],
+                                onTap: () => filterExecutivesByStatus("Approval Pending"),
+                                statusType: "Approval Pending",
                               ),
                             ],
                           ),
@@ -1499,66 +1568,71 @@ Widget _buildStatusContainer(
   required int value,
   required String label,
   required List<Color> colors,
-}) {
+      required VoidCallback onTap,
+      String? statusType,
+    }) {
   return Expanded(
-    child: Container(
-      height: 66,
-      padding: EdgeInsets.symmetric(vertical: 1, horizontal: 0),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          ShaderMask(
-            shaderCallback: (bounds) => LinearGradient(
-              colors: colors,
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ).createShader(
-                Rect.fromLTWH(0.0, 0.0, bounds.width, bounds.height)),
-            blendMode: BlendMode.srcIn,
-            child: Text(
-              "$value",
-              style: TextStyle(
-                fontSize: 22, // Reduced size to avoid overflow
-                fontWeight: FontWeight.w900,
+    child: GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 66,
+        padding: EdgeInsets.symmetric(vertical: 1, horizontal: 0),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ShaderMask(
+              shaderCallback: (bounds) => LinearGradient(
+                colors: colors,
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ).createShader(
+                  Rect.fromLTWH(0.0, 0.0, bounds.width, bounds.height)),
+              blendMode: BlendMode.srcIn,
+              child: Text(
+                "$value",
+                style: TextStyle(
+                  fontSize: 22, // Reduced size to avoid overflow
+                  fontWeight: FontWeight.w900,
+                ),
               ),
             ),
-          ),
-          Container(
-            height: 0.5,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.white, Colors.grey[300]!,
-                  Colors.white // Light grayish-white
-                ],
-                stops: [0.0, 0.5, 1.0], // Color stops for equal distribution
-                begin: Alignment.topLeft, // Gradient starts here
-                end: Alignment.bottomRight, // Gradient ends here
+            Container(
+              height: 0.5,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.white, Colors.grey[300]!,
+                    Colors.white // Light grayish-white
+                  ],
+                  stops: [0.0, 0.5, 1.0], // Color stops for equal distribution
+                  begin: Alignment.topLeft, // Gradient starts here
+                  end: Alignment.bottomRight, // Gradient ends here
+                ),
               ),
             ),
-          ),
-          ShaderMask(
-            shaderCallback: (bounds) => LinearGradient(
-              colors: colors,
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ).createShader(
-                Rect.fromLTWH(0.0, 0.0, bounds.width, bounds.height)),
-            blendMode: BlendMode.srcIn,
-            child: Text(
-              textAlign: TextAlign.center,
-              label,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w500,
+            ShaderMask(
+              shaderCallback: (bounds) => LinearGradient(
+                colors: colors,
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ).createShader(
+                  Rect.fromLTWH(0.0, 0.0, bounds.width, bounds.height)),
+              blendMode: BlendMode.srcIn,
+              child: Text(
+                textAlign: TextAlign.center,
+                label,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );

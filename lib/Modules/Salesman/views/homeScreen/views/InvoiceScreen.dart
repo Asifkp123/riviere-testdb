@@ -203,21 +203,22 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                             ),
                                           ),
                                           sizedBoxHT5,
+
                                           Text(
                                             'Invoice No          : ${customerData.route}_$billId',
-                                            style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
+                                            style: const TextStyle(fontWeight: FontWeight.w500,fontSize: 10),
                                           ),
                                           Consumer<SalesManProvider>(
                                               builder: (context34,salesmanPro,child) {
                                               return Text(
                                                 'Payment Mode  : ${salesmanPro.selectedPaymentTypes.join(", ")}',
-                                                style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
+                                                style: const TextStyle(fontWeight: FontWeight.w500,fontSize: 10),
                                               );
                                             }
                                           ),
                                           Text(
                                             'Date & Time       : ${outputDateTimeInvoiceFormat.format(DateTime.now())}',
-                                            style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
+                                            style: const TextStyle(fontWeight: FontWeight.w500,fontSize: 10),
                                           ),
                                         ],
                                       );
@@ -287,6 +288,19 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                   ),
                                                 );
                                               }
+                                              /// coupons
+                                              // for (var item in salesManPro.couponsDataList.where((item) => item.isSelected)) {
+                                              //   tableItems.add(
+                                              //     SalesTableItem(
+                                              //       itemName: item.couponName,
+                                              //       saleType: "Sale",
+                                              //       price: item.couponPrice.toDouble(),
+                                              //       quantity:1,
+                                              //       amount:item.couponPrice.toDouble(),
+                                              //     ),
+                                              //   );
+                                              // }
+
                                               for (var item in salesManPro.getSelectedExtraAgreementItems()) {
                                                 tableItems.add(
                                                   SalesTableItem(
@@ -405,10 +419,10 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                 return const SizedBox.shrink();
                                               }
                                               return DataTable(
-                                                columnSpacing: 20,
-                                                horizontalMargin: 3,
+                                                columnSpacing: 13,
+                                                horizontalMargin: 2,
                                                 dataRowMinHeight: 7,
-                                                dataRowMaxHeight: 18,
+                                                dataRowMaxHeight: 20,
                                                 headingRowColor: MaterialStateColor.resolveWith(
                                                       (states) => whiteFFFF,
                                                 ),
@@ -480,7 +494,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                     DataCell(
                                                       Text(
                                                         item.itemName,
-                                                        textAlign: TextAlign.center,
+                                                        textAlign: TextAlign.start,
                                                         style: GoogleFonts.inter(
                                                           fontSize: 7.45,
                                                           color: Colors.black,
@@ -950,10 +964,10 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                 return const SizedBox.shrink();
                                               }
                                               return DataTable(
-                                                columnSpacing: 20,
-                                                horizontalMargin: 3,
+                                                columnSpacing: 13,
+                                                horizontalMargin: 2,
                                                 dataRowMinHeight: 7,
-                                                dataRowMaxHeight: 18,
+                                                dataRowMaxHeight: 20,
                                                 headingRowColor: MaterialStateColor.resolveWith(
                                                       (states) => whiteFFFF,
                                                 ),
@@ -1226,17 +1240,19 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                         String? region =   prefs.getString('region');
                         String? regionId = prefs.getString('regionId');
                         String? jobRole = prefs.getString('job_role');
+                        List<String>? routeId = prefs.getStringList('routeId');
 
                         if(fromWhere=="DRIVER"||(userDesignation=="Driver"&&fromWhere=="PHONE_ORDER")){
                           DateTime day = DateTime.now();
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                          driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,route!);
-                          pushAndRemoveUntil(NavBarScreen_Driver(userId: userId!, userName: userName!, userPhone: phoneNumber!, userRouteNumber: route, userRegionId: regionId!, userRegion: region!, userDesignation:jobRole!,), context);
+                          driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,route!,regionId!);
+                          pushAndRemoveUntil(NavBarScreen_Driver(userId: userId!, userName: userName!, userPhone: phoneNumber!, userRouteNumber: route, userRegionId: regionId!, userRegion: region!, userDesignation:jobRole!, userRouteId: routeId!.first,), context);
                         }else if(fromWhere=="SALES_EXECUTIVE"||(userDesignation=="Sales Executive"&&fromWhere=="PHONE_ORDER")){
                           pushAndRemoveUntil(BottomNavigation(userId: userId!, userName: userName!, userPhone: phoneNumber!, region: region!, regionId: regionId!,), context);
                         } else{
-                          pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userId!, userName: userName!, userPhone: phoneNumber!, region:region!, regionId: regionId!, route: route!, userDesignation: jobRole!,), context);
+                          pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userId!, userName: userName!, userPhone: phoneNumber!, region:region!,
+                            regionId: regionId!, route: route!, userDesignation: jobRole!, routeId: routeId!.first,), context);
                         }
                       },
                     );
@@ -1624,10 +1640,10 @@ class ServiceAgreementContainer extends StatelessWidget {
                       return const SizedBox.shrink();
                     }
                     return DataTable(
-                      columnSpacing: 20,
-                      horizontalMargin: 3,
+                      columnSpacing: 13,
+                      horizontalMargin: 2,
                       dataRowMinHeight: 7,
-                      dataRowMaxHeight: 18,
+                      dataRowMaxHeight: 20,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(5),
                         border: Border.all(color: Colors.grey.shade200)

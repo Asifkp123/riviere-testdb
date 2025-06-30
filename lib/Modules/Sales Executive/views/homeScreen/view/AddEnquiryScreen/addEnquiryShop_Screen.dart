@@ -56,6 +56,9 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               return TextFormField_Widget(
                 controller:provider.enquiryCustomerNameCt,
                 showMandatoryIcon: true,
+                inputFormatters: [
+                  CapitalizeFirstLetterFormatter(),
+                ],
                 title: "Shop Name",
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -255,7 +258,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   CheckboxListTile(
                     title: const Text('Same as Mobile Number '),
                     value: provider.isSameAsMobile,
-                    onChanged: (value) => provider.toggleSameAsMobileNumber(value ?? false),
+                    onChanged: (value) => provider.toggleSameAsMobileNumber(value!),
                   ),
                   TextFormField_Widget(
                     controller: provider.enquiryCustomerWhatsappCt,
@@ -287,14 +290,14 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   showMandatoryIcon: false,
                   title: "Email",
                   keyboardType: TextInputType.emailAddress,
-                  validator: (value) {
-                    // if (value == null || value.isEmpty) {
-                    //   return 'Please enter your email';
-                    // } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                    //   return 'Please enter a valid email';
-                    // }
-                    return null;
-                  },
+                    validator: (value) {
+                      if (value != null && value.isNotEmpty) {
+                        if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                          return 'Please enter a valid email';
+                        }
+                      }
+                      return null;
+                    }
                 );
               }
           ),
@@ -418,7 +421,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                       child: TextFormField2_Widget(
                         controller: provider.enquiryCustomerBuildingNumberCt,
                         showMandatoryIcon: true,
-                        readOnly: true,
+                        readOnly: provider.enquiryCustomerBuildingNumberCt.text.isNotEmpty?true:false,
                         title: "Building Number",
                         inputFormatters: [ LengthLimitingTextInputFormatter(10),],
                         validator: (value) {
@@ -467,6 +470,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                     Expanded(
                       child: TextFormField2_Widget(
                         controller:value3.enquiryCustomerFloorCt,
+                        textCapitalization:  TextCapitalization.characters,
                         showMandatoryIcon: true,
                         inputFormatters: [ LengthLimitingTextInputFormatter(5),],
                         title: "Floor",
@@ -483,6 +487,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                         padding: const EdgeInsets.only(left: 15.0,),
                         child: TextFormField2_Widget(
                           controller: value3.enquiryCustomerRoomNumberCt,
+                          textCapitalization:  TextCapitalization.characters,
                           showMandatoryIcon: false,
                           title: "Room Number",
                           inputFormatters: [ LengthLimitingTextInputFormatter(5),],
@@ -1078,6 +1083,16 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                 }
 
                               }
+                              else {
+                                // Show snackbar if any field is invalid
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Please fill all required fields'),
+                                    behavior: SnackBarBehavior.floating,
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              }
                             }
                         ),
                       );
@@ -1137,6 +1152,16 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                    }
                                  }
                                 }
+                                else {
+                                  // Show snackbar if any field is invalid
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Please fill all required fields'),
+                                      behavior: SnackBarBehavior.floating,
+                                      backgroundColor: Colors.red,
+                                    ),
+                                  );
+                                }
                               }
                               )),
                       sizedBoxWT10,
@@ -1148,12 +1173,12 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                             if (formKey.currentState!.validate()) {
                               value3.continueEnquiryOff();
                               salesmanPro.notifySubmitButton(false);
-                              value3.clearSalesDetailsControllers();
+                              value3.clearSalesDetailsControllers(context);
                               if (loginUserType == "SALESMAN") {
                                 if (value3.selectedCustomerCategory.isNotEmpty) {
                                   final prefs = await SharedPreferences.getInstance();
                                   List<String>? staffRouteId = prefs.getStringList('routeId');
-                                  value3.checkStockAvailable(staffRouteId!.join()!);
+                                  value3.checkStockAvailable(staffRouteId!.first);
                                   String key;
                                   String customerId;
                                   if(fromWhere=="NEW"){
@@ -1193,6 +1218,16 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                 }
                               }
 
+                            }
+                            else {
+                              // Show snackbar if any field is invalid
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Please fill all required fields'),
+                                  behavior: SnackBarBehavior.floating,
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
                             }
                           },
                         ),

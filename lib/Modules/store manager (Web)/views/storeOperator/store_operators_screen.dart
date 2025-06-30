@@ -65,55 +65,55 @@ class StoreOperatorsScreen extends StatelessWidget {
                 const SizedBox(
                   height: 20,
                 ),
-                Row(
-                  children: [
-                    const CircleAvatar(
-                      radius: 8,
-                      backgroundColor: blueF3FF,
-                    ),
-                    const SizedBox(
-                      width: 2,
-                    ),
-                    Text_Widget(
-                      text: 'Total',
-                      fontSize: font12,
-                      fontweight: FontWeight.w500,
-                      color: grey5454,
-                    ),
-                    const SizedBox(
-                      width: 10,
-                    ),
-                    const CircleAvatar(
-                      radius: 8,
-                      backgroundColor: greenC759,
-                    ),
-                    const SizedBox(
-                      width: 2,
-                    ),
-                    Text_Widget(
-                      text: 'Closed',
-                      fontSize: font12,
-                      fontweight: FontWeight.w500,
-                      color: grey5454,
-                    ),
-                    const SizedBox(
-                      width: 10,
-                    ),
-                    const CircleAvatar(
-                      radius: 8,
-                      backgroundColor: orange9500,
-                    ),
-                    const SizedBox(
-                      width: 2,
-                    ),
-                    Text_Widget(
-                      text: 'Pending',
-                      fontSize: font12,
-                      fontweight: FontWeight.w500,
-                      color: grey5454,
-                    ),
-                  ],
-                ),
+                // Row(
+                //   children: [
+                //     const CircleAvatar(
+                //       radius: 8,
+                //       backgroundColor: blueF3FF,
+                //     ),
+                //     const SizedBox(
+                //       width: 2,
+                //     ),
+                //     Text_Widget(
+                //       text: 'Total',
+                //       fontSize: font12,
+                //       fontweight: FontWeight.w500,
+                //       color: grey5454,
+                //     ),
+                //     const SizedBox(
+                //       width: 10,
+                //     ),
+                //     const CircleAvatar(
+                //       radius: 8,
+                //       backgroundColor: greenC759,
+                //     ),
+                //     const SizedBox(
+                //       width: 2,
+                //     ),
+                //     Text_Widget(
+                //       text: 'Closed',
+                //       fontSize: font12,
+                //       fontweight: FontWeight.w500,
+                //       color: grey5454,
+                //     ),
+                //     const SizedBox(
+                //       width: 10,
+                //     ),
+                //     const CircleAvatar(
+                //       radius: 8,
+                //       backgroundColor: orange9500,
+                //     ),
+                //     const SizedBox(
+                //       width: 2,
+                //     ),
+                //     Text_Widget(
+                //       text: 'Pending',
+                //       fontSize: font12,
+                //       fontweight: FontWeight.w500,
+                //       color: grey5454,
+                //     ),
+                //   ],
+                // ),
                 const SizedBox(
                   height: 20,
                 ),
@@ -156,7 +156,7 @@ class StoreOperatorsScreen extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _buildProfileImage(operator.staffImage),
+            // _buildProfileImage(operator.staffImage),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -208,62 +208,62 @@ class StoreOperatorsScreen extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: blue3F9D),
-                  ),
-                  child: const Icon(
-                    Icons.edit,
-                    color: blue3F9D,
-                    size: 17,
-                  ),
-                ),
+                // Container(
+                //   padding:
+                //       const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                //   decoration: BoxDecoration(
+                //     shape: BoxShape.circle,
+                //     border: Border.all(color: blue3F9D),
+                //   ),
+                //   child: const Icon(
+                //     Icons.edit,
+                //     color: blue3F9D,
+                //     size: 17,
+                //   ),
+                // ),
                 const SizedBox(height: 20),
                 Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 5, vertical: 5),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(5),
-                        color: blueF3FF,
-                      ),
-                      child: const Text_Widget(
-                        text: '20',
-                        fontSize: 14,
-                      ),
-                    ),
+                    // Container(
+                    //   padding: const EdgeInsets.symmetric(
+                    //       horizontal: 5, vertical: 5),
+                    //   decoration: BoxDecoration(
+                    //     borderRadius: BorderRadius.circular(5),
+                    //     color: blueF3FF,
+                    //   ),
+                    //   child: const Text_Widget(
+                    //     text: '20',
+                    //     fontSize: 14,
+                    //   ),
+                    // ),
                     const SizedBox(width: 5),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 5),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(5),
-                        color: greenC759,
-                      ),
-                      child: const Text_Widget(
-                        text: '18',
-                        fontSize: 14,
-                        color: whiteFFFF,
-                      ),
-                    ),
+                    // Container(
+                    //   padding: const EdgeInsets.symmetric(
+                    //       horizontal: 6, vertical: 5),
+                    //   decoration: BoxDecoration(
+                    //     borderRadius: BorderRadius.circular(5),
+                    //     color: greenC759,
+                    //   ),
+                    //   child: const Text_Widget(
+                    //     text: '18',
+                    //     fontSize: 14,
+                    //     color: whiteFFFF,
+                    //   ),
+                    // ),
                     const SizedBox(width: 5),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 5),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(5),
-                        color: orange9500,
-                      ),
-                      child: const Text_Widget(
-                        text: '2',
-                        fontSize: 14,
-                        color: whiteFFFF,
-                      ),
-                    ),
+                    // Container(
+                    //   padding: const EdgeInsets.symmetric(
+                    //       horizontal: 8, vertical: 5),
+                    //   decoration: BoxDecoration(
+                    //     borderRadius: BorderRadius.circular(5),
+                    //     color: orange9500,
+                    //   ),
+                    //   child: const Text_Widget(
+                    //     text: '2',
+                    //     fontSize: 14,
+                    //     color: whiteFFFF,
+                    //   ),
+                    // ),
                   ],
                 ),
               ],
@@ -274,7 +274,7 @@ class StoreOperatorsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildProfileImage(String imageUrl) {
+  Widget _buildProfileImage(StaffDetailsClass staff) {
     return Container(
       height: 100,
       width: 100,
@@ -282,10 +282,8 @@ class StoreOperatorsScreen extends StatelessWidget {
         color: const Color(0xff26008ED0),
         borderRadius: BorderRadius.circular(12),
         image: DecorationImage(
-          image: imageUrl.isNotEmpty
-              ? NetworkImage(
-                      "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${imageUrl}")
-                  as ImageProvider
+          image: staff.settingsimage != null
+              ? staff.settingsimage!
               : const AssetImage("assets/images/personimg.png"),
           fit: BoxFit.cover,
         ),

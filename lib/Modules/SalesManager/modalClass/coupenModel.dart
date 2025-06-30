@@ -4,7 +4,7 @@ class CouponModel {
   final double price;
   final String symbol;
   final double offerPrice;
-  final String offer;
+  final double offer;
   final String region;
   final String offerPercentage;
    bool? isSelected;
@@ -28,10 +28,9 @@ class CouponModel {
       price: (json['PRICE']??0).toDouble(),
       symbol: json['SYMBOL']??"-",
       offerPrice: (json['OFFER_PRICE']??0).toDouble(),
-      offer: json['OFFER']??"-",
+      offer: (json['OFFER']??0).toDouble(),
       region: json['REGION']??"-",
-      offerPercentage: json['OFFER_PERCENTAGE']??"-",
-
+      offerPercentage: json['OFFER_PERCENTAGE']?.toString() ?? "-",
     );
   }
 

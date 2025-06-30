@@ -17,10 +17,30 @@ import 'loadMoreForPendingTask.dart';
 
 
 
-class PendingTaskOnvacations extends StatelessWidget {
+class PendingTaskOnvacations extends StatefulWidget {
   PendingTaskOnvacations({super.key});
+
+  @override
+  State<PendingTaskOnvacations> createState() => _PendingTaskOnvacationsState();
+}
+
+class _PendingTaskOnvacationsState extends State<PendingTaskOnvacations> {
   final selectedRouteNotifier = ValueNotifier<String?>(null);
+
   ScrollController verticalScrollCT= ScrollController();
+
+
+
+  @override
+  void initState() {
+    super.initState();
+    // Fetch pending tasks after the first frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<PendingTasksProvider>(context, listen: false)
+          .fetchInitalPendingTasks("MARK VACATION",context);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
 
@@ -631,8 +651,8 @@ class PendingTaskOnvacations extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-      
-      
+
+
                                         SizedBox(
                                           width: width / 9,
                                           child: Text(
@@ -768,97 +788,137 @@ class PendingTaskOnvacations extends StatelessWidget {
                                         scrollDirection: Axis.vertical,
                                         child: Consumer2<PendingTasksProvider,CustomerCareWebMainProvider>
                                           (builder: (context, tValue,pValue, _) {
-                                          return Table(
-                                            columnWidths: {
-                                              0: FixedColumnWidth(width / 19),
-                                              1: FixedColumnWidth(width / 10),
-                                              2: FixedColumnWidth(width / 10),
-                                              3: FixedColumnWidth(width / 9),
-                                              4: FixedColumnWidth(width / 7),
-                                              5: FixedColumnWidth(width / 7),
-                                              6: FixedColumnWidth(width / 9),
-                                              7: FixedColumnWidth(width / 9),
-                                              8: FixedColumnWidth(width / 9.5),
-                                              9: FixedColumnWidth(width/9.5),
-                                              10:FixedColumnWidth(width/9),
-                                              11:FixedColumnWidth(width/9),
-                                              12:FixedColumnWidth(width/9),
-                                              13:FixedColumnWidth(width/9),
-                                              14:FixedColumnWidth(width/9),
-                                              15:FixedColumnWidth(width/9),
-                                              16:FixedColumnWidth(width/10),
-                                            },
-                                            children:List.generate(tValue.pendingTaskList.length, (index) {
-                                              var activity=tValue.pendingTaskList[index];
-                                              Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-                                              return TableRow(
-                                                decoration: BoxDecoration(
-                                                  color: colorRow,
-                                                ),
+
+
+                                          if (tValue.isLoadingFetchpendingTask) {
+                                            return Container(
+                                              height: height / 2,
+                                              width: width,
+                                              alignment: Alignment.center,
+                                              child: const Column(
+                                                mainAxisAlignment: MainAxisAlignment.center,
                                                 children: [
-      
-                                                  tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
-                                                  tableCellText(activity.customerRegion, width, height),
-                                                  tableCellText(activity.customerRoute, width, height),
-                                                  tableCellText(activity.agentName, width, height),
-                                                  tableCellText(activity.customerCategory, width, height),
-                                                  tableCellText(activity.customerName, width, height),
-                                                  tableCellText(activity.customerId, width, height),
-                                                  tableCellText("+ ${activity.customerPhoneNumber}", width, height),
-                                                  tableCellText(activity.deliveryDay, width, height),
-                                                  tableCellText(activity.date, width, height),
-                                                  tableCellText(activity.time, width, height),
-                                                  tableCellText(activity.vacationFromDate, width, height),
-                                                  tableCellText(activity.vacationToDate, width, height),
-                                                  tableCellText(activity.customerNextDeliveryDate, width, height),
-                                                  tableCellText(activity.assignedTo, width, height),
-                                                  tableCellText(activity.customerMessage, width, height),
-      
-                                                  TableCell(
-                                                    child: InkWell(
-                                                      onTap: () {
-                                                        pValue.setVacationDates(fromDate:  activity.vacationFromDate,
-                                                        toDate: activity.vacationToDate,
-                                                          nextDeliveryDate: activity.customerNextDeliveryDate,
-                                                          customerMessage: activity.customerMessage,
-                                                        );
-                                                        pValue.initialiseMarkVacation(
-                                                          context: context,
-                                                          customerId: activity.customerId,
-                                                          isEdit: true,
-                                                          docId: activity.id, // Assuming docId is available in activity
-                                                          vacationFromDate: activity.vacationFromDate,
-                                                          vacationToDate: activity.vacationToDate,
-                                                          customerNextDeliveryDate: activity.customerNextDeliveryDate,
-                                                          customerMessage: activity.customerMessage,
-                                                        );
-                                                      },
-                                                      child: Container(
-                                                        alignment: Alignment.centerLeft,
-                                                        height: height / 15,
+                                                  Center(
+                                                    child: CircularProgressIndicator(color: Colors.blue,),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          }
+                                          else if (tValue.pendingTaskList.isEmpty) {
+                                            return Container(
+                                              height: height / 2,
+                                              width: width,
+                                              alignment: Alignment.center,
+                                              child: Column(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Text(
+                                                    "No records found",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black54,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 80,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          } else {
+                                            return Table(
+                                              columnWidths: {
+                                                0: FixedColumnWidth(width / 19),
+                                                1: FixedColumnWidth(width / 10),
+                                                2: FixedColumnWidth(width / 10),
+                                                3: FixedColumnWidth(width / 9),
+                                                4: FixedColumnWidth(width / 7),
+                                                5: FixedColumnWidth(width / 7),
+                                                6: FixedColumnWidth(width / 9),
+                                                7: FixedColumnWidth(width / 9),
+                                                8: FixedColumnWidth(width / 9.5),
+                                                9: FixedColumnWidth(width/9.5),
+                                                10:FixedColumnWidth(width/9),
+                                                11:FixedColumnWidth(width/9),
+                                                12:FixedColumnWidth(width/9),
+                                                13:FixedColumnWidth(width/9),
+                                                14:FixedColumnWidth(width/9),
+                                                15:FixedColumnWidth(width/9),
+                                                16:FixedColumnWidth(width/10),
+                                              },
+                                              children:List.generate(tValue.pendingTaskList.length, (index) {
+                                                var activity=tValue.pendingTaskList[index];
+                                                Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+                                                return TableRow(
+                                                  decoration: BoxDecoration(
+                                                    color: colorRow,
+                                                  ),
+                                                  children: [
+
+                                                    tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
+                                                    tableCellText(activity.customerRegion, width, height),
+                                                    tableCellText(activity.customerRoute, width, height),
+                                                    tableCellText(activity.agentName, width, height),
+                                                    tableCellText(activity.customerCategory, width, height),
+                                                    tableCellText(activity.customerName, width, height),
+                                                    tableCellText(activity.customerId, width, height),
+                                                    tableCellText("${activity.customerPhoneNumber[0]}", width, height),
+                                                    tableCellText(activity.deliveryDay, width, height),
+                                                    tableCellText(activity.date, width, height),
+                                                    tableCellText(activity.time, width, height),
+                                                    tableCellText(activity.vacationFromDate, width, height),
+                                                    tableCellText(activity.vacationToDate, width, height),
+                                                    tableCellText(activity.customerNextDeliveryDate, width, height),
+                                                    tableCellText(activity.assignedTo, width, height),
+                                                    tableCellText(activity.customerMessage, width, height),
+
+                                                    TableCell(
+                                                      child: InkWell(
+                                                        onTap: () {
+                                                          pValue.setVacationDates(fromDate:  activity.vacationFromDate,
+                                                            toDate: activity.vacationToDate,
+                                                            nextDeliveryDate: activity.customerNextDeliveryDate,
+                                                            customerMessage: activity.customerMessage,
+                                                          );
+                                                          pValue.initialiseMarkVacation(
+                                                            context: context,
+                                                            customerId: activity.customerId,
+                                                            isEdit: true,
+                                                            docId: activity.id, // Assuming docId is available in activity
+                                                            vacationFromDate: activity.vacationFromDate,
+                                                            vacationToDate: activity.vacationToDate,
+                                                            customerNextDeliveryDate: activity.customerNextDeliveryDate,
+                                                            customerMessage: activity.customerMessage,
+                                                          );
+                                                        },
                                                         child: Container(
-                                                          width: width / 18,
-                                                          height: height / 26,
-                                                          decoration: BoxDecoration(
-                                                            color: Colors.blueAccent,
-                                                            borderRadius: BorderRadius.circular(8),
-                                                          ),
-                                                          child: Center(
-                                                            child: Text_Widget(
-                                                              text: "Edit",
-                                                              fontSize: width / 135,
-                                                              color: Colors.white,
+                                                          alignment: Alignment.centerLeft,
+                                                          height: height / 15,
+                                                          child: Container(
+                                                            width: width / 18,
+                                                            height: height / 26,
+                                                            decoration: BoxDecoration(
+                                                              color: Colors.blueAccent,
+                                                              borderRadius: BorderRadius.circular(8),
+                                                            ),
+                                                            child: Center(
+                                                              child: Text_Widget(
+                                                                text: "Edit",
+                                                                fontSize: width / 135,
+                                                                color: Colors.white,
+                                                              ),
                                                             ),
                                                           ),
                                                         ),
                                                       ),
-                                                    ),
-                                                  ),                                              ],
-                                              );
-                                            }),
-      
-                                          );
-      
+                                                    ),                                              ],
+                                                );
+                                              }),
+
+                                            );
+                                          }
+
+
+
                                         })),
                                   ),
                                 ],
@@ -868,7 +928,7 @@ class PendingTaskOnvacations extends StatelessWidget {
                       ),
                     ),
                     PaginationForPendingTaskWidget(callType: "MARK VACATION")
-      
+
                   ],
                 ),
               ),
@@ -895,5 +955,4 @@ class PendingTaskOnvacations extends StatelessWidget {
       ),
     );
   }
-
 }

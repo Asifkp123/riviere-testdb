@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottomNavigation_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -257,32 +258,7 @@ class TransferpreviewScreen extends StatelessWidget {
                                     )
                                   ],
                                 ),
-                                Row(
-                                  children: [
-                                    CircleAvatar(
-                                      radius: 8,
-                                      backgroundColor: grey7C7C,
-                                    ),
-                                    sizedBoxWT10,
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text_Widget(
-                                          text: "0",
-                                          color: violet3F9D,
-                                          fontSize: font14,
-                                          fontweight: wt600,
-                                        ),
-                                        Text_Widget(
-                                          text: "Damaged",
-                                          color: grey5454,
-                                          fontSize: font12,
-                                          fontweight: wt400,
-                                        ),
-                                      ],
-                                    )
-                                  ],
-                                ),
+
                                 Row(
                                   children: [
                                     CircleAvatar(
@@ -305,6 +281,32 @@ class TransferpreviewScreen extends StatelessWidget {
 
                                         Text_Widget(
                                           text: "Empty",
+                                          color: grey5454,
+                                          fontSize: font12,
+                                          fontweight: wt400,
+                                        ),
+                                      ],
+                                    )
+                                  ],
+                                ),
+                                Row(
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 8,
+                                      backgroundColor: grey7C7C,
+                                    ),
+                                    sizedBoxWT10,
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text_Widget(
+                                          text: "0",
+                                          color: violet3F9D,
+                                          fontSize: font14,
+                                          fontweight: wt600,
+                                        ),
+                                        Text_Widget(
+                                          text: "Damaged",
                                           color: grey5454,
                                           fontSize: font12,
                                           fontweight: wt400,
@@ -375,9 +377,20 @@ class TransferpreviewScreen extends StatelessWidget {
                                             ],
                                             color: whiteFFFF,
                                           ),
-                                          child: Image.asset(
-                                              "assets/petBottles/petBottle.png",
-                                              scale: 3),
+                                          child: petBottle['productImage'] != null &&
+                                              petBottle['productImage'].isNotEmpty
+                                              ? Image.network(
+                                            petBottle['productImage'],
+                                            scale: 3,
+                                            errorBuilder: (context, error, stackTrace) => Image.asset(
+                                              'assets/petBottles/petBottle.png',
+                                              scale: 3,
+                                            ),
+                                          )
+                                              : Image.asset(
+                                            'assets/petBottles/petBottle.png',
+                                            scale: 3,
+                                          ),
                                         ),
                                         Text_Widget(
                                           text: petBottle['productName'] ??
@@ -450,9 +463,20 @@ class TransferpreviewScreen extends StatelessWidget {
                                             ],
                                             color: whiteFFFF,
                                           ),
-                                          child: Image.asset(
-                                              "assets/petBottles/petBottle.png",
-                                              scale: 3),
+                                          child: accessories['productImage'] != null &&
+                                              accessories['productImage'].isNotEmpty
+                                              ? Image.network(
+                                            accessories['productImage'],
+                                            scale: 3,
+                                            errorBuilder: (context, error, stackTrace) => Image.asset(
+                                              'assets/icons/package-received.png',
+                                              scale: 3,
+                                            ),
+                                          )
+                                              : Image.asset(
+                                            'assets/icons/package-received.png',
+                                            scale: 3,
+                                          ),
                                         ),
                                         Text_Widget(
                                           text: accessories['productName'] ??
@@ -522,8 +546,18 @@ class TransferpreviewScreen extends StatelessWidget {
                                         ],
                                         color: whiteFFFF,
                                       ),
-                                      child: Image.asset(
-                                        "assets/petBottles/petBottle.png",
+                                      child: other['productImage'] != null &&
+                                          other['productImage'].isNotEmpty
+                                          ? Image.network(
+                                        other['productImage'],
+                                        scale: 3,
+                                        errorBuilder: (context, error, stackTrace) => Image.asset(
+                                          'assets/icons/package-received.png',
+                                          scale: 3,
+                                        ),
+                                      )
+                                          : Image.asset(
+                                        'assets/icons/package-received.png',
                                         scale: 3,
                                       ),
                                     ),
@@ -862,6 +896,10 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                         },
                         child: InkWell(
                           onTap: () async {
+                            final prefs = await SharedPreferences.getInstance();
+                            String? userId = prefs.getString('userId');
+                            String? userName = prefs.getString('userName');
+                            String? regionId = prefs.getString('regionId');
                             // Show loading indicator
                             showDialog(
                               context: context,
@@ -886,9 +924,10 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                             callNextReplacement(
                                 BottomNavigation(
                                   userPhone: '',
-                                  userId: '',
-                                  userName: '',
-                                 region: '',regionId: '',
+                                  userId: userId??"",
+                                  userName:userName??"",
+                                   region: '',
+                                  regionId: regionId??'',
                                 ),
                                 context
                             );

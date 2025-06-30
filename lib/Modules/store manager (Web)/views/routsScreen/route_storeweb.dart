@@ -556,7 +556,10 @@ class RouteListManager extends StatelessWidget {
                 ValueListenableBuilder<List<StockTransferClass>>(
                     valueListenable: filteredListNotifier,
                     builder: (context, filteredList, child) {
-                      return ListView.builder(
+                      return value3.isClickedLoading
+                          ? const Center(child: CircularProgressIndicator()) // Show indicator
+                          :
+                       ListView.builder(
                         shrinkWrap: true,
                         itemCount: filteredList.length,
                       physics: const NeverScrollableScrollPhysics(),
@@ -598,7 +601,7 @@ class RouteListManager extends StatelessWidget {
                                   if (status == "Closed") {
                                     provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: item.routeNumber??'');
                                     provider.fetchDailyFinalProductsDetailsStoreManager(routeNumber: item.routeNumber??'');
-                                    value2.showDailyClosingPage(regionId: regionId,route: item.routeNumber ?? "");
+                                    value2.showDailyClosingPageSecond(regionId: regionId,route: item.routeNumber ?? "");
                                   } else {
                                     value2.showRouteBottleStoreWebScreen(routeNumber: item.routeNumber ?? "");
                                   }
@@ -1130,7 +1133,10 @@ class ExecutiveListManager extends StatelessWidget {
                   ValueListenableBuilder<List<StockTransferClass>>(
                       valueListenable: filteredListNotifier,
                       builder: (context, filteredList, child) {
-                      return ListView.builder(
+                        return value3.isClickedLoading
+                            ? const Center(child: CircularProgressIndicator()) // Show indicator
+                            :
+                       ListView.builder(
                         shrinkWrap: true,
                         itemCount: filteredList.length,
                         physics: const NeverScrollableScrollPhysics(),
@@ -1153,7 +1159,7 @@ class ExecutiveListManager extends StatelessWidget {
                                 if (status == "Closed") {
                                   provider.fetchDailyFinalClosingCountsExecutive(executive: executiveName,routeNumber: '');
                                   provider.fetchDailyFinalProductsDetailsExecutive(executive: executiveName,);
-                                  value2.showDailyClosingPage(executiveName:executiveName ,regionId: regionId,executive: true);
+                                  value2.showDailyClosingPageSecond(executiveName:executiveName ,regionId: regionId,executive: true);
                                 } else {
                                   value2.showRouteBottleStoreWebScreen(executive: true,executiveName: executiveName);
                                 }

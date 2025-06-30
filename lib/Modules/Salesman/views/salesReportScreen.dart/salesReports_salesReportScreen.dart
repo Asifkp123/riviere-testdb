@@ -175,21 +175,22 @@ class SalesReportForSalesMan extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
-                                          text: "Customer Type", fontSize: font11),
+                                          text: "Customer Name", fontSize: font11),
                                       Container(
                                         padding:
                                         const EdgeInsets.symmetric(horizontal: 6),
                                         margin: const EdgeInsets.symmetric(horizontal: 5),
                                         constraints:
-                                        BoxConstraints(maxWidth: width / 1.6),
+                                        BoxConstraints(maxWidth: width /2.9),
                                         decoration: BoxDecoration(
                                           color: greyF3F3,
                                           borderRadius: BorderRadius.circular(16),
                                         ),
                                         child: Text_Widget(
-                                          text: item.customerType,
+                                          text: item.customerName,
                                           fontSize: font11,
                                           color: blue3F9D,
                                         ),
@@ -197,34 +198,43 @@ class SalesReportForSalesMan extends StatelessWidget {
                                     ],
                                   ),
                                   if (!item.isExpandedList)
-                                  Text_Widget(
-                                    text: "${item.totalAmount} AED", fontSize: font12,fontweight: FontWeight.w600,),
+                                    Text_Widget(
+                                      text: "${item.totalAmount} AED", fontSize: font12,fontweight: FontWeight.w600,),
 
                                 ],
                               ),
                               Padding(
                                 padding: const EdgeInsets.only(top: 6),
                                 child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text_Widget(
-                                        text: "Bottle count", fontSize: font11),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 6),
-                                      margin: const EdgeInsets.symmetric(
-                                          horizontal: 5),
-                                      constraints:
-                                      BoxConstraints(maxWidth: width / 1.6),
-                                      decoration: BoxDecoration(
-                                        color: greyF3F3,
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                      child: Text_Widget(
-                                        text:item.bottleCount.toString(),
-                                        fontSize: font11,
-                                        color: blue3F9D,
-                                      ),
-                                    )
+                                    Row(
+                                      children: [
+                                        Text_Widget(
+                                            text: "Bottle count", fontSize: font11),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 8),
+                                          margin: const EdgeInsets.symmetric(
+                                              horizontal: 5),
+                                          constraints:
+                                          BoxConstraints(maxWidth: width / 1.6),
+                                          decoration: BoxDecoration(
+                                            color: greyF3F3,
+                                            borderRadius: BorderRadius.circular(16),
+                                          ),
+                                          child: Text_Widget(
+                                            text:item.bottleCount.toString(),
+                                            fontSize: font12,fontweight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    // if (!item.isExpandedList)
+                                    //   Text_Widget(
+                                    //     text: outputDateTimeFormat.format(item.saleDate),
+                                    //     fontSize: font11,fontweight: FontWeight.w500,color: Colors.grey,),
+
                                   ],
                                 ),
                               ),
@@ -265,21 +275,18 @@ class SalesReportForSalesMan extends StatelessWidget {
                                       child: Row(
                                         children: [
                                           Text_Widget(
-                                              text: "Customer Name",
-                                              fontSize: font11),
+                                              text: "Building Name", fontSize: font11),
                                           Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 6),
-                                            margin: const EdgeInsets.symmetric(
-                                                horizontal: 5),
+                                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                                            margin: const EdgeInsets.only(left: 5),
                                             constraints:
-                                            BoxConstraints(maxWidth: width / 1.6),
+                                            BoxConstraints(maxWidth: width / 1.75),
                                             decoration: BoxDecoration(
                                               color: greyF3F3,
                                               borderRadius: BorderRadius.circular(16),
                                             ),
                                             child: Text_Widget(
-                                              text: item.customerName,
+                                              text: item.buildingName,
                                               fontSize: font11,
                                               color: blue3F9D,
                                             ),
@@ -319,18 +326,21 @@ class SalesReportForSalesMan extends StatelessWidget {
                                       child: Row(
                                         children: [
                                           Text_Widget(
-                                              text: "Building Name", fontSize: font11),
+                                              text: "Customer Type",
+                                              fontSize: font11),
                                           Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                                            margin: const EdgeInsets.only(left: 5),
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 6),
+                                            margin: const EdgeInsets.symmetric(
+                                                horizontal: 5),
                                             constraints:
-                                            BoxConstraints(maxWidth: width / 1.75),
+                                            BoxConstraints(maxWidth: width / 1.6),
                                             decoration: BoxDecoration(
                                               color: greyF3F3,
                                               borderRadius: BorderRadius.circular(16),
                                             ),
                                             child: Text_Widget(
-                                              text: item.buildingName,
+                                              text: item.customerType,
                                               fontSize: font11,
                                               color: blue3F9D,
                                             ),
@@ -367,7 +377,7 @@ class SalesReportForSalesMan extends StatelessWidget {
                                             ],
                                           ),
                                           Text_Widget(
-                                              text: "${item.totalAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
+                                            text: "${item.totalAmount} AED", fontSize: font14,fontweight: FontWeight.w600,),
                                         ],
                                       ),
                                     ),
@@ -377,29 +387,29 @@ class SalesReportForSalesMan extends StatelessWidget {
                                       child: Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
-                                         Row(
-                                           children: [
-                                             Text_Widget(
-                                                 text: "Room Number", fontSize: font11),
-                                             Container(
-                                               padding: const EdgeInsets.symmetric(
-                                                   horizontal: 6),
-                                               margin: const EdgeInsets.symmetric(
-                                                   horizontal: 5),
-                                               constraints:
-                                               BoxConstraints(maxWidth: width / 1.6),
-                                               decoration: BoxDecoration(
-                                                 color: greyF3F3,
-                                                 borderRadius: BorderRadius.circular(16),
-                                               ),
-                                               child: Text_Widget(
-                                                 text:item.roomNumber.isNotEmpty? item.roomNumber:"-",
-                                                 fontSize: font11,
-                                                 color: blue3F9D,
-                                               ),
-                                             ),
-                                           ],
-                                         ),
+                                          Row(
+                                            children: [
+                                              Text_Widget(
+                                                  text: "Room Number", fontSize: font11),
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(
+                                                    horizontal: 6),
+                                                margin: const EdgeInsets.symmetric(
+                                                    horizontal: 5),
+                                                constraints:
+                                                BoxConstraints(maxWidth: width / 1.6),
+                                                decoration: BoxDecoration(
+                                                  color: greyF3F3,
+                                                  borderRadius: BorderRadius.circular(16),
+                                                ),
+                                                child: Text_Widget(
+                                                  text:item.roomNumber.isNotEmpty? item.roomNumber:"-",
+                                                  fontSize: font11,
+                                                  color: blue3F9D,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                           Text_Widget(
                                             text: outputDateTimeFormat.format(item.saleDate), fontSize: font11,fontweight: FontWeight.w500,color: Colors.grey,),
                                         ],

@@ -32,7 +32,6 @@ class BuildingsData {
 
     Map<String, Building> buildings = {};
     organizedData.forEach((buildingName, floorsMap) {
-      print("dchbhcbshubucbusbu $buildingName");
       Map<String, Floor> floors = {};
       floorsMap.forEach((floorName, floorEnquiries) {
         floors[floorName] = Floor(
@@ -66,37 +65,46 @@ class BuildingsData {
   /// Returns a sorted list of buildings.
   List<Building> get buildingsList {
     final list = buildings.values.toList();
-    list.sort((a, b) => a.name.compareTo(b.name));
+    // list.sort((a, b) => a.name.compareTo(b.name));
     return list;
   }
 
   BuildingsData searchEnquiries(String query) {
-    if (query.trim().isEmpty) return this;
+    final trimmedQuery = query.trim().toLowerCase();
+    if (trimmedQuery.isEmpty) return this;
+
     final Map<String, Building> filteredBuildings = {};
 
     buildings.forEach((buildingName, building) {
-      bool buildingMatches = buildingName.toLowerCase().contains(query.toLowerCase());
+      final lowerBuildingName = buildingName.toLowerCase();
 
-      if (buildingMatches) {
+      // Case 1: Building name matches query
+      if (lowerBuildingName.contains(trimmedQuery)) {
         filteredBuildings[buildingName] = building;
-      } else {
-        final Map<String, Floor> filteredFloors = {};
-        building.floors.forEach((floorName, floor) {
-          final matchingEnquiries = floor.enquiries.where((enquiry) {
-            return enquiry.customerName.toLowerCase().contains(query.toLowerCase());
-          }).toList();
-          if (matchingEnquiries.isNotEmpty) {
-            filteredFloors[floorName] = floor.copyWith(enquiries: matchingEnquiries);
-          }
-        });
-        if (filteredFloors.isNotEmpty) {
-          filteredBuildings[buildingName] = building.copyWith(floors: filteredFloors);
+        return;
+      }
+
+      // Case 2: Search in floors' enquiries
+      final Map<String, Floor> matchedFloors = {};
+
+      building.floors.forEach((floorName, floor) {
+        final matchedEnquiries = floor.enquiries.where((enquiry) {
+          return enquiry.customerName.toLowerCase().contains(trimmedQuery);
+        }).toList();
+
+        if (matchedEnquiries.isNotEmpty) {
+          matchedFloors[floorName] = floor.copyWith(enquiries: matchedEnquiries);
         }
+      });
+
+      if (matchedFloors.isNotEmpty) {
+        filteredBuildings[buildingName] = building.copyWith(floors: matchedFloors);
       }
     });
 
     return BuildingsData(buildings: filteredBuildings);
   }
+
 }
 
 class Building {
@@ -148,7 +156,7 @@ class Building {
       name: name ?? this.name,
       buildingId: buildingId ?? this.buildingId,
       section: section?? this.section,
-      routeNumber: routeNumber?? this.section,
+      routeNumber: routeNumber?? this.routeNumber,
       hasYesStatus: hasYesStatus ?? this.hasYesStatus,
       isExpanded: isExpanded ?? this.isExpanded,
       floors: floors ?? this.floors,

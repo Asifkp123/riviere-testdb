@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -844,12 +845,16 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                 salesmanPro.notifyAgreementPdf(false);
                 var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId);
                 if (customerDetailsModel != null) {
+                  final prefs = await SharedPreferences.getInstance();
+                  List<String>? staffRouteId = prefs.getStringList('routeId');
                   salesExecutivePro.clearQrControllers();
+                  salesExecutivePro.checkStockAvailable(staffRouteId!.first);
                   salesmanPro.showOtherProducts(customerDetailsModel);
                   salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                   salesmanPro.notifySalesShowCount(customerDetailsModel);
-                  print("pssssssssssssssssss : "+from);
+                  // print("pssssssssssssssssss : "+from);
                   if(from!='salesman'&&from!='driver')  {
+
                     callNext(
                       SalesDetailsScreen(
                         customerData: customerDetailsModel,

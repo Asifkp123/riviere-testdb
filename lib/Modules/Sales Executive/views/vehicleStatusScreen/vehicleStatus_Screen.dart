@@ -80,7 +80,7 @@ class VehicleStatusScreen extends StatelessWidget {
               children: [
                 Container(
                   padding:
-                  EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+                  const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
                   decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(8)),
@@ -92,7 +92,7 @@ class VehicleStatusScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Text_Widget(
-                            text: "Daily Closing Status : ",
+                            text: "Daily closing status : ",
                             fontSize: 14,
                             color: grey5454,
                             fontweight: FontWeight.w400,
@@ -623,8 +623,9 @@ class VehicleStatusScreen extends StatelessWidget {
                         DateTime firstDate = DateTime(day.year, day.month, day.day);
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                         salesExPro.setStockTransferDatesDefault();
-                        salesExPro.fetchStockTransferReport(regionId,firstDate,endDate);
-                     callNext(InventoryScreen(regionId: regionId,), context);
+                        salesExPro.selectedFilter="All";
+                        salesExPro.fetchStockTransferReport(regionId,userId,firstDate,endDate);
+                     callNext(InventoryScreen(regionId: regionId, userId:userId,), context);
                       },
                       child: Container(
                         padding: const EdgeInsets.only(left: 15),
@@ -650,7 +651,7 @@ class VehicleStatusScreen extends StatelessWidget {
                             IconButton(
                               onPressed: () {
                               },
-                              icon: Icon(Icons.navigate_next_outlined,
+                              icon: const Icon(Icons.navigate_next_outlined,
                                   color: whiteFFFF, size: 17),
                             ),
                           ],
@@ -713,6 +714,7 @@ class VehicleStatusScreen extends StatelessWidget {
                         DateTime day=DateTime.now();
                         DateTime firstDate = DateTime(day.year, day.month, day.day);
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                        saleExPro.selectedExecutive?.staffName="Select Executive";
                         saleExPro.fetchProductDistributionReport(userId,firstDate,endDate);
                         saleExPro.setDistributionDatesDefault();
                       callNext(ProductionDistributionReport(userId: userId,), context);

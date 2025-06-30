@@ -53,6 +53,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
       final mainProvider = Provider.of<MainProvider>(context, listen: false);
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        print("feeeeeeeeeeeeeee");
         print(
             "DEBUG: Initializing edit mode, region: ${widget.existingCustomer!.region}, route: ${widget.existingCustomer!.routeNumber}");
         // Update provider state
@@ -80,7 +81,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
         databaseProvider.mobileNumberControllerForAddCustomer.text =
             widget.existingCustomer!.mobileNumber ?? '';
         databaseProvider.whatsappNumberControllerForAddCustomer.text =
-            widget.existingCustomer!.whatsappNumber ?? '';
+        widget.existingCustomer!.whatsappNumber.isNotEmpty?
+            widget.existingCustomer!.whatsappNumber[0] : '';
         databaseProvider.emailControllerForAddCustomer.text =
             widget.existingCustomer!.email ?? '';
         databaseProvider.streetNameControllerForAddCustomer.text =

@@ -137,10 +137,9 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
 
 
   void _navigateToNextScreen(bool isLoggedIn, String? phone) {
-    AuthProviderForDriver authProvider =
-    Provider.of<AuthProviderForDriver>(context, listen: false);
+    AuthProviderForDriver authProvider = Provider.of<AuthProviderForDriver>(context, listen: false);
     if (phone != null && phone.isNotEmpty && isLoggedIn) {
-      authProvider.userAuthorizedForDriver(phone, context);
+      authProvider.userAuthorizedForDriver(phone,'DRIVER',context);
       //   Navigator.of(context).pushAndRemoveUntil(
       //     MaterialPageRoute(
       //       builder: (context) => NavBarScreen_Driver(

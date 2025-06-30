@@ -154,6 +154,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                   showCursor: true,
                   onChanged: (String pin) async {
                     if (pin.length == 6) {
+                      mainPro.updateTabHome('Enquiries');
                       showCustomBottomSheetAndNavigate(context);
                       // salesmanPro.verifyNewAgreement(context);
                       if (fromWhere == "EnquiryDetails") {
@@ -166,8 +167,9 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           customerId,context
                         );
                         print("docId: $docId");
-                      } else {
-                        mainPro.updateTabHome('Enquiries');
+                      }
+                      else {
+
                         List<String> phoneNumbers = provider.customerPhoneControllers.map((controller) => controller.text.trim()).toList();
                         provider.addEnquiry(
                           context,
@@ -207,7 +209,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           final timestampMillis =
                               DateTime.now().microsecondsSinceEpoch;
                           String billId = timestampMillis.toString();
-                          await provider.enquiryToBillsFromContinue(billId, customerDetailsModel,);
+                          await provider.enquiryToBillsFromContinue(billId, customerDetailsModel,context,);
                           List<Map<String, dynamic>> items = [];
                           List<Map<String, dynamic>> agreementItems = [];
 
@@ -297,24 +299,22 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             });
                           }
 
-                          // Add coupons
-                          // if (customerDetailsModel.coupons.isNotEmpty) {
-                          //   customerDetailsModel.coupons.forEach((key, value) {
-                          //     items.add({
-                          //       'name': value.customerName,
-                          //       'type': 'Sale',
-                          //       'quantity': 1,
-                          //       'rate': value.price?.toString() ?? '0.00',
-                          //       'amount': value.price.toString(),
-                          //     });
-                          //   });
-                          // }
+                          /// Add coupons
+                          if (customerDetailsModel.coupons.isNotEmpty) {
+                            customerDetailsModel.coupons.forEach((key, value) {
+                              items.add({
+                                'name': value.name,
+                                'type': 'Sale',
+                                'quantity':1,
+                                'rate': value.price?.toString() ?? '0.00',
+                                'amount': value.price.toString(),
+                              });
+                            });
+                          }
                           agreementPro.updateIndex(1);
                           agreementPro.notifyAgreementPdf(true);
                           double totalAmount = items.fold(
-                              0.0,
-                                  (price, item) =>
-                              price + double.parse(item['amount']) ?? 0.0);
+                              0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);
 
                           callNextReplacement(
                             AgreementReceiptScreenSE(

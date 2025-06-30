@@ -35,12 +35,15 @@ class CustomersScreen extends StatelessWidget {
           return salesManPro.selectedCategory=="Enquiries"?
             FloatingActionButton(
             onPressed: () {
+              if(provider.selectedRoute.isEmpty){
+                provider.selectedRoute=route;
+              }
               salesManPro.checkStockAvailable(route);
               // String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
               provider.clearAddEnquiryControllers();
               provider.fetchPetBottlesAndAccessories(region);
               provider.fetchLocation(provider.selectedRoute,region);
-              provider.fetchBuildings();
+              print("fffffffffffffffff : ${provider.selectedRoute}");
               provider.fetchSuppliers();
               callNext(CustomerAddEnquiryScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
                 regionId: regionId, fromWhere: 'NEW', enquiryId: '', route: route,), context);

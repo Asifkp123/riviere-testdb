@@ -177,6 +177,43 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                       ? Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
+
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: () => storeManagerProvider
+                                    .selectStaffType('Route'),
+                                child: Container(
+                                  height: 35,
+                                  decoration: BoxDecoration(
+                                    color: storeManagerProvider.staffType ==
+                                        'Route'
+                                        ? Color(0xFF008ED0)
+                                        : Colors.white,
+                                    borderRadius: BorderRadius.circular(12),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.12),
+                                        blurRadius: 5,
+                                        offset: Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      'Route',
+                                      style: TextStyle(
+                                        color: storeManagerProvider.staffType ==
+                                            'Route'
+                                            ? Colors.white
+                                            : Color(0xFF111111),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            sizedBoxWT10,
                             Expanded(
                               child: GestureDetector(
                                 onTap: () => storeManagerProvider
@@ -212,42 +249,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            sizedBoxWT10,
-                            Expanded(
-                              child: GestureDetector(
-                                onTap: () => storeManagerProvider
-                                    .selectStaffType('Route'),
-                                child: Container(
-                                  height: 35,
-                                  decoration: BoxDecoration(
-                                    color: storeManagerProvider.staffType ==
-                                            'Route'
-                                        ? Color(0xFF008ED0)
-                                        : Colors.white,
-                                    borderRadius: BorderRadius.circular(12),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.12),
-                                        blurRadius: 5,
-                                        offset: Offset(0, 2),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      'Route',
-                                      style: TextStyle(
-                                        color: storeManagerProvider.staffType ==
-                                                'Route'
-                                            ? Colors.white
-                                            : Color(0xFF111111),
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
+
                           ],
                         )
                       : SizedBox(), // Empty widget if routeNumber doesn't exist
@@ -325,38 +327,43 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                               bottleType: "EMPTY",
                             // productId:value1.fiveGallonList.first.productId  ,
                           ),
-                          sizedBoxHT10,
-                          InkWell(
-                            onTap: value1.toggleDropdown,
-                            child: Container(
-                              padding: EdgeInsets.only(bottom: 10),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                    text: "Other Products",
-                                    fontSize: font20,
-                                    fontweight: wt400,
-                                    color: black1111,
-                                  ),
-                                  InkWell(
-                                    onTap: value1.toggleDropdown,
-                                    child: CircleAvatar(
-                                      backgroundColor: whiteFFFF,
-                                      radius: 15,
-                                      child: Center(
-                                        child: Icon(
-                                          value1.isDropdownVisible
-                                              ? Icons.keyboard_arrow_up
-                                              : Icons.keyboard_arrow_down,
-                                          color: black1111,
-                                          weight: 2,
+                          sizedBoxHT15,
+                          Container(
+                            decoration: BoxDecoration(
+                              color: Colors.grey.withOpacity(0.15),
+                              borderRadius: BorderRadius.circular(23),
+                            ),
+                            child: InkWell(
+                              onTap: value1.toggleDropdown,
+                              child: Container(
+                                padding: EdgeInsets.all(10),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: "Other Products",
+                                      fontSize: font20,
+                                      fontweight: wt400,
+                                      color: black1111,
+                                    ),
+                                    InkWell(
+                                      onTap: value1.toggleDropdown,
+                                      child: CircleAvatar(
+                                        backgroundColor: whiteFFFF,
+                                        radius: 15,
+                                        child: Center(
+                                          child: Icon(
+                                            value1.isDropdownVisible
+                                                ? Icons.keyboard_arrow_up
+                                                : Icons.keyboard_arrow_down,
+                                            color: black1111,
+                                            weight: 2,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -998,7 +1005,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                               ],
                             ),
 
-                          sizedBoxHT10,
+                          sizedBoxHT15,
                         ],
                       ),
                     ),
@@ -1045,38 +1052,44 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                             bottleType: "EMPTY",
                             // productId: '',
                           ),
-                          sizedBoxHT10,
-                          InkWell(
-                            onTap: value1.toggleDropdown2,
-                            child: Container(
-                              padding: EdgeInsets.only(bottom: 10),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                    text: "Other Products",
-                                    fontSize: font20,
-                                    fontweight: wt400,
-                                    color: black1111,
-                                  ),
-                                  InkWell(
-                                    onTap: value1.toggleDropdown2,
-                                    child: CircleAvatar(
-                                      backgroundColor: whiteFFFF,
-                                      radius: 15,
-                                      child: Center(
-                                        child: Icon(
-                                          value1.isDropdownVisible2
-                                              ? Icons.keyboard_arrow_up
-                                              : Icons.keyboard_arrow_down,
-                                          color: black1111,
-                                          weight: 2,
+                          sizedBoxHT15,
+                          Container(
+                            decoration: BoxDecoration(
+                              color: Colors.grey.withOpacity(0.15),
+                              borderRadius: BorderRadius.circular(23),
+                            ),
+                            child: InkWell(
+                              onTap: value1.toggleDropdown2,
+                              child: Container(
+                                padding: EdgeInsets.all(10),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: "Other Products",
+                                      fontSize: font20,
+                                      fontweight: wt400,
+                                      color: black1111,
+                                    ),
+                                    InkWell(
+                                      onTap: value1.toggleDropdown2,
+                                      child: CircleAvatar(
+                                        backgroundColor: whiteFFFF,
+                                        radius: 15,
+                                        child: Center(
+                                          child: Icon(
+                                            value1.isDropdownVisible2
+                                                ? Icons.keyboard_arrow_up
+                                                : Icons.keyboard_arrow_down,
+                                            color: black1111,
+                                            weight: 2,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -1889,6 +1902,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       'productName': item.productName,
                                       'quantity': int.tryParse(item.controller.text) ?? 0,
                                       'productCategory': 'Others',
+                                      'productImage': item.productImage,
                                     })
                                         .toList();
 
@@ -1900,6 +1914,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       'productName': item.productName,
                                       'quantity': int.tryParse(item.controller.text) ?? 0,
                                       'productCategory': 'Others',
+                                      'productImage': item.productImage,
                                     })
                                         .toList();
                                     // Process loaded pet bottles
@@ -1920,6 +1935,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       0,
                                                   'productCategory':
                                                       'Pet Bottles',
+                                      'productImage': item.productImage,
                                                 })
                                             .toList();
 
@@ -1939,6 +1955,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       0,
                                                   'productCategory':
                                                       'Accessories',
+                                      'productImage': item.productImage,
                                                 })
                                             .toList();
 
@@ -1961,6 +1978,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       0,
                                                   'productCategory':
                                                       'Pet Bottles',
+                                      'productImage': item.productImage,
                                                 })
                                             .toList();
 
@@ -1983,6 +2001,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       0,
                                                   'productCategory':
                                                       'Accessories',
+                                      'productImage': item.productImage,
                                                 })
                                             .toList();
 
@@ -2115,6 +2134,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   'productName': item.productName,
                                   'quantity': int.tryParse(item.controller.text) ?? 0,
                                   'productCategory': 'Others',
+                                  'productImage': item.productImage,
                                 })
                                     .toList();
 
@@ -2126,6 +2146,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   'productName': item.productName,
                                   'quantity': int.tryParse(item.controller.text) ?? 0,
                                   'productCategory': 'Others',
+                                  'productImage': item.productImage,
                                 })
                                     .toList();
 
@@ -2137,6 +2158,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   'productName': item.productName,
                                   'quantity': int.tryParse(item.controller.text) ?? 0,
                                   'productCategory': 'Pet Bottles',
+                                  'productImage': item.productImage,
                                 })
                                     .toList();
 
@@ -2148,6 +2170,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   'productName': item.productName,
                                   'quantity': int.tryParse(item.controller.text) ?? 0,
                                   'productCategory': 'Accessories',
+                                  'productImage': item.productImage,
                                 })
                                     .toList();
 
@@ -2159,6 +2182,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   'productName': item.productName,
                                   'quantity': int.tryParse(item.controller.text) ?? 0,
                                   'productCategory': 'Pet Bottles',
+                                  'productImage': item.productImage,
                                 })
                                     .toList();
                                 List<Map<String, dynamic>> unloadedAccessoriesData = provider.unloadedList
@@ -2169,6 +2193,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   'productName': item.productName,
                                   'quantity': int.tryParse(item.controller.text) ?? 0,
                                   'productCategory': 'Accessories',
+                                  'productImage': item.productImage,
                                 })
                                     .toList();
 
@@ -2659,15 +2684,14 @@ class RouteSelectionWidget extends StatefulWidget {
 }
 
 
-
 class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
   bool _routesLoaded = false;
+  bool isDropdownVisible = false; // Moved from value1 to local state
 
   @override
   void initState() {
     super.initState();
 
-    // Load routes only once when the widget initializes
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_routesLoaded) {
         final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
@@ -2678,6 +2702,12 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
           _routesLoaded = true;
         }
       }
+    });
+  }
+
+  void toggleDropdown() {
+    setState(() {
+      isDropdownVisible = !isDropdownVisible;
     });
   }
 
@@ -2750,7 +2780,7 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                         size: 19, color: grey5454),
                   ),
                 ),
-                style: TextStyle(fontWeight: wt400, fontSize: 14),
+                style: TextStyle(fontWeight: wt400, fontSize: 16),
               );
             },
             onSelected: (String selection) {
@@ -2789,7 +2819,7 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                                 Text(option,
                                     style: TextStyle(
                                         fontWeight: wt500,
-                                        color: grey5454)),
+                                        color: grey5454,fontSize: 16)),
                                 const SizedBox(height: 10),
                               ],
                             ),

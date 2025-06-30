@@ -46,7 +46,7 @@ class VehicleSatusForSalesman_ForSalesManager extends StatelessWidget {
                     Row(
                       children: [
                         Text_Widget(
-                          text: "Daily Closing Status : ",
+                          text: " : ",
                           fontSize: font14,
                           fontweight: wt400,
                           color: grey5454,

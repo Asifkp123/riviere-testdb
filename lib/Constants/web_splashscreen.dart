@@ -48,13 +48,15 @@ class _SplashScreenState extends State<SplashScreen> {
         var userName = prefs.getString("user_name");
         var password = prefs.getString("password");
         var designation = prefs.getString("Designation");
+        log.isPasswordVisible = false;
         print(designation.toString() + " asdasdasdasdadsasd");
         if (userName != null && password != null) {
           String result = await log.customerCareAuthorization(userName, password);
           pro.fetchProfileDetails();
           if (result == "Login Success") {
+
             if (designation == "Customer Care") {
-              pushAndRemoveUntil(const HomeScreen_CustomerCare(), context);
+              pushAndRemoveUntil( HomeScreen_CustomerCare(), context);
               log.usernameController.clear();
               log.passwordController.clear();
             }

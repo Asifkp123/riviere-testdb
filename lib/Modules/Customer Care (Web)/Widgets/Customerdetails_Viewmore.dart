@@ -10,6 +10,8 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCare
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/CustomerDetails_edit.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../views/widgets/copy_to_clipboard_widget.dart';
+
 class Customerdetails_Viewmore extends StatefulWidget {
   String CustID;
 
@@ -81,6 +83,7 @@ print("phoneNumbers");
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text_Widget(
                             text: value.getCustomerValue("CUSTOMER_NAME", "-"),
@@ -99,7 +102,8 @@ print("phoneNumbers");
                                 ),
                                 child: Center(
                                   child: Text_Widget(
-                                    text: value.getCustomerValue("CUSTOMER_CATEGORY", "-"),
+                                    // text: value.getCustomerValue("CUSTOMER_CATEGORY", "-"),
+                                    text: value.getCustomerValue("CUSTOMER_ID", "-"),
                                     fontSize: font10,
                                     color: blue3F9D,
                                     fontweight: wt600,
@@ -107,14 +111,18 @@ print("phoneNumbers");
                                 ),
                               ),
                               sizedBoxWT5,
-                              const CircleAvatar(
-                                backgroundColor: blueF3FF,
-                                radius: 10,
-                                child: Icon(
-                                  Icons.copy,
-                                  color: blue3F9D,
-                                  size: 12,
-                                ),
+                              // const CircleAvatar(
+                              //   backgroundColor: blueF3FF,
+                              //   radius: 10,
+                              //   child: Icon(
+                              //     Icons.copy,
+                              //     color: blue3F9D,
+                              //     size: 12,
+                              //   ),
+                              // ),
+                              buildCopyIcon(
+                                textToCopy: widget.CustID,
+                                context: context, // required to show SnackBar
                               ),
                             ],
                           ),
@@ -122,25 +130,26 @@ print("phoneNumbers");
                       ),
                       Row(
                         children: [
-                          const CircleAvatar(
-                            backgroundColor: greenCB00,
-                            radius: 15,
-                            child: Icon(
-                              Icons.phone,
-                              color: whiteFFFF,
-                              size: 13,
-                            ),
-                          ),
-                          sizedBoxWT20,
-                          const CircleAvatar(
-                            backgroundColor: greenCB00,
-                            radius: 15,
-                            child: Icon(
-                              Icons.chat,
-                              color: whiteFFFF,
-                              size: 13,
-                            ),
-                          ),
+                          // const CircleAvatar(
+                          //   backgroundColor: greenCB00,
+                          //   radius: 15,
+                          //   child: Icon(
+                          //     Icons.phone,
+                          //     color: whiteFFFF,
+                          //     size: 13,
+                          //   ),
+                          // ),
+                          // sizedBoxWT20,
+                          ///chat
+                          // const CircleAvatar(
+                          //   backgroundColor: greenCB00,
+                          //   radius: 15,
+                          //   child: Icon(
+                          //     Icons.chat,
+                          //     color: whiteFFFF,
+                          //     size: 13,
+                          //   ),
+                          // ),
                           sizedBoxWT20,
                           InkWell(
                             onTap: () async {
@@ -627,7 +636,8 @@ print("phoneNumbers");
                                 ),
                                 child: Center(
                                   child: Text_Widget(
-                                    text: value.getCustomerValue("CUSTOMER_CATEGORY", "-"),
+                                    // text: value.getCustomerValue("CUSTOMER_CATEGORY", "-"),
+                                    text: widget.CustID,
                                     fontSize: font10,
                                     color: blue3F9D,
                                     fontweight: wt600,
@@ -635,14 +645,18 @@ print("phoneNumbers");
                                 ),
                               ),
                               sizedBoxWT5,
-                              const CircleAvatar(
-                                backgroundColor: blueF3FF,
-                                radius: 10,
-                                child: Icon(
-                                  Icons.copy,
-                                  color: blue3F9D,
-                                  size: 12,
-                                ),
+                              // const CircleAvatar(
+                              //   backgroundColor: blueF3FF,
+                              //   radius: 10,
+                              //   child: Icon(
+                              //     Icons.copy,
+                              //     color: blue3F9D,
+                              //     size: 12,
+                              //   ),
+                              // ),
+                              buildCopyIcon(
+                                textToCopy: widget.CustID,
+                                context: context, // required to show SnackBar
                               ),
                             ],
                           ),
@@ -650,25 +664,26 @@ print("phoneNumbers");
                       ),
                       Row(
                         children: [
-                          const CircleAvatar(
-                            backgroundColor: greenCB00,
-                            radius: 15,
-                            child: Icon(
-                              Icons.phone,
-                              color: whiteFFFF,
-                              size: 13,
-                            ),
-                          ),
-                          sizedBoxWT20,
-                          const CircleAvatar(
-                            backgroundColor: greenCB00,
-                            radius: 15,
-                            child: Icon(
-                              Icons.chat,
-                              color: whiteFFFF,
-                              size: 13,
-                            ),
-                          ),
+                          // const CircleAvatar(
+                          //   backgroundColor: greenCB00,
+                          //   radius: 15,
+                          //   child: Icon(
+                          //     Icons.phone,
+                          //     color: whiteFFFF,
+                          //     size: 13,
+                          //   ),
+                          // ),
+                          // sizedBoxWT20,
+                          ///chat
+                          // const CircleAvatar(
+                          //   backgroundColor: greenCB00,
+                          //   radius: 15,
+                          //   child: Icon(
+                          //     Icons.chat,
+                          //     color: whiteFFFF,
+                          //     size: 13,
+                          //   ),
+                          // ),
                           sizedBoxWT20,
                           InkWell(
                             onTap: () async {

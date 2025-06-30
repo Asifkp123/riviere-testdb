@@ -466,14 +466,14 @@ class ActivitiesExistingTabScreenForCare extends StatelessWidget {
                   int activeCustomerCount = value.activityList.where((activity) => activity.customerStatus.toLowerCase() == "active").length;
                   int pendingCount = value.activityList.length - activeCustomerCount;
                   return Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Container(
                         height: height / 12.5,
-                        width: width / 3.8,
+                        width: width /1.2,
                         decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
                         child: Padding(
-                          padding: const EdgeInsets.all(5),
+                          padding: const EdgeInsets.only(bottom: 5,top: 5,left: 10),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -485,43 +485,44 @@ class ActivitiesExistingTabScreenForCare extends StatelessWidget {
                           ),
                         ),
                       ),
-                      sizedBoxWT5,
-                      Container(
-                        height: height / 12.5,
-                        width: width / 3.8,
-                        decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(text: "Active", fontSize: width / 138, fontweight: FontWeight.w500),
-                              sizedBoxHT5,
-                              Text_Widget(text: activeCustomerCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
-                            ],
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT5,
-                      Container(
-                        height: height / 12.5,
-                        width: width / 3.8,
-                        decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(text: "Pending", fontSize: width / 138, fontweight: FontWeight.w500),
-                              sizedBoxHT5,
-                              Text_Widget(text: pendingCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
-                            ],
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT5,
+                      // sizedBoxWT5,
+                      // Container(
+                      //   height: height / 12.5,
+                      //   width: width / 3.8,
+                      //   decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                      //   child: Padding(
+                      //     padding: const EdgeInsets.all(5),
+                      //     child: Column(
+                      //       mainAxisAlignment: MainAxisAlignment.center,
+                      //       crossAxisAlignment: CrossAxisAlignment.start,
+                      //       children: [
+                      //         Text_Widget(text: "Active", fontSize: width / 138, fontweight: FontWeight.w500),
+                      //         sizedBoxHT5,
+                      //         Text_Widget(text: activeCustomerCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
+                      //       ],
+                      //     ),
+                      //   ),
+                      // ),
+                      // sizedBoxWT5,
+                      // Container(
+                      //   height: height / 12.5,
+                      //   width: width / 3.8,
+                      //   decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                      //   child: Padding(
+                      //     padding: const EdgeInsets.all(5),
+                      //     child: Column(
+                      //       mainAxisAlignment: MainAxisAlignment.center,
+                      //       crossAxisAlignment: CrossAxisAlignment.start,
+                      //       children: [
+                      //         Text_Widget(text: "Pending", fontSize: width / 138, fontweight: FontWeight.w500),
+                      //         sizedBoxHT5,
+                      //         Text_Widget(text: pendingCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
+                      //       ],
+                      //     ),
+                      //   ),
+                      // ),
+                      // sizedBoxWT5,
+                      SizedBox(width: 10,),
                       InkWell(
                         onTap: () {
                           value.exportActivityReportToExcel("EXISTING CUSTOMER");
@@ -595,7 +596,7 @@ class ActivitiesExistingTabScreenForCare extends StatelessWidget {
                                     SizedBox(
                                       width: width / 19,
                                       child: Text(
-                                        "SL.No",
+                                        "  SL.No",
                                         style: GoogleFonts.poppins(
                                           color: Colors.black,
                                           fontWeight: FontWeight.w500,
@@ -839,7 +840,22 @@ class ActivitiesExistingTabScreenForCare extends StatelessWidget {
                                     physics: const BouncingScrollPhysics(),
                                     child: Consumer<CustomerCareWebMainProvider>(
                                       builder: (context, tValue, _) {
-                                        if (tValue.activityList.isEmpty) {
+                                        if (tValue.isLoadingFetchActivity) {
+                                          return Container(
+                                            height: height / 2,
+                                            width: width,
+                                            alignment: Alignment.center,
+                                            child: const Column(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Center(
+                                                  child: CircularProgressIndicator(color: Colors.blue,),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        }
+                                        else if (tValue.activityList.isEmpty) {
                                           return Container(
                                             height: height / 2,
                                             width: width,
@@ -858,83 +874,85 @@ class ActivitiesExistingTabScreenForCare extends StatelessWidget {
                                               ],
                                             ),
                                           );
-                                        }
-                                        return Table(
-                                          columnWidths: {
-                                            0: FixedColumnWidth(width / 19),
-                                            1: FixedColumnWidth(width / 8),
-                                            2: FixedColumnWidth(width / 9),
-                                            3: FixedColumnWidth(width / 9),
-                                            4: FixedColumnWidth(width / 7),
-                                            5: FixedColumnWidth(width / 10),
-                                            6: FixedColumnWidth(width / 9),
-                                            7: FixedColumnWidth(width / 9),
-                                            8: FixedColumnWidth(width / 9.5),
-                                            9: FixedColumnWidth(width / 9.5),
-                                            10: FixedColumnWidth(width / 9),
-                                            11: FixedColumnWidth(width / 8),
-                                            12: FixedColumnWidth(width / 9),
-                                            13: FixedColumnWidth(width / 7),
-                                            14: FixedColumnWidth(width / 9),
-                                            15: FixedColumnWidth(width / 8.5),
-                                            16: FixedColumnWidth(width / 9),
-                                            17: FixedColumnWidth(width / 10),
-                                            18: FixedColumnWidth(width / 10),
-                                            19: FixedColumnWidth(width / 10),
-                                          },
-                                          children: List.generate(tValue.activityList.length, (index) {
-                                            var activity = tValue.activityList[index];
-                                            Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-                                            return TableRow(
-                                              decoration: BoxDecoration(
-                                                color: colorRow,
-                                              ),
-                                              children: [
-                                                tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
-                                                tableCellText(activity.agentName, width, height),
-                                                tableCellText(activity.customerRegion, width, height),
-                                                tableCellText(activity.customerRoute, width, height),
-                                                tableCellText(activity.customerName, width, height),
-                                                tableCellText(activity.customerId, width, height),
-                                                tableCellText("+ ${activity.customerPhoneNumber}", width, height),
-                                                tableCellText(activity.deliveryDay, width, height),
-                                                tableCellText(activity.dsrBottles, width, height),
-                                                tableCellText(activity.fiveGallon, width, height),
-                                                tableCellText(activity.minidispenser, width, height),
-                                                tableCellText("${activity.streetName},${activity.mainRoad},${activity.landMark}", width, height),
-                                                tableCellText(activity.customerBuildingName, width, height),
-                                                tableCellText(activity.customerFloorNo, width, height),
-                                                tableCellText(activity.customerRoomNo, width, height),
-                                                tableCellText(activity.customerMessage, width, height),
-                                                tableCellText(activity.assignedTo, width, height),
-                                                tableCellText(activity.date, width, height),
-                                                tableCellText(activity.time, width, height),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.centerLeft,
-                                                    height: height / 15,
+                                        } else {
+                                          return Table(
+                                            columnWidths: {
+                                              0: FixedColumnWidth(width / 19),
+                                              1: FixedColumnWidth(width / 8),
+                                              2: FixedColumnWidth(width / 9),
+                                              3: FixedColumnWidth(width / 9),
+                                              4: FixedColumnWidth(width / 7),
+                                              5: FixedColumnWidth(width / 10),
+                                              6: FixedColumnWidth(width / 9),
+                                              7: FixedColumnWidth(width / 9),
+                                              8: FixedColumnWidth(width / 9.5),
+                                              9: FixedColumnWidth(width / 9.5),
+                                              10: FixedColumnWidth(width / 9),
+                                              11: FixedColumnWidth(width / 8),
+                                              12: FixedColumnWidth(width / 9),
+                                              13: FixedColumnWidth(width / 7),
+                                              14: FixedColumnWidth(width / 9),
+                                              15: FixedColumnWidth(width / 8.5),
+                                              16: FixedColumnWidth(width / 9),
+                                              17: FixedColumnWidth(width / 10),
+                                              18: FixedColumnWidth(width / 10),
+                                              19: FixedColumnWidth(width / 10),
+                                            },
+                                            children: List.generate(tValue.activityList.length, (index) {
+                                              var activity = tValue.activityList[index];
+                                              Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+                                              return TableRow(
+                                                decoration: BoxDecoration(
+                                                  color: colorRow,
+                                                ),
+                                                children: [
+                                                  tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
+                                                  tableCellText(activity.agentName, width, height),
+                                                  tableCellText(activity.customerRegion, width, height),
+                                                  tableCellText(activity.customerRoute, width, height),
+                                                  tableCellText(activity.customerName, width, height),
+                                                  tableCellText(activity.customerId, width, height),
+                                                  tableCellText("${activity.customerPhoneNumber[0]}", width, height),
+                                                  tableCellText(activity.deliveryDay, width, height),
+                                                  tableCellText(activity.dsrBottles, width, height),
+                                                  tableCellText(activity.fiveGallon, width, height),
+                                                  tableCellText(activity.minidispenser, width, height),
+                                                  tableCellText("${activity.streetName},${activity.mainRoad},${activity.landMark}", width, height),
+                                                  tableCellText(activity.customerBuildingName, width, height),
+                                                  tableCellText(activity.customerFloorNo, width, height),
+                                                  tableCellText(activity.customerRoomNo, width, height),
+                                                  tableCellText(activity.customerMessage, width, height),
+                                                  tableCellText(activity.assignedTo, width, height),
+                                                  tableCellText(activity.date, width, height),
+                                                  tableCellText(activity.time, width, height),
+                                                  TableCell(
                                                     child: Container(
-                                                      width: width / 18,
-                                                      height: height / 26,
-                                                      decoration: BoxDecoration(
-                                                        color: activity.customerStatus.toLowerCase() == "active" ? webFC7 : webBC8,
-                                                        borderRadius: BorderRadius.circular(12),
-                                                      ),
-                                                      child: Center(
-                                                        child: Text_Widget(
-                                                          text: activity.customerStatus,
-                                                          fontSize: width / 135,
-                                                          color: Colors.black,
-                                                          fontweight: FontWeight.w500,
+                                                      alignment: Alignment.centerLeft,
+                                                      height: height / 15,
+                                                      child: Container(
+                                                        width: width / 18,
+                                                        height: height / 26,
+                                                        decoration: BoxDecoration(
+                                                          color: activity.customerStatus.toLowerCase() == "active" ? webFC7 : webBC8,
+                                                          borderRadius: BorderRadius.circular(12),
+                                                        ),
+                                                        child: Center(
+                                                          child: Text_Widget(
+                                                            text: activity.customerStatus,
+                                                            fontSize: width / 135,
+                                                            color: Colors.black,
+                                                            fontweight: FontWeight.w500,
+                                                          ),
                                                         ),
                                                       ),
                                                     ),
                                                   ),
-                                                ),
-                                              ],
-                                            );
-                                          }),
-                                        );
+                                                ],
+                                              );
+                                            }),
+                                          );
+                                        }
+
                                       },
                                     ),
                                   ),
@@ -944,7 +962,10 @@ class ActivitiesExistingTabScreenForCare extends StatelessWidget {
                           ),
                         ),
                       ),
-                      PaginationWidget(callType: "EXISTING CUSTOMER"),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: PaginationWidget(callType: "EXISTING CUSTOMER"),
+                      ),
                     ],
                   ),
                 ),

@@ -12,6 +12,7 @@ class CorporateCustomerModel {
   String customerName;
   String customerPhone;
   String customerCategory;
+  String dsr;
   String buildingName;
   String buildingNumber;
   DateTime addedTime;
@@ -33,6 +34,7 @@ class CorporateCustomerModel {
   String deliveryDay;
   String location;
   double customerPrice;
+  double totalPrice;
   double currentWeeklyConsumption;
   double currentPrize;
   double latitude;
@@ -66,6 +68,7 @@ class CorporateCustomerModel {
     this.customerName,
     this.customerPhone,
     this.customerCategory,
+    this.dsr,
     this.buildingName,
     this.buildingNumber,
     this.addedTime,
@@ -87,6 +90,7 @@ class CorporateCustomerModel {
     this.deliveryDay,
     this.location,
     this.customerPrice,
+      this.totalPrice,
     this.currentWeeklyConsumption,
     this.currentPrize,
     this.latitude,

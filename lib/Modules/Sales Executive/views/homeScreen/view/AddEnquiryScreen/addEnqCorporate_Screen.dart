@@ -51,6 +51,9 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
               return TextFormField_Widget(
                 controller:provider.enquiryCustomerNameCt,
                 showMandatoryIcon: true,
+                inputFormatters: [
+                  CapitalizeFirstLetterFormatter(),
+                ],
                 title: "Company Name",
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -215,7 +218,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                   CheckboxListTile(
                     title: const Text("Same as Company's Primary Number"),
                     value: provider.isSameAsMobile,
-                    onChanged: (value) => provider.toggleSameAsMobileNumber(value ?? false),
+                    onChanged: (value) => provider.toggleSameAsMobileNumber(value!),
                   ),
                   TextFormField_Widget(
                     controller: provider.enquiryCustomerWhatsappCt,
@@ -229,7 +232,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                     ],
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter your phone number';
+                        return 'Please enter your WhatsApp number';
                       }
 
                       return null;
@@ -246,14 +249,14 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                   showMandatoryIcon: false,
                   title: "Email",
                   keyboardType: TextInputType.emailAddress,
-                  validator: (value) {
-                    // if (value == null || value.isEmpty) {
-                    //   return 'Please enter your email';
-                    // } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                    //   return 'Please enter a valid email';
-                    // }
-                    return null;
-                  },
+                    validator: (value) {
+                      if (value != null && value.isNotEmpty) {
+                        if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                          return 'Please enter a valid email';
+                        }
+                      }
+                      return null;
+                    }
                 );
               }
           ),
@@ -377,7 +380,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                       child: TextFormField2_Widget(
                         controller: provider.enquiryCustomerBuildingNumberCt,
                         showMandatoryIcon: true,
-                        readOnly: true,
+                        readOnly: provider.enquiryCustomerBuildingNumberCt.text.isNotEmpty?true:false,
                         title: "Building Number",
                         inputFormatters: [ LengthLimitingTextInputFormatter(10),],
                         validator: (value) {
@@ -428,6 +431,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                       child: TextFormField2_Widget(
                         controller:value3.enquiryCustomerFloorCt,
                         showMandatoryIcon: true,
+                        textCapitalization:  TextCapitalization.characters,
                         inputFormatters: [ LengthLimitingTextInputFormatter(5),],
                         title: "Floor",
                         validator: (value) {
@@ -443,6 +447,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                         padding: const EdgeInsets.only(left: 15.0,),
                         child: TextFormField2_Widget(
                           controller: value3.enquiryCustomerRoomNumberCt,
+                          textCapitalization:  TextCapitalization.characters,
                           showMandatoryIcon: false,
                           inputFormatters: [ LengthLimitingTextInputFormatter(5),],
                           title: "Room Number",
@@ -1251,6 +1256,16 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                 }
 
                               }
+                              else {
+                                // Show snackbar if any field is invalid
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Please fill all required fields'),
+                                    behavior: SnackBarBehavior.floating,
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              }
                             }
                         ),
                       );
@@ -1313,6 +1328,16 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                     }
                                   }
 
+                                }
+                                else {
+                                  // Show snackbar if any field is invalid
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Please fill all required fields'),
+                                      behavior: SnackBarBehavior.floating,
+                                      backgroundColor: Colors.red,
+                                    ),
+                                  );
                                 }
                               }
                           ),

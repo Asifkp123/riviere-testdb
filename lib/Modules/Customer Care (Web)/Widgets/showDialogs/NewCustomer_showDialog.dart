@@ -456,7 +456,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                   //           selection;
                   //     },
                   //   );
-                  // }),
+                  // }),u
                   sizedBoxHT10,
                   buildTextField(
                       currentWeeklyConsumptionController,
@@ -672,7 +672,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                 ),
               ),
               sizedBoxHT10,
-              AddOtherProductDropDown(region: "",),
+              AddOtherProductDropDown(region: "", from: '',),
               sizedBoxHT10,
               Row(
                 children: [

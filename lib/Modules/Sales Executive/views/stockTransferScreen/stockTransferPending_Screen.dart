@@ -19,6 +19,7 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Driver/Provider/Driver_provider.dart';
 import '../../../Store Operator/modals/class.dart';
 import '../../../store manager (Web)/Controllers/store_manager_web_controller.dart';
+import '../../controller/authProviderForSE.dart';
 import '../../controller/salesExecutiveProvider.dart';
 import '../../models/stockTransferModel.dart';
 
@@ -216,20 +217,24 @@ class StockTransferPending_Screen extends StatelessWidget {
                           emptyCount: item.emptyFiveGallonBottle,
                           items:item.otherProductsList.map((product) {
                             return {
-                              'label': product.productName,
+                              'label': '${product.productName} -',
                               'count': product.quantity.toString(),
                             };
                           }).toList(),
                         ),
                         sizedBoxHT5,
+                       item.addedById  == Provider.of<AuthProviderForSE>(context, listen: false).addedByIdUser?
+                           SizedBox():
                         PrimaryButton_Widget(
                             text: 'Approve',
                             backgroundColor: blue8ED0,
                             width: MediaQuery.of(context).size.width / 1.25,
                             onPressed: () {
-                              showDeactivationDialoggg(context,item,regionId);
+
+                              print("clicked......................First");
+                              showDeactivationDialog(context,item,regionId);
                             }
-                        ),
+                        )
                       ],
                     ),
                   ):
@@ -298,7 +303,7 @@ class StockTransferPending_Screen extends StatelessWidget {
                           emptyCount: item.emptyFiveGallonBottle,
                           items: item.otherProductsList.map((product) {
                             return {
-                              'label': product.productName,
+                              'label': '${product.productName} -',
                               'count': product.quantity.toString(),
                             };
                           }).toList(),
@@ -307,11 +312,14 @@ class StockTransferPending_Screen extends StatelessWidget {
                           backgroundColor:item.transferType=="LOADED"?null:const Color.fromARGB(255, 255, 228, 224),
                         ),
                         sizedBoxHT5,
+                        item.addedById  == Provider.of<AuthProviderForSE>(context, listen: false).addedByIdUser?
+                        SizedBox():
                         PrimaryButton_Widget(
                             text: 'Approve',
                             backgroundColor: blue8ED0,
                             width: MediaQuery.of(context).size.width / 1.25,
                             onPressed: () {
+                              print("cliked......................Firsttttttttt");
                                    showDeactivationDialog(context,item,regionId);
                             }
                         ),
@@ -342,7 +350,7 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
             style: GoogleFonts.poppins(fontWeight: wt400),
           ),
           content: Text(
-            "Do you want to confirm this transfer?",
+            "Do you want to confirm this transfer ?",
             style: GoogleFonts.poppins(color: Colors.black),
           ),
           actions: [
@@ -388,12 +396,12 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                           : SecondaryButton_Widget(
                         text: "Cancel",
                         onPressed: () async {
-                          if (item.addedByType == "Driver") {
-                            await exeProv.cancelDriverToExecutiveTransfer(item.transferId ?? '');
-                          } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
-                            await storeManagerProv.cancelRouteTransferExecutive(item.transferId ?? '');
-                          }
-                          await exeProv.fetchStockTransfer(regionId);
+                          // if (item.addedByType == "Driver") {
+                          //   await exeProv.cancelDriverToExecutiveTransfer(item.transferId ?? '');
+                          // } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                          //   await storeManagerProv.cancelRouteTransferExecutive(item.transferId ?? '');
+                          // }
+                          // await exeProv.fetchStockTransfer(regionId);
                           Navigator.pop(context);
                         },
                       ),
@@ -403,10 +411,13 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                       child: PrimaryButton_Widget(
                         text: "Ok",
                         onPressed: () async {
-                          exeProv.stockTransferApprove(item.docId);
+                          // print("cliked......................");
+
                           if (item.addedByType == "Driver") {
+                            exeProv.stockTransferApprove(item.docId);
                             await exeProv.updateDriverToExecutiveApproval(item.transferId ?? '');
                           } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                            exeProv.stockTransferApprove(item.docId);
                             await storeManagerProv.updateExecutiveApproval(item.transferId ?? '',context);
                           }
 
@@ -423,100 +434,7 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
       )
   );
 }
-void showDeactivationDialoggg(BuildContext context, StockTransferModel item,String regionId) {
-  showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (context) => WillPopScope(
-        onWillPop: () async => false,
-        child: AlertDialog(
-          backgroundColor: whiteFFFF,
-          title: Text(
-            "Confirm Transfer",
-            style: GoogleFonts.poppins(fontWeight: wt400),
-          ),
-          content: Text(
-            "Do you want to confirm this transfer?",
-            style: GoogleFonts.poppins(color: Colors.black),
-          ),
-          actions: [
-            Consumer2<SalesExecutiveProvider, StoreManagerWebProvider>(
-              builder: (context, exeProv, storeManagerProv, child) {
-                bool isOkLoading = exeProv.isItemLoading(item.docId ?? '') ||
-                    (item.addedByType == "Driver"
-                        ? exeProv.isApprovingDriverToExecutive
-                        : (storeManagerProv.isApproving || storeManagerProv.isApprovingExecutiveStoreManager));
 
-                bool isCancelLoading = item.addedByType == "Driver"
-                    ? exeProv.isCancellingDriverToExecutive
-                    : storeManagerProv.isCancelling;
-
-                if (isOkLoading) {
-                  if (exeProv.isItemLoading(item.docId ?? '')) {
-                    return Center(
-                      child: Image.asset(
-                        'assets/loading.gif',
-                        scale: 5,
-                      ),
-                    );
-                  }
-
-                  return Center(
-                    child: Image.asset(
-                      'assets/loading.gif',
-                      scale: 5,
-                    ),
-                  );
-                }
-
-                return Row(
-                  children: [
-                    Expanded(
-                      child: isCancelLoading
-                          ? Center(
-                        child: Image.asset(
-                          'assets/loading.gif',
-                          scale: 5,
-                        ),
-                      )
-                          : SecondaryButton_Widget(
-                        text: "Cancel",
-                        onPressed: () async {
-                          if (item.addedByType == "Driver") {
-                            await exeProv.cancelDriverToExecutiveTransfer(item.transferId ?? '');
-                          } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
-                            await storeManagerProv.cancelRouteTransferExecutive(item.transferId ?? '');
-                          }
-                          await exeProv.fetchStockTransfer(regionId);
-                          Navigator.pop(context);
-                        },
-                      ),
-                    ),
-                    sizedBoxWT10,
-                      Expanded(
-                        child: PrimaryButton_Widget(
-                          text: "Ok",
-                          onPressed: () async {
-                            exeProv.stockTransferApprove(item.docId);
-                            if (item.addedByType == "Driver") {
-                              await exeProv.updateDriverToExecutiveApproval(item.transferId ?? '');
-                            } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
-                              await storeManagerProv.updateExecutiveApproval(item.transferId ?? '',context);
-                            }
-
-                          Navigator.pop(context);
-                        },
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
-      )
-  );
-}
 
 
 

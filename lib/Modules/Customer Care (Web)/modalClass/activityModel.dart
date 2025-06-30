@@ -1,247 +1,236 @@
 import 'dart:typed_data';
-
-import 'package:riviere/Models/newProductModel.dart';
-
-import 'modals.dart';
-
-
-  // class ActivityModel{
-  //   int sl;
-  //   String id;
-  //   String callType;
-  //   String complaintBrief;
-  //   String createdAt;
-  //   String customerId;
-  //   String customerMessage;
-  //   String customerName;
-  //   String customerPhoneNumber;
-  //   String customerRegion;
-  //   String customerRoute;
-  //   String date;
-  //   String forwardedById;
-  //   String agentName;
-  //   String issue;
-  //   String role;
-  //   String time;
-  //   String customerBuildingName;
-  //   String customerCategory;
-  //   String customerDeliveryDay;
-  //   String customerFloorNo;
-  //   String customerRoomNo;
-  //   String vacationFromDate;
-  //   String vacationToDate;
-  //   String assignedTo;
-  //   String deliveryDay;
-  //   String dsrShift;
-  //   String landMark;
-  //   String shiftedDate;
-  //   String shiftedBuildingName;
-  //   String shiftedBuildingNumber;
-  //   String shiftedFloor;
-  //   String shiftedLandmark;
-  //   String shiftedRoomNo;
-  //   String shiftedStreet;
-  //   String shiftedRegion;
-  //   String shiftedRoute;
-  //   String dsrBottles;
-  //   //new customer
-  //   String location;
-  //   String streetName;
-  //   String mainRoad;
-  //   String fiveGallon;
-  //   String minidispenser;
-  //   String bottleRack;
-  //   String hotcoolDispenser;
-  //   String deliveryDate;
-  //   String customerStatus;
-  //   String customerNextDeliveryDate;
-  //   Uint8List? photo;
-  //   String paymentType;
-  //   int requiredBottles;
-  //
-  //   String newRegion;
-  //   String newRoute;
-  //   String newCustomerCategory;
-  //   String newBuildingName;
-  //   String newCustomerName;
-  //   List<SelectedProduct> productModel;
-  //   bool urgentOrder;
-  //   String phoneOrderDeliveryDate;
-  //   String calledStatus;
-  //   String calledBy;
-  //   String calledDate;
-  //   String calledTime;
-  //
-  //   String subIssue;
-  //   String subDetailIssue;
-  //   String mainIssue;
-  //   DateTime createdDateTime;
-  //   String phoneOrderDeliveryStatus;
-  //   String phoneOrderTransactionStatus;
-  //
-  //
-  //
-  //
-  //
-  //
-  //
-  //   // String image;
-  //   ActivityModel(
-  //       this.sl,
-  //       this.id,
-  //       this.callType,
-  //       this.complaintBrief,
-  //       this.createdAt,
-  //       this.customerId,
-  //       this.customerMessage,
-  //       this.customerName,
-  //       this.customerPhoneNumber,
-  //       this.customerRegion,
-  //       this.customerRoute,
-  //       this.date,
-  //       this.forwardedById,
-  //       this.agentName,
-  //       this.issue,
-  //       this.role,
-  //       this.time,
-  //       this.customerBuildingName,
-  //       this.customerCategory,
-  //       this.customerDeliveryDay,
-  //       this.customerFloorNo,
-  //       this.customerRoomNo,
-  //       this.vacationFromDate,
-  //       this.vacationToDate,
-  //       this.assignedTo,
-  //       this.deliveryDay,
-  //       this.dsrShift,
-  //       this.landMark,
-  //       this.shiftedDate,
-  //       this.shiftedBuildingName,
-  //       this.shiftedBuildingNumber,
-  //       this.shiftedFloor,
-  //       this.shiftedLandmark,
-  //       this.shiftedRoomNo,
-  //       this.shiftedStreet,
-  //       this.shiftedRegion,
-  //       this.shiftedRoute,
-  //       this.dsrBottles,
-  //
-  //       this.location,
-  //       this.streetName,
-  //       this.mainRoad,
-  //       this.fiveGallon,
-  //       this.minidispenser,
-  //       this.bottleRack,
-  //       this.hotcoolDispenser,
-  //       this.deliveryDate,
-  //       this.customerStatus,
-  //       this.customerNextDeliveryDate,
-  //       this.photo,
-  //       this.paymentType,
-  //       this.requiredBottles,
-  //       this.newRegion,
-  //       this.newRoute,
-  //       this.newCustomerCategory,
-  //       this.newBuildingName,
-  //       this.newCustomerName,
-  //       this.productModel,
-  //       this.urgentOrder,
-  //       this.phoneOrderDeliveryDate,
-  //       this.calledStatus,
-  //       this.calledBy,
-  //       this.calledDate,
-  //       this.calledTime,
-  //       this.subIssue,
-  //       this.subDetailIssue,
-  //       this.mainIssue,
-  //       this.createdDateTime,
-  //       this.phoneOrderDeliveryStatus,
-  //       this.phoneOrderTransactionStatus,
-  //
-  //
-  //       );
-  //
-  // }
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
-import 'dart:typed_data';
+import 'package:riviere/Models/newProductModel.dart';
+import 'modals.dart';
+
+// Commented-out ActivityModel class (as in your original code)
+// class ActivityModel {
+//   int sl;
+//   String id;
+//   String callType;
+//   String complaintBrief;
+//   String createdAt;
+//   String customerId;
+//   String customerMessage;
+//   String customerName;
+//   String customerPhoneNumber;
+//   String customerRegion;
+//   String customerRoute;
+//   String date;
+//   String forwardedById;
+//   String agentName;
+//   String issue;
+//   String role;
+//   String time;
+//   String customerBuildingName;
+//   String customerCategory;
+//   String customerDeliveryDay;
+//   String customerFloorNo;
+//   String customerRoomNo;
+//   String vacationFromDate;
+//   String vacationToDate;
+//   String assignedTo;
+//   String deliveryDay;
+//   String dsrShift;
+//   String landMark;
+//   String shiftedDate;
+//   String shiftedBuildingName;
+//   String shiftedBuildingNumber;
+//   String shiftedFloor;
+//   String shiftedLandmark;
+//   String shiftedRoomNo;
+//   String shiftedStreet;
+//   String shiftedRegion;
+//   String shiftedRoute;
+//   String dsrBottles;
+//   //new customer
+//   String location;
+//   String streetName;
+//   String mainRoad;
+//   String fiveGallon;
+//   String minidispenser;
+//   String bottleRack;
+//   String hotcoolDispenser;
+//   String deliveryDate;
+//   String customerStatus;
+//   String customerNextDeliveryDate;
+//   Uint8List? photo;
+//   String paymentType;
+//   int requiredBottles;
+//   String newRegion;
+//   String newRoute;
+//   String newCustomerCategory;
+//   String newBuildingName;
+//   String newCustomerName;
+//   List<SelectedProduct> productModel;
+//   bool urgentOrder;
+//   String phoneOrderDeliveryDate;
+//   String calledStatus;
+//   String calledBy;
+//   String calledDate;
+//   String calledTime;
+//   String subIssue;
+//   String subDetailIssue;
+//   String mainIssue;
+//   DateTime createdDateTime;
+//   String phoneOrderDeliveryStatus;
+//   String phoneOrderTransactionStatus;
+//   // String image;
+//   ActivityModel(
+//       this.sl,
+//       this.id,
+//       this.callType,
+//       this.complaintBrief,
+//       this.createdAt,
+//       this.customerId,
+//       this.customerMessage,
+//       this.customerName,
+//       this.customerPhoneNumber,
+//       this.customerRegion,
+//       this.customerRoute,
+//       this.date,
+//       this.forwardedById,
+//       this.agentName,
+//       this.issue,
+//       this.role,
+//       this.time,
+//       this.customerBuildingName,
+//       this.customerCategory,
+//       this.customerDeliveryDay,
+//       this.customerFloorNo,
+//       this.customerRoomNo,
+//       this.vacationFromDate,
+//       this.vacationToDate,
+//       this.assignedTo,
+//       this.deliveryDay,
+//       this.dsrShift,
+//       this.landMark,
+//       this.shiftedDate,
+//       this.shiftedBuildingName,
+//       this.shiftedBuildingNumber,
+//       this.shiftedFloor,
+//       this.shiftedLandmark,
+//       this.shiftedRoomNo,
+//       this.shiftedStreet,
+//       this.shiftedRegion,
+//       this.shiftedRoute,
+//       this.dsrBottles,
+//       this.location,
+//       this.streetName,
+//       this.mainRoad,
+//       this.fiveGallon,
+//       this.minidispenser,
+//       this.bottleRack,
+//       this.hotcoolDispenser,
+//       this.deliveryDate,
+//       this.customerStatus,
+//       this.customerNextDeliveryDate,
+//       this.photo,
+//       this.paymentType,
+//       this.requiredBottles,
+//       this.newRegion,
+//       this.newRoute,
+//       this.newCustomerCategory,
+//       this.newBuildingName,
+//       this.newCustomerName,
+//       this.productModel,
+//       this.urgentOrder,
+//       this.phoneOrderDeliveryDate,
+//       this.calledStatus,
+//       this.calledBy,
+//       this.calledDate,
+//       this.calledTime,
+//       this.subIssue,
+//       this.subDetailIssue,
+//       this.mainIssue,
+//       this.createdDateTime,
+//       this.phoneOrderDeliveryStatus,
+//       this.phoneOrderTransactionStatus,
+//       );
+// }
 
 class ActivityModel {
-   int sl;
-   String id;
-   String callType;
-   String complaintBrief;
-   String createdAt;
-   String customerId;
-   String customerMessage;
-   String customerName;
-     List<dynamic> customerPhoneNumber;
-   String customerRegion;
-   String customerRoute;
-   String date;
-   String forwardedById;
-   String agentName;
-   String issue;
-   String role;
-   String time;
-   String customerBuildingName;
-   String customerCategory;
-   String customerDeliveryDay;
-   String customerFloorNo;
-   String customerRoomNo;
-   String vacationFromDate;
-   String vacationToDate;
-   String assignedTo;
-   String deliveryDay;
-   String dsrShift;
-   String landMark;
-   String shiftedDate;
-   String shiftedBuildingName;
-   String shiftedBuildingNumber;
-   String shiftedFloor;
-   String shiftedLandmark;
-   String shiftedRoomNo;
-   String shiftedStreet;
-   String shiftedRegion;
-   String shiftedRoute;
-   String dsrBottles;
-   String location;
-   String streetName;
-   String mainRoad;
-   String fiveGallon;
-   String minidispenser;
-   String bottleRack;
-   String hotcoolDispenser;
-   String deliveryDate;
-   String customerStatus;
-   String customerNextDeliveryDate;
-   Uint8List? photo;
-   String paymentType;
-   int requiredBottles;
-   String newRegion;
-   String newRoute;
-   String newCustomerCategory;
-   String newBuildingName;
-   String newCustomerName;
-   List<SelectedProduct> productModel;
-   bool urgentOrder;
-   String phoneOrderDeliveryDate;
-   String calledStatus;
-   String calledBy;
-   String calledDate;
-   String calledTime;
-   String subIssue;
-   String subDetailIssue;
-   String mainIssue;
-   DateTime createdDateTime;
-   String phoneOrderDeliveryStatus;
-   String phoneOrderTransactionStatus;
-   String customerMainPhoneNumber;
-   String shiftingLocation;
-   String cancellationReason;
-   double shiftedLocLat;
-   double shiftedLocLong;
-   String shiftedStatus;
+  int sl;
+  String id;
+  String callType;
+  String complaintBrief;
+  String createdAt;
+  String customerId;
+  String customerMessage;
+  String customerName;
+  List<dynamic> customerPhoneNumber;
+  String customerRegion;
+  String customerRoute;
+  String date;
+  String forwardedById;
+  String agentName;
+  String issue;
+  String role;
+  String time;
+  String customerBuildingName;
+  String customerCategory;
+  String customerDeliveryDay;
+  String customerFloorNo;
+  String customerRoomNo;
+  String vacationFromDate;
+  String vacationToDate;
+  String assignedTo;
+  String deliveryDay;
+  String dsrShift;
+  String landMark;
+  String shiftedDate;
+  String shiftedBuildingName;
+  String shiftedBuildingNumber;
+  String shiftedFloor;
+  String shiftedLandmark;
+  String shiftedRoomNo;
+  String shiftedStreet;
+  String shiftedRegion;
+  String shiftedRoute;
+  String dsrBottles;
+  String location;
+  String streetName;
+  String mainRoad;
+  String fiveGallon;
+  String minidispenser;
+  String bottleRack;
+  String hotcoolDispenser;
+  String deliveryDate;
+  String customerStatus;
+  String customerNextDeliveryDate;
+  Uint8List? photo;
+  String paymentType;
+  int requiredBottles;
+  String newRegion;
+  String newRoute;
+  String newCustomerCategory;
+  String newBuildingName;
+  String newCustomerName;
+  List<SelectedProduct> productModel;
+  bool urgentOrder;
+  String phoneOrderDeliveryDate;
+  String calledStatus;
+  String calledBy;
+  String calledDate;
+  String calledTime;
+  String subIssue;
+  String subDetailIssue;
+  String mainIssue;
+  DateTime createdDateTime;
+  String phoneOrderDeliveryStatus;
+  String phoneOrderTransactionStatus;
+  String customerMainPhoneNumber;
+  String shiftingLocation;
+  String cancellationReason;
+  double shiftedLocLat;
+  double shiftedLocLong;
+  String shiftedStatus;
+  String addedByRegion;
+  String addedByRoute;
+  String addedByCustomerType;
+  String addedByCustomerName;
+  String addedByBuildingName;
 
   ActivityModel(
       this.sl,
@@ -319,9 +308,68 @@ class ActivityModel {
       this.shiftedLocLat,
       this.shiftedLocLong,
       this.shiftedStatus,
+      this.addedByRegion,
+      this.addedByRoute,
+      this.addedByCustomerType,
+      this.addedByCustomerName,
+      this.addedByBuildingName
+
+
+
+
       );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map, {int sl = 1}) {
+    // Debug logging for all fields
+    print("Firestore document data: $map");
+    print("ID: ${map["ID"]}");
+    print("CALL_TYPE: ${map["CALL_TYPE"]}");
+    print("COMPLAINT_BRIEF: ${map["COMPLAINT_BRIEF"]}");
+    print("CUSTOMER_ID: ${map["CUSTOMER_ID"]}");
+    print("CUSTOMER_MESSAGE: ${map["CUSTOMER_MESSAGE"]}");
+    print("CUSTOMER_NAME: ${map["CUSTOMER_NAME"]}");
+    print("CUSTOMER_PHONE_NUMBERS: ${map["CUSTOMER_PHONE_NUMBERS"]}");
+    print("REGION: ${map["REGION"]}");
+    print("ROUTE_NUMBER: ${map["ROUTE_NUMBER"]}");
+    print("FORWARDED_BY_ID: ${map["FORWARDED_BY_ID"]}");
+    print("ADDED_BY_NAME: ${map["ADDED_BY_NAME"]}");
+    print("ISSUE: ${map["ISSUE"]}");
+    print("ROLE: ${map["ROLE"]}");
+    print("BUILDING_NAME: ${map["BUILDING_NAME"]}");
+    print("CUSTOMER_CATEGORY: ${map["CUSTOMER_CATEGORY"]}");
+    print("DELIVARY_DAY: ${map["DELIVARY_DAY"]}");
+    print("FLOOR: ${map["FLOOR"]}");
+    print("ROOM_NUMBER: ${map["ROOM_NUMBER"]}");
+    print("ASSIGNED_TO: ${map["ASSIGNED_TO"]}");
+    print("DELIVERY_DAY: ${map["DELIVERY_DAY"]}");
+    print("DSR_IN_SHIFT: ${map["DSR_IN_SHIFT"]}");
+    print("LAND_MARK: ${map["LAND_MARK"]}");
+    print("SHIFTED_BUILDING_NAME: ${map["SHIFTED_BUILDING_NAME"]}");
+    print("SHIFTED_BUILDING_NUMBER: ${map["SHIFTED_BUILDING_NUMBER"]}");
+    print("SHIFTED_FLOOR: ${map["SHIFTED_FLOOR"]}");
+    print("SHIFTED_LAND_MARK: ${map["SHIFTED_LAND_MARK"]}");
+    print("SHIFTED_ROOM_NUMBER: ${map["SHIFTED_ROOM_NUMBER"]}");
+    print("SHIFTED_STREET_NAME: ${map["SHIFTED_STREET_NAME"]}");
+    print("SHIFTED_REGION: ${map["SHIFTED_REGION"]}");
+    print("SHIFTED_ROUTE: ${map["SHIFTED_ROUTE"]}");
+    print("DSR_BOTTLES: ${map["DSR_BOTTLES"]}");
+    print("LOCATION: ${map["LOCATION"]}");
+    print("STREET_NAME: ${map["STREET_NAME"]}");
+    print("MAIN_ROAD: ${map["MAIN_ROAD"]}");
+    print("CUSTOMER_STATUS: ${map["CUSTOMER_STATUS"]}");
+    print("PAYMENT_TYPE: ${map["PAYMENT_TYPE"]}");
+    print("NEW_REGION: ${map["NEW_REGION"]}");
+    print("NEW_ROUTE: ${map["NEW_ROUTE"]}");
+    print("NEW_CUSTOMERCATEGORY: ${map["NEW_CUSTOMERCATEGORY"]}");
+    print("NEW_BUILDINGNAME: ${map["NEW_BUILDINGNAME"]}");
+    print("NEW_CUSTOMERNAME: ${map["NEW_CUSTOMERNAME"]}");
+    print("CUSTOMER_PHONE: ${map["CUSTOMER_PHONE"]}");
+    print("SHIFTING_LOCATION: ${map["SHIFTING_LOCATION"]}");
+    print("CANCELLATION_REASON: ${map["CANCELLATION_REASON"]}");
+    print("SHIFTED_STREET_LAT: ${map["SHIFTED_STREET_LAT"]}");
+    print("SHIFTED_STREET_LONG: ${map["SHIFTED_STREET_LONG"]}");
+    print("SHIFTED_STATUS: ${map["SHIFTED_STATUS"]}");
+
     // Handle CREATED_AT
     String createdAt = "-";
     DateTime createdAtDateTime = DateTime.now();
@@ -489,9 +537,18 @@ class ActivityModel {
     String mainIssue = map["MAIN_ISSUE"]?.toString() ?? "-";
     String phoneOrderDeliveryStatus = map["PHONE_ORDER_STATUS"]?.toString() ?? "-";
     String phoneOrderTransactionStatus = map["PHONE_ORDER_PAYMENT_STATUS"]?.toString() ?? "-";
-    String cancellationReason =(map["CANCELLATION_REASON"].toString()) ?? "-";
-    double shiftLocLat =(map["SHIFTED_STREET_LAT"]) ??0;
-    double shiftLocLong =(map["SHIFTED_STREET_LONG"]) ??0;
+    String cancellationReason = map["CANCELLATION_REASON"]?.toString() ?? "-";
+    double shiftLocLat =
+    (map["SHIFTED_STREET_LAT"] is num) ? (map["SHIFTED_STREET_LAT"] as num).toDouble() : 0.0;
+    double shiftLocLong =
+    (map["SHIFTED_STREET_LONG"] is num) ? (map["SHIFTED_STREET_LONG"] as num).toDouble() : 0.0;
+    String addedByRegion = map["ADDED_BY_REGION"]?.toString() ?? "-";
+    String addedByRoute = map["ADDED_BY_ROUTE_NUMBER"]?.toString() ?? "-";
+    String addedByCustomerType = map["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-";
+    String addedByCustomerName = map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
+    String addedByBuildingName = map["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-";
+
+    print(phoneOrderTransactionStatus+"asdadwdq2e1q2e12e12");
 
     return ActivityModel(
       sl,
@@ -502,9 +559,9 @@ class ActivityModel {
       map["CUSTOMER_ID"]?.toString() ?? "-",
       map["CUSTOMER_MESSAGE"]?.toString() ?? "-",
       map["CUSTOMER_NAME"]?.toString() ?? "-",
-      map["CUSTOMER_PHONE_NUMBERS"],
+      map["CUSTOMER_PHONE_NUMBERS"] is List<dynamic> ? map["CUSTOMER_PHONE_NUMBERS"] : [],
       map["REGION"]?.toString() ?? "-",
-      map["ROUTE"]?.toString() ?? "-",
+      map["ROUTE_NUMBER"]?.toString() ?? "-",
       formattedDate,
       map["FORWARDED_BY_ID"]?.toString() ?? "-",
       map["ADDED_BY_NAME"]?.toString() ?? "-",
@@ -544,7 +601,7 @@ class ActivityModel {
       formattedNextDeliveryDate,
       imageBytes,
       map["PAYMENT_TYPE"]?.toString() ?? "-",
-      map["REQUIRED_BOTTLES"] ?? 0,
+      int.tryParse(map["REQUIRED_BOTTLES"]?.toString() ?? "0") ?? 0,
       map["NEW_REGION"]?.toString() ?? "-",
       map["NEW_ROUTE"]?.toString() ?? "-",
       map["NEW_CUSTOMERCATEGORY"]?.toString() ?? "-",
@@ -563,13 +620,17 @@ class ActivityModel {
       createdAtDateTime,
       phoneOrderDeliveryStatus,
       phoneOrderTransactionStatus,
-        map["CUSTOMER_PHONE"],
-        map["SHIFTING_LOCATION"]?.toString()??"No Location selected",
-        cancellationReason,
+      map["CUSTOMER_PHONE"]?.toString() ?? "-",
+      map["SHIFTING_LOCATION"]?.toString() ?? "No Location selected",
+      cancellationReason,
       shiftLocLat,
       shiftLocLong,
-      map["SHIFTED_STATUS"],
-
+      map["SHIFTED_STATUS"]?.toString() ?? "-",
+        addedByRegion,
+      addedByRoute,
+      addedByCustomerType,
+      addedByCustomerName,
+      addedByBuildingName,
     );
   }
 }
@@ -579,7 +640,7 @@ class CustomerModel2 {
   final String customerName;
   final String bachelorStatus;
   final List<dynamic> customerPhone;
-  final List<dynamic> customerWhatsapp;
+  final String customerWhatsapp;
   final String customerEmail;
   final num customerLatitude;
   final num customerLongitude;
@@ -587,12 +648,12 @@ class CustomerModel2 {
   final String customerMainRoad;
   final String customerLandmark;
   final String customerBuildingName;
-  final num customerBuildingNumber;
+  final String customerBuildingNumber;
   final String customerRegion;
   final String customerRoute;
   final String customerDeliveryDay;
-  final num customerFloor;
-  final num customerRoomNo;
+  final String customerFloor;
+  final String customerRoomNo;
   final String customerCurrentSupplier;
   final String customerCurrentWeeklyConsumption;
   final num customerRequiredBottleCount;

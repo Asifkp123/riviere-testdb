@@ -107,7 +107,7 @@ class ActivityLogsProvider with ChangeNotifier {
     }
   }
   String selectedComplaint = "";
-  int activityLogsPageSize=1;
+  int activityLogsPageSize=8;
   DocumentSnapshot? activityLogsLastDocument;
   List<List<DocumentSnapshot>>activityLogsPages=[];
   int activityLogsCurrentPageIndex=-1;
@@ -138,6 +138,17 @@ class ActivityLogsProvider with ChangeNotifier {
   DateTime? weekEnd;
   DateTime? monthStart;
   DateTime? monthEnd;
+
+  void setActivityAllDate(dynamic args) {
+    fromDate = args.value.startDate;
+    toDate = args.value.endDate;
+    notifyListeners();
+  }
+  void setActivityAllDateClear() {
+    fromDate = null;
+    toDate = null;
+    notifyListeners();
+  }
 
 
   // Firestore instance
@@ -382,12 +393,14 @@ class ActivityLogsProvider with ChangeNotifier {
 
 String selectedCustomerID="";
 String selectedCustomerRegion="";
+String selectedCustomerRouteId="";
+String selectedCustomerRouteName="";
 
   Future<void> applyInitalActivityLogs(String callType) async {
 
-    print("activity logs function called");
+    print("activity logs function called" + callType);
     print("toDate: $toDate");
-    print("selectedRegion: $selectedRegion");
+      print("selectedRegion: $selectedRegion");
     print("selectedRoute: $selectedRoute");
 
     isLoadingFetchactivityLogs = true;
@@ -802,6 +815,14 @@ String selectedCustomerRegion="";
       double shiftLocLat =(map["SHIFTED_STREET_LAT"]) ??0;
       double shiftLocLong =(map["SHIFTED_STREET_LONG"]) ??0;
       String shiftedStatus = map["SHIFTED_STATUS"]?.toString() ?? "-";
+      String addedByRegion = map["ADDED_BY_REGION"]?.toString() ?? "-";
+      String addedByRoute = map["ADDED_BY_ROUTE"]?.toString() ?? "-";
+      String addedByCustomerType = map["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-";
+      String addedByCustomerName = map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
+      String addedByBuildingName = map["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-";
+
+
+      print(phoneOrderPaymentStatus+"assssssssdddwwwwwwwwwwwwww");
 
       // Add to activityLogsList
       activityLogsList.add(ActivityModel(
@@ -879,7 +900,12 @@ String selectedCustomerRegion="";
         map["CANCELLATION_REASON"]??"",
         shiftLocLat,
         shiftLocLong,
-          shiftedStatus
+          shiftedStatus,
+        addedByRegion,
+        addedByRoute,
+        addedByCustomerType,
+        addedByCustomerName,
+        addedByBuildingName,
 
 
       ));
@@ -921,9 +947,10 @@ clearCancelCt(){
     phoneOrderMap["CUSTOMER_MESSAGE"]=customerMessageCt.text;
     phoneOrderMap["CANCELLED_DATE"]=FieldValue.serverTimestamp();
     phoneOrderMap["CANCELLED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
-
+print(docID);
+print("docIDdocIDdocID");
     ThreeitemfilteractivityLogsList[index].phoneOrderDeliveryStatus= "CANCELLED" ;
-    db.collection("CUSTOMER_LOGS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
+      db.collection("CUSTOMER_LOGS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
     db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docID).set(phoneOrderMap,SetOptions(merge: true));
 
     finish(context);
@@ -1498,6 +1525,81 @@ notifyListeners();
     applyInitalActivityLogs(callType);
   }
 
+
+
+
+  /// activitiesLoges web tab call type list
+
+  int selectedTabIndex = 0;
+  final List<Map<String, dynamic>> tabOptions = [
+    {
+      'label': 'Tickets Raised',
+      'Image': 'assets/icons/ticketRaiseBlackColor.png',
+      'tab': 'TICKET',
+      'action': (ActivityLogsProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.applyInitalActivityLogs("TICKET");
+      },// Replace with actual function
+    },
+    {
+      'label': 'Phone Orders',
+      'Image': 'assets/icons/phoneoRDERbLACKcOLOR.png',
+      'tab': 'PHONEORDER',
+      'action': (ActivityLogsProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.applyInitalActivityLogs("PHONEORDER");
+      },
+    },
+    {
+      'label': 'Location Shifted',
+      'Image': 'assets/icons/locationShiftedBlbColor.jpg',
+      'tab': 'SHIFT_LOCATION',
+      'action': (ActivityLogsProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.applyInitalActivityLogs("SHIFT_LOCATION");
+      },
+    },
+    {
+      'label': 'On vacation',
+      'Image': 'assets/icons/onVactionBlkColor.jpg',
+      'tab': 'MARK VACATION',
+      'action': (ActivityLogsProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.applyInitalActivityLogs("MARK VACATION");
+      },
+    },
+
+    {
+      'label': 'Other',
+      'Image': 'assets/icons/otherIconBlkColor.png',
+      'tab': 'OTHERCALL',
+      'action': (ActivityLogsProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.applyInitalActivityLogs("OTHERCALL");
+      },
+    },
+
+    {
+      'label': 'Service Request',
+      'Image':'assets/icons/serviceBlKcOLORIcons.jpg',
+      'tab': 'SERVICE_REQUEST',
+      'action': (ActivityLogsProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.applyInitalActivityLogs("SERVICE_REQUEST");
+      },
+    },
+
+  ];
+
+
+
+  setSecondFilter(int index){
+    selectedTabIndex= index;
+    selectedWeek='Select Month';
+
+    notifyListeners();
+
+  }
   List<NewProduct> couponsListNew = [];
   List<NewProduct> accessoriesListNew = [];
   List<NewProduct> petBottlesListNew = [];
@@ -1568,7 +1670,7 @@ notifyListeners();
     ThreeitemfilteractivityLogsList.clear();
     print("fetch staRTT");
     print(userID);
-    try {
+    // try {
       // Query the CUSTOMER_LOGS collection
       final querySnapshot = await FirebaseFirestore.instance
           .collection('CUSTOMER_LOGS')
@@ -1584,12 +1686,13 @@ notifyListeners();
 
       // Notify listeners if this is part of a ChangeNotifier
       notifyListeners();
-    } catch (e) {
-      print('Error fetching last three activity logs: $e');
-      ThreeitemfilteractivityLogsList = [];
-      notifyListeners();
-    }
-    print("fetch ENDED");
+    // }
+    // catch (e) {
+    //   print('Error fetching last three activity logs: $e');
+    //   ThreeitemfilteractivityLogsList = [];
+    //   notifyListeners();
+    // }
+    // print("fetch ENDED");
 
     notifyListeners();
 

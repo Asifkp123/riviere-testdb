@@ -8,6 +8,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/store_manage
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Inventory%20Report/inventory_report_for_smweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Inventory%20Transfer/inventory_transfer_home_for_smweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Inventory%20Transfer/inventory_warehouse_transfer_for_sm_web.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/dailyClosingPageSecond.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/stock_transfer_tab_storeweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/transfer_preview_storeweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/transfer_status_storeweb.dart';
@@ -21,12 +22,13 @@ import 'package:riviere/Modules/store%20manager%20(Web)/views/storeOperator/stor
 import 'package:riviere/Modules/store%20manager%20(Web)/views/widgets/sideBar.dart';
 import '../../../../Constants/myColors.dart';
 import '../DeliveryOrderReport/deliveryOrderReportScreen.dart';
+import '../NotificationsScreen/NotificationsScreen.dart';
 import '../Stock Transfer/dailyClosingPageForStoreManager.dart';
 
 class HomeScreenForStoreManagerWeb extends StatelessWidget {
   String? regionId;
   String? routeId;
-  HomeScreenForStoreManagerWeb({Key? key, this.regionId,this.routeId}) : super(key: key);
+  HomeScreenForStoreManagerWeb({super.key, this.regionId,this.routeId});
   // final List<Widget> sections = [
   //   RouteStoreweb(),
   //   StockTransferTabStoreweb(),
@@ -45,6 +47,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
       CurrentStatusStoremanager(),
       StoreOperatorsScreen(),
       DeliveryOrderReportScreen(),
+      StoreManagerNotificationScreen(),
     ];
   }
 
@@ -80,7 +83,13 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
           return TransferPreviewStoreweb();
         } else if (sidebarProvider.showTransferStatusForRoute == true) {
           return StockTransferPageStoreManagerWeb();
-        } else if (sidebarProvider.showDailyClosing == true) {
+        }
+        else if (sidebarProvider.showDailyClosingSecond == true) {
+          return DailyClosingPageSecond(
+            executive: sidebarProvider.isExecutiveClosing,regionId: regionId,routeID:
+          routeId,executiveName:sidebarProvider.selectedExecutiveName,routenumber: sidebarProvider.routeNo,);
+        }
+        else if (sidebarProvider.showDailyClosing == true) {
           return DailyClosingPageStoreManagerWeb(
               executive: sidebarProvider.isExecutiveClosing,regionId: regionId,routeID:
           routeId,executiveName:sidebarProvider.selectedExecutiveName,routenumber: sidebarProvider.routeNo,);

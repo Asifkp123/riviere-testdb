@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
 import 'package:riviere/Modules/Store%20Operator/Widgets/specialOrderSection.dart';
 
@@ -635,7 +636,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text(
-                                            "Riviere Tissue",
+                                            "Fresh RiviereTissue",
                                             style: TextStyle(
                                               fontSize: font17,
                                               fontWeight: wt400,
@@ -1725,6 +1726,9 @@ class DetailsPageStockTransfer extends StatelessWidget {
                       'quantity':
                       int.tryParse(item.controller.text) ?? 0,
                       'productCategory': 'Pet Bottles',
+                      'productImage': item.productImage,
+
+
                     })
                         .toList();
 
@@ -1739,6 +1743,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
                       'quantity':
                       int.tryParse(item.controller.text) ?? 0,
                       'productCategory': 'Accessories',
+                      'productImage': item.productImage,
                     })
                         .toList();
 
@@ -1753,6 +1758,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
                       'quantity':
                       int.tryParse(item.controller.text) ?? 0,
                       'productCategory': 'Pet Bottles',
+                      'productImage': item.productImage,
                     })
                         .toList();
 
@@ -1766,6 +1772,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
                       'quantity':
                       int.tryParse(item.controller.text) ?? 0,
                       'productCategory': 'Accessories',
+                      'productImage': item.productImage,
                     })
                         .toList();
 
@@ -1780,6 +1787,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
                       'quantity': int.tryParse(item.controller.text) ?? 0,
                       'productCategory': 'Others',  // Force category to Others
                       'productId': item.productId,
+                      'productImage': item.productImage,
                     })
                         .toList();
 
@@ -1792,8 +1800,9 @@ class DetailsPageStockTransfer extends StatelessWidget {
                         .map((item) => {
                       'productName': item.productName,
                       'quantity': int.tryParse(item.controller.text) ?? 0,
-                      'productCategory': 'Others',  // Force category to Others
+                      'productCategory': 'Others',
                       'productId': item.productId,
+                      'productImage': item.productImage,
                     })
                         .toList();
                     // print(" LOADED OTHERS DEBUG:");
@@ -1820,10 +1829,9 @@ class DetailsPageStockTransfer extends StatelessWidget {
                       ...(otherProducts['LOADED'] as List<dynamic>? ?? [])
                           .where((product) =>
                       product is Map &&
-                          product['productCategory']?.toString() !=
-                              'Pet Bottles' &&
-                          product['productCategory']?.toString() !=
-                              'Accessories')
+                          product['productCategory']?.toString() != 'Pet Bottles' &&
+                          product['productCategory']?.toString() != 'Accessories' &&
+                          product['productCategory']?.toString() != 'Others')
                           .toList(),
                       ...loadedPetBottleData,
                       ...loadedAccessoriesData,
@@ -1835,10 +1843,9 @@ class DetailsPageStockTransfer extends StatelessWidget {
                       ...(otherProducts['UNLOADED'] as List<dynamic>? ?? [])
                           .where((product) =>
                       product is Map &&
-                          product['productCategory']?.toString() !=
-                              'Pet Bottles' &&
-                          product['productCategory']?.toString() !=
-                              'Accessories')
+                          product['productCategory']?.toString() != 'Pet Bottles' &&
+                          product['productCategory']?.toString() != 'Accessories' &&
+                          product['productCategory']?.toString() != 'Others')
                           .toList(),
                       ...unloadedPetBottleData,
                       ...unloadedAccessoriesData,
@@ -1863,14 +1870,10 @@ class DetailsPageStockTransfer extends StatelessWidget {
                       otherProducts: otherProducts,
                     ));
                     provider.calculateAndUpdateRemainingStock();
-
-                    Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => StockTransferDetailPage(
-                                addedByName: addedByName,
-                                addedById: addedById,
-                                addedByPhone: addedByPhone,executiveName: '',routeNumber: '',from: '',type:value.staffType)));
+                      callNext(StockTransferDetailPage(
+                          addedByName: addedByName,
+                          addedById: addedById,
+                          addedByPhone: addedByPhone,executiveName: '',routeNumber: '',from: '',type:value.staffType), context);
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
@@ -1897,9 +1900,10 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String routeId;
   DetailsPageStockTransferForRoute({
     super.key, this.routeNumber,required this
-      .addedById,required this.addedByName,required this.addedByPhone
+      .addedById,required this.addedByName,required this.addedByPhone,required this.routeId
   });
 
   final String? routeNumber;
@@ -1910,7 +1914,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
       provider.selectStaffType("Route");
-      provider.setSelectedRoute(routeNumber ?? "");
+      provider.setSelectedRoute(routeNumber ?? "",routeId);
       provider.setCurrentRouteNumber(routeNumber!);
     });
     final storeManagerProvider = Provider.of<StoreManagerProvider>(context);
@@ -3591,6 +3595,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                         'quantity':
                         int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Pet Bottles',
+                        'productImage': item.productImage,
                       })
                           .toList();
 
@@ -3605,6 +3610,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                         'quantity':
                         int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Accessories',
+                        'productImage': item.productImage,
                       })
                           .toList();
 
@@ -3619,6 +3625,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                         'quantity':
                         int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Pet Bottles',
+                        'productImage': item.productImage,
                       })
                           .toList();
 
@@ -3632,6 +3639,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                         'quantity':
                         int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Accessories',
+                        'productImage': item.productImage,
                       })
                           .toList();
 
@@ -3646,6 +3654,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                         'quantity': int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Others',  // Force category to Others
                         'productId': item.productId,
+                        'productImage': item.productImage,
                       })
                           .toList();
 
@@ -3660,6 +3669,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                         'quantity': int.tryParse(item.controller.text) ?? 0,
                         'productCategory': 'Others',  // Force category to Others
                         'productId': item.productId,
+                        'productImage': item.productImage,
                       })
                           .toList();
                       // print(" LOADED OTHERS DEBUG:");
@@ -3686,10 +3696,9 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                         ...(otherProducts['LOADED'] as List<dynamic>? ?? [])
                             .where((product) =>
                         product is Map &&
-                            product['productCategory']?.toString() !=
-                                'Pet Bottles' &&
-                            product['productCategory']?.toString() !=
-                                'Accessories')
+                            product['productCategory']?.toString() != 'Pet Bottles' &&
+                            product['productCategory']?.toString() != 'Accessories' &&
+                            product['productCategory']?.toString() != 'Others')
                             .toList(),
                         ...loadedPetBottleData,
                         ...loadedAccessoriesData,
@@ -3701,10 +3710,9 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                         ...(otherProducts['UNLOADED'] as List<dynamic>? ?? [])
                             .where((product) =>
                         product is Map &&
-                            product['productCategory']?.toString() !=
-                                'Pet Bottles' &&
-                            product['productCategory']?.toString() !=
-                                'Accessories')
+                            product['productCategory']?.toString() != 'Pet Bottles' &&
+                            product['productCategory']?.toString() != 'Accessories' &&
+                            product['productCategory']?.toString() != 'Others')
                             .toList(),
                         ...unloadedPetBottleData,
                         ...unloadedAccessoriesData,
@@ -3729,14 +3737,11 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                         otherProducts: otherProducts,
                       ));
                       provider.calculateAndUpdateRemainingStock();
+                       callNext(StockTransferDetailPage(
+                           addedByName: addedByName,
+                           addedById: addedById,
+                           addedByPhone: addedByPhone,executiveName: '',routeNumber: '',from: '',type:value.staffType), context);
 
-                      Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => StockTransferDetailPage(
-                                  addedByName: addedByName,
-                                  addedById: addedById,
-                                  addedByPhone: addedByPhone,executiveName: '',routeNumber: '',from: '',type:value.staffType)));
                     } else {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(

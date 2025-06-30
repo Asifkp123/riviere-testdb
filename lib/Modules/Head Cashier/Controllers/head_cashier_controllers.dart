@@ -2,11 +2,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Cashier(Web)/models/credit_settlement_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pdf/widgets.dart' as pw;
 // import 'dart:html' as html;
 import 'package:excel/excel.dart';
+
+import 'HeadCashierMainProvider.dart';
 
 class HeadCashierProvider with ChangeNotifier {
   /// tab for CorporateCustomers
@@ -451,5 +454,84 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
     print('Error generating Excel: $e');
   }
 }
+
+
+  /// customer payment method update funciton...........
+  ///paymentMethod
+  int _selectedIndexForPayment = 0;
+
+  int get selectedIndexForPayment => _selectedIndexForPayment;
+
+  void updateSelectedIndexForPaymnet(int index) {
+    _selectedIndexForPayment = index;
+    notifyListeners();
+  }
+
+  bool isSelectedForPayment(int index) {
+    return _selectedIndexForPayment == index;
+  }
+  String getSelectedPaymentMethod() {
+    switch (_selectedIndexForPayment) {
+      case 0:
+        return 'Check';
+      case 1:
+        return 'Bank Transfer';
+      default:
+        return '';
+    }
+  }
+  bool isUpdatingPayment = false;
+  final TextEditingController checkNumberController = TextEditingController();
+  Future<void> updatePaymentFunction(
+      String customerId,
+      BuildContext context,
+      double amount,
+      String staffId,
+      String staffJobRole,
+      String customerName,
+      String customerPhone,
+      String customerRegion,
+      String customerRegionId,
+      String customerRouteNumber,
+      ) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? staffJobRoleC = prefs.getString('staffJobRole');
+      isUpdatingPayment = true;
+      notifyListeners();
+
+      String id = DateTime.now().millisecondsSinceEpoch.toString();
+      Map<String, dynamic> paymentUpdateData = {
+        'CUSTOMER_ID': customerId,
+        'CUSTOMER_NAME':customerName,
+        'CUSTOMER_PHONE':customerPhone,
+        "REGION":customerRegion,
+        "REGION_ID":customerRegionId,
+        "ROUTE_NUMBER":customerRouteNumber,
+        'PAYMENT_METHOD': getSelectedPaymentMethod(),
+        'PAYMENT_STATUS': 'Paid',
+        'AMOUNT': amount,
+        'PAYMENT_UPDATED_DATE': DateTime.now(),
+        'UPDATED_BY_NAME': staffJobRoleC,
+        'UPDATED_BY_ID': staffId,
+      };
+
+      if (_selectedIndexForPayment == 0 && checkNumberController.text.isNotEmpty) {
+        paymentUpdateData['CHECK_NUMBER'] = checkNumberController.text.trim();
+      }
+      await FirebaseFirestore.instance
+          .collection('BILLS')
+          .doc(id)
+          .set(paymentUpdateData);
+      checkNumberController.clear();
+      _selectedIndexForPayment = 0;
+    } catch (e) {
+      print('Error adding payment: $e');
+    } finally {
+      final provider = Provider.of<HeadCashierMainProvider>(context,listen: false);
+      isUpdatingPayment = false;
+      notifyListeners();
+    }
+  }
 
 }

@@ -37,7 +37,9 @@ Widget buildAbuDhabi(BuildContext context) {
                 var bottle = item.fiveGallonBottle.isNotEmpty ? item.fiveGallonBottle.first : null;
             
                 return InkWell(onTap: () {//callNext(CorporateCustomer2DetailScreenForHeadCashier(customerId: item.id,), context);
-                provider.showCorporateCustomer2Screen(item.id);
+                provider.showCorporateCustomer2Screen(item.id,item);
+                value.getGrandTotal(item.customerId);
+                print('Selected Customer ID: ${item.customerId}'); // Debugging line
               },
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 10),
@@ -90,7 +92,7 @@ Widget buildAbuDhabi(BuildContext context) {
                             children: [
                               Text(
                                 bottle != null
-                                    ? '${bottle.totalPrice.toStringAsFixed(0)} AED'
+                                    ? '${item.totalPrice.toStringAsFixed(2)} AED'
                                     : '0 AED',
                                 style: const TextStyle(
                                     fontSize: 14,
@@ -99,15 +101,17 @@ Widget buildAbuDhabi(BuildContext context) {
                               ),
                               Text(
                                 bottle != null
-                                    ? '${bottle.totalCount.toStringAsFixed(0)} Bottles'
+                                    ? '${bottle.totalCount} Bottles'
                                     : '0 Bottles',
                                 style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w400,
                                     color: Colors.grey),
                               ),
-                              const Text(
-                                'Due on 12/05/2024',
+                               Text(
+                                item.dueDate.isNotEmpty
+                                    ? 'Due on ${item.dueDate}'
+                                    : 'No Due Date',
                                 style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w400,

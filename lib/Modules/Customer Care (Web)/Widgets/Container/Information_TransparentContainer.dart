@@ -145,7 +145,7 @@ class Information_TransparentContainer extends StatelessWidget {
                             ),
                             Text_Widget(
                               text:
-                                  "Enhancing our network with newer technology and expanded capacity.",
+                                  "Enhancing our network with newer technology and \nexpanded capacity.",
                               fontSize: font11,
                               fontweight: wt400,
                               color: whiteFFFF,
@@ -285,151 +285,156 @@ class Information_TransparentContainer extends StatelessWidget {
                       color: blue3F9D,
                     )),
                   ),
-                  SizedBox(width: 10,),
-                  Container(
-                    height: height / 18,
-                    width: width / 5.8,
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(25),
-                    ),
-                    child: InkWell(
-                      onTap: () {
-                        showDialog(
-                          context: context,
-                          builder: (BuildContext context) {
-                            String title = "";
-                            String subtitle = "";
+                  // SizedBox(width: 10,),
 
-                            return AlertDialog(
-                              backgroundColor: Colors.white,
-                              title: Text("Add Information"),
-                              content: Container(
-                                height: height / 3,
-                                width: width/4,
 
-                                child: Column(
-                                  children: [
-                                    Container(
-                                      height: 80,
-                                      width: double.infinity,
+                  // Container(
+                  //   height: height / 18,
+                  //   width: width / 5.8,
+                  //   decoration: BoxDecoration(
+                  //     color: whiteFFFF,
+                  //     borderRadius: BorderRadius.circular(25),
+                  //   ),
+                  //   child: InkWell(
+                  //     onTap: () {
+                  //       showDialog(
+                  //         context: context,
+                  //         builder: (BuildContext context) {
+                  //           String title = "";
+                  //           String subtitle = "";
+                  //
+                  //           return AlertDialog(
+                  //             backgroundColor: Colors.white,
+                  //             title: Text("Add Information"),
+                  //             content: Container(
+                  //               height: height / 3,
+                  //               width: width/4,
+                  //
+                  //               child: Column(
+                  //                 children: [
+                  //                   Container(
+                  //                     height: 80,
+                  //                     width: double.infinity,
+                  //
+                  //                     decoration: BoxDecoration(
+                  //                         border: Border.all(
+                  //                           color: grey,
+                  //                         ),
+                  //                         borderRadius: BorderRadius.circular(16)
+                  //
+                  //                     ),
+                  //                     child: Padding(
+                  //                       padding: const EdgeInsets.symmetric(horizontal: 5),
+                  //                       child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                  //                         children: [
+                  //                           Padding(
+                  //                             padding: const EdgeInsets.only(top: 5),
+                  //                             child: Text_Widget(text: "Title",fontSize: 15,),
+                  //                           ),
+                  //                 Expanded(
+                  //                   child: SingleChildScrollView(
+                  //                     scrollDirection: Axis.vertical,
+                  //                     child: ConstrainedBox(
+                  //                       constraints: BoxConstraints(
+                  //                         minHeight: 40, // Ensures it starts with a small height
+                  //                         maxHeight: 60, // Limits the expansion before scrolling
+                  //                       ),
+                  //                       child: TextFormField(
+                  //                         controller: value.titleController,
+                  //                         decoration: InputDecoration(
+                  //                           border: InputBorder.none,
+                  //                           contentPadding: EdgeInsets.symmetric(vertical: 5),
+                  //                         ),
+                  //                         keyboardType: TextInputType.multiline,
+                  //                         maxLines: null, // Allows dynamic line expansion
+                  //                       ),
+                  //                     ),
+                  //                   ),)
+                  //
+                  //                         ],
+                  //                       ),
+                  //                     ),
+                  //                   ),
+                  //                   SizedBox(height: 15),
+                  //                   Expanded(
+                  //                     child: Container(
+                  //                       height: 110,
+                  //                       width: double.infinity,
+                  //
+                  //                       decoration: BoxDecoration(
+                  //                         border: Border.all(
+                  //                           color: grey,
+                  //                         ),
+                  //                         borderRadius: BorderRadius.circular(16)
+                  //
+                  //                       ),
+                  //                       child: Padding(
+                  //                         padding: const EdgeInsets.symmetric(horizontal: 5),
+                  //                         child: Column(
+                  //                           crossAxisAlignment: CrossAxisAlignment.start,
+                  //                           children: [
+                  //                             Padding(
+                  //                               padding: const EdgeInsets.only(top: 5),
+                  //                               child: Text_Widget(text: "Subtitle Description",fontSize: 15,),
+                  //                             ),
+                  //                             Expanded(
+                  //                               child: SingleChildScrollView(
+                  //                                 scrollDirection: Axis.vertical,
+                  //                                 child: ConstrainedBox(
+                  //                                   constraints: BoxConstraints(
+                  //                                     minHeight: 10, // Ensures it starts with a small height
+                  //                                     maxHeight: 110, // Limits the expansion before scrolling
+                  //                                   ),
+                  //                                   child: TextFormField(
+                  //
+                  //                                     controller: value.subtitleController,
+                  //                                     decoration: InputDecoration(
+                  //                                       border: InputBorder.none,
+                  //                                       // contentPadding: EdgeInsets.symmetric( horizontal: 8),
+                  //                                     ),
+                  //                                     keyboardType: TextInputType.multiline,
+                  //                                     maxLines: null, // Allows dynamic expansion before scrolling
+                  //                                   ),
+                  //                                 ),
+                  //                               ),
+                  //                             )
+                  //
+                  //                           ],
+                  //                         ),
+                  //                       ),
+                  //                     ),
+                  //                   ),
+                  //                 ],
+                  //               ),
+                  //             ),
+                  //             actions: [
+                  //
+                  //               SecondaryButton_Widget(text: "text", onPressed: () {
+                  //                 Navigator.of(context).pop();
+                  //               },),
+                  //               PrimaryButton_Widget(text: "Save", onPressed: () {
+                  //                 value.addInformation(context);
+                  //                 Navigator.of(context).pop();
+                  //               },)
+                  //
+                  //             ],
+                  //           );
+                  //         },
+                  //       );
+                  //     },
+                  //     child: Center(
+                  //       child: Text_Widget(
+                  //         text: "Add Information",
+                  //         fontSize: font11,
+                  //         fontweight: wt600,
+                  //         color: blue3F9D,
+                  //       ),
+                  //     ),
+                  //   ),
+                  // )
 
-                                      decoration: BoxDecoration(
-                                          border: Border.all(
-                                            color: grey,
-                                          ),
-                                          borderRadius: BorderRadius.circular(16)
 
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 5),
-                                        child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Padding(
-                                              padding: const EdgeInsets.only(top: 5),
-                                              child: Text_Widget(text: "Title",fontSize: 15,),
-                                            ),
-                                  Expanded(
-                                    child: SingleChildScrollView(
-                                      scrollDirection: Axis.vertical,
-                                      child: ConstrainedBox(
-                                        constraints: BoxConstraints(
-                                          minHeight: 40, // Ensures it starts with a small height
-                                          maxHeight: 60, // Limits the expansion before scrolling
-                                        ),
-                                        child: TextFormField(
-                                          controller: value.titleController,
-                                          decoration: InputDecoration(
-                                            border: InputBorder.none,
-                                            contentPadding: EdgeInsets.symmetric(vertical: 5),
-                                          ),
-                                          keyboardType: TextInputType.multiline,
-                                          maxLines: null, // Allows dynamic line expansion
-                                        ),
-                                      ),
-                                    ),)
 
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(height: 15),
-                                    Expanded(
-                                      child: Container(
-                                        height: 110,
-                                        width: double.infinity,
-
-                                        decoration: BoxDecoration(
-                                          border: Border.all(
-                                            color: grey,
-                                          ),
-                                          borderRadius: BorderRadius.circular(16)
-
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 5),
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Padding(
-                                                padding: const EdgeInsets.only(top: 5),
-                                                child: Text_Widget(text: "Subtitle Description",fontSize: 15,),
-                                              ),
-                                              Expanded(
-                                                child: SingleChildScrollView(
-                                                  scrollDirection: Axis.vertical,
-                                                  child: ConstrainedBox(
-                                                    constraints: BoxConstraints(
-                                                      minHeight: 10, // Ensures it starts with a small height
-                                                      maxHeight: 110, // Limits the expansion before scrolling
-                                                    ),
-                                                    child: TextFormField(
-
-                                                      controller: value.subtitleController,
-                                                      decoration: InputDecoration(
-                                                        border: InputBorder.none,
-                                                        // contentPadding: EdgeInsets.symmetric( horizontal: 8),
-                                                      ),
-                                                      keyboardType: TextInputType.multiline,
-                                                      maxLines: null, // Allows dynamic expansion before scrolling
-                                                    ),
-                                                  ),
-                                                ),
-                                              )
-
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              actions: [
-
-                                SecondaryButton_Widget(text: "text", onPressed: () {
-                                  Navigator.of(context).pop();
-                                },),
-                                PrimaryButton_Widget(text: "Save", onPressed: () {
-                                  value.addInformation(context);
-                                  Navigator.of(context).pop();
-                                },)
-
-                              ],
-                            );
-                          },
-                        );
-                      },
-                      child: Center(
-                        child: Text_Widget(
-                          text: "Add Information",
-                          fontSize: font11,
-                          fontweight: wt600,
-                          color: blue3F9D,
-                        ),
-                      ),
-                    ),
-                  )
                   // Container(
                   //   height: height / 18,
                   //   width: width / 5.8,

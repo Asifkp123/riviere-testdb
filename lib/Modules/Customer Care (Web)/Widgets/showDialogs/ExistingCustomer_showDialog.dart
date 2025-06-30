@@ -1103,7 +1103,7 @@ class _ExistingCustomer_showDialogState
                 ),
                 sizedBoxHT10,
 
-                AddOtherProductDropDown(region: widget.region,),
+                AddOtherProductDropDown(region: widget.region, from: '',),
 
                 //add other product
                 sizedBoxHT10,

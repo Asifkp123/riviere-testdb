@@ -15,7 +15,7 @@ List<String> AccessoriesName = [
   "Mini Water Dispenser",
   "Riviere Manual Pump",
   "Hot & Cool Dispenser",
-  "Riviere Tissue",
+  "Fresh RiviereTissue",
 ];
 
 List<String> Accessoriesimage1 = [

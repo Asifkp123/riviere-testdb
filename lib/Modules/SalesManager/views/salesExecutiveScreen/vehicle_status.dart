@@ -67,7 +67,7 @@
 //                   // crossAxisAlignment: CrossAxisAlignment.center,
 //                   children: [
 //                     Text_Widget(
-//                       text: 'Daily Closing Status : ',
+//                       text: ' : ',
 //                       fontSize: font14,
 //                     ),
 //                     Text_Widget(
@@ -399,7 +399,7 @@ class VehicleStatus extends StatelessWidget {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                        Text_Widget(
-                                        text: "Daily Closing Status : ",
+                                        text: " : ",
                                         fontSize: 14,
                                         color: grey5454,
                                         fontweight: FontWeight.w400,
@@ -881,7 +881,7 @@ class VehicleStatusForSalesMen extends StatelessWidget {
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
                                             Text_Widget(
-                                              text: "Daily Closing Status : ",
+                                              text: " : ",
                                               fontSize: 14,
                                               color: grey5454,
                                               fontweight: FontWeight.w400,

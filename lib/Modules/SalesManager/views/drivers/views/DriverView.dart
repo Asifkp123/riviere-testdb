@@ -33,7 +33,9 @@ class Driverview extends StatelessWidget {
   final String staffLatitude;
   final String staffLongitude;
   final String staffregion;
+  final String staffregionId;
   final String staffJobRole;
+  final String staffRouteId;
   Driverview({super.key,
   required this.staffName,
   required this.staffEmpId,
@@ -44,7 +46,9 @@ class Driverview extends StatelessWidget {
   required this.staffLatitude,
   required this.staffLongitude,
   required this.staffregion,
+  required this.staffregionId,
   required this.staffJobRole,
+  required this.staffRouteId,
   });
   List<String> PetBottlesImages = [
     "assets/petBottles/petBottle.png",
@@ -399,7 +403,7 @@ class Driverview extends StatelessWidget {
                                     DateTime day = DateTime.now();
                                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                    driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate, staffRoute);
+                                    driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate, staffRoute,staffregionId);
                                     driverPro.clearSharedDataCt();
                                     Navigator.push(
                                         context,
@@ -408,10 +412,9 @@ class Driverview extends StatelessWidget {
                                               SalesmanAssignedDriverScreen(
                                                 userId:staffEid,
                                                 userPhone:staffPhoneNumber,
-                                                userName: staffName, userRouteNumber: staffRoute,
+                                                userName: staffName, userRouteNumber: staffRoute, userRegionId: staffregionId,
                                               ),
                                         ));
-
                                   },
                                   child: _buildIconColumn(
                                     iconWidget: Image.asset(
@@ -447,7 +450,7 @@ class Driverview extends StatelessWidget {
                     Consumer<DriverProvider>(
                         builder: (context2, value, child) {
                           return  FutureBuilder<DriverStock?>(
-                              future: value.getDriverStock(staffRoute),
+                              future: value.getDriverStockHome(staffRouteId),
                               builder: (context, snapshot) {
                                 if (snapshot.connectionState == ConnectionState.waiting) {
                                   return const Center(child: CircularProgressIndicator());

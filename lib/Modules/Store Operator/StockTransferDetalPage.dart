@@ -150,13 +150,16 @@ import 'modals/class.dart';
           appBar: Appbar_Widget(
             title: 'Stock Transfer',
             onBackPressed: () {
-              store.clearControllers();
+              // store.clearControllers();
               from=='route'?
-              callNextReplacement(DetailsPageStockTransferForRoute(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,routeNumber: routeNumber,), context):
+              Navigator.pop(context):
+              // callNextReplacement(DetailsPageStockTransferForRoute(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,routeNumber: routeNumber,routeId: routeNumber,), context):
 
               from=='executive'?
-              callNextReplacement(DetailsPageStockTransfer(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,executivename: executiveName,), context):
-              callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: '',), context);
+              Navigator.pop(context):
+              Navigator.pop(context);
+              // callNextReplacement(DetailsPageStockTransfer(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,executivename: executiveName,), context):
+              // callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: '',), context);
 
 
             },
@@ -303,32 +306,6 @@ import 'modals/class.dart';
                                 children: [
                                   CircleAvatar(
                                     radius: 8,
-                                    backgroundColor: grey7C7C,
-                                  ),
-                                  sizedBoxWT10,
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text_Widget(
-                                        text: "0",
-                                        color: violet3F9D,
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-                                      Text_Widget(
-                                        text: "Damaged",
-                                        color: grey5454,
-                                        fontSize: font12,
-                                        fontweight: wt400,
-                                      ),
-                                    ],
-                                  )
-                                ],
-                              ),
-                              Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 8,
                                     backgroundColor: greyE9E9,
                                   ),
                                   sizedBoxWT10,
@@ -347,6 +324,32 @@ import 'modals/class.dart';
 
                                       Text_Widget(
                                         text: "Empty",
+                                        color: grey5454,
+                                        fontSize: font12,
+                                        fontweight: wt400,
+                                      ),
+                                    ],
+                                  )
+                                ],
+                              ),
+                              Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 8,
+                                    backgroundColor: grey7C7C,
+                                  ),
+                                  sizedBoxWT10,
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                        text: "0",
+                                        color: violet3F9D,
+                                        fontSize: font14,
+                                        fontweight: wt600,
+                                      ),
+                                      Text_Widget(
+                                        text: "Damaged",
                                         color: grey5454,
                                         fontSize: font12,
                                         fontweight: wt400,
@@ -415,9 +418,20 @@ import 'modals/class.dart';
                                                 ],
                                                 color: whiteFFFF,
                                               ),
-                                              child: Image.asset(
-                                                  "assets/petBottles/petBottle.png",
-                                                  scale: 3),
+                                              child: petBottle['productImage'] != null &&
+                                                  petBottle['productImage'].isNotEmpty
+                                                  ? Image.network(
+                                                petBottle['productImage'],
+                                                scale: 3,
+                                                errorBuilder: (context, error, stackTrace) => Image.asset(
+                                                  'assets/petBottles/petBottle.png',
+                                                  scale: 3,
+                                                ),
+                                              )
+                                                  : Image.asset(
+                                                'assets/petBottles/petBottle.png',
+                                                scale: 3,
+                                              ),
                                             ),
                                             Text_Widget(
                                               text: petBottle['productName'] ??
@@ -489,10 +503,20 @@ import 'modals/class.dart';
                                                 ],
                                                 color: whiteFFFF,
                                               ),
-                                              child: Image.asset(
-                                                  'assets/petBottles/petBottle.png',
-                                                  scale: 3),
-
+                                              child: accessories['productImage'] != null &&
+                                                  accessories['productImage'].isNotEmpty
+                                                  ? Image.network(
+                                                accessories['productImage'],
+                                                scale: 3,
+                                                errorBuilder: (context, error, stackTrace) => Image.asset(
+                                                  'assets/icons/package-received.png',
+                                                  scale: 3,
+                                                ),
+                                              )
+                                                  : Image.asset(
+                                                'assets/icons/package-received.png',
+                                                scale: 3,
+                                              ),
                                             ),
                                             Text_Widget(
                                               text: accessories['productName'] ??
@@ -566,10 +590,20 @@ import 'modals/class.dart';
                                           ],
                                           color: whiteFFFF,
                                         ),
-                                        child: Image.asset(
-                                            'assets/petBottles/petBottle.png',
-                                            scale: 3),
-
+                                        child: others['productImage'] != null &&
+                                            others['productImage'].isNotEmpty
+                                            ? Image.network(
+                                          others['productImage'],
+                                          scale: 3,
+                                          errorBuilder: (context, error, stackTrace) => Image.asset(
+                                            'assets/icons/package-received.png',
+                                            scale: 3,
+                                          ),
+                                        )
+                                            : Image.asset(
+                                          'assets/icons/package-received.png',
+                                          scale: 3,
+                                        ),
                                       ),
                                       Text_Widget(
                                         text: others['productName'] ??

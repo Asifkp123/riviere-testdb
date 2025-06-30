@@ -46,8 +46,7 @@ class PendingOrderDetailCard extends StatelessWidget {
           onTap: () async {
             final prefs = await SharedPreferences.getInstance();
             List<String>? staffRouteId = prefs.getStringList('routeId');
-            debugPrint("eeeeeeeeeeeeeee : ${staffRouteId!.join()!}");
-            salesmanPro.checkStockAvailable(staffRouteId!.join()!);
+            salesmanPro.checkStockAvailable(staffRouteId!.first);
             if (salesmanPro.customerDetailsLoading) {
               showCustomSnackBar(context);
               return;
@@ -67,11 +66,13 @@ class PendingOrderDetailCard extends StatelessWidget {
                   salesmanPro.notifyAgreementPdf(false);
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                   if (customerDetailsModel != null) {
+                    final prefs = await SharedPreferences.getInstance();
+                    List<String>? staffRouteId = prefs.getStringList('routeId');
+                    salesmanPro.checkStockAvailable(staffRouteId!.first);
                     salesExecutivePro.clearQrControllers();
                     salesmanPro.showOtherProducts(customerDetailsModel);
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                     salesmanPro.notifySalesShowCount(customerDetailsModel);
-                    print("pssssssssssssssssss : "+from);
                   if(from!='salesman'&&from!='driver')  {
                     callNext(
                       SalesDetailsScreen(
@@ -249,6 +250,8 @@ class PendingOrderDetailForDriver extends StatelessWidget {
               switch (driverPro.currentTabAssigned) {
                 case "Pending":
                   salesmanPro.toggleDismiss();
+                  final prefs = await SharedPreferences.getInstance();
+                  List<String>? staffRouteId = prefs.getStringList('routeId');
                   salesmanPro.clearExtraAgreementControllers();
                   salesmanPro.clearReturnControllers();
                   salesmanPro.clearLostControllers();
@@ -257,9 +260,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   salesmanPro.notifyAgreementPdf(false);
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                   if (customerDetailsModel != null) {
-                    final prefs = await SharedPreferences.getInstance();
-                    List<String>? staffRouteId = prefs.getStringList('routeId');
-                    salesmanPro.checkStockAvailable(staffRouteId!.join()!);
+                    salesmanPro.checkStockAvailable(staffRouteId!.first);
                     salesExecutivePro.clearQrControllers();
                     salesmanPro.showOtherProducts(customerDetailsModel);
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
@@ -455,8 +456,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             if (customerDetailsModel != null) {
               final prefs = await SharedPreferences.getInstance();
               List<String>? staffRouteId = prefs.getStringList('routeId');
-              salesmanPro.checkStockAvailable(staffRouteId!.join()!);
-              print("eeeeeeeeeeeeeee : "+staffRouteId!.join()!);
+              salesmanPro.checkStockAvailable(staffRouteId!.first);
               salesExecutivePro.clearQrControllers();
               salesmanPro.showOtherProducts(customerDetailsModel);
               salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
@@ -500,14 +500,14 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                           const Icon(
                             CupertinoIcons.person,
                             color: blue3F9D,
-                            size: 13,
+                            size: 12,
                           ),
                           Padding(
                             padding:
                             const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                             child: Text_Widget(
                               text: customerData.customerCategory,
-                              fontSize: font11,
+                              fontSize: font10,
                               color: blue3F9D,
                             ),
                           ),

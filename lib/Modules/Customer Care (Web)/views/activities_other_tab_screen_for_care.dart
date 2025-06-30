@@ -132,7 +132,7 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                                         SizedBox(
                                           width: width / 19,
                                           child: Text(
-                                            "SL.No",
+                                            "  SL.No",
                                             style: GoogleFonts.poppins(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
@@ -270,7 +270,22 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                                       scrollDirection: Axis.vertical,
                                       child: Consumer<CustomerCareWebMainProvider>(
                                         builder: (context, tValue, _) {
-                                          if (tValue.activityList.isEmpty) {
+                                          if (tValue.isLoadingFetchActivity) {
+                                            return Container(
+                                              height: height / 2,
+                                              width: width,
+                                              alignment: Alignment.center,
+                                              child: const Column(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Center(
+                                                    child: CircularProgressIndicator(color: Colors.blue,),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          }
+                                          else if (tValue.activityList.isEmpty) {
                                             return Container(
                                               height: height / 2,
                                               width: width,
@@ -289,46 +304,48 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                                                 ],
                                               ),
                                             );
+                                          } else {
+                                            return Table(
+                                              columnWidths: {
+                                                0: FixedColumnWidth(width / 19),
+                                                1: FixedColumnWidth(width / 10),
+                                                2: FixedColumnWidth(width / 10),
+                                                3: FixedColumnWidth(width / 9),
+                                                4: FixedColumnWidth(width / 7),
+                                                5: FixedColumnWidth(width / 7),
+                                                6: FixedColumnWidth(width / 9),
+                                                7: FixedColumnWidth(width / 9),
+                                                8: FixedColumnWidth(width / 9.5),
+                                                9: FixedColumnWidth(width / 9.5),
+                                                10: FixedColumnWidth(width / 9),
+                                                11: FixedColumnWidth(width / 7),
+                                              },
+                                              children: List.generate(tValue.activityList.length, (index) {
+                                                var activity = tValue.activityList[index];
+                                                Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+                                                return TableRow(
+                                                  decoration: BoxDecoration(
+                                                    color: colorRow,
+                                                  ),
+                                                  children: [
+                                                    tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
+                                                    tableCellText(activity.customerRegion, width, height),
+                                                    tableCellText(activity.customerRoute, width, height),
+                                                    tableCellText(activity.agentName, width, height),
+                                                    tableCellText(activity.customerCategory, width, height),
+                                                    tableCellText(activity.customerName, width, height),
+                                                    tableCellText(activity.customerId, width, height),
+                                                    tableCellText("${activity.customerPhoneNumber[0]}", width, height),
+                                                    tableCellText(activity.deliveryDay, width, height),
+                                                    tableCellText(activity.date, width, height),
+                                                    tableCellText(activity.time, width, height),
+                                                    tableCellText(activity.customerMessage, width, height),
+                                                  ],
+                                                );
+                                              }),
+                                            );
                                           }
-                                          return Table(
-                                            columnWidths: {
-                                              0: FixedColumnWidth(width / 19),
-                                              1: FixedColumnWidth(width / 10),
-                                              2: FixedColumnWidth(width / 10),
-                                              3: FixedColumnWidth(width / 9),
-                                              4: FixedColumnWidth(width / 7),
-                                              5: FixedColumnWidth(width / 7),
-                                              6: FixedColumnWidth(width / 9),
-                                              7: FixedColumnWidth(width / 9),
-                                              8: FixedColumnWidth(width / 9.5),
-                                              9: FixedColumnWidth(width / 9.5),
-                                              10: FixedColumnWidth(width / 9),
-                                              11: FixedColumnWidth(width / 7),
-                                            },
-                                            children: List.generate(tValue.activityList.length, (index) {
-                                              var activity = tValue.activityList[index];
-                                              Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-                                              return TableRow(
-                                                decoration: BoxDecoration(
-                                                  color: colorRow,
-                                                ),
-                                                children: [
-                                                  tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
-                                                  tableCellText(activity.customerRegion, width, height),
-                                                  tableCellText(activity.customerRoute, width, height),
-                                                  tableCellText(activity.agentName, width, height),
-                                                  tableCellText(activity.customerCategory, width, height),
-                                                  tableCellText(activity.customerName, width, height),
-                                                  tableCellText(activity.customerId, width, height),
-                                                  tableCellText("${activity.customerPhoneNumber[0]}", width, height),
-                                                  tableCellText(activity.deliveryDay, width, height),
-                                                  tableCellText(activity.date, width, height),
-                                                  tableCellText(activity.time, width, height),
-                                                  tableCellText(activity.customerMessage, width, height),
-                                                ],
-                                              );
-                                            }),
-                                          );
+
                                         },
                                       ),
                                     ),
@@ -339,7 +356,10 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                           },
                         ),
                       ),
-                      PaginationWidget(callType: "OTHERCALL"),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: PaginationWidget(callType: "OTHERCALL"),
+                      ),
                     ],
                   ),
                 ),

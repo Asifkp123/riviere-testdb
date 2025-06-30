@@ -102,7 +102,7 @@ class LoginScreenForSalesMan extends StatelessWidget {
                   ),
                 ),
                 inputFormatters: [
-                  LengthLimitingTextInputFormatter(10),
+                  // LengthLimitingTextInputFormatter(10),
                 ],
               ),
             ),
@@ -123,6 +123,7 @@ class LoginScreenForSalesMan extends StatelessWidget {
                   ? null : () {
                 if (authProvider.fixedOtpList.contains(authProvider.mobileController.text)){
                   callNextReplacement(OtpVerificationScreenSalesMan(phone: authProvider.mobileController.text,), context);
+                  authProvider.dismissLoginBool();
                 }
                 else{
                   authProvider.sendOTP(context,authProvider.mobileController.text);

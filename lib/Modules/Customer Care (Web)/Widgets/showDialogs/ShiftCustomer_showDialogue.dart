@@ -774,7 +774,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                             )
                                 : const Text("No Products"),
                             sizedBoxHT10,
-                            AddOtherProductDropDown(region: region),
+                            AddOtherProductDropDown(region: region, from: '',),
 
                             sizedBoxHT15,
                           ],

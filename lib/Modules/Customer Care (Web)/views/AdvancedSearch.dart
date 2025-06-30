@@ -190,15 +190,15 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                     color: Color(0xFF545454),
                   ),
                 ),
-                if (isRequired)
-                  const Text(
-                    ' *',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.red,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                // if (isRequired)
+                //   const Text(
+                //     ' *',
+                //     style: TextStyle(
+                //       fontSize: 12,
+                //       color: Colors.red,
+                //       fontWeight: FontWeight.bold,
+                //     ),
+                //   ),
               ],
             ),
           ),

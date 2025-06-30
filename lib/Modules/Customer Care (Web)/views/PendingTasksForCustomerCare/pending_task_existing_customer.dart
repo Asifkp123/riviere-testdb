@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasksProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
 
@@ -11,14 +12,38 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Admin(web)/views/customersScreen/addCustomerScreen.dart';
 import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
+import '../../Widgets/showDialogs/ExistingCustomer_showDialog.dart';
+import '../../Widgets/showDialogs/NewCustomer_showDialog.dart';
+import 'editPendingTasks.dart';
+import 'loadMoreForPendingTask.dart';
 
 
-class PendingTaskExistingCustomer extends StatelessWidget {
+class PendingTaskExistingCustomer extends StatefulWidget {
   PendingTaskExistingCustomer({super.key});
+
+  @override
+  State<PendingTaskExistingCustomer> createState() => _PendingTaskExistingCustomerState();
+}
+
+class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustomer> {
   final selectedRouteNotifier = ValueNotifier<String?>(null);
+
   ScrollController verticalScrollCT= ScrollController();
+
+
+  @override
+  void initState() {
+    super.initState();
+    // Fetch pending tasks after the first frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<PendingTasksProvider>(context, listen: false)
+          .fetchInitalPendingTasks("EXISTING CUSTOMER",context);
+    });
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -524,13 +549,13 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                   //   ],
                   // ),
                   sizedBoxHT16,
-                  Consumer<CustomerCareWebMainProvider>(
+                  Consumer<PendingTasksProvider>(
                       builder: (context,value,child) {
                         return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Container(
                               height: height/12.5,
-                              width:width/6.2,
+                              width:width/1.2,
                               decoration: BoxDecoration(
                                   color: blueF3FF,
                                   borderRadius: BorderRadius.circular(8)
@@ -542,91 +567,91 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                                   children: [
                                     Text_Widget(text: "Total Enquiries", fontSize: width/138,fontweight: FontWeight.w500,),
                                     sizedBoxHT5,
-                                    Text_Widget(text: value.activityDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                                    Text_Widget(text: value.pendingTaskDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                                   ],
                                 ),
                               ),
                             ),
                             sizedBoxWT5,
-                            Container(
-                              height: height/12.5,
-                              width:width/6.2,
-                              decoration: BoxDecoration(
-                                  color: blueF3FF,
-                                  borderRadius: BorderRadius.circular(8)
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(5),
-                                child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text_Widget(text: "Active", fontSize: width/138,fontweight: FontWeight.w500,),
-                                    sizedBoxHT5,
-                                    Text_Widget(text: "60", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            sizedBoxWT5,
-                            Container(
-                              height: height/12.5,
-                              width: width/6.2,
-                              decoration: BoxDecoration(
-                                  color: blueF3FF,
-                                  borderRadius: BorderRadius.circular(8)
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(5),
-                                child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text_Widget(text: "Pending", fontSize: width/138,fontweight: FontWeight.w500,),
-                                    sizedBoxHT5,
-                                    Text_Widget(text: "40", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            sizedBoxWT5,
-                            Container(
-                              height: height/12.5,
-                              width: width/6.2,
-                              decoration: BoxDecoration(
-                                  color: blueF3FF,
-                                  borderRadius: BorderRadius.circular(8)
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(5),
-                                child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text_Widget(text: "Not Active", fontSize: width/138,fontweight: FontWeight.w500,),
-                                    sizedBoxHT5,
-                                    Text_Widget(text: "20", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            sizedBoxWT5,
-                            Container(
-                              height: height/12.5,
-                              width:width/6.2,
-                              decoration: BoxDecoration(
-                                  color: blueF3FF,
-                                  borderRadius: BorderRadius.circular(8)
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(5),
-                                child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text_Widget(text: "Deactivated", fontSize: width/138,fontweight: FontWeight.w500,),
-                                    sizedBoxHT5,
-                                    Text_Widget(text: "20", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                                  ],
-                                ),
-                              ),
-                            ),
+                            // Container(
+                            //   height: height/12.5,
+                            //   width:width/6.2,
+                            //   decoration: BoxDecoration(
+                            //       color: blueF3FF,
+                            //       borderRadius: BorderRadius.circular(8)
+                            //   ),
+                            //   child: Padding(
+                            //     padding: const EdgeInsets.all(5),
+                            //     child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                            //       crossAxisAlignment: CrossAxisAlignment.start,
+                            //       children: [
+                            //         Text_Widget(text: "Active", fontSize: width/138,fontweight: FontWeight.w500,),
+                            //         sizedBoxHT5,
+                            //         Text_Widget(text: "60", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                            //       ],
+                            //     ),
+                            //   ),
+                            // ),
+                            // sizedBoxWT5,
+                            // Container(
+                            //   height: height/12.5,
+                            //   width: width/6.2,
+                            //   decoration: BoxDecoration(
+                            //       color: blueF3FF,
+                            //       borderRadius: BorderRadius.circular(8)
+                            //   ),
+                            //   child: Padding(
+                            //     padding: const EdgeInsets.all(5),
+                            //     child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                            //       crossAxisAlignment: CrossAxisAlignment.start,
+                            //       children: [
+                            //         Text_Widget(text: "Pending", fontSize: width/138,fontweight: FontWeight.w500,),
+                            //         sizedBoxHT5,
+                            //         Text_Widget(text: "40", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                            //       ],
+                            //     ),
+                            //   ),
+                            // ),
+                            // sizedBoxWT5,
+                            // Container(
+                            //   height: height/12.5,
+                            //   width: width/6.2,
+                            //   decoration: BoxDecoration(
+                            //       color: blueF3FF,
+                            //       borderRadius: BorderRadius.circular(8)
+                            //   ),
+                            //   child: Padding(
+                            //     padding: const EdgeInsets.all(5),
+                            //     child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                            //       crossAxisAlignment: CrossAxisAlignment.start,
+                            //       children: [
+                            //         Text_Widget(text: "Not Active", fontSize: width/138,fontweight: FontWeight.w500,),
+                            //         sizedBoxHT5,
+                            //         Text_Widget(text: "20", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                            //       ],
+                            //     ),
+                            //   ),
+                            // ),
+                            // sizedBoxWT5,
+                            // Container(
+                            //   height: height/12.5,
+                            //   width:width/6.2,
+                            //   decoration: BoxDecoration(
+                            //       color: blueF3FF,
+                            //       borderRadius: BorderRadius.circular(8)
+                            //   ),
+                            //   child: Padding(
+                            //     padding: const EdgeInsets.all(5),
+                            //     child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                            //       crossAxisAlignment: CrossAxisAlignment.start,
+                            //       children: [
+                            //         Text_Widget(text: "Deactivated", fontSize: width/138,fontweight: FontWeight.w500,),
+                            //         sizedBoxHT5,
+                            //         Text_Widget(text: "20", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                            //       ],
+                            //     ),
+                            //   ),
+                            // ),
                             sizedBoxWT5,
                             InkWell(
                               onTap: () {
@@ -685,8 +710,8 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                         children: [
                           Flexible(
                             fit: FlexFit.tight,
-                            child: Consumer<MainProvider>(
-                                builder: (context, val, child) {
+                            child: Consumer2<MainProvider,CustomerCareWebMainProvider>(
+                                builder: (context, val,value, child) {
                                   return SingleChildScrollView(
                                     scrollDirection: Axis.horizontal,
                                     child: Column(
@@ -789,8 +814,8 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                                                   ),
                                                 ),
                                               ),
-      
-      
+
+
                                               SizedBox(
                                                 width: width / 9,
                                                 child: Text(
@@ -970,6 +995,21 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                                                   ],
                                                 ),
                                               ),
+                                              SizedBox(
+                                                width: width / 10,
+                                                child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      "",
+                                                      style: GoogleFonts.poppins(
+                                                        color: Colors.black,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize: width/ 120,
+                                                      ),
+                                                    ),
+                                                  ]
+                                                ),
+                                              ),
                                               Scrollbar(
                                                 controller: verticalScrollCT,
                                                 scrollbarOrientation:
@@ -994,7 +1034,43 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                                           child: SingleChildScrollView(
                                               scrollDirection: Axis.vertical,
                                               child: Consumer<PendingTasksProvider>(builder: (context, tValue, _) {
-                                                return Table(
+
+
+                                                if (tValue.isLoadingFetchpendingTask) {
+                                                  return Container(
+                                                    height: height / 2,
+                                                    width: width,
+                                                    alignment: Alignment.center,
+                                                    child: const Column(
+                                                      mainAxisAlignment: MainAxisAlignment.center,
+                                                      children: [
+                                                        Center(
+                                                          child: CircularProgressIndicator(color: Colors.blue,),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  );
+                                                }
+                                                else if (tValue.pendingTaskList.isEmpty) {
+                                                  return Container(
+                                                    height: height / 2,
+                                                    width: width,
+                                                    alignment: Alignment.center,
+                                                    child: Column(
+                                                      mainAxisAlignment: MainAxisAlignment.center,
+                                                      children: [
+                                                        Text(
+                                                          "No records found",
+                                                          style: GoogleFonts.poppins(
+                                                            color: Colors.black54,
+                                                            fontWeight: FontWeight.w500,
+                                                            fontSize: width / 80,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  );
+                                                } else {                                                return Table(
                                                   columnWidths: {
                                                     0: FixedColumnWidth(width / 19),
                                                     1: FixedColumnWidth(width / 8),
@@ -1016,6 +1092,7 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                                                     17:FixedColumnWidth(width/10),
                                                     18:FixedColumnWidth(width/10),
                                                     19:FixedColumnWidth(width/10),
+                                                    20:FixedColumnWidth(width/10),
                                                   },
                                                   children:List.generate(tValue.pendingTaskList.length, (index) {
                                                     var activity=tValue.pendingTaskList[index];
@@ -1031,7 +1108,7 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                                                         tableCellText(activity.customerRoute, width, height),
                                                         tableCellText(activity.customerName, width, height),
                                                         tableCellText(activity.customerId, width, height),
-                                                        tableCellText("+ ${activity.customerPhoneNumber}", width, height),
+                                                        tableCellText("${activity.customerPhoneNumber[0]}", width, height),
                                                         tableCellText(activity.deliveryDay, width, height),
                                                         tableCellText(activity.dsrBottles, width, height),
                                                         tableCellText(activity.fiveGallon, width, height),
@@ -1049,7 +1126,7 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                                                             ),
                                                           ),
                                                         ),
-      
+
                                                         tableCellText("${activity.streetName},${activity.mainRoad},${activity.landMark}", width, height),
                                                         tableCellText(activity.customerBuildingName, width, height),
                                                         tableCellText(activity.customerFloorNo, width, height),
@@ -1075,12 +1152,50 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                                                             ),
                                                           ),
                                                         ),
+                                                        TableCell(
+                                                          child: Container(
+                                                            alignment: Alignment.centerLeft,
+                                                            height: height / 15,
+                                                            child: InkWell(
+                                                              onTap: (){
+                                                                value.fetchDataForEdit(context,activity.id);
+                                                                value.getRegionsForAddNewCustomer();
+                                                                value.fetchBottlePriceCalculation(value.bottlePriceController.text);
+
+
+                                                                  Navigator.push(
+                                                                    context,
+                                                                    MaterialPageRoute(
+                                                                      builder: (context) =>  CustomerFormScreen(id: activity.id,from: "Existing",isEditing: true,
+                                                                        existingMobileNumbers: value.fetchedMobileNumbers,
+                                                                        existingWhatsAppIndexes: {0}, // First mobile number is WhatsApp
+                                                                        existingManualWhatsApp:value.fetchedWhatsAppNumbers),
+                                                                    ),
+                                                                  );
+
+                                                              },
+                                                              child: Container(
+                                                                width: width/18,
+                                                                height: height/26,
+                                                                decoration: BoxDecoration(
+                                                                  color:webFC7,
+                                                                  borderRadius: BorderRadius.circular(12),
+                                                                ),
+                                                                child: Center(
+                                                                    child: Text_Widget(text:"Edit", fontSize:  width/ 135,color: Colors.black,fontweight: FontWeight.w500,)
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
                                                       ],
                                                     );
                                                   }),
-      
-                                                );
-      
+
+                                                  );
+                                                }
+
+
                                               })),
                                         ),
                                       ],
@@ -1089,153 +1204,155 @@ class PendingTaskExistingCustomer extends StatelessWidget {
                                 }
                             ),
                           ),
-                          Consumer<CustomerCareWebMainProvider>(
-                              builder: (context,val,child) {
-                                int totalPages = (val.activityDocCount / val.activityPageSize).ceil();
-      
-                                return Container(
-                                  height: height / 12,
-                                  padding: EdgeInsets.only(left: height / 97),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      InkWell(
-                                        onTap: () {
-                                          print("Pevioussss");
-                                          val.fetchPreviousActivity();
-                                        },
-                                        child: Icon(Icons.arrow_back_ios_rounded,size: 15,),
-                                      ),
-                                      SizedBox(width: 20),
-                                      Row(
-                                        children: [
-                                          if (val.activityCurrentPageIndex > 1)
-                                            Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                              child: Text(
-                                                '1',
-                                                style: TextStyle(
-                                                  fontWeight: 1 == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                  color: 1 == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                                ),
-                                              ),
-                                            ),
-                                          if (val.activityCurrentPageIndex > 2)
-                                            Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                              child: Text(
-                                                '2',
-                                                style: TextStyle(
-                                                  fontWeight: 2 == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                  color: 2 == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                                ),
-                                              ),
-                                            ),
-      
-                                          if (val.activityCurrentPageIndex > 3 && totalPages > 5)
-                                            Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                              child: Text("..."),
-                                            ),
-      
-                                          // This condition ensures we only show the previous pages relevant to the current page
-                                          if (val.activityCurrentPageIndex > 3)
-                                            Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                              child: Text(
-                                                (val.activityCurrentPageIndex - 2).toString(),
-                                                style: TextStyle(
-                                                  fontWeight: (val.activityCurrentPageIndex - 2) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                  color: (val.activityCurrentPageIndex - 2) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                                ),
-                                              ),
-                                            ),
-                                          if (val.activityCurrentPageIndex > 2)
-                                            Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                              child: Text(
-                                                (val.activityCurrentPageIndex - 1).toString(),
-                                                style: TextStyle(
-                                                  fontWeight: (val.activityCurrentPageIndex - 1) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                  color: (val.activityCurrentPageIndex - 1) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                                ),
-                                              ),
-                                            ),
-      
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                            child: Text(
-                                              val.activityCurrentPageIndex.toString(),
-                                              style: TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                                color: Color(0xffEE2724),
-                                              ),
-                                            ),
-                                          ),
-      
-                                          // Make sure to check totalPages to prevent index out of bounds
-                                          if (val.activityCurrentPageIndex < val.activityCurrentPageIndex)
-                                            Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                              child: Text(
-                                                (val.activityCurrentPageIndex + 1).toString(),
-                                                style: TextStyle(
-                                                  fontWeight: (val.activityCurrentPageIndex + 1) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                  color: (val.activityCurrentPageIndex + 1) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                                ),
-                                              ),
-                                            ),
-      
-                                          if (val.activityCurrentPageIndex < val.activityCurrentPageIndex - 1)
-                                            Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                              child: Text(
-                                                (val.activityCurrentPageIndex + 2).toString(),
-                                                style: TextStyle(
-                                                  fontWeight: (val.activityCurrentPageIndex + 2) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                  color: (val.activityCurrentPageIndex + 2) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                                ),
-                                              ),
-                                            ),
-      
-                                          if (val.activityCurrentPageIndex < totalPages - 3)
-                                            Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                              child: Text("..."),
-                                            ),
-                                          if (val.activityCurrentPageIndex > 5)
-                                            Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                              child: Text(
-                                                val.activityCurrentPageIndex.toString(),
-                                                style: TextStyle(
-                                                  fontWeight: val.activityCurrentPageIndex == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
-                                                  color: val.activityCurrentPageIndex == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
-                                                ),
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-      
-                                      SizedBox(width: 20),
-      
-                                      InkWell(
-                                        onTap: () {
-                                          print("NEXTtTTTT");
-                                          val.fetchNextActivity("TICKET");
-      
-      
-                                        },
-                                        child: Icon(Icons.arrow_forward_ios_outlined,size: 15,),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              }
-                          )
+                          PaginationForPendingTaskWidget(callType: "EXISTING CUSTOMER")
+
+                          // Consumer<CustomerCareWebMainProvider>(
+                          //     builder: (context,val,child) {
+                          //       int totalPages = (val.activityDocCount / val.activityPageSize).ceil();
+                          //
+                          //       return Container(
+                          //         height: height / 12,
+                          //         padding: EdgeInsets.only(left: height / 97),
+                          //         decoration: BoxDecoration(
+                          //           color: Colors.white,
+                          //         ),
+                          //         child: Row(
+                          //           mainAxisAlignment: MainAxisAlignment.center,
+                          //           children: [
+                          //             InkWell(
+                          //               onTap: () {
+                          //                 print("Pevioussss");
+                          //                 val.fetchPreviousActivity();
+                          //               },
+                          //               child: Icon(Icons.arrow_back_ios_rounded,size: 15,),
+                          //             ),
+                          //             SizedBox(width: 20),
+                          //             Row(
+                          //               children: [
+                          //                 if (val.activityCurrentPageIndex > 1)
+                          //                   Padding(
+                          //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                          //                     child: Text(
+                          //                       '1',
+                          //                       style: TextStyle(
+                          //                         fontWeight: 1 == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                          //                         color: 1 == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                          //                       ),
+                          //                     ),
+                          //                   ),
+                          //                 if (val.activityCurrentPageIndex > 2)
+                          //                   Padding(
+                          //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                          //                     child: Text(
+                          //                       '2',
+                          //                       style: TextStyle(
+                          //                         fontWeight: 2 == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                          //                         color: 2 == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                          //                       ),
+                          //                     ),
+                          //                   ),
+                          //
+                          //                 if (val.activityCurrentPageIndex > 3 && totalPages > 5)
+                          //                   Padding(
+                          //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                          //                     child: Text("..."),
+                          //                   ),
+                          //
+                          //                 // This condition ensures we only show the previous pages relevant to the current page
+                          //                 if (val.activityCurrentPageIndex > 3)
+                          //                   Padding(
+                          //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                          //                     child: Text(
+                          //                       (val.activityCurrentPageIndex - 2).toString(),
+                          //                       style: TextStyle(
+                          //                         fontWeight: (val.activityCurrentPageIndex - 2) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                          //                         color: (val.activityCurrentPageIndex - 2) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                          //                       ),
+                          //                     ),
+                          //                   ),
+                          //                 if (val.activityCurrentPageIndex > 2)
+                          //                   Padding(
+                          //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                          //                     child: Text(
+                          //                       (val.activityCurrentPageIndex - 1).toString(),
+                          //                       style: TextStyle(
+                          //                         fontWeight: (val.activityCurrentPageIndex - 1) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                          //                         color: (val.activityCurrentPageIndex - 1) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                          //                       ),
+                          //                     ),
+                          //                   ),
+                          //
+                          //                 Padding(
+                          //                   padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                          //                   child: Text(
+                          //                     val.activityCurrentPageIndex.toString(),
+                          //                     style: TextStyle(
+                          //                       fontWeight: FontWeight.bold,
+                          //                       color: Color(0xffEE2724),
+                          //                     ),
+                          //                   ),
+                          //                 ),
+                          //
+                          //                 // Make sure to check totalPages to prevent index out of bounds
+                          //                 if (val.activityCurrentPageIndex < val.activityCurrentPageIndex)
+                          //                   Padding(
+                          //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                          //                     child: Text(
+                          //                       (val.activityCurrentPageIndex + 1).toString(),
+                          //                       style: TextStyle(
+                          //                         fontWeight: (val.activityCurrentPageIndex + 1) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                          //                         color: (val.activityCurrentPageIndex + 1) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                          //                       ),
+                          //                     ),
+                          //                   ),
+                          //
+                          //                 if (val.activityCurrentPageIndex < val.activityCurrentPageIndex - 1)
+                          //                   Padding(
+                          //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                          //                     child: Text(
+                          //                       (val.activityCurrentPageIndex + 2).toString(),
+                          //                       style: TextStyle(
+                          //                         fontWeight: (val.activityCurrentPageIndex + 2) == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                          //                         color: (val.activityCurrentPageIndex + 2) == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                          //                       ),
+                          //                     ),
+                          //                   ),
+                          //
+                          //                 if (val.activityCurrentPageIndex < totalPages - 3)
+                          //                   Padding(
+                          //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                          //                     child: Text("..."),
+                          //                   ),
+                          //                 if (val.activityCurrentPageIndex > 5)
+                          //                   Padding(
+                          //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                          //                     child: Text(
+                          //                       val.activityCurrentPageIndex.toString(),
+                          //                       style: TextStyle(
+                          //                         fontWeight: val.activityCurrentPageIndex == val.activityCurrentPageIndex ? FontWeight.bold : FontWeight.normal,
+                          //                         color: val.activityCurrentPageIndex == val.activityCurrentPageIndex ? Color(0xffEE2724) : Colors.black,
+                          //                       ),
+                          //                     ),
+                          //                   ),
+                          //               ],
+                          //             ),
+                          //
+                          //             SizedBox(width: 20),
+                          //
+                          //             InkWell(
+                          //               onTap: () {
+                          //                 print("NEXTtTTTT");
+                          //                 val.fetchNextActivity("TICKET");
+                          //
+                          //
+                          //               },
+                          //               child: Icon(Icons.arrow_forward_ios_outlined,size: 15,),
+                          //             ),
+                          //           ],
+                          //         ),
+                          //       );
+                          //     }
+                          // )
                           // Consumer<MainProvider>(
                           //     builder: (context,val,child) {
                           //       return Container(

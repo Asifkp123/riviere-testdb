@@ -687,6 +687,17 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                           }
                                         });
                                       }
+                                      if (customerData.coupons.isNotEmpty) {
+                                        customerData.coupons.forEach((key, value) {
+                                          items.add({
+                                            'name': value.name,
+                                            'type': 'Sale',
+                                            'quantity':1,
+                                            'rate': value.price?.toString() ?? '0.00',
+                                            'amount': value.price.toString(),
+                                          });
+                                        });
+                                      }
 
                                       double totalAmount = items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
                                       final pdfBytes = await InvoicePDFGenerator.generateInvoicePDF(
@@ -891,7 +902,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text_Widget(
-                                      text: "${item.staffName}",
+                                      text: "${item.name}",
                                       fontSize: font14,
                                     ),
                                     Text_Widget(
@@ -960,7 +971,8 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
           'name': 'Five Gallon Bottle',
           'type': 'Deposit',
           'quantity': bottle.deposit,
-          'rate': (provider.fiveGallonBottlePrice + provider.waterPrice).toString(),
+          // 'rate': (provider.fiveGallonBottlePrice + provider.waterPrice).toString(),
+          'rate': (provider.fiveGallonBottlePrice).toString(),
           'amount': depositAmount.toString(),
         });
       }

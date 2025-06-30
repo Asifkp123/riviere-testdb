@@ -30,6 +30,7 @@ class VacationedDriverDetailScreen extends StatelessWidget {
   final String staffLatitude;
   final String staffLongitude;
   final String staffregion;
+  final String staffregionId;
   final String staffJobRole;
   final String staffvacationstart;
   final String staffvacationend;
@@ -43,6 +44,7 @@ class VacationedDriverDetailScreen extends StatelessWidget {
     required this.staffLatitude,
     required this.staffLongitude,
     required this.staffregion,
+    required this.staffregionId,
     required this.staffJobRole,
     required this.staffvacationstart,
     required this.staffvacationend,
@@ -412,11 +414,10 @@ class VacationedDriverDetailScreen extends StatelessWidget {
                           builder: (context1,driverPro,child) {
                             return InkWell(
                               onTap:(){
-                                print(staffEid+"Dddddddddddd");
                                 DateTime day = DateTime.now();
                                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate, staffRoute);
+                                driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate, staffRoute,staffregionId);
                                 driverPro.clearSharedDataCt();
                                 Navigator.push(
                                     context,
@@ -425,7 +426,7 @@ class VacationedDriverDetailScreen extends StatelessWidget {
                                           SalesmanAssignedDriverScreen(
                                             userId:staffEid,
                                             userPhone:staffPhoneNumber,
-                                            userName: staffName, userRouteNumber: staffRoute,
+                                            userName: staffName, userRouteNumber: staffRoute, userRegionId:staffregionId,
                                           ),
                                     ));
 

@@ -450,6 +450,7 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
               //   ],
               // ),
               // sizedBoxHT16,
+              SizedBox(height: 10,),
               Consumer<CustomerCareWebMainProvider>(
                 builder: (context, val, child) {
                   int verifiedCustomerCount = val.activityList.where((activity) => activity.customerStatus.trim().toLowerCase() == "verified").length;
@@ -459,7 +460,7 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                     children: [
                       Container(
                         height: height / 12.5,
-                        width: width / 3.8,
+                        width: width / 3.9,
                         decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
                         child: Padding(
                           padding: const EdgeInsets.all(5),
@@ -477,7 +478,7 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                       sizedBoxWT5,
                       Container(
                         height: height / 12.5,
-                        width: width / 3.8,
+                        width: width / 3.9,
                         decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
                         child: Padding(
                           padding: const EdgeInsets.all(5),
@@ -495,7 +496,7 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                       sizedBoxWT5,
                       Container(
                         height: height / 12.5,
-                        width: width / 3.8,
+                        width: width / 3.9,
                         decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
                         child: Padding(
                           padding: const EdgeInsets.all(5),
@@ -554,7 +555,7 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                   );
                 },
               ),
-              sizedBoxHT20,
+              sizedBoxHT10,
               Flexible(
                 fit: FlexFit.tight,
                 child: Container(
@@ -586,7 +587,7 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                         SizedBox(
                                           width: width / 19,
                                           child: Text(
-                                            "SL.No",
+                                            "  SL.No",
                                             style: GoogleFonts.poppins(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
@@ -878,7 +879,22 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                       scrollDirection: Axis.vertical,
                                       child: Consumer<CustomerCareWebMainProvider>(
                                         builder: (context, tval, _) {
-                                          if (tval.activityList.isEmpty) {
+                                          if (tval.isLoadingFetchActivity) {
+                                            return Container(
+                                              height: height / 2,
+                                              width: width,
+                                              alignment: Alignment.center,
+                                              child: const Column(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Center(
+                                                    child: CircularProgressIndicator(color: Colors.blue,),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          }
+                                          else if (tval.activityList.isEmpty) {
                                             return Container(
                                               height: height / 2,
                                               width: width,
@@ -897,110 +913,132 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                 ],
                                               ),
                                             );
-                                          }
-                                          return Table(
-                                            columnWidths: {
-                                              0: FixedColumnWidth(width / 19),
-                                              1: FixedColumnWidth(width / 8),
-                                              2: FixedColumnWidth(width / 9),
-                                              3: FixedColumnWidth(width / 9),
-                                              4: FixedColumnWidth(width / 7),
-                                              5: FixedColumnWidth(width / 10),
-                                              6: FixedColumnWidth(width / 9),
-                                              7: FixedColumnWidth(width / 9),
-                                              8: FixedColumnWidth(width / 9.5),
-                                              9: FixedColumnWidth(width / 9.5),
-                                              10: FixedColumnWidth(width / 9),
-                                              11: FixedColumnWidth(width / 8),
-                                              12: FixedColumnWidth(width / 9),
-                                              13: FixedColumnWidth(width / 7),
-                                              14: FixedColumnWidth(width / 9),
-                                              15: FixedColumnWidth(width / 8.5),
-                                              16: FixedColumnWidth(width / 9),
-                                              17: FixedColumnWidth(width / 10),
-                                              18: FixedColumnWidth(width / 10),
-                                              19: FixedColumnWidth(width / 9),
-                                              20: FixedColumnWidth(width / 9),
-                                              21: FixedColumnWidth(width / 9),
-                                              22: FixedColumnWidth(width / 9),
-                                              23: FixedColumnWidth(width / 10),
-                                              24: FixedColumnWidth(width / 9),
-                                              25: FixedColumnWidth(width / 9),
-                                            },
-                                            children: List.generate(tval.activityList.length, (index) {
-                                              var activity = tval.activityList[index];
-                                              Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-                                              return TableRow(
-                                                decoration: BoxDecoration(
-                                                  color: colorRow,
-                                                ),
-                                                children: [
-                                                  tableCellText((activity.sl).toString(), width, height, customHeight: height / 20),
-                                                  tableCellText(activity.agentName, width, height),
-                                                  tableCellText(activity.customerCategory, width, height),
-                                                  tableCellText(activity.customerName, width, height),
-                                                  tableCellText(activity.customerId, width, height),
-                                                  tableCellText("${activity.customerPhoneNumber[0]}", width, height),
-                                                  tableCellText(activity.deliveryDay, width, height),
-                                                  tableCellText(activity.dsrBottles, width, height),
-                                                  // tableCellText(activity.dsrBottles, width, height),
-                                                  tableCellText(activity.customerRegion, width, height),
-                                                  tableCellText(activity.customerRoute, width, height),
-                                                  tableCellText(activity.customerBuildingName, width, height),
-                                                  tableCellText(activity.customerFloorNo, width, height),
-                                                  tableCellText(activity.customerRoomNo, width, height),
-                                                  tableCellText(activity.shiftedDate, width, height),
-                                                  tableCellText(activity.time, width, height),
-                                                  tableCellText(activity.shiftedRegion, width, height),
-                                                  tableCellText(activity.shiftedRoute, width, height),
-                                                  tableCellTextBlue(
-                                                    "${activity.shiftedStreet}, ${activity.shiftedLandmark}",
-                                                    width,
-                                                    height,
-                                                    onTap: () async {
-                                                      final lat = activity.shiftedLocLat;
-                                                      final lng = activity.shiftedLocLong;
-                                                      final googleMapsUrl = 'https://www.google.com/maps/search/?api=1&query=$lat,$lng';
-                                                      if (await canLaunch(googleMapsUrl)) {
-                                                        await launch(googleMapsUrl);
-                                                      } else {
-                                                        print('Could not launch Google Maps');
-                                                      }
-                                                    },
+                                          } else {
+                                            return Table(
+                                              columnWidths: {
+                                                0: FixedColumnWidth(width / 19),
+                                                1: FixedColumnWidth(width / 8),
+                                                2: FixedColumnWidth(width / 9),
+                                                3: FixedColumnWidth(width / 9),
+                                                4: FixedColumnWidth(width / 7),
+                                                5: FixedColumnWidth(width / 10),
+                                                6: FixedColumnWidth(width / 9),
+                                                7: FixedColumnWidth(width / 9),
+                                                8: FixedColumnWidth(width / 9.5),
+                                                9: FixedColumnWidth(width / 9.5),
+                                                10: FixedColumnWidth(width / 9),
+                                                11: FixedColumnWidth(width / 8),
+                                                12: FixedColumnWidth(width / 9),
+                                                13: FixedColumnWidth(width / 7),
+                                                14: FixedColumnWidth(width / 9),
+                                                15: FixedColumnWidth(width / 8.5),
+                                                16: FixedColumnWidth(width / 9),
+                                                17: FixedColumnWidth(width / 10),
+                                                18: FixedColumnWidth(width / 10),
+                                                19: FixedColumnWidth(width / 9),
+                                                20: FixedColumnWidth(width / 9),
+                                                21: FixedColumnWidth(width / 9),
+                                                22: FixedColumnWidth(width / 9),
+                                                23: FixedColumnWidth(width / 10),
+                                                24: FixedColumnWidth(width / 9),
+                                                25: FixedColumnWidth(width / 9),
+                                              },
+                                              children: List.generate(tval.activityList.length, (index) {
+                                                var activity = tval.activityList[index];
+                                                Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+                                                return TableRow(
+                                                  decoration: BoxDecoration(
+                                                    color: colorRow,
                                                   ),
-                                                  tableCellText(activity.shiftedLandmark, width, height),
-                                                  tableCellText(activity.shiftedBuildingName, width, height),
-                                                  tableCellText(activity.shiftedFloor, width, height),
-                                                  tableCellText(activity.shiftedRoomNo, width, height),
-                                                  tableCellText(activity.assignedTo, width, height),
-                                                  tableCellText(activity.customerMessage, width, height),
-
-                                                  TableCell(
-                                                    child: InkWell(
+                                                  children: [
+                                                    tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
+                                                    tableCellText(activity.agentName, width, height),
+                                                    tableCellText(activity.customerCategory, width, height),
+                                                    tableCellText(activity.customerName, width, height),
+                                                    tableCellText(activity.customerId, width, height),
+                                                    tableCellText("${activity.customerPhoneNumber[0]}", width, height),
+                                                    tableCellText(activity.deliveryDay, width, height),
+                                                    tableCellText(activity.dsrBottles, width, height),
+                                                    // tableCellText(activity.dsrBottles, width, height),
+                                                    tableCellText(activity.customerRegion, width, height),
+                                                    tableCellText(activity.customerRoute, width, height),
+                                                    tableCellText(activity.customerBuildingName, width, height),
+                                                    tableCellText(activity.customerFloorNo, width, height),
+                                                    tableCellText(activity.customerRoomNo, width, height),
+                                                    tableCellText(activity.shiftedDate, width, height),
+                                                    tableCellText(activity.time, width, height),
+                                                    tableCellText(activity.shiftedRegion, width, height),
+                                                    tableCellText(activity.shiftedRoute, width, height),
+                                                    tableCellTextBlue(
+                                                      "${activity.shiftedStreet}, ${activity.shiftedLandmark}",
+                                                      width,
+                                                      height,
                                                       onTap: () async {
-
-                                                        val.updateShiftLocation(activity);
-
-                                                        val.isEditing = true;
-                                                        // var customers = await value100.fetchCustomerDetails(activity.customerMainPhoneNumber);
-                                                        // if (customers != null && value100.customerDetails != null) {
-                                                        //   String? region = customers.first['REGION']; // Use first customer's region
-                                                        //   String? cusID = customers.first['CUSTOMER_ID'];
-                                                        showDialog(
-                                                          context: context,
-                                                          builder: (BuildContext context) {
-                                                            return ShiftCustomer_showDialogue(
-                                                              cusID: activity.customerId,
-                                                              docId: activity.id,
-                                                              isEditing: true,
-                                                              region: activity.customerRegion!,
-
-
-                                                            );
-                                                          },
-                                                        );
-
+                                                        final lat = activity.shiftedLocLat;
+                                                        final lng = activity.shiftedLocLong;
+                                                        final googleMapsUrl = 'https://www.google.com/maps/search/?api=1&query=$lat,$lng';
+                                                        if (await canLaunch(googleMapsUrl)) {
+                                                          await launch(googleMapsUrl);
+                                                        } else {
+                                                          print('Could not launch Google Maps');
+                                                        }
                                                       },
+                                                    ),
+                                                    tableCellText(activity.shiftedLandmark, width, height),
+                                                    tableCellText(activity.shiftedBuildingName, width, height),
+                                                    tableCellText(activity.shiftedFloor, width, height),
+                                                    tableCellText(activity.shiftedRoomNo, width, height),
+                                                    tableCellText(activity.assignedTo, width, height),
+                                                    tableCellText(activity.customerMessage, width, height),
+
+                                                    TableCell(
+                                                      child: InkWell(
+                                                        onTap: () async {
+
+                                                          val.updateShiftLocation(activity);
+
+                                                          val.isEditing = true;
+                                                          // var customers = await value100.fetchCustomerDetails(activity.customerMainPhoneNumber);
+                                                          // if (customers != null && value100.customerDetails != null) {
+                                                          //   String? region = customers.first['REGION']; // Use first customer's region
+                                                          //   String? cusID = customers.first['CUSTOMER_ID'];
+                                                          showDialog(
+                                                            context: context,
+                                                            builder: (BuildContext context) {
+                                                              return ShiftCustomer_showDialogue(
+                                                                cusID: activity.customerId,
+                                                                docId: activity.id,
+                                                                isEditing: true,
+                                                                region: activity.customerRegion!,
+
+
+                                                              );
+                                                            },
+                                                          );
+
+                                                        },
+                                                        child: Container(
+                                                          alignment: Alignment.centerLeft,
+                                                          height: height / 15,
+                                                          child: Container(
+                                                            width: width / 18,
+                                                            height: height / 26,
+                                                            decoration: BoxDecoration(
+                                                              color: Colors.blueAccent,
+                                                              borderRadius: BorderRadius.circular(8),
+                                                            ),
+                                                            child: Center(
+                                                              child: Text_Widget(
+                                                                text: "Edit",
+                                                                fontSize: width / 135,
+                                                                color: Colors.white,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    TableCell(
                                                       child: Container(
                                                         alignment: Alignment.centerLeft,
                                                         height: height / 15,
@@ -1008,46 +1046,27 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                           width: width / 18,
                                                           height: height / 26,
                                                           decoration: BoxDecoration(
-                                                            color: Colors.blueAccent,
-                                                            borderRadius: BorderRadius.circular(8),
+                                                            color: activity.shiftedStatus.trim().toLowerCase() == "pending" ? webBC8 : webFC7,
+                                                            borderRadius: BorderRadius.circular(12),
                                                           ),
                                                           child: Center(
                                                             child: Text_Widget(
-                                                              text: "Edit",
+                                                              text: activity.shiftedStatus,
                                                               fontSize: width / 135,
-                                                              color: Colors.white,
+                                                              color: Colors.black,
+                                                              fontweight: FontWeight.w500,
                                                             ),
                                                           ),
                                                         ),
                                                       ),
                                                     ),
-                                                  ),
-                                                  TableCell(
-                                                    child: Container(
-                                                      alignment: Alignment.centerLeft,
-                                                      height: height / 15,
-                                                      child: Container(
-                                                        width: width / 18,
-                                                        height: height / 26,
-                                                        decoration: BoxDecoration(
-                                                          color: activity.shiftedStatus.trim().toLowerCase() == "pending" ? webBC8 : webFC7,
-                                                          borderRadius: BorderRadius.circular(12),
-                                                        ),
-                                                        child: Center(
-                                                          child: Text_Widget(
-                                                            text: activity.shiftedStatus,
-                                                            fontSize: width / 135,
-                                                            color: Colors.black,
-                                                            fontweight: FontWeight.w500,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              );
-                                            }),
-                                          );
+                                                  ],
+                                                );
+                                              }),
+                                            );
+                                          }
+
+
                                         },
                                       ),
                                     ),
@@ -1058,7 +1077,10 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                           },
                         ),
                       ),
-                      PaginationWidget(callType: "SHIFT_LOCATION"),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: PaginationWidget(callType: "SHIFT_LOCATION"),
+                      ),
                     ],
                   ),
                 ),

@@ -223,7 +223,8 @@ class _ProductStatus_ViewMoreState extends State<ProductStatus_ViewMore> {
 
     if (totalCount > 0) {
     // Use network image if available, otherwise use a default asset
-    String imagePath = imageUrl.isNotEmpty ? imageUrl : getProductImage(productName);
+    // String imagePath = imageUrl.isNotEmpty ? imageUrl : getProductImage(productName);
+    String imagePath = getProductImage(productName);
     bool isNetworkImage = imageUrl.isNotEmpty;
 
     productColumns.add(
@@ -444,7 +445,7 @@ class ProductDisplayWidget extends StatelessWidget {
                     backgroundColor: whiteFFFF,
                     radius: 23,
                     child: imageAsset.isNotEmpty
-                        ? Image.asset(
+                        ? Image.network(
                       imageAsset,
                       scale: 6,
                     )
@@ -561,6 +562,7 @@ class ProductGridView extends StatelessWidget {
         ProductDisplayWidget(
           productName: "Five Gallon Bottle",
           imageAsset: "assets/Bottle.png",
+          // imageAsset: inHandProductData['fiveGallonBottle']['image'],
           facilityData: inHandProductData['fiveGallonBottle']['facility'],
           secondRowData: inHandProductData['fiveGallonBottle']['deposit'],
           secondRowLabel: "Deposit",
@@ -573,10 +575,12 @@ class ProductGridView extends StatelessWidget {
     if (inHandProductData.containsKey('products')) {
       for (var entry in inHandProductData['products'].entries) {
         final product = entry.value;
+        print(product['image']);
+        print("product['image']");
         allProducts.add(
           ProductDisplayWidget(
             productName: product['name'],
-            imageAsset: getProductImage(product['name']),
+            imageAsset: product['image'],
             facilityData: product['facility'],
             secondRowData: product['sale'],
             secondRowLabel: "Sale",
@@ -648,7 +652,7 @@ Widget _buildProductColumn({
             SizedBox(
               width: 40,
               height: 40,
-              child:Image.asset(
+              child:Image.network(
                 imagePath,
                 scale: scale,
                 errorBuilder: (context, error, stackTrace) {

@@ -6,6 +6,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog1.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog2.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -52,11 +53,12 @@ class CurrentStatusScreen extends StatelessWidget {
         backgroundColor: greyF3F3,
         body: Padding(
           padding: const EdgeInsets.all(14.55),
-          child: Consumer<DriverProvider>(
-            builder: (context12,driverPro,child) {
+          child: Consumer<SalesManProvider>(
+            builder: (context12,salesmanPro,child) {
               return ListView(
                 children: [
                   ///Daily Closing Status
+                  if(salesmanPro.dailyClosingStatus.isNotEmpty)
                   Container(
                     height: 41,
                     decoration: BoxDecoration(
@@ -65,20 +67,20 @@ class CurrentStatusScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Text_Widget(
-                          text: "Daily Closing Status : ",
+                          text: " : ",
                           fontSize: 12,
                           color: grey5454,
                         ),
                         Text_Widget(
-                          text: driverPro.dailyClosingStatus,
+                          text: salesmanPro.dailyClosingStatus,
                           // text: "Pending",
                           fontSize: 12,
-                          color: orange9500,
+                          color: salesmanPro.dailyClosingStatus=="CLOSED"?red30000:orange9500,
                         )
                       ],
                     ),
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 22,
                   ),
 

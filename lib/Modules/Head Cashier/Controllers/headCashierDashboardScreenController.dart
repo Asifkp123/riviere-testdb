@@ -3,6 +3,7 @@ import 'package:excel/excel.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../model/CorpurateCustomerListModel.dart';
 import '../model/routeModelHeadCashier.dart';
 import 'package:pdf/widgets.dart' as pw;
 // import 'dart:html' as html;
@@ -36,7 +37,10 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     _selectedDate = newDate;
     notifyListeners();
   }
-
+  void clearDate() {
+    _selectedDate = DateTime.now();
+    notifyListeners();
+  }
   bool? showSalesByCardHC;
   bool? showSalesByCashHC;
   bool? showPenaltyDetailScreenHC;
@@ -162,17 +166,26 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void showPaymentHistory(String id) {
+  CorporateCustomerModel? customerPayment;
+  void showPaymentHistory(CorporateCustomerModel id) {
     showPaymentHistoryScreen = true;
-customerId=id;
+    customerPayment=id;
     notifyListeners();
   }
 String customerId="";
-  void showCorporateCustomer2Screen(String id) {
+  CorporateCustomerModel? customer;
+  void showCorporateCustomer2Screen(String id,CorporateCustomerModel cop) {
+    customer = cop;
     showCorporateCustomer2DetailScreen = true;
     customerId=id;
     notifyListeners();
   }
+
+
+
+
+
+
 
   void showSalesByCardScreenHC() {
     showSalesByCardHC = true;
@@ -310,88 +323,6 @@ String customerId="";
   int totalRouteCount = 0;
   int completedCount = 0;
   int pendingCount = 0;
-
-
- // Future<void> fetchHeadCashierRoutesByRegion() async {
-  //   final prefs = await SharedPreferences.getInstance();
-  //   String? region = prefs.getString('staffRegion');
-  //   print(region.toString() +"region ,region");
-  //   if (region.toString().isEmpty) {
-  //     print("No region selected, no routes to display");
-  //     return;
-  //   }
-  //
-  //
-  //   try {
-  //     final querySnapshot = await db
-  //         .collection("ROUTES")
-  //         .where("REGION_NAME", isEqualTo: region.toString())
-  //         .get();
-  //
-  //     routeList.clear();
-  //     routeSettlementList.clear();
-  //     filterrouteSettlementList.clear();
-  //
-  //     totalRouteCount = querySnapshot.docs.length;
-  //
-  //     for (var doc in querySnapshot.docs) {
-  //       final data = doc.data();
-  //
-  //       String routeNo = data["ROUTE_NO"] ?? "";
-  //       String region = data["REGION_NAME"] ?? "";
-  //       DateTime addedDate = data['ADDED_DATE'] is Timestamp
-  //           ? (data['ADDED_DATE'] as Timestamp).toDate()
-  //           : DateTime.now();
-  //
-  //       String salesmanName = '';
-  //       double creditAmount = 0;
-  //       String cashierName = '';
-  //       double cashReceived = 0;
-  //
-  //       final cashSnap = await db
-  //           .collection("CASHIER_SETTLEMENT")
-  //           .where("ROUTE_NO", isEqualTo: routeNo)
-  //           .get();
-  //
-  //       if (cashSnap.docs.isNotEmpty) {
-  //         final cashData = cashSnap.docs.first.data();
-  //         creditAmount = _toDouble(cashData["PENDING_AMOUNT"]);
-  //         cashReceived = _toDouble(cashData["CASH_RECEIVED"]);
-  //         salesmanName = cashData['STAFF_NAME'] ?? "";
-  //         cashierName = cashData['CASHIER'] ?? "";
-  //
-  //         if (creditAmount > 0) {
-  //           pendingCount++;
-  //         } else {
-  //           completedCount++;
-  //         }
-  //       } else {
-  //         pendingCount++; // No settlement yet, mark as pending
-  //       }
-  //
-  //       routeSettlementList.add(RouteSettlement(
-  //         routeNo: routeNo,
-  //         salesmanName: salesmanName,
-  //         regionName: region,
-  //         creditAmount: creditAmount,
-  //         cashReceived: cashReceived,
-  //         cashierName: cashierName,
-  //         addedDate: addedDate,
-  //       ));
-  //
-  //       routeList.add(routeNo);
-  //     }
-  //
-  //     filterrouteSettlementList = List.from(routeSettlementList);
-  //
-  //     print("Total: $totalRouteCount | Completed: $completedCount | Pending: $pendingCount");
-  //
-  //     selectedActivityRoute.value = null;
-  //     notifyListeners();
-  //   } catch (e) {
-  //     print("Error fetching route details for region $region.toString(): $e");
-  //   }
-  // }
   Future fetchHeadCashierRoutesByRegion() async {
     final prefs = await SharedPreferences.getInstance();
     String? region = prefs.getString('staffRegion');
@@ -602,79 +533,114 @@ String customerId="";
       notifyListeners();
     }
   }
+
   Future<void> downloadRoutePDF() async {
     final pdf = pw.Document();
 
-    // Add title and date range
-    pdf.addPage(pw.Page(
-      build: (context) {
-        return pw.Column(children: [
-          pw.Text(
-            'Route Report',
-            style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
-          ),
-          pw.SizedBox(height: 20),
-          // Table
-          pw.Table(
-            border: pw.TableBorder.all(),
+    pdf.addPage(
+      pw.Page(
+        build: (context) {
+          return pw.Column(
             children: [
-              // Header row
-              pw.TableRow(
-                children: [
-                  pw.Padding(
-                      padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text('Route Name', style: pw.TextStyle(fontSize: 10))),
-                  pw.Padding(
-                      padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text('Salesman Name', style: pw.TextStyle(fontSize: 10))),
-                  pw.Padding(
-                      padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text('Received Amount', style: pw.TextStyle(fontSize: 10))),
-                  pw.Padding(
-                      padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text('Credit Amount', style: pw.TextStyle(fontSize: 10))),
-                  pw.Padding(
-                      padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text('Received By', style: pw.TextStyle(fontSize: 10))),
+              pw.Text(
+                'Route Report',
+                style: const pw.TextStyle(
+                  fontSize: 20,
+                  // Remove fontWeight to avoid font issues
+                ),
+              ),
+              pw.SizedBox(height: 20),
 
+              // Table
+              pw.Table(
+                border: pw.TableBorder.all(),
+                children: [
+                  // Header row
+                  pw.TableRow(
+                    children: [
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(4),
+                        child: pw.Text(
+                          'Route Name',
+                          style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
+                        ),
+                      ),
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(4),
+                        child: pw.Text(
+                          'Salesman Name',
+                          style: const pw.TextStyle(fontSize: 10),
+                        ),
+                      ),
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(4),
+                        child: pw.Text(
+                          'Received Amount',
+                          style: const pw.TextStyle(fontSize: 10),
+                        ),
+                      ),
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(4),
+                        child: pw.Text(
+                          'Credit Amount',
+                          style: const pw.TextStyle(fontSize: 10),
+                        ),
+                      ),
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(4),
+                        child: pw.Text(
+                          'Received By',
+                          style: const pw.TextStyle(fontSize: 10),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  // Data rows
+                  ...filterrouteSettlementList.map(
+                        (route) => pw.TableRow(
+                      children: [
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text(route.routeNo ?? ''),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text(route.salesmanName ?? ''),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text(route.cashReceived?.toString() ?? '0'),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text(route.creditAmount?.toString() ?? '0'),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text(route.cashierName ?? ''),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
-              // Data rows
-              ...filterrouteSettlementList.map((route) => pw.TableRow(
-                children: [
-                  pw.Padding(
-                    padding: const pw.EdgeInsets.all(4),
-                    child:  pw.Text(route.routeNo),),
-                  pw.Padding(
-                    padding: const pw.EdgeInsets.all(4),
-                    child:  pw.Text(route.salesmanName),),
-                  pw.Padding(
-                    padding: const pw.EdgeInsets.all(4),
-                    child:  pw.Text(route.cashReceived.toString()),),
-                  pw.Padding(
-                    padding: const pw.EdgeInsets.all(4),
-                    child:  pw.Text(
-                         '${route.creditAmount}'
-                      ),),
-                  pw.Padding(
-                    padding: const pw.EdgeInsets.all(4),
-                    child:  pw.Text(route.cashierName),),
-                ],
-              )),
             ],
-          ),
-        ]);
-      },
-    ));
+          );
+        },
+      ),
+    );
 
     final bytes = await pdf.save();
-    // final blob = html.Blob([bytes], 'application/pdf');
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute("download",
-    //       "routeReport${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
-      // ..click();
-    // html.Url.revokeObjectUrl(url);
+
+    // Fixed download for web
+  //   final blob = html.Blob([bytes], 'application/pdf');
+  //   final url = html.Url.createObjectUrlFromBlob(blob);
+  //   final anchor = html.AnchorElement(href: url)
+  //     ..setAttribute("download",
+  //         "routeReport_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
+  //     ..click();
+  //   html.Url.revokeObjectUrl(url);
   }
 
 

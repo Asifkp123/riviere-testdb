@@ -223,7 +223,8 @@ class AuthProviderForSalesMan with ChangeNotifier {
     Servicerequestcontrollers salesManRequestProvider=Provider.of<Servicerequestcontrollers>(context,listen: false);
     SalesmenHomescreenProvider salesmanHomeProvider=Provider.of<SalesmenHomescreenProvider>(context,listen: false);
     SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
-
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    prefs.clear();
     final QuerySnapshot staffSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
@@ -232,7 +233,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     if (staffSnapshot.docs.isNotEmpty) {
       debugPrint("exist data "+phoneNumber);
       Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
-      SharedPreferences prefs = await SharedPreferences.getInstance();
+
       prefs.setString('phoneNumber', phoneNumber);
        staffId= map["STAFF_ID"]??"";
        staffName= map["STAFF_NAME"]??"";
@@ -295,13 +296,16 @@ class AuthProviderForSalesMan with ChangeNotifier {
           await salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
           salesmanHomeProvider.toggleModeBuildingList();
          await salesManProvider.fetchPetBottlesAndTissue();
-          salesManProvider.fetchRequiredBottlesForPendingBuilding(firstDate,endDate,staffRoute,staffSection);
+          salesManProvider.fetchCoupons(staffRegionId);
+          salesManProvider.fetchPendingSaleBuildings(firstDate,endDate,staffRoute,staffSection);
       salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsRouteWise(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsFloorsWise(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsRoomsWise(staffRegionId,staffRoute);
       salesManRequestProvider.fetchPendingServiceRequests(staffRoute);
-          callNextReplacement(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute, userDesignation: staffDesignation,), context);
+
+          callNextReplacement(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,
+            userDesignation: staffDesignation, routeId: staffRouteId.first,), context);
         //   break;
         // default:
         //   break;
@@ -310,8 +314,10 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
 
     }else{
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      prefs.clear();
+      callNextReplacement(const LoginScreenForSalesMan(), context);
       debugPrint("not exist  "+phoneNumber);
-
     }
 
   }
@@ -418,6 +424,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
           ),
         );
           callNextReplacement(OtpVerificationScreenSalesMan(phone: mobileNumber,), context);
+        dismissLoginBool();
       } else {
         throw Exception('HTTP Error: ${response.statusCode}');
       }
@@ -506,6 +513,11 @@ class AuthProviderForSalesMan with ChangeNotifier {
         ),
       );
     }
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  dismissLoginBool(){
     _isLoading = false;
     notifyListeners();
   }

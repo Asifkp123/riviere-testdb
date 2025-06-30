@@ -16,9 +16,11 @@ import '../../modalClass/activityModel.dart';
 import '../../utils/rescgeduleAlert.dart';
 
 // Date format for output
+
 var outputDateTimeFormat = DateFormat('dd-MM-yyyy hh:mm aa');
 
 class ActivityLogs_Widget extends StatelessWidget {
+
   const ActivityLogs_Widget({super.key});
 
   @override
@@ -35,7 +37,6 @@ class ActivityLogs_Widget extends StatelessWidget {
         // if (value.isLoading) {
         //   return const Center(child: CircularProgressIndicator());
         // }
-
         if (value.ThreeitemfilteractivityLogsList.isEmpty) {
           return Center(
             child: Text_Widget(
@@ -46,7 +47,6 @@ class ActivityLogs_Widget extends StatelessWidget {
             ),
           );
         }
-
         return Row(
           children: [
             Container(
@@ -73,6 +73,8 @@ class ActivityLogs_Widget extends StatelessWidget {
                           InkWell(
                             onTap: () {
                               value.applyInitalActivityLogs("TICKET");
+                              value.setSecondFilter(0);
+
                               callNext(const Activitylogsscreen(), context);
                             },
                             child: Row(
@@ -130,6 +132,7 @@ class ActivityLogs_Widget extends StatelessWidget {
   }
 
   Widget _buildPhoneOrderCard(BuildContext context, ActivityModel log, int index, double height, double width) {
+      print("Phone Order Log: ${log.id}, Status: ${log.phoneOrderDeliveryStatus} payment Status: ${log.phoneOrderTransactionStatus}");
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 33),
       child: Container(

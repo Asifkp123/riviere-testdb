@@ -16,6 +16,7 @@ import 'package:flutter_sms_inbox/flutter_sms_inbox.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/myColors.dart';
@@ -130,6 +131,7 @@ class AuthProviderForSE with ChangeNotifier {
         _otpValidity--;
         notifyListeners();
       } else {
+        _otp = '';
         _canResendOtp = true;
         timer.cancel();
         notifyListeners();
@@ -143,6 +145,7 @@ class AuthProviderForSE with ChangeNotifier {
   }
 
   Future<void> sendOTP(BuildContext context,String mobileNumber) async {
+    otpController.clear();
     if (_isLoading) return; // Prevent multiple taps
 
     if (!_isConnected) {
@@ -159,18 +162,18 @@ class AuthProviderForSE with ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    if (!_canResendOtp) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-              "Please wait $_otpValidity seconds before requesting new OTP"),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      _isLoading = false;
-      notifyListeners();
-      return;
-    }
+    // if (!_canResendOtp) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     SnackBar(
+    //       content: Text(
+    //           "Please wait $_otpValidity seconds before requesting new OTP"),
+    //       backgroundColor: Colors.orange,
+    //     ),
+    //   );
+    //   _isLoading = false;
+    //   notifyListeners();
+    //   return;
+    // }
 
     if (mobileNumber.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -465,6 +468,7 @@ userAuthorizedForSE(phoneNumber, context);
 
   String staffEmployeeId="";
   String staffId= "";
+  String addedByIdUser= "";
   String staffName="";
   String staffPhone= "";
   String staffRegion= "";
@@ -474,6 +478,7 @@ userAuthorizedForSE(phoneNumber, context);
   Future<void> userAuthorizedForSE(String? phoneNumber, BuildContext context) async {
      staffEmployeeId="";
      staffId= "";
+     addedByIdUser= "";
      staffName="";
      staffPhone= "";
      staffRegion= "";
@@ -481,6 +486,7 @@ userAuthorizedForSE(phoneNumber, context);
      salesExecutiveRouteList.clear();
     debugPrint("ddddddddddd "+phoneNumber!);
     SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+    SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
 
     final QuerySnapshot staffSnapshot = await db
         .collection("STAFF_DETAILS")
@@ -494,6 +500,7 @@ userAuthorizedForSE(phoneNumber, context);
       prefs.clear();
 
            String staffId= map["STAFF_ID"]??"";
+           addedByIdUser = map["STAFF_ID"]??"";
            String staffName= map["STAFF_NAME"]??"";
            String staffPhone= map["STAFF_PHONE_NUMBER"]??"";
            String staffRegion= map["STAFF_REGION"]??"";
@@ -503,6 +510,7 @@ userAuthorizedForSE(phoneNumber, context);
       List<String> staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
       prefs.setString('userName', staffName);
       prefs.setString('userId', staffId);
+      print("id...............$staffId");
       prefs.setString('employeeId', staffEmployeeId);
       prefs.setString('phoneNumber', phoneNumber);
       prefs.setString('region', staffRegion);
@@ -511,10 +519,8 @@ userAuthorizedForSE(phoneNumber, context);
       await prefs.setStringList('routeId', staffRouteId);
       salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
           ? List<dynamic>.from(map['STAFF_ROUTE']) : [];
-
       salesExecutiveProvider.underSalesExecutiveIdList = (map['UNDER_SALES_EXECUTIVE_ID'] is List)
           ? List<dynamic>.from(map['UNDER_SALES_EXECUTIVE_ID']) : [];
-
       salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
       salesExecutiveAllRouteList = List<String>.from(salesExecutiveRouteList);
       String staffRoute=salesExecutiveRouteList.first;
@@ -552,6 +558,7 @@ userAuthorizedForSE(phoneNumber, context);
                      salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
                      salesExecutiveProvider.setHomeFromDate(day);
                      salesExecutiveProvider.setHomeToDate(day);
+      salesManProvider.fetchCoupons(staffRegionId,);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
                      salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
                      salesExecutiveProvider.fetchDeliveryDays();

@@ -150,7 +150,19 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         print("Navigated to RouteHomeScreenForAdmin");
 
         adminProvider.fetchAllRegions();
-        adminProvider.fetchAdminRoutes(isInitial: true);
+        adminProvider.fetchAdminRoutes();
+        // Example function call:
+        // adminWebProvider.fetchRouteData();
+      });
+    }
+    if (sidebarProvider.selectedIndex == 3) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        print("Navigated to RouteHomeScreenForAdmin");
+        adminProvider.setSelectedIndex(0);
+        adminProvider.fetchAllRegions();
+        adminProvider.fetchStaffDetails();
+        adminProvider.setSelectedStaffRole("All");
+        //     adminProvider.setSelectedRegion("All");
         // Example function call:
         // adminWebProvider.fetchRouteData();
       });
@@ -196,6 +208,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
               addedById: widget.addedById,
               addedByPhone: widget.addedByPhone,
               addedRegion: '',
+              route: sidebarProvider.selectedRoute!,
             );
           }
           return sections[2]; // RouteHomeScreenForAdmin

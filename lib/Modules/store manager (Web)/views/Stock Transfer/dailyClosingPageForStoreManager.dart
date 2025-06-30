@@ -51,6 +51,14 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
     final selectedRoute = storeProvider.selectedRoutee;
     final transferType = selectedRoute?.transferType?.toUpperCase() ?? '';
     final transferStatus = selectedRoute?.dailyClosingStatus ?? "";
+    print("=== DEBUG INFO ===");
+    print("Executive mode: $executive");
+    print("Route Number: $routenumber");
+    print("Executive Name: $executiveName");
+    print("Transfer Status: $transferStatus");
+    print("Transfer Type: $transferType");
+    print("Selected Route Status: ${selectedRoute?.dailyClosingStatus}");
+    print("==================");
     bool isLoaded = false;
     bool isUnloaded = false;
     bool isBoth = false;
@@ -62,56 +70,6 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
     } else if (transferType == 'BOTH' || (transferType != 'LOADED' && transferType != 'UNLOADED' && selectedRoute != null)) {
       isBoth = true;
     }
-
-
-    print("Transfer Type: $transferType");
-    print("isLoaded: $isLoaded, isUnloaded: $isUnloaded, isBoth: $isBoth");
-
-
-
-    bool isDetailsView = true; // Set this to true on your details/closing page
-    bool showBothTypes = isDetailsView && storeProvider.originalLoadedData != null &&
-        storeProvider.originalUnloadedData != null;
-
-
-
-    // Create a list for 5 gallon bottles (filled and empty)
-    final List<Map<String, dynamic>> fiveGallonBottles = [
-      {
-        'productName': 'Filled 5 Gallon Bottle',
-        'quantity': selectedRoute?.fiveGallonBottle ?? 0,
-        'transferType': transferType,
-        'imageIndex': 0,
-      },
-      {
-        'productName': 'Empty 5 Gallon Bottle',
-        'quantity': selectedRoute?.emptyFiveGallonBottle ?? 0,
-        'transferType': transferType,
-        'imageIndex': 1,
-      },
-    ];
-
-
-    List<Map<String, dynamic>> allProducts = [];
-    if (selectedRoute?.otherProducts != null &&
-        selectedRoute!.otherProducts!.containsKey('items') &&
-        selectedRoute.otherProducts!['items'] is List) {
-      allProducts = List<Map<String, dynamic>>.from(
-          selectedRoute.otherProducts!['items']);
-    }
-
-    // Filter products by category
-    List<Map<String, dynamic>> petBottlesList = allProducts
-        .where((item) => item['productCategory'] == 'Pet Bottles')
-        .toList();
-
-    List<Map<String, dynamic>> accessoriesList = allProducts
-        .where((item) => item['productCategory'] == 'Accessories')
-        .toList();
-
-
-
-
 
 
     final provider = Provider.of<DashboardScreenProviderForStoreManager>(context);
@@ -188,8 +146,7 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
 
         bottomNavigationBar: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 23),
-          child: transferStatus == "Closed"?
-              SizedBox():
+          child:
           Consumer<DbProviderForStoreOperator>(
             builder: (context3,opera,child) {
               return PrimaryButton_Widget(

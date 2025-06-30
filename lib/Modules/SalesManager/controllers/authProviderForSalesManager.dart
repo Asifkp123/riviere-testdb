@@ -482,7 +482,7 @@ print("generate otp $generatedOTP");
       await smHomePro.fetchTodayDeliveriesCount(staffRegionId,firstDate,endDate);
       await smMainPro.getSalesManagerRoutes(staffRegionId);
 
-      await smHomePro.fetchAllTabsCount(staffRegion,"All",staffRegionId);
+      await smHomePro.fetchAllTabsCount(staffId,staffRegion,"All",staffRegionId);
 
       smMainPro.productWiseSalesTotalAmount(staffRegionId,firstDate, endDate);
       smMainPro.fetchSalesManagerRoutes(staffRegionId);

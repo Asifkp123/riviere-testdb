@@ -35,7 +35,6 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
      required this.userPhone,required this.region,required this.regionId,required this.route,required this.fromWhere,required this.loginUserType,required this.customerId,required this.fromAddedEnquiry,});
   @override
   Widget build(BuildContext context) {
-    print("${customerId}idssssddddddddddddddddddddddssssssssssssssssssssssss");
     final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -105,7 +104,10 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     InkWell(
-                                      onTap: provider.decreaseDepositQuantity,
+                                      onTap: (){
+                                        provider.decreaseDepositQuantity();
+                                        provider.calculateOrderTotal(context);
+                                      },
                                       child: const CircleAvatar(
                                         radius: 15,
                                         backgroundColor: blueF3FF,
@@ -122,7 +124,10 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                       fontweight: wt500,
                                     ),
                                     InkWell(
-                                      onTap: provider.increaseDepositQuantity,
+                                      onTap: (){
+                                        provider.increaseDepositQuantity();
+                                        provider.calculateOrderTotal(context);
+                                      },
                                       child: const CircleAvatar(
                                         radius: 15,
                                         backgroundColor: blueF3FF,
@@ -170,7 +175,10 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     InkWell(
-                                      onTap: provider.decreaseFacilityQuantity,
+                                      onTap: (){
+                                        provider.decreaseFacilityQuantity();
+                                        provider.calculateOrderTotal(context);
+                                      },
                                       child: const CircleAvatar(
                                         radius: 15,
                                         backgroundColor: blueF3FF,
@@ -187,7 +195,10 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                       fontweight: wt500,
                                     ),
                                     InkWell(
-                                      onTap: provider.increaseFacilityQuantity,
+                                      onTap: (){
+                                        provider.increaseFacilityQuantity();
+                                        provider.calculateOrderTotal(context);
+                                      },
                                       child: const CircleAvatar(
                                         radius: 15,
                                         backgroundColor: blueF3FF,
@@ -231,198 +242,198 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                         ],
                       ),
                       sizedBoxHT10,
-                      if (salesExecutiveProvider.currentIndexName == "Watchman")
-                        if (salesExecutiveProvider.isExpanded == false) // Only show this button if not expanded
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              top: 16,
-                            ),
-                            child: PrimaryButton_Widget(
-                                text: 'Add FOC +',
-                                backgroundColor: blueF3FF,
-                                textColor: blue3F9D,
-                                height: 41,
-                                width: width / 1.1,
-                                fontweight: wt400,
-                                onPressed: () {
-                                  salesExecutiveProvider.showAddFOC();
-                                }),
-                          )
-                        else const SizedBox(),
-                      salesExecutiveProvider.currentIndexName == "Watchman"?
-            salesExecutiveProvider.isExpanded&&!salesExecutiveProvider.isFocRequestSuccess?
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(
-                                text: 'FOC Bottles',
-                                fontSize: font16,
-                                fontweight: wt500,
-                                color: blue3F9D,
-                              ),
-                              const SizedBox(height: 10),
-                              const Text("No. of FOC Bottles"), // Space between header and content
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Consumer<SalesExecutiveProvider>(
-                                    builder: (context33,saleExPro,child) {
-                                      return Text_Widget(
-                                        text: '${saleExPro.numberBottlesFOC}',
-                                        fontSize: font22,
-                                        fontweight: wt500,
-                                      );
-                                    }
-                                  ),
-                                  SizedBox(
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        InkWell(
-                                          onTap: () => salesExecutiveProvider.decrementBottlesFOC(),
-                                          child: const CircleAvatar(
-                                            radius: 15,
-                                            backgroundColor: blueF3FF,
-                                            child: Icon(
-                                              CupertinoIcons.minus,
-                                              color: blue3F9D,
-                                              size: 18,
-                                            ),
-                                          ),
-                                        ),
-                                        sizedBoxWT20,
-                                        InkWell(
-                                          onTap: () => salesExecutiveProvider.incrementBottlesFOC(),
-                                          child: const CircleAvatar(
-                                            radius: 15,
-                                            backgroundColor: blueF3FF,
-                                            child: Icon(
-                                              CupertinoIcons.plus,
-                                              color: blue3F9D,
-                                              size: 18,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              sizedBoxHT10,
-                              Padding(
-                                padding: const EdgeInsets.only(left: 8.0),
-                                child: Text_Widget(
-                                  text: "Remark",
-                                  color: grey5454,
-                                  fontSize: font14,
-                                  fontweight: wt400,
-                                ),
-                              ),
-                              Consumer<SalesExecutiveProvider>(
-                                  builder: (context33,saleExPro,child) {
-                                  return TextField(
-                                    controller: saleExPro.watchmanFocRemarkCt,
-                                    decoration: InputDecoration(
-                                      fillColor: whiteF4F4,
-                                      filled: true,
-                                      hintStyle: TextStyle(
-                                          color: grey5454,
-                                          fontSize: 14,
-                                          fontWeight: wt400),
-                                      hintText: 'Remark',
-                                      border: OutlineInputBorder(
-                                          borderSide: BorderSide.none,
-                                          borderRadius: BorderRadius.circular(14)),
-                                    ),
-                                  );
-                                }
-                              ),
-                              sizedBoxHT13,
-                              Row(
-                                children: [
-
-                                  Expanded(
-                                      child: Consumer<SalesExecutiveProvider>(
-                                          builder: (context33,saleExPro,child) {
-                                            print("saleExPro.numberBottlesFOC : ${saleExPro.numberBottlesFOC}");
-                                          return PrimaryButton_Widget(
-                                            fontSize: 13,
-                                              text: 'Request Send', onPressed: () {
-                                              if(saleExPro.numberBottlesFOC>0){
-                                                print("zzzzzzzzzzzzzzzz");
-                                                saleExPro.requestSendForFocWatchMan(context,userId,userName,userPhone,region,regionId,route,customerId);
-                                              }else{
-                                                saleExPro.showSnackbar(context, "Please select an FOC bottle price greater than zero");
-                                              }
-
-
-                                            });
-                                        }
-                                      ))
-                                ],
-                              )
-                            ],
-                          ):salesExecutiveProvider.isFocRequestSuccess?
-                          Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 10),
-                Text_Widget(
-                  text: 'FOC Bottles',
-                  fontSize: font16,
-                  fontweight: wt500,
-                  color: blue3F9D,
-                ),
-                const SizedBox(height: 10),
-                const Text("No. of FOC Bottles"), // Space between header and content
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Consumer<SalesExecutiveProvider>(
-                        builder: (context33,saleExPro,child) {
-                          return Text_Widget(
-                            text: '${saleExPro.numberBottlesFOC}',
-                            fontSize: font22,
-                            fontweight: wt500,
-                          );
-                        }
-                    ),
-
-                  ],
-                ),
-                sizedBoxHT10,
-                Text_Widget(
-                  text: "Remark",
-                  color: grey5454,
-                  fontSize: font14,
-                  fontweight: wt400,
-                ),
-                Consumer<SalesExecutiveProvider>(
-                    builder: (context33,saleExPro,child) {
-                      return TextField(
-                        controller: saleExPro.watchmanFocRemarkCt,
-                        readOnly: true,
-                        decoration: InputDecoration(
-                          contentPadding: EdgeInsets.zero,
-                          fillColor: Colors.white,
-                          filled: true,
-                          hintStyle: TextStyle(
-                              color: grey5454,
-                              fontSize: 14,
-                              fontWeight: wt400),
-                          hintText: 'Remark',
-                          border: OutlineInputBorder(
-                              borderSide: BorderSide.none,
-                              borderRadius: BorderRadius.circular(14)),
-                        ),
-                      );
-                    }
-                ),
-
-              ],
-            ):
-                          const SizedBox():
-                          const SizedBox(),
+                      // if (salesExecutiveProvider.currentIndexName == "Watchman")
+                      //   if (salesExecutiveProvider.isExpanded == false) // Only show this button if not expanded
+                      //     Padding(
+                      //       padding: const EdgeInsets.only(
+                      //         top: 16,
+                      //       ),
+                      //       child: PrimaryButton_Widget(
+                      //           text: 'Add FOC +',
+                      //           backgroundColor: blueF3FF,
+                      //           textColor: blue3F9D,
+                      //           height: 41,
+                      //           width: width / 1.1,
+                      //           fontweight: wt400,
+                      //           onPressed: () {
+                      //             salesExecutiveProvider.showAddFOC();
+                      //           }),
+                      //     )
+                      //   else const SizedBox(),
+            //           salesExecutiveProvider.currentIndexName == "Watchman"?
+            // salesExecutiveProvider.isExpanded&&!salesExecutiveProvider.isFocRequestSuccess?
+            //               Column(
+            //                 crossAxisAlignment: CrossAxisAlignment.start,
+            //                 children: [
+            //                   Text_Widget(
+            //                     text: 'FOC Bottles',
+            //                     fontSize: font16,
+            //                     fontweight: wt500,
+            //                     color: blue3F9D,
+            //                   ),
+            //                   const SizedBox(height: 10),
+            //                   const Text("No. of FOC Bottles"), // Space between header and content
+            //                   Row(
+            //                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            //                     children: [
+            //                       Consumer<SalesExecutiveProvider>(
+            //                         builder: (context33,saleExPro,child) {
+            //                           return Text_Widget(
+            //                             text: '${saleExPro.numberBottlesFOC}',
+            //                             fontSize: font22,
+            //                             fontweight: wt500,
+            //                           );
+            //                         }
+            //                       ),
+            //                       SizedBox(
+            //                         child: Row(
+            //                           mainAxisAlignment: MainAxisAlignment.center,
+            //                           children: [
+            //                             InkWell(
+            //                               onTap: () => salesExecutiveProvider.decrementBottlesFOC(),
+            //                               child: const CircleAvatar(
+            //                                 radius: 15,
+            //                                 backgroundColor: blueF3FF,
+            //                                 child: Icon(
+            //                                   CupertinoIcons.minus,
+            //                                   color: blue3F9D,
+            //                                   size: 18,
+            //                                 ),
+            //                               ),
+            //                             ),
+            //                             sizedBoxWT20,
+            //                             InkWell(
+            //                               onTap: () => salesExecutiveProvider.incrementBottlesFOC(),
+            //                               child: const CircleAvatar(
+            //                                 radius: 15,
+            //                                 backgroundColor: blueF3FF,
+            //                                 child: Icon(
+            //                                   CupertinoIcons.plus,
+            //                                   color: blue3F9D,
+            //                                   size: 18,
+            //                                 ),
+            //                               ),
+            //                             ),
+            //                           ],
+            //                         ),
+            //                       ),
+            //                     ],
+            //                   ),
+            //                   sizedBoxHT10,
+            //                   Padding(
+            //                     padding: const EdgeInsets.only(left: 8.0),
+            //                     child: Text_Widget(
+            //                       text: "Remark",
+            //                       color: grey5454,
+            //                       fontSize: font14,
+            //                       fontweight: wt400,
+            //                     ),
+            //                   ),
+            //                   Consumer<SalesExecutiveProvider>(
+            //                       builder: (context33,saleExPro,child) {
+            //                       return TextField(
+            //                         controller: saleExPro.watchmanFocRemarkCt,
+            //                         decoration: InputDecoration(
+            //                           fillColor: whiteF4F4,
+            //                           filled: true,
+            //                           hintStyle: TextStyle(
+            //                               color: grey5454,
+            //                               fontSize: 14,
+            //                               fontWeight: wt400),
+            //                           hintText: 'Remark',
+            //                           border: OutlineInputBorder(
+            //                               borderSide: BorderSide.none,
+            //                               borderRadius: BorderRadius.circular(14)),
+            //                         ),
+            //                       );
+            //                     }
+            //                   ),
+            //                   sizedBoxHT13,
+            //                   Row(
+            //                     children: [
+            //
+            //                       Expanded(
+            //                           child: Consumer<SalesExecutiveProvider>(
+            //                               builder: (context33,saleExPro,child) {
+            //
+            //                               return PrimaryButton_Widget(
+            //                                 fontSize: 13,
+            //                                   text: 'Request Send', onPressed: () {
+            //                                   if(saleExPro.numberBottlesFOC>0){
+            //                                     print("zzzzzzzzzzzzzzzz");
+            //                                     saleExPro.requestSendForFocWatchMan(context,userId,userName,userPhone,region,regionId,route,customerId);
+            //                                   }else{
+            //                                     saleExPro.showSnackbar(context, "Please select an FOC bottle price greater than zero");
+            //                                   }
+            //
+            //
+            //                                 });
+            //                             }
+            //                           ))
+            //                     ],
+            //                   )
+            //                 ],
+            //               ):salesExecutiveProvider.isFocRequestSuccess?
+            //               Column(
+            //   crossAxisAlignment: CrossAxisAlignment.start,
+            //   children: [
+            //     const SizedBox(height: 10),
+            //     Text_Widget(
+            //       text: 'FOC Bottles',
+            //       fontSize: font16,
+            //       fontweight: wt500,
+            //       color: blue3F9D,
+            //     ),
+            //     const SizedBox(height: 10),
+            //     const Text("No. of FOC Bottles"), // Space between header and content
+            //     Row(
+            //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            //       children: [
+            //         Consumer<SalesExecutiveProvider>(
+            //             builder: (context33,saleExPro,child) {
+            //               return Text_Widget(
+            //                 text: '${saleExPro.numberBottlesFOC}',
+            //                 fontSize: font22,
+            //                 fontweight: wt500,
+            //               );
+            //             }
+            //         ),
+            //
+            //       ],
+            //     ),
+            //     sizedBoxHT10,
+            //     Text_Widget(
+            //       text: "Remark",
+            //       color: grey5454,
+            //       fontSize: font14,
+            //       fontweight: wt400,
+            //     ),
+            //     Consumer<SalesExecutiveProvider>(
+            //         builder: (context33,saleExPro,child) {
+            //           return TextField(
+            //             controller: saleExPro.watchmanFocRemarkCt,
+            //             readOnly: true,
+            //             decoration: InputDecoration(
+            //               contentPadding: EdgeInsets.zero,
+            //               fillColor: Colors.white,
+            //               filled: true,
+            //               hintStyle: TextStyle(
+            //                   color: grey5454,
+            //                   fontSize: 14,
+            //                   fontWeight: wt400),
+            //               hintText: 'Remark',
+            //               border: OutlineInputBorder(
+            //                   borderSide: BorderSide.none,
+            //                   borderRadius: BorderRadius.circular(14)),
+            //             ),
+            //           );
+            //         }
+            //     ),
+            //
+            //   ],
+            // ):
+            //               const SizedBox():
+            //               const SizedBox(),
                     ],
                   ),
                 ),
@@ -474,6 +485,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                               IconButton(
                                                   onPressed: () {
                                                     provider.unselectPetBottles(item.productName);
+                                                    provider.calculateOrderTotal(context);
                                                   },
                                                   icon: const Icon(Icons.close,))
                                             ],
@@ -516,6 +528,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                           return InkWell(
                                                             onTap: (){
                                                               value.decrementPetBottleSale(item.productName);
+                                                              value.calculateOrderTotal(context);
                                                             },
                                                             child: const CircleAvatar(
                                                               radius: 15,
@@ -538,6 +551,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                           return InkWell(
                                                             onTap: (){
                                                               value.incrementPetBottleSale(item.productName);
+                                                              value.calculateOrderTotal(context);
                                                             },
                                                             child: const CircleAvatar(
                                                               radius: 15,
@@ -661,13 +675,15 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                             children: [
-                                              Text_Widget(
-                                                text: item.productName,
-                                                fontSize: font15,
-                                                fontweight: wt500,
-                                                color: blue3F9D,
+                                              Expanded(
+                                                child: Text_Widget(
+                                                  text: item.productName,
+                                                  fontSize: font15,
+                                                  fontweight: wt500,
+                                                  color: blue3F9D,
+                                                ),
                                               ),
-                                              const Spacer(),
+                                              // const Spacer(),
                                               Text_Widget(
                                                 text: item.plans == 'Facility'
                                                     ? '0 AED'
@@ -680,6 +696,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                               IconButton(
                                                   onPressed: () {
                                                     provider.unselectAccessories(item.productName,provider.accessoriesList);
+                                                    provider.calculateOrderTotal(context);
                                                   },
                                                   icon: const Icon(Icons.close))
                                             ],
@@ -722,6 +739,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                           return InkWell(
                                                             onTap: (){
                                                               value.decrementAccessoriesSale(item.productName);
+                                                              value.calculateOrderTotal(context);
                                                             },
                                                             child: const CircleAvatar(
                                                               radius: 15,
@@ -750,6 +768,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                                 // Show QR dialog immediately after increment
                                                                 value.showQRScannerDialog(context5,provider.accessoriesList);
                                                               }
+                                                              value.calculateOrderTotal(context);
 
                                                             },
                                                             child: const CircleAvatar(
@@ -1159,8 +1178,132 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                 //   // ),
                 // ],
 
+                sizedBoxHT16,
+                Container(
+                  // margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
+                  padding:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                  decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Text_Widget(
+                            text: 'Coupons ',
+                            fontSize: font16,
+                            fontweight: wt500,
+                            color: blue3F9D,
+                          )
+                        ],
+                      ),
+                      Consumer2<SalesManProvider,SalesExecutiveProvider>(
+                          builder: (context84,salesManPro,salesExPro,child) {
+                            return GridView.builder(
+                              physics: const NeverScrollableScrollPhysics(),
+                              shrinkWrap: true,
+                              itemCount: salesManPro.couponsDataList.length,
+                              gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  mainAxisSpacing: 0,
+                                  crossAxisSpacing: 0,
+                                  childAspectRatio:1.1
+                              ),
+                              itemBuilder: (context, index) {
+                                var item= salesManPro.couponsDataList[index];
+                                return GestureDetector(
+                                  onTap: () {
+                                    salesExPro.salesPaymentType.clear();
+                                    salesManPro.selectCoupon(item.couponId);
+                                    salesExPro.calculateOrderTotal(context);
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(26),
+                                    ),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: item.isSelected ? blueF3FF : whiteFFFF,
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(
+                                            color: item.isSelected
+                                                ? blue8ED0
+                                                : Colors.transparent),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: grey0D0D,
+                                            blurRadius: 1,
+                                            spreadRadius: 1,
+                                          ),
+                                        ],
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Container(
+                                            height: height / 13,
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(15),
+                                              image:  DecorationImage(
+                                                image: NetworkImage(item.couponImage),
+                                                fit: BoxFit.cover,
+                                              ),
+                                            ),
+                                          ),
+                                          sizedBoxHT3,
+                                          Row(
+                                            children: [
+                                              Text_Widget(
+                                                  text: item.couponName,
+                                                  fontSize: font12),
+                                            ],
+                                          ),
+                                          sizedBoxHT3,
+                                          Row(
+                                            children: [
+                                              Text_Widget(
+                                                text: "${item.couponPrice} ${item.symbol}",
+                                                fontSize: font12,
+                                                fontweight: wt500,
+                                              ),
+                                              sizedBoxWT5,
+                                              if(item.couponOfferPrice>0)
+                                                TextLine_Widget(
+                                                    text: "${item.couponOfferPrice} ${item.symbol}",
+                                                    fontSize: font11)
+                                            ],
+                                          ),
+                                          // sizedBoxHT3,
+                                          // Row(
+                                          //   children: [
+                                          //     Text_Widget(
+                                          //       text: '10 Gallon Free',
+                                          //       fontSize: font10,
+                                          //       color: greenC759,
+                                          //     ),
+                                          //   ],
+                                          // ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
+                          }
+                      ),
+                    ],
+                  ),
+                ),
+
+
                 Consumer<SalesExecutiveProvider>(builder: (context56, value1, child) {
-                  print("djnhnuvnduyvnuyf : ${value1.salesPaymentType.toString()}");
                     return value1.currentIndexName != "Corporate Customer"?
                       Container(
                       margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
@@ -1228,10 +1371,10 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                             children: [
                               buildPaymentCheckbox(context, 'Cash'),
                               buildPaymentCheckbox(context, 'Card'),
-                              // buildPaymentCheckbox(context, 'Coupon'),
+                              buildPaymentCheckbox(context, 'Coupon'),
                             ],
                           ),
-                          if (value1.salesPaymentType.length > 1)
+                          if (value1.salesPaymentType.length > 1||value1.salesPaymentType.contains("Coupon"))
                             Column(
                               children: value1.salesPaymentType.map((payment) {
                                 return Padding(
@@ -1253,11 +1396,12 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                       controller: value1.salesPaymentControllers[payment],
                                       decoration: InputDecoration(
                                         contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                                        hintText:  "$payment Amount",
+                                        // hintText:  "$payment Amount",
+                                        hintText:payment=="Coupon"?"Enter the number of coupons":"Enter $payment Amount",
                                         hintStyle: TextStyle(
                                             fontSize: font14, fontWeight: wt400, color: Colors.black54),
                                         // hintText: hintText,
-                                        errorText:payment=="Cash"?value1.errorText1:payment=="Card"?value1.errorText2:"",
+                                        errorText:payment=="Cash"?value1.errorText1:payment=="Card"?value1.errorText2:value1.errorText3,
                                         labelStyle: GoogleFonts.poppins(
                                           textStyle: TextStyle(
                                             fontSize: font14,
@@ -1272,7 +1416,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             borderSide: BorderSide(color: Colors.black12)
                                         ),
                                       ),
-                                      onChanged: (value) =>value1.checkGrandTotalAmount(payment),
+                                      onChanged: (value) =>value1.checkGrandTotalAmount(payment,context),
                                       keyboardType: TextInputType.number,
                                       validator: (String? value ) {
                                         if (value == null || value.isEmpty) {
@@ -1369,11 +1513,11 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                       },
                     ),
 
-                      Consumer<SalesExecutiveProvider>(
-                          builder: (context3, provider, child) {
-                          return  provider.petBottleList
-                              .where((product) => product.isSelected)
-                              .toList().isNotEmpty?
+                      Consumer2<SalesExecutiveProvider,SalesManProvider>(
+                          builder: (context3, provider, salesmanPro,child) {
+                            return  provider.petBottleList
+                                .where((product) => product.isSelected)
+                                .toList().isNotEmpty||salesmanPro.getSelectedCouponItems().isNotEmpty?
                             Padding(
                               padding: const EdgeInsets.only(top: 5),
                               child: Row(
@@ -1487,33 +1631,37 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                       ),
 
                       sizedBoxHT5,
-                      Consumer<SalesExecutiveProvider>(
-                          builder: (context3,provider,child) {
-                            return provider.manualCouponList.where((coupon) => coupon.isSelected!).isNotEmpty?
-                              ListView.builder(
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemCount:provider.manualCouponList.where((coupon) => coupon.isSelected!).length,
-                                itemBuilder: (BuildContext context55,int index) {
-                                  var item=provider.manualCouponList.where((coupon) => coupon.isSelected!).toSet().toList()[index];
-                                  return Padding(
-                                    padding: const EdgeInsets.only(top: 5),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text_Widget(
-                                          text: item.name,
-                                          fontSize: font14,
-                                        ),
-                                        Text_Widget(
-                                          text: "${item.price} AED",
-                                          fontSize: font14,
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                }
-                            ):const SizedBox();
+                      Consumer<SalesManProvider>(
+                          builder: (context33,salesmanPro,child) {
+                            return salesmanPro.getSelectedCouponItems().isNotEmpty?
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: ListView.builder(
+                                  itemCount:salesmanPro.getSelectedCouponItems().length,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  shrinkWrap: true,
+                                  itemBuilder: (BuildContext context5,int index){
+                                    var item=salesmanPro.getSelectedCouponItems()[index];
+                                    return  Padding(
+                                      padding: const EdgeInsets.only(bottom:5),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text_Widget(
+                                            text: item.couponName,
+                                            fontSize: font13,
+                                            fontweight: FontWeight.w400,
+                                          ),
+                                          Text_Widget(
+                                            text: '${item.couponPrice} AED',
+                                            fontSize: font13,
+                                          )
+                                        ],
+                                      ),
+                                    );
+
+                                  }),
+                            ):const SizedBox.shrink();
                           }
                       ),
 
@@ -1534,7 +1682,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           Consumer<SalesExecutiveProvider>(
                               builder: (context56, provider, child) {
                                 return Text_Widget(
-                                  text: '${provider.calculateOrderTotal().toStringAsFixed(2)} AED',
+                                  text: '${provider.saleGrandTotalAmount.toStringAsFixed(2)} AED',
                                   fontSize: font14,
                                   fontweight: wt600,
                                 );

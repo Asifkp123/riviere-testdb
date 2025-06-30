@@ -65,6 +65,7 @@ class CustomerDetailsModel {
   final DateTime? lastServiceDate;
   final DateTime? inActiveDate;
   final String? section;
+  final int? focBottlesCount;
 
   CustomerDetailsModel({
     required this.addedByName,
@@ -128,6 +129,7 @@ class CustomerDetailsModel {
     this.lastServiceDate,
     this.inActiveDate,
      this.section,
+     this.focBottlesCount,
   });
 
   factory CustomerDetailsModel.fromAgreement(ServiceAgreementModelForSalesman order) {
@@ -244,7 +246,7 @@ class CustomerDetailsModel {
           price: 15.5,
           symbol: 'AED',
           offerPrice: 14.0,
-          offer: 'Get 10% off on first order',
+          offer: 152,
           region: 'Dubai',
           offerPercentage: '10',
           isSelected: true,
@@ -322,6 +324,7 @@ class CustomerDetailsModel {
     DateTime? lastServiceDate,
     DateTime? inActiveDate,
     final String? section,
+    final int? focBottlesCount,
   }) {
     return CustomerDetailsModel(
       addedByName: addedByName ?? this.addedByName,
@@ -384,7 +387,8 @@ class CustomerDetailsModel {
       dsrBottles: dsrBottles ?? this.dsrBottles,
       lastServiceDate: lastServiceDate ?? this.lastServiceDate,
       inActiveDate:lastServiceDate ?? this.lastServiceDate,
-      section: section?? this.section
+      section: section?? this.section,
+      focBottlesCount: focBottlesCount??this.focBottlesCount
     );
   }
 
@@ -594,7 +598,6 @@ class CustomerDetailsModel {
       customerPrice: (map['CUSTOMER_PRICE'] ?? 0.0).toDouble(),
       buildingName: map['BUILDING_NAME'] ?? '',
       buildingNumber: map['BUILDING_NUMBER'] ??'',
-
       buildingId: map['BUILDING_ID'] ?? '',
       location: map['LOCATION'] ?? '',
       region: map['REGION'] ?? '',
@@ -614,7 +617,7 @@ class CustomerDetailsModel {
       latitude: (map['LATITUDE'] ?? 0).toDouble(),
       longitude: (map['LONGITUDE'] ?? 0).toDouble(),
       requiredBottles: (map['REQUIRED_BOTTLES'] ?? 0).toInt(),
-      noOfDispensers: (map['NUMBER_OF_DISPENSER'] ?? 0).toInt(),
+      noOfDispensers: (map['NUMBER_OF_DISPENSER'] ?? 0),
       previousSupplier: map['CURRENT_SUPPLIER'] ?? '',
       currentPrice: (map['CURRENT_PRICE'] ?? 0).toDouble(),
       weeklyConsumption: (map['CURRENT_WEEKLY_CONSUMPTION'] ?? 0).toInt(),
@@ -650,7 +653,8 @@ class CustomerDetailsModel {
       regionId:  map['REGION_ID'] ?? '',
       lastServiceDate:  map['LAST_SERVICE_DATE'] != null ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate():null,
       inActiveDate:  map['INACTIVE_DATE'] != null ? (map['INACTIVE_DATE'] as Timestamp).toDate():null,
-      section: map["SECTION"]??""
+      section: map["SECTION"]??"",
+      focBottlesCount:map["NUMBER_OF_FOC_BOTTLES"]??0
     );
   }
 

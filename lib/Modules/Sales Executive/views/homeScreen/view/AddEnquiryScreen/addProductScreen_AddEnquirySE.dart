@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 ///ASIF COMMENTED FOR WEB
-// import 'package:qr_code_scanner/qr_code_scanner.dart';
+import 'package:qr_code_scanner/qr_code_scanner.dart';
 
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -37,6 +37,7 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
           onBackPressed: () {
             Navigator.pop(context);
             homeProvider.clearProductsSelection();
+            homeProvider.calculateOrderTotal(context);
           },
           //height: 50,
         ),
@@ -57,9 +58,9 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
         // }),
 
         bottomNavigationBar: Consumer<SalesExecutiveProvider>(
-            builder: (context12, saleValue, child) {
-              return saleValue.petBottleList.any((product) => product.isSelected) ||
-                  saleValue.accessoriesList.any((product) => product.isSelected)
+            builder: (context12, provider, child) {
+              return provider.petBottleList.any((product) => product.isSelected) ||
+                  provider.accessoriesList.any((product) => product.isSelected)
                   ? Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
                 child: PrimaryButton_Widget(
@@ -67,22 +68,13 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                   text: "Continue",
                   onPressed: () {
                     Navigator.pop(context);
-
-                    var selectedPetBottles = saleValue.petBottleList.where((p) => p.isSelected).toList();
-                    var selectedAccessories = saleValue.accessoriesList.where((p) => p.isSelected).toList();
-
-                    for (var product in selectedPetBottles) {
-                      print('   - ${product.productName}');
-                    }
-                    for (var product in selectedAccessories) {
-                      print('   - ${product.productName}');
-                    }
-
-                    bool hasQRProducts = saleValue.checkForQRRequiredProducts(saleValue.accessoriesList);
+                    provider.salesPaymentType.clear();
+                    provider.calculateOrderTotal(context);
+                    bool hasQRProducts = provider.checkForQRRequiredProducts(provider.accessoriesList);
                     if (hasQRProducts) {
-                      saleValue.startQRScanningProcess(saleValue.accessoriesList);
+                      provider.startQRScanningProcess(provider.accessoriesList);
                       Future.delayed(Duration(milliseconds: 100), () {
-                        saleValue.showQRDialog(context,saleValue.accessoriesList).then((_) {
+                        provider.showQRDialog(context,provider.accessoriesList).then((_) {
                         });
                       });
                     } else {
@@ -290,7 +282,7 @@ class _QRScannerWidgetState extends State<QRScannerWidget> {
 
   ///ASIF COMMENTED FOR WEB
 
-  // QRViewController? controller;
+  QRViewController? controller;
   bool hasScanned = false;
   bool permissionGranted = false;
 
@@ -340,46 +332,46 @@ class _QRScannerWidgetState extends State<QRScannerWidget> {
     if (Platform.isAndroid) {
       ///ASIF COMMENTED FOR WEB
 
-      // controller?.pauseCamera();
+      controller?.pauseCamera();
     }
     ///ASIF COMMENTED FOR WEB
 
-    // controller?.resumeCamera();
+    controller?.resumeCamera();
   }
 
   ///ASIF COMMENTED FOR WEB
 
-  // void _onQRViewCreated(QRViewController controller) {
-  //   setState(() {
-  //     this.controller = controller;
-  //   });
-  //
-  //   controller.scannedDataStream.listen((scanData) {
-  //     if (!hasScanned && scanData.code != null) {
-  //       setState(() {
-  //         hasScanned = true;
-  //       });
-  //
-  //       controller.pauseCamera();
-  //       if (Platform.isAndroid) {
-  //         // HapticFeedback.vibrate();
-  //       }
-  //       Future.delayed(const Duration(seconds: 2), () {
-  //         if (mounted) {
-  //           setState(() {
-  //             hasScanned = false;
-  //           });
-  //           controller.resumeCamera();
-  //         }
-  //       });
-  //     }
-  //   });
-  // }
+  void _onQRViewCreated(QRViewController controller) {
+    setState(() {
+      this.controller = controller;
+    });
+
+    controller.scannedDataStream.listen((scanData) {
+      if (!hasScanned && scanData.code != null) {
+        setState(() {
+          hasScanned = true;
+        });
+
+        controller.pauseCamera();
+        if (Platform.isAndroid) {
+          // HapticFeedback.vibrate();
+        }
+        Future.delayed(const Duration(seconds: 2), () {
+          if (mounted) {
+            setState(() {
+              hasScanned = false;
+            });
+            controller.resumeCamera();
+          }
+        });
+      }
+    });
+  }
 
   @override
   void dispose() {
     ///ASIF COMMENTED FOR WEB
-    // controller?.dispose();
+    controller?.dispose();
     super.dispose();
   }
 
@@ -420,26 +412,26 @@ class _QRScannerWidgetState extends State<QRScannerWidget> {
     return
     ///ASIF COMMENTED FOR WEB
 
-    Container();
-    //   Container(
-    //   decoration: BoxDecoration(
-    //     border: Border.all(color: Colors.blue, width: 2),
-    //     borderRadius: BorderRadius.circular(10),
-    //   ),
-    //   child: ClipRRect(
-    //     borderRadius: BorderRadius.circular(8),
-    //     child: QRView(
-    //       key: qrKey,
-    //       onQRViewCreated: _onQRViewCreated,
-    //       overlay: QrScannerOverlayShape(
-    //         borderColor: Colors.blue,
-    //         borderRadius: 10,
-    //         borderLength: 20,
-    //         borderWidth: 3,
-    //         cutOutSize: 140,
-    //       ),
-    //     ),
-    //   ),
-    // );
+    // Container();
+      Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.blue, width: 2),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: QRView(
+          key: qrKey,
+          onQRViewCreated: _onQRViewCreated,
+          overlay: QrScannerOverlayShape(
+            borderColor: Colors.blue,
+            borderRadius: 10,
+            borderLength: 20,
+            borderWidth: 3,
+            cutOutSize: 140,
+          ),
+        ),
+      ),
+    );
   }
 }

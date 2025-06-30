@@ -727,7 +727,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                         const Spacer(),
                         IconButton(
                           onPressed: (){},
-                          icon: Icon(
+                          icon: const Icon(
                             Icons.navigate_next_outlined,
                           ),
                         ),
@@ -891,9 +891,9 @@ class CustomerDetailsScreen extends StatelessWidget {
                         const Spacer(),
                         IconButton(
                           onPressed: () {
-                            showShiftLocationDialog(context);
+                            // showShiftLocationDialog(context);
                           },
-                          icon: Icon(
+                          icon: const Icon(
                             Icons.navigate_next_outlined,
                           ),
                         ),

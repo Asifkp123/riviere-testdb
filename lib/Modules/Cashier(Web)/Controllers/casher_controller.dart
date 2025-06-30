@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,6 +16,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Branch Manager (web)/views/HomeScreen/Route.dart';
+import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../models/searchRoute_Model.dart';
 import '../models/credit_settlement_model.dart';
 import '../models/search_tabs_Model.dart';
@@ -22,7 +24,7 @@ import '../models/search_tabs_Model.dart';
 class CashierProvider with ChangeNotifier {
 
   // for headCash total fetch home page
-  Future<void> fetchTotalProductsFromTotalSalesForHC(String regionId) async {
+  Future<void> fetchTotalProductsFromTotalSalesForHC(String regionId,BuildContext context) async {
     final Map<String, Map<String, dynamic>> productMap = {};
     double totalDeposit = 0.0;
     double totalDepositPrice = 0.0;
@@ -30,11 +32,15 @@ class CashierProvider with ChangeNotifier {
     double totalDsrBottles=0.0;
     double totalDsrBottlesAmount=0.0;
     totalSalesProductsHistory.clear();
-    DateTime startDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day);
-    DateTime endDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day, 23, 59, 59, 999);
+    // DateTime startDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day);
+    // DateTime endDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day, 23, 59, 59, 999);
+    final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+    DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+    DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+    ;
     QuerySnapshot<Map<String, dynamic>>  billsSnapshot= await db.collection('BILLS')
         .where("REGION_ID",isEqualTo: regionId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
     // switch(fromWhere){
     //   case "TOTAL_SALES":
@@ -149,11 +155,15 @@ class CashierProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchCustomersByCashReceivedForHC(String regionId) async {
+  Future<void> fetchCustomersByCashReceivedForHC(String regionId,BuildContext context) async {
     customersByCashReceivedList.clear();
-    DateTime day = DateTime.now();
-    DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+    // DateTime day = DateTime.now();
+    // DateTime firstDate = DateTime(day.year, day.month, day.day);
+    // DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+    final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+    DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+    DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+   ;
     final billsSnapshot= await db.collection('BILLS')
         .where("REGION_ID",isEqualTo: regionId)
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
@@ -436,6 +446,7 @@ print("route  "+route );
       return;
     }
 
+    print(regionId+' FKERJFKERF ');
     Set<String> addedDocumentIds = {};
     final querySnapshot;
     if (selectedSearchFilter != "ROUTE") {
@@ -1661,6 +1672,7 @@ bool isLoadingDailySettlement=false;
       }
       notifyLoader(false);
       finish(context);
+      finish(context);
 
     } catch (e) {
       print("❌ Error adding settlement report: $e");
@@ -2216,4 +2228,62 @@ clearPreviousSearchTabs(String cashierId) async {
     calculateTotals();
     notifyListeners();
   }
+
+
+  String dialyClosingStatus='';
+  Future<void> fetchDailyClosingStatusUnified({
+    required String regionID,
+    required String from, // 'ROUTE' or 'EXECUTIVE'
+    required String id,   // routeNumber or executiveID based on `from`
+  }) async {
+    DateTime today = DateTime.now();
+    DateTime startOfDay = DateTime(today.year, today.month, today.day, 0, 0, 0);
+    DateTime endOfDay = DateTime(
+        today.year, today.month, today.day, 23, 59, 59);
+
+    print('RegionID: $regionID');
+    print('From: $from');
+    print('ID: $id');
+    print('Start: $startOfDay');
+    print('End: $endOfDay');
+
+    try {
+      Query query = FirebaseFirestore.instance
+          .collection('DAILY_CLOSING')
+          .where('CLOSED_BY_REGION_ID', isEqualTo: regionID)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay);
+
+      // Apply the condition based on the 'from' type
+      if (from == 'ROUTE') {
+        query = query.where('ADDED_ROUTE_NUMBER', isEqualTo: id);
+      } else if (from == 'EXECUTIVE') {
+        query = query.where('ADDED_EXECUTIVE_ID', isEqualTo: id);
+      } else {
+        print('Invalid "from" value: $from');
+        return;
+      }
+
+      final querySnapshot = await query.get();
+      print("Documents found: ${querySnapshot.docs.length}");
+
+      if (querySnapshot.docs.isNotEmpty) {
+        final doc = querySnapshot.docs.first;
+        final status = doc['STATUS'];
+        dialyClosingStatus = status;
+        notifyListeners();
+        print(' ERJKKERFRE ');
+        print('Status: $status');
+      } else {
+        print('No matching daily closing record found');
+      }
+    }
+    catch (e) {
+      print(e.toString() + ' IJFEERF ');
+    }
+  }
+
+
+
+
 }
