@@ -3634,6 +3634,7 @@ getSpecialOrders();
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('APPROVED_USER_TYPE', isEqualTo: "Driver")
+          .orderBy('ADDED_DATE', descending: true)
           .get();
 
       // print("Approved stock transfers query returned ${allApprovedSnapshot.docs.length} documents");

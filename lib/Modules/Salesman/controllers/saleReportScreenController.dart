@@ -30,6 +30,12 @@ class SaleReportScreenProvider with ChangeNotifier {
     _isExpandedList[index] = !_isExpandedList[index];
     notifyListeners();
   }
+  DateTime? selectedDashboardDate;
+
+  void setSelectedDashboardDate(DateTime date) {
+    selectedDashboardDate = date;
+    notifyListeners();
+  }
   paymentByCardListExpand(int index){
     filterSalesByCardList[index].isExpandedList=!filterSalesByCardList[index].isExpandedList;
     notifyListeners();
