@@ -211,7 +211,39 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
     children: [
     Expanded(child: buildTextField("Email", databaseProvider.emailController)),
     const SizedBox(width: 16),
-      Expanded(child: buildTextField("Region", databaseProvider.regionController)),
+      Expanded(child:   Container(
+        padding: EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+            color: Color(0xffF5F5F5),
+            borderRadius: BorderRadius.circular(10)),
+
+        child: Consumer<AdminProvider>(
+          builder: (context, categoryProvider, child) {
+            return DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: categoryProvider
+                    .selectedBuildingRegion.isNotEmpty
+                    ? categoryProvider
+                    .selectedBuildingRegion
+                    : null,
+                items: categoryProvider.regionModelList
+                    .map((region) {
+                  return DropdownMenuItem<String>(
+                    value: region.regionName,
+                    child: Text(region.regionName),
+                  );
+                }).toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    categoryProvider
+                        .updateBuildingRegion(value);
+                  }
+                },
+              ),
+            );
+          },
+        ),
+      ),),
     ],
     ),
 

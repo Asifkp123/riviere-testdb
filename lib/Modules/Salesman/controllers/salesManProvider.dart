@@ -780,7 +780,8 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      int netReturnQty = 0;
      if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
        netReturnQty = lostDepositQuantity;
-     } else {
+     }
+     else {
        netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
      }
 
@@ -792,6 +793,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      if(dsrReturnCount<returnDsr){
        dsrReturnCount++;
      }
+     returnDsrCt.text=dsrReturnCount.toString();
      selectedPaymentTypes.clear();
      notifyListeners();
    }
@@ -803,6 +805,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
     if (dsrReturnCount > 0) {
       dsrSaleCount--;
       dsrReturnCount--;
+      returnDsrCt.text=dsrReturnCount.toString();
       selectedPaymentTypes.clear();
       notifyListeners();
     }
@@ -819,9 +822,6 @@ updateHomeDate(String formattedDate,DateTime dateTime){
 
      int salesDsr = activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
      int returnDsr = activeDsr - netReturnQty;
-
-     print("salesDsr: $salesDsr");
-     print("netReturnQty: $netReturnQty");
 
      dsrSaleCount = salesDsr.clamp(0, double.infinity).toInt();
      dsrReturnCount = returnDsr.clamp(0, double.infinity).toInt();
@@ -1469,6 +1469,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
 
 
    clearSaleDetailsControllers(){
+     returnDsrCt.text="0";
   selectedPaymentTypes = [];
   selectedSalePaymentType = '';
   isCancelAgreement="";
@@ -1510,6 +1511,31 @@ notifySalesShowCount(CustomerDetailsModel customerData){
   showDSRSaleCount=customerData.dsrBottles;
   notifyListeners();
 }
+
+   TextEditingController returnDsrCt = TextEditingController();
+
+   void setReturnCount(int activeDsr) {
+     numberOfCoupons = 0;
+
+     final int count = int.tryParse(returnDsrCt.text) ?? 0;
+
+     int netReturnQty = (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0)
+         ? lostDepositQuantity
+         : fiveGallonReturnQuantity - lostDepositQuantity;
+
+     int maxReturnable = activeDsr - netReturnQty;
+     int maxCount = extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
+
+     // Clamp count to valid return range
+     // dsrReturnCount = count.clamp(0, maxReturnable);
+     dsrReturnCount = count;
+
+     dsrSaleCount=maxCount+count;
+
+     selectedPaymentTypes.clear();
+     notifyListeners();
+   }
+
 
    void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
      salesDetailsGrandTotal = 0; // Ensure it's a double
