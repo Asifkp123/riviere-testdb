@@ -1,6 +1,8 @@
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:typed_data';
+import 'package:excel/excel.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
@@ -27,6 +29,7 @@ import '../models/RoutesModel.dart';
 import '../models/adminModels.dart';
 import '../models/phoneOrderModel.dart';
 import 'dashboardScreenControllerForAdmin.dart';
+import 'package:universal_html/html.dart' as html;
 
 class AdminProvider with ChangeNotifier {
   AdminProvider() {
@@ -982,7 +985,32 @@ class AdminProvider with ChangeNotifier {
     return routes;
     }
   }
+  List<String> getRoutesByRegionsss(BuildContext context, String region) {
+    print('xzzxzRegion: "$region"');
+    print('Route Details Sample: ${routeDetailsList.take(2).map((r) => {'routeNo': r.routeNo, 'region': r.region}).toList()}');
+    print('Route Regions: ${routeDetailsList.map((route) => route.region).toSet()}');
 
+    if (region == 'All') {
+      final allRoutes = routeDetailsList.map((route) => route.routeNo).toList();
+      print('All Routes: $allRoutes');
+      return allRoutes;
+    }
+    if (region.isEmpty) {
+      print('Empty Region, Returning: []');
+      return [];
+    }
+
+    // Normalize Sharja to Sharjah
+    final normalizedRegion = region == 'Sharjah' ? 'Sharja' : region;
+    final routes = routeDetailsList
+        .where((route) => route.region.trim().toLowerCase() == normalizedRegion.trim().toLowerCase())
+        .map((route) => route.routeNo)
+        .toList();
+    // notifyListeners();
+    print('Filtered Routes: $routes');
+    return routes;
+
+  }
 
   List<String> getLocationByRoute(BuildContext context, String route) {
     // Print for debugging
@@ -2217,8 +2245,16 @@ class AdminProvider with ChangeNotifier {
   bool _regionEditable = true;
   bool _showAllStaff = true;
 
+  String _selectedRouteNoPhoneOrder = '';
 
 
+  String get selectedRouteNoPhoneOrder => _selectedRouteNoPhoneOrder;
+
+  void setSelectedRouteForPhoneOrder(String route) {
+    _selectedRouteNoPhoneOrder = route;
+    filterPhoneOrdersByCityAndStatus();
+    notifyListeners();
+  }
   bool get regionEditable => _regionEditable;
 
   bool get showAllStaff => _showAllStaff;
@@ -4783,6 +4819,7 @@ class AdminProvider with ChangeNotifier {
 
   //Staff Search Controller........
   TextEditingController searchController = TextEditingController();
+  TextEditingController searchPhoneOrderController = TextEditingController();
 
   TextEditingController searchControllerProduct = TextEditingController();
 
@@ -7382,16 +7419,158 @@ class AdminProvider with ChangeNotifier {
       return false;
     }
   }
+  DateTime? fromPhoneOrderDate;
+  DateTime? toPhoneOrderDate;
+  void selectFromDatePhoneOrder(BuildContext context) async {
+    DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: fromPhoneOrderDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      picked = DateTime(picked.year, picked.month, picked.day);
+      if (toPhoneOrderDate != null && picked.isAfter(toPhoneOrderDate!)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('From date cannot be after To date')),
+        );
+        return;
+      }
+      fromPhoneOrderDate = picked;
+      filterPhoneOrdersByCityAndStatus();
+      notifyListeners();
+    }
+  }
 
+  void selectToDatePhoneOrder(BuildContext context) async {
+    DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: toPhoneOrderDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      picked = DateTime(picked.year, picked.month, picked.day);
+      if (fromPhoneOrderDate != null && picked.isBefore(fromPhoneOrderDate!)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('To date cannot be before From date')),
+        );
+        return;
+      }
+      toPhoneOrderDate = picked;
+      filterPhoneOrdersByCityAndStatus();
+      notifyListeners();
+    }
+  }
   List<PhoneOrderModelAdmin>adminPhoneOrdersList=[];
   List<PhoneOrderModelAdmin>filterAdminPhoneOrdersList=[];
 
+  void searchPhoneOrders(String query) {
+    print('Searching for: $query');
+    if (query.isEmpty) {
+      // If search query is empty, restore the original list
+      filterAdminPhoneOrdersList = List<PhoneOrderModelAdmin>.from(adminPhoneOrdersList);
+      print('Restored original list with ${filterAdminPhoneOrdersList.length} items');
+    } else {
+      // Filter the list based on the query
+      filterAdminPhoneOrdersList = adminPhoneOrdersList.where((enquiry) {
+        final customerName = enquiry.customerName?.toLowerCase() ?? '';
+        // Join customerPhone list into a single string for searching
+        final customerPhone = enquiry.customerPhone?.toLowerCase() ?? '';
+        final buildingName = enquiry.buildingName?.toLowerCase() ?? '';
+        final queryLower = query.toLowerCase();
 
+        return customerName.contains(queryLower) ||
+            customerPhone.contains(queryLower) ||
+            buildingName.contains(queryLower);
+      }).toList();
+      print('Filtered list to ${filterAdminPhoneOrdersList.length} items for query: $query');
+    }
+    notifyListeners(); // Update the UI
+  }
   bool isLoadingPhoneOrder=false;
   String _selectedStatus = "Pending"; // Default to "Pending" to match your initial filter
   String get selectedStatus => _selectedStatus;
+  void refresh(BuildContext context) {
+    setSelectedCityIndex(0,'All');
+    _selectedRouteNoPhoneOrder = '';
+    setSelectedPhoneOrderStatusIndex (0,'Pending');
+    fromPhoneOrderDate = null;
+    toPhoneOrderDate = null;
+    searchPhoneOrderController.clear();
+    fetchAllPhoneOrdersForAdmin(
+
+    );
+    print('Refreshing with selectedCityRegion: $selectedCitys');
+    notifyListeners();
 
 
+  }
+  Future<void> downloadFilteredPhoneordersAsExcel() async {
+    final excel = Excel.createExcel(); // Create without default sheet
+    final customSheet = excel['Sheet1'];
+
+    // Title row
+    customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value = 'Phone Order Report';
+
+    // Date filter row
+    customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value =
+    'Date Range: ${fromPhoneOrderDate != null
+        ? '${DateFormat('dd/MM/yyyy').format(fromPhoneOrderDate!)} - ${DateFormat('dd/MM/yyyy').format(toPhoneOrderDate!)}'
+        : 'All Dates'}';
+
+    // Header row
+    final headers = [
+      'Date',
+      'Customer Name',
+      'Mobile Number',
+      'Region',
+      'Route',
+      'Enquiry Added By',
+      'Building Name',
+      'Building No',
+      'Floor No',
+      'Room No'
+    ];
+    for (var i = 0; i < headers.length; i++) {
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3)).value = headers[i];
+    }
+
+    // Data rows
+    var row = 4;
+    for (var settlement in filterAdminPhoneOrdersList) {
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
+          DateFormat('dd/MM/yyyy').format(settlement.dateTime);
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = settlement.customerName;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = settlement.customerPhone;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = settlement.region;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = settlement.route;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = settlement.addedBy;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = settlement.buildingName;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = settlement.buildingNumber;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = settlement.floor;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = settlement.roomNumber;
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "phoneorder_report.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else if (bytes != null) {
+        // Handle non-web platforms (e.g., save to local storage or share)
+        // Example: await File('enquiry_report.xlsx').writeAsBytes(bytes);
+      }
+    } catch (e) {
+      print('Error generating Excel: $e');
+      // Optionally notify user of the error (e.g., via a snackbar or dialog)
+    }
+  }
 
   fetchAllPhoneOrdersForAdmin( ) async {
     print("Admin fetching phone orders for status: ");
@@ -7411,7 +7590,7 @@ class AdminProvider with ChangeNotifier {
 
       querySnapshot = await db
           .collection("PHONE_ORDERS")
-          // .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+          // .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
           // .where(dateField, isGreaterThanOrEqualTo: firstDate)
           // .where(dateField, isLessThanOrEqualTo: endDate)
           // .orderBy(dateField, descending: true)
@@ -7486,32 +7665,68 @@ class AdminProvider with ChangeNotifier {
   void setSelectedPhoneOrderStatusIndex(int index, String status) {
     selectedPhoneOrderStatusIndex = index;
     selectedStatusNew = status.toUpperCase().trim(); // important
-    filterPhoneOrdersByCityAndStatus();
+    _selectedRouteNoPhoneOrder = '';
+    // filterPhoneOrdersByCityAndStatus();
     notifyListeners(); // combined filter
   }
 
   void setSelectedCityIndex(int index, String city) {
+    print(city+"fddfdffd");
     selectedCityIndex = index;
     selectedCitys = city.trim(); // important
+    _selectedRouteNoPhoneOrder = '';
     filterPhoneOrdersByCityAndStatus();
     notifyListeners(); // combined filter
   }
   void filterPhoneOrdersByCityAndStatus() {
     filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
-      final region = (order.region ?? "").trim().toLowerCase();
-      final status = (order.phoneOrderStatus ?? "").trim().toUpperCase();
+      // final cityMatch = selectedCity == "All" ||
+      //     (order.region?.trim().toLowerCase() ?? '') == selectedCity.toLowerCase();
+      final statusMatch = selectedStatus == "All" ||
+          (order.phoneOrderStatus?.trim().toUpperCase() ?? '') == selectedStatus.toUpperCase();
 
-      final matchesCity = selectedCitys == "All" ||
-          region == selectedCitys.toLowerCase();
+      final regionMatch = selectedCitys == "All" ||
+          (order.region?.trim().toLowerCase() ?? '') == selectedCitys.toLowerCase();
+      bool dateMatch = true;
+      if (fromPhoneOrderDate != null || toPhoneOrderDate != null) {
+        final orderDate = DateTime(order.dateTime.year, order.dateTime.month, order.dateTime.day);
+        final fromDate = fromPhoneOrderDate ?? DateTime(2000);
+        final toDate = toPhoneOrderDate ?? DateTime(2101);
+        dateMatch = orderDate.isAfter(fromDate.subtract(const Duration(days: 1))) &&
+            orderDate.isBefore(toDate.add(const Duration(days: 1)));
+      }
+      bool routeMatch = _selectedRouteNoPhoneOrder == null || order.route == _selectedRouteNoPhoneOrder;
+      print('Order: ${order.toString()}');
+      print('Matches: '
+          'Status=$statusMatch (selected: $selectedStatus, order: ${order.phoneOrderStatus}), '
+          'Region=$regionMatch (selected: $selectedCitys, order: ${order.region}), '
+          'Region=$routeMatch (selected: $selectedCitys, route: ${order.route}), '
+          'Date=$dateMatch (order: ${order.dateTime})');
 
-      final matchesStatus =
-          status == selectedStatusNew;
-
-      return matchesCity && matchesStatus;
+      return  statusMatch && regionMatch && dateMatch && routeMatch;
     }).toList();
 
+    print('Filtered orders count: ${filterAdminPhoneOrdersList.length}');
+    print('Filtered orders: ${filterAdminPhoneOrdersList.map((o) => o.toString()).toList()}');
     notifyListeners();
   }
+  // void filterPhoneOrdersByCityAndStatus() {
+  //   filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
+  //     print(selectedCitys+"Dfffffffffff");
+  //     final region = (order.region ?? "").trim().toLowerCase();
+  //     final status = (order.phoneOrderStatus ?? "").trim().toUpperCase();
+  //
+  //     final matchesCity = selectedCitys == "All" ||
+  //         region == selectedCitys.toLowerCase();
+  //
+  //     final matchesStatus =
+  //         status == selectedStatusNew;
+  //
+  //     return matchesCity && matchesStatus;
+  //   }).toList();
+  //
+  //   notifyListeners();
+  // }
 
   void filterPhoneOrders() {
     filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
@@ -7530,7 +7745,7 @@ class AdminProvider with ChangeNotifier {
     filterAdminPhoneOrdersList = adminPhoneOrdersList
         .where((order) => order.phoneOrderStatus.toString().toUpperCase() == status.toUpperCase())
         .toList();
-
+   print(filterAdminPhoneOrdersList.length.toString()+"tefdfdgdg");
     notifyListeners();
   }
   // void setSelectedStatus(String status) {
