@@ -1894,7 +1894,7 @@ class AdminProvider with ChangeNotifier {
 
       print(staffId+' FKJERFMKERJF ');
 
-      db.collection("STOCKS").doc(selectedRouteIds.first).set(stockData);
+      db.collection("STOCKS").doc(staffId).set(stockData);
       await db.collection("STAFF_DETAILS").doc(staffId).set(
           staffDetails, SetOptions(merge: true));
 
@@ -1905,7 +1905,7 @@ class AdminProvider with ChangeNotifier {
           final productMap = element.data();
           await db
               .collection("STOCKS")
-              .doc(selectedRouteIds.first)
+              .doc(staffId)
               .collection("PRODUCTS")
               .doc(productMap["PRODUCT_ID"])
               .set({
