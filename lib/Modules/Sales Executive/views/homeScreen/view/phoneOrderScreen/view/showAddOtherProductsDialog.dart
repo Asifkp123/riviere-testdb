@@ -341,11 +341,13 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                                             color: whiteFFFF,
                                           ),
                                           child: Image.network(item.productImage)),
-                                      Text_Widget(
-                                        text: item.productName,
-                                        fontSize: font12,
+                                      Expanded(
+                                        child: Text_Widget(
+                                          text: item.productName,
+                                          fontSize: font12,
+                                        ),
                                       ),
-                                      Spacer(),
+                                      // Spacer(),
                                       Text_Widget(
                                         text: '${item.price} AED',
                                         fontSize: font12,
