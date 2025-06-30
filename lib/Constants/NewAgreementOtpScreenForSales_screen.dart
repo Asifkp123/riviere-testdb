@@ -299,18 +299,18 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             });
                           }
 
-                          // Add coupons
-                          // if (customerDetailsModel.coupons.isNotEmpty) {
-                          //   customerDetailsModel.coupons.forEach((key, value) {
-                          //     items.add({
-                          //       'name': value.customerName,
-                          //       'type': 'Sale',
-                          //       'quantity': 1,
-                          //       'rate': value.price?.toString() ?? '0.00',
-                          //       'amount': value.price.toString(),
-                          //     });
-                          //   });
-                          // }
+                          /// Add coupons
+                          if (customerDetailsModel.coupons.isNotEmpty) {
+                            customerDetailsModel.coupons.forEach((key, value) {
+                              items.add({
+                                'name': value.name,
+                                'type': 'Sale',
+                                'quantity':1,
+                                'rate': value.price?.toString() ?? '0.00',
+                                'amount': value.price.toString(),
+                              });
+                            });
+                          }
                           agreementPro.updateIndex(1);
                           agreementPro.notifyAgreementPdf(true);
                           double totalAmount = items.fold(

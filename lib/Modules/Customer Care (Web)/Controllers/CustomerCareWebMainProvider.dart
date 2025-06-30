@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
+import 'package:firebase_database/firebase_database.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 // import 'dart:html' as html;
 
@@ -38,7 +40,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     getCustomerTypes();
     getRegionsForAdmin();
     getRouteDetails();
-    getCustomerData();
+    // getCustomerData();
+    fetchInitialCustomers();
     getCustomerPhoneOrder();
     fetchData();
     fetchAllProducts();
@@ -50,8 +53,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _generateDateRangesForCurrentMonth();
     fetchComplaintTypes();
     getRegionsForAddNewCustomer();
-
-
     getAllProducts("");
     fetchPhoneOrderJobRoles();
     // fetchTicketImage();
@@ -1617,6 +1618,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
+  bool isProductSelected(String productId) {
+    return selectedProductsForCC.any((item) => item.productID == productId);
+  }
   void updateProductPricesForRegion(String newRegion,
       AdminProvider adminProvider) {
     // Update prices for all products in selectedProductsForCC
@@ -4126,7 +4130,7 @@ print("key   $key");
     if (customerDetailsForExistingCustomer!.containsKey(key) && customerDetailsForExistingCustomer![key] != null) {
 
       String value = customerDetailsForExistingCustomer![key].toString();
-      print("key   $key");
+      print("key   $key   nnnnnnnnnn  value: $value");
       return value
           .trim()
           .isNotEmpty ? value : defaultValue;
@@ -7313,7 +7317,7 @@ void setEditTicketLoading(bool value) {
     print("return");
     try {
       // Build the query with conditional filtering
-      Query query = db
+      firestore.Query query = db
           .collection("SERVICE_AGREEMENTS")
           .where("AGREEMENT_TYPE", isEqualTo: type);
 
@@ -7414,7 +7418,7 @@ void setEditTicketLoading(bool value) {
     result["RETURN"] = await fetchReturnAgreements(customerId: customerId);
     result["LOST"] = await fetchLostAgreements(customerId: customerId);
 
-    Query query = db
+    firestore.Query query = db
         .collection("SERVICE_AGREEMENTS")
         .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
         .where("CUSTOMER_ID", isEqualTo: customerId);
@@ -8758,131 +8762,9 @@ print("pro.selectedCustomerID");
     }
   }
 
-  List<CustomerDetails> _allCustomers = []; // Store all customers
-  List<CustomerDetails> customerList = []; // Store filtered customers
-  int get totalCustomers => customerList.length;
-
-  int get activeCustomers =>
-      customerList.where((c) => c.status == 'ACTIVE').length;
-
-  int get onVacationCustomers =>
-      customerList.where((c) => c.status == 'ON_VACATION').length;
-
-  int get notActiveCustomers =>
-      customerList.where((c) => c.status == 'IN_ACTIVE').length;
-
-  int get deactivatedCustomers =>
-      customerList.where((c) => c.status == 'DEACTIVATED').length;
-
-  Future<void> getCustomerData() async {
-    try {
-      _isLoading = true;
-      notifyListeners();
-
-      var snapshot = await db
-          .collection("CUSTOMERS")//.collection("customers_test")
-          .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-          .get();
-
-      _allCustomers.clear();
-      customerList.clear();
 
 
 
-      if (snapshot.docs.isNotEmpty) {
-        for (var doc in snapshot.docs) {
-          Map<String, dynamic> data = doc.data();
-
-          List<dynamic> whatsapp = [];
-          if(data['WHATSAPP_NUMBER'] is String){
-            whatsapp.add(data['WHATSAPP_NUMBER']);
-          }
-          else if(data['WHATSAPP_NUMBER'] is List){
-            whatsapp = data['WHATSAPP_NUMBER'];
-          }
-
-          int weekly_consumption = 0;
-          if(data['WEEKLY_CONSUMPTION'] != "" && data['WEEKLY_CONSUMPTION'] != null){
-            weekly_consumption = int.tryParse(data['WEEKLY_CONSUMPTION'].toString())?? 0;
-          }
-          int current_weekly_consumption = 0;
-          if(data['CURRENT_WEEKLY_CONSUMPTION'] != "" && data['CURRENT_WEEKLY_CONSUMPTION'] != null){
-            current_weekly_consumption = int.tryParse(data['CURRENT_WEEKLY_CONSUMPTION'].toString()) ?? 0;
-          }
-          int dispenser_count = 0;
-          if(data['NUMBER_OF_DISPENSER'] != "" && data['NUMBER_OF_DISPENSER'] != null){
-            dispenser_count = int.tryParse(data['NUMBER_OF_DISPENSER'].toString()) ?? 0;
-          }
-
-          CustomerDetails customer = CustomerDetails(
-            customerId: doc.id,
-            customerName: data['CUSTOMER_NAME'] ?? '',
-            region: data['REGION'] ?? '',
-            routeNumber: data['ROUTE_NUMBER'] ?? '',
-            location: data['LOCATION'] ?? '',
-            streetName: data['STREET_NAME'] ?? '',
-            mainRoad: data['MAIN_ROAD'] ?? '',
-            mobileNumber: data['CUSTOMER_PHONE'] ?? '',
-            whatsappNumber: whatsapp,        //data['WHATSAPP_NUMBER'] ?? '',
-            buildingName: data['BUILDING_NAME'] ?? '',
-            buildingNumber: data['BUILDING_NUMBER'] ?? '',
-            floor: data['FLOOR'] ?? '',
-            roomNumber: data['ROOM_NUMBER'] ?? '',
-            email: data['EMAIL_ID'] ?? '',
-            currentSupplier: data['CURRENT_SUPPLIER'] ?? '',
-            // weeklyConsumption: int.tryParse(data['WEEKLY_CONSUMPTION'].toString()?? '0') ?? 0,
-            weeklyConsumption: weekly_consumption,
-            currentWeeklyConsumption: current_weekly_consumption,
-            // currentWeeklyConsumption: int.tryParse(data['CURRENT_WEEKLY_CONSUMPTION'].toString()?? '0') ?? 0,
-            bottlePrice:
-            double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
-            numberOfDispensers: dispenser_count,
-            landMark: data['LAND_MARK'] ?? '',
-            remark: data['REMARKS'] ?? '',
-            isBachelor: data['BACHELOR'] == 'YES',
-            isExistingCustomer: data['EXISTING_CUSTOMER'] == 'YES',
-            doNotDisturb: data['DND_STATUS'] == 'YES',
-            addedDate:
-            (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
-            buildingLocation: data['BUILDING_LOCATION'] ?? '',
-            customerType: data['CUSTOMER_CATEGORY'] ?? '',
-            status: data['CUSTOMER_STATUS'] ?? '',
-            addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
-              serviceDay: data['DELIVERY_DAY']?.toString() ??''
-          );
-          _allCustomers.add(customer);
-          customerList.add(customer);
-        }
-        print('Fetched ${customerList.length} customers');
-      }
-    } catch (e) {
-      print('Error fetching customer data: $e');
-      _allCustomers.clear();
-      customerList.clear();
-    } finally {
-      _isLoading = false;
-      // print("Customer data fetched" + customerList.toString());
-      notifyListeners();
-    }
-  }
-
-  void searchCustomer(String query) {
-    print("1111111111111 $query");
-    print("customerList.length = ${customerList.length}");
-    if (query.isEmpty) {
-      customerList = List.from(_allCustomers);
-    } else {
-      customerList = _allCustomers.where((customer) {
-        final customerName = customer.customerName.toLowerCase();
-        final customerId = customer.customerId.toLowerCase();
-        final searchLower = query.toLowerCase();
-
-        return customerName.contains(searchLower) ||
-            customerId.contains(searchLower);
-      }).toList();
-    }
-    notifyListeners();
-  }
 
   // Add these properties for pagination
   static const int itemsPerPage = 5;
@@ -8953,7 +8835,13 @@ print("pro.selectedCustomerID");
 
   void setActiveCusJoinedAllDate(dynamic args) {
     _selectedFromDate = args.value.startDate;
-    _selectedToDate = args.value.endDate;
+    if(args.value.endDate == null){
+      _selectedToDate = args.value.startDate;
+    }
+    else{
+      _selectedToDate = args.value.endDate;
+    }
+
     notifyListeners();
   }
   void setActiveCusJoinedAllDateClear() {
@@ -9028,6 +8916,435 @@ print("pro.selectedCustomerID");
     final end = endIndex > filtered.length ? filtered.length : endIndex;
     return filtered.sublist(start, end);
   }
+
+  Future<void> getCustomerData() async {
+    try {
+      _isLoading = true;
+      notifyListeners();
+
+      var snapshot = await db
+          .collection("CUSTOMERS")//.collection("customers_test")
+          // .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+          .get();
+
+      _allCustomers.clear();
+      customerList.clear();
+
+
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          Map<String, dynamic> data = doc.data();
+
+          List<dynamic> whatsapp = [];
+          if(data['WHATSAPP_NUMBER'] is String){
+            whatsapp.add(data['WHATSAPP_NUMBER']);
+          }
+          else if(data['WHATSAPP_NUMBER'] is List){
+            whatsapp = data['WHATSAPP_NUMBER'];
+          }
+
+          int weekly_consumption = 0;
+          if(data['WEEKLY_CONSUMPTION'] != "" && data['WEEKLY_CONSUMPTION'] != null){
+            weekly_consumption = int.tryParse(data['WEEKLY_CONSUMPTION'].toString())?? 0;
+          }
+          int current_weekly_consumption = 0;
+          if(data['CURRENT_WEEKLY_CONSUMPTION'] != "" && data['CURRENT_WEEKLY_CONSUMPTION'] != null){
+            current_weekly_consumption = int.tryParse(data['CURRENT_WEEKLY_CONSUMPTION'].toString()) ?? 0;
+          }
+          int dispenser_count = 0;
+          if(data['NUMBER_OF_DISPENSER'] != "" && data['NUMBER_OF_DISPENSER'] != null){
+            dispenser_count = int.tryParse(data['NUMBER_OF_DISPENSER'].toString()) ?? 0;
+          }
+
+          CustomerDetails customer = CustomerDetails(
+              customerId: doc.id,
+              customerName: data['CUSTOMER_NAME'] ?? '',
+              region: data['REGION'] ?? '',
+              routeNumber: data['ROUTE_NUMBER'] ?? '',
+              location: data['LOCATION'] ?? '',
+              streetName: data['STREET_NAME'] ?? '',
+              mainRoad: data['MAIN_ROAD'] ?? '',
+              mobileNumber: data['CUSTOMER_PHONE'] ?? '',
+              whatsappNumber: whatsapp,        //data['WHATSAPP_NUMBER'] ?? '',
+              buildingName: data['BUILDING_NAME'] ?? '',
+              buildingNumber: data['BUILDING_NUMBER'] ?? '',
+              floor: data['FLOOR'] ?? '',
+              roomNumber: data['ROOM_NUMBER'] ?? '',
+              email: data['EMAIL_ID'] ?? '',
+              currentSupplier: data['CURRENT_SUPPLIER'] ?? '',
+              // weeklyConsumption: int.tryParse(data['WEEKLY_CONSUMPTION'].toString()?? '0') ?? 0,
+              weeklyConsumption: weekly_consumption,
+              currentWeeklyConsumption: current_weekly_consumption,
+              // currentWeeklyConsumption: int.tryParse(data['CURRENT_WEEKLY_CONSUMPTION'].toString()?? '0') ?? 0,
+              bottlePrice:
+              double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
+              numberOfDispensers: dispenser_count,
+              landMark: data['LAND_MARK'] ?? '',
+              remark: data['REMARKS'] ?? '',
+              isBachelor: data['BACHELOR'] == 'YES',
+              isExistingCustomer: data['EXISTING_CUSTOMER'] == 'YES',
+              doNotDisturb: data['DND_STATUS'] == 'YES',
+              addedDate:
+              (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+              buildingLocation: data['BUILDING_LOCATION'] ?? '',
+              customerType: data['CUSTOMER_CATEGORY'] ?? '',
+              status: data['CUSTOMER_STATUS'] ?? '',
+              addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
+              serviceDay: data['DELIVERY_DAY']?.toString() ??''
+          );
+          _allCustomers.add(customer);
+          customerList.add(customer);
+        }
+        print('Fetched ${customerList.length} customers');
+      }
+    } catch (e) {
+      print('Error fetching customer data: $e');
+      _allCustomers.clear();
+      customerList.clear();
+    } finally {
+      _isLoading = false;
+      // print("Customer data fetched" + customerList.toString());
+      notifyListeners();
+    }
+  }
+
+  void searchCustomer(String query) {
+    print("1111111111111 $query");
+    print("customerList.length = ${customerList.length}");
+    if (query.isEmpty) {
+      customerList = List.from(_allCustomers);
+    } else {
+      customerList = _allCustomers.where((customer) {
+        final customerName = customer.customerName.toLowerCase();
+        final customerId = customer.customerId.toLowerCase();
+        final searchLower = query.toLowerCase();
+
+        return customerName.contains(searchLower) ||
+            customerId.contains(searchLower);
+      }).toList();
+    }
+    notifyListeners();
+  }
+
+  ///*******************************************************///
+  int customerPageSize = 10;
+  DocumentSnapshot? customerLastDocument;
+  List<List<DocumentSnapshot>> customerPages = [];
+  int customerCurrentPageIndex = -1;
+  bool isLoadingCustomer = false;
+  int customerDocCount = 0;
+  // List<CustomerDetails> customerList = [];
+  List<CustomerDetails> completeCustomerList = [];
+  TextEditingController searchCustomerCtrl = TextEditingController();
+
+  List<CustomerDetails> _allCustomers = []; // Store all customers
+  List<CustomerDetails> customerList = []; // Store filtered customers
+  int get totalCustomers => customerList.length;
+
+  int activeCustomers = 0;
+  int onVacationCustomers = 0;
+  int notActiveCustomers = 0;
+  int deactivatedCustomers = 0;
+
+  // int get activeCustomers =>
+  //     customerList.where((c) => c.status == 'ACTIVE').length;
+  //
+  // int get onVacationCustomers =>
+  //     customerList.where((c) => c.status == 'ON_VACATION').length;
+  //
+  // int get notActiveCustomers =>
+  //     customerList.where((c) => c.status == 'IN_ACTIVE').length;
+  //
+  // int get deactivatedCustomers =>
+  //     customerList.where((c) => c.status == 'DEACTIVATED').length;
+
+  // List<ActivityModel> filterActivityList = [];
+
+  Future<void> fetchInitialCustomers() async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      firestore.Query baseQuery = db.collection('CUSTOMERS');
+
+      final query = _searchQuery?.toLowerCase().trim() ?? '';
+      if (query.isNotEmpty) {
+        print("dfsdfgdfghdfghfdghf $_searchQuery");
+        baseQuery = baseQuery.where('SEARCHABLE_FIELD', arrayContains: query);
+      }
+
+      if (selectedCustomerRegion.isNotEmpty && selectedCustomerRegion != "Select Region") {
+        baseQuery = baseQuery.where("REGION", isEqualTo: selectedCustomerRegion);
+      }
+
+      if (selectedCustomerRoute.isNotEmpty && selectedCustomerRoute != "Select Route") {
+        baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedCustomerRoute);
+      }
+
+      if (_selectedStatusForFilterActiveCustomer != null &&
+          _selectedStatusForFilterActiveCustomer != 'Selected Status') {
+        baseQuery = baseQuery.where("CUSTOMER_STATUS", isEqualTo: _selectedStatusForFilterActiveCustomer);
+      }
+
+      print(" selectedFromDate $selectedFromDate    selectedToDate $selectedToDate ");
+      // Date filter
+      if (selectedFromDate != null && selectedToDate != null) {
+        baseQuery = baseQuery
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: selectedFromDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: selectedToDate!.add(Duration(days: 1)));
+      }
+
+      firestore.Query dataQuery = baseQuery
+          .orderBy("ADDED_DATE", descending: true)
+          .limit(customerPageSize);
+
+      final snapshot = await dataQuery.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        customerPages = [snapshot.docs];
+        customerCurrentPageIndex = 0;
+        customerLastDocument = snapshot.docs.last;
+        await _processCustomers(snapshot.docs);
+      } else {
+        _allCustomers.clear();
+        customerList.clear();
+      }
+
+      final countSnap = await baseQuery.count().get();
+      customerDocCount = countSnap.count ?? 0;
+
+    } catch (e) {
+      print("Error fetching initial customers: $e");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchNextCustomers(BuildContext context) async {
+    if (customerLastDocument == null && customerPages.isNotEmpty) return;
+
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      firestore.Query baseQuery = db.collection('CUSTOMERS');
+
+      final query = _searchQuery?.toLowerCase().trim() ?? '';
+      if (query.isNotEmpty) {
+        baseQuery = baseQuery.where('SEARCHABLE_FIELD', arrayContains: query);
+      }
+
+      if (selectedCustomerRegion.isNotEmpty && selectedCustomerRegion != "Select Region") {
+        baseQuery = baseQuery.where("REGION", isEqualTo: selectedCustomerRegion);
+      }
+
+      if (selectedCustomerRoute.isNotEmpty && selectedCustomerRoute != "Select Route") {
+        baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedCustomerRoute);
+      }
+
+      if (_selectedStatusForFilterActiveCustomer != null &&
+          _selectedStatusForFilterActiveCustomer != 'Selected Status') {
+        baseQuery = baseQuery.where("CUSTOMER_STATUS", isEqualTo: _selectedStatusForFilterActiveCustomer);
+      }
+      if (_selectedFromDate != null && _selectedToDate != null) {
+        baseQuery = baseQuery
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: _selectedFromDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: _selectedToDate!.add(Duration(days: 1)));
+      }
+
+
+      firestore.Query queryPaginated = baseQuery
+          .orderBy("ADDED_DATE", descending: true)
+          .startAfterDocument(customerLastDocument!)
+          .limit(customerPageSize);
+
+      final snapshot = await queryPaginated.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        customerPages.add(snapshot.docs);
+        customerLastDocument = snapshot.docs.last;
+      }
+    } catch (e) {
+      print("Error fetching next customers page: $e");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchCustomersAtPage(int pageIndex, BuildContext context) async {
+    if (pageIndex < 0 || pageIndex >= (customerDocCount / customerPageSize).ceil()) return;
+
+    _isLoading = true;
+    notifyListeners();
+
+    if (pageIndex < customerPages.length) {
+      customerCurrentPageIndex = pageIndex;
+      await _processCustomers(customerPages[pageIndex]);
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
+
+    try {
+      for (int i = customerPages.length; i <= pageIndex; i++) {
+        await fetchNextCustomers(context);
+      }
+
+      if (pageIndex < customerPages.length) {
+        customerCurrentPageIndex = pageIndex;
+        await _processCustomers(customerPages[pageIndex]);
+      }
+    } catch (e) {
+      print("Customer pagination error: $e");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _processCustomers(List<DocumentSnapshot> docs) async {
+    customerList.clear();
+    activeCustomers = 0;
+    onVacationCustomers = 0;
+    notActiveCustomers = 0;
+    deactivatedCustomers = 0;
+
+    try {
+      for (var doc in docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        // Parse status
+        final status = data['CUSTOMER_STATUS']?.toString().toUpperCase() ?? '';
+
+        // Count based on status
+        switch (status) {
+          case 'ACTIVE':
+            activeCustomers++;
+            break;
+          case 'VACATION':
+            onVacationCustomers++;
+            break;
+          case 'NOT ACTIVE':
+            notActiveCustomers++;
+            break;
+          case 'DEACTIVATED':
+            deactivatedCustomers++;
+            break;
+        }
+
+        // Convert to your model
+        CustomerDetails customer = CustomerDetails(
+          customerId: doc.id,
+          customerName: data['CUSTOMER_NAME'] ?? '',
+          region: data['REGION'] ?? '',
+          routeNumber: data['ROUTE_NUMBER'] ?? '',
+          location: data['LOCATION'] ?? '',
+          streetName: data['STREET_NAME'] ?? '',
+          mainRoad: data['MAIN_ROAD'] ?? '',
+          mobileNumber: data['CUSTOMER_PHONE'] ?? '',
+          whatsappNumber: _parseWhatsapp(data['WHATSAPP_NUMBER']),
+          buildingName: data['BUILDING_NAME'] ?? '',
+          buildingNumber: data['BUILDING_NUMBER'] ?? '',
+          floor: data['FLOOR'] ?? '',
+          roomNumber: data['ROOM_NUMBER'] ?? '',
+          email: data['EMAIL_ID'] ?? '',
+          currentSupplier: data['CURRENT_SUPPLIER'] ?? '',
+          weeklyConsumption: _toInt(data['WEEKLY_CONSUMPTION']),
+          currentWeeklyConsumption: _toInt(data['CURRENT_WEEKLY_CONSUMPTION']),
+          bottlePrice: double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
+          numberOfDispensers: _toInt(data['NUMBER_OF_DISPENSER']),
+          landMark: data['LAND_MARK'] ?? '',
+          remark: data['REMARKS'] ?? '',
+          isBachelor: data['BACHELOR'] == 'YES',
+          isExistingCustomer: data['EXISTING_CUSTOMER'] == 'YES',
+          doNotDisturb: data['DND_STATUS'] == 'YES',
+          addedDate: (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          buildingLocation: data['BUILDING_LOCATION'] ?? '',
+          customerType: data['CUSTOMER_CATEGORY'] ?? '',
+          status: status,
+          addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
+          serviceDay: data['DELIVERY_DAY']?.toString() ?? '',
+        );
+
+        customerList.add(customer);
+      }
+    } catch (e) {
+      print('Error processing customers: $e');
+    }
+
+    notifyListeners();
+  }
+
+  Future<void> addPrefixSearchableFieldToCustomers() async {
+    final FirebaseFirestore firestore = FirebaseFirestore.instance;
+
+    try {
+      final snapshot = await firestore.collection('CUSTOMERS').get();
+      int updatedCount = 0;
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+
+        final customerName = (data['CUSTOMER_NAME'] ?? '').toString().toLowerCase().trim();
+        final customerId = (data['CUSTOMER_ID'] ?? '').toString().toLowerCase().trim();
+
+        final Set<String> prefixes = {};
+
+        // Generate prefixes for customer name
+        for (int i = 1; i <= customerName.length; i++) {
+          prefixes.add(customerName.substring(0, i));
+        }
+
+        // Generate prefixes for customer ID
+        for (int i = 1; i <= customerId.length; i++) {
+          prefixes.add(customerId.substring(0, i));
+        }
+
+        await firestore.collection('CUSTOMERS').doc(doc.id).update({
+          'SEARCHABLE_FIELD': prefixes.toList(),
+        });
+
+        updatedCount++;
+      }
+
+      print('✅ Added prefix-based SEARCHABLE_FIELD to $updatedCount customers.');
+    } catch (e) {
+      print('❌ Error adding searchable prefixes: $e');
+    }
+  }
+
+
+  List<String> _parseWhatsapp(dynamic val) {
+    if (val is String) return [val];
+    if (val is List) return List<String>.from(val);
+    return [];
+  }
+
+  int _toInt(dynamic val) {
+    if (val == null || val.toString().isEmpty) return 0;
+    return int.tryParse(val.toString()) ?? 0;
+  }
+
+
+  Future<void> refreshCustomers() async {
+    customerPages.clear();
+    customerCurrentPageIndex = 0;
+    customerLastDocument = null;
+    customerDocCount = 0;
+    _searchQuery = '';
+    searchCustomerCtrl.clear();
+    _selectedCustomerRegion = '';
+    _selectedCustomerRoute = '';
+    _selectedStatusForFilterActiveCustomer = null;
+    await fetchInitialCustomers();
+  }
+
+
+  ///*******************************************///
+
 
   Future<void> selectFromDate(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(

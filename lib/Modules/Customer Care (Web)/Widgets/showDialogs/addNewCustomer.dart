@@ -1059,6 +1059,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                             color: Color(0xFF545454),
                                           ),
                                         ),
+
                                         Text(
                                           ' *',
                                           style: TextStyle(
@@ -2751,7 +2752,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 : const Text("No Products"),
 
                             sizedBoxHT10,
-                            AddOtherProductDropDown(region: _selectedRegion,),
+                            AddOtherProductDropDown(region: _selectedRegion, from: '',),
                             const SizedBox(
                               height: 8,
                             ),
