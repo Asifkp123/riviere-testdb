@@ -820,9 +820,6 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      int salesDsr = activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
      int returnDsr = activeDsr - netReturnQty;
 
-     print("salesDsr: $salesDsr");
-     print("netReturnQty: $netReturnQty");
-
      dsrSaleCount = salesDsr.clamp(0, double.infinity).toInt();
      dsrReturnCount = returnDsr.clamp(0, double.infinity).toInt();
 
@@ -1510,6 +1507,38 @@ notifySalesShowCount(CustomerDetailsModel customerData){
   showDSRSaleCount=customerData.dsrBottles;
   notifyListeners();
 }
+
+   TextEditingController returnDsrCt = TextEditingController();
+
+   void setReturnCount(int count, int activeDsr) {
+     numberOfCoupons = 0;
+
+     int netReturnQty = (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0)
+         ? lostDepositQuantity
+         : fiveGallonReturnQuantity - lostDepositQuantity;
+
+     int returnDsr = activeDsr - netReturnQty;
+     int salesDsr = activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
+
+     // ✅ Limit return count between 0 and returnDsr
+     dsrReturnCount = count.clamp(0, returnDsr);
+
+     // ✅ Sale count should always follow return count
+     dsrSaleCount = dsrReturnCount.clamp(0, salesDsr);
+
+     // ✅ Only update the text field if needed
+     if (returnDsrCt.text != dsrReturnCount.toString()) {
+       returnDsrCt.text = dsrReturnCount.toString();
+       returnDsrCt.selection = TextSelection.fromPosition(
+         TextPosition(offset: returnDsrCt.text.length),
+       );
+     }
+
+     selectedPaymentTypes.clear();
+     notifyListeners();
+   }
+
+
 
    void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
      salesDetailsGrandTotal = 0; // Ensure it's a double
