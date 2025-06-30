@@ -2062,12 +2062,13 @@ notifyAgreementPdf(bool value){
    Map<String, dynamic> createCouponMap(dynamic item, String route, String key,) {
      return {
        'BILL_ID': "${route}_$key",
-       'COUPON_ID': item.itemId,
-       'NAME': item.itemName,
-       'PRICE': item.itemPrice,
-       'OFFER_PRICE': item.itemOfferPrice,
-       'IMAGE_URL': item.itemImage,
+       'COUPON_ID': item.couponId,
+       'NAME': item.couponName,
+       'PRICE': item.couponPrice,
+       'OFFER_PRICE': item.couponOfferPrice,
+       'IMAGE_URL': item.couponImage,
        'REGION': item.region,
+       'REGION_ID': item.regionId,
        'SYMBOL': item.symbol,
        'NUMBER_OF_BOTTLES': item.numberOfBottles,
        'OFFER': item.couponOfferPrice,

@@ -362,46 +362,51 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                         }
                                       ),
                                       sizedBoxWT10,
-                                      InkWell(
-                                        onTap: () {
-                                          callNext(
-                                              ActiveCustomersScreen(), context);
-                                        },
-                                        child: Container(
-                                          width: width / 7.1,
-                                          height: height / 16,
-                                          decoration: BoxDecoration(
-                                              color: whiteFFFF,
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color:
-                                                      Colors.grey.withOpacity(0.5),
-                                                  spreadRadius: -4,
-                                                  blurRadius: 13,
-                                                  offset: const Offset(0, 5),
-                                                ),
-                                              ]),
-                                          // color: whiteFFFF,
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Image.asset(
-                                                "assets/icons/activeCustomers.png",
-                                                scale: 5.5,
+                                      Consumer<CustomerCareWebMainProvider>(
+                                        builder: (context1, val,child) {
+                                          return InkWell(
+                                            onTap: () {
+                                              val.fetchInitialCustomers();
+                                              callNext(
+                                                  ActiveCustomersScreen(), context);
+                                            },
+                                            child: Container(
+                                              width: width / 7.1,
+                                              height: height / 16,
+                                              decoration: BoxDecoration(
+                                                  color: whiteFFFF,
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color:
+                                                          Colors.grey.withOpacity(0.5),
+                                                      spreadRadius: -4,
+                                                      blurRadius: 13,
+                                                      offset: const Offset(0, 5),
+                                                    ),
+                                                  ]),
+                                              // color: whiteFFFF,
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  Image.asset(
+                                                    "assets/icons/activeCustomers.png",
+                                                    scale: 5.5,
+                                                  ),
+                                                  sizedBoxWT5,
+                                                  Text_Widget(
+                                                    text: "Active Customers",
+                                                    fontSize: font11,
+                                                    fontweight: wt600,
+                                                    color: black0000,
+                                                  )
+                                                ],
                                               ),
-                                              sizedBoxWT5,
-                                              Text_Widget(
-                                                text: "Active Customers",
-                                                fontSize: font11,
-                                                fontweight: wt600,
-                                                color: black0000,
-                                              )
-                                            ],
-                                          ),
-                                        ),
+                                            ),
+                                          );
+                                        }
                                       ),
                                     ],
                                   ),

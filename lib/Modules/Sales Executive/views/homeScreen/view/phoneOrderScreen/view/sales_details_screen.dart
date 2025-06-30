@@ -1434,7 +1434,7 @@ class SalesDetailsScreen extends StatelessWidget {
           final prefs = await SharedPreferences.getInstance();
           List<String>? staffRouteId = prefs.getStringList('routeId');
           String? route = prefs.getString('route');
-          salesManProvider.decrementInStocks(staffRouteId!.join()!);
+          salesManProvider.decrementInStocks(staffRouteId!.first);
           String key = DateTime.now().microsecondsSinceEpoch.toString();
           salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
 
@@ -1444,7 +1444,7 @@ class SalesDetailsScreen extends StatelessWidget {
               customerName: customerData.customerName,
               customerPhone: customerData.customerPhone,
               route: route,
-              routeId: staffRouteId!.join()!,
+              routeId: staffRouteId!.first,
               region: customerData.region,
               regionId: customerData.regionId,
               saleDate: DateTime.now().toString(),
@@ -1465,7 +1465,7 @@ class SalesDetailsScreen extends StatelessWidget {
       final prefs = await SharedPreferences.getInstance();
       List<String>? staffRouteId = prefs.getStringList('routeId');
       String? route = prefs.getString('route');
-      salesManProvider.decrementInStocks(staffRouteId!.join()!);
+      salesManProvider.decrementInStocks(staffRouteId!.first);
       String key = DateTime.now().microsecondsSinceEpoch.toString();
       salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
 
@@ -1475,7 +1475,7 @@ class SalesDetailsScreen extends StatelessWidget {
           customerName: customerData.customerName,
           customerPhone: customerData.customerPhone,
           route: route,
-          routeId: staffRouteId!.join()!,
+          routeId: staffRouteId!.first,
           region: customerData.region,
           regionId: customerData.regionId,
           saleDate: DateTime.now().toString(),

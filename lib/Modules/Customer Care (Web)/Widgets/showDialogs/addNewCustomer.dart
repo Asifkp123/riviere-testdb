@@ -1057,6 +1057,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                             color: Color(0xFF545454),
                                           ),
                                         ),
+
                                         Text(
                                           ' *',
                                           style: TextStyle(

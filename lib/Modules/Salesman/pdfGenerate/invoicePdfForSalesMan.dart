@@ -321,6 +321,18 @@ class InvoicePdfExport {
       ]);
     }
 
+    // for (var item in salesmanPro.couponsDataList.where((item) => item.isSelected)) {
+    //
+    //   tableData.add([
+    //     item.couponName,
+    //     // item.plans,
+    //     "Sale",
+    //     item.couponPrice.toStringAsFixed(2),
+    //    '1',
+    //     item.couponPrice.toStringAsFixed(2),
+    //   ]);
+    //
+    // }
 
     // Create the table
     return pw.Table.fromTextArray(
