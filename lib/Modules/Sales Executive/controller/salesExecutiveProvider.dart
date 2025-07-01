@@ -416,8 +416,25 @@ double fiveGallonTotalPrize=0;
     numberOfCoupons=0;
     salesPaymentType = [];
     depositQuantity++;
+    depositCountCt.text=depositQuantity.toString();
     // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
     fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice);
+    notifyListeners();
+  }
+  TextEditingController depositCountCt = TextEditingController();
+  TextEditingController facilityCountCt = TextEditingController();
+
+  void setDepositQuantity(int value) {
+    depositCountCt.text = value.toString();
+    depositQuantity=value;
+    fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice);
+    notifyListeners();
+  }
+
+  clearDepositQuantity(){
+    depositCountCt.text = '0';
+    depositQuantity=0;
+    fiveGallonTotalPrize=0;
     notifyListeners();
   }
   void decreaseDepositQuantity() {
@@ -425,17 +442,22 @@ double fiveGallonTotalPrize=0;
     salesPaymentType = [];
     if (depositQuantity > 0) {
       depositQuantity--;
+      depositCountCt.text=depositQuantity.toString();
       // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
       fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice);
       notifyListeners();
     }
   }
+  void setFacilityQuantity(int value) {
+    facilityCountCt.text = value.toString();
+    facilityQuantity=value;
+    notifyListeners();
+  }
   void increaseFacilityQuantity() {
     numberOfCoupons=0;
     salesPaymentType = [];
     facilityQuantity++;
-    // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice)+ facilityQuantity*waterPrice;
-
+    facilityCountCt.text = facilityQuantity.toString();
     notifyListeners();
   }
   void decreaseFacilityQuantity() {
@@ -443,7 +465,7 @@ double fiveGallonTotalPrize=0;
     salesPaymentType = [];
     if (facilityQuantity > 0) {
       facilityQuantity--;
-      // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice)+ facilityQuantity*waterPrice;
+      facilityCountCt.text = facilityQuantity.toString();
       notifyListeners();
     }
   }
@@ -1951,6 +1973,8 @@ if(fromWhere == "NEW"){
     }
     facilityQuantity=0;
     depositQuantity=0;
+    depositCountCt.text="0";
+    facilityCountCt.text="0";
     fiveGallonTotalPrize=0;
     saleGrandTotalAmount=0;
     numberOfCoupons=0;

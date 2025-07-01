@@ -474,7 +474,7 @@ class CustomerInactiveDetails extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text_Widget(
-                            text: 'New Agreement',
+                            text: 'New Agreement ',
                             fontSize: 16,
                             fontweight: wt500,
                             color: blue3F9D,

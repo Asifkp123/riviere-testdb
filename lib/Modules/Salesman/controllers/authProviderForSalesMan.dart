@@ -303,6 +303,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
           salesManProvider.fetchBuildingsFloorsWise(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsRoomsWise(staffRegionId,staffRoute);
       salesManRequestProvider.fetchPendingServiceRequests(staffRoute);
+
           callNextReplacement(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,
             userDesignation: staffDesignation, routeId: staffRouteId.first,), context);
         //   break;
@@ -423,6 +424,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
           ),
         );
           callNextReplacement(OtpVerificationScreenSalesMan(phone: mobileNumber,), context);
+        dismissLoginBool();
       } else {
         throw Exception('HTTP Error: ${response.statusCode}');
       }
@@ -511,6 +513,11 @@ class AuthProviderForSalesMan with ChangeNotifier {
         ),
       );
     }
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  dismissLoginBool(){
     _isLoading = false;
     notifyListeners();
   }

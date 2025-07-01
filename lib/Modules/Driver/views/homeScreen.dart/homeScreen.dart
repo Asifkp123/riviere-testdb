@@ -188,7 +188,7 @@ class HomeScreen_Driver extends StatelessWidget {
                           padding: const EdgeInsets.only(top: 10),
                           child: InkWell(
                             onTap: () async {
-                              await salesManPro.fetchPhoneOrdersForSalesMan(userRegionId,userRouteId, "PENDING");
+                              await salesManPro.fetchPhoneOrdersForSalesMan(userRegionId,userRoute, "PENDING");
                               salesHomePro.selectCategoryPhoneOrder('Pending');
                               print(userRegionId+"  dckmdckmdc "+userRouteId);
                               callNext(

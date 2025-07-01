@@ -3470,6 +3470,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
         .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
         .where("ADDED_BY_TYPE", whereIn: ["Store Operator", "Store Manager"])
+        .orderBy('ADDED_DATE', descending: true)
         .get();
 
 
@@ -3530,6 +3531,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
         .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+        .orderBy('ADDED_DATE', descending: true)
         .where("APPROVED_USER_TYPE", isEqualTo: "Driver").get();
 
     for (var doc in snapshot.docs) {

@@ -59,7 +59,18 @@ void showSnackbar(BuildContext context, String message) {
   );
 
 }
+void showSuccessSnackbar(BuildContext context, String message) {
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.clearSnackBars();
+  messenger.showSnackBar(
+    SnackBar(
+      content: Center(child: Text(message)),
+      backgroundColor: Colors.green,
+      duration: const Duration(seconds: 2),
+    ),
+  );
 
+}
 bool isBusy = false;
 Future<void> runOnce(Function action) async {
   if (isBusy) return;

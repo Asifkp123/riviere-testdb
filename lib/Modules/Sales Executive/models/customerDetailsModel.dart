@@ -246,7 +246,7 @@ class CustomerDetailsModel {
           price: 15.5,
           symbol: 'AED',
           offerPrice: 14.0,
-          offer: 'Get 10% off on first order',
+          offer: 152,
           region: 'Dubai',
           offerPercentage: '10',
           isSelected: true,
