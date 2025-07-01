@@ -21,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Models/ComplaintTypeModel.dart';
 import '../../../Models/callBackModel.dart';
 import '../../../Models/newProductModel.dart';
+import '../../../Models/productModel.dart';
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
@@ -2676,7 +2677,7 @@ print("isEdit");
 
 
   Future<void> addNewCustomerForCC(
-      BuildContext context, String connectionAddedBy, String fromWhere) async {
+      BuildContext context, String connectionAddedBy, String fromWhere,List<ExistingProductModel> existingAccessoriesList) async {
     print("dfhjksdfhj");
     try {
       addNewCustomerForCCloader = true;
@@ -2823,7 +2824,7 @@ print("isEdit");
         map["CALL_TYPE"] = "EXISTING CUSTOMER";
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
         map["CUSTOMER_PRICE"] = bottlePriceController.text;
-        map["CUSTOMER_STATUS"] = "PENDING";
+        map["CUSTOMER_STATUS"] = "ACTIVE";
         map["TIME"] = formattedTime;
         Map<String, Map<String, dynamic>> saleProductsMap = {};
         Map<String, Map<String, dynamic>> facilityProductsMap = {};
@@ -2870,6 +2871,40 @@ print("isEdit");
             'CATEGORY': product.productCategory ?? '',
           };
         }
+
+        ///shib added products section to existing customer
+        print("existingAccessoriesList length is ${existingAccessoriesList.length}");
+        final Map<String, Map<String, dynamic>> accessoryProductsMap = {};
+        for (var product in existingAccessoriesList) {
+          final saleText = product.productSaleQuantity.text.trim();
+          final facilityText = product.productFacilityQuantity.text.trim();
+
+          print("saleText     $saleText");
+          print("facilityText     $facilityText");
+          if (saleText.isNotEmpty) {
+            accessoryProductsMap['${product.productName}_Sale'] = {
+              'PRODUCT_ID': product.productId,
+              'NAME': product.productName,
+              'PRICE': product.price,
+              'QUANTITY': int.tryParse(saleText) ?? 0,
+              'PLAN': 'Sale',
+              'CATEGORY': product.productCategory,
+            };
+          }
+
+          if (facilityText.isNotEmpty) {
+            accessoryProductsMap['${product.productName}_Facility'] = {
+              'PRODUCT_ID': product.productId,
+              'NAME': product.productName,
+              'PRICE': product.price,
+              'QUANTITY': int.tryParse(facilityText) ?? 0,
+              'PLAN': 'Facility',
+              'CATEGORY': product.productCategory,
+            };
+          }
+          productsMap.addAll(accessoryProductsMap);
+        }
+
         map["PRODUCTS"] = productsMap;
 
         map["FIVE_GALLON_BOTTLE"] = {

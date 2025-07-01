@@ -2851,6 +2851,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         text: 'Submit',
                                         onPressed: () {
                                           final log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+                                          final salesPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
 
                                           final validationResult = validateForm(
                                             selectedRegion: _selectedRegion,
@@ -2868,7 +2869,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
                                           if (validationResult['isValid']) {
                                             if (_formKey.currentState!.validate()) {
-                                              log.addNewCustomerForCC(context, "", "");
+                                              log.selectedIndex == 1 ?
+                                              log.addNewCustomerForCC(context, "", "", salesPro.existingAccessoriesList) :
+                                              log.addNewCustomerForCC(context, "", "", []) ;
                                             }
                                           } else {
                                             // Display error messages
@@ -3141,8 +3144,17 @@ class CustomerFormData {
   final FocusNode weeklyConsumptionFocus = FocusNode();
   final FocusNode bottlePrizeFocus = FocusNode();
   final FocusNode remarkFocus = FocusNode();
+  List<FocusNode> accessorySaleFocusNodes = [];
+  List<FocusNode> accessoryFacilityFocusNodes = [];
+
+  void initializeAccessoryFocusNodes(int length) {
+    accessorySaleFocusNodes = List.generate(length, (_) => FocusNode());
+    accessoryFacilityFocusNodes = List.generate(length, (_) => FocusNode());
+  }
 
   void dispose() {
+    accessorySaleFocusNodes = [];
+    accessoryFacilityFocusNodes = [];
     fiveGalloneDepositFocusNode.dispose();
     fiveGallonFacilityFocusNode.dispose();
     miniDispenserSaleFocusNode.dispose();

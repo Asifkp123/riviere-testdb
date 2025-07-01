@@ -4,18 +4,69 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/addN
 
 import '../../../Models/productModel.dart';
 
-Widget accessoryProductListWidget(List<ExistingProductModel> existingAccessoriesList, CustomerFormData customerFormData){
+// Widget accessoryProductListWidget(List<ExistingProductModel> existingAccessoriesList, CustomerFormData customerFormData){
+//   return Column(
+//     children: List.generate(existingAccessoriesList.length, (index) {
+//       final item = existingAccessoriesList[index];
+//
+// // Create unique focus nodes for sale and facility if not already assigned
+//       final saleFocus = FocusNode();
+//       final facilityFocus = FocusNode();
+//
+// // Determine next focus node or null if it's the last item
+//       final nextSaleFocus = index < existingAccessoriesList.length - 1
+//           ? FocusNode()
+//           : customerFormData.remarkFocus;
+//
+//       return Row(
+//         children: [
+//           Expanded(
+//             child: _buildFormField(
+//               controller: item.productSaleQuantity,
+//               label: "${item.productName} Sale",
+//               hint: "Enter Count",
+//               focusNode: saleFocus,
+//               nextFocus: facilityFocus,
+//               onEditingComplete: () {
+// // Optional: Perform actions when editing complete
+// // Example: log.addProduct(item, "Sale");
+//               },
+//             ),
+//           ),
+//           const SizedBox(width: 8),
+//           Expanded(
+//             child: _buildFormField(
+//               controller: item.productFacilityQuantity,
+//               label: "${item.productName} Facility",
+//               hint: "Enter Count",
+//               focusNode: facilityFocus,
+//               nextFocus: nextSaleFocus,
+//               onEditingComplete: () {
+// // Optional: Perform actions when editing complete
+// // Example: log.addProduct(item, "Facility");
+//               },
+//             ),
+//           ),
+//         ],
+//       );
+//     }),
+//   );
+//
+// }
+
+Widget accessoryProductListWidget(
+    List<ExistingProductModel> existingAccessoriesList,
+    CustomerFormData customerFormData,
+    ) {
+  customerFormData.initializeAccessoryFocusNodes(existingAccessoriesList.length);
   return Column(
     children: List.generate(existingAccessoriesList.length, (index) {
       final item = existingAccessoriesList[index];
 
-// Create unique focus nodes for sale and facility if not already assigned
-      final saleFocus = FocusNode();
-      final facilityFocus = FocusNode();
-
-// Determine next focus node or null if it's the last item
+      final saleFocus = customerFormData.accessorySaleFocusNodes[index];
+      final facilityFocus = customerFormData.accessoryFacilityFocusNodes[index];
       final nextSaleFocus = index < existingAccessoriesList.length - 1
-          ? FocusNode()
+          ? customerFormData.accessorySaleFocusNodes[index + 1]
           : customerFormData.remarkFocus;
 
       return Row(
@@ -27,10 +78,6 @@ Widget accessoryProductListWidget(List<ExistingProductModel> existingAccessories
               hint: "Enter Count",
               focusNode: saleFocus,
               nextFocus: facilityFocus,
-              onEditingComplete: () {
-// Optional: Perform actions when editing complete
-// Example: log.addProduct(item, "Sale");
-              },
             ),
           ),
           const SizedBox(width: 8),
@@ -41,18 +88,14 @@ Widget accessoryProductListWidget(List<ExistingProductModel> existingAccessories
               hint: "Enter Count",
               focusNode: facilityFocus,
               nextFocus: nextSaleFocus,
-              onEditingComplete: () {
-// Optional: Perform actions when editing complete
-// Example: log.addProduct(item, "Facility");
-              },
             ),
           ),
         ],
       );
     }),
   );
-
 }
+
 
 Widget _buildFormField({
   required TextEditingController controller,

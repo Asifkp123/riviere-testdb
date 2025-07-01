@@ -2819,7 +2819,7 @@ SizedBox(height: 5,),
                                                     if (_formKey.currentState!
                                                         .validate()) {
 
-                                                      log.addNewCustomerForCC(context,value100.selectedCustomerID,"New Connection");
+                                                      log.addNewCustomerForCC(context,value100.selectedCustomerID,"New Connection",[]);
 
                                                       // Handle form submission
                                                     }
