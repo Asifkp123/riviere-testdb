@@ -61,6 +61,8 @@ class AdminProvider with ChangeNotifier {
     fetchAllApprovedFOCForAdmin();
     getZonesForAdmin();
     fetchCustomersReport();
+    fetchRegionsFromFirestore();
+    fetchAndAddSalesExecutiveNames();
 
 
     // Initialize FocusNodes
@@ -9079,9 +9081,79 @@ class AdminProvider with ChangeNotifier {
       'hotAndCoolDispenserCount': hotAndCoolDispenserCount,
     };
   }
+  String selectedRegionForCustomerReport = 'Selected Region';
+  List<String> availableRoutes = [];
+  List<String> regionListForRepost = ['Selected Region'];
+
+  Future<void> fetchRegionsFromFirestore() async {
+    final snapshot = await FirebaseFirestore.instance.collection('REGIONS').get();
+
+    // Start with a default option
+    regionListForRepost = ['Selected Region'];
+
+    // Add all region names from the documents
+    for (var doc in snapshot.docs) {
+      final name = doc['REGION_NAME'] as String?;
+      if (name != null && name.isNotEmpty) {
+        regionListForRepost.add(name);
+      }
+    }
+
+    notifyListeners();
+  }
+  void onRegionChanged(String region) {
+    selectedRegionForCustomerReport = region;
+    fetchAndAddSalesExecutiveNames();
+    notifyListeners(); // ✅ This tells all listeners to rebuild
+    print('$selectedRegionForCustomerReport regionnnn');
+  }
+
+  String _selectedRouteNoForReport = '';
+
+  String get selectedRouteNoForReport => _selectedRouteNoForReport;
+
+  void setSelectedRouteForCustomerReport(String route) {
+    _selectedRouteNoForReport = route;
+    notifyListeners();
+  }
 
 
+  List<String> options=[]; // List of options for the dropdown
+  String selectedValueforreport='';
+  List<String> salesExecutiveNames = [];
+  void updateSelectedValue(String value) {
+    selectedValueforreport = value;
+    notifyListeners(); // Notify listeners about the change
+  }
+  Future<void> fetchAndAddSalesExecutiveNames() async {
+    try {
+      Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
 
+      // Apply filters only if region is not 'Selected Region' or 'All'
+      if (selectedRegionForCustomerReport != 'Selected Region' &&
+          selectedRegionForCustomerReport != 'All') {
+        query = query.where('STAFF_REGION', isEqualTo: selectedRegionForCustomerReport);
+      }
+
+
+      query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive');
+
+      final querySnapshot = await query.get();
+
+      salesExecutiveNames = [
+        'Sales Executive', // Default option
+        ...querySnapshot.docs
+            .map((doc) => doc['STAFF_NAME']?.toString() ?? '')
+            .where((name) => name.isNotEmpty)
+      ];
+      notifyListeners();
+      print('Filtered Sales Executives: $salesExecutiveNames');
+      // Notify listeners if UI depends on this list
+    } catch (e) {
+      print('Error fetching filtered sales executives: $e');
+      salesExecutiveNames = [];
+    }
+  }
 
 
 
