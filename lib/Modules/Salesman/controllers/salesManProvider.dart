@@ -1237,13 +1237,19 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
   DateTime now =DateTime.now();
   DateTime firstDate = DateTime(now.year, now.month,now.day);
   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-
+  print("Search Parameters:");
+  print("regionId: $regionId");
+  print("routeNumber: $routeNumber");
+  // print("orderStatus: $orderStatus");
+  print("firstDate: $firstDate");
+  print("endDate: $endDate");
+  print("Current time: $now");
   final querySnapshot;
   switch(orderStatus){
     case "PENDING":
       querySnapshot= await db.collection("PHONE_ORDERS")
           .where("REGION_ID",isEqualTo:regionId)
-          .where("ASSIGNED_ROUTE",isEqualTo:routeNumber)
+          .where("ROUTE_NUMBER",isEqualTo:routeNumber)
           .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
       .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
       .where('ADDED_DATE', isLessThanOrEqualTo: endDate).orderBy("ADDED_DATE",descending: true).get();
@@ -1251,21 +1257,22 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
     case "COMPLETED":
       querySnapshot= await db.collection("PHONE_ORDERS")
           .where("REGION_ID",isEqualTo:regionId)
-          .where("ASSIGNED_ROUTE",isEqualTo:routeNumber)
+          .where("ROUTE_NUMBER",isEqualTo:routeNumber)
           .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
           .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate).orderBy("COMPLETED_BY_DATE",descending: true).get();
       break;
     default:
       querySnapshot= await db.collection("PHONE_ORDERS")
-          .where("ASSIGNED_ROUTE",isEqualTo:routeNumber)
+          .where("ROUTE_NUMBER",isEqualTo:routeNumber)
           .where("REGION_ID",isEqualTo:regionId)
           .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
           .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate).orderBy("CANCELLED_DATE",descending: true).get();
       break;
   }
-
+  print("Query Results:");
+  print("Documents found: ${querySnapshot.docs.length}");
   if(querySnapshot.docs.isNotEmpty){
     saleManPhoneOrdersList.clear();
     filterSaleManPhoneOrdersList.clear();
@@ -1338,6 +1345,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
      DateTime now = DateTime.now();
      DateTime firstDate = DateTime(now.year, now.month, now.day);
      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
      return db
          .collection("PHONE_ORDERS")
          .where("REGION_ID", isEqualTo: regionId)
