@@ -1005,10 +1005,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       },
     );
   }
+  Future<void> fetchRoutes(BuildContext context,String selectedRegion) async {
+    CustomerCareWebMainProvider pro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    await pro.getRoutesByRegionCCForRoute(context, selectedRegion);
+  }
+  bool routesLoading=false;
 
-  Future<List<RouteModel>> getRoutesByRegionCCForRoute(BuildContext context, String region) async {
+  void toggleRoutesLoading(bool value) {
+    routesLoading = value;
+    notifyListeners();
+  }
+
+
+  Future<void> getRoutesByRegionCCForRoute(BuildContext context, String region) async {
     try {
+      toggleRoutesLoading(true);
       print("Fetching routes for region: $region");
+      print("1111111111111111111111111111111");
       final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("ROUTES")
           .where("REGION_NAME", isEqualTo: region) // Use region, not regionName
@@ -1021,12 +1034,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         routes.add(RouteModel.fromFirestore(doc.data() as Map<String, dynamic>));
       }
       availableRoutes = routes;
+
       print(availableRoutes.map((e) => e.routeNo));
       print("availableRoutes.map((e) => e.routeNo)");
-      return routes;
+      // return routes;
+      toggleRoutesLoading(false);
+      notifyListeners();
+
     } catch (e) {
       print("Error fetching routes by region: $e");
-      return [];
     }
   }
 
@@ -1096,6 +1112,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
 
         print("Location for Routes $route: $locationList");
+        availableLoc=locationList;
+        notifyListeners();
         return locationList;
       } catch (e) {
         print("Error fetching Location for Routes $route: $e");
@@ -11803,5 +11821,6 @@ String paymentType='';
 
 
   List<RouteModel> availableRoutes = []; // Add this to store routes
+  List<String> availableLoc = [];
 
 }

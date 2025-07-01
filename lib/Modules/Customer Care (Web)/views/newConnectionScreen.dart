@@ -52,8 +52,18 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
   @override
   void initState() {
     super.initState();
+
+    CustomerCareWebMainProvider pro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+
+    pro.fetchRoutes(context,_selectedRegion);
+
+
+
+
     // When same as WhatsApp is checked, sync the numbers
     _customerFormData.mobileNumberController.addListener(() {
+
+
       if (_sameAsWhatsapp) {
         _customerFormData.whatsappNumberController.text =
             _customerFormData.mobileNumberController.text;
@@ -1581,7 +1591,14 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
 
                                                 Consumer<CustomerCareWebMainProvider>(
                                                   builder: (context,routeValue,child) {
-                                                    return KeyboardAutocompleteTextFieldNewForRoute(
+                                                    print("2222222222222222222222222222");
+
+                                                    print(routeValue.availableRoutes.length.toString()+"routeValue.availableRoutes.length");
+                                                    return
+
+
+                                                      routeValue. routesLoading? CircularProgressIndicator():
+                                                      KeyboardAutocompleteTextFieldNewForRoute(
                                                       hint: 'Select Route',
                                                       nextFocusNode: _customerFormData.locationFocus,
                                                       options: routeValue.availableRoutes, // Use provider's availableRoutes
@@ -1590,16 +1607,16 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                                                       onOptionSelected: (RouteModel selection) async {
                                                         routeValue.setroute(selection.routeNo);
                                                         routeValue.setRouteSelection(selection.routeNo);
+                                                        routeValue.getLocationByRoutesCC(context, selection.routeNo);
                                                         print("Selected routeeeeeeeeee: ${selection.routeNo}");
 
-                                                        try {
-                                                          List<RouteModel> routesLocation =
-                                                          await routeValue.getRoutesByRegionCCForRoute(context, selection.routeName);
-                                                          print(
-                                                              "Selected route: $selection, Available Locations: $routesLocation");
-                                                        } catch (e) {
-                                                          print("Error fetching locations: $e");
-                                                        }
+                                                        // try {
+                                                        //
+                                                        //   // await routeValue.getRoutesByRegionCCForRoute(context, selection.routeName);
+                                                        //
+                                                        // } catch (e) {
+                                                        //   print("Error fetching locations: $e");
+                                                        // }
                                                       },
                                                     );
                                                   }
@@ -1634,14 +1651,13 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                                         builder: (context, snapshot) {
                                           print(
                                               "Location dropdown - Data available: ${snapshot.hasData}, Data: ${snapshot.data}");
-                                          List<String> availableLoc = [];
                                           // When data is available, use it
                                           if (snapshot.hasData &&
                                               snapshot.data != null) {
-                                            availableLoc = snapshot.data!;
+                                            locValue.availableLoc = snapshot.data!;
                                           }
                                           print(
-                                              "Locations for dropdown: $availableLoc");
+                                              "Locations for dropdown: ${locValue.availableLoc}");
                                           return Column(
                                             crossAxisAlignment:
                                             CrossAxisAlignment.start,
@@ -1688,7 +1704,7 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                                                   return KeyboardAutocompleteTextFieldNew(
                                                     hint: 'Select Location',
                                                     nextFocusNode: _customerFormData.buildingLocationFocus,
-                                                    options: availableLoc,
+                                                    options: locValue.availableLoc,
                                                     controller: locValue.locationController,
                                                     focusNode: _customerFormData.locationFocus,
                                                     onTap: () {
@@ -1736,6 +1752,11 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                                                   );
                                                 },
                                               ),
+
+
+
+
+
                                             ],
                                           );
                                         });
