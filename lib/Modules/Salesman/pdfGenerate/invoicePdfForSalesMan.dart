@@ -60,7 +60,7 @@ class InvoicePdfExport {
                         crossAxisAlignment: pw.CrossAxisAlignment.start,
                         children: [
                           pw.Text(
-                            "Invoice",
+                            "Tax Invoice",
                             style: pw.TextStyle(
                               fontSize: 14,
                               color: PdfColors.black,
@@ -2260,7 +2260,7 @@ class ServiceAgreementsPdfExportInDb {
                         crossAxisAlignment: pw.CrossAxisAlignment.start,
                         children: [
                           pw.Text(
-                            "Invoice",
+                            "Tax Invoice",
                             style: pw.TextStyle(
                               fontSize: 14,
                               color: PdfColors.black,

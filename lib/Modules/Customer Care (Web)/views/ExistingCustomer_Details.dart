@@ -302,7 +302,6 @@ class ExistingCustomer_Details extends StatelessWidget {
                                 return Row(
                                   // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                   children: [
-                                    ///phoneOrder
                                     InkWell(
                                       onTap: () {
                                         // admin. clearselectedProducts();
@@ -366,21 +365,20 @@ class ExistingCustomer_Details extends StatelessWidget {
                                     ),
                                     sizedBoxWT25,
                                     /****** remove sizedbox********/
-
-                                    ///raiseATicket
                                     InkWell(
                                       onTap: () {
-                                        value.clearRaisaTicketFormData();
                                         value. selectedAgents.clear();
                                         value. selectedAll = false;
+                                        value.fetchDSRbottle(customer);
+
                                         showDialog(
                                           context: context,
                                           builder: (context) {
-                                            return RaiseATicketForCustomer(
-                                              cusId: value123.selectedCustomerID,
-                                            );
+                                            return ShiftCustomer_showDialogue(
+                                              region:value123.selectedCustomerRegion,cusID: value123.selectedCustomerID,                                            );
                                           },
                                         );
+
                                       },
                                       child: Container(
                                         height: height / 14,
@@ -388,30 +386,33 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         decoration: BoxDecoration(
                                             color: whiteFFFF,
                                             borderRadius:
-                                            BorderRadius.circular(30)),
+                                                BorderRadius.circular(30)),
                                         child: Padding(
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 10),
                                           child: Row(
                                             mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
                                               Row(
                                                 children: [
                                                   CircleAvatar(
                                                     radius: 18,
                                                     backgroundColor:
-                                                    orange8000.withAlpha(10),
+                                                        blueC6E1.withAlpha(10),
                                                     child: Center(
                                                       child: Image.asset(
-                                                        "assets/icons/raise_a_ticket.png",
-                                                        scale: 5,
+                                                        "assets/icons/shiftCustomer_Icon.png",
+                                                        scale: 2.5,
                                                       ),
                                                     ),
+                                                    // Center(child: Icon(Icons.local_dining,color: blue66FF,size: 20,)),
+
+                                                    // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
                                                   ),
                                                   sizedBoxWT10,
                                                   Text_Widget(
-                                                    text: "Raise a Ticket",
+                                                    text: "Shift Location",
                                                     fontSize: font12,
                                                     fontweight: wt400,
                                                     color: black0000,
@@ -428,8 +429,6 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-
-
                                   ],
                                 );
                               }),
@@ -494,69 +493,6 @@ class ExistingCustomer_Details extends StatelessWidget {
                                   //   ),
                                   // ),
                                   /****** remove sizedbox********/
-                                  ///serviceRequest
-                                  InkWell(
-                                    onTap: () {
-                                      value.setSelectedIndex();
-                                      value.cleardata();
-                                      showDialog(
-                                        context: context,
-                                        builder: (BuildContext context) {
-
-                                          return ServiceRequestForCustomerCare(
-                                            cusID: value123.selectedCustomerID,
-                                          );
-                                        },
-                                      );
-                                    },
-                                    child: Container(
-                                      height: height / 14,
-                                      width: width / 5,
-                                      decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius:
-                                          BorderRadius.circular(30)),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Row(
-                                              children: [
-                                                CircleAvatar(
-                                                  radius: 18,
-                                                  backgroundColor:
-                                                  pink1fF9F.withAlpha(10),
-                                                  child: Center(
-                                                    child: Image.asset(
-                                                      "assets/icons/power-service.png",
-                                                      scale: 5,
-                                                    ),
-                                                  ),
-                                                ),
-                                                sizedBoxWT10,
-                                                Text_Widget(
-                                                  text: "Service Request",
-                                                  fontSize: font12,
-                                                  fontweight: wt400,
-                                                  color: black0000,
-                                                ),
-                                              ],
-                                            ),
-                                            const Icon(
-                                              Icons.arrow_forward_ios,
-                                              color: grey4F4F,
-                                              size: 15,
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  sizedBoxWT25,
-                                  ///markVacation
                                   InkWell(
                                     onTap: () {
                                       print("222222");
@@ -619,33 +555,22 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       ),
                                     ),
                                   ),
+                                  sizedBoxWT25,
 
 
-
-
-                                ],
-                              ),
-                              //3rd Row
-
-                              sizedBoxHT20,
-                              Row(
-                                children: [
-                                  /****** remove sizedbox********/
-                                  ///shiftLocation
                                   InkWell(
                                     onTap: () {
+                                      value.clearRaisaTicketFormData();
                                       value. selectedAgents.clear();
                                       value. selectedAll = false;
-                                      value.fetchDSRbottle(customer);
-
                                       showDialog(
                                         context: context,
                                         builder: (context) {
-                                          return ShiftCustomer_showDialogue(
-                                            region:value123.selectedCustomerRegion,cusID: value123.selectedCustomerID,                                            );
+                                          return RaiseATicketForCustomer(
+                                            cusId: value123.selectedCustomerID,
+                                          );
                                         },
                                       );
-
                                     },
                                     child: Container(
                                       height: height / 14,
@@ -666,20 +591,17 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                 CircleAvatar(
                                                   radius: 18,
                                                   backgroundColor:
-                                                  blueC6E1.withAlpha(10),
+                                                  orange8000.withAlpha(10),
                                                   child: Center(
                                                     child: Image.asset(
-                                                      "assets/icons/shiftCustomer_Icon.png",
-                                                      scale: 2.5,
+                                                      "assets/icons/raise_a_ticket.png",
+                                                      scale: 5,
                                                     ),
                                                   ),
-                                                  // Center(child: Icon(Icons.local_dining,color: blue66FF,size: 20,)),
-
-                                                  // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
                                                 ),
                                                 sizedBoxWT10,
                                                 Text_Widget(
-                                                  text: "Shift Location",
+                                                  text: "Raise a Ticket",
                                                   fontSize: font12,
                                                   fontweight: wt400,
                                                   color: black0000,
@@ -696,8 +618,15 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  sizedBoxWT25,
-                                  ///otherCall
+
+                                ],
+                              ),
+                              //3rd Row
+
+                              sizedBoxHT20,
+                              Row(
+                                children: [
+                                  /****** remove sizedbox********/
                                   InkWell(
                                     onTap: () {
                                       value. selectedAgents.clear();
@@ -758,8 +687,62 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       ),
                                     ),
                                   ),
+                                  sizedBoxWT25,
 
+                                  InkWell(
+                                    onTap: () {
+                                      value.setSelectedIndex();
+                                      value.cleardata();
 
+                                      callNext(
+                                          const NewConnectionScreen(), context);
+                                    },
+                                    child: Container(
+                                      height: height / 14,
+                                      width: width / 5,
+                                      decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius:
+                                          BorderRadius.circular(30)),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                CircleAvatar(
+                                                  radius: 18,
+                                                  backgroundColor:
+                                                  pink1fF9F.withAlpha(10),
+                                                  child: Center(
+                                                    child: Image.asset(
+                                                      "assets/icons/NewConnection.png",
+                                                      scale: 5,
+                                                    ),
+                                                  ),
+                                                ),
+                                                sizedBoxWT10,
+                                                Text_Widget(
+                                                  text: "New Connection",
+                                                  fontSize: font12,
+                                                  fontweight: wt400,
+                                                  color: black0000,
+                                                ),
+                                              ],
+                                            ),
+                                            const Icon(
+                                              Icons.arrow_forward_ios,
+                                              color: grey4F4F,
+                                              size: 15,
+                                            )
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
 
                                 ],
                               ),
@@ -767,14 +750,19 @@ class ExistingCustomer_Details extends StatelessWidget {
                               //4th Row
                               Row(children: [
                                 sizedBoxWT25,
-                                ///newConnection
                                 InkWell(
                                   onTap: () {
                                     value.setSelectedIndex();
                                     value.cleardata();
+                                    showDialog(
+                                      context: context,
+                                      builder: (BuildContext context) {
 
-                                    callNext(
-                                        const NewConnectionScreen(), context);
+                                        return ServiceRequestForCustomerCare(
+                                          cusID: value123.selectedCustomerID,
+                                        );
+                                      },
+                                    );
                                   },
                                   child: Container(
                                     height: height / 14,
@@ -782,30 +770,30 @@ class ExistingCustomer_Details extends StatelessWidget {
                                     decoration: BoxDecoration(
                                         color: whiteFFFF,
                                         borderRadius:
-                                        BorderRadius.circular(30)),
+                                            BorderRadius.circular(30)),
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 10),
                                       child: Row(
                                         mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Row(
                                             children: [
                                               CircleAvatar(
                                                 radius: 18,
                                                 backgroundColor:
-                                                pink1fF9F.withAlpha(10),
+                                                    pink1fF9F.withAlpha(10),
                                                 child: Center(
                                                   child: Image.asset(
-                                                    "assets/icons/NewConnection.png",
+                                                    "assets/icons/power-service.png",
                                                     scale: 5,
                                                   ),
                                                 ),
                                               ),
                                               sizedBoxWT10,
                                               Text_Widget(
-                                                text: "New Connection",
+                                                text: "Service Request",
                                                 fontSize: font12,
                                                 fontweight: wt400,
                                                 color: black0000,

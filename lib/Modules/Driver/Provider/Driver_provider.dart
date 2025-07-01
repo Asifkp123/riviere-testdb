@@ -6112,47 +6112,6 @@ getSpecialOrders();
     }
   }
 
-  // add Shortege ....................
-  Future<void> getDamageData(String route) async {
-    try {
-      int totalFilledDamage = 0;
-      int totalEmptyDamage = 0;
-
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-
-      QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
-          // .where("ROUTE_NUMBER", arrayContains: currentStaffDetails?.staffRoute)
-          .where("ROUTE_NUMBER", isEqualTo: route)
-          .get();
-
-      for (var doc in querySnapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-
-
-        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-          totalFilledDamage += (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
-        }
-
-        if (data['EMPTY_FIVE_GALLON_BOTTLE'] != null) {
-          totalEmptyDamage += (data['EMPTY_FIVE_GALLON_BOTTLE'] as num).toInt();
-        }
-      }
-
-      int totalDamagedBottles = totalFilledDamage + totalEmptyDamage;
-
-      _totalDamagedCount = totalDamagedBottles;
-
-      notifyListeners();
-    } catch (e) {
-      print("Error fetching damage data $e");
-    }
-  }
-
 
   int _totalDamagedCountHome = 0;
 
@@ -6169,9 +6128,14 @@ getSpecialOrders();
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? routeNumber = prefs.getString('route');
+      String? regionId = prefs.getString('regionId');
+      print("regionid $regionId");
+      print("route $routeNumber");
+
       QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
+          .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", arrayContains: routeNumber)
           .get();
 
@@ -6191,10 +6155,11 @@ getSpecialOrders();
       int totalDamagedBottles = totalFilledDamage + totalEmptyDamage;
 
       _totalDamagedCountHome = totalDamagedBottles;
-
+      print("total damage  $totalDamagedBottles");
       notifyListeners();
     } catch (e) {
       print("Error fetching damage data $e");
+
     }
   }
 
