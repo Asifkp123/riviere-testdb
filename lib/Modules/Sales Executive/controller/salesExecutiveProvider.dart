@@ -636,6 +636,9 @@ clearExtraAgreements(){
             );
 
         }
+        productsList.forEach((element){
+          debugPrint(" productList  category: ${element.productCategory}   productname:${element.productName} ");
+        });
         petBottleList = productsList
             .where((item) => item.productCategory == "Pet Bottles")
             .toList();
@@ -661,6 +664,9 @@ clearExtraAgreements(){
           );
         }).toList();
 
+        existingAccessoriesList.forEach((element){
+          debugPrint("fdgkshdjfgsdgf productList  category: ${element.productCategory}   productname:${element.productName} ");
+        });
         notifyListeners();
       }else{
         petBottleList.clear();
@@ -2148,7 +2154,7 @@ if(fromWhere == "NEW"){
     // await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     filterEnquiriesList.removeWhere((element)=>element.enquiryId==key);
-    salesmanPro.categorySelection("Sales");
+    salesmanPro.categorySelection("Enquiries");
 
     notifyListeners();
   }

@@ -80,6 +80,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                             filled: true,
                             fillColor: whiteFFFF,
                             contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                            hoverColor: Colors.white
                           ),
                         ),
                       ],
@@ -190,6 +191,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                             filled: true,
                             fillColor: whiteFFFF,
                             contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                            hoverColor: Colors.white
                           ),
                         ),
                       ],
@@ -217,7 +219,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
               ),
               sizedBoxHT5,
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   GestureDetector(
                     onTap: () {
@@ -251,6 +253,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                       ),
                     ),
                   ),
+                  sizedBoxWT15,
                   Consumer<CustomerCareWebMainProvider>(
                     builder: (context1, value10, child) {
                       return  value10.addTicketToloader?CircularProgressIndicator(color: Colors.blue,):GestureDetector(

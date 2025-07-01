@@ -488,7 +488,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text_Widget(
-                                    text: "Invoice",
+                                    text: "Tax Invoice",
                                     fontSize: 15,
                                     color: blue3F9D,
                                     fontweight: wt500,
@@ -579,7 +579,8 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
 
                                   // Water Section
                                   (summary.agreementType != "LOST" && summary.agreementType != "CANCEL")
-                                      ? Row(
+                                      ?summary.dsrBottles>0?
+                                  Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text_Widget(
@@ -592,6 +593,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                       ),
                                     ],
                                   )
+                                      : const SizedBox.shrink()
                                       : const SizedBox.shrink(),
 
                                   // Pet Bottles Section
@@ -1014,7 +1016,7 @@ class CompletedSalesDetailsScreenForBuilding extends StatelessWidget {
                     Row(
                       children: [
                         Text_Widget(
-                          text: 'Order Summery ',
+                          text: 'Order Summary ',
                           fontSize: font14,
                           fontweight: wt500,
                         ),

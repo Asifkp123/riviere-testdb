@@ -77,8 +77,8 @@ void showShiftLocationForSMDialog(BuildContext context,) {
                               return GestureDetector(
                                 onTap: () async {
                                   context.read<CustomerCareWebMainProvider>().selectRegion(index);
-                                  List<String> regionRoutes = await context.read<CustomerCareWebMainProvider>()
-                                      .getRoutesByRegionCC(context, region.regionName);
+                                  // List<String> regionRoutes = await context.read<CustomerCareWebMainProvider>()
+                                  //     .getRoutesByRegionCC(context, region.regionName);
 
                                 },
                                 child: Container(

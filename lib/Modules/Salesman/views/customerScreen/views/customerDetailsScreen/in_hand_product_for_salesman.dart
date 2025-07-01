@@ -48,6 +48,7 @@ class InHandProductForSalesman extends StatelessWidget {
                        secondRowData: customerPro.inHandProductData['fiveGallonBottle']['deposit'],
                        secondRowLabel: "Deposit",
                        total: customerPro.inHandProductData['fiveGallonBottle']['total'].toDouble(),
+                       fromWhere: 'Five Gallon Bottle',
                      ),
 
                    sizedBoxHT5,
@@ -60,11 +61,12 @@ class InHandProductForSalesman extends StatelessWidget {
 
                        return ProductDisplayWidget(
                          productName: product['name'],
-                         imageAsset: getProductImage(product['name']),
+                         // imageAsset: getProductImage(product['name']),
+                         imageAsset: product['image'],
                          facilityData: product['facility'],
                          secondRowData: product['sale'],
                          secondRowLabel: "Sale",
-                         total: product['total'].toDouble(),
+                         total: product['total'].toDouble(), fromWhere: 'Product',
                        );
                      }).toList(),
                  ],
@@ -88,6 +90,7 @@ class ProductDisplayWidget extends StatelessWidget {
   final Map<String, dynamic> secondRowData;
   final String secondRowLabel;
   final double total;
+  final String fromWhere;
 
   const ProductDisplayWidget({
     Key? key,
@@ -97,6 +100,7 @@ class ProductDisplayWidget extends StatelessWidget {
     required this.secondRowData,
     required this.secondRowLabel,
     required this.total,
+    required this.fromWhere,
   }) : super(key: key);
 
   Widget buildDataRow(String label, Map<String, dynamic> data) {
@@ -119,6 +123,11 @@ class ProductDisplayWidget extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 height: 22,
+                constraints: const BoxConstraints(
+                  minWidth: 25,
+                  maxWidth: 42,
+                  minHeight: 17,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(5),
@@ -129,7 +138,8 @@ class ProductDisplayWidget extends StatelessWidget {
                 ),
                 child: Center(
                   child: Text_Widget(
-                    text: "${data[key]}",
+                    // text: "${data[key]}",
+                    text: ((data[key]) as num).toInt().toString(),
                     fontSize: 12,
                     color: Colors.black,
                     fontweight: wt400,
@@ -144,18 +154,22 @@ class ProductDisplayWidget extends StatelessWidget {
   }
   Widget buildHeadRow(String label,) {
     return Padding(
-      padding: const EdgeInsets.only(left: 18, top: 5),
+      padding: const EdgeInsets.only(left: 5, top: 10),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const SizedBox(
+           SizedBox(
+            width:fromWhere != 'Five Gallon Bottle'?0: 35,
           ),
           ...['issued', 'return', 'net'].map(
-                (key) => Text_Widget(
-                  text:key,
-                  fontSize: 12,
-                  color: Colors.black,
-                  fontweight: wt400,
+                (key) => Padding(
+                  padding:  EdgeInsets.symmetric(horizontal:key=="return"? 19:0),
+                  child: Text_Widget(
+                    text:key,
+                    fontSize: 12,
+                    color: Colors.black,
+                    fontweight: wt400,
+                  ),
                 ),
           )
         ],
@@ -199,11 +213,12 @@ class ProductDisplayWidget extends StatelessWidget {
                         child: CircleAvatar(
                           backgroundColor: whiteFFFF,
                           radius: 20,
-                          child: imageAsset.isNotEmpty
-                              ? Image.asset(
+                          child: fromWhere=="Product"?
+                          Image.network(imageAsset,width: 22,height: 22,):
+                              Image.asset(
                             imageAsset,
                             scale: 7,
-                          ):null,
+                          ),
                         ),
                       ),
                     ),
@@ -224,14 +239,16 @@ class ProductDisplayWidget extends StatelessWidget {
                       ),
                     ),
 
+
                     // Total Column
+                    if(fromWhere == 'Five Gallon Bottle') // Only show if total is greater than 0
                     Expanded(
                       flex: 1,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Text_Widget(
-                            text: "Total",
+                            text: "Deposit",
                             fontSize: 11,
                             color: black5454,
                             fontweight: wt500,
@@ -264,7 +281,7 @@ class ProductDisplayWidget extends StatelessWidget {
         Positioned(
           left: 23,
           child: Container(
-            height: 35,
+            height: 38,
             width: 150,
             decoration: BoxDecoration(
               color: Colors.white,
@@ -272,8 +289,9 @@ class ProductDisplayWidget extends StatelessWidget {
             ),
             child: Center(
               child: Container(
-                height: 25,
+                // height: 25
                 width: 140,
+                padding: EdgeInsets.all(4),
                 decoration: BoxDecoration(
                   color: blueF3FF,
                   borderRadius: BorderRadius.circular(12),

@@ -92,7 +92,7 @@ dependencies:
   flutter_google_maps_webservices: ^1.1.1
   mobile_scanner: ^6.0.2
   barcode_widget: ^2.0.1
-  qr_code_scanner: ^1.0.1
+#  qr_code_scanner: ^1.0.1
 #  qr_code_scanner: ^0.7.0
   qr_flutter: ^4.0.0
   syncfusion_flutter_datepicker: ^28.2.12

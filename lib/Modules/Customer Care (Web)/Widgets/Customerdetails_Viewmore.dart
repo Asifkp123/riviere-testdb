@@ -85,10 +85,19 @@ print("phoneNumbers");
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text_Widget(
-                            text: value.getCustomerValue("CUSTOMER_NAME", "-"),
-                            fontSize: font14,
-                            fontweight: wt500,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("CUSTOMER_NAME", "-"),
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                              sizedBoxWT5,
+                              buildCopyIcon(
+                                textToCopy: value.getCustomerValue("CUSTOMER_NAME", "-"),
+                                context: context, // required to show SnackBar
+                              ),
+                            ],
                           ),
                           sizedBoxHT5,
                           Row(
@@ -210,11 +219,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: black1111,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("CUSTOMER_STATUS", "-"),
-                            fontSize: font12,
-                            fontweight: wt700,
-                            color: greenCB00,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("CUSTOMER_STATUS", "-"),
+                                fontSize: font12,
+                                fontweight: wt700,
+                                color: greenCB00,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("CUSTOMER_STATUS", "-") != "-")
+                              buildCopyIcon(
+                                textToCopy: value.getCustomerValue("CUSTOMER_STATUS", "-"),
+                                context: context, // required to show SnackBar
+                              ),
+                            ],
                           ),
                           sizedBoxHT20,
                           // Dynamically display all phone numbers
@@ -230,11 +249,21 @@ print("phoneNumbers");
                                   fontweight: wt400,
                                   color: grey9B9B,
                                 ),
-                                Text_Widget(
-                                  text: phone,
-                                  fontSize: font10,
-                                  fontweight: wt400,
-                                  color: black1111,
+                                Row(
+                                  children: [
+                                    Text_Widget(
+                                      text: phone,
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: black1111,
+                                    ),
+                                    sizedBoxWT5,
+                                    if(phone != "-")
+                                    buildCopyIcon(
+                                      textToCopy: phone,
+                                      context: context, // required to show SnackBar
+                                    ),
+                                  ],
                                 ),
                                 sizedBoxHT20,
                               ],
@@ -266,11 +295,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("CUSTOMER_ID", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("CUSTOMER_ID", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("CUSTOMER_ID", "-") != "-")
+                              buildCopyIcon(
+                                textToCopy: value.getCustomerValue("CUSTOMER_ID", "-"),
+                                context: context, // required to show SnackBar
+                              ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -279,11 +318,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("EMAIL_ID", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: blue8ED0,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("EMAIL_ID", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: blue8ED0,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("EMAIL_ID", "-") != "-")
+                              buildCopyIcon(
+                                textToCopy: value.getCustomerValue("EMAIL_ID", "-"),
+                                context: context, // required to show SnackBar
+                              ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -292,11 +341,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("STREET_NAME", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("STREET_NAME", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("STREET_NAME", "-") != "-")
+                              buildCopyIcon(
+                                textToCopy: value.getCustomerValue("STREET_NAME", "-"),
+                                context: context, // required to show SnackBar
+                              ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -305,11 +364,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: "Executive Name",
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: "Executive Name",
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              // if(value.getCustomerValue("STREET_NAME", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: 'Executive Name',
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -318,11 +387,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("BUILDING_NUMBER", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("BUILDING_NUMBER", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("BUILDING_NUMBER", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("BUILDING_NUMBER", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -331,11 +410,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("CURRENT_SUPPLIER", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("CURRENT_SUPPLIER", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("CURRENT_SUPPLIER", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("CURRENT_SUPPLIER", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                         ],
                       ),
@@ -348,11 +437,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-"),
-                            fontSize: font12,
-                            fontweight: wt700,
-                            color: blue8ED0,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-"),
+                                fontSize: font12,
+                                fontweight: wt700,
+                                color: blue8ED0,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -361,11 +460,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("WHATSAPP_NUMBER", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("WHATSAPP_NUMBER", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("WHATSAPP_NUMBER", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("WHATSAPP_NUMBER", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -374,11 +483,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("DELIVERY_DAY", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("DELIVERY_DAY", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("DELIVERY_DAY", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("DELIVERY_DAY", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -387,11 +506,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("REGION", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("REGION", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("REGION", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("REGION", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -400,11 +529,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("MAIN_ROAD", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("MAIN_ROAD", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("MAIN_ROAD", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("MAIN_ROAD", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -413,11 +552,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: "Salesman Name",
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: "Salesman Name",
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              // if(value.getCustomerValue("MAIN_ROAD", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: 'Salesman Name',
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -426,11 +575,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("FLOOR", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("FLOOR", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("FLOOR", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("FLOOR", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -439,11 +598,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("WEEKLY_CONSUMPTION", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("WEEKLY_CONSUMPTION", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("WEEKLY_CONSUMPTION", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("WEEKLY_CONSUMPTION", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                         ],
                       ),
@@ -456,11 +625,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: "${value.getCustomerValue("BOTTLE_PRIZE", "-")} AED",
-                            fontSize: font12,
-                            fontweight: wt700,
-                            color: blue3F9D,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: "${value.getCustomerValue("BOTTLE_PRIZE", "-")} AED",
+                                fontSize: font12,
+                                fontweight: wt700,
+                                color: blue3F9D,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("BOTTLE_PRIZE", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("BOTTLE_PRIZE", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -469,11 +648,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getFormattedDate("ADDED_BY_DATE_MILLIS", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getFormattedDate("ADDED_BY_DATE_MILLIS", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("ADDED_BY_DATE_MILLIS", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("ADDED_BY_DATE_MILLIS", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -482,11 +671,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getFormattedDate("DELIVARY_DATE", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getFormattedDate("DELIVARY_DATE", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("DELIVARY_DATE", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("DELIVARY_DATE", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -495,11 +694,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("BUILDING_LOCATION", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: blue8ED0,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("BUILDING_LOCATION", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: blue8ED0,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("BUILDING_LOCATION", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("BUILDING_LOCATION", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -508,11 +717,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("LAND_MARK", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("LAND_MARK", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("LAND_MARK", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("LAND_MARK", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -521,11 +740,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("BUILDING_NAME", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("BUILDING_NAME", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("BUILDING_NAME", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("BUILDING_NAME", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -534,11 +763,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("ROOM_NUMBER", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("ROOM_NUMBER", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("ROOM_NUMBER", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("ROOM_NUMBER", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -547,11 +786,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("ROUTE_NUMBER", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("ROUTE_NUMBER", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("ROUTE_NUMBER", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("ROUTE_NUMBER", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                         ],
                       ),
@@ -569,11 +818,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("REMARKS", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("REMARKS", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("REMARKS", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("REMARKS", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                         ],
                       ),
@@ -618,11 +877,22 @@ print("phoneNumbers");
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text_Widget(
-                            text: value.getCustomerValue("CUSTOMER_NAME", "-"),
-                            fontSize: font14,
-                            fontweight: wt500,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("CUSTOMER_NAME", "-"),
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("CUSTOMER_NAME", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("CUSTOMER_NAME", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT5,
                           Row(
@@ -744,11 +1014,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: black1111,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("CUSTOMER_STATUS", "-"),
-                            fontSize: font12,
-                            fontweight: wt700,
-                            color: greenCB00,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("CUSTOMER_STATUS", "-"),
+                                fontSize: font12,
+                                fontweight: wt700,
+                                color: greenCB00,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("CUSTOMER_STATUS", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("CUSTOMER_STATUS", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           // Display up to two phone numbers in collapsed view
@@ -764,11 +1044,21 @@ print("phoneNumbers");
                                   fontweight: wt400,
                                   color: grey9B9B,
                                 ),
-                                Text_Widget(
-                                  text: phone,
-                                  fontSize: font10,
-                                  fontweight: wt400,
-                                  color: black1111,
+                                Row(
+                                  children: [
+                                    Text_Widget(
+                                      text: phone,
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: black1111,
+                                    ),
+                                    sizedBoxWT5,
+                                    if(phone != "-")
+                                      buildCopyIcon(
+                                        textToCopy: phone,
+                                        context: context, // required to show SnackBar
+                                      ),
+                                  ],
                                 ),
                                 sizedBoxHT20,
                               ],
@@ -802,11 +1092,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("REGION", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("REGION", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("REGION", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("REGION", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -815,11 +1115,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("BUILDING_LOCATION", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: blue8ED0,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("BUILDING_LOCATION", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: blue8ED0,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("BUILDING_LOCATION", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("BUILDING_LOCATION", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -828,11 +1138,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("LAND_MARK", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("LAND_MARK", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("LAND_MARK", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("LAND_MARK", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -841,11 +1161,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("FLOOR", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("FLOOR", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("FLOOR", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("FLOOR", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                         ],
@@ -859,11 +1189,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-"),
-                            fontSize: font12,
-                            fontweight: wt700,
-                            color: blue8ED0,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-"),
+                                fontSize: font12,
+                                fontweight: wt700,
+                                color: blue8ED0,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -872,11 +1212,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("ROUTE_NUMBER", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("ROUTE_NUMBER", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("ROUTE_NUMBER", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("ROUTE_NUMBER", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -885,11 +1235,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("STREET_NAME", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("STREET_NAME", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("STREET_NAME", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("STREET_NAME", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -898,11 +1258,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("BUILDING_NAME", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("BUILDING_NAME", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("BUILDING_NAME", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("BUILDING_NAME", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -911,11 +1281,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("ROOM_NUMBER", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("ROOM_NUMBER", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("ROOM_NUMBER", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("ROOM_NUMBER", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT45,
                         ],
@@ -929,11 +1309,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: "${value.getCustomerValue("CUSTOMER_PRICE", "-")} AED",
-                            fontSize: font12,
-                            fontweight: wt700,
-                            color: blue3F9D,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: "${value.getCustomerValue("CUSTOMER_PRICE", "-")} AED",
+                                fontSize: font12,
+                                fontweight: wt700,
+                                color: blue3F9D,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("CUSTOMER_PRICE", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("CUSTOMER_PRICE", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -942,11 +1332,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("WHATSAPP_NUMBER", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("WHATSAPP_NUMBER", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("WHATSAPP_NUMBER", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("WHATSAPP_NUMBER", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -955,11 +1355,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("DELIVERY_DAY", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("DELIVERY_DAY", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("DELIVERY_DAY", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("DELIVERY_DAY", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -968,11 +1378,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("MAIN_ROAD", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("MAIN_ROAD", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("MAIN_ROAD", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("MAIN_ROAD", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT20,
                           Text_Widget(
@@ -981,11 +1401,21 @@ print("phoneNumbers");
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
-                          Text_Widget(
-                            text: value.getCustomerValue("BUILDING_NUMBER", "-"),
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: value.getCustomerValue("BUILDING_NUMBER", "-"),
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT5,
+                              if(value.getCustomerValue("BUILDING_NUMBER", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("BUILDING_NUMBER", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
+                            ],
                           ),
                           sizedBoxHT45,
                         ],
