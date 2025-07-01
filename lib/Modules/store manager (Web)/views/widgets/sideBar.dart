@@ -253,31 +253,38 @@ class ProfileDialog extends StatelessWidget {
           const SizedBox(height: 24),
 
           // Logout button
-          SizedBox(
-            width: 200,
-            child: ElevatedButton(
-              onPressed: ()async {
-                _handleLogout(context);
-                final prefs = await SharedPreferences.getInstance();
-               await prefs.clear();
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: Colors.red,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  side: const BorderSide(color: Colors.red),
+          Consumer<AuthProviderForStoreManager>(
+            builder: (context1,value1,child) {
+              return SizedBox(
+                width: 200,
+                child: ElevatedButton(
+                  onPressed: ()async {
+                    _handleLogout(context);
+                    final prefs = await SharedPreferences.getInstance();
+                   await prefs.clear();
+                   value1.mobileController.clear();
+                   value1.otpController.clear();
+
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: Colors.red,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                      side: const BorderSide(color: Colors.red),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                  child: const Text(
+                    'Log Out',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 12),
-              ),
-              child: const Text(
-                'Log Out',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
+              );
+            }
           ),
 
           const SizedBox(height: 16),

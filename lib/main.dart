@@ -465,20 +465,21 @@ class MyApp extends StatelessWidget {
 
             //storeoperator
             //salesexecutive
+            //salesman
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
-            // home: SplashScreenForSalesMan(),
+            home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: SplashScreenForSalesManager(),
             // home: LoopScreen(),
             // home: SplashScreenForAdmin(),
-            home:  const SplashScreen(),
+            // home:  const SplashScreen(),
             // home: LoginScreenForCustomerCare(),
             // home:SplashScreenForStoreOperator(),
             //  home: SplashScreenForAdmin(),
             // home: SplashScreenForDriver(),
-            //    home: SplashScreenForStoreManager(),
+            // home: SplashScreenForStoreManager(),
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
             // home: LoginScreenForCashier(),
             // home: LoopScreen(),

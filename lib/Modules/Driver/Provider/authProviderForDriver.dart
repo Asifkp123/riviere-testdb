@@ -596,7 +596,7 @@ class AuthProviderForDriver with ChangeNotifier {
       SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
       DriverProvider driverProvider=Provider.of<DriverProvider>(context,listen: false);
 print("jcnjnusuvbsuhvbshub ");
-      driverProvider.getDamageData(driverRouteNumber);
+      driverProvider.getDamageDataHome();
         driverProvider.loadSalesExecutives(driverRouteId);
         driverProvider. fetchNotifications();
         driverProvider. fetchDriverStatus(driverRouteId);
@@ -612,13 +612,19 @@ print("jcnjnusuvbsuhvbshub ");
 
       if (loginSuccess) {
         if(fromWhere=="SALESMAN"){
-          callNextReplacement(NavBarScreen_Driver(
+          if (context.mounted) Navigator.of(context).pop();
+          callNext(NavBarScreen_Driver(
             userPhone: driverPhone,
             userId: driverId,
             userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion, userDesignation: staffDesignation, userRouteId:staffRouteId.first ,
           ), context);
+
+          print("entered to driver from salesman");
+
+
         }else{
-          callNext(NavBarScreen_Driver(
+
+          pushAndRemoveUntil(NavBarScreen_Driver(
             userPhone: driverPhone,
             userId: driverId,
             userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion, userDesignation: staffDesignation, userRouteId: staffRouteId.first ,

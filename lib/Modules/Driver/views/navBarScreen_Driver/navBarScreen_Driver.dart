@@ -46,6 +46,7 @@ class NavBarScreen_Driver extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     print("userid $userId");
+
     final List<Widget> _pages = [
       HomeScreen_Driver(
         userName: userName,
@@ -73,8 +74,10 @@ class NavBarScreen_Driver extends StatelessWidget {
       return WillPopScope(
           onWillPop: () async {
             final smData = await salesManPro.fetchSMSharedPrefs();
+            print("uuuuuuuuuuuu : ${smData['SM_userId']}");
             if(smData['SM_userId']!=null){
               salesManPro.switchToSalesman();
+              print("entered to :");
               return true;
             }else{
               return showExitPopup(context);
@@ -83,16 +86,6 @@ class NavBarScreen_Driver extends StatelessWidget {
       },
 
         child: Scaffold(
-          // appBar: DriverAppbar_WidgetNew(
-          //   addedById: userId,
-          //   addedByName:userName,
-          //   addedByPhone: userPhone,
-          //   title: driverProvider.currentStaffDetails?.staffName ?? "User Name",
-          //   subtitle: driverProvider.currentStaffDetails?.staffRoute.first ??
-          //       "Route",
-          //   height: 66,
-          // ),
-
           appBar: AppBar(
             scrolledUnderElevation: 0,
             backgroundColor: Colors.white,
@@ -263,49 +256,65 @@ class NavBarScreen_Driver extends StatelessWidget {
                   )),
 
 
-              Consumer2<AuthProviderForSalesMan, SalesManProvider>(
-                builder: (context88, salesManAuthPro, salesManPro, child) {
-                  return FutureBuilder<String?>(
-                    future: salesManPro.salesmanSection(),
-                    builder: (context88, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Text('');
-                      } else if (snapshot.hasData) {
-                        return FutureBuilder<Map<String, dynamic>>(
-                          future: salesManPro.fetchSMSharedPrefs(),
-                          builder: (context, smSnapshot) {
-                            if (smSnapshot.connectionState == ConnectionState.waiting) {
-                              return const Text('');
-                            } else if (smSnapshot.hasData &&
-                                smSnapshot.data?["SM_phoneNumber"] != null) {
-                              return IconButton(
-                                onPressed: () async {
-                                  final smData = smSnapshot.data!;
-                                  salesManAuthPro.userAuthorizedForSalesMan(
-                                    smData["SM_phoneNumber"],
-                                    context,
-                                  );
-                                },
-                                icon: const Icon(
-                                  Icons.manage_accounts_rounded,
-                                  color: blue3F9D,
-                                  size: 28,
-                                ),
-                              );
-                            } else {
-                              return const Text('');
-                            }
+        Consumer2<AuthProviderForSalesMan, SalesManProvider>(
+          builder: (context15, salesManAuthPro, salesManPro, child) {
+            return FutureBuilder(
+              future: Future.wait([
+                salesManPro.salesmanSection(),
+                salesManPro.fetchSMSharedPrefs(),
+              ]),
+              builder: (context, snapshot) {
+               if (snapshot.hasData) {
+
+                  final section = snapshot.data![0] as String?;
+                  final prefs = snapshot.data![1] as Map<String, dynamic>;
+                  final phone = prefs["SM_phoneNumber"];
+
+                  if (phone != null) {
+                    return IconButton(
+
+                      onPressed: () async {
+                        // Show loader
+                        showDialog(
+                          context: context,
+                          barrierDismissible: false,
+                          builder: (BuildContext context) {
+                            return Center(
+                              child: Image.asset('assets/loading.gif'),
+                            );
                           },
                         );
-                      } else {
-                        return const Text('');
-                      }
-                    },
-                  );
-                },
-              ),
 
-            ],
+                        try {
+                          await salesManAuthPro.userAuthorizedForSalesMan(phone, context);
+
+                        } catch (e) {
+                          print("Error: $e");
+                          if (context.mounted) Navigator.of(context).pop();
+                        }
+                      },
+                      // onPressed: () {
+                      //
+                      //   salesManAuthPro.userAuthorizedForSalesMan(phone, context);
+                      // },
+                      icon: Image.asset(
+                        "assets/icons/account-setting.png",
+                        color: blue3F9D,
+                        scale: 3.5,
+                      ),
+                    );
+                  }
+                }
+                return const SizedBox.shrink();
+              },
+            );
+          },
+        ),
+
+
+
+
+        ],
           ),
           body: _pages[driverProvider.selectedIndex],
           bottomNavigationBar: Consumer2<ServiceAgreementProviderForSalesMan,DriverProvider>(

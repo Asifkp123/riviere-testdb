@@ -3634,6 +3634,7 @@ getSpecialOrders();
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('APPROVED_USER_TYPE', isEqualTo: "Driver")
+          .orderBy('ADDED_DATE', descending: true)
           .get();
 
       // print("Approved stock transfers query returned ${allApprovedSnapshot.docs.length} documents");
@@ -6014,9 +6015,13 @@ getSpecialOrders();
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
+
+
+      await decrementDamageStock(filledFiveGallonCount, emptyFiveGallonCount);
+
       await getDamageDataHome();
+      await fetchDriverStatus(currentStaffDetails?.staffRouteId as String);
       print("Before fetch: $_totalDamagedCount");
-      // await getDamageData(currentStaffDetails!.staffRoute.first);
       print("After fetch: $_totalDamagedCount");
 
       loadingFiveGallonBottleController.clear();
@@ -6025,46 +6030,85 @@ getSpecialOrders();
       notifyListeners();
     }
   }
-
-
-  // add Shortege ....................
-  Future<void> getDamageData(String route) async {
+  Future<void> decrementDamageStock(int filledCount, int emptyCount) async {
     try {
-      int totalFilledDamage = 0;
-      int totalEmptyDamage = 0;
 
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      String routeNumber = currentStaffDetails?.staffRoute?.first ?? "";
+      String regionId = currentStaffDetails?.staffRegionId ?? "";
 
-
-      QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
-          // .where("ROUTE_NUMBER", arrayContains: currentStaffDetails?.staffRoute)
-          .where("ROUTE_NUMBER", isEqualTo: route)
-          .get();
-
-      for (var doc in querySnapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-
-
-        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-          totalFilledDamage += (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
-        }
-
-        if (data['EMPTY_FIVE_GALLON_BOTTLE'] != null) {
-          totalEmptyDamage += (data['EMPTY_FIVE_GALLON_BOTTLE'] as num).toInt();
-        }
+      if (routeNumber.isEmpty || regionId.isEmpty) {
+        print("Route number or region ID is empty");
+        return;
       }
 
-      int totalDamagedBottles = totalFilledDamage + totalEmptyDamage;
+      QuerySnapshot routeStock = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .where("TYPE", isEqualTo: "Route")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TYPE_NAME", isEqualTo: routeNumber)
+          .get();
 
-      _totalDamagedCount = totalDamagedBottles;
+      if (routeStock.docs.isNotEmpty) {
+        String stockDocId = routeStock.docs.first.id;
 
-      notifyListeners();
+        int totalDamageCount = filledCount + emptyCount;
+
+        List<Future<void>> batchOperations = [];
+        if (totalDamageCount > 0) {
+          batchOperations.add(
+              FirebaseFirestore.instance
+                  .collection("STOCKS")
+                  .doc(stockDocId)
+                  .update({
+                "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-totalDamageCount),
+                "LAST_UPDATED": Timestamp.now()
+              })
+          );
+        }
+
+        if (totalDamageCount > 0) {
+          batchOperations.add(decrementProductStock(
+              stockDocId,
+              ProductConstants.FILLED_FIVE_GALLON_NAME,
+              ProductConstants.FIVE_GALLON_CATEGORY,
+              totalDamageCount,
+              "Filled bottles"
+          ));
+        }
+        await Future.wait(batchOperations);
+
+        print("Damage stock decremented successfully - Total Damage Count: $totalDamageCount from FILLED bottles");
+
+      } else {
+        print("Route stock document not found for route $routeNumber");
+      }
     } catch (e) {
-      print("Error fetching damage data $e");
+      print("Error decrementing damage stock: $e");
+    }
+  }
+
+  Future<void> decrementProductStock(String stockDocId, String productName, String productCategory, int decrementCount, String productType) async {
+    try {
+      String? productId = await getProductId(stockDocId, productName, productCategory);
+
+      if (productId != null) {
+        QuerySnapshot productQuery = await FirebaseFirestore.instance
+            .collection("STOCKS")
+            .doc(stockDocId)
+            .collection("PRODUCTS")
+            .where("PRODUCT_ID", isEqualTo: productId)
+            .get();
+
+        if (productQuery.docs.isNotEmpty) {
+          await productQuery.docs.first.reference.update({
+            "STOCK": FieldValue.increment(-decrementCount),
+            "LAST_UPDATE": Timestamp.now()
+          });
+          print("Damage - $productType subcollection decremented by $decrementCount");
+        }
+      }
+    } catch (e) {
+      print("Damage product stock decrement error for $productType: $e");
     }
   }
 
@@ -6084,9 +6128,14 @@ getSpecialOrders();
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? routeNumber = prefs.getString('route');
+      String? regionId = prefs.getString('regionId');
+      print("regionid $regionId");
+      print("route $routeNumber");
+
       QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
+          .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", arrayContains: routeNumber)
           .get();
 
@@ -6106,10 +6155,11 @@ getSpecialOrders();
       int totalDamagedBottles = totalFilledDamage + totalEmptyDamage;
 
       _totalDamagedCountHome = totalDamagedBottles;
-
+      print("total damage  $totalDamagedBottles");
       notifyListeners();
     } catch (e) {
       print("Error fetching damage data $e");
+
     }
   }
 

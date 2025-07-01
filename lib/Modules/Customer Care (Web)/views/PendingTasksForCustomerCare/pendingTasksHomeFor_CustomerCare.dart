@@ -1844,23 +1844,24 @@ class _IconDropDownState extends State<IconDropDown> {
               });
             }
           },
-          selectedItemBuilder: (BuildContext context) {
-            print("item selected");
-            return tabOptions.map((item) {
-              return Container(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  item['label'],
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    color: Colors.black,
-                    fontWeight: FontWeight.w400,
-                    fontSize: 14,
-                  ),
-                ),
-              );
-            }).toList();
-          },
+          // selectedItemBuilder: (BuildContext context) {
+          //
+          //   return tabOptions.map((item) {
+          //     print("item selected vvvvvvvvvvvv ${item['label']}");
+          //     return Container(
+          //       alignment: Alignment.centerLeft,
+          //       child: Text(
+          //         item['label'],
+          //         style: const TextStyle(
+          //           fontFamily: 'Poppins',
+          //           color: Colors.black,
+          //           fontWeight: FontWeight.w400,
+          //           fontSize: 14,
+          //         ),
+          //       ),
+          //     );
+          //   }).toList();
+          // },
         ),
       ),
     );

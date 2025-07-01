@@ -1818,8 +1818,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-            .where(
-            "ADDED_BY_TYPE", whereIn: ["Store Manager", "Store Operator"])
+            .where("ADDED_BY_TYPE", whereIn: ["Store Manager", "Store Operator"])
+            .orderBy('ADDED_DATE', descending: true)
             .get();
 
         print("Fetched ${snapshot.docs.length} documents from Firebase");
@@ -1931,8 +1931,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-            .where(
-            "ADDED_BY_TYPE", whereIn: ["Store Manager", "Store Operator"])
+            .orderBy('ADDED_DATE', descending: true)
+            .where("ADDED_BY_TYPE", whereIn: ["Store Manager", "Store Operator"])
             .get();
 
         print("Fetched ${snapshot.docs.length} documents from Firebase");
@@ -2853,6 +2853,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where("TRANSFER_STATUS", isEqualTo: "Pending")
           .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
           .where("TYPE", isEqualTo: "wareHouse")
+          .orderBy('ADDED_DATE', descending: true)
           .snapshots()
           .listen((QuerySnapshot snapshot) {
         try {
@@ -2980,6 +2981,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .collection('STOCK_TRANSFER')
           .where("TRANSFER_STATUS", isEqualTo: "Approved")
           .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
+          .orderBy('ADDED_DATE', descending: true)
           .get();
 
 
@@ -3726,7 +3728,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      print("Final sales executives list: $salesExecutiveNames");
+      // print("Final sales executives list: $salesExecutiveNames");
     } catch (e) {
       print("Error fetching sales executives: $e");
     } finally {
@@ -8303,6 +8305,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     totalEmptyCountt = 0;
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
+    print("regionId"+staffRegionId!);
     if (executivId.isEmpty) {
       print("Error: executive empty");
       return false;
@@ -8330,7 +8333,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       print("executive found: ${(correctDriverDoc.data() as Map<String, dynamic>)['TYPE_NAME']}");
 
-      print("Products fetch ...");
+      print("Products fetch ..."+correctDriverDoc.id);
 
       QuerySnapshot productsSnapshot = await FirebaseFirestore.instance
           .collection("STOCKS")

@@ -60,7 +60,7 @@ class InvoicePdfExport {
                         crossAxisAlignment: pw.CrossAxisAlignment.start,
                         children: [
                           pw.Text(
-                            "Invoice",
+                            "Tax Invoice",
                             style: pw.TextStyle(
                               fontSize: 14,
                               color: PdfColors.black,
@@ -321,6 +321,18 @@ class InvoicePdfExport {
       ]);
     }
 
+    // for (var item in salesmanPro.couponsDataList.where((item) => item.isSelected)) {
+    //
+    //   tableData.add([
+    //     item.couponName,
+    //     // item.plans,
+    //     "Sale",
+    //     item.couponPrice.toStringAsFixed(2),
+    //    '1',
+    //     item.couponPrice.toStringAsFixed(2),
+    //   ]);
+    //
+    // }
 
     // Create the table
     return pw.Table.fromTextArray(
@@ -2248,7 +2260,7 @@ class ServiceAgreementsPdfExportInDb {
                         crossAxisAlignment: pw.CrossAxisAlignment.start,
                         children: [
                           pw.Text(
-                            "Invoice",
+                            "Tax Invoice",
                             style: pw.TextStyle(
                               fontSize: 14,
                               color: PdfColors.black,

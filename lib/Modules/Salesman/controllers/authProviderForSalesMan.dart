@@ -209,7 +209,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
   String staffEmployeeId="";
   String staffDesignation="";
   Future<void> userAuthorizedForSalesMan(String? phoneNumber, BuildContext context) async {
-    print("salesman phone "+phoneNumber!);
+    print("salesman phone ${phoneNumber!}");
      staffId="";
      staffName="";
      staffPhone= "";
@@ -229,9 +229,10 @@ class AuthProviderForSalesMan with ChangeNotifier {
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
         .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
+        .where("STATUS", isEqualTo: "ACTIVE")
         .get();
     if (staffSnapshot.docs.isNotEmpty) {
-      debugPrint("exist data "+phoneNumber);
+      debugPrint("exist data $phoneNumber");
       Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
 
       prefs.setString('phoneNumber', phoneNumber);
@@ -303,7 +304,8 @@ class AuthProviderForSalesMan with ChangeNotifier {
           salesManProvider.fetchBuildingsFloorsWise(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsRoomsWise(staffRegionId,staffRoute);
       salesManRequestProvider.fetchPendingServiceRequests(staffRoute);
-          callNextReplacement(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,
+
+      pushAndRemoveUntil(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,
             userDesignation: staffDesignation, routeId: staffRouteId.first,), context);
         //   break;
         // default:
@@ -423,6 +425,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
           ),
         );
           callNextReplacement(OtpVerificationScreenSalesMan(phone: mobileNumber,), context);
+        dismissLoginBool();
       } else {
         throw Exception('HTTP Error: ${response.statusCode}');
       }
@@ -511,6 +514,11 @@ class AuthProviderForSalesMan with ChangeNotifier {
         ),
       );
     }
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  dismissLoginBool(){
     _isLoading = false;
     notifyListeners();
   }

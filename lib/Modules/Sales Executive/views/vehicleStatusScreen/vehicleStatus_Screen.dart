@@ -18,18 +18,18 @@ import '../../controller/salesExecutiveProvider.dart';
 class VehicleStatusScreen extends StatelessWidget {
   String userId,region,regionId;
   VehicleStatusScreen({super.key,required this.userId,required this.region,required this.regionId});
-  List<String> PetBottlesImages = [
-    "assets/petBottles/petBottle.png",
-    "assets/petBottles/petBottle.png",
-    "assets/petBottles/petBottle.png",
-    "assets/petBottles/petBottle.png",
-  ];
-  List<String> petbottlesName = [
-    "220 ml x 1 Carton",
-    "330 ml x 24 Pcs",
-    "500 ml x 24 Pcs",
-    "1.5 Ltr x 12 Pcs",
-  ];
+  // List<String> PetBottlesImages = [
+  //   "assets/petBottles/petBottle.png",
+  //   "assets/petBottles/petBottle.png",
+  //   "assets/petBottles/petBottle.png",
+  //   "assets/petBottles/petBottle.png",
+  // ];
+  // List<String> petbottlesName = [
+  //   "220 ml x 1 Carton",
+  //   "330 ml x 24 Pcs",
+  //   "500 ml x 24 Pcs",
+  //   "1.5 Ltr x 12 Pcs",
+  // ];
   List<double> scales = [
     3,
     2.6,
@@ -332,10 +332,7 @@ class VehicleStatusScreen extends StatelessWidget {
                                         ],
                                         color: whiteFFFF,
                                       ),
-                                      child:
-                                      Image.asset('assets/petBottles/petBottle.png',scale: 3,
-                                          // scale: scales[index]
-                                      ),
+                                        child:Image.network(petBottle.productImage)
                                     ),
                                     Text_Widget(
                                       text: petBottle.name,
@@ -357,7 +354,7 @@ class VehicleStatusScreen extends StatelessWidget {
                             fontSize: font14,
                             fontweight: wt600,
                           ),
-                          SizedBox(
+                          const SizedBox(
                             height: 13,
                           ),
                           ListView.builder(
@@ -369,7 +366,7 @@ class VehicleStatusScreen extends StatelessWidget {
                               return Container(
                                 padding: const EdgeInsets.symmetric(
                                     vertical: 10, horizontal: 10),
-                                margin: EdgeInsets.symmetric(
+                                margin: const EdgeInsets.symmetric(
                                     horizontal: 3, vertical: 8),
                                 width: width / 1.1,
                                 decoration: BoxDecoration(
@@ -394,10 +391,7 @@ class VehicleStatusScreen extends StatelessWidget {
                                         ],
                                         color: whiteFFFF,
                                       ),
-                                      child: Image(
-                                        image:
-                                        AssetImage("assets/petBottles/petBottle.png",),
-                                      ),
+                                        child:Image.network(accessory.productImage)
                                     ),
                                     Text_Widget(
                                       text: accessory.name,
@@ -422,11 +416,11 @@ class VehicleStatusScreen extends StatelessWidget {
                             fontSize: font14,
                             fontweight: wt600,
                           ),
-                          SizedBox(
+                          const SizedBox(
                             height: 13,
                           ),
                           ListView.builder(
-                            physics: NeverScrollableScrollPhysics(),
+                            physics: const NeverScrollableScrollPhysics(),
                             itemCount: salesExPro.driverCurrentStatus!.others.length,
                             shrinkWrap: true,
                             itemBuilder: (BuildContext context, int index) {
@@ -434,7 +428,7 @@ class VehicleStatusScreen extends StatelessWidget {
                               return Container(
                                 padding: const EdgeInsets.symmetric(
                                     vertical: 10, horizontal: 10),
-                                margin: EdgeInsets.symmetric(
+                                margin: const EdgeInsets.symmetric(
                                     horizontal: 3, vertical: 8),
                                 width: width / 1.1,
                                 decoration: BoxDecoration(
@@ -459,10 +453,7 @@ class VehicleStatusScreen extends StatelessWidget {
                                         ],
                                         color: whiteFFFF,
                                       ),
-                                      child: Image(
-                                        image:
-                                        AssetImage("assets/petBottles/petBottle.png",),
-                                      ),
+                                        child:Image.network(otherItem.productImage)
                                     ),
                                     Text_Widget(
                                       text: otherItem.name,

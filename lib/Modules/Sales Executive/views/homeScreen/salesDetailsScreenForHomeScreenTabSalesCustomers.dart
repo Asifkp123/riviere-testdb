@@ -618,7 +618,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
-                              text: "Invoice",
+                              text: "Tax Invoice",
                               fontSize: 15,
                               color: blue3F9D,
                               fontweight: wt500,
@@ -685,6 +685,17 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                               'amount': amount.toString(),
                                             });
                                           }
+                                        });
+                                      }
+                                      if (customerData.coupons.isNotEmpty) {
+                                        customerData.coupons.forEach((key, value) {
+                                          items.add({
+                                            'name': value.name,
+                                            'type': 'Sale',
+                                            'quantity':1,
+                                            'rate': value.price?.toString() ?? '0.00',
+                                            'amount': value.price.toString(),
+                                          });
                                         });
                                       }
 
@@ -891,7 +902,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text_Widget(
-                                      text: "${item.staffName}",
+                                      text: "${item.name}",
                                       fontSize: font14,
                                     ),
                                     Text_Widget(
