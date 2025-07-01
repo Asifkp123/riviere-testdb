@@ -8,6 +8,7 @@ import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/PhoneOrderScreen2.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/advancedCreatePhoneOrderScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../Driver/Provider/authProviderForDriver.dart';
@@ -89,17 +90,20 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                       Consumer3<SalesManProvider,AuthProviderForSalesMan,AuthProviderForDriver>(
                         builder: (context12,salesManPro,authPro,authProDriver,child) {
                           return FloatingActionButton(
-                            onPressed: () {
+                            onPressed: () async {
 
-                              String regionId="";
-                              if(fromWhere!="DRIVER"){
-                                regionId=authPro.staffRegionId;
-                              }else{
-                                regionId=authProDriver.driverRegionId;
-                              }
+                              final prefs = await SharedPreferences.getInstance();
+                              String? regionId =  prefs.getString('regionId');
+
+                              // String regionId="";
+                              // if(fromWhere!="DRIVER"){
+                              //   regionId=authPro.staffRegionId;
+                              // }else{
+                              //   regionId=authProDriver.driverRegionId;
+                              // }
                               print("staffRegionId: ${regionId}");
                               if(salesManPro.searchController.text.isNotEmpty){
-                                salesManPro.searchPhoneOrCustomerIdForDetails(userRouteNumber,regionId,salesManPro.searchController.text).then((customerDetailsModel) {
+                                salesManPro.searchPhoneOrCustomerIdForDetails(userRouteNumber,regionId!,salesManPro.searchController.text).then((customerDetailsModel) {
                                   if (customerDetailsModel != null) {
                                     print("jheiuweijkds");
                                     callNextReplacement(PhoneOrderScreen2(customerType:customerDetailsModel.customerId, customerData: customerDetailsModel ,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, fromWhere: fromWhere, userDesignation: userDesignation,), context);
