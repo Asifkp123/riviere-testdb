@@ -6020,6 +6020,7 @@ getSpecialOrders();
       await decrementDamageStock(filledFiveGallonCount, emptyFiveGallonCount);
 
       await getDamageDataHome();
+      await fetchDriverStatus(currentStaffDetails?.staffRouteId as String);
       print("Before fetch: $_totalDamagedCount");
       print("After fetch: $_totalDamagedCount");
 
