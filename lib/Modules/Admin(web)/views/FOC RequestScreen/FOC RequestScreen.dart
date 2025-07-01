@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/FOC%20RequestScreen/ApprovedFOCRequestsScreen.dart';
@@ -11,7 +13,11 @@ import 'package:riviere/Modules/Admin(web)/views/FOC%20RequestScreen/pendingFOCR
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class FOCRequestScreen extends StatelessWidget {
-  FOCRequestScreen({super.key});
+  String addedBy;
+  String addedByid;
+  String addedBynum;
+
+  FOCRequestScreen({super.key,required this.addedBy,required this.addedByid,required this.addedBynum});
   List<String> generateRoutes() {
     return List.generate(
       55,
@@ -33,6 +39,8 @@ class FOCRequestScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    final provider2 = Provider.of<AdminProvider>(context);
+
 
     final dateProvider = Provider.of<AdminProviderTwo>(context);
     int totalCustomers = customerNames.length;
@@ -112,108 +120,104 @@ class FOCRequestScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   FilterButtons(),
-                  Row(
-                    children: [
-                      InkWell(
-                        onTap: () {
-                          dateProvider.selectFromDate(context);
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 15),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            color:
-                                Colors.white, // Replace with your actual color
-                            border: Border.all(
-                                color: Colors
-                                    .grey), // Replace with your actual color
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                dateProvider.formattedSelectedFromDate,
-                                style: TextStyle(
-                                  fontSize: 15,
-                                ),
-                                overflow: TextOverflow.ellipsis,
+                  Consumer<AdminProvider>(
+                    builder: (context, val, child) {
+                      return Row(
+                        children: [
+                          // FROM Date Picker
+                          InkWell(
+                            onTap: () {
+                              val.selectFromDateFOC(context); // <-- Use From Date Picker
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 15),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(30),
+                                color: Colors.white,
+                                border: Border.all(color: Colors.grey),
                               ),
-                              SizedBox(width: 5),
-                              Icon(
-                                Icons.calendar_month,
-                                color: grey5454,
-                                size: 24,
+                              child: Row(
+                                children: [
+                                  Text(
+                                    val.fromFOCDate != null
+                                        ? DateFormat('dd/MM/yyyy').format(val.fromFOCDate!)
+                                        : 'From Date',
+                                    style: const TextStyle(fontSize: 15),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Icon(Icons.calendar_month, color: grey5454, size: 24),
+                                ],
                               ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT10,
-                      InkWell(
-                        onTap: () {
-                          dateProvider.selectToDate(context);
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 12,
-                            horizontal: 15,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            color:
-                                Colors.white, // Replace with your actual color
-                            border: Border.all(
-                                color: Colors
-                                    .grey), // Replace with your actual color
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                dateProvider.formattedSelectedToDate,
-                                style: TextStyle(
-                                  fontSize: 15,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              SizedBox(width: 5),
-                              Icon(
-                                Icons.calendar_month,
-                                color: grey5454,
-                                size: 24,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT10,
-                      Container(
-                        padding:
-                            EdgeInsets.symmetric(vertical: 12, horizontal: 30),
-                        decoration: BoxDecoration(
-                            color: blue3F9D,
-                            borderRadius: BorderRadius.circular(27)),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              'assets/icons/excel.png',
-                              scale: 4,
-                              color: whiteFFFF,
                             ),
-                            sizedBoxWT5,
-                            Text_Widget(
-                              text: 'Download',
-                              fontSize: 15,
-                              fontweight: FontWeight.w500,
-                              color: whiteF4F4,
-                            )
-                          ],
-                        ),
-                      ),
-                    ],
+                          ),
+                          sizedBoxWT10,
+
+                          // TO Date Picker
+                          InkWell(
+                            onTap: () {
+                              val.selectToDateFOC(context); // <-- Use To Date Picker
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 15),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(30),
+                                color: Colors.white,
+                                border: Border.all(color: Colors.grey),
+                              ),
+                              child: Row(
+                                children: [
+                              Text(
+                              val.toFOCDate != null
+                              ? DateFormat('dd/MM/yyyy').format(val.toFOCDate!)
+                                  : 'To Date',
+
+                                    style: const TextStyle(fontSize: 15),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Icon(Icons.calendar_month, color: grey5454, size: 24),
+                                ],
+                              ),
+                            ),
+                          ),
+                          sizedBoxWT10,
+
+                          // Download Button
+                          InkWell(
+
+                              onTap: () {
+                                print("Fddddddddddddd");
+                                provider.selectedCategory == 'Pending'
+                                    ? provider2.downloadFilteredPendingFOCAsExcel()
+                                    : provider2.downloadFilteredApprovedFOCAsExcel();
+                              },
+
+
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 30),
+                              decoration: BoxDecoration(
+                                  color: blue3F9D, borderRadius: BorderRadius.circular(27)),
+                              child: Row(
+                                children: [
+                                  Image.asset('assets/icons/excel.png',
+                                      scale: 4, color: whiteFFFF),
+                                  sizedBoxWT5,
+                                  Text_Widget(
+                                    text: 'Download',
+                                    fontSize: 15,
+                                    fontweight: FontWeight.w500,
+                                    color: whiteF4F4,
+                                  )
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
+
                 ],
               ),
             ),
@@ -242,7 +246,8 @@ class FOCRequestScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 16),
                   if (provider.selectedCategory == 'Pending')
-                    Pendingfocrequestscreen()
+
+                    Pendingfocrequestscreen(addedByName: addedBy,addedbyid: addedByid,addedByphone: addedBynum,)
                   else
                     Approvedfocrequestsscreen(),
                 ],
@@ -302,6 +307,8 @@ class FilterButtons extends StatelessWidget {
   Widget build(BuildContext context) {
     final filterProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
+    final provider =
+    Provider.of<AdminProvider>(context);
     return Row(
       children: categories.map((category) {
         return Padding(
@@ -309,6 +316,7 @@ class FilterButtons extends StatelessWidget {
           child: GestureDetector(
             onTap: () {
               filterProvider.setSelectedCategory(category);
+              provider.setSelectedCategoryfordate(category);
             },
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
@@ -344,7 +352,9 @@ class FilterButtons extends StatelessWidget {
                                 vertical: 3, horizontal: 8),
                             child: Center(
                               child: Text(
-                                filterProvider.customersCount.toString(),
+                                filterProvider.selectedCategory =="Pending"?
+                                provider.filteradminPendingFocDetailsList.length.toString():
+                                provider.filteradminApprovedFocDetailsList.length.toString(),
                                 style: TextStyle(
                                     color: Colors.white, fontSize: 10),
                               ),
