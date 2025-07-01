@@ -1513,10 +1513,10 @@ class SalesDetailsScreen extends StatelessWidget {
                                     || salesmanPro.getSelectedLostAgreementItems().any((e) => e.salesCount!=0)){
 
                                 }else{
-                                  if (salesManProvider.dsrSaleCount == 0) {
-                                    salesExPro.showSnackbar(context, "Return count cannot be zero");
-                                    return;
-                                  }
+                                  // if (salesManProvider.dsrSaleCount == 0) {
+                                  //   salesExPro.showSnackbar(context, "Return count cannot be zero");
+                                  //   return;
+                                  // }
                                 }
                                 if (salesManProvider.checkGrandAmountEqual) {
                                   salesExPro.showSnackbar(context, "The entered amount does not match the total amount");

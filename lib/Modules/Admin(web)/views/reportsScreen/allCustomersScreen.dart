@@ -498,16 +498,9 @@ class AllCustomersScreen extends StatelessWidget {
                                       ],
                                     ),
                                     child: DropdownButtonExample(
-                                      options: [
-                                        'Selected Region',
-                                        'All',
-                                        'Dubai',
-                                        'Sharjah',
-                                        'Al Ain',
-                                        'Ajman',
-                                        'Abu Dhabi'
-                                      ],
+                                      options: adminPro.regionListForRepost,
                                       initialValue: 'Selected Region',
+                                      onChanged: (region) => adminPro.onRegionChanged(region),
                                     ),
                                   )),
                               SizedBox(width: 16.0),
@@ -526,21 +519,26 @@ class AllCustomersScreen extends StatelessWidget {
                                       ],
                                     ),
                                     child: CustomAutocomplete(
+                                      key: ValueKey(
+                                          adminPro.selectedRegionForCustomerReport),
                                       showTitle: false,
                                       title: "",
-                                      hintText: "Select Route",
-                                      options: const [
-                                        '101',
-                                        '102',
-                                        '103',
-                                        '104',
-                                        '105',
-                                        '106'
-                                      ],
-                                      onSelected: (String selection) {},
+                                      hintText: "Select Routes",
+                                      hintTextSize: 16,
+                                      options: adminPro.getRoutesByRegion(
+                                          context,
+                                          adminPro.selectedRegionForCustomerReport),
+                                      onSelected: (String? selection) {
+                                        if (selection != null) {
+                                          adminPro.setSelectedRouteForCustomerReport(
+                                              selection);
+                                          print('Selected Route: $selection');
+                                        }
+                                      },
                                       borderRadius: 30,
-                                      borderColor: grey,
-                                    ),
+                                      borderColor: grey9B9B,
+                                      showShadow: true,
+                                    )
                                   )),
                             ],
                           ),
@@ -697,68 +695,28 @@ class AllCustomersScreen extends StatelessWidget {
                             ),
                           ),
                           sizedBoxWT10,
-                          Container(
-                            width: 200,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(30),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.grey.withOpacity(0.5),
-                                  spreadRadius: 1,
-                                  blurRadius: 2,
-                                  offset: const Offset(0, 1),
+                          Consumer<AdminProvider>(
+                              builder: (context, adminPro, _) {
+                              return Container(
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(30),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.grey.withOpacity(0.5),
+                                      spreadRadius: 1,
+                                      blurRadius: 2,
+                                      offset: const Offset(0, 1),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                            child: DropdownButtonExample(
-                              options: [
-                                'Sales Executive',
-                                'John Doe',
-                                'Jane Smith',
-                                'Michael Brown',
-                                'Emily Davis',
-                                'Chris Green',
-                                'David Wilson',
-                                'Patricia White',
-                                'Daniel Martinez',
-                                'Linda Lewis',
-                                'Paul Walker',
-                              ],
-                              initialValue: 'Sales Executive',
-                            ),
-                          ),
-                          sizedBoxWT10,
-                          Container(
-                            width: 200,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(30),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.grey.withOpacity(0.5),
-                                  spreadRadius: 1,
-                                  blurRadius: 2,
-                                  offset: const Offset(0, 1),
+                                child: DropdownButtonReportExample(
+                       initialValue: 'Sales Executive',
                                 ),
-                              ],
-                            ),
-                            child: DropdownButtonExample(
-                              options: [
-                                'Salesman',
-                                'George King',
-                                'Sarah Hall',
-                                'Henry Scott',
-                                'Laura Young',
-                                'Irene Baker',
-                                'Kevin Nelson',
-                                'Jackie Perez',
-                                'Louis Turner',
-                                'Karen Roberts',
-                                'Mark Phillips',
-                                'Jackie Evans'
-                              ],
-                              initialValue: 'Salesman',
-                            ),
+                              );
+                            }
                           ),
+
                           sizedBoxWT10,
                           Container(
                             width: 200,
