@@ -39,7 +39,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
   SmsQuery query = SmsQuery();
   Timer? _smsTimer;
   bool _canResendOtp = true;
-  bool _isLoading = false;
+  bool isLoading = false;
   bool _isConnected = true;
   bool get isConnected => _isConnected;
   Timer? _connectivityTimer;
@@ -104,7 +104,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
   String get mobileNumber => _mobileNumber;
   String get formattedTime => _otpValidity.toString();
   bool get canResendOtp => _canResendOtp;
-  bool get isLoading => _isLoading;
+  // bool get isLoading => _isLoading;
 
   void updateMobileNumber(String number) {
     _mobileNumber = number;
@@ -157,7 +157,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     });
   }
   void checkValueForKey(String targetKey, String pin, BuildContext context) {
-    _isLoading = true;
+    isLoading = true;
     notifyListeners();
     mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
       if (databaseEvent.snapshot.exists) {
@@ -172,6 +172,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
             debugPrint("entered to targetKey");
             if (valueControllerValue == pin) {
               userAuthorizedForSalesMan(mobileController.text, context);
+
             }else{
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -179,7 +180,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
                   content: Text("Invalid OTP. Please check your entered code"),
                 ),
               );
-              _isLoading = false;
+              isLoading = false;
               otpController.clear();
               notifyListeners();
             }
@@ -219,6 +220,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     staffRouteId = [];
     staffEmployeeId = "";
     staffDesignation = "";
+
     SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
     Servicerequestcontrollers salesManRequestProvider=Provider.of<Servicerequestcontrollers>(context,listen: false);
     SalesmenHomescreenProvider salesmanHomeProvider=Provider.of<SalesmenHomescreenProvider>(context,listen: false);
@@ -307,6 +309,8 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
       pushAndRemoveUntil(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,
             userDesignation: staffDesignation, routeId: staffRouteId.first,), context);
+
+      dismissLoginBool();
         //   break;
         // default:
         //   break;
@@ -324,7 +328,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
   }
 
   Future<void> sendOTP(BuildContext context,String mobileNumber) async {
-    if (_isLoading) return; // Prevent multiple taps
+    if (isLoading) return; // Prevent multiple taps
 
     if (!_isConnected) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -337,7 +341,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
       return;
     }
 
-    _isLoading = true;
+    isLoading = true;
     notifyListeners();
 
     if (!_canResendOtp) {
@@ -348,7 +352,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
           backgroundColor: Colors.orange,
         ),
       );
-      _isLoading = false;
+      isLoading = false;
       notifyListeners();
       return;
     }
@@ -360,7 +364,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
           backgroundColor: Colors.red,
         ),
       );
-      _isLoading = false;
+      isLoading = false;
       notifyListeners();
       return;
     }
@@ -378,7 +382,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
           backgroundColor: Colors.red,
         ),
       );
-      _isLoading = false;
+      isLoading = false;
       notifyListeners();
       return;
     }
@@ -438,12 +442,12 @@ class AuthProviderForSalesMan with ChangeNotifier {
         ),
       );
     } finally {
-      _isLoading = false;
+      isLoading = false;
       notifyListeners();
     }
   }
   Future<void> verifyOtp(BuildContext context,String mobileNumber) async {
-    if (_isLoading) return; // Prevent multiple taps
+    if (isLoading) return; // Prevent multiple taps
 
     if (!_isConnected) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -456,7 +460,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
       return;
     }
 
-    _isLoading = true;
+    isLoading = true;
     notifyListeners();
 
     if (mobileNumber.isEmpty) {
@@ -466,7 +470,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
           backgroundColor: Colors.red,
         ),
       );
-      _isLoading = false;
+      isLoading = false;
       notifyListeners();
       return;
     }
@@ -480,7 +484,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
           backgroundColor: Colors.red,
         ),
       );
-      _isLoading = false;
+      isLoading = false;
       notifyListeners();
       return;
     }
@@ -503,6 +507,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
             backgroundColor: Colors.green,
           ),
         );
+
       } catch (e) {
         print("Error updating login data: $e");
       }
@@ -514,12 +519,13 @@ class AuthProviderForSalesMan with ChangeNotifier {
         ),
       );
     }
-    _isLoading = false;
+    isLoading = false;
     notifyListeners();
   }
 
   dismissLoginBool(){
-    _isLoading = false;
+    isLoading = false;
+    print("loader status : ${isLoading}");
     notifyListeners();
   }
   logOutAlert(BuildContext context,) {
@@ -574,6 +580,8 @@ class AuthProviderForSalesMan with ChangeNotifier {
                       SharedPreferences prefs =
                       await SharedPreferences.getInstance();
                       prefs.clear();
+                      mobileController.clear();
+                      otpController.clear();
                       Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(builder: (context) => LoginScreenForSalesMan()),
                               (Route<dynamic> route) => false);
