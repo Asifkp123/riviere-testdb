@@ -228,7 +228,7 @@ class CurrentStatusScreen extends StatelessWidget {
                                                   FittedBox(
                                                     child: Text_Widget(
                                                       text:
-                                                      '${driverPro.totalDamagedCount}',
+                                                      '${driverPro.totalDamagedCountHome}',
                                                       fontSize: font14,
                                                       fontweight: wt600,
                                                       color: whiteFFFF,
