@@ -970,7 +970,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _routeNo = ''; // Reset route selection
     _regionId=  regionIdddd;
 
-      print(_regionName+"asdasdadasd");
+    print(_regionName+"asdasdadasd");
     print(regionId+"aasawqweqeqw");
     notifyListeners(); // Notify to rebuild FutureBuilder
   }
@@ -1006,31 +1006,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     );
   }
 
-  // Future<List<RouteModel>> getRoutesByRegionCC(BuildContext context,
-  //     String region) async {
-  //   try {
-  //     print("asjdjasdkjaskdkaskkdka");
-  //     print(regionName);
-  //     final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
-  //         .collection("ROUTES")
-  //         // .where("REGION_NAME", isEqualTo: regionName)
-  //         .get();
-  //
-  //     print("Found ${querySnapshot.docs.length} routes for regiosssssssssss $regionName");
-  //
-  //     List<RouteModel> routes = [];
-  //     for (var doc in querySnapshot.docs) {
-  //       routes.add(RouteModel.fromFirestore(doc.data() as Map<String, dynamic>));
-  //     }
-  //     availableRoutes = routes; // Update the availableRoutes list
-  //     print(availableRoutes.map((e) => e.routeName,));
-  //     print("availableRoutes.map((e) => e.routeName,)");
-  //     return routes;
-  //   } catch (e) {
-  //     print("Error fetching routes by region: $e");
-  //     return [];
-  //   }
-  // }
+  Future<List<RouteModel>> getRoutesByRegionCCForRoute(BuildContext context, String region) async {
+    try {
+      print("Fetching routes for region: $region");
+      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: region) // Use region, not regionName
+          .get();
+
+      print("Found ${querySnapshot.docs.length} routes for region $region");
+
+      List<RouteModel> routes = [];
+      for (var doc in querySnapshot.docs) {
+        routes.add(RouteModel.fromFirestore(doc.data() as Map<String, dynamic>));
+      }
+      availableRoutes = routes;
+      print(availableRoutes.map((e) => e.routeNo));
+      print("availableRoutes.map((e) => e.routeNo)");
+      return routes;
+    } catch (e) {
+      print("Error fetching routes by region: $e");
+      return [];
+    }
+  }
 
   Future<List<String>> getRoutesByRegionCC(BuildContext context,
       String region) async {
@@ -2879,9 +2877,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["CUSTOMER_PRICE"] = bottlePriceController.text;
         map["CUSTOMER_STATUS"] = "PENDING";
         map["TIME"] = formattedTime;
+
         Map<String, Map<String, dynamic>> saleProductsMap = {};
         Map<String, Map<String, dynamic>> facilityProductsMap = {};
         String plan = '';
+
+
+
         if (miniDispenserSaleController.text.isNotEmpty) {
           final qty = int.tryParse(miniDispenserSaleController.text) ?? 0;
           saleProductsMap['Mini Water Dispenser'] = {
