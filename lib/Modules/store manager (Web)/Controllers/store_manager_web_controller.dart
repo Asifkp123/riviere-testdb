@@ -841,6 +841,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     loadingFiveGallonBottleController.clear();
     loadingFiveGallonBottleController.clear();
     unloadedEmptyFiveGallonBottleController.clear();
+    unloadedFiveGallonBottleController.clear();
 
     for (var product in warehouseLoadedList) {
       product.controller.clear();

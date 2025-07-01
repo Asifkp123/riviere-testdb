@@ -1154,10 +1154,10 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
     _loadData();
   }
   void filterExecutivesByStatus(String status) {
-    print('=== FILTER DEBUG ===');
-    print('Filter status: $status');
-    print('allExecutives length: ${allExecutives.length}');
-    print('executiveStatusMap: $executiveStatusMap');
+    // print('=== FILTER DEBUG ===');
+    // print('Filter status: $status');
+    // print('allExecutives length: ${allExecutives.length}');
+    // print('executiveStatusMap: $executiveStatusMap');
 
     if (status == 'All') {
       filteredExecutivesNotifier.value = List.from(allExecutives);
@@ -1254,6 +1254,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
               addedByName: widget.addedByName,
               exeId: staffId,
               exename: executiveName,
+              regionId: widget.regionId,
             ),
             settings: RouteSettings(arguments: executiveName),
           ),

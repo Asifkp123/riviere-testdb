@@ -6,6 +6,7 @@ import 'package:riviere/Modules/Store%20Operator/Widgets/alertBoxForProcessCompl
 import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontSize.dart';
@@ -133,8 +134,12 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                             context: context,
                             builder: (context) =>
                                 AlertBox_ProcessCompletedForStoreOperator(
-                                  onCancel: () {
-                                    callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,regionId: '',), context);
+                                  onCancel: () async{
+                                    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+                                    String? operatorRegionId = prefs.getString('operatorRegionId');
+
+                                    callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,regionId: operatorRegionId??"",), context);
                                   },
                                   onConfirm: () async {
                                     // Show loading indicator

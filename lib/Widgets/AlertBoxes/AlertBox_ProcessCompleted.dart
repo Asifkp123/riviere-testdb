@@ -102,6 +102,9 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                     onTap: () async{
                       SharedPreferences prefs = await SharedPreferences.getInstance();
                       String? driverRouteId = prefs.getString('driverrouteId') ?? '';
+
+                      String? operatorRegionId = prefs.getString('operatorRegionId');
+
                       finish(context);
                       showDialog(
                         context: context,
@@ -114,7 +117,7 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                             } else if (stockTransferScreenForDriver == true) {
                               callNext(NavBarScreen_Driver(userName: addedByName,userId: addedById,userPhone: addedByPhone, userRouteNumber: '', userRegionId: '', userRegion: '', userDesignation: '', userRouteId: driverRouteId,), context);
                             } else if (stockTransfer3ForStoreOperator == true) {
-                              callNext(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: '',), context);
+                              callNext(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId:operatorRegionId??'',), context);
                             }else if (stockTransferScreenForSalesExecutive == true) {
                               callNext(BottomNavigation(userId: '', userName: '', userPhone: '', region: '', regionId: '',), context);
                             }else if (stockTransferScreenForStoreManagerWeb == true) {
@@ -158,6 +161,10 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                     child: InkWell(
                       onTap: () async {
                         // Show loading indicator
+                        SharedPreferences prefs = await SharedPreferences.getInstance();
+
+                        String? operatorRegionId = prefs.getString('operatorRegionId');
+
                         showDialog(
                           context: context,
                           barrierDismissible: false,
@@ -174,16 +181,14 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                         // Wait for stock transfer to complete
                         await value.addStockTranferStoreOperator();
 
-                        // Close loading dialog
                         Navigator.of(context).pop();
 
-                        // Navigate to next screen
                         callNextReplacement(
                             NavBar_storeOparator(
                               addedByPhone: addedByPhone,
                               addedById: addedById,
                               addedByName: addedByName,
-                              regionId: '',
+                              regionId: operatorRegionId??'',
                             ),
                             context
                         );

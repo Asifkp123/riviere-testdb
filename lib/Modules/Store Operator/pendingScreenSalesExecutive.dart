@@ -27,12 +27,14 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
   String addedByPhone;
   String exename;
   String exeId;
+  String regionId;
    pendingScreenSaleseExecutive({
     required this.addedByPhone,
     required this.addedById,
     required this.addedByName,
     required this.exename,
     required this.exeId,
+    required this.regionId,
     super.key,
   });
   @override
@@ -553,7 +555,8 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                               height: height / 16,
                               onPressed: () async {
                                 final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-
+                                 provider.fetchDailyFinalClosingCountsExecutive(executive: executiveName,routeNumber:executiveName);
+                                 provider.fetchDailyFinalProductsDetailsExecutive(executive: executiveName,regionId:regionId);
                                 List<Map<String, dynamic>> fiveGallonLoadingList = [];
                                 if (loadedFiveGallon > 0) {
                                   fiveGallonLoadingList.add({
