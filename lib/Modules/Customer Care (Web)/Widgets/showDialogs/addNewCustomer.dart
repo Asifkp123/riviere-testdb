@@ -854,10 +854,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   // CustomerCareWebMainProvider log=Provider.of<CustomerCareWebMainProvider>(context,listen:false);
 
   Widget _buildAssignmentSection(CustomerCareWebMainProvider provider) {
-    return Column(
+    return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
             "Assign to",
@@ -868,20 +868,21 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
             ),
           ),
         ),
-        Row(
-
-          children: List.generate(
-            provider.jobRollsList.length,
-                (index) {
-              final role = provider.jobRollsList[index];
-              return _buildAssignedOption(
-                title: role.jobRollName,
-                value: role.jobRollID,
-              );
-            },
-          ),
-        ),
-        const SizedBox(height: 16),
+        Assigncheckboxforcustomer(),
+        // Row(
+        //
+        //   children: List.generate(
+        //     provider.jobRollsList.length,
+        //         (index) {
+        //       final role = provider.jobRollsList[index];
+        //       return _buildAssignedOption(
+        //         title: role.jobRollName,
+        //         value: role.jobRollID,
+        //       );
+        //     },
+        //   ),
+        // ),
+        SizedBox(height: 16),
       ],
     );
   }
