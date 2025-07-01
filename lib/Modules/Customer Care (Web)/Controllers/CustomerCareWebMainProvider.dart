@@ -7925,6 +7925,7 @@ void setEditTicketLoading(bool value) {
 
   Uint8List? selectedTicetImage;
   Uint8List? selectedOtherCallImage;
+  Uint8List? selectedServiceImage;
   Uint8List? selectedPhoneOrderImage;
   Uint8List? selectedActivityLogsPhoneOrderImage;
   String? selectedActivityLogsPhoneOrderImageUrl;
@@ -7994,10 +7995,16 @@ void setEditTicketLoading(bool value) {
           if (from == "ticket") {
             selectedTicetImage = Uint8List.fromList(result.files.first.bytes!);
             compressedImage = await compressImage(selectedTicetImage!);
-          } else if (from == "othercall") {
+          }
+          else if (from == "othercall") {
             selectedOtherCallImage =
                 Uint8List.fromList(result.files.first.bytes!);
             compressedImage = await compressImage(selectedOtherCallImage!);
+          }
+          else if (from == "service_request") {
+            selectedServiceImage =
+                Uint8List.fromList(result.files.first.bytes!);
+            compressedImage = await compressImage(selectedServiceImage!);
           }
           else if (from == "phone_order") {
             selectedPhoneOrderImage =
@@ -11382,6 +11389,37 @@ String paymentType='';
       rethrow;
     }
   }
+
+  List<String> complaintCategoryList = [];
+  bool isLoadingComplaints = false;
+
+  Future<void> fetchComplaintCategories() async {
+    try {
+      isLoadingComplaints = true;
+      notifyListeners();
+
+      final docSnapshot = await FirebaseFirestore.instance
+          .collection('DEFAULTS')
+          .doc('COMPLAINTS')
+          .get();
+
+      if (docSnapshot.exists) {
+        final data = docSnapshot.data();
+        if (data != null && data['COMPLAINTS'] is List) {
+          complaintCategoryList = List<String>.from(data['COMPLAINTS']);
+        }
+      }
+
+      isLoadingComplaints = false;
+      notifyListeners();
+    } catch (e) {
+      print("❌ Error fetching complaint categories: $e");
+      complaintCategoryList = [];
+      isLoadingComplaints = false;
+      notifyListeners();
+    }
+  }
+
 
 
 
