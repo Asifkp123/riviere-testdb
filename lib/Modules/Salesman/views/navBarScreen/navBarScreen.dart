@@ -117,6 +117,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
             automaticallyImplyLeading: false,
             scrolledUnderElevation: 0,
             backgroundColor: whiteFFFF,
+            titleSpacing: 10,
             title: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -136,41 +137,21 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(
-                  width: 7,
+                  width: 6,
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     Text_Widget(
                       text: userName,
-                      fontSize: 12.53,
+                      fontSize: 12.33,
                       fontweight: FontWeight.w600,
                       color: blue3F9D,
                     ),
                     const SizedBox(
                       height: 3,
                     ),
-                    // Container(
-                    //   padding: const EdgeInsets.symmetric(horizontal: 5),
-                    //   decoration: BoxDecoration(
-                    //       color: blueF3FF,
-                    //       borderRadius: BorderRadius.circular(4)),
-                    //   child: Row(
-                    //     children: [
-                    //       Text(
-                    //         'Route No :$route',
-                    //         style: const TextStyle(
-                    //           fontSize: 12.73,
-                    //           fontWeight: FontWeight.w600,
-                    //           color: blue3F9D,
-                    //         ),
-                    //       ),
-                    // const Icon(Icons.keyboard_arrow_down, size: 20, color: blue3F9D),
-                    //     ],
-                    //   ),
-                    // )
-
-
             Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
              builder: (context3,salesmanPro,homeProvider,child) {
               return Container(
@@ -290,12 +271,16 @@ class NavBarScreenForSaleMan extends StatelessWidget {
             ),
             actions: [
               Consumer<Servicerequestcontrollers>(
-                builder: (context, provider, child) {
+                builder: (context78, provider, child) {
                   return Stack(
                     clipBehavior: Clip.none,
                     // Allows badge to overflow outside the stack
                     children: [
                       IconButton(
+                        constraints: const BoxConstraints(
+                          maxWidth: 32,
+                          maxHeight: 40,
+                        ),
                         onPressed: () {
                           provider.fetchPendingServiceRequests(route);
                     callNext(Servicerequestlistscreen(
@@ -360,6 +345,10 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                   builder: (context47, snapshot) {
                     int notViewedCount = snapshot.data ?? 0;
                     return IconButton(
+                      constraints: const BoxConstraints(
+                        maxWidth: 32,
+                        maxHeight: 40,
+                      ),
                       onPressed: () {
                         callNext(const NotificationforSalesExecutive(), context);
                         provider.markNotificationsAsViewed(userId);
@@ -407,6 +396,10 @@ class NavBarScreenForSaleMan extends StatelessWidget {
               Consumer<SalesManProvider>(
                   builder: (context45, salesmanPro, child) {
                 return IconButton(
+                    constraints: const BoxConstraints(
+                      maxWidth: 32,
+                      maxHeight: 40,
+                    ),
                     onPressed: () {
                       salesmanPro.fetchInformationForSalesman();
                       callNext(Information_Screen(), context);
@@ -417,48 +410,48 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                     ));
               }),
 
-              // Consumer2<AuthProviderForDriver, SalesManProvider>(
-              //   builder: (context45, driverAuthPro, salesManPro, child) {
-              //     return IconButton(
-              //       onPressed: () async {
-              //         // Show loader
-              //         showDialog(
-              //           context: context,
-              //           barrierDismissible: false,
-              //           builder: (BuildContext context) {
-              //             return  Center(
-              //               // child: CircularProgressIndicator(),
-              //               child:Image.asset('assets/loading.gif', scale: 4.5,)
-              //             );
-              //           },
-              //         );
-              //
-              //         try {
-              //           String? phoneNumber = await salesManPro.fetchActiveDriverNumber(route, regionId);
-              //
-              //           if (phoneNumber != null) {
-              //             await salesManPro.switchToDriver();
-              //             await driverAuthPro.userAuthorizedForDriver(phoneNumber,'SALESMAN',context);
-              //           } else {
-              //             showSnackbar(context, 'No active driver found for this route');
-              //             print("No active driver found for this route and region.");
-              //             if (context.mounted) Navigator.of(context).pop();
-              //           }
-              //         } catch (e) {
-              //           debugPrint("Error: $e");
-              //           if (context.mounted) Navigator.of(context).pop();
-              //         } finally {
-              //           // Close loader
-              //           // if (context.mounted) Navigator.of(context).pop();
-              //         }
-              //       },
-              //       icon: const Icon(
-              //         Icons.drive_eta_rounded,
-              //         color: blue3F9D,
-              //       ),
-              //     );
-              //   },
-              // )
+              Consumer2<AuthProviderForDriver, SalesManProvider>(
+                builder: (context45, driverAuthPro, salesManPro, child) {
+                  return IconButton(
+                      constraints: const BoxConstraints(
+                        maxWidth: 46,
+                        maxHeight: 50,
+                      ),
+                    onPressed: () async {
+                      // Show loader
+                      showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (BuildContext context) {
+                          return  Image.asset('assets/loading.gif',);
+                        },
+                      );
+
+                      try {
+                        String? phoneNumber = await salesManPro.fetchActiveDriverNumber(route, regionId);
+
+                        if (phoneNumber != null) {
+
+                          await salesManPro.switchToDriver();
+                          await driverAuthPro.userAuthorizedForDriver(phoneNumber,'SALESMAN',context);
+
+                        } else {
+                          showSnackbar(context, 'No active driver found for this route');
+
+                          if (context.mounted) Navigator.of(context).pop();
+                        }
+                      } catch (e) {
+                        debugPrint("Error: $e");
+                        if (context.mounted) Navigator.of(context).pop();
+                      } finally {
+                        // Close loader
+                        // if (context.mounted) Navigator.of(context).pop();
+                      }
+                    },
+                    icon: Image.asset("assets/icons/truck.png", scale: 3)
+                  );
+                },
+              )
 
 
             ],
