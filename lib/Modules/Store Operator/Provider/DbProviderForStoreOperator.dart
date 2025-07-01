@@ -4505,13 +4505,15 @@ class DbProviderForStoreOperator with ChangeNotifier {
   int returnAgreementCount = 0;
   int lostAgreementCount = 0;
   int balance = 0;
-  bool isLoading = false;
+  bool isLoadingDailyClosingRoute = false;
 
   Future<void> fetchDailyFinalClosingCounts({required String routeNumber,}) async {
+    isLoadingDailyClosingRoute = true;
+    notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? operatorRegionId = prefs.getString('operatorRegionId');
     print("Starting update for route: $routeNumber, region: $operatorRegionId");
-    print("Function called with route: $routeNumber, region: $operatorRegionId");
+
     final now = DateTime.now();
     final startOfDay = DateTime(now.year, now.month, now.day);
     final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
@@ -4695,10 +4697,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
     print("Total add: $excessCount");
     print("Total sales: $totalSalesCount");
 
+    isLoadingDailyClosingRoute = false;
     notifyListeners();
   }
 
   Future<void> fetchDailyFinalClosingCountsExecutive({required String executive,required String routeNumber,}) async {
+    isLoadingDailyClosingRoute = true;
+    notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? operatorRegionId = prefs.getString('operatorRegionId');
     print("Starting update for executive: $executive, region: $operatorRegionId");
@@ -4826,11 +4831,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
     print("Total add: $excessCount");
     print("Total sales: $totalSalesCount");
 
+    isLoadingDailyClosingRoute = false;
     notifyListeners();
   }
 
   Future<void> fetchDailyFinalProductsDetailsExecutive({required String executive, required String regionId,}) async {
-    dailyProductSummaryList.clear(); // Clear previous data
+    dailyProductSummaryList.clear();
 
     final now = DateTime.now();
     final startOfDay = DateTime(now.year, now.month, now.day);

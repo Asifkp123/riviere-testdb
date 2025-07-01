@@ -41,34 +41,9 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
   Widget build(BuildContext context) {
     final executiveName = ModalRoute.of(context)?.settings.arguments as String? ?? "";
 
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-    //   if (!provider.dataInitialized) {
-    //     provider.getStockTransferForExecutive(executiveName);
-    //     provider.setDataInitialized(true);
-    //     provider.getDriverAndSalesmanByExecutiveName(executiveName);
-    //   }});
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    final List<Map<String, dynamic>> accessoriesData = [
-      {
-        "image": 'assets/hot&Cool Dispenser.png',
-
-      },
-      {"image": 'assets/bottleRak.png',  },
-      {
-        "image": 'assets/icons/miniwaterdispenser.png',
-
-      },
-      {"image": 'assets/manual pump.png', },
-      {
-        "image": 'assets/Tissue.png',
-
-      },
-    ];
-
-
 
           return Scaffold(
             backgroundColor: whiteF7F7,
@@ -93,17 +68,6 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                   // Unloaded gallon bottles data
                   int unloadedFiveGallon = (value.stockTransferData?.unloadedFiveGallonBottle ?? 0).abs();
                   int unloadedEmptyFiveGallon = (value.stockTransferData?.unloadedEmptyFiveGallonBottle ?? 0).abs();
-
-
-                  // Calculate balances
-                  int balanceFiveGallon = (loadedFiveGallon - unloadedFiveGallon).abs();
-                  int balanceEmptyFiveGallon = (loadedEmptyFiveGallon - unloadedEmptyFiveGallon).abs();
-
-
-                  bool showLoaded = value.showLoaded;
-                  bool showUnloaded = value.showUnloaded;
-                  bool showBalance = value.showBalance;
-
 
 
                   return SingleChildScrollView(

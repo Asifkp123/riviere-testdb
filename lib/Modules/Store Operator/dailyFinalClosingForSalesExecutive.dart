@@ -63,13 +63,6 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
             return Consumer<DbProviderForStoreOperator>(
                 builder: (context1,value,child) {
 
-                  // Initialize these lists
-
-                  List<Map<String, dynamic>> fiveGallonLoadingListt = [];
-                  List<Map<String, dynamic>> fiveGallonUnloadingListt = [];
-                  fiveGallonLoadingListt = value.fiveGallonLoadingListt;
-                  fiveGallonUnloadingListt = value.fiveGallonUnloadingListt;
-
                   List<String> allTransferIds = value.getAllTransferIds();
 
                   List<String> getAllUniqueProductNames(List<Map<String, dynamic>> list1, List<Map<String, dynamic>> list2) {
@@ -85,25 +78,6 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
 
                     return productNames.toList();
                   }
-
-
-
-                  // Get all unique pet bottle product names
-                  List<String> allPetBottleProducts = getAllUniqueProductNames(
-                      value.petBottlesLoadingList,
-                      value.petBottlesUnloadingList
-                  );
-
-                  // Get all unique accessory product names
-                  List<Map<String, dynamic>> totalAccessoriesStock =
-                  value.calculateTotalStockForDailyClosingExecutive(
-                      value.accessoriesLoadingList,
-                      value.accessoriesUnloadingList
-                  );
-                  List<String> allAccessoryProducts = getAllUniqueProductNames(
-                      value.accessoriesLoadingList,
-                      value.accessoriesUnloadingList
-                  );
 
                 return Scaffold(
                     backgroundColor: whiteF7F7,
@@ -135,11 +109,13 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                             builder: (context) =>
                                 AlertBox_ProcessCompletedForStoreOperator(
                                   onCancel: () async{
+
+                                    back(context);
                                     SharedPreferences prefs = await SharedPreferences.getInstance();
 
                                     String? operatorRegionId = prefs.getString('operatorRegionId');
 
-                                    callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,regionId: operatorRegionId??"",), context);
+                                    // callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,regionId: operatorRegionId??"",), context);
                                   },
                                   onConfirm: () async {
                                     // Show loading indicator
