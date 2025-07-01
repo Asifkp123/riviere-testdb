@@ -614,6 +614,9 @@ clearExtraAgreements(){
             );
 
         }
+        productsList.forEach((element){
+          debugPrint(" productList  category: ${element.productCategory}   productname:${element.productName} ");
+        });
         petBottleList = productsList
             .where((item) => item.productCategory == "Pet Bottles")
             .toList();
@@ -639,6 +642,9 @@ clearExtraAgreements(){
           );
         }).toList();
 
+        existingAccessoriesList.forEach((element){
+          debugPrint("fdgkshdjfgsdgf productList  category: ${element.productCategory}   productname:${element.productName} ");
+        });
         notifyListeners();
       }else{
         petBottleList.clear();

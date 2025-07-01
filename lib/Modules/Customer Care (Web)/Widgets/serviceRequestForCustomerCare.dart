@@ -228,7 +228,7 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
               ),
               sizedBoxHT5,
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Expanded(
                     child: InkWell(

@@ -965,7 +965,7 @@ print("isEdit");
 
   List<RegionModel> regionList = [];
 
-  void getRegionsForAddNewCustomer() {
+   getRegionsForAddNewCustomer() {
     db.collection("REGIONS").get().then(
           (value) {
         if (value.docs.isNotEmpty) {
