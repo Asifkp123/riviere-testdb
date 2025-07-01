@@ -1823,6 +1823,20 @@ notifyAgreementPdf(bool value){
 
    Future<void> populateBaseSalesData(Map<String, dynamic> salesMap, Map<String, dynamic> userData,
        CustomerDetailsModel customerData, String key) async {
+
+     if(dsrSaleCount>0){
+       salesMap.addAll({
+         "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
+         "FILLED_FIVE_GALLON_BOTTLE": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
+       });
+
+     }else{
+       salesMap.addAll({
+         "DSR_BOTTLES":0,
+         "FILLED_FIVE_GALLON_BOTTLE": 0,
+       });
+     }
+
      salesMap.addAll({
        "ADDED_BY_ID": userData["userId"] ?? "",
        "ADDED_BY_NAME": userData["userName"] ?? "",
@@ -1830,8 +1844,6 @@ notifyAgreementPdf(bool value){
        "ADDED_BY_DESIGNATION": userData["job_role"]??"".toUpperCase(),
        "STATUS": "COMPLETED",
        "BILL_ID": "${customerData.route}_$key",
-       "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
-       "FILLED_FIVE_GALLON_BOTTLE": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
        "LAST_SERVICE_QUANTITY": dsrSaleCount,
        "RETURN_BOTTLES": dsrSaleCount,
        "NUMBER_OF_COUPONS":numberOfCoupons,
