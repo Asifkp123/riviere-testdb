@@ -60,6 +60,7 @@ class AdminProvider with ChangeNotifier {
     fetchAllPendingFOCForAdmin();
     fetchAllApprovedFOCForAdmin();
     getZonesForAdmin();
+    fetchCustomersReport();
 
 
     // Initialize FocusNodes
@@ -8900,4 +8901,190 @@ class AdminProvider with ChangeNotifier {
       );
     }
   }
+
+  ///reports functions
+///
+  List<CustomerReportModel>customersReportList=[];
+  List<CustomerReportModel>filterCustomersReportList=[];
+  bool isLoadingCustomersReport=false;
+  loadingCustomersOn(){
+    isLoadingCustomersReport=true;
+    notifyListeners();
+  }
+  loadingCustomersOff(){
+    isLoadingCustomersReport=false;
+    notifyListeners();
+  }
+  TextEditingController searchControllerforCustomerReport = TextEditingController();
+  void searchCustomerReport(String query) {
+    if (query.isEmpty) {
+      filterCustomersReportList = customersReportList;
+    } else {
+      filterCustomersReportList = customersReportList.where((report) {
+        final name = report.customerName.toLowerCase();
+        final id = report.customerId.toLowerCase();
+        final building = report.buildingName.toLowerCase();
+        final input = query.toLowerCase();
+
+        return name.contains(input) || id.contains(input) || building.contains(input);
+      }).toList();
+    }
+    notifyListeners();
+  }
+  Future<void> fetchCustomersReport() async {
+    print("Loading customer report...");
+
+    try {
+      loadingCustomersOn();
+      customersReportList.clear();
+      filterCustomersReportList.clear();
+
+      final db = FirebaseFirestore.instance;
+
+      // 1. Fetch all bills once
+      final allBillsSnapshot = await db.collection("BILLS").get();
+      final allBills = allBillsSnapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList();
+
+      // 2. Group bills by customer ID
+      final Map<String, List<Map<String, dynamic>>> groupedBills = {};
+      for (var bill in allBills) {
+        final customerId = bill["CUSTOMER_ID"];
+        if (customerId != null) {
+          groupedBills.putIfAbsent(customerId, () => []).add(bill);
+        }
+      }
+
+      // 3. Fetch customers
+      QuerySnapshot customerSnapshot = await db.collection("CUSTOMERS").get();
+
+      if (customerSnapshot.docs.isNotEmpty) {
+        print("Customer documents found: ${customerSnapshot.docs.length}");
+
+        for (var element in customerSnapshot.docs) {
+          try {
+            final map = element.data() as Map<String, dynamic>;
+            final customerId = element.id;
+
+            DateTime enquiryDate = DateTime.now();
+            DateTime followUpDate = DateTime.now();
+
+            if (map['ENQUIRY_DATE'] != null) {
+              enquiryDate = (map['ENQUIRY_DATE'] as Timestamp).toDate();
+            }
+            if (map['SALE_DATE'] != null) {
+              followUpDate = (map['SALE_DATE'] as Timestamp).toDate();
+            }
+
+            // 4. Count data from preloaded bill groups
+            final counts = _calculateBillCounts(groupedBills[customerId] ?? []);
+
+            customersReportList.add(CustomerReportModel(
+              map["ENQUIRY_ID"] ?? "",
+              map["CUSTOMER_CATEGORY"] ?? "",
+              map["BUILDING_NAME"] ?? "",
+              map["BUILDING_ID"] ?? "",
+              map["CUSTOMER_NAME"] ?? "",
+              map["CUSTOMER_PHONE"] ?? "",
+              customerId,
+              map["ROUTE_NUMBER"] ?? "",
+              map["BUILDING_NUMBER"] ?? "",
+              map["DND_STATUS"] ?? "",
+              map["RECENTLY_ADDED"] ?? "",
+              map["VACATION_STATUS"] ?? "",
+              map["ENQUIRY_STATUS"] ?? '',
+              map["FOLLOWUP_STATUS"] ?? '',
+              map["ROOM_NUMBER"] ?? '',
+              map["FLOOR"] ?? '',
+              map["DSR_BOTTLES"] ?? 0,
+              map["DSR_BOTTLES"] ?? 0,
+              double.tryParse(map["CUSTOMER_PRICE"]?.toString() ?? "0") ?? 0.0,
+              enquiryDate,
+              followUpDate,
+              map["WHATSAPP_NUMBER"] ?? "",
+              map["DELIVERY_DAY"] ?? "",
+              map["EMAIL_ID"] ?? "",
+              map["LOCATION"] ?? "",
+              map["STREET_NAME"] ?? "",
+              map["MAIN_ROAD"] ?? "",
+              map["ADDED_BY_NAME"] ?? "",
+              "",
+              double.tryParse(map["LATITUDE"]?.toString() ?? "0") ?? 0.0,
+              double.tryParse(map["LONGITUDE"]?.toString() ?? "0") ?? 0.0,
+              map["ADDED_ADMIN_TYPE"] ?? "",
+              map["REGION"] ?? "",
+              map["LAND_MARK"] ?? "",
+              map["ADDED_BY_NAME"] ?? "",
+              map["REMARKS"] ?? "",
+              map["SECTION"] ?? "",
+              counts['depositCount'] ?? 0,
+              counts['facilityCount'] ?? 0,
+              counts['hotAndCoolDispenserCount'] ?? 0,
+
+            ));
+          } catch (e) {
+            print("❌ Error processing customer ${element.id}: $e");
+          }
+        }
+
+        filterCustomersReportList = List<CustomerReportModel>.from(customersReportList);
+        print("${filterCustomersReportList.length} customers fetched.");
+      } else {
+        print("No customer documents found.");
+      }
+
+      loadingCustomersOff();
+      notifyListeners();
+    } catch (e, stacktrace) {
+      print("Error in fetchCustomersReport: $e");
+      print(stacktrace);
+      loadingCustomersOff();
+    }
+  }
+
+
+  Map<String, int> _calculateBillCounts(List<Map<String, dynamic>> bills) {
+    int depositCount = 0;
+    int facilityCount = 0;
+    int hotAndCoolDispenserCount = 0;
+
+    for (var billMap in bills) {
+      if (billMap['PRODUCTS'] != null) {
+        Map<String, dynamic> productsMap =
+        Map<String, dynamic>.from(billMap['PRODUCTS']);
+
+        productsMap.forEach((key, value) {
+          if (value is Map<String, dynamic>) {
+            String plan = value["PLAN"]?.toString() ?? "";
+            int qty = int.tryParse(value["QUANTITY"]?.toString() ?? "0") ?? 0;
+
+            if (plan == "Fresh Hot & Cool Dispenser") {
+              hotAndCoolDispenserCount += qty;
+            }
+          }
+        });
+      }
+
+      if (billMap["FIVE_GALLON_BOTTLE"] != null) {
+        Map<String, dynamic> bottleMap =
+        Map<String, dynamic>.from(billMap["FIVE_GALLON_BOTTLE"]);
+
+        depositCount += (bottleMap["DEPOSIT"] as num?)?.toInt() ?? 0;
+        facilityCount += (bottleMap["FACILITY"] as num?)?.toInt() ?? 0;
+      }
+    }
+
+    return {
+      'depositCount': depositCount,
+      'facilityCount': facilityCount,
+      'hotAndCoolDispenserCount': hotAndCoolDispenserCount,
+    };
+  }
+
+
+
+
+
+
+///
+
 }
