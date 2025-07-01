@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 
 import '../Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'loopCustomers.dart';
 
 class LoopScreen extends StatefulWidget {
   const LoopScreen({super.key});
@@ -721,7 +722,22 @@ class _LoopScreenState extends State<LoopScreen> {
             color: Colors.red,
               child: Text('Loop dummy building'),
             ),
-          )
+          ),
+          SizedBox(height: 20,),
+          Center(
+            child: ElevatedButton(
+              style: const ButtonStyle(
+                  backgroundColor:WidgetStatePropertyAll(Color(0xff2BC500))
+              ),
+              onPressed: (){
+                // importCustomerData(context);
+              },
+              child: const Text('Import customer Data',style: TextStyle(
+                  color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
+              ),),
+            ),
+          ),
+
         ],
       ),
     );

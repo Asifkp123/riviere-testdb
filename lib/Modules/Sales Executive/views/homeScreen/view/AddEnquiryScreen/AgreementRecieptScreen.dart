@@ -65,7 +65,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
           title:provider.selectedIndex == 1?
-          "Invoice":'Service Agreement',
+          "Tax Invoice":'Service Agreement',
           backgroundColor: whiteFFFF,
           fontSize: 15,
           fontWeight: wt500,
@@ -166,7 +166,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                             .start,
                                                     children: [
                                                       Text(
-                                                        "Invoice",
+                                                        "Tax Invoice",
                                                         style:
                                                             GoogleFonts.inter(
                                                           fontSize: 14,
@@ -648,7 +648,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                               CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              "Invoice",
+                                              "Tax Invoice",
                                               style: GoogleFonts.inter(
                                                 fontSize: 14,
                                                 color: Colors.black,
@@ -1137,7 +1137,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                             )
                           : SecondaryButton_Widget(
                         fontSize: 13,
-                              text:seProvider.selectedIndex == 1? "Share Invoice":"Share Agreement",
+                              text:seProvider.selectedIndex == 1? "Share Tax Invoice":"Share Agreement",
                               onPressed: () async {
                                 if (provider.isDownloading) {
                                   showCustomSnackBar(context);

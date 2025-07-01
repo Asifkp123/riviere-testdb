@@ -257,7 +257,6 @@ class ProductClass {
 }
 
 
-// location vase product Price Class
 class LocationPrice {
   String offPrice;
   String price;

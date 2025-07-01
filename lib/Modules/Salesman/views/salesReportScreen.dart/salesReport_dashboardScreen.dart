@@ -80,8 +80,10 @@ class salesReport_dashboardScreen extends StatelessWidget {
                           initialDate:DateTime.now() ,
                           iconColor: blue3F9D,
                           onDateSelected: (DateTime selectedDate) async {
+
                             DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                             DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                            reportPro.setSelectedDashboardDate(selectedDate);
                             reportPro.setDashboardDate(selectedDate);
                             reportPro.fetchDashboardReportForSalesman(userId,firstDate,endDate);
 
@@ -135,7 +137,6 @@ class salesReport_dashboardScreen extends StatelessWidget {
                           DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                           reportPro.setDashboardDate(selectedDate);
                           reportPro.fetchDashboardReportForSalesman(userId,firstDate,endDate);
-
 
                         },
                       );
@@ -246,9 +247,14 @@ class salesReport_dashboardScreen extends StatelessWidget {
             builder: (context22,reportPro,child) {
               return InkWell(
                 onTap: (){
-                  DateTime day = DateTime.now();
+
+                  DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                  // DateTime day = DateTime.now();
+                  // DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                   reportPro.setSalesByCashDefault(day);
                   reportPro.paymentByCashListCollapse();
                   reportPro.fetchSalesByCashForSalesman(userId,firstDate,endDate);
@@ -267,7 +273,10 @@ class salesReport_dashboardScreen extends StatelessWidget {
             builder: (context22,reportPro,child) {
             return InkWell(
               onTap: (){
-                DateTime day = DateTime.now();
+                // DateTime day = DateTime.now();
+                // DateTime firstDate = DateTime(day.year, day.month, day.day);
+                // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                 reportPro.setSalesByCardDefault(day);
@@ -300,7 +309,10 @@ class salesReport_dashboardScreen extends StatelessWidget {
             builder: (context,sa,_) {
             return InkWell(
               onTap:(){
-                DateTime day = DateTime.now();
+                // DateTime day = DateTime.now();
+                // DateTime firstDate = DateTime(day.year, day.month, day.day);
+                // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                DateTime day = sa.selectedDashboardDate ?? DateTime.now();
                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                 // sa.setSalesByCardDefault(day);
@@ -335,7 +347,10 @@ class salesReport_dashboardScreen extends StatelessWidget {
             builder: (context22,reportPro,child) {
               return InkWell(
                 onTap:(){
-                  DateTime day = DateTime.now();
+                  // DateTime day = DateTime.now();
+                  // DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                   reportPro.setSalesCorporateDateDefault(day);
@@ -435,7 +450,10 @@ class salesReport_dashboardScreen extends StatelessWidget {
             builder: (context22,reportPro,child) {
             return InkWell(
               onTap:(){
-                DateTime day = DateTime.now();
+                // DateTime day = DateTime.now();
+                // DateTime firstDate = DateTime(day.year, day.month, day.day);
+                // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                 reportPro.paymentPenaltyCollapse();

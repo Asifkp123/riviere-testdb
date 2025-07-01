@@ -119,15 +119,17 @@ class HomeScreenForSalesMan extends StatelessWidget {
                               ),
                               Expanded(
                                 child:Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
-                                    builder: (context, salesManPro, salesHomePro, child) {
+                                    builder: (context58, salesManPro, salesHomePro, child) {
 
                                       return InkWell(
                                         onTap: () async {
                                           final prefs = await SharedPreferences.getInstance();
                                           String? region =   prefs.getString('region');
                                           String? regionId = prefs.getString('regionId');
+                                          String? routeNumber = prefs.getString('route');
                                           salesManPro.buildingSearchClear();
-                                          await salesManPro.fetchPhoneOrdersForSalesMan(regionId!,routeId, "PENDING");
+                                          print("Routenumber"+routeNumber!);
+                                          await salesManPro.fetchPhoneOrdersForSalesMan(regionId!,routeNumber, "PENDING");
                                           salesHomePro.selectCategoryPhoneOrder('Pending');
                                           callNext(PhoneOrderScreen(
                                             addedByName: userName,
