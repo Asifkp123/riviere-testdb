@@ -340,11 +340,13 @@ class SalesDetailsScreen extends StatelessWidget {
                                         Row(
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
-                                            Text_Widget(
-                                              text: item.productName,
-                                              fontSize: font16,
-                                              fontweight: wt500,
-                                              color: blue3F9D,
+                                            Expanded(
+                                              child: Text_Widget(
+                                                text: item.productName,
+                                                fontSize: font16,
+                                                fontweight: wt500,
+                                                color: blue3F9D,
+                                              ),
                                             ),
                                             const Spacer(),
                                             Text_Widget(
@@ -962,9 +964,11 @@ class SalesDetailsScreen extends StatelessWidget {
                                       return  Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Text_Widget(
-                                            text: '${item.productName}(${item.salesCount})',
-                                            fontSize: font13,
+                                          Expanded(
+                                            child: Text_Widget(
+                                              text: '${item.productName}(${item.salesCount})',
+                                              fontSize: font13,
+                                            ),
                                           ),
                                           Text_Widget(
                                             text: '${item.price*item.salesCount} AED',
@@ -993,10 +997,12 @@ class SalesDetailsScreen extends StatelessWidget {
                                         child: Row(
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
-                                            Text_Widget(
-                                              text: item.couponName,
-                                              fontSize: font13,
-                                              fontweight: FontWeight.w400,
+                                            Expanded(
+                                              child: Text_Widget(
+                                                text: item.couponName,
+                                                fontSize: font13,
+                                                fontweight: FontWeight.w400,
+                                              ),
                                             ),
                                             Text_Widget(
                                               text: '${item.couponPrice} AED',
@@ -1113,9 +1119,11 @@ class SalesDetailsScreen extends StatelessWidget {
                                       return  Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Text_Widget(
-                                            text: '${item.productName} - ${item.plans}(${item.salesCount})',
-                                            fontSize: font14,
+                                          Expanded(
+                                            child: Text_Widget(
+                                              text: '${item.productName} - ${item.plans}(${item.salesCount})',
+                                              fontSize: font14,
+                                            ),
                                           ),
                                           Text_Widget(
                                             text: '${item.plans=="Sale"?item.price*item.salesCount:0} AED',
@@ -1216,9 +1224,11 @@ class SalesDetailsScreen extends StatelessWidget {
                                         child: Row(
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
-                                            Text_Widget(
-                                              text: '${item.productName} - Facility(${item.salesCount})',
-                                              fontSize: font13,
+                                            Expanded(
+                                              child: Text_Widget(
+                                                text: '${item.productName} - Facility(${item.salesCount})',
+                                                fontSize: font13,
+                                              ),
                                             ),
                                             Text_Widget(
                                               // text: '${item.price*item.saleCount} AED',
@@ -1320,9 +1330,11 @@ class SalesDetailsScreen extends StatelessWidget {
                                         child: Row(
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
-                                            Text_Widget(
-                                              text: '${item.productName} - Facility(${item.salesCount})',
-                                              fontSize: font13,
+                                            Expanded(
+                                              child: Text_Widget(
+                                                text: '${item.productName} - Facility(${item.salesCount})',
+                                                fontSize: font13,
+                                              ),
                                             ),
                                             Text_Widget(
                                               text: '${item.price*item.salesCount} AED',
@@ -1424,9 +1436,11 @@ class SalesDetailsScreen extends StatelessWidget {
                                               return  Row(
                                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                 children: [
-                                                  Text_Widget(
-                                                    text: '${item.productName} - Facility(${item.quantity})',
-                                                    fontSize: font13,
+                                                  Expanded(
+                                                    child: Text_Widget(
+                                                      text: '${item.productName} - Facility(${item.quantity})',
+                                                      fontSize: font13,
+                                                    ),
                                                   ),
                                                   Text_Widget(
                                                     text: '0 AED',

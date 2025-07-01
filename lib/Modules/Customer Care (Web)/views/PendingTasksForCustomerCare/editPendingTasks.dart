@@ -11,6 +11,7 @@ import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Admin(web)/widgets/custom_dropdown_for_add_customer.dart';
 import '../../../Admin(web)/widgets/keyboardAutoCompleteTextField.dart';
+import '../../../Store Operator/modals/staffDetails.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/pendingTasksProvider.dart';
 import '../../Widgets/AddotherProduct_DropDown.dart';
@@ -909,6 +910,119 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
     );
   }
 
+  // Widget _buildRouteSelection(CustomerCareWebMainProvider log) {
+  //   return Consumer<CustomerCareWebMainProvider>(
+  //     builder: (context, routeValue, child) {
+  //       final selectedRegion = routeValue.regionName;
+  //
+  //       return FutureBuilder<List<RouteModel>>(
+  //         key: ValueKey(selectedRegion),
+  //         future: routeValue.getRoutesByRegionCC(context, selectedRegion),
+  //         builder: (context, snapshot) {
+  //           List<RouteModel> availableRoutes = [];
+  //
+  //           if (snapshot.connectionState == ConnectionState.waiting) {
+  //             return _buildRouteField(
+  //               hint: 'Loading Routes...',
+  //               options: [],
+  //               controller: routeValue.routeController,
+  //               onOptionSelected: (RouteModel selection) {},
+  //             );
+  //           }
+  //
+  //           if (snapshot.hasData) {
+  //             availableRoutes = snapshot.data!;
+  //           }
+  //
+  //           if (snapshot.hasError) {
+  //             return _buildRouteField(
+  //               hint: 'Error loading routes',
+  //               options: [],
+  //               controller: routeValue.routeController,
+  //               onOptionSelected: (RouteModel selection) {},
+  //             );
+  //           }
+  //
+  //           return _buildRouteField(
+  //             hint: 'Select Route',
+  //             options: availableRoutes,
+  //             controller: routeValue.routeController,
+  //             onOptionSelected: (RouteModel selection) async {
+  //               routeValue.setroute(selection.routeName);
+  //               routeValue.setRouteSelection(selection.routeName);
+  //               print("Selected route: $selection");
+  //
+  //               try {
+  //                 List<String> routesLocation = await routeValue.getLocationByRoutesCC(context, selection.routeName);
+  //                 print("Selected route: $selection, Available Locations: $routesLocation");
+  //               } catch (e) {
+  //                 print("Error fetching locations: $e");
+  //               }
+  //             },
+  //           );
+  //         },
+  //       );
+  //     },
+  //   );
+  // }
+
+  // Widget _buildRouteField({
+  //   required String hint,
+  //   required List<RouteModel> options,
+  //   required TextEditingController controller,
+  //   required Function(RouteModel) onOptionSelected,
+  // }) {
+  //   return Column(
+  //     crossAxisAlignment: CrossAxisAlignment.start,
+  //     children: [
+  //       const Text(
+  //         'Route',
+  //         style: TextStyle(
+  //           color: Color(0xFF545454),
+  //           fontSize: 12,
+  //         ),
+  //       ),
+  //       const SizedBox(height: 5),
+  //       KeyboardAutocompleteTextFieldNewForRoute(
+  //         hint: hint,
+  //         nextFocusNode: _customerFormData.locationFocus,
+  //         options: options,
+  //         controller: controller,
+  //         focusNode: _customerFormData.routeFocus,
+  //         onOptionSelected: onOptionSelected,
+  //       ),
+  //     ],
+  //   );
+  // }
+  Widget _buildRouteField({
+    required String hint,
+    required List<String> options,
+    required TextEditingController controller,
+    required Function(String) onOptionSelected,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Route',
+          style: TextStyle(
+            color: Color(0xFF545454),
+            fontSize: 12,
+          ),
+        ),
+        const SizedBox(height: 5),
+        KeyboardAutocompleteTextFieldNew(
+          hint: hint,
+          nextFocusNode: _customerFormData.locationFocus,
+          options: options,
+          controller: controller,
+          focusNode: _customerFormData.routeFocus,
+          onOptionSelected: onOptionSelected,
+        ),
+      ],
+    );
+  }
+
   Widget _buildRouteSelection(CustomerCareWebMainProvider log) {
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, routeValue, child) {
@@ -965,34 +1079,6 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
     );
   }
 
-  Widget _buildRouteField({
-    required String hint,
-    required List<String> options,
-    required TextEditingController controller,
-    required Function(String) onOptionSelected,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Route',
-          style: TextStyle(
-            color: Color(0xFF545454),
-            fontSize: 12,
-          ),
-        ),
-        const SizedBox(height: 5),
-        KeyboardAutocompleteTextFieldNew(
-          hint: hint,
-          nextFocusNode: _customerFormData.locationFocus,
-          options: options,
-          controller: controller,
-          focusNode: _customerFormData.routeFocus,
-          onOptionSelected: onOptionSelected,
-        ),
-      ],
-    );
-  }
 
   Widget _buildLocationSelection(CustomerCareWebMainProvider log) {
     return Consumer<CustomerCareWebMainProvider>(

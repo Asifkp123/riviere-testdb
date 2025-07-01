@@ -36,7 +36,7 @@ class _LoopScreenState extends State<LoopScreen> {
   @override
   void initState() {
     super.initState();
-    enquiriesData = generateBulkData(10); // Initialize here
+    enquiriesData = generateBulkData(2); // Initialize here
 
   }
   Future<void> addDummyBuildingsToFirestore(int count) async {
@@ -252,7 +252,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "CUSTOMER_PRICE": 6.5,
         "LOCATION": i % 2 == 0 ? "Downtown" : "Uptown",
         "REMARKS": i % 3 == 0 ? "Existing customer" : "New customer",
-        "DELIVERY_DAY": "Thursday",
+        "DELIVERY_DAY": "Tuesday",
         // "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Friday","Thursday", "Saturday","Sunday"][i % 5],
         "CUSTOMER_CATEGORY": ["Residence Customer", "Watchman", "Corporate Customer", "Shop"][i % 4], // Fixed index
 
@@ -276,7 +276,7 @@ class _LoopScreenState extends State<LoopScreen> {
       await bulkAddEnquiriesToFirestore(
         context,
         enquiriesData,
-        '101', // Pass your current route
+        '8181', // Pass your current route
         'Dubai', // Pass your current region
         '1739871714485000', // Pass your current region ID
         'Fasil', // Pass the logged-in user's name
