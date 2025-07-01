@@ -914,6 +914,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void fetchBottlePriceCalculation(String bottleCount) {
     print("fetchBottlePriceCalculation called with: $bottleCount");
     int requiredBottle = bottleCount.isNotEmpty ? int.tryParse(bottleCount) ?? 1 : 1;
+
     enquiryBottlePrice = waterPrice * requiredBottle;
     bottlePriceController.text = enquiryBottlePrice.toString();
 
