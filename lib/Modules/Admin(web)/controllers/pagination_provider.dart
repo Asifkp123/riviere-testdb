@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../../Sales Executive/models/EnquiryModel.dart';
 import '../models/adminModels.dart';
+import '../models/phoneOrderModel.dart';
 
 class PaginationProvider extends ChangeNotifier {
 
@@ -114,7 +115,34 @@ class PaginationProvider extends ChangeNotifier {
     final endIndex = math.min(startIndex + _itemsPerPage, customers.length);
     return customers.sublist(startIndex, endIndex);
   }
-
+  List<FOCCModelAdmin> getPaginatedPendingFOC(List<FOCCModelAdmin> focrequests) {
+    print('getPaginatedEnquiries: Current Page: $_currentPage, Items per Page: $_itemsPerPage, Enquiries Length: ${focrequests.length}');
+    if (focrequests.isEmpty) {
+      return [];
+    }
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+    if (startIndex >= focrequests.length) {
+      print('startIndex ($startIndex) exceeds enquiries length, returning empty list');
+      return   focrequests.take(_itemsPerPage).toList();
+    }
+    final endIndex = math.min(startIndex + _itemsPerPage, focrequests.length);
+    print('Slicing from startIndex: $startIndex to endIndex: $endIndex');
+    return focrequests.sublist(startIndex, endIndex);
+  }
+  List<FOCCModelAdmin> getPaginatedApprovedFOC(List<FOCCModelAdmin> focapprovedrequests) {
+    print('getPaginatedEnquiries: Current Page: $_currentPage, Items per Page: $_itemsPerPage, Enquiries Length: ${focapprovedrequests.length}');
+    if (focapprovedrequests.isEmpty) {
+      return [];
+    }
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+    if (startIndex >= focapprovedrequests.length) {
+      print('startIndex ($startIndex) exceeds enquiries length, returning empty list');
+      return   focapprovedrequests.take(_itemsPerPage).toList();
+    }
+    final endIndex = math.min(startIndex + _itemsPerPage, focapprovedrequests.length);
+    print('Slicing from startIndex: $startIndex to endIndex: $endIndex');
+    return focapprovedrequests.sublist(startIndex, endIndex);
+  }
   List<T> getPaginatedData<T>(List<T> items) {
     final startIndex = (_currentPage - 1) * _itemsPerPage;
     final endIndex = startIndex + _itemsPerPage;

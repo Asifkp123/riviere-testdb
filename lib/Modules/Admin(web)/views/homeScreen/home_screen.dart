@@ -83,7 +83,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       CouponsScreen(),
       ProductScreen(addedBy: widget.addedByName,addedByid: widget.addedById,addedBynum: widget.addedByPhone,),
       CompanyAdjustmentsForAdmin(),
-      FOCRequestScreen(),
+      FOCRequestScreen(addedBy: widget.addedByName,addedByid: widget.addedById,addedBynum: widget.addedByPhone,),
       ManageNotificationsScreen(),
       Consumer<AdminProvider>(builder: (context, offerValue, child) {
         offerValue.getAllOffers();

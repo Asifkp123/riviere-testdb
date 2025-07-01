@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -11,6 +12,7 @@ import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../../Salesman/views/homeScreen/widgets/updateDeliveryTimeButton.dart';
 import '../../controllers/admin_controllers.dart';
+import '../../controllers/pagination_provider.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
 import 'all_content_for_phone_orders.dart';
 
@@ -528,7 +530,11 @@ List<String> cityItems =[
                         ),
                       ],
                     ),
-                    child: const TextField(
+                    child:  TextField(
+                      controller: adminController.searchPhoneOrderController,
+                      onChanged: (value) {
+                        adminController.searchPhoneOrders(value); // Call search function on text change
+                      },
                       textAlign: TextAlign.start,
                       textAlignVertical: TextAlignVertical.center,
                       decoration: InputDecoration(
@@ -612,15 +618,21 @@ List<String> cityItems =[
                                             color: isSelected ? blue3F9D : Colors.white,
                                             // color:  blue3F9D,
                                           ),
-                                          child: Center(
-                                            child: Text(
-                                              cityItems[index],
-                                              style: GoogleFonts.poppins(
-                                                fontSize: 15,
-                                                color:Colors.black87,
-                                                fontWeight: FontWeight.w400,
+                                          child: Row(
+                                            children: [
+                                              Center(
+                                                child: Text(
+                                                  cityItems[index],
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: 15,
+                                                    color: isSelected ? Colors.white :Colors.black87 ,
+                                                    // color:Colors.black87,
+                                                    fontWeight: FontWeight.w400,
+                                                  ),
+                                                ),
                                               ),
-                                            ),
+                                              
+                                            ],
                                           ),
                                         ),
                                       ),
@@ -648,25 +660,39 @@ List<String> cityItems =[
                         Expanded(
                           child: Row(
                             children: [
-                              Expanded(
-                                child: CustomAutocomplete(
-                                  height: 44,
-                                  title: "",
-                                  hintText: "Routes",
-                                  options: generateRoutes(),
-                                  onSelected: (String selection) {},
-                                  borderRadius: 30,
-                                  borderColor: grey9B9B,
-                                  showShadow: true,
-                                  showTitle: false,
-                                ),
-                              ),
+                          Consumer<AdminProvider>(
+                          builder: (context, adminController, child) {
+                        final routeOptions = adminController.getRoutesByRegionsss(context, adminController.selectedCitys);
+                        print('Selected City: ${adminController.selectedCitys}');
+                        print('Route Options for CustomAutocomplete: $routeOptions');
+                        return Expanded(
+                        child: CustomAutocomplete(
+                          key: ValueKey(
+                              adminController.selectedCitys),
+                        height: 44,
+                        title: "",
+                        hintText: "Routes",
+                        options: routeOptions,
+                        onSelected: (String? selection) {
+                        if (selection != null) {
+                        adminController.setSelectedRouteForPhoneOrder(selection);
+                        print('Selected Route: $selection');
+                        }
+                        },
+                        borderRadius: 30,
+                        borderColor: grey9B9B,
+                        showShadow: true,
+                        showTitle: false,
+                        ),
+                        );
+                        },
+                        ),
                               sizedBoxWT10,
 
                               Expanded(
                                 child: GestureDetector(
                                   onTap: () {
-                                    dateProvider.selectFromDate(context);
+                                    dateProvider.selectFromDatePhoneOrder(context);
                                   },
                                   child: Container(
                                     height: 44,
@@ -703,17 +729,17 @@ List<String> cityItems =[
                                           MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text_Widget(
-                                          text: dateProvider.fromDate != null
+                                          text: dateProvider.fromPhoneOrderDate != null
                                               ? DateFormat('dd/MM/yyyy').format(
-                                                  dateProvider.fromDate!)
+                                                  dateProvider.fromPhoneOrderDate!)
                                               : 'From Date',
-                                          fontSize: width / 91.83,
+                                          fontSize: width / 100.83,
                                           fontweight: wt400,
                                           color: grey5454,
                                         ),
                                         Icon(
                                           Icons.calendar_month,
-                                          size: width / 53.33,
+                                          size: width / 70.33,
                                           color: black1111,
                                         ),
                                       ],
@@ -726,13 +752,13 @@ List<String> cityItems =[
                               Expanded(
                                 child: GestureDetector(
                                   onTap: () {
-                                    dateProvider.selectToDate(context);
+                                    dateProvider.selectToDatePhoneOrder(context);
                                   },
                                   child: Container(
                                     height: 44,
                                     padding: EdgeInsets.only(
-                                      left: width / 80,
-                                      right: width / 80,
+                                      left: width / 70,
+                                      right: width / 70,
                                     ),
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(30),
@@ -763,17 +789,17 @@ List<String> cityItems =[
                                           CrossAxisAlignment.center,
                                       children: [
                                         Text_Widget(
-                                          text: dateProvider.toDate != null
+                                          text: dateProvider.toPhoneOrderDate != null
                                               ? DateFormat('dd/MM/yyyy')
-                                                  .format(dateProvider.toDate!)
+                                                  .format(dateProvider.toPhoneOrderDate!)
                                               : 'To Date',
-                                          fontSize: width / 91.83,
+                                          fontSize: width / 100.83,
                                           fontweight: wt400,
                                           color: grey5454,
                                         ),
                                         Icon(
                                           Icons.calendar_month,
-                                          size: width / 53.33,
+                                          size: width / 70.33,
                                           color: black1111,
                                         ),
                                       ],
@@ -847,7 +873,8 @@ List<String> cityItems =[
                                         statusItems2[index],
                                         style: GoogleFonts.poppins(
                                           fontSize: 15,
-                                          color:Colors.black87,
+                                          color: isSelected ? Colors.white:Colors.black87,
+
                                           fontWeight: FontWeight.w400,
                                         ),
                                       ),
@@ -882,42 +909,69 @@ List<String> cityItems =[
                           //     ),
                           //   ],
                           // ),
+                        const SizedBox(width: 100),
+                        InkWell(
+                          onTap: (){
+                            adminController.refresh(context);
 
+                          },
+                          child: Container(
+                              height: 50,
+                              width: 50,
+                              padding: EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                border: Border.all(color: grey),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Center(
+                                child: Icon(
+                                  Icons.replay,
+                                  size: 30,
+                                  color: black0000,
+                                ),
+                              )),
+                        ),
+                        const SizedBox(width: 15),
                         // Download button
-                        Container(
-                          width: width / 9.14,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: width / 106.6,
-                            vertical: width / 128,
-                          ),
-                          decoration: BoxDecoration(
-                            color: blue3F9D,
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0xFF333333),
-                                offset: Offset(0, 4),
-                                blurRadius: 10,
-                                spreadRadius: -2,
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                "assets/images/excel icon.png",
-                                width: width / 53.33,
-                                height: width / 53.33,
-                              ),
-                              SizedBox(width: width / 300),
-                              Text_Widget(
-                                text: "Download",
-                                fontSize: width / 80,
-                                fontweight: wt500,
-                                color: whiteFFFF,
-                              ),
-                            ],
+                        InkWell(
+                          onTap: (){
+                           adminController.downloadFilteredPhoneordersAsExcel();
+                          },
+                          child: Container(
+                            width: width / 9.14,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: width / 106.6,
+                              vertical: width / 128,
+                            ),
+                            decoration: BoxDecoration(
+                              color: blue3F9D,
+                              borderRadius: BorderRadius.circular(30),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0xFF333333),
+                                  offset: Offset(0, 4),
+                                  blurRadius: 10,
+                                  spreadRadius: -2,
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  "assets/images/excel icon.png",
+                                  width: width / 53.33,
+                                  height: width / 53.33,
+                                ),
+                                SizedBox(width: width / 300),
+                                Text_Widget(
+                                  text: "Download",
+                                  fontSize: width / 80,
+                                  fontweight: wt500,
+                                  color: whiteFFFF,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -958,6 +1012,8 @@ List<String> cityItems =[
                               ),
                             ),
                             sizedBoxHT10,
+                            value.filterAdminPhoneOrdersList.isEmpty?
+                                Center(child: Text("No data found")):
                             ListView.builder(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
@@ -1570,6 +1626,11 @@ List<String> cityItems =[
                     // allPendingContentForPhoneOrders(context),
                 )
               ),
+              sizedBoxHT3,
+              Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: _buildPagination(context)
+              ),
             ],
           ),
         ),
@@ -1614,6 +1675,105 @@ List<String> cityItems =[
       default:
         return const Center(child: Text("No Orders Available"));
     }
+  }
+  Widget _buildPagination(BuildContext context) {
+    return Consumer<PaginationProvider>(
+      builder: (context, paginationProvider, child) {
+        final adminController = Provider.of<AdminProvider>(context);
+        final int totalItems = adminController.filterAdminPhoneOrdersList.length;
+        final int itemsPerPage = 10;
+        final int totalPages = (totalItems / itemsPerPage).ceil();
+        final int currentPage = paginationProvider.currentPage;
+
+        print('Pagination: Total Items: $totalItems, Total Pages: $totalPages, Current Page: $currentPage');
+
+        return Container(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width - 32,
+          ),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _buildPageButton(
+                  icon: Icons.chevron_left,
+                  onPressed: currentPage > 1
+                      ? () {
+                    print('Previous button pressed, currentPage: $currentPage');
+                    paginationProvider.previousPage(totalItems: totalItems);
+                  }
+                      : null,
+                ),
+                ...List.generate(
+                  totalPages > 5 ? 5 : totalPages,
+                      (index) {
+                    int startPage = currentPage > 3 ? currentPage - 2 : 1;
+                    if (startPage + 4 > totalPages) startPage = (totalPages - 4).clamp(1, totalPages);
+                    final pageNumber = startPage + index;
+                    return _buildPageButton(
+                      text: pageNumber.toString(),
+                      isSelected: pageNumber == currentPage,
+                      onPressed: () {
+                        print('Selecting page: $pageNumber');
+                        paginationProvider.setPage(pageNumber, totalItems: totalItems);
+                      },
+                    );
+                  },
+                ),
+                _buildPageButton(
+                  icon: Icons.chevron_right,
+                  onPressed: currentPage < totalPages
+                      ? () {
+                    print('Next button pressed, currentPage: $currentPage, totalPages: $totalPages');
+                    paginationProvider.nextPage(totalItems);
+                  }
+                      : null,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildPageButton({
+    String? text,
+    IconData? icon,
+    bool isSelected = false,
+    VoidCallback? onPressed,
+  }) {
+    print('Building page button: text=$text, isSelected=$isSelected');
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4.0),
+      child: GestureDetector(
+        onTap: onPressed,
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: isSelected ? blue3F9D : whiteFFFF,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: grey9B9B),
+          ),
+          child: Center(
+            child: text != null
+                ? Text_Widget(
+              text: text,
+              fontSize: 16,
+              fontweight: FontWeight.w500,
+              color: isSelected ? whiteFFFF : black1111,
+            )
+                : Icon(
+              icon,
+              color: isSelected ? whiteFFFF : black1111,
+              size: 24,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 List<Row> _buildHeaderItems(double width) {

@@ -780,7 +780,8 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      int netReturnQty = 0;
      if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
        netReturnQty = lostDepositQuantity;
-     } else {
+     }
+     else {
        netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
      }
 
@@ -792,6 +793,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      if(dsrReturnCount<returnDsr){
        dsrReturnCount++;
      }
+     returnDsrCt.text=dsrReturnCount.toString();
      selectedPaymentTypes.clear();
      notifyListeners();
    }
@@ -803,6 +805,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
     if (dsrReturnCount > 0) {
       dsrSaleCount--;
       dsrReturnCount--;
+      returnDsrCt.text=dsrReturnCount.toString();
       selectedPaymentTypes.clear();
       notifyListeners();
     }
@@ -819,9 +822,6 @@ updateHomeDate(String formattedDate,DateTime dateTime){
 
      int salesDsr = activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
      int returnDsr = activeDsr - netReturnQty;
-
-     print("salesDsr: $salesDsr");
-     print("netReturnQty: $netReturnQty");
 
      dsrSaleCount = salesDsr.clamp(0, double.infinity).toInt();
      dsrReturnCount = returnDsr.clamp(0, double.infinity).toInt();
@@ -1237,13 +1237,19 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
   DateTime now =DateTime.now();
   DateTime firstDate = DateTime(now.year, now.month,now.day);
   DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-
+  print("Search Parameters:");
+  print("regionId: $regionId");
+  print("routeNumber: $routeNumber");
+  // print("orderStatus: $orderStatus");
+  print("firstDate: $firstDate");
+  print("endDate: $endDate");
+  print("Current time: $now");
   final querySnapshot;
   switch(orderStatus){
     case "PENDING":
       querySnapshot= await db.collection("PHONE_ORDERS")
           .where("REGION_ID",isEqualTo:regionId)
-          .where("ASSIGNED_ROUTE",isEqualTo:routeNumber)
+          .where("ROUTE_NUMBER",isEqualTo:routeNumber)
           .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
       .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
       .where('ADDED_DATE', isLessThanOrEqualTo: endDate).orderBy("ADDED_DATE",descending: true).get();
@@ -1251,21 +1257,22 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
     case "COMPLETED":
       querySnapshot= await db.collection("PHONE_ORDERS")
           .where("REGION_ID",isEqualTo:regionId)
-          .where("ASSIGNED_ROUTE",isEqualTo:routeNumber)
+          .where("ROUTE_NUMBER",isEqualTo:routeNumber)
           .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
           .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate).orderBy("COMPLETED_BY_DATE",descending: true).get();
       break;
     default:
       querySnapshot= await db.collection("PHONE_ORDERS")
-          .where("ASSIGNED_ROUTE",isEqualTo:routeNumber)
+          .where("ROUTE_NUMBER",isEqualTo:routeNumber)
           .where("REGION_ID",isEqualTo:regionId)
           .where("PHONE_ORDER_STATUS",isEqualTo:orderStatus)
           .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate).orderBy("CANCELLED_DATE",descending: true).get();
       break;
   }
-
+  print("Query Results:");
+  print("Documents found: ${querySnapshot.docs.length}");
   if(querySnapshot.docs.isNotEmpty){
     saleManPhoneOrdersList.clear();
     filterSaleManPhoneOrdersList.clear();
@@ -1338,6 +1345,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
      DateTime now = DateTime.now();
      DateTime firstDate = DateTime(now.year, now.month, now.day);
      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
      return db
          .collection("PHONE_ORDERS")
          .where("REGION_ID", isEqualTo: regionId)
@@ -1469,6 +1477,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
 
 
    clearSaleDetailsControllers(){
+     returnDsrCt.text="0";
   selectedPaymentTypes = [];
   selectedSalePaymentType = '';
   isCancelAgreement="";
@@ -1510,6 +1519,31 @@ notifySalesShowCount(CustomerDetailsModel customerData){
   showDSRSaleCount=customerData.dsrBottles;
   notifyListeners();
 }
+
+   TextEditingController returnDsrCt = TextEditingController();
+
+   void setReturnCount(int activeDsr) {
+     numberOfCoupons = 0;
+
+     final int count = int.tryParse(returnDsrCt.text) ?? 0;
+
+     int netReturnQty = (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0)
+         ? lostDepositQuantity
+         : fiveGallonReturnQuantity - lostDepositQuantity;
+
+     int maxReturnable = activeDsr - netReturnQty;
+     int maxCount = extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
+
+     // Clamp count to valid return range
+     // dsrReturnCount = count.clamp(0, maxReturnable);
+     dsrReturnCount = count;
+
+     dsrSaleCount=maxCount+count;
+
+     selectedPaymentTypes.clear();
+     notifyListeners();
+   }
+
 
    void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
      salesDetailsGrandTotal = 0; // Ensure it's a double

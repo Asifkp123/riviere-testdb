@@ -618,7 +618,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
-                              text: "Invoice",
+                              text: "Tax Invoice",
                               fontSize: 15,
                               color: blue3F9D,
                               fontweight: wt500,

@@ -130,73 +130,164 @@ class SalesDetailsScreen extends StatelessWidget {
                           ],
                         ),
                         sizedBoxHT20,
+                        // Row(
+                        //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //   children: [
+                        //     Row(
+                        //       children: [
+                        //         const Icon(
+                        //           CupertinoIcons.tag,
+                        //           size: 24,
+                        //           color: black0000,
+                        //         ),
+                        //         sizedBoxWT20,
+                        //         Text_Widget(
+                        //           text: 'Return',
+                        //           fontSize: font16,
+                        //           fontweight: wt600,
+                        //         ),
+                        //       ],
+                        //     ),
+                        //     SizedBox(
+                        //       width: 107,
+                        //       child: Consumer<SalesManProvider>(
+                        //         builder: (context34,salesManPro,child) {
+                        //           return Row(
+                        //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //             children: [
+                        //               InkWell(
+                        //                 onTap: (){
+                        //                   salesManPro.decrementSale(customerData.dsrBottles);
+                        //                   salesManPro.salesDetailsGrandTotalSum(customerData);
+                        //                 },
+                        //                 child: const CircleAvatar(
+                        //                   radius: 15,
+                        //                   backgroundColor: blueF3FF,
+                        //                   child: Icon(
+                        //                     CupertinoIcons.minus,
+                        //                     color: blue3F9D,
+                        //                     size: 18,
+                        //                   ),
+                        //                 ),
+                        //               ),
+                        //               Text_Widget(
+                        //                 text: '${salesManPro.dsrReturnCount}',
+                        //                 fontSize: font22,
+                        //                 fontweight: wt500,
+                        //               ),
+                        //               InkWell(
+                        //                 onTap: (){
+                        //                   salesManPro.incrementSale(customerData.dsrBottles);
+                        //                   salesManPro.salesDetailsGrandTotalSum(customerData);
+                        //                 },
+                        //                 child: const CircleAvatar(
+                        //                   radius: 15,
+                        //                   backgroundColor: blueF3FF,
+                        //                   child: Icon(
+                        //                     CupertinoIcons.plus,
+                        //                     color: blue3F9D,
+                        //                     size: 18,
+                        //                   ),
+                        //                 ),
+                        //               ),
+                        //             ],
+                        //           );
+                        //         }
+                        //       ),
+                        //     ),
+                        //   ],
+                        // ),
+
+
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Row(
+                            const Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   CupertinoIcons.tag,
                                   size: 24,
                                   color: black0000,
                                 ),
-                                sizedBoxWT20,
-                                Text_Widget(
-                                  text: 'Return',
-                                  fontSize: font16,
-                                  fontweight: wt600,
+                                SizedBox(width: 12),
+                                Text(
+                                  'Return',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ],
                             ),
-                            SizedBox(
-                              width: 107,
-                              child: Consumer<SalesManProvider>(
-                                builder: (context34,salesManPro,child) {
-                                  return Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      InkWell(
-                                        onTap: (){
-                                          salesManPro.decrementSale(customerData.dsrBottles);
-                                          salesManPro.salesDetailsGrandTotalSum(customerData);
+                            Consumer<SalesManProvider>(
+                              builder: (context8, salesManPro, child) {
+
+                                return Row(
+                                  children: [
+                                    InkWell(
+                                      onTap: () {
+                                        salesManPro.decrementSale(customerData.dsrBottles);
+                                        salesManPro.salesDetailsGrandTotalSum(customerData);
+                                      },
+                                      borderRadius: BorderRadius.circular(15),
+                                      child: const CircleAvatar(
+                                        radius: 15,
+                                        backgroundColor: blueF3FF,
+                                        child: Icon(CupertinoIcons.minus, color: blue3F9D, size: 18),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      width: 80,
+                                      height: 30,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        border: Border.all(color: Colors.grey.shade300),
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                      child: TextFormField(
+                                        controller: salesManPro.returnDsrCt,
+                                        textAlign: TextAlign.center,
+                                        keyboardType: TextInputType.number,
+                                        onChanged: (value) {
+                                          final int count = int.tryParse(value) ?? 0;
+                                          if(customerData.dsrBottles>=count){
+                                            salesManPro.setReturnCount(customerData.dsrBottles);
+                                            salesManPro.salesDetailsGrandTotalSum(customerData);
+                                          }else{
+                                            salesManPro.returnDsrCt.clear();
+                                            salesManPro.notifyListeners();
+                                          }
                                         },
-                                        child: const CircleAvatar(
-                                          radius: 15,
-                                          backgroundColor: blueF3FF,
-                                          child: Icon(
-                                            CupertinoIcons.minus,
-                                            color: blue3F9D,
-                                            size: 18,
-                                          ),
+                                        decoration: const InputDecoration(
+                                          isDense: true,
+                                          contentPadding: EdgeInsets.zero,
+                                          border: InputBorder.none,
                                         ),
                                       ),
-                                      Text_Widget(
-                                        text: '${salesManPro.dsrReturnCount}',
-                                        fontSize: font22,
-                                        fontweight: wt500,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    InkWell(
+                                      onTap: () {
+                                        salesManPro.incrementSale(customerData.dsrBottles);
+                                        salesManPro.salesDetailsGrandTotalSum(customerData);
+                                      },
+                                      borderRadius: BorderRadius.circular(15),
+                                      child: const CircleAvatar(
+                                        radius: 15,
+                                        backgroundColor: blueF3FF,
+                                        child: Icon(CupertinoIcons.plus, color: blue3F9D, size: 18),
                                       ),
-                                      InkWell(
-                                        onTap: (){
-                                          salesManPro.incrementSale(customerData.dsrBottles);
-                                          salesManPro.salesDetailsGrandTotalSum(customerData);
-                                        },
-                                        child: const CircleAvatar(
-                                          radius: 15,
-                                          backgroundColor: blueF3FF,
-                                          child: Icon(
-                                            CupertinoIcons.plus,
-                                            color: blue3F9D,
-                                            size: 18,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  );
-                                }
-                              ),
+                                    ),
+                                  ],
+                                );
+                              },
                             ),
+
                           ],
                         ),
+
+
                         sizedBoxHT20,
                         const Divider(
                           color: grey9B9B,
