@@ -677,7 +677,7 @@ class CustomerReportModel {
   final double customerPrice;
 
   DateTime enquiryDate;
-  DateTime followUpDate;
+  final DateTime? followUpDate;
   String whatsappNumber;
   String serviceDay;
   String email;
