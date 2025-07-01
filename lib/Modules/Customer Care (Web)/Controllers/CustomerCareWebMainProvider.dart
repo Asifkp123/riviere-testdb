@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
 import 'package:firebase_database/firebase_database.dart';
@@ -784,6 +785,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void updateCustomerType(String customerType) {
     _selectedCustomerType = customerType;
+    print(_selectedCustomerType);
+    print("_selectedCustomerType");
     notifyListeners();
   }
 
@@ -879,6 +882,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController bottleRackSaleController = TextEditingController();
   TextEditingController roomController = TextEditingController();
   TextEditingController customerNameController = TextEditingController();
+  TextEditingController customerfocController = TextEditingController();
   TextEditingController buildingLocationController = TextEditingController();
   TextEditingController currentSupplierController = TextEditingController();
   TextEditingController mobileNumberController = TextEditingController();
@@ -901,8 +905,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //   _isDoNotDistrub = value;
   //   notifyListeners();
   // }
-  double waterPrice = 6.5; // Example base price
+  double waterPrice = 0; // Example base price
   double enquiryBottlePrice = 0;
+  double fiveGallonBottlePrice = 0;
 
 
   void fetchBottlePriceCalculation(String bottleCount) {
@@ -970,8 +975,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners(); // Notify to rebuild FutureBuilder
   }
   void setroute(String route) {
+    print(route+"AASDQWDQWDADaswsqwasdad");
     _routeNo = route;
     routeController.text = route;
+    print(routeController.text+"AASDQWDQWDAD");
+
     notifyListeners();
   }
   // void toggleRegion(String method) {
@@ -998,24 +1006,60 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     );
   }
 
-  Future<List<RouteModel>> getRoutesByRegionCC(BuildContext context,
+  // Future<List<RouteModel>> getRoutesByRegionCC(BuildContext context,
+  //     String region) async {
+  //   try {
+  //     print("asjdjasdkjaskdkaskkdka");
+  //     print(regionName);
+  //     final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+  //         .collection("ROUTES")
+  //         // .where("REGION_NAME", isEqualTo: regionName)
+  //         .get();
+  //
+  //     print("Found ${querySnapshot.docs.length} routes for regiosssssssssss $regionName");
+  //
+  //     List<RouteModel> routes = [];
+  //     for (var doc in querySnapshot.docs) {
+  //       routes.add(RouteModel.fromFirestore(doc.data() as Map<String, dynamic>));
+  //     }
+  //     availableRoutes = routes; // Update the availableRoutes list
+  //     print(availableRoutes.map((e) => e.routeName,));
+  //     print("availableRoutes.map((e) => e.routeName,)");
+  //     return routes;
+  //   } catch (e) {
+  //     print("Error fetching routes by region: $e");
+  //     return [];
+  //   }
+  // }
+
+  Future<List<String>> getRoutesByRegionCC(BuildContext context,
       String region) async {
-    try {
-      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
-          .collection("ROUTES")
-          .where("REGION_NAME", isEqualTo: regionName)
-          .get();
-
-      print("Found ${querySnapshot.docs.length} routes for region $regionName");
-
-      List<RouteModel> routes = [];
-      for (var doc in querySnapshot.docs) {
-        routes.add(RouteModel.fromFirestore(doc.data() as Map<String, dynamic>));
-      }
-      return routes;
-    } catch (e) {
-      print("Error fetching routes by region: $e");
+    if (region.isEmpty) {
+      print("No region selected, no routes to display");
       return [];
+    } else {
+      try {
+        // Query Firestore for routes matching the region
+        final querySnapshot = await db
+            .collection("ROUTES")
+            .where("REGION_NAME", isEqualTo: region)
+            .get();
+
+        // Process the results
+        List<String> routesList = [];
+
+        for (var doc in querySnapshot.docs) {
+          // Assuming ROUTE_NO is the field you want to extract
+          String routeNo = doc.data()["ROUTE_NO"];
+          routesList.add(routeNo);
+        }
+
+        print("Routes for region $region: $routesList");
+        return routesList;
+      } catch (e) {
+        print("Error fetching routes for region $region: $e");
+        return [];
+      }
     }
   }
 
@@ -2728,8 +2772,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         );
         await batch.commit();
 
-        print(designationID + selectedJobRoll.jobRollID);
-        print("designationID + selectedJobRoll.jobRollID");
+
         if (designationID == selectedJobRoll.jobRollID) {
           print("added to customer care");
           db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
@@ -2821,13 +2864,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           };
         }
         map["PRODUCTS"] = productsMap;
-        map["FIVE_GALLON_BOTTLE"] = {
-          "PRICE": bottlePriceController.text,
-          "TOTAL_COUNT": _bottleCountNewForm.toString(),
-          "DEPOSIT_COUNT": '',
-          "FACILITY_COUNT": '',
-          "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0) * _bottleCountNewForm,
-        };
+        // map["FIVE_GALLON_BOTTLE"] = {
+        //   "PRICE": bottlePriceController.text,
+        //   "TOTAL_COUNT": _bottleCountNewForm.toString(),
+        //   "DEPOSIT_COUNT": '',
+        //   "FACILITY_COUNT": '',
+        //   "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0) * _bottleCountNewForm,
+        // };
       } else if (selectedIndex == 1) {
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
@@ -2883,15 +2926,27 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
         map["PRODUCTS"] = productsMap;
 
-        map["FIVE_GALLON_BOTTLE"] = {
-          "DEPOSIT": _bottleCountNewForm,
-          "DEPOSIT_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
-          "FACILITY": int.tryParse(fiveGallonFacilityController.text) ?? 0,
-          "FACILITY_PRICE": double.tryParse(fiveGallonFacilityController.text) ?? 0.0,
-          "TOTAL_COUNT": (_bottleCountNewForm.toDouble() +
-              (double.tryParse(fiveGallonDepositController.text) ?? 0.0) +
-              (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
-          "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
+        // map["FIVE_GALLON_BOTTLE"] = {
+        //   "DEPOSIT": _bottleCountNewForm,
+        //   "DEPOSIT_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
+        //   "FACILITY": int.tryParse(fiveGallonFacilityController.text) ?? 0,
+        //   "FACILITY_PRICE": double.tryParse(fiveGallonFacilityController.text) ?? 0.0,
+        //   "TOTAL_COUNT": (_bottleCountNewForm.toDouble() +
+        //       (double.tryParse(fiveGallonDepositController.text) ?? 0.0) +
+        //       (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
+        //   "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
+        // };
+        //
+
+        map["DSR_BOTTLES"]=_bottleCountNewForm+int.tryParse(fiveGallonFacilityController.text)!;
+        double totalFiveGallonPrice=_bottleCountNewForm*fiveGallonBottlePrice+int.tryParse(fiveGallonFacilityController.text)!*waterPrice;
+        map["FIVE_GALLON_BOTTLE"]={
+          "DEPOSIT":_bottleCountNewForm,
+          "FACILITY":int.tryParse(fiveGallonFacilityController.text) ?? 0,
+          "TOTAL_PRICE":totalFiveGallonPrice,
+          "TOTAL_COUNT":int.tryParse(fiveGallonFacilityController.text)!+_bottleCountNewForm,
+          "DEPOSIT_PRICE":fiveGallonBottlePrice,
+          "FACILITY_PRICE":waterPrice,
         };
       } else if (selectedIndex == -1) {
         DateTime now = DateTime.now();
@@ -2992,6 +3047,39 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addNewCustomerForCCloader = false;
       notifyListeners();
     }
+  }
+
+  StreamSubscription? _fiveGallonSubscription;
+
+  void fetchFiveGallonBottlePrice(String region) {
+    print(region);
+    _fiveGallonSubscription?.cancel(); // Cancel previous subscription if any
+
+    _fiveGallonSubscription = db
+        .collection("FIVE_GALLON_BOTTLE")
+        .doc(region)
+        .snapshots()
+        .listen((docSnapshot) {
+      if (docSnapshot.exists) {
+        Map<String, dynamic> map = docSnapshot.data() ?? {};
+
+        fiveGallonBottlePrice = (map["BOTTLE_PRICE"] as num? ?? 0).toDouble();
+        waterPrice = (map["WATER_PRICE"] as num? ?? 0).toDouble();
+
+        debugPrint("fiveGallonBottlePrice $fiveGallonBottlePrice");
+        debugPrint("waterPrice $waterPrice");
+      } else {
+        fiveGallonBottlePrice = 0.0;
+        waterPrice = 0.0;
+      }
+
+      notifyListeners();
+    }, onError: (e) {
+      debugPrint('Error listening to five gallon bottle price: $e');
+      fiveGallonBottlePrice = 0.0;
+      waterPrice = 0.0;
+      notifyListeners();
+    });
   }
 
 // Helper function to generate trigrams
@@ -11712,6 +11800,6 @@ String paymentType='';
   }
 
 
-
+  List<RouteModel> availableRoutes = []; // Add this to store routes
 
 }

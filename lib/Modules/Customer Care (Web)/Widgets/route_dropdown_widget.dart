@@ -22,15 +22,15 @@ class RouteSelector extends StatelessWidget {
       builder: (context, routeValue, child) {
         final selectedRegion = routeValue.regionName;
 
-        return FutureBuilder<List<RouteModel>>(
+        return FutureBuilder<List<String>>(
           future: routeValue.getRoutesByRegionCC(context, selectedRegion),
           builder: (context, snapshot) {
-            List<RouteModel> availableRoutes = [];
+            List<String> availableRoutes = [];
             if (snapshot.hasData) {
               availableRoutes = snapshot.data!;
             }
 
-            return KeyboardAutocompleteTextFieldForRoute(
+            return KeyboardAutocompleteTextField(
               width: width / 4,
               options: availableRoutes,
               title: 'Route',
