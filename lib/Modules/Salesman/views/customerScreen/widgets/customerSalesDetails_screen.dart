@@ -71,144 +71,183 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                           ],
                         ),
                         sizedBoxHT20,
+
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            SizedBox(
-                              width: width / 3.7,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  const Icon(
-                                    CupertinoIcons.tag,
-                                    size: 24,
-                                    color: black0000,
-                                  ),
-                                  Text_Widget(
-                                    text: 'Deposit',
-                                    fontSize: font16,
-                                    fontweight: wt600,
-                                  ),
-                                ],
-                              ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Icon(
+                                  CupertinoIcons.tag,
+                                  size: 24,
+                                  color: black0000,
+                                ),
+                                sizedBoxWT10,
+                                Text_Widget(
+                                  text: 'Deposit',
+                                  fontSize: font16,
+                                  fontweight: wt600,
+                                ),
+                              ],
                             ),
-                            SizedBox(
-                              width: width / 3.4,
-                              child: Consumer<SalesExecutiveProvider>(
-                                  builder: (context23,provider,child) {
-                                    return Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        InkWell(
-                                          onTap:(){
-                                             provider.decreaseDepositQuantity();
-                                             provider.calculateOrderTotal(context);
-                                          },
-                                          child: const CircleAvatar(
-                                            radius: 15,
-                                            backgroundColor: blueF3FF,
-                                            child: Icon(
-                                              CupertinoIcons.minus,
-                                              color: blue3F9D,
-                                              size: 18,
-                                            ),
-                                          ),
+                            Consumer<SalesExecutiveProvider>(
+                              builder: (context23, provider, child) {
+                                return Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    InkWell(
+                                      onTap: () {
+                                        provider.decreaseDepositQuantity();
+                                        provider.calculateOrderTotal(context);
+                                      },
+                                      child: const CircleAvatar(
+                                        radius: 15,
+                                        backgroundColor: blueF3FF,
+                                        child: Icon(
+                                          CupertinoIcons.minus,
+                                          color: blue3F9D,
+                                          size: 18,
                                         ),
-                                        Text_Widget(
-                                          text: '${provider.depositQuantity}',
-                                          fontSize: font22,
-                                          fontweight: wt500,
+                                      ),
+                                    ),
+                                    Container(
+                                      width: 70,
+                                      height: 30,
+                                      margin: const EdgeInsets.symmetric(horizontal: 8),
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        border: Border.all(color: Colors.grey.shade300),
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                      child: TextFormField(
+                                        controller:provider.depositCountCt,
+                                        textAlign: TextAlign.center,
+                                        keyboardType: TextInputType.number,
+                                        onChanged: (value) {
+                                          final int? newVal = int.tryParse(value);
+                                          if (newVal != null) {
+                                            provider.setDepositQuantity(newVal);
+                                            provider.calculateOrderTotal(context23);
+                                          }else{
+                                            provider.clearDepositQuantity();
+                                            provider.calculateOrderTotal(context23);
+                                          }
+                                        },
+                                        decoration: const InputDecoration(
+                                          isDense: true,
+                                          contentPadding: EdgeInsets.zero,
+                                          border: InputBorder.none,
                                         ),
-                                        InkWell(
-                                          onTap: (){
-                                            provider.increaseDepositQuantity();
-                                            provider.calculateOrderTotal(context);
-                                          },
-                                          child: const CircleAvatar(
-                                            radius: 15,
-                                            backgroundColor: blueF3FF,
-                                            child: Icon(
-                                              CupertinoIcons.plus,
-                                              color: blue3F9D,
-                                              size: 18,
-                                            ),
-                                          ),
+                                      ),
+                                    ),
+                                    InkWell(
+                                      onTap: () {
+                                        provider.increaseDepositQuantity();
+                                        provider.calculateOrderTotal(context);
+                                      },
+                                      child: const CircleAvatar(
+                                        radius: 15,
+                                        backgroundColor: blueF3FF,
+                                        child: Icon(
+                                          CupertinoIcons.plus,
+                                          color: blue3F9D,
+                                          size: 18,
                                         ),
-                                      ],
-                                    );
-                                  }
-                              ),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
                             ),
                           ],
                         ),
+
                         sizedBoxHT20,
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            SizedBox(
-                              width: width / 3.7,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  const Icon(
-                                    CupertinoIcons.tag,
-                                    size: 24,
-                                    color: black0000,
-                                  ),
-                                  Text_Widget(
-                                    text: 'Facility',
-                                    fontSize: font16,
-                                    fontweight: wt600,
-                                  ),
-                                ],
-                              ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Icon(
+                                  CupertinoIcons.tag,
+                                  size: 24,
+                                  color: black0000,
+                                ),
+                                sizedBoxWT10,
+                                Text_Widget(
+                                  text: 'Facility',
+                                  fontSize: font16,
+                                  fontweight: wt600,
+                                ),
+                              ],
                             ),
-                            SizedBox(
-                              width: width / 3.4,
-                              child: Consumer<SalesExecutiveProvider>(
-                                  builder: (context12,provider,child) {
-                                    return Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        InkWell(
-                                          onTap: (){
-                                            provider.increaseDepositQuantity();
-                                            provider.calculateOrderTotal(context);
-                                          },
-                                          child: const CircleAvatar(
-                                            radius: 15,
-                                            backgroundColor: blueF3FF,
-                                            child: Icon(
-                                              CupertinoIcons.minus,
-                                              color: blue3F9D,
-                                              size: 18,
-                                            ),
+                            Consumer<SalesExecutiveProvider>(
+                                builder: (context12,provider,child) {
+                                  return Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      InkWell(
+                                        onTap: (){
+                                          provider.decreaseFacilityQuantity();
+                                          provider.calculateOrderTotal(context);
+                                        },
+                                        child: const CircleAvatar(
+                                          radius: 15,
+                                          backgroundColor: blueF3FF,
+                                          child: Icon(
+                                            CupertinoIcons.minus,
+                                            color: blue3F9D,
+                                            size: 18,
                                           ),
                                         ),
-                                        Text_Widget(
-                                          text: '${provider.facilityQuantity}',
-                                          fontSize: font22,
-                                          fontweight: wt500,
+                                      ),
+                                      Container(
+                                        width: 70,
+                                        height: 30,
+                                        margin: const EdgeInsets.symmetric(horizontal: 8),
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          border: Border.all(color: Colors.grey.shade300),
+                                          borderRadius: BorderRadius.circular(4),
                                         ),
-                                        InkWell(
-                                          onTap:(){
-                                            provider.increaseFacilityQuantity();
-                                            provider.calculateOrderTotal(context);
+                                        child: TextFormField(
+                                          controller:provider.facilityCountCt,
+                                          textAlign: TextAlign.center,
+                                          keyboardType: TextInputType.number,
+                                          onChanged: (value) {
+                                            final int? newVal = int.tryParse(value);
+                                            if (newVal != null) {
+                                              provider.setFacilityQuantity(newVal);
+                                              provider.calculateOrderTotal(context23);
+                                            }
                                           },
-                                          child: const CircleAvatar(
-                                            radius: 15,
-                                            backgroundColor: blueF3FF,
-                                            child: Icon(
-                                              CupertinoIcons.plus,
-                                              color: blue3F9D,
-                                              size: 18,
-                                            ),
+                                          decoration: const InputDecoration(
+                                            isDense: true,
+                                            contentPadding: EdgeInsets.zero,
+                                            border: InputBorder.none,
                                           ),
                                         ),
-                                      ],
-                                    );
-                                  }
-                              ),
+                                      ),
+                                      InkWell(
+                                        onTap:(){
+                                          provider.increaseFacilityQuantity();
+                                          provider.calculateOrderTotal(context);
+                                        },
+                                        child: const CircleAvatar(
+                                          radius: 15,
+                                          backgroundColor: blueF3FF,
+                                          child: Icon(
+                                            CupertinoIcons.plus,
+                                            color: blue3F9D,
+                                            size: 18,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                }
                             ),
                           ],
                         ),
