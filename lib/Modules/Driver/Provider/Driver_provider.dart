@@ -6015,9 +6015,12 @@ getSpecialOrders();
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
+
+
+      await decrementDamageStock(filledFiveGallonCount, emptyFiveGallonCount);
+
       await getDamageDataHome();
       print("Before fetch: $_totalDamagedCount");
-      // await getDamageData(currentStaffDetails!.staffRoute.first);
       print("After fetch: $_totalDamagedCount");
 
       loadingFiveGallonBottleController.clear();
@@ -6026,7 +6029,87 @@ getSpecialOrders();
       notifyListeners();
     }
   }
+  Future<void> decrementDamageStock(int filledCount, int emptyCount) async {
+    try {
 
+      String routeNumber = currentStaffDetails?.staffRoute?.first ?? "";
+      String regionId = currentStaffDetails?.staffRegionId ?? "";
+
+      if (routeNumber.isEmpty || regionId.isEmpty) {
+        print("Route number or region ID is empty");
+        return;
+      }
+
+      QuerySnapshot routeStock = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .where("TYPE", isEqualTo: "Route")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TYPE_NAME", isEqualTo: routeNumber)
+          .get();
+
+      if (routeStock.docs.isNotEmpty) {
+        String stockDocId = routeStock.docs.first.id;
+
+        int totalDamageCount = filledCount + emptyCount;
+
+        List<Future<void>> batchOperations = [];
+        if (totalDamageCount > 0) {
+          batchOperations.add(
+              FirebaseFirestore.instance
+                  .collection("STOCKS")
+                  .doc(stockDocId)
+                  .update({
+                "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-totalDamageCount),
+                "LAST_UPDATED": Timestamp.now()
+              })
+          );
+        }
+
+        if (totalDamageCount > 0) {
+          batchOperations.add(decrementProductStock(
+              stockDocId,
+              ProductConstants.FILLED_FIVE_GALLON_NAME,
+              ProductConstants.FIVE_GALLON_CATEGORY,
+              totalDamageCount,
+              "Filled bottles"
+          ));
+        }
+        await Future.wait(batchOperations);
+
+        print("Damage stock decremented successfully - Total Damage Count: $totalDamageCount from FILLED bottles");
+
+      } else {
+        print("Route stock document not found for route $routeNumber");
+      }
+    } catch (e) {
+      print("Error decrementing damage stock: $e");
+    }
+  }
+
+  Future<void> decrementProductStock(String stockDocId, String productName, String productCategory, int decrementCount, String productType) async {
+    try {
+      String? productId = await getProductId(stockDocId, productName, productCategory);
+
+      if (productId != null) {
+        QuerySnapshot productQuery = await FirebaseFirestore.instance
+            .collection("STOCKS")
+            .doc(stockDocId)
+            .collection("PRODUCTS")
+            .where("PRODUCT_ID", isEqualTo: productId)
+            .get();
+
+        if (productQuery.docs.isNotEmpty) {
+          await productQuery.docs.first.reference.update({
+            "STOCK": FieldValue.increment(-decrementCount),
+            "LAST_UPDATE": Timestamp.now()
+          });
+          print("Damage - $productType subcollection decremented by $decrementCount");
+        }
+      }
+    } catch (e) {
+      print("Damage product stock decrement error for $productType: $e");
+    }
+  }
 
   // add Shortege ....................
   Future<void> getDamageData(String route) async {
