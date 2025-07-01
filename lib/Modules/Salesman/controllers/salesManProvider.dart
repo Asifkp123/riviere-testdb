@@ -318,10 +318,12 @@ class SalesManProvider extends ChangeNotifier{
       saleManPhoneOrdersList.removeWhere((e)=>e.phoneOrderId==phoneOrderId);
       db.collection("PHONE_ORDERS").doc(phoneOrderId).set(phoneOrderMap,SetOptions(merge: true));
       db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set(cancelMapForCustomerCare,SetOptions(merge: true));
+      db.collection("CUSTOMER_LOGS").doc(phoneOrderId).set(cancelMapForCustomerCare,SetOptions(merge: true));
     }else{
       cancelMap["ORDER_TYPE"]='DSR';
       db.collection("BILLS").doc("${customerData.route}_$key").set(cancelMap);
       db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set(cancelMapForCustomerCare,SetOptions(merge: true));
+      db.collection("CUSTOMER_LOGS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set(cancelMapForCustomerCare,SetOptions(merge: true));
       if(customerData.lastServiceDate!=null){
         bool inactive = isCustomerInactive(customerData.lastServiceDate!);
         if(inactive){
@@ -343,7 +345,7 @@ notifyListeners();
    bool isCustomerInactive(DateTime lastServiceDate) {
      final currentDate = DateTime.now();
      final difference = currentDate.difference(lastServiceDate).inDays;
-     return difference > 28; // More than 4 weeks
+     return difference > 42; // More than 4 weeks
    }
 
    Future<String?> salesmanSection() async {
