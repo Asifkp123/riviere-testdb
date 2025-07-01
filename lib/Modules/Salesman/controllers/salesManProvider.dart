@@ -1418,8 +1418,22 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
          // item.productName == "Fresh Riviere Tissue")
          item.productName == "Fresh RiviereTissue")
          .toList();
+
+     petBottlesWithTissueList.sort((a, b) =>
+         extractVolumeInML(b.productName).compareTo(extractVolumeInML(a.productName)));
      notifyListeners();
   }
+   int extractVolumeInML(String name) {
+     final regex = RegExp(r'([\d.]+)\s*(ml|Ltr)', caseSensitive: false);
+     final match = regex.firstMatch(name);
+     if (match != null) {
+       double value = double.parse(match.group(1)!);
+       String unit = match.group(2)!.toLowerCase();
+       return unit == 'ltr' ? (value * 1000).round() : value.round();
+     }
+     return 0; // If no match, put it at the beginning
+   }
+
    List<ProductModel> getSelectedProductsItems() {
      return petBottlesWithTissueList.where((e)=>e.isSelected&&e.salesCount!=0).toList();
    }
