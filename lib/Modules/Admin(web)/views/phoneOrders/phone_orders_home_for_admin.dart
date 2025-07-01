@@ -618,16 +618,21 @@ List<String> cityItems =[
                                             color: isSelected ? blue3F9D : Colors.white,
                                             // color:  blue3F9D,
                                           ),
-                                          child: Center(
-                                            child: Text(
-                                              cityItems[index],
-                                              style: GoogleFonts.poppins(
-                                                fontSize: 15,
-                                                color: isSelected ? Colors.white :Colors.black87 ,
-                                                // color:Colors.black87,
-                                                fontWeight: FontWeight.w400,
+                                          child: Row(
+                                            children: [
+                                              Center(
+                                                child: Text(
+                                                  cityItems[index],
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: 15,
+                                                    color: isSelected ? Colors.white :Colors.black87 ,
+                                                    // color:Colors.black87,
+                                                    fontWeight: FontWeight.w400,
+                                                  ),
+                                                ),
                                               ),
-                                            ),
+                                              
+                                            ],
                                           ),
                                         ),
                                       ),

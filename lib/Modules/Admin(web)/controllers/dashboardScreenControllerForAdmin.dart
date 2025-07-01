@@ -344,22 +344,35 @@ int showCustomerIndex = 0;
     notifyListeners();
   }
 
-  List<int> _counters = [0, 0, 0]; // Example list for 3 counters
 
-  int getCounter(int index) => _counters[index];
+  List<int> _counters = [0, 0, 0, 0, 0, 0, 0, 0,0,0,0,0,]; // 8 counters
+
+  int getCounter(int index) {
+  if (index < 0 || index >= _counters.length) {
+  throw RangeError('Index out of range: index should be between 0 and ${_counters.length - 1}');
+  }
+  return _counters[index];
+  }
 
   void increment(int index) {
-    _counters[index]++;
-    notifyListeners(); // Notify listeners to update UI
+  if (index < 0 || index >= _counters.length) {
+  throw RangeError('Index out of range: index should be between 0 and ${_counters.length - 1}');
+  }
+  _counters[index]++;
+  notifyListeners();
   }
 
   void decrement(int index) {
-    if (_counters[index] > 0) {
-      // Check if counter is greater than 0
-      _counters[index]--;
-      notifyListeners(); // Notify listeners to update UI
-    }
+  if (index < 0 || index >= _counters.length) {
+  throw RangeError('Index out of range: index should be between 0 and ${_counters.length - 1}');
   }
+  if (_counters[index] > 0) {
+  _counters[index]--;
+  notifyListeners();
+  }
+  }
+
+
 
 
   List<String> regionRoutes = ['ALL'];

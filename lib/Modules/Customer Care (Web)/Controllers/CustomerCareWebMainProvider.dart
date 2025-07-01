@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
 import 'package:firebase_database/firebase_database.dart';
@@ -24,6 +25,7 @@ import '../../../Models/newProductModel.dart';
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
+import '../../Store Operator/modals/staffDetails.dart';
 import '../Widgets/showDialogs/MarkVacation_showDialog.dart';
 import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
@@ -407,19 +409,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String docID,
       String customerId,
       BuildContext context,
-      String routeId
+      String routeId,
       ) async {
+    // Check if the widget is still mounted before proceeding
+    if (!context.mounted) return;
+
     try {
+      print('isEdit: $isEdit');
+      print('routeId: $routeId');
 
-      // togglePhoneOrderLoading (true);
-print(isEdit);
-print("isEdit");
-
-      print("fvjnfjvnfv "+routeId);
       addCustomerPhoneOrderLoading = true;
-      notifyListeners(); //
+      notifyListeners();
+
       // Providers and dependencies
       final activityLogsPro = Provider.of<ActivityLogsProvider>(context, listen: false);
+      PendingTasksProvider pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+
       final prefs = await SharedPreferences.getInstance();
 
       // Get selected job role
@@ -454,10 +459,11 @@ print("isEdit");
             }
         };
       }
-      List< String>productIdLists=[];
-      List<String> convertProductsid(List<SelectedProduct> products) {
-          for (var product in products){
-        productIdLists.add(product.productID!) ;
+
+      List<String> convertProductsId(List<SelectedProduct> products) {
+        List<String> productIdLists = [];
+        for (var product in products) {
+          productIdLists.add(product.productID!);
         }
         return productIdLists;
       }
@@ -474,15 +480,14 @@ print("isEdit");
         'DELIVERY_DATE': formattedDate,
         'DELIVERY_DATE_MILLIES': selectedDate,
         'PRODUCTS': convertProductsToMap(selectedProductsForCC),
-        'PRODUCTS_IDS': convertProductsid(selectedProductsForCC),
+        'PRODUCTS_IDS': convertProductsId(selectedProductsForCC),
         'DOCUMENT_IMAGE': '',
         'URGENT_ORDER': isUrgentOrderSelected ? 'Yes' : 'No',
         'PAYMENT_TYPE': _radioVal,
         'CUSTOMER_MESSAGE': messageController.text,
-
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
         'ASSIGNED_ROUTE': routeId,
-        'ASSIGNED_STAFF_ID':selectedAgents.map((a) => a.agentID).toList(),
+        'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
         'ADDED_ADMIN_TYPE': adminType,
         'ORDER_TIME': DateTime.now(),
         'CALL_TYPE': 'PHONEORDER',
@@ -507,7 +512,7 @@ print("isEdit");
         'ADDED_BY_NAME': forwardedByName,
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
-            customerData['CUSTOMER_PHONE'] ?? '',
+          customerData['CUSTOMER_PHONE'] ?? '',
           customerId,
         ],
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
@@ -515,8 +520,8 @@ print("isEdit");
         'ADDED_DATE': DateTime.now(),
         'FORWARDED_BY_ID': forwardedById,
         'CREATED_AT': FieldValue.serverTimestamp(),
-        'ID': "CCE_PHORD"+phoneOrderId,
-        'PHONE_ORDER_ID': "CCE_PHORD"+phoneOrderId,
+        'ID': "CCE_PHORD" + phoneOrderId,
+        'PHONE_ORDER_ID': "CCE_PHORD" + phoneOrderId,
         'CUSTOMER_STATUS': 'PENDING',
         'PHONE_ORDER_STATUS': 'PENDING',
         'VIEWED_BY': null,
@@ -526,87 +531,98 @@ print("isEdit");
       if (compressedImage != null) {
         phoneOrderData['TRANSACTION_IMAGE'] = Blob(compressedImage!);
         phoneOrderData['PHONE_ORDER_PAYMENT_STATUS'] = "PAID";
-
       }
 
       // Write to Firestore in a batch for efficiency
-      print("vkkfvbjkvb "+phoneOrderId);
+      print('phoneOrderId: $phoneOrderId');
       final db = FirebaseFirestore.instance;
       final batch = db.batch();
-      final collections = [
-        'CUSTOMER_LOGS',
-
-      ];
+      const collections = ['CUSTOMER_LOGS'];
 
       for (var collection in collections) {
-        batch.set(db.collection(collection).doc("CCE_PHORD"+phoneOrderId), phoneOrderData, SetOptions(merge: true));
+        batch.set(
+          db.collection(collection).doc("CCE_PHORD" + phoneOrderId),
+          phoneOrderData,
+          SetOptions(merge: true),
+        );
       }
-      db.collection('PHONE_ORDERS').doc("CCE_PHORD$phoneOrderId"). set(phoneOrderData, SetOptions(merge: true));
+      batch.set(
+        db.collection('PHONE_ORDERS').doc("CCE_PHORD$phoneOrderId"),
+        phoneOrderData,
+        SetOptions(merge: true),
+      );
 
-
-
-      print(designationID + selectedJobRoll.jobRollID);
       if (designationID == selectedJobRoll.jobRollID) {
-        db
-            .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .doc("CCE_PHORD$phoneOrderId")
-            .set(phoneOrderData, SetOptions(merge: true));
+        batch.set(
+          db.collection("CUSTOMER_CARE_PENDING_TASKS").doc("CCE_PHORD$phoneOrderId"),
+          phoneOrderData,
+          SetOptions(merge: true),
+        );
       } else {
-        db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc("CCE_PHORD$phoneOrderId")
-            .set(phoneOrderData, SetOptions(merge: true));
+        batch.set(
+          db.collection("CUSTOMER_CARE_LOGS").doc("CCE_PHORD$phoneOrderId"),
+          phoneOrderData,
+          SetOptions(merge: true),
+        );
       }
       await batch.commit();
 
       // Update pending tasks and activities
-
       if (isEdit) {
-        print("herere asyrr");
-        if (designationID != selectedJobRoll.jobRollID) {
-          print("herere asyrraaaa");
+        // if (designationID != selectedJobRoll.jobRollID) {
+        //   // Fetch data from CUSTOMER_CARE_PENDING_TASKS
+        //   final pendingDoc = await db
+        //       .collection("CUSTOMER_CARE_PENDING_TASKS")
+        //       .doc("CCE_PHORD$phoneOrderId")
+        //       .get();
+        //
+        //   final pendingData = pendingDoc.data() ?? {};
+        //
+        //   // Transfer full pendingData to CUSTOMER_CARE_LOGS
+        //   await db
+        //       .collection("CUSTOMER_CARE_LOGS")
+        //       .doc("CCE_PHORD$phoneOrderId")
+        //       .set(pendingData, SetOptions(merge: true));
+        //
+        //   // Delete the document from CUSTOMER_CARE_PENDING_TASKS
+        //   await db
+        //       .collection("CUSTOMER_CARE_PENDING_TASKS")
+        //       .doc("CCE_PHORD$phoneOrderId")
+        //       .delete();
+        // }
 
-          // Fetch data from CUSTOMER_CARE_PENDING_TASKS
-          final pendingDoc = await db
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .doc(phoneOrderId)
-              .get();
-
-          final pendingData = pendingDoc.data() ?? {};
-
-          // Transfer full pendingData to CUSTOMER_CARE_LOGS
-          await db
-              .collection("CUSTOMER_CARE_LOGS")
-              .doc(phoneOrderId)
-              .set(pendingData, SetOptions(merge: true));
-
-          // Optionally, delete the document from CUSTOMER_CARE_PENDING_TASKS
-          await db
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .doc(phoneOrderId)
-              .delete();
-        }
+        // Check if mounted before accessing provider with context
+        // if (context.mounted) {
 
 
-       await Provider.of<PendingTasksProvider>(context, listen: false).fetchInitalPendingTasks('PHONEORDER',context);
-
+          print("hhasdjasdasdasd");
+          await
+          pendingTasksProvider.fetchInitalPendingTasks('PHONEORDER', context);
+        // }
       }
+
+      // Fetch activity logs
       activityLogsPro.fetchLastThreeActivityLogs(activityLogsPro.selectedCustomerID);
 
-
-      // togglePhoneOrderLoading (false);
-
-      // fetchInitalActivities('PHONEORDER');
       // Clear form data
       clearPhoneOrder();
       notifyListeners();
+
+      // Show success message if mounted
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Phone order saved successfully')),
+        );
+      }
     } catch (e) {
       print('Error in addCustomerPhoneOrder: $e');
-      // Optionally, show a user-facing error message
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to save phone order: $e')),
-      );
-    }finally{
+      // Show error message only if mounted
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to save phone order: $e')),
+        );
+      }
+    } finally {
       addCustomerPhoneOrderLoading = false;
       notifyListeners();
     }
@@ -769,6 +785,8 @@ print("isEdit");
 
   void updateCustomerType(String customerType) {
     _selectedCustomerType = customerType;
+    print(_selectedCustomerType);
+    print("_selectedCustomerType");
     notifyListeners();
   }
 
@@ -864,6 +882,7 @@ print("isEdit");
   TextEditingController bottleRackSaleController = TextEditingController();
   TextEditingController roomController = TextEditingController();
   TextEditingController customerNameController = TextEditingController();
+  TextEditingController customerfocController = TextEditingController();
   TextEditingController buildingLocationController = TextEditingController();
   TextEditingController currentSupplierController = TextEditingController();
   TextEditingController mobileNumberController = TextEditingController();
@@ -886,8 +905,9 @@ print("isEdit");
   //   _isDoNotDistrub = value;
   //   notifyListeners();
   // }
-  double waterPrice = 6.5; // Example base price
+  double waterPrice = 0; // Example base price
   double enquiryBottlePrice = 0;
+  double fiveGallonBottlePrice = 0;
 
 
   void fetchBottlePriceCalculation(String bottleCount) {
@@ -943,18 +963,23 @@ print("isEdit");
   String get regionId => _regionId;
 
   List<String> routesList = [];
-  void toggleRegion(String regionName, String regionId) {
+  void toggleRegion(String regionName, String regionIdddd) {
     _regionName = regionName;
     routesList.clear(); // Clear routes when region changes
     routeController.clear(); // Clear route input
     _routeNo = ''; // Reset route selection
+    _regionId=  regionIdddd;
 
     print(_regionName+"asdasdadasd");
+    print(regionId+"aasawqweqeqw");
     notifyListeners(); // Notify to rebuild FutureBuilder
   }
   void setroute(String route) {
+    print(route+"AASDQWDQWDADaswsqwasdad");
     _routeNo = route;
     routeController.text = route;
+    print(routeController.text+"AASDQWDQWDAD");
+
     notifyListeners();
   }
   // void toggleRegion(String method) {
@@ -979,6 +1004,30 @@ print("isEdit");
         notifyListeners();
       },
     );
+  }
+
+  Future<List<RouteModel>> getRoutesByRegionCCForRoute(BuildContext context, String region) async {
+    try {
+      print("Fetching routes for region: $region");
+      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: region) // Use region, not regionName
+          .get();
+
+      print("Found ${querySnapshot.docs.length} routes for region $region");
+
+      List<RouteModel> routes = [];
+      for (var doc in querySnapshot.docs) {
+        routes.add(RouteModel.fromFirestore(doc.data() as Map<String, dynamic>));
+      }
+      availableRoutes = routes;
+      print(availableRoutes.map((e) => e.routeNo));
+      print("availableRoutes.map((e) => e.routeNo)");
+      return routes;
+    } catch (e) {
+      print("Error fetching routes by region: $e");
+      return [];
+    }
   }
 
   Future<List<String>> getRoutesByRegionCC(BuildContext context,
@@ -1015,6 +1064,9 @@ print("isEdit");
   String _routeNo = "";
 
   String get routeNo => _routeNo;
+  String _routeID = "";
+
+  String get routeID => _routeID;
   //
   // void setroute(String route) {
   //   _routeNo = route;
@@ -2718,8 +2770,7 @@ print("isEdit");
         );
         await batch.commit();
 
-        print(designationID + selectedJobRoll.jobRollID);
-        print("designationID + selectedJobRoll.jobRollID");
+
         if (designationID == selectedJobRoll.jobRollID) {
           print("added to customer care");
           db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
@@ -2748,6 +2799,7 @@ print("isEdit");
       map["ADDED_ADMIN_TYPE"] = "Customer Care";
       map["REGION"] = regionName;
       map["REGION_ID"] = regionId;
+      map["ROUTE_ID"] = routeID;
       map["ROUTE_NUMBER"] = _selectedRoutes;
       map["LOCATION"] = _selectedLocations;
       map["LOCATION_LOWERCASE"] = _selectedLocations!.toLowerCase();
@@ -2810,13 +2862,13 @@ print("isEdit");
           };
         }
         map["PRODUCTS"] = productsMap;
-        map["FIVE_GALLON_BOTTLE"] = {
-          "PRICE": bottlePriceController.text,
-          "TOTAL_COUNT": _bottleCountNewForm.toString(),
-          "DEPOSIT_COUNT": '',
-          "FACILITY_COUNT": '',
-          "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0) * _bottleCountNewForm,
-        };
+        // map["FIVE_GALLON_BOTTLE"] = {
+        //   "PRICE": bottlePriceController.text,
+        //   "TOTAL_COUNT": _bottleCountNewForm.toString(),
+        //   "DEPOSIT_COUNT": '',
+        //   "FACILITY_COUNT": '',
+        //   "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0) * _bottleCountNewForm,
+        // };
       } else if (selectedIndex == 1) {
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
@@ -2825,9 +2877,13 @@ print("isEdit");
         map["CUSTOMER_PRICE"] = bottlePriceController.text;
         map["CUSTOMER_STATUS"] = "PENDING";
         map["TIME"] = formattedTime;
+
         Map<String, Map<String, dynamic>> saleProductsMap = {};
         Map<String, Map<String, dynamic>> facilityProductsMap = {};
         String plan = '';
+
+
+
         if (miniDispenserSaleController.text.isNotEmpty) {
           final qty = int.tryParse(miniDispenserSaleController.text) ?? 0;
           saleProductsMap['Mini Water Dispenser'] = {
@@ -2872,15 +2928,27 @@ print("isEdit");
         }
         map["PRODUCTS"] = productsMap;
 
-        map["FIVE_GALLON_BOTTLE"] = {
-          "DEPOSIT": _bottleCountNewForm,
-          "DEPOSIT_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
-          "FACILITY": int.tryParse(fiveGallonFacilityController.text) ?? 0,
-          "FACILITY_PRICE": double.tryParse(fiveGallonFacilityController.text) ?? 0.0,
-          "TOTAL_COUNT": (_bottleCountNewForm.toDouble() +
-              (double.tryParse(fiveGallonDepositController.text) ?? 0.0) +
-              (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
-          "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
+        // map["FIVE_GALLON_BOTTLE"] = {
+        //   "DEPOSIT": _bottleCountNewForm,
+        //   "DEPOSIT_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
+        //   "FACILITY": int.tryParse(fiveGallonFacilityController.text) ?? 0,
+        //   "FACILITY_PRICE": double.tryParse(fiveGallonFacilityController.text) ?? 0.0,
+        //   "TOTAL_COUNT": (_bottleCountNewForm.toDouble() +
+        //       (double.tryParse(fiveGallonDepositController.text) ?? 0.0) +
+        //       (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
+        //   "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
+        // };
+        //
+
+        map["DSR_BOTTLES"]=_bottleCountNewForm+int.tryParse(fiveGallonFacilityController.text)!;
+        double totalFiveGallonPrice=_bottleCountNewForm*fiveGallonBottlePrice+int.tryParse(fiveGallonFacilityController.text)!*waterPrice;
+        map["FIVE_GALLON_BOTTLE"]={
+          "DEPOSIT":_bottleCountNewForm,
+          "FACILITY":int.tryParse(fiveGallonFacilityController.text) ?? 0,
+          "TOTAL_PRICE":totalFiveGallonPrice,
+          "TOTAL_COUNT":int.tryParse(fiveGallonFacilityController.text)!+_bottleCountNewForm,
+          "DEPOSIT_PRICE":fiveGallonBottlePrice,
+          "FACILITY_PRICE":waterPrice,
         };
       } else if (selectedIndex == -1) {
         DateTime now = DateTime.now();
@@ -2981,6 +3049,39 @@ print("isEdit");
       addNewCustomerForCCloader = false;
       notifyListeners();
     }
+  }
+
+  StreamSubscription? _fiveGallonSubscription;
+
+  void fetchFiveGallonBottlePrice(String region) {
+    print(region);
+    _fiveGallonSubscription?.cancel(); // Cancel previous subscription if any
+
+    _fiveGallonSubscription = db
+        .collection("FIVE_GALLON_BOTTLE")
+        .doc(region)
+        .snapshots()
+        .listen((docSnapshot) {
+      if (docSnapshot.exists) {
+        Map<String, dynamic> map = docSnapshot.data() ?? {};
+
+        fiveGallonBottlePrice = (map["BOTTLE_PRICE"] as num? ?? 0).toDouble();
+        waterPrice = (map["WATER_PRICE"] as num? ?? 0).toDouble();
+
+        debugPrint("fiveGallonBottlePrice $fiveGallonBottlePrice");
+        debugPrint("waterPrice $waterPrice");
+      } else {
+        fiveGallonBottlePrice = 0.0;
+        waterPrice = 0.0;
+      }
+
+      notifyListeners();
+    }, onError: (e) {
+      debugPrint('Error listening to five gallon bottle price: $e');
+      fiveGallonBottlePrice = 0.0;
+      waterPrice = 0.0;
+      notifyListeners();
+    });
   }
 
 // Helper function to generate trigrams
@@ -11701,6 +11802,6 @@ String paymentType='';
   }
 
 
-
+  List<RouteModel> availableRoutes = []; // Add this to store routes
 
 }
