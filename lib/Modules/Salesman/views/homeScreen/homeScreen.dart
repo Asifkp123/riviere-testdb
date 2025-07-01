@@ -119,7 +119,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
                               ),
                               Expanded(
                                 child:Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
-                                    builder: (context, salesManPro, salesHomePro, child) {
+                                    builder: (context58, salesManPro, salesHomePro, child) {
 
                                       return InkWell(
                                         onTap: () async {
