@@ -753,13 +753,14 @@ class ExistingCustomer_Details extends StatelessWidget {
                                 InkWell(
                                   onTap: () {
                                     value.setSelectedIndex();
+                                    value.fetchComplaintCategories();
                                     value.cleardata();
                                     showDialog(
                                       context: context,
                                       builder: (BuildContext context) {
 
                                         return ServiceRequestForCustomerCare(
-                                          cusID: value123.selectedCustomerID,
+                                          cusID: value123.selectedCustomerID,requestId: '',
                                         );
                                       },
                                     );
