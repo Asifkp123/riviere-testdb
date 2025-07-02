@@ -1389,7 +1389,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                 controller: routeValue.routeController,
                                                 focusNode: _customerFormData.routeFocus,
                                                 onOptionSelected: (String selection) async {
-                                                  routeValue.setroute(selection);
+                                                  routeValue.setroute(selection,"");
                                                   routeValue.setRouteSelection(selection);
 
                                                   print("Selected route: $selection");
@@ -1456,7 +1456,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                               controller: routeValue.routeController,
                                               focusNode: _customerFormData.routeFocus,
                                               onOptionSelected: (String selection) async {
-                                                routeValue.setroute(selection);
+                                                routeValue.setroute(selection,"");
                                                 routeValue.setRouteSelection(selection);
 
                                                 print("Selected route: $selection");
