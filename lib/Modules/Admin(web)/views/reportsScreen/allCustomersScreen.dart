@@ -502,7 +502,7 @@ class AllCustomersScreen extends StatelessWidget {
                                     ),
                                     child: DropdownButtonExample(
                                       options: adminPro.regionListForRepost,
-                                      initialValue: 'Selected Region',
+                                      initialValue: adminPro.selectedRegionForCustomerReport,
                                       onChanged: (region) => adminPro.onRegionChanged(region),
                                     ),
                                   )),

@@ -25,6 +25,7 @@ import '../../../Models/newProductModel.dart';
 import '../../../Models/productModel.dart';
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Sales Executive/models/buildingModel.dart' hide ProductClass;
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../Store Operator/modals/staffDetails.dart';
 import '../Widgets/showDialogs/MarkVacation_showDialog.dart';
@@ -1142,8 +1143,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   String get buildingName => _buildingName;
 
-  void setBuildingNAme(String building) {
-    _buildingName = building;
+  void setBuildingNAme(BuildingModel building) {
+    _buildingName = building.buildingName;
     notifyListeners();
   }
 
@@ -1181,6 +1182,55 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print("Error fetching building for Location $loc: $e");
         return [];
       }
+    }
+  }
+
+  List<BuildingModel>buildingsList=[];
+  List<BuildingModel>filteredBuildingsList=[];
+  // List<BuildingModel> availablenames = [];
+
+  Future<List<BuildingModel>> getBuldingNameByLocationCCForNew(String region,String route,String location) async {
+    try {
+      filteredBuildingsList.clear();
+      buildingsList.clear();
+      final QuerySnapshot querySnapshot = await db.collection("BUILDINGS")
+          .where("REGION",isEqualTo:region)
+          .where("ROUTE_NUMBER",isEqualTo:route)
+          // .where("LOCATION",isEqualTo:location)
+          .get();
+      if (querySnapshot.docs.isNotEmpty) {
+
+        print("vlaue inddddddddd");
+        buildingsList = querySnapshot.docs.map((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return BuildingModel(
+            data["BUILDING_ID"]??"",
+            data["BUILDING_NAME"]?? "",
+            data["BUILDING_NUMBER"] ?? "",
+            data["ROUTE_NUMBER"] ?? "",
+            data["BUILDING_LOCATION"] ?? "",
+            data["DELIVERY_DAY"] ?? "",
+            data["REGION"] ?? "",
+            data["REGION_ID"] ?? "",
+            data["LATITUDE"].toDouble()??0,
+            data["LONGITUDE"].toDouble()??0, data["SECTION"] ?? "",
+          );
+        }).toList();
+        filteredBuildingsList=buildingsList;
+        debugPrint("fetching buildings length: ${filteredBuildingsList.length}");
+
+        notifyListeners();
+        return buildingsList;
+      }else{
+        filteredBuildingsList.clear();
+        buildingsList.clear();
+        return [];
+
+      }
+    } catch (error) {
+      debugPrint("Error fetching buildings: $error");
+      return buildingsList;
+
     }
   }
 
@@ -1250,6 +1300,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
     updateSelectedBuildingName(selection);
     print("Set Building name selection:$selection");
+  }
+
+  String _sectionNo = "";
+
+
+  String? get sectionNo => _sectionNo;
+
+  void setSectionNo(String selectedSection){
+    _sectionNo =selectedSection;
+    notifyListeners();
+
   }
 
   void updateSelectedBuildingName(String selection) {
@@ -2801,7 +2862,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
         }
       }
-      map["CUSTOMER_ID"] = id;
+    map["CUSTOMER_ID"] = id;
+      map["SECTION"] = sectionNo;
+
       map["CREATED_AT"] = FieldValue.serverTimestamp();
       map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
       map["DATE"] = formattedDate;
@@ -2843,7 +2906,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ASSIGNED_TO"] = selectedJobRoll.jobRollName;
       map["ASSIGNED_STAFF_ID"] = selectedAgents.map((a) => a.agentID).toList();
       map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy').format(selectedDeliveryDate);
-      map["DELIVERY_DAY"] = DateFormat('EEEE').format(selectedDeliveryDate);
+      map["DELIVERY_DAY"] = selectedDeliveryDay;
       map["BUILDING_LOCATION"] = customerBuildingLocation.text;
       map["BUILDING_LOCATION_LOWERCASE"] = customerBuildingLocation.text.toLowerCase();
       String customerCategory = selectedCustomerType;
@@ -2905,6 +2968,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         //   "FACILITY_COUNT": '',
         //   "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0) * _bottleCountNewForm,
         // };
+
+if(selectedCustomerType =="Watchman"){
+  map["REQUEST_DATE"]=DateTime.now();
+  map["REQUEST_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
+  map["NUMBER_OF_BOTTLES"]=int.parse(customerfocController.text);
+
+
+}
+
+        // focMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
+        // focMap["SAME_AS_MOBILE"]=isSameAsMobile;
+        // List<String> phoneNumbers = customerPhoneControllers.map((controller) => controller.text.trim()).toList();
+
+
       }
       else if (selectedIndex == 1) {
         DateTime now = DateTime.now();
@@ -3010,6 +3087,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         //   "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
         // };
         //
+        map["DND_STATUS"]="YES";
 
         map["DSR_BOTTLES"]=_bottleCountNewForm+int.tryParse(fiveGallonFacilityController.text)!;
         double totalFiveGallonPrice=_bottleCountNewForm*fiveGallonBottlePrice+int.tryParse(fiveGallonFacilityController.text)!*waterPrice;
@@ -3101,6 +3179,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Save to database (moved outside the if-else for consistency)
       if (selectedIndex == 0) {
         await db.collection("ENQUIRIES").doc(id).set(map, SetOptions(merge: true));
+        await db.collection("FOC_REQUESTS").doc(id).set(map, SetOptions(merge: true));
       } else {
         await db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
       }
@@ -8811,9 +8890,11 @@ print("pro.selectedCustomerID");
     }
   }
   Future<TicketResult> updateServiceRequest(BuildContext context, String requestId, String customerId) async {
-    print("cjhnvjkcjkjk");
+    print("cjhnvjkcjkjk11111111111");
+    print(requestId);
     submitServiceRequestloader = true;
     notifyListeners();
+    PendingTasksProvider pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
 
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
@@ -8827,11 +8908,8 @@ print("pro.selectedCustomerID");
 
     try {
       // Fetch customer data (optional if you already have it in memory)
-      DocumentSnapshot customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
-      if (!customerDoc.exists) {
-        return TicketResult(success: false, message: 'Customer not found');
-      }
-      Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+
+      // Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
 
       final prefs = await SharedPreferences.getInstance();
       String forwardedById = prefs.getString('id') ?? 'Unknown';
@@ -8841,19 +8919,10 @@ print("pro.selectedCustomerID");
 
       final ticketData = {
         'CUSTOMER_ID': customerId,
-        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
-        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
-        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
-        'FLOOR': customerData['FLOOR'] ?? '',
-        'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
-        'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
-        'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
-        'REGION': customerData['REGION'] ?? '',
-        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
-        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
-        'ADDED_BY_NAME': forwardedByName,
-        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
-        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+
+        'EDITED_BY_NAME': forwardedByName,
+        'EDITED_BY_DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'EDITED_BY_TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
         'MAIN_ISSUE': selectedComplaintForComplaintForm,
@@ -8863,14 +8932,8 @@ print("pro.selectedCustomerID");
         'COMPLAINT_BRIEF': briefTheComplaintCT.text,
         'CUSTOMER_MESSAGE': messageController.text,
         'UPDATED_AT': FieldValue.serverTimestamp(),
-        'CALL_TYPE': "SERVICE_REQUEST",
-        "CUSTOMER_STATUS": "PENDING",
-        'ADDED_ADMIN_TYPE': type,
-        'SEARCHABLE_FIELD': [
-          customerData['CUSTOMER_NAME']?.toLowerCase(),
-          customerData['CUSTOMER_PHONE'],
-          customerId
-        ],
+
+
       };
 
       // if (compressedImage != null) {
@@ -8880,13 +8943,14 @@ print("pro.selectedCustomerID");
       // Update all the same places as in original submit:
       await db.collection("SERVICE_REQUEST").doc(requestId).set(ticketData, SetOptions(merge: true));
       await db.collection("CUSTOMER_LOGS").doc(requestId).set(ticketData, SetOptions(merge: true));
-      pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
 
       if (designationID == selectedJobRollID) {
         await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(requestId).set(ticketData, SetOptions(merge: true));
       } else {
         await db.collection("CUSTOMER_CARE_LOGS").doc(requestId).set(ticketData, SetOptions(merge: true));
       }
+
+      await pendingTasksProvider.fetchInitalPendingTasks("SERVICE_REQUEST", context);
 
       notifyListeners();
       return TicketResult(success: true, message: 'Service request updated successfully');
@@ -12111,5 +12175,16 @@ String paymentType='';
       notifyListeners();
     }
   }
-
+  String selectedDeliveryDay="Monday";
+  TextEditingController customerDeliveryDayNameController =
+  TextEditingController();
+  // day selection drop down........
+  void setDeliveryDayName(String dayName, int index) {
+    if (!['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Saturday', 'Sunday'].contains(dayName)) {
+      debugPrint('Invalid delivery day: $dayName');
+    }
+    selectedDeliveryDay = dayName;
+    customerDeliveryDayNameController.text = dayName;
+    notifyListeners();
+  }
 }
