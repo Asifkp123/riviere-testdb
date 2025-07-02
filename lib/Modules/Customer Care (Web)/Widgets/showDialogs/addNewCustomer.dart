@@ -2433,7 +2433,238 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         ),
                       ],
                     ),
-
+                    Consumer2<CustomerCareWebMainProvider, SalesExecutiveProvider>(
+                        builder: (context32, tabProvider, salesPro, child) {
+                          print("Selected Index: ${tabProvider.selectedIndex}");
+                          return tabProvider.selectedIndex == 1
+                              ? accessoryProductListWidget(salesPro.existingAccessoriesList, _customerFormData)
+                          ///hard coded product details
+                          // Column(
+                          //         children: [
+                          //           Row(
+                          //             children: [
+                          //               Expanded(
+                          //                 child: _buildFormField(
+                          //                   controller: log
+                          //                       .fiveGallonDepositController,
+                          //                   // _customerFormData
+                          //                   //     .buildingNumberController,
+                          //                   label: "Five Gallon Deposit",
+                          //                   hint: "Enter Count",
+                          //                   focusNode: _customerFormData
+                          //                       .fiveGalloneDepositFocusNode,
+                          //                   nextFocus: _customerFormData
+                          //                       .fiveGallonFacilityFocusNode,
+                          //                 ),
+                          //               ),
+                          //               const SizedBox(width: 8),
+                          //               Expanded(
+                          //                 child: _buildFormField(
+                          //                   controller: log
+                          //                       .fiveGallonFacilityController,
+                          //                   // _customerFormData.floorController,
+                          //                   label: "Five Gallon Facility",
+                          //                   hint: "Enter Count",
+                          //                   focusNode: _customerFormData
+                          //                       .fiveGallonFacilityFocusNode,
+                          //                   nextFocus: _customerFormData
+                          //                       .miniDispenserSaleFocusNode,
+                          //                 ),
+                          //               ),
+                          //             ],
+                          //           ),
+                          //           Row(
+                          //             children: [
+                          //               Expanded(
+                          //                 child: _buildFormField(
+                          //                   onEditingComplete: () {
+                          //                     // final adminProvider =
+                          //                     //     Provider.of<
+                          //                     //             AdminProvider>(
+                          //                     //         context,
+                          //                     //         listen: false);
+                          //                     // log.addProductForCC(
+                          //                     //     "Mini Water Dispenser",
+                          //                     //     "Accessories",
+                          //                     //     "Sale",
+                          //                     //     adminProvider);
+                          //                   },
+                          //                   controller: log
+                          //                       .miniDispenserSaleController,
+                          //                   // _customerFormData
+                          //                   //     .buildingNumberController,
+                          //                   label:
+                          //                       "Mini Water Dispenser Sale",
+                          //                   hint: "Enter Count",
+                          //
+                          //                   focusNode: _customerFormData
+                          //                       .miniDispenserSaleFocusNode,
+                          //                   nextFocus: _customerFormData
+                          //                       .miniDispenserFacilityFocusNode,
+                          //                 ),
+                          //               ),
+                          //               const SizedBox(width: 8),
+                          //               Expanded(
+                          //                 child: _buildFormField(
+                          //                   onEditingComplete: () {
+                          //                     // final adminProvider =
+                          //                     //     Provider.of<
+                          //                     //             AdminProvider>(
+                          //                     //         context,
+                          //                     //         listen: false);
+                          //                     // log.addProductForCC(
+                          //                     //     "Mini Water Dispenser",
+                          //                     //     "Accessories",
+                          //                     //     "Facility",
+                          //                     //     adminProvider);
+                          //                   },
+                          //                   controller: log
+                          //                       .miniDispenserFacilityController,
+                          //                   // _customerFormData.floorController,
+                          //                   label:
+                          //                       "Mini Water Dispenser Facility",
+                          //                   hint: "Enter Count",
+                          //                   focusNode: _customerFormData
+                          //                       .miniDispenserFacilityFocusNode,
+                          //                   nextFocus: _customerFormData
+                          //                       .hotCoolSaleFocusNode,
+                          //                 ),
+                          //               ),
+                          //             ],
+                          //           ),
+                          //           Row(
+                          //             children: [
+                          //               Expanded(
+                          //                 child: _buildFormField(
+                          //                   onEditingComplete: () {
+                          //                     // final adminProvider =
+                          //                     //     Provider.of<
+                          //                     //             AdminProvider>(
+                          //                     //         context,
+                          //                     //         listen: false);
+                          //                     // log.addProductForCC(
+                          //                     //     "Hot & Cool Dispenser",
+                          //                     //     "Accessories",
+                          //                     //     "Sale",
+                          //                     //     adminProvider);
+                          //                   },
+                          //                   controller: log
+                          //                       .hotCoolDispenserSaleController,
+                          //                   // _customerFormData
+                          //                   //     .buildingNumberController,
+                          //                   label:
+                          //                       "Hot & Cool Dispenser Sale",
+                          //                   hint: "Enter Count",
+                          //
+                          //                   focusNode: _customerFormData
+                          //                       .hotCoolSaleFocusNode,
+                          //                   nextFocus: _customerFormData
+                          //                       .hotCoolFacilityFocusNode,
+                          //                 ),
+                          //               ),
+                          //               const SizedBox(width: 8),
+                          //               Expanded(
+                          //                 child: _buildFormField(
+                          //                   onEditingComplete: () {
+                          //                     // final adminProvider =
+                          //                     //     Provider.of<
+                          //                     //             AdminProvider>(
+                          //                     //         context,
+                          //                     //         listen: false);
+                          //                     // log.addProductForCC(
+                          //                     //     "Hot & Cool Dispenser",
+                          //                     //     "Accessories",
+                          //                     //     "Facility",
+                          //                     //     adminProvider);
+                          //                   },
+                          //                   controller: log
+                          //                       .hotCoolDispenserFacilityController,
+                          //                   // _customerFormData.floorController,
+                          //                   label:
+                          //                       "Hot & Cool Dispenser Facility",
+                          //                   hint: "Enter Count",
+                          //
+                          //                   focusNode: _customerFormData
+                          //                       .hotCoolFacilityFocusNode,
+                          //                   nextFocus: _customerFormData
+                          //                       .manualPumpSaleFocusNode,
+                          //                 ),
+                          //               ),
+                          //             ],
+                          //           ),
+                          //           Row(
+                          //             children: [
+                          //               Expanded(
+                          //                 child: _buildFormField(
+                          //                   controller: log
+                          //                       .manualPumpSaleController,
+                          //                   // _customerFormData
+                          //                   //     .buildingNumberController,
+                          //                   label: "Manual Pump Sale",
+                          //                   hint: "Enter Count",
+                          //
+                          //                   focusNode: _customerFormData
+                          //                       .manualPumpSaleFocusNode,
+                          //                   nextFocus: _customerFormData
+                          //                       .manualPumpFacilityFocusNode,
+                          //                 ),
+                          //               ),
+                          //               const SizedBox(width: 8),
+                          //               Expanded(
+                          //                 child: _buildFormField(
+                          //                   controller: log
+                          //                       .manualPumpFacilityController,
+                          //                   // _customerFormData.floorController,
+                          //                   label: "Manual Pump Facility",
+                          //                   hint: "Enter Count",
+                          //
+                          //                   focusNode: _customerFormData
+                          //                       .manualPumpFacilityFocusNode,
+                          //                   nextFocus: _customerFormData
+                          //                       .bottleRackSaleFocusNode,
+                          //                 ),
+                          //               ),
+                          //             ],
+                          //           ),
+                          //           Row(
+                          //             children: [
+                          //               Expanded(
+                          //                 child: _buildFormField(
+                          //                   controller: log
+                          //                       .bottleRackSaleController,
+                          //                   // _customerFormData
+                          //                   //     .buildingNumberController,
+                          //                   label: "Bottle Rack Sale",
+                          //                   hint: "Enter Count",
+                          //
+                          //                   focusNode: _customerFormData
+                          //                       .bottleRackSaleFocusNode,
+                          //                   nextFocus: _customerFormData
+                          //                       .bottleRackFacilityFocusNode,
+                          //                 ),
+                          //               ),
+                          //               const SizedBox(width: 8),
+                          //               Expanded(
+                          //                 child: _buildFormField(
+                          //                   controller: log
+                          //                       .bottleRackFacilityController,
+                          //                   // _customerFormData.floorController,
+                          //                   label: "Bottle Rack Facility",
+                          //                   hint: "Enter Count",
+                          //
+                          //                   focusNode: _customerFormData
+                          //                       .bottleRackFacilityFocusNode,
+                          //                   nextFocus: _customerFormData
+                          //                       .remarkFocus,
+                          //                 ),
+                          //               ),
+                          //             ],
+                          //           ),
+                          //         ],
+                          //       )
+                              : const SizedBox();
+                        }),
+    ///hard coded product details
                     // Current supplier section
 
                     // Weekly consumption and bottle price

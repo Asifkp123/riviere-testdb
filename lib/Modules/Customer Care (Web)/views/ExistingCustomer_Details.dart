@@ -23,6 +23,7 @@ import '../Widgets/callBackMentiningAler.dart';
 import '../Widgets/otherCallForCustomerCare.dart';
 import '../Widgets/raise_a_ticket_for_customer.dart';
 import '../Widgets/serviceRequestForCustomerCare.dart';
+import '../Widgets/showDialogs/SplitAccount_showDialogue.dart';
 import 'PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 import 'newConnectionScreen.dart';
 
@@ -435,62 +436,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                               //2nd row
                               Row(
                                 children: [
-                                  // InkWell(
-                                  //   onTap: () {
-                                  //     showDialog(
-                                  //       context: context,
-                                  //       builder: (context) {
-                                  //         return const SplitAccount_showDialogue();
-                                  //       },
-                                  //     );
-                                  //   },
-                                  //   child: Container(
-                                  //     height: height / 14,
-                                  //     width: width / 5,
-                                  //     decoration: BoxDecoration(
-                                  //         color: whiteFFFF,
-                                  //         borderRadius:
-                                  //             BorderRadius.circular(30)),
-                                  //     child: Padding(
-                                  //       padding: const EdgeInsets.symmetric(
-                                  //           horizontal: 10),
-                                  //       child: Row(
-                                  //         mainAxisAlignment:
-                                  //             MainAxisAlignment.spaceBetween,
-                                  //         children: [
-                                  //           Row(
-                                  //             children: [
-                                  //               CircleAvatar(
-                                  //                 radius: 18,
-                                  //                 backgroundColor:
-                                  //                     blue0DED.withAlpha(8),
-                                  //                 child: Center(
-                                  //                     child: Image.asset(
-                                  //                   "assets/icons/splitAc.png",
-                                  //                   scale: 5.5,
-                                  //                 )),
-                                  //
-                                  //                 // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
-                                  //               ),
-                                  //               sizedBoxWT10,
-                                  //               Text_Widget(
-                                  //                 text: "Split Account",
-                                  //                 fontSize: font12,
-                                  //                 fontweight: wt400,
-                                  //                 color: black0000,
-                                  //               ),
-                                  //             ],
-                                  //           ),
-                                  //           const Icon(
-                                  //             Icons.arrow_forward_ios,
-                                  //             color: grey4F4F,
-                                  //             size: 15,
-                                  //           )
-                                  //         ],
-                                  //       ),
-                                  //     ),
-                                  //   ),
-                                  // ),
+
                                   ///serviceRequest
                                   InkWell(
                                     onTap: () {
@@ -761,6 +707,62 @@ class ExistingCustomer_Details extends StatelessWidget {
                               sizedBoxHT20,
                               //4th Row
                               Row(children: [
+                                InkWell(
+                                  onTap: () {
+                                    showDialog(
+                                      context: context,
+                                      builder: (context) {
+                                        return  SplitAccountScreen();
+                                      },
+                                    );
+                                  },
+                                  child: Container(
+                                    height: height / 14,
+                                    width: width / 5,
+                                    decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius:
+                                        BorderRadius.circular(30)),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              CircleAvatar(
+                                                radius: 18,
+                                                backgroundColor:
+                                                blue0DED.withAlpha(8),
+                                                child: Center(
+                                                    child: Image.asset(
+                                                      "assets/icons/splitAc.png",
+                                                      scale: 5.5,
+                                                    )),
+
+                                                // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
+                                              ),
+                                              sizedBoxWT10,
+                                              Text_Widget(
+                                                text: "Split Account",
+                                                fontSize: font12,
+                                                fontweight: wt400,
+                                                color: black0000,
+                                              ),
+                                            ],
+                                          ),
+                                          const Icon(
+                                            Icons.arrow_forward_ios,
+                                            color: grey4F4F,
+                                            size: 15,
+                                          )
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
                                 sizedBoxWT25,
                                 ///newConnection
                                 InkWell(
