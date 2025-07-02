@@ -8313,6 +8313,24 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     notifyListeners();
   }
 
+  Future<DocumentSnapshot?> getExistingRoom(String location, String route, String building, String floor, String room) async {
+    final querySnapshot = await FirebaseFirestore.instance
+        .collection('ENQUIRIES')
+        .where('LOCATION', isEqualTo: location)
+        .where('ROUTE_NUMBER', isEqualTo: route)
+        .where('BUILDING_NAME', isEqualTo: building)
+        .where('FLOOR', isEqualTo: floor)
+        .where('ROOM_NUMBER', isEqualTo: room)
+        .limit(1)
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      return querySnapshot.docs.first;
+    }
+    return null;
+  }
+
+
 }
 
 
