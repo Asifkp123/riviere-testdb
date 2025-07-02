@@ -2,6 +2,7 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasksProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
 
@@ -11,6 +12,8 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
+import '../../Controllers/CustomerCareWebMainProvider.dart';
+import '../../Widgets/serviceRequestForCustomerCare.dart';
 import 'loadMoreForPendingTask.dart';
 
 
@@ -591,8 +594,8 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                         children: [
                           Flexible(
                             fit: FlexFit.tight,
-                            child: Consumer<MainProvider>(
-                                builder: (context, val, child) {
+                            child: Consumer2<MainProvider,CustomerCareWebMainProvider>(
+                                builder: (context, val,value, child) {
                                   return SingleChildScrollView(
                                     scrollDirection: Axis.horizontal,
                                     child: Column(
@@ -818,6 +821,25 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                                   ],
                                                 ),
                                               ),
+                                              SizedBox(
+                                                width: width / 9,
+                                                child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      "",
+                                                      style: GoogleFonts.poppins(
+                                                        color: Colors.black,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize:  width/ 120,
+                                                      ),
+                                                    ),
+                                                    // SizedBox(
+                                                    //   width:8,
+                                                    // ),
+                                                    // Image.asset("assets/images/sort icon.png",scale: height/125,)
+                                                  ],
+                                                ),
+                                              ),
                                               Scrollbar(
                                                 controller: verticalScrollCT,
                                                 scrollbarOrientation:
@@ -919,6 +941,8 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                                           17: FixedColumnWidth(
                                                               width / 10),
                                                           18: FixedColumnWidth(
+                                                              width / 9),
+                                                          19: FixedColumnWidth(
                                                               width / 9),
                                                         },
                                                         children: List.generate(
@@ -1038,6 +1062,45 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                                                               .black,
                                                                           fontweight: FontWeight
                                                                               .w500,)
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              TableCell(
+                                                                child: InkWell(
+                                                                  onTap: (){
+                                                                    value.fetchComplaintCategories();
+                                                                    value.fetchServiceRequestDataToEdit(activity.id);
+                                                                    callNext(ServiceRequestForCustomerCare( cusID: activity.customerId,requestId: activity.id,), context);
+                                                                    print("object");
+
+                                                                  },
+                                                                  child: Container(
+                                                                    alignment: Alignment
+                                                                        .centerLeft,
+                                                                    height: height /
+                                                                        15,
+                                                                    child: Container(
+                                                                      width: width /
+                                                                          18,
+                                                                      height: height /
+                                                                          26,
+                                                                      decoration: BoxDecoration(
+                                                                        color: Colors.green,
+                                                                        borderRadius: BorderRadius
+                                                                            .circular(
+                                                                            12),
+                                                                      ),
+                                                                      child: Center(
+                                                                          child: Text_Widget(
+                                                                            text:"Edit",
+                                                                            fontSize: width /
+                                                                                135,
+                                                                            color: Colors
+                                                                                .black,
+                                                                            fontweight: FontWeight
+                                                                                .w500,)
+                                                                      ),
                                                                     ),
                                                                   ),
                                                                 ),

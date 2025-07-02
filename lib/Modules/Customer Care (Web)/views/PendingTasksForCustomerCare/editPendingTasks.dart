@@ -1061,7 +1061,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
               options: availableRoutes,
               controller: routeValue.routeController,
               onOptionSelected: (String selection) async {
-                routeValue.setroute(selection);
+                routeValue.setroute(selection,"");
                 routeValue.setRouteSelection(selection);
                 print("Selected route: $selection");
 
