@@ -1319,39 +1319,39 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               // ),
 
 // Display the WhatsApp numbers from the view model
-//                               if (log.whatsappNumbers.isNotEmpty)
-//                                 Column(
-//                                   crossAxisAlignment: CrossAxisAlignment.start,
-//                                   children: [
-//                                     const SizedBox(height: 12),
-//                                     const Text(
-//                                       'Selected WhatsApp Numbers',
-//                                       style: TextStyle(
-//                                         fontSize: 12,
-//                                         fontWeight: FontWeight.w500,
-//                                         color: Color(0xFF545454),
-//                                       ),
-//                                     ),
-//                                     const SizedBox(height: 4),
-//                                     ListView.builder(
-//                                       shrinkWrap: true,
-//                                       physics: const NeverScrollableScrollPhysics(),
-//                                       itemCount: log.whatsappNumbers.length,
-//                                       itemBuilder: (context, index) {
-//                                         return Container(
-//                                           margin: const EdgeInsets.only(bottom: 8),
-//                                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-//                                           decoration: BoxDecoration(
-//                                             color: Colors.green.withOpacity(0.1),
-//                                             borderRadius: BorderRadius.circular(10),
-//                                             border: Border.all(color: Colors.green.shade300),
-//                                           ),
-//                                           child: Text(log.whatsappNumbers[index]),
-//                                         );
-//                                       },
-//                                     ),
-//                                   ],
-//                                 ),
+                              if (log.whatsappNumbers.isNotEmpty)
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const SizedBox(height: 12),
+                                    const Text(
+                                      'Selected WhatsApp Numbers',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        color: Color(0xFF545454),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    ListView.builder(
+                                      shrinkWrap: true,
+                                      physics: const NeverScrollableScrollPhysics(),
+                                      itemCount: log.whatsappNumbers.length,
+                                      itemBuilder: (context, index) {
+                                        return Container(
+                                          margin: const EdgeInsets.only(bottom: 8),
+                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                          decoration: BoxDecoration(
+                                            color: Colors.green.withOpacity(0.1),
+                                            borderRadius: BorderRadius.circular(10),
+                                            border: Border.all(color: Colors.green.shade300),
+                                          ),
+                                          child: Text(log.whatsappNumbers[index]),
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ),
 
                               // Secondary WhatsApp input field (for manual entry if needed)
                               ///dont delete
