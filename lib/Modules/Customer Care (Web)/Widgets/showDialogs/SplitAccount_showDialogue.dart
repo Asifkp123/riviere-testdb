@@ -740,41 +740,6 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
                               sizedBoxHT10,
 
 
-                              if (log.whatsappNumbers.isNotEmpty)
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const SizedBox(height: 12),
-                                    const Text(
-                                      'Selected WhatsApp Numbers',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                        color: Color(0xFF545454),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    ListView.builder(
-                                      shrinkWrap: true,
-                                      physics: const NeverScrollableScrollPhysics(),
-                                      itemCount: log.whatsappNumbers.length,
-                                      itemBuilder: (context, index) {
-                                        return Container(
-                                          margin: const EdgeInsets.only(bottom: 8),
-                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                          decoration: BoxDecoration(
-                                            color: Colors.green.withOpacity(0.1),
-                                            borderRadius: BorderRadius.circular(10),
-                                            border: Border.all(color: Colors.green.shade300),
-                                          ),
-                                          child: Text(log.whatsappNumbers[index]),
-                                        );
-                                      },
-                                    ),
-                                  ],
-                                ),
-
-
                               Consumer<CustomerCareWebMainProvider>(
                                   builder: (context, tabProvider, child) {
                                     return
@@ -979,7 +944,7 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
                                                   }
 
 
-                                                  locValue.setBuildingNAme(selection);
+                                                  // locValue.setBuildingNAme(selection);
                                                   locValue.setLocationSelection(selection);
                                                   print("Selected location-----: $selection");
 
@@ -1071,7 +1036,7 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
                                                       }
 
 
-                                                      nValue.setBuildingNAme(selection);
+                                                      // nValue.setBuildingNAme(selection);
                                                       nValue.setBuildingNameSelection(selection);
                                            String buildingId = nValue.buildingIdMap[selection] ?? "";
                                                       nValue.setBuildingId(buildingId);
