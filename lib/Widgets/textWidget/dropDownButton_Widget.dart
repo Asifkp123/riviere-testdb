@@ -144,16 +144,7 @@ class DropDownButton_Widget extends StatefulWidget {
   @override
   State<DropDownButton_Widget> createState() => _DropDownButton_WidgetState();
 }
-
 class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
-  String? selectedBuilding;
-
-  @override
-  void initState() {
-    super.initState();
-    selectedBuilding = widget.initialValue;
-  }
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -216,7 +207,7 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
                 ),
               ),
             ),
-            value: selectedBuilding,
+            value: widget.initialValue != '' ? widget.initialValue : null,
             isExpanded: true,
             icon: const Icon(
               Icons.keyboard_arrow_down_outlined,
@@ -228,9 +219,6 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
                   textStyle: TextStyle(color: black0000, fontSize: font12),
                 ),
             onChanged: (String? newValue) {
-              setState(() {
-                selectedBuilding = newValue;
-              });
               if (widget.onChanged != null) {
                 widget.onChanged!(newValue);
               }
@@ -252,6 +240,115 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
     );
   }
 }
+
+
+// class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
+//   String? selectedBuilding;
+//
+//   @override
+//   void initState() {
+//     super.initState();
+//     selectedBuilding = widget.initialValue;
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Column(
+//       children: [
+//         if (widget.title != null)
+//           Align(
+//             alignment: widget.titleAlignment ?? const Alignment(-0.88, 0),
+//             child: Text(
+//               widget.title!,
+//               style: GoogleFonts.poppins(
+//                 textStyle: TextStyle(
+//                   color: grey5454,
+//                   fontSize: font13,
+//                   fontWeight: wt400,
+//                 ),
+//               ),
+//             ),
+//           ),
+//         if (widget.title != null) const SizedBox(height: 1),
+//         Container(
+//           height: widget.height ?? 45,
+//           width: double.infinity,
+//           decoration: BoxDecoration(
+//             borderRadius: BorderRadius.circular(widget.borderRadius ?? 10),
+//             border: Border.all(color: widget.borderColor ?? Colors.transparent),
+//           ),
+//           child: DropdownButtonFormField<String>(
+//             decoration: InputDecoration(
+//               prefixIcon: widget.showPrefixIcon
+//                   ? Image.asset('assets/icons/coupan.png', scale: 4)
+//                   : null,
+//               hintStyle: TextStyle(
+//                 color: grey9B9B,
+//                 fontSize: font14,
+//                 fontWeight: FontWeight.w400,
+//               ),
+//               filled: true,
+//               fillColor: Colors.white,
+//               contentPadding: const EdgeInsets.symmetric(
+//                 vertical: 5,
+//                 horizontal: 12,
+//               ),
+//               enabledBorder: OutlineInputBorder(
+//                 borderSide: const BorderSide(color: Colors.transparent),
+//                 borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
+//               ),
+//               focusedBorder: OutlineInputBorder(
+//                 borderSide: BorderSide.none,
+//                 borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
+//               ),
+//             ),
+//             hint: Align(
+//               alignment: Alignment.centerLeft,
+//               child: Text(
+//                 widget.label ?? "",
+//                 style: TextStyle(
+//                   color: widget.textColor ?? grey9B9B,
+//                   fontSize: widget.fontSize ?? font14,
+//                   fontWeight: widget.fontWeight ?? FontWeight.w400,
+//                 ),
+//               ),
+//             ),
+//             value: selectedBuilding,
+//             isExpanded: true,
+//             icon: const Icon(
+//               Icons.keyboard_arrow_down_outlined,
+//               color: Colors.black,
+//             ),
+//             iconSize: 24,
+//             style: widget.itemStyle ??
+//                 GoogleFonts.poppins(
+//                   textStyle: TextStyle(color: black0000, fontSize: font12),
+//                 ),
+//             onChanged: (String? newValue) {
+//               setState(() {
+//                 selectedBuilding = newValue;
+//               });
+//               if (widget.onChanged != null) {
+//                 widget.onChanged!(newValue);
+//               }
+//             },
+//             items: widget.items.map<DropdownMenuItem<String>>((String value) {
+//               return DropdownMenuItem<String>(
+//                 onTap: widget.onTaped,
+//                 value: value,
+//                 child: Text(
+//                   value,
+//                   style: TextStyle(fontSize: font12),
+//                 ),
+//               );
+//             }).toList(),
+//             dropdownColor: whiteFFFF,
+//           ),
+//         ),
+//       ],
+//     );
+//   }
+// }
 
 ///custom
 

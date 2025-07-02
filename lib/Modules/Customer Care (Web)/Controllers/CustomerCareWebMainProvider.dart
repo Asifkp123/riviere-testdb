@@ -8075,6 +8075,7 @@ void setEditTicketLoading(bool value) {
 
   Uint8List? selectedTicetImage;
   Uint8List? selectedOtherCallImage;
+  Uint8List? selectedServiceImage;
   Uint8List? selectedPhoneOrderImage;
   Uint8List? selectedActivityLogsPhoneOrderImage;
   String? selectedActivityLogsPhoneOrderImageUrl;
@@ -8144,10 +8145,16 @@ void setEditTicketLoading(bool value) {
           if (from == "ticket") {
             selectedTicetImage = Uint8List.fromList(result.files.first.bytes!);
             compressedImage = await compressImage(selectedTicetImage!);
-          } else if (from == "othercall") {
+          }
+          else if (from == "othercall") {
             selectedOtherCallImage =
                 Uint8List.fromList(result.files.first.bytes!);
             compressedImage = await compressImage(selectedOtherCallImage!);
+          }
+          else if (from == "service_request") {
+            selectedServiceImage =
+                Uint8List.fromList(result.files.first.bytes!);
+            compressedImage = await compressImage(selectedServiceImage!);
           }
           else if (from == "phone_order") {
             selectedPhoneOrderImage =
@@ -8588,11 +8595,12 @@ bool addTicketToloader=false;
   TextEditingController briefTheComplaintCT = TextEditingController();
   TextEditingController customerMessageForServiceRequestCT =
   TextEditingController();
+  String selectedComplaintForComplaintForm ='';
 
-  // void complaintSelection(String complaint) {
-  //   selectedComplaintForComplaintForm = complaint;
-  //   notifyListeners();
-  // }
+  void complaintSelection(String complaint) {
+    selectedComplaintForComplaintForm = complaint;
+    notifyListeners();
+  }
 bool submitServiceRequestloader=false;
   Future<TicketResult> submitServiceRequest(BuildContext context,
       String customerId) async {
@@ -8662,10 +8670,10 @@ print("pro.selectedCustomerID");
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
-        'ISSUE': selectedComplaint,
-        'MAIN_ISSUE': _mainComplaint,
-        'SUB_ISSUE': _subComplaint,
-        'SUB_DETAILS_ISSUE': _subDetailComplaint,
+        // 'ISSUE': selectedComplaintForComplaintForm,
+        'MAIN_ISSUE': selectedComplaintForComplaintForm,
+        // 'SUB_ISSUE': _subComplaint,
+        // 'SUB_DETAILS_ISSUE': _subDetailComplaint,
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
         'ASSIGNED_STAFF_ID':selectedAgents.map((a) => a.agentID).toList(),
@@ -8726,10 +8734,127 @@ print("pro.selectedCustomerID");
       notifyListeners();
     }
   }
+  Future<void> fetchServiceRequestDataToEdit(String requestId) async {
+    try {
+      final doc = await db.collection("SERVICE_REQUEST").doc(requestId).get();
+      if (!doc.exists) return;
+
+      final data = doc.data() as Map<String, dynamic>;
+
+      messageController.text = data['CUSTOMER_MESSAGE'] ?? '';
+      briefTheComplaintCT.text = data['COMPLAINT_BRIEF'] ?? '';
+      selectedComplaintForComplaintForm = data['MAIN_ISSUE'] ?? '';
+
+      // Set selected job role
+      final role = data['ROLE'] ?? '';
+      for (var r in jobRollsList) {
+        r.isJobRollSelected = r.jobRollName == role;
+      }
+
+      // Set assigned agents if needed
+      final List assignedIds = data['ASSIGNED_STAFF_ID'] ?? [];
+      // selectedAgents = allAgentsList.where((a) => assignedIds.contains(a.agentID)).toList();
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error loading service request for edit: $e');
+    }
+  }
+  Future<TicketResult> updateServiceRequest(BuildContext context, String requestId, String customerId) async {
+    print("cjhnvjkcjkjk");
+    submitServiceRequestloader = true;
+    notifyListeners();
+
+    final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+
+    final selectedJobRoll = jobRollsList.firstWhere(
+          (role) => role.isJobRollSelected == true,
+      orElse: () => JobRolls(isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
+    );
+
+    String selectedRole = selectedJobRoll.jobRollName;
+    String selectedJobRollID = selectedJobRoll.jobRollID;
+
+    try {
+      // Fetch customer data (optional if you already have it in memory)
+      DocumentSnapshot customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+      if (!customerDoc.exists) {
+        return TicketResult(success: false, message: 'Customer not found');
+      }
+      Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedById = prefs.getString('id') ?? 'Unknown';
+      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+      String? type = prefs.getString('Designation');
+
+      final ticketData = {
+        'CUSTOMER_ID': customerId,
+        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+        'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+        'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+        'REGION': customerData['REGION'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+        'ADDED_BY_NAME': forwardedByName,
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'FORWARDED_BY_NAME': forwardedByName,
+        'MAIN_ISSUE': selectedComplaintForComplaintForm,
+        'ROLE': selectedRole,
+        'ASSIGNED_TO': selectedRole,
+        'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
+        'COMPLAINT_BRIEF': briefTheComplaintCT.text,
+        'CUSTOMER_MESSAGE': messageController.text,
+        'UPDATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "SERVICE_REQUEST",
+        "CUSTOMER_STATUS": "PENDING",
+        'ADDED_ADMIN_TYPE': type,
+        'SEARCHABLE_FIELD': [
+          customerData['CUSTOMER_NAME']?.toLowerCase(),
+          customerData['CUSTOMER_PHONE'],
+          customerId
+        ],
+      };
+
+      // if (compressedImage != null) {
+      //   ticketData['image'] = Blob(compressedImage!);
+      // }
+
+      // Update all the same places as in original submit:
+      await db.collection("SERVICE_REQUEST").doc(requestId).set(ticketData, SetOptions(merge: true));
+      await db.collection("CUSTOMER_LOGS").doc(requestId).set(ticketData, SetOptions(merge: true));
+      pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
+
+      if (designationID == selectedJobRollID) {
+        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(requestId).set(ticketData, SetOptions(merge: true));
+      } else {
+        await db.collection("CUSTOMER_CARE_LOGS").doc(requestId).set(ticketData, SetOptions(merge: true));
+      }
+
+      notifyListeners();
+      return TicketResult(success: true, message: 'Service request updated successfully');
+    } catch (e) {
+      return TicketResult(success: false, message: 'Failed to update: $e');
+    } finally {
+      submitServiceRequestloader = false;
+      notifyListeners();
+    }
+  }
+
+
+
 
   void clearServiceRequest(){
 
     selectedComplaint = "";
+    selectedComplaintForComplaintForm = "";
     briefTheComplaintCT.clear();
     customerMessageForServiceRequestCT.clear();
 
@@ -11845,8 +11970,38 @@ String paymentType='';
       rethrow;
     }
   }
-
-
   List<RouteModel> availableRoutes = []; // Add this to store routes
+
+  List<String> complaintList = [];
+  bool isLoadingComplaints = false;
+
+  Future<void> fetchComplaintCategories() async {
+    try {
+      isLoadingComplaints = true;
+      notifyListeners();
+
+      final docSnapshot = await FirebaseFirestore.instance
+          .collection('DEFAULTS')
+          .doc('COMPLAINTS')
+          .get();
+
+      if (docSnapshot.exists) {
+        final data = docSnapshot.data();
+        if (data != null && data['COMPLAINTS'] is List) {
+          complaintList = List<String>.from(data['COMPLAINTS']);
+        }
+      }
+      print(complaintList.length.toString());
+      print("complaintList");
+
+      isLoadingComplaints = false;
+      notifyListeners();
+    } catch (e) {
+      print("❌ Error fetching complaint categories: $e");
+      complaintList = [];
+      isLoadingComplaints = false;
+      notifyListeners();
+    }
+  }
 
 }
