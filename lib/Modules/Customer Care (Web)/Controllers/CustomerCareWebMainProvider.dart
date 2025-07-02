@@ -2912,6 +2912,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String customerCategory = selectedCustomerType;
       map["CUSTOMER_CATEGORY"] = customerCategory;
       map["CUSTOMER_CATEGORY_LOWERCASE"] = customerCategory.toLowerCase();
+      // Convert selected products to Firestore-compatible map
+      Map<String, Map<String, dynamic>> convertProductsToMap(List<SelectedProduct> products) {
+        return {
+          for (var product in products)
+            product.productID!: {
+              'NAME': product.productName,
+              'PRICE': product.productPrice,
+              'TOTAL_PRICE': product.priceForFirebase,
+              'CATEGORY': product.productCategory,
+              'QUANTITY': product.quantity,
+            }
+        };
+      }
+      map['PRODUCTS'] = convertProductsToMap(selectedProductsForCC);
       List<String> searchableFields = [
         map["CUSTOMER_NAME_LOWERCASE"] ?? '',
         map["CUSTOMER_PHONE"] ?? '',
@@ -2969,9 +2983,6 @@ if(selectedCustomerType =="Watchman"){
 
 
       }
-
-
-
       else if (selectedIndex == 1) {
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
@@ -3088,7 +3099,8 @@ if(selectedCustomerType =="Watchman"){
           "DEPOSIT_PRICE":fiveGallonBottlePrice,
           "FACILITY_PRICE":waterPrice,
         };
-      } else if (selectedIndex == -1) {
+      }
+      else if (selectedIndex == -1) {
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "NEW_CONNECTION";
@@ -3161,6 +3173,8 @@ if(selectedCustomerType =="Watchman"){
             .toList();
         customerDataForNewStructireHome = newCustomer.isNotEmpty ? newCustomer : customerDataForNewStructireHome;
       }
+
+
 
       // Save to database (moved outside the if-else for consistency)
       if (selectedIndex == 0) {
