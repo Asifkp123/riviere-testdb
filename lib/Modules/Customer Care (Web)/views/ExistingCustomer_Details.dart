@@ -259,7 +259,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                           return   value.tempCustomerMessageController.text.isNotEmpty?
                                             InkWell(
                                             onTap: () {
-                                              ccMainPro.addCustomerMessage();
+                                              ccMainPro.addCustomerMessage(context);
                                             },
                                             child: Container(
                                               // width: width / 17,
@@ -323,25 +323,25 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         decoration: BoxDecoration(
                                             color: whiteFFFF,
                                             borderRadius:
-                                                BorderRadius.circular(30)),
+                                            BorderRadius.circular(30)),
                                         child: Padding(
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 10),
                                           child: Row(
                                             mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
+                                            MainAxisAlignment.spaceBetween,
                                             children: [
                                               Row(
                                                 children: [
                                                   CircleAvatar(
                                                     radius: 18,
                                                     backgroundColor:
-                                                        blue66FF.withAlpha(10),
+                                                    blue66FF.withAlpha(10),
                                                     child: Center(
                                                         child: Image.asset(
-                                                      "assets/phonorder.png",
-                                                      scale: 5.5,
-                                                    )),
+                                                          "assets/phonorder.png",
+                                                          scale: 5.5,
+                                                        )),
 
                                                     // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
                                                   ),
@@ -428,7 +428,6 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       ),
                                     ),
 
-
                                   ],
                                 );
                               }),
@@ -502,7 +501,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         builder: (BuildContext context) {
 
                                           return ServiceRequestForCustomerCare(
-                                            cusID: value123.selectedCustomerID,
+                                            cusID: value123.selectedCustomerID, requestId: '',
                                           );
                                         },
                                       );
@@ -554,7 +553,9 @@ class ExistingCustomer_Details extends StatelessWidget {
                                     ),
                                   ),
                                   /****** remove sizedbox********/
-                                  ///MarkVacation
+
+                                  sizedBoxWT25,
+                                  ///markVacation
                                   InkWell(
                                     onTap: () {
                                       print("222222");
@@ -574,20 +575,20 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       decoration: BoxDecoration(
                                           color: whiteFFFF,
                                           borderRadius:
-                                              BorderRadius.circular(30)),
+                                          BorderRadius.circular(30)),
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 10),
                                         child: Row(
                                           mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
+                                          MainAxisAlignment.spaceBetween,
                                           children: [
                                             Row(
                                               children: [
                                                 CircleAvatar(
                                                   radius: 18,
                                                   backgroundColor:
-                                                      yellowD300.withAlpha(10),
+                                                  yellowD300.withAlpha(10),
                                                   child: Center(
                                                     child: Image.asset(
                                                       "assets/icons/markVacation_Img.png",
@@ -617,9 +618,6 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  sizedBoxWT25,
-
-
 
                                 ],
                               ),
@@ -628,6 +626,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                               sizedBoxHT20,
                               Row(
                                 children: [
+                                  /****** remove sizedbox********/
                                   ///shiftLocation
                                   InkWell(
                                     onTap: () {
@@ -693,7 +692,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  /****** remove sizedbox********/
+                                  sizedBoxWT25,
                                   ///otherCall
                                   InkWell(
                                     onTap: () {
@@ -715,26 +714,26 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       decoration: BoxDecoration(
                                           color: whiteFFFF,
                                           borderRadius:
-                                              BorderRadius.circular(30)),
+                                          BorderRadius.circular(30)),
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 10),
                                         child: Row(
                                           mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
+                                          MainAxisAlignment.spaceBetween,
                                           children: [
                                             Row(
                                               children: [
                                                 CircleAvatar(
                                                   radius: 18,
                                                   backgroundColor:
-                                                      grey7070.withAlpha(8),
+                                                  grey7070.withAlpha(8),
                                                   child: const Center(
                                                       child: Icon(
-                                                    Icons.more_horiz,
-                                                    color: black0000,
-                                                    size: 20,
-                                                  )),
+                                                        Icons.more_horiz,
+                                                        color: black0000,
+                                                        size: 20,
+                                                      )),
                                                 ),
                                                 sizedBoxWT10,
                                                 Text_Widget(
@@ -755,7 +754,6 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  sizedBoxWT25,
 
 
                                 ],
@@ -768,7 +766,6 @@ class ExistingCustomer_Details extends StatelessWidget {
                                 InkWell(
                                   onTap: () {
                                     value.setSelectedIndex();
-                                    value.fetchComplaintCategories();
                                     value.cleardata();
 
                                     callNext(

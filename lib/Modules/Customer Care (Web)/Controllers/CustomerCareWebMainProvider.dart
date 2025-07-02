@@ -4422,18 +4422,29 @@ print("key   $key");
   }
 
   String getFormattedDate(String key, String defaultValue) {
-    if (customerDetails == null) {
+    // if (customerDetails == null) {
+    if (customerDetailsForExistingCustomer == null) {
       return "no customer found";
     }
 
-    if (customerDetails!.containsKey(key) && customerDetails![key] != null) {
-      var value = customerDetails![key];
+    // if (customerDetails!.containsKey(key) && customerDetails![key] != null) {
+    //   var value = customerDetails![key];
+      if (customerDetailsForExistingCustomer!.containsKey(key) && customerDetailsForExistingCustomer![key] != null) {
+      var value = customerDetailsForExistingCustomer![key];
 
+      print("${value.runtimeType} kjkjkjj");
       // If value is a Firestore Timestamp
       if (value is Timestamp) {
         DateTime dateTime = value.toDate();
         return DateFormat("dd-MM-yyyy")
             .format(dateTime); // Format: "12-02-2022"
+      }
+
+      // If value is int/number
+      if(value is int){
+        DateTime dateTime =  DateTime.fromMillisecondsSinceEpoch(value);
+        return DateFormat("dd-MM-yyyy")
+            .format(dateTime);
       }
 
       // If value is already a string
@@ -4472,7 +4483,7 @@ print("key   $key");
 
   TextEditingController messageController = TextEditingController();
 
-  Future<void> addCustomerMessage() async {
+  Future<void> addCustomerMessage(BuildContext context) async {
     print("Add message started");
     try {
       // if (customerDetails == null || searchController.text.isEmpty) {
@@ -4519,7 +4530,8 @@ print("key   $key");
         // Clear the message field after successful update
 
         // Refresh customer details to show updated data
-        await fetchCustomerDetails(searchController.text);
+        // await fetchCustomerDetails(searchController.text);
+        await fetchCustomerDetailsNewStructure(searchController.text, context);
 
         // Optional: Show success message
         errorMessage = "Message saved successfully.";
@@ -11189,6 +11201,63 @@ print(item.phoneOrderDeliveryDate);
     }
     notifyListeners();
   }
+
+  Future<String> fetchSalesExecutiveName(String routeNumber) async {
+    print("Fetching Sales Manager for Route ID: $routeNumber");
+    String salesExecutive = '';
+    try {
+
+      QuerySnapshot querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          .where('STAFF_ROUTE', arrayContains: routeNumber)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        Map<String, dynamic> data = querySnapshot.docs.first.data() as Map<String, dynamic>;
+        salesExecutive = data['STAFF_NAME'] ?? '';
+
+      }
+
+    } catch (e) {
+      print("Error fetching Sales Executive: $e");
+      // ScaffoldMessenger.of(context).showSnackBar(
+      //   SnackBar(content: Text('Error fetching agents: $e')),
+      // );
+    }
+    return salesExecutive;
+
+  }
+
+  Future<String> fetchSalesManName(String routeNumber) async {
+    print("Fetching Sales Manager for Route ID: $routeNumber");
+    String salesExecutive = '';
+    try {
+
+      QuerySnapshot querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
+          .where('STAFF_ROUTE', arrayContains: routeNumber)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        Map<String, dynamic> data = querySnapshot.docs.first.data() as Map<String, dynamic>;
+        salesExecutive = data['STAFF_NAME'] ?? '';
+
+        print("kjnkndfgcva ${data['STAFF_NAME']}");
+
+      }
+
+    } catch (e) {
+      print("Error fetching Sales Executive: $e");
+      // ScaffoldMessenger.of(context).showSnackBar(
+      //   SnackBar(content: Text('Error fetching agents: $e')),
+      // );
+    }
+    return salesExecutive;
+
+  }
+
 
   Future<TicketResult> addCustomerMessageToFirestore({
     required String customerId,
