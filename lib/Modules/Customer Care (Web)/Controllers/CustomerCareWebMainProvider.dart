@@ -974,9 +974,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print(regionId+"aasawqweqeqw");
     notifyListeners(); // Notify to rebuild FutureBuilder
   }
-  void setroute(String route) {
+  void setroute(String route,String routeID) {
     print(route+"AASDQWDQWDADaswsqwasdad");
     _routeNo = route;
+    _routeID = routeID;
     routeController.text = route;
     print(routeController.text+"AASDQWDQWDAD");
 
@@ -3084,7 +3085,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         Map<String, dynamic> map = docSnapshot.data() ?? {};
 
         fiveGallonBottlePrice = (map["BOTTLE_PRICE"] as num? ?? 0).toDouble();
-        waterPrice = (map["WATER_PRICE"] as num? ?? 0).toDouble();
+          waterPrice = (map["WATER_PRICE"] as num? ?? 0).toDouble();
 
         debugPrint("fiveGallonBottlePrice $fiveGallonBottlePrice");
         debugPrint("waterPrice $waterPrice");
