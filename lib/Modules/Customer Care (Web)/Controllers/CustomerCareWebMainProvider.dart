@@ -2954,7 +2954,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         //   "FACILITY_COUNT": '',
         //   "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0) * _bottleCountNewForm,
         // };
-      } else if (selectedIndex == 1) {
+
+if(selectedCustomerType =="Watchman"){
+  map["REQUEST_DATE"]=DateTime.now();
+  map["REQUEST_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
+  map["NUMBER_OF_BOTTLES"]=int.parse(customerfocController.text);
+
+
+}
+
+        // focMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
+        // focMap["SAME_AS_MOBILE"]=isSameAsMobile;
+        // List<String> phoneNumbers = customerPhoneControllers.map((controller) => controller.text.trim()).toList();
+
+
+      }
+
+
+
+      else if (selectedIndex == 1) {
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "EXISTING CUSTOMER";
@@ -3058,6 +3076,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         //   "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
         // };
         //
+        map["DND_STATUS"]="YES";
 
         map["DSR_BOTTLES"]=_bottleCountNewForm+int.tryParse(fiveGallonFacilityController.text)!;
         double totalFiveGallonPrice=_bottleCountNewForm*fiveGallonBottlePrice+int.tryParse(fiveGallonFacilityController.text)!*waterPrice;
@@ -3146,6 +3165,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Save to database (moved outside the if-else for consistency)
       if (selectedIndex == 0) {
         await db.collection("ENQUIRIES").doc(id).set(map, SetOptions(merge: true));
+        await db.collection("FOC_REQUESTS").doc(id).set(map, SetOptions(merge: true));
       } else {
         await db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
       }
