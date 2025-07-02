@@ -628,15 +628,16 @@ print("phoneNumbers");
                           Row(
                             children: [
                               Text_Widget(
-                                text: "${value.getCustomerValue("BOTTLE_PRIZE", "-")} AED",
+                                // text: "${value.getCustomerValue("BOTTLE_PRIZE", "-")} AED",
+                                text: "${value.getCustomerValue("CUSTOMER_PRICE", "-")} AED",
                                 fontSize: font12,
                                 fontweight: wt700,
                                 color: blue3F9D,
                               ),
                               sizedBoxWT5,
-                              if(value.getCustomerValue("BOTTLE_PRIZE", "-") != "-")
+                              if(value.getCustomerValue("CUSTOMER_PRICE", "-") != "-")
                                 buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("BOTTLE_PRIZE", "-"),
+                                  textToCopy: value.getCustomerValue("CUSTOMER_PRICE", "-"),
                                   context: context, // required to show SnackBar
                                 ),
                             ],

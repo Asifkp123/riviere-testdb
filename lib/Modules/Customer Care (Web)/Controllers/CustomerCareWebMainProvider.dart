@@ -4165,6 +4165,7 @@ bool searchLoader=false;
         );
       }
       print("Fetched customer data length: ${customerDataForNewStructireHome.length}");
+      print("Fetched customer data : ${customerDataForNewStructireHome}");
       notifyListeners();
       return customerDataForNewStructireHome;
     } catch (e) {
