@@ -35,7 +35,7 @@ class DriverProvider with ChangeNotifier {
     getExcessShortageData();
     fetchDriverDailyClosingStatus();
     fetchNotifications();
-getSpecialOrders();
+    getSpecialOrders();
     getDamageDataHome();
   }
 
@@ -650,9 +650,10 @@ getSpecialOrders();
             productName: productMap['PRODUCT_NAME'] ?? '',
             productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
             subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
+            productImage: productMap['PRODUCT_IMAGE'] ?? '',
             quantity: 0,
             regionalPrices: regionalPrices,
-            productImage: productMap['PRODUCT_IMAGE'] ?? '',
+
           );
 
           UnloadedClass unloadedProduct = UnloadedClass(
@@ -660,9 +661,10 @@ getSpecialOrders();
             productName: productMap['PRODUCT_NAME'] ?? '',
             productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
             subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
+            productImage: productMap['PRODUCT_IMAGE'] ?? '',
             quantity: 0,
             regionalPrices: regionalPrices,
-            productImage: productMap['PRODUCT_IMAGE'] ?? '',
+
           );
 
 
@@ -1094,6 +1096,7 @@ getSpecialOrders();
           }
         }
       }
+
 
       List<LoadedClass> loadedProductsWithQuantity = loadingList
           .where((product) =>
@@ -5766,6 +5769,7 @@ getSpecialOrders();
           productId: productMap['PRODUCT_ID'] ?? '',
           productName: productMap['PRODUCT_NAME'] ?? '',
           productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+          productImage: productMap['PRODUCT_IMAGE'] ?? '',
           quantity: 0,
           regionalPrices: regionalPrices,
         );
@@ -5795,6 +5799,7 @@ getSpecialOrders();
           productId: productMap['PRODUCT_ID'] ?? '',
           productName: productMap['PRODUCT_NAME'] ?? '',
           productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+          productImage: productMap['PRODUCT_IMAGE'] ?? '',
           quantity: 0,
           regionalPrices: regionalPrices,
         );
@@ -6018,9 +6023,9 @@ getSpecialOrders();
 
 
       await decrementDamageStock(filledFiveGallonCount, emptyFiveGallonCount);
-
+      String routeId = (currentStaffDetails?.staffRouteId ?? []).join();
       await getDamageDataHome();
-      await fetchDriverStatus(currentStaffDetails?.staffRouteId as String);
+      await fetchDriverStatus(routeId);
       print("Before fetch: $_totalDamagedCount");
       print("After fetch: $_totalDamagedCount");
 

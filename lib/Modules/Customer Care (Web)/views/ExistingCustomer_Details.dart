@@ -768,6 +768,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                 InkWell(
                                   onTap: () {
                                     value.setSelectedIndex();
+                                    value.fetchComplaintCategories();
                                     value.cleardata();
 
                                     callNext(

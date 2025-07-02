@@ -6,6 +6,7 @@ import 'package:riviere/Modules/Store%20Operator/Widgets/alertBoxForProcessCompl
 import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontSize.dart';
@@ -62,13 +63,6 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
             return Consumer<DbProviderForStoreOperator>(
                 builder: (context1,value,child) {
 
-                  // Initialize these lists
-
-                  List<Map<String, dynamic>> fiveGallonLoadingListt = [];
-                  List<Map<String, dynamic>> fiveGallonUnloadingListt = [];
-                  fiveGallonLoadingListt = value.fiveGallonLoadingListt;
-                  fiveGallonUnloadingListt = value.fiveGallonUnloadingListt;
-
                   List<String> allTransferIds = value.getAllTransferIds();
 
                   List<String> getAllUniqueProductNames(List<Map<String, dynamic>> list1, List<Map<String, dynamic>> list2) {
@@ -84,25 +78,6 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
 
                     return productNames.toList();
                   }
-
-
-
-                  // Get all unique pet bottle product names
-                  List<String> allPetBottleProducts = getAllUniqueProductNames(
-                      value.petBottlesLoadingList,
-                      value.petBottlesUnloadingList
-                  );
-
-                  // Get all unique accessory product names
-                  List<Map<String, dynamic>> totalAccessoriesStock =
-                  value.calculateTotalStockForDailyClosingExecutive(
-                      value.accessoriesLoadingList,
-                      value.accessoriesUnloadingList
-                  );
-                  List<String> allAccessoryProducts = getAllUniqueProductNames(
-                      value.accessoriesLoadingList,
-                      value.accessoriesUnloadingList
-                  );
 
                 return Scaffold(
                     backgroundColor: whiteF7F7,
@@ -133,8 +108,14 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                             context: context,
                             builder: (context) =>
                                 AlertBox_ProcessCompletedForStoreOperator(
-                                  onCancel: () {
-                                    callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,regionId: '',), context);
+                                  onCancel: () async{
+
+                                    back(context);
+                                    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+                                    String? operatorRegionId = prefs.getString('operatorRegionId');
+
+                                    // callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,regionId: operatorRegionId??"",), context);
                                   },
                                   onConfirm: () async {
                                     // Show loading indicator

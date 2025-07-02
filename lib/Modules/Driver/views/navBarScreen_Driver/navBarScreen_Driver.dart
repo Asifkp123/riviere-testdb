@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -108,36 +109,55 @@ class NavBarScreen_Driver extends StatelessWidget {
                 child: CircleAvatar(
                   radius: 15,
                   backgroundColor: Colors.white,
-                  child: ClipOval(
-                    child: value.currentStaffDetails != null &&
-                        value.currentStaffDetails!.staffImage.isNotEmpty
-                        ? Image.network(
-                      value.currentStaffDetails!.staffImage,
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                      height: double.infinity,
-                      loadingBuilder: (context, child, loadingProgress) {
-                        if (loadingProgress == null) {
-                          return child;
-                        } else {
-                          return const Center(
-                            child: SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.grey,
-                              ),
-                            ),
-                          );
-                        }
-                      },
-                      errorBuilder: (context, error, stackTrace) {
-                        return Image.asset('assets/person.png', fit: BoxFit.cover);
-                      },
-                    )
-                        : Image.asset('assets/person.png', fit: BoxFit.cover),
+                  // child: ClipOval(
+                  //   child: value.currentStaffDetails != null &&
+                  //       value.currentStaffDetails!.staffImage.isNotEmpty
+                  //       ? Image.network(
+                  //     value.currentStaffDetails!.staffImage,
+                  //     fit: BoxFit.cover,
+                  //     width: double.infinity,
+                  //     height: double.infinity,
+                  //     loadingBuilder: (context, child, loadingProgress) {
+                  //       if (loadingProgress == null) {
+                  //         return child;
+                  //       } else {
+                  //         return const Center(
+                  //           child: SizedBox(
+                  //             width: 16,
+                  //             height: 16,
+                  //             child: CircularProgressIndicator(
+                  //               strokeWidth: 2,
+                  //               color: Colors.grey,
+                  //             ),
+                  //           ),
+                  //         );
+                  //       }
+                  //     },
+                  //     errorBuilder: (context, error, stackTrace) {
+                  //       return Image.asset('assets/person.png', fit: BoxFit.cover);
+                  //     },
+                  //   )
+                  //       : Image.asset('assets/person.png', fit: BoxFit.cover),
+                  // ),
+                  child: CircleAvatar(
+                    radius: 24,
+                    backgroundColor: Colors.white,
+                    child: ClipOval(
+                      child: value.currentStaffDetails != null &&
+                          value.currentStaffDetails!.staffImage.isNotEmpty
+                          ? Image.memory(
+                        base64Decode(value.currentStaffDetails!.staffImage),
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                        height: double.infinity,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Image.asset('assets/person.png', fit: BoxFit.cover);
+                        },
+                      )
+                          : Image.asset('assets/person.png', fit: BoxFit.cover),
+                    ),
                   ),
+
                 ),
               ),
             ),
