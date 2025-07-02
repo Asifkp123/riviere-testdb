@@ -779,7 +779,9 @@ class SalesDetailsScreen extends StatelessWidget {
 
                   Consumer<SalesManProvider>(
                     builder: (context56, salesmanPro, child) {
-                      return customerData.classification!="Corporate Customer"?
+                      return
+                        // customerData.classification!="Corporate Customer"?
+                        customerData.isCreditCustomer!="YES"?
                         Container(
                         margin: const EdgeInsets.only(top: 16),
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -1526,11 +1528,10 @@ class SalesDetailsScreen extends StatelessWidget {
                                   salesExPro.showSnackbar(context, "The customer is on vacation");
                                   return;
                                 }
-
-                                if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.classification=="Corporate Customer"){
+           if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.isCreditCustomer=="YES"){
     // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
          bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
-    print("ddddddddddddddd : $isStockSufficient");
+
               if (!isStockSufficient) {
       showStockWarningDialog(
         context: context,

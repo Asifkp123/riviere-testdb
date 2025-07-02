@@ -16,6 +16,7 @@ class CustomerDetailsModel {
   final String classification;
   final String isBachelor;
   final String isExistingCustomer;
+  final String isCreditCustomer;
   final double customerPrice;
   final String buildingName;
   final String buildingNumber;
@@ -80,6 +81,7 @@ class CustomerDetailsModel {
     this.classification = 'Residence Customer',
     this.isBachelor = 'NO',
     this.isExistingCustomer = 'NO',
+    this.isCreditCustomer = 'NO',
     this.customerPrice = 0.0,
     this.buildingName = '',
     this.buildingNumber = '',
@@ -176,6 +178,7 @@ class CustomerDetailsModel {
       classification: 'Residence Customer',
       isBachelor: 'NO',
       isExistingCustomer: 'NO',
+        isCreditCustomer: 'NO',
       customerPrice: 15.5,
       buildingName: 'Al Fattan Tower',
       buildingNumber: 'B-123',
@@ -275,6 +278,7 @@ class CustomerDetailsModel {
     String? classification,
     String? isBachelor,
     String? isExistingCustomer,
+    String? isCreditCustomer,
     double? customerPrice,
     String? buildingName,
     String? buildingNumber,
@@ -339,6 +343,7 @@ class CustomerDetailsModel {
       classification: classification ?? this.classification,
       isBachelor: isBachelor ?? this.isBachelor,
       isExistingCustomer: isExistingCustomer ?? this.isExistingCustomer,
+        isCreditCustomer: isCreditCustomer ?? this.isCreditCustomer,
       customerPrice: customerPrice ?? this.customerPrice,
       buildingName: buildingName ?? this.buildingName,
       buildingNumber: buildingNumber ?? this.buildingNumber,
@@ -457,6 +462,7 @@ class CustomerDetailsModel {
       classification: classification,
       isBachelor: isBachelor,
       isExistingCustomer: isExistingCustomer,
+        isCreditCustomer: isCreditCustomer,
       customerPrice: customerPrice,
       buildingName: buildingName,
       buildingNumber: buildingNumber,
@@ -595,6 +601,7 @@ class CustomerDetailsModel {
       classification: map['CUSTOMER_CATEGORY'] ?? 'Residence Customer',
       isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
+        isCreditCustomer: map['CREDIT_CUSTOMER'] ?? 'NO',
       customerPrice: (map['CUSTOMER_PRICE'] ?? 0.0).toDouble(),
       buildingName: map['BUILDING_NAME'] ?? '',
       buildingNumber: map['BUILDING_NUMBER'] ??'',
@@ -674,6 +681,7 @@ class CustomerDetailsModel {
       'CUSTOMER_CATEGORY': classification,
       'CUSTOMER_BACHELOR': isBachelor,
       'CUSTOMER_EXISTING_CUSTOMER': isExistingCustomer,
+      'CREDIT_CUSTOMER': isCreditCustomer,
       'CUSTOMER_PRICE': customerPrice,
       'BUILDING_NAME': buildingName,
       'BUILDING_NUMBER': buildingNumber,

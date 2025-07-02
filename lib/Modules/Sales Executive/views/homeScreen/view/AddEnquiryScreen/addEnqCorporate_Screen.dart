@@ -14,6 +14,7 @@ import 'package:riviere/Widgets/textformfieldWidgets/customizedFormField2.dart';
 import 'package:riviere/Widgets/locationTextfield_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
@@ -64,6 +65,46 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
               );
             }
           ),
+          sizedBoxHT3,
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Consumer<SalesExecutiveProvider>(
+                builder: (context4, value, child) {
+                  return Row(
+                    children: [
+                      Transform.scale(
+                        scale: 0.9,
+                        child: Checkbox(
+                          value: value.isCreditCustomer,
+                          onChanged: (bool? value1) {
+                            value.creditCustomer(value1!);
+                          },
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                                4.0), // Optional, for rounded edges
+                          ),
+                          activeColor: blue3F9D, // Color when selected
+                          checkColor: Colors.white, // Color of the checkmark
+                          side: const BorderSide(
+                              color: grey9F9F), // Border color when unselected
+                        ),
+                      ),
+                      Text('Credit Customer',
+                          style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: black0000,
+                                fontWeight: wt500,
+                                fontSize: font12,
+                              ))),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
+
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -451,6 +492,14 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                           showMandatoryIcon: false,
                           inputFormatters: [ LengthLimitingTextInputFormatter(5),],
                           title: "Room Number",
+                          onChanged: (value) async {
+                            final existing = await value3.getExistingRoom(value3.enquiryCustomerLocationCt.text, route, value3.enquiryCustomerBuildingNameCt.text, value3.enquiryCustomerFloorCt.text, value);
+                            if (existing != null) {
+                              showRoomAlreadyEnquiredAlert(context,);
+                            } else {
+                              // Proceed with adding new enquiry
+                            }
+                          },
                           validator: (value) {
                             // if (value == null || value.isEmpty) {
                             //   return 'Please enter your Room Number';
@@ -1177,7 +1226,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
           sizedBoxHT12,
           Consumer<SalesExecutiveProvider>(
               builder: (context7, value, child) {
-                return value.isExistingCustomer?
+                return value.isExistingCustomer||value.isCreditCustomer?
                 Consumer3<SalesExecutiveProvider,MainProvider,SalesManProvider>(
                     builder: (context523,value3,mainPro,salesmanPro,child) {
                       return value3.isEnquiryLoading?
@@ -1271,8 +1320,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                       );
                     }
                 ):
-               Consumer2<SalesExecutiveProvider,MainProvider>(
-                  builder: (context523,value3,mainPro,child) {
+               Consumer3<SalesExecutiveProvider,MainProvider,SalesManProvider>(
+                  builder: (context523,value3,mainPro,salesmanPro,child) {
                     return Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -1285,7 +1334,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                   height: 28,
                                   width: 28,
                                   child: CircularProgressIndicator(color: blue0DED,))):
-                          PrimaryButton_Widget(
+                          SecondaryButton_Widget(
                             text: 'Save as Enquiry',
                               onPressed: () {
                                 if (formKey.currentState!.validate()) {
@@ -1342,6 +1391,76 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                               }
                           ),
                         ),
+                        sizedBoxWT10,
+                        from=='EDIT'?const SizedBox.shrink():
+                        Expanded(
+                          child: PrimaryButton_Widget(
+                            text: 'Continue',
+                            onPressed: () async {
+                              if (formKey.currentState!.validate()) {
+                                value3.continueEnquiryOff();
+                                print("entered to se    .. ");
+
+                                value3.clearSalesDetailsControllers(context);
+                                salesmanPro.notifySubmitButton(false);
+                                if (loginUserType == "SALESMAN") {
+                                  if (value3.selectedCustomerCategory.isNotEmpty) {
+                                    final prefs = await SharedPreferences.getInstance();
+                                    List<String>? staffRouteId = prefs.getStringList('routeId');
+                                    value3.checkStockAvailable(staffRouteId!.first);
+                                    String key;
+                                    String customerId;
+                                    if(fromWhere=="NEW"){
+                                      key="EN${DateTime.now().millisecondsSinceEpoch}";
+                                      customerId="CT${DateTime.now().millisecondsSinceEpoch}";
+                                    }else{
+                                      key=enquiryId;
+                                      String newCode=enquiryId.replaceFirst("EN", "");
+                                      customerId= "CT$newCode";
+                                    }
+                                    callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '',), context);
+
+                                  }else{
+                                    value3.showSnackbar(context, "Please select customer category");
+                                  }
+                                }
+                                else{
+                                  if (value3.selectedRoute.isNotEmpty) {
+                                    if (value3.selectedCustomerCategory.isNotEmpty) {
+                                      value3.checkStockAvailable(userId);
+                                      String key;
+                                      String customerId;
+                                      if(fromWhere=="NEW"){
+                                        key="EN${DateTime.now().millisecondsSinceEpoch}";
+                                        customerId="CT${DateTime.now().millisecondsSinceEpoch}";
+                                      }else{
+                                        key=enquiryId;
+                                        String newCode=enquiryId.replaceFirst("EN", "");
+                                        customerId= "CT$newCode";
+                                      }
+                                      callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId, fromAddedEnquiry: '',), context);
+                                    }else{
+                                      value3.showSnackbar(context, "Please select customer category");
+                                    }
+                                  }else{
+                                    value3.showSnackbar(context, "Please select route");
+                                  }
+                                }
+                              }
+                              else {
+                                // Show snackbar if any field is invalid
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Please fill all required fields'),
+                                    behavior: SnackBarBehavior.floating,
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              }
+                            },
+                          ),
+                        ),
+
                       ],
                     );
                   }
