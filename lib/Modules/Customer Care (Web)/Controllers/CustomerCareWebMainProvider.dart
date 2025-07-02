@@ -914,7 +914,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void fetchBottlePriceCalculation(String bottleCount) {
     print("fetchBottlePriceCalculation called with: $bottleCount");
     int requiredBottle = bottleCount.isNotEmpty ? int.tryParse(bottleCount) ?? 1 : 1;
-
+    print("dfsdfsd waterPrice=$waterPrice");
     enquiryBottlePrice = waterPrice * requiredBottle;
     bottlePriceController.text = enquiryBottlePrice.toString();
 
@@ -952,8 +952,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String get assignedTo => _assignedTo;
 
   void toggleAssignedTo(String method) {
+    print("kjhkjhkhk $_assignedTo");
     _assignedTo = method;
-    print(_assignedTo+"fjhdfh");
+    print(_assignedTo+" fjhdfh");
     notifyListeners();
   }
 
@@ -3067,10 +3068,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         await db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
       }
 
-      if (_assignedTo == "Call Center Team") {
-        print(designationID+"dfvhfukjvkdsj");
+      // if (_assignedTo == "Customer Care") {
+      //   print(designationID+"dfvhfukjvkdsj");
+      //   await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
+      // } else {
+      //   await db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
+      // }
+
+      if (designationID == selectedJobRoll.jobRollID) {
+        print("added to customer care");
         await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
       } else {
+        print("added to customer CUSTOMER_CARE_LOGS");
         await db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
       }
 

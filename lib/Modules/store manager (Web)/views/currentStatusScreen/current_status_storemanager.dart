@@ -12,52 +12,6 @@ import '../../Controllers/store_manager_web_controller.dart';
 class CurrentStatusStoremanager extends StatelessWidget {
   CurrentStatusStoremanager({super.key});
 
-  final List<Map<String, dynamic>> petBottlesData = [
-    {
-      "image": 'assets/petBottles/petBottle.png',
-      "text": '220 ml x 1 Carton',
-      "count": '80'
-    },
-    {
-      "image": 'assets/petBottles/petBottle.png',
-      "text": '330 ml x 24 Pcs',
-      "count": '60'
-    },
-    {
-      "image": 'assets/petBottles/petBottle.png',
-      "text": '500 ml x 24 Pcs',
-      "count": '40'
-    },
-    {
-      "image": 'assets/petBottles/petBottle.png',
-      "text": '1.5 Ltr x 12 Pcs',
-      "count": '40'
-    },
-  ];
-
-  final List<Map<String, dynamic>> accessoriesData = [
-    {
-      "image": 'assets/hot&Cool Dispenser.png',
-      "text": 'Hot & Cool Dispenser',
-      "count": '350'
-    },
-    {"image": 'assets/bottleRak.png', "text": 'Bottle Rak', "count": '20'},
-    {
-      "image": 'assets/icons/miniwaterdispenser.png',
-      "text": 'Mini Water Dispenser',
-      "count": '30'
-    },
-    {"image": 'assets/manual pump.png', "text": 'Manual Pump', "count": '15'},
-    {
-      "image": 'assets/Tissue.png',
-      "text": 'Tissue 1*5 150 double ply',
-      "count": '9'
-    },
-  ];
-
-
-
-
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForStoreManager>(context);
@@ -185,7 +139,7 @@ class CurrentStatusStoremanager extends StatelessWidget {
                                       String productId = inventoryProvider.petBottlesData.keys.elementAt(index);
                                       Map<String, dynamic> petBottleItem = inventoryProvider.petBottlesData[productId]!;
 
-                                      return _buildItemContainer(width, height, petBottleItem, 'assets/bottle_Img.png');
+                                      return _buildItemContainer(width, height, petBottleItem,);
                                     },
                                   ),
                                 ],
@@ -222,7 +176,7 @@ class CurrentStatusStoremanager extends StatelessWidget {
                                     itemBuilder: (BuildContext context, int index) {
                                       String productId = inventoryProvider.accessoriesData.keys.elementAt(index);
                                       Map<String, dynamic> accessoryItem = inventoryProvider.accessoriesData[productId]!;
-                                      return _buildItemContainer(width, height, accessoryItem, 'assets/bottle_Img.png');
+                                      return _buildItemContainer(width, height, accessoryItem,);
                                     },
                                   ),
                                   Container(
@@ -254,7 +208,7 @@ class CurrentStatusStoremanager extends StatelessWidget {
                                             String productId = inventoryProvider.othersData.keys.elementAt(index);
                                             Map<String, dynamic> petBottleItem = inventoryProvider.othersData[productId]!;
 
-                                            return _buildItemContainer(width, height, petBottleItem, 'assets/bottle_Img.png');
+                                            return _buildItemContainer(width, height, petBottleItem,);
                                           },
                                         ),
                                       ],
@@ -415,7 +369,7 @@ class Bottlestatus_Web extends StatelessWidget {
   }
 }
 
-Widget _buildItemContainer(double width, double height, Map<String, dynamic> item, String imagePath) {
+Widget _buildItemContainer(double width, double height, Map<String, dynamic> item) {
   return Container(
     padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
     margin: const EdgeInsets.symmetric(vertical: 5),
@@ -442,10 +396,7 @@ Widget _buildItemContainer(double width, double height, Map<String, dynamic> ite
             ],
             color: whiteFFFF,
           ),
-          child: Image.asset(
-            imagePath,
-            fit: BoxFit.contain,
-          ),
+          child: _buildProductImage(item['imageUrl']),
         ),
         Text_Widget(
           text: item['productName'],
@@ -462,3 +413,53 @@ Widget _buildItemContainer(double width, double height, Map<String, dynamic> ite
   );
 }
 
+Widget _buildProductImage(String? imageUrl) {
+
+  if (imageUrl != null && imageUrl.isNotEmpty) {
+    String corsProxyUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$imageUrl';
+
+    return Container(
+      width: 50,
+      height: double.infinity,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.network(
+          corsProxyUrl,
+        scale: 10,
+          loadingBuilder: (context, child, loadingProgress) {
+            if (loadingProgress == null) {
+              return child;
+            }
+            return Container(
+              color: Colors.grey[200],
+              child: const Center(
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+                  ),
+                ),
+              ),
+            );
+          },
+          errorBuilder: (context, error, stackTrace) {
+            return Container(
+              color: Colors.grey[100],
+              child: Image.asset(
+                'assets/bottle_Img.png',
+                fit: BoxFit.contain,
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  } else {
+    return Image.asset(
+      'assets/bottle_Img.png',
+      fit: BoxFit.contain,
+    );
+  }
+}

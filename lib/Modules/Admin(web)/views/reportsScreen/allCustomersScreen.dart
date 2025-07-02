@@ -396,7 +396,7 @@ class AllCustomersScreen extends StatelessWidget {
                                 flex: 1,
                                 child: InkWell(
                                   onTap: () {
-                                    homeProvider.selectFromDate(context);
+                                    adminPro.selectFromDateCustomerReport(context);
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
@@ -419,8 +419,9 @@ class AllCustomersScreen extends StatelessWidget {
                                           MainAxisAlignment.spaceAround,
                                       children: [
                                         Text(
-                                          homeProvider
-                                              .formattedSelectedFromDate,
+                                          adminPro.fromCustomerReportDate != null
+                                              ? DateFormat('dd-MM-yyyy').format(adminPro.fromCustomerReportDate!)
+                                              : 'Select Date',
                                           style: TextStyle(
                                             fontSize: 15,
                                           ),
@@ -442,7 +443,7 @@ class AllCustomersScreen extends StatelessWidget {
                                 flex: 1,
                                 child: InkWell(
                                   onTap: () {
-                                    homeProvider.selectToDate(context);
+                                    adminPro.selectToDateCustomerReport(context);
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
@@ -465,7 +466,9 @@ class AllCustomersScreen extends StatelessWidget {
                                           MainAxisAlignment.spaceAround,
                                       children: [
                                         Text(
-                                          homeProvider.formattedSelectedToDate,
+                                          adminPro.toCustomerReportDate != null
+                                              ? DateFormat('dd-MM-yyyy').format(adminPro.toCustomerReportDate!)
+                                              : 'Select Date',
                                           style: TextStyle(
                                             fontSize: 15,
                                           ),
@@ -548,45 +551,55 @@ class AllCustomersScreen extends StatelessWidget {
                         // Expanded(flex: 2, child: SizedBox()),
                         Row(
                           children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 12, horizontal: 15),
-                              decoration: BoxDecoration(
-                                  color: blue3F9D,
-                                  borderRadius: BorderRadius.circular(27)),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.search,
-                                    color: whiteFFFF,
-                                  ),
-                                  sizedBoxWT5,
-                                  Text_Widget(
-                                    text: 'Search',
-                                    fontSize: 15,
-                                    fontweight: FontWeight.w500,
-                                    color: whiteF4F4,
-                                  )
-                                ],
+                            InkWell(
+                              onTap: (){
+                                adminPro.filterCustomerReport();
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                    vertical: 12, horizontal: 15),
+                                decoration: BoxDecoration(
+                                    color: blue3F9D,
+                                    borderRadius: BorderRadius.circular(27)),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.search,
+                                      color: whiteFFFF,
+                                    ),
+                                    sizedBoxWT5,
+                                    Text_Widget(
+                                      text: 'Search',
+                                      fontSize: 15,
+                                      fontweight: FontWeight.w500,
+                                      color: whiteF4F4,
+                                    )
+                                  ],
+                                ),
                               ),
                             ),
                             const SizedBox(width: 10.0),
-                            Container(
-                                height: 50,
-                                width: 50,
-                                padding: EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: grey),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Center(
-                                  child: Icon(
-                                    Icons.replay,
-                                    size: 30,
-                                    color: black0000,
+                            InkWell(
+                              onTap: (){
+                                adminPro.refreshCustomerReport(context);
+                              },
+                              child: Container(
+                                  height: 50,
+                                  width: 50,
+                                  padding: EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color: grey),
+                                    shape: BoxShape.circle,
                                   ),
-                                )),
+                                  child: Center(
+                                    child: Icon(
+                                      Icons.replay,
+                                      size: 30,
+                                      color: black0000,
+                                    ),
+                                  )),
+                            ),
                           ],
                         ),
                         sizedBoxWT10,
@@ -636,12 +649,18 @@ class AllCustomersScreen extends StatelessWidget {
                             child: DropdownButtonExample(
                               options: [
                                 'Customer Type',
-                                'Residence Customer',
-                                'Corporate customer',
-                                'Watch Man',
-                                'Shop',
+                                'Residency Customer',
+                                'Corporate Customer',
+                                'Watchman',
+                                'shop',
                               ],
                               initialValue: 'Customer Type',
+                        onChanged: (String? selection) {
+                     if (selection != null) {
+                           adminPro.setSelecteedCustomerTypeForCustomerReport(
+                            selection);
+                          print('Selected type: $selection');
+                           }}
                             ),
                           ),
                           sizedBoxWT10,
@@ -669,6 +688,12 @@ class AllCustomersScreen extends StatelessWidget {
                                 'Sunday',
                               ],
                               initialValue: 'Service Day',
+                              onChanged: (String? selection) {
+    if (selection != null) {
+    adminPro.setSelecteedServiceDayForCustomerReport(
+    selection);
+    print('Selected Route: $selection');
+    }}
                             ),
                           ),
                           sizedBoxWT10,
@@ -692,6 +717,12 @@ class AllCustomersScreen extends StatelessWidget {
                                 'Re Active',
                               ],
                               initialValue: 'Active',
+                                onChanged: (String? selection) {
+                                  if (selection != null) {
+                                    adminPro.setSelectedCustomerStatusForReport(
+                                        selection);
+                                    print('Selected type: $selection');
+                                  }}
                             ),
                           ),
                           sizedBoxWT10,
@@ -711,7 +742,7 @@ class AllCustomersScreen extends StatelessWidget {
                                   ],
                                 ),
                                 child: DropdownButtonReportExample(
-                       initialValue: 'Sales Executive',
+                               initialValue: 'Sales Executive',
                                 ),
                               );
                             }
@@ -732,6 +763,7 @@ class AllCustomersScreen extends StatelessWidget {
                               ],
                             ),
                             child: TextField(
+                               controller: adminPro.dsrbottlecontroller,
                               inputFormatters: [
                                 FilteringTextInputFormatter.digitsOnly
                               ],
@@ -923,7 +955,9 @@ List<List<String>> convertCustomerReportToRows(List<CustomerReportModel> reports
       report.buildingNumber,
       report.floor,
       report.roomNumber,
-      dateFormat.format(report.followUpDate),
+      report.followUpDate != null
+          ? DateFormat('dd-MM-yyyy').format(report.followUpDate!)
+          : '-',
       report.depositCount.toString(),
       report.facilityCount.toString(),
       report.hotAndCoolDispenserCount.toString()

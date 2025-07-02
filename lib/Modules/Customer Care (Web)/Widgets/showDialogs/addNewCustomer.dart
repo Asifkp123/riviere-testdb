@@ -23,7 +23,9 @@ import '../../../../GoogleMapLocation/locationPicker.dart';
 import '../../../../GoogleMapLocation/locationPickerWeb.dart';
 import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../Store Operator/modals/staffDetails.dart';
+import '../../Controllers/activityLogsProvider.dart';
 import '../../Controllers/mapProvider.dart';
+import '../AssignCheckBoxForCustomer.dart';
 import '../product_accessory_count_list_widget.dart';
 
 class AddNewCustomerScreen extends StatefulWidget {
@@ -807,14 +809,17 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     CustomerCareWebMainProvider log =
         Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
-    final isSelected = log.assignedTo == value;
+    // final isSelected = log.assignedTo == value;
+    final isSelected = log.assignedTo == title;
 
     return InkWell(
       onTap: () {
-        log.toggleAssignedTo(value);
+        // log.toggleAssignedTo(value);
+        log.toggleAssignedTo(title);
       },
       borderRadius: BorderRadius.circular(20),
       child: Container(
+        margin: const EdgeInsets.only(right: 15),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF3F9DD1) : Colors.white,
@@ -848,11 +853,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   // Build assignment section
   // CustomerCareWebMainProvider log=Provider.of<CustomerCareWebMainProvider>(context,listen:false);
 
-  Widget _buildAssignmentSection() {
-    return Column(
+  Widget _buildAssignmentSection(CustomerCareWebMainProvider provider) {
+    return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
             "Assign to",
@@ -863,23 +868,25 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
             ),
           ),
         ),
-        Row(
-          children: [
-            _buildAssignedOption(
-              title: "Sales Manager",
-              value: "Sales Manager",
-            ),
-            const SizedBox(width: 12),
-            _buildAssignedOption(
-              title: "Call Center Team",
-              value: "Call Center Team",
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
+        Assigncheckboxforcustomer(),
+        // Row(
+        //
+        //   children: List.generate(
+        //     provider.jobRollsList.length,
+        //         (index) {
+        //       final role = provider.jobRollsList[index];
+        //       return _buildAssignedOption(
+        //         title: role.jobRollName,
+        //         value: role.jobRollID,
+        //       );
+        //     },
+        //   ),
+        // ),
+        SizedBox(height: 16),
       ],
     );
   }
+
 
   Widget _buildAssigneeChip(String name) {
     return FilterChip(
@@ -3037,7 +3044,22 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                             // _buildPaymentSection(),
 
                             // Assignment section
-                            _buildAssignmentSection(),
+                            Consumer<CustomerCareWebMainProvider>(
+                              builder: (context, provider, child) {
+                                if (provider.isLoadingJobRoles) {
+                                  return const Center(child: CircularProgressIndicator());
+                                }
+                                if (provider.hasError) {
+                                  return Center(child: Text('Error: ${provider.errorMessage}'));
+                                }
+                                if (provider.jobRollsList.isEmpty) {
+                                  return const Center(child: Text('No job roles available'));
+                                }
+
+                                return _buildAssignmentSection(provider); // pass provider to use the list
+                              },
+                            ),
+
 
                             // Submit and Cancel buttons
                             Align(
@@ -4704,5 +4726,47 @@ Map<String, dynamic> validateForm({
 //     );
 //   }
 // }
+
+Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider, int index) {
+  return Row(
+    children: [
+      Transform.scale(
+        scale: 0.99,
+
+        child: Consumer<ActivityLogsProvider>(
+            builder: (context,value,child) {
+              return Checkbox(
+                value: provider.jobRollsList[index].isJobRollSelected,
+                activeColor: blue8ED0,
+                onChanged: (bool? newValue) async {
+                  if (newValue == true) {
+
+                    provider.selectSingleRole(index);
+                    if(provider.jobRollsList[index].jobRollName=='Sales Manager'){
+                      await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId);
+                      print("im seletceddddddd ");
+                      provider.selectedAgents.clear();
+                      provider. selectedAll = false;
+
+                      selectStaffList(context,'');
+                    }
+
+                    print("vmbjdd "+provider.jobRollsList[index].jobRollID.toString());// Call method to select only this role
+                  }
+                },
+              );
+            }
+        ),
+      ),
+      Text_Widget(
+        text: provider.jobRollsList[index].jobRollName,
+        fontSize: font11,
+        fontweight: wt500,
+        color: black1111,
+      ),
+    ],
+  );
+}
+
 
 

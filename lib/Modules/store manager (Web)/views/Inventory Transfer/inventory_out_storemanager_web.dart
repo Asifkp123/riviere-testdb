@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -303,6 +304,10 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                           stockTransferScreenForStoreManagerWeb: false,
                           stockInventoryTransferScreenForStoreManagerWeb: true,
                           onConfirm: () async {
+                            SharedPreferences prefs = await SharedPreferences.getInstance();
+
+                            String? mangerRegionId = prefs.getString('staffRegionId');
+
                             try {
 
                               if (value6.selectedUnit == "Purchase") {
@@ -330,7 +335,7 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                               });
 
                               Navigator.pop(context);
-                              callNextReplacement(HomeScreenForStoreManagerWeb(), context);
+                              callNextReplacement(HomeScreenForStoreManagerWeb(regionId:mangerRegionId,), context);
 
                             } catch (e) {
                               print("Error in onConfirm: $e");

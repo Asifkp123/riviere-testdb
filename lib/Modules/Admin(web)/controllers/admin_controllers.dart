@@ -8933,6 +8933,7 @@ class AdminProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+  TextEditingController dsrbottlecontroller = TextEditingController();
   Future<void> fetchCustomersReport() async {
     print("Loading customer report...");
 
@@ -8968,14 +8969,16 @@ class AdminProvider with ChangeNotifier {
             final customerId = element.id;
 
             DateTime enquiryDate = DateTime.now();
-            DateTime followUpDate = DateTime.now();
+
 
             if (map['ENQUIRY_DATE'] != null) {
               enquiryDate = (map['ENQUIRY_DATE'] as Timestamp).toDate();
             }
-            if (map['SALE_DATE'] != null) {
+            DateTime? followUpDate;
+            if (map['SALE_DATE'] is Timestamp) {
               followUpDate = (map['SALE_DATE'] as Timestamp).toDate();
             }
+
 
             // 4. Count data from preloaded bill groups
             final counts = _calculateBillCounts(groupedBills[customerId] ?? []);
@@ -8992,7 +8995,7 @@ class AdminProvider with ChangeNotifier {
               map["BUILDING_NUMBER"] ?? "",
               map["DND_STATUS"] ?? "",
               map["RECENTLY_ADDED"] ?? "",
-              map["VACATION_STATUS"] ?? "",
+              map["CUSTOMER_STATUS"] ?? "",
               map["ENQUIRY_STATUS"] ?? '',
               map["FOLLOWUP_STATUS"] ?? '',
               map["ROOM_NUMBER"] ?? '',
@@ -9108,7 +9111,7 @@ class AdminProvider with ChangeNotifier {
     print('$selectedRegionForCustomerReport regionnnn');
   }
 
-  String _selectedRouteNoForReport = '';
+  String _selectedRouteNoForReport = 'Selected Route';
 
   String get selectedRouteNoForReport => _selectedRouteNoForReport;
 
@@ -9116,20 +9119,45 @@ class AdminProvider with ChangeNotifier {
     _selectedRouteNoForReport = route;
     notifyListeners();
   }
+  String selectedCustomerTypeForReport = 'Customer Type';
 
 
-  List<String> options=[]; // List of options for the dropdown
+
+  void setSelecteedCustomerTypeForCustomerReport(String type) {
+    selectedCustomerTypeForReport = type;
+    notifyListeners();
+  }
+
+  String selectedServiceDayForReport = 'Service Day';
+
+
+
+  void setSelecteedServiceDayForCustomerReport(String type) {
+    selectedServiceDayForReport = type;
+    notifyListeners();
+  }
+  String selectedCustomerStatusForReport = 'Active';
+
+
+
+  void setSelectedCustomerStatusForReport(String type) {
+    selectedCustomerStatusForReport = type;
+    notifyListeners();
+  }
+
+  List<String> options=[];
   String selectedValueforreport='';
   List<String> salesExecutiveNames = [];
   void updateSelectedValue(String value) {
     selectedValueforreport = value;
-    notifyListeners(); // Notify listeners about the change
+    filterSalesExecutive();
+    notifyListeners();
   }
   Future<void> fetchAndAddSalesExecutiveNames() async {
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
 
-      // Apply filters only if region is not 'Selected Region' or 'All'
+
       if (selectedRegionForCustomerReport != 'Selected Region' &&
           selectedRegionForCustomerReport != 'All') {
         query = query.where('STAFF_REGION', isEqualTo: selectedRegionForCustomerReport);
@@ -9141,22 +9169,165 @@ class AdminProvider with ChangeNotifier {
       final querySnapshot = await query.get();
 
       salesExecutiveNames = [
-        'Sales Executive', // Default option
+        'Sales Executive',
         ...querySnapshot.docs
             .map((doc) => doc['STAFF_NAME']?.toString() ?? '')
             .where((name) => name.isNotEmpty)
       ];
       notifyListeners();
       print('Filtered Sales Executives: $salesExecutiveNames');
-      // Notify listeners if UI depends on this list
+
     } catch (e) {
       print('Error fetching filtered sales executives: $e');
       salesExecutiveNames = [];
     }
   }
+  DateTime? fromCustomerReportDate;
+  DateTime? toCustomerReportDate;
+
+  void selectFromDateCustomerReport(BuildContext context) async {
+    DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: fromCustomerReportDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      picked = DateTime(picked.year, picked.month, picked.day);
+      if (toCustomerReportDate != null && picked.isAfter(toCustomerReportDate!)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('From date cannot be after To date')),
+        );
+        return;
+      }
+      fromCustomerReportDate = picked;
+      filterDate();
+      notifyListeners();
+    }
+  }
+
+  void selectToDateCustomerReport(BuildContext context) async {
+    DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: toCustomerReportDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      picked = DateTime(picked.year, picked.month, picked.day);
+      if (fromCustomerReportDate != null && picked.isBefore(fromCustomerReportDate!)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('To date cannot be before From date')),
+        );
+        return;
+      }
+      toCustomerReportDate = picked;
+      filterDate();
+      notifyListeners();
+    }
+  }
+  void filterDate() {
+    filterCustomersReportList = customersReportList.where((order) {
+      bool dateMatch = true;
+
+      if ((fromCustomerReportDate != null || toCustomerReportDate != null) &&
+          order.followUpDate != null) {
+        final orderDate = DateTime(
+          order.followUpDate!.year,
+          order.followUpDate!.month,
+          order.followUpDate!.day,
+        );
+
+        final fromDate = fromCustomerReportDate ?? DateTime(2000);
+        final toDate = toCustomerReportDate ?? DateTime(2101);
+
+        dateMatch = !orderDate.isBefore(fromDate) && !orderDate.isAfter(toDate);
+      } else if (fromCustomerReportDate != null || toCustomerReportDate != null) {
+        dateMatch = false;
+      }
+
+      print("order: ${order.followUpDate}, match: $dateMatch");
+      return dateMatch;
+    }).toList();
+
+    print('Filtered count: ${filterCustomersReportList.length}');
+  }
+  void filterSalesExecutive() {
+    filterCustomersReportList = customersReportList.where((order) {
+      final salesExecutivematch  = selectedValueforreport == "Sales Executive" ||
+          ((order.salesman != null && order.salesman!.trim().isNotEmpty)
+              ? order.salesman!.trim().toLowerCase() == selectedValueforreport.toLowerCase()
+              : false);
+
+      return salesExecutivematch;
+    }).toList();
+
+    print('Filtered count: ${filterCustomersReportList.length}');
+  }
+  void filterCustomerReport() {
+    filterCustomersReportList = customersReportList.where((order) {
+      final statusmatch = selectedCustomerStatusForReport == "Active" ||
+          (order.vacationStatus?.trim().toLowerCase() ?? '') ==
+              selectedCustomerStatusForReport.toLowerCase();
+
+      final regionMatch = selectedRegionForCustomerReport == "All" ||
+          (order.region?.trim().toLowerCase() ?? '') ==
+              selectedRegionForCustomerReport.toLowerCase();
+
+      final dsrBottleMatch = dsrbottlecontroller == null ||
+          dsrbottlecontroller.text.trim().isEmpty ||
+          order.dsrBottles?.toString().trim() == dsrbottlecontroller.text.trim();
+
+      final servicedaysatus = selectedServiceDayForReport == "Service Day" ||
+          (order.serviceDay?.trim().toLowerCase() ?? '') ==
+              selectedServiceDayForReport.trim().toLowerCase();
+
+      final routeMatch = _selectedRouteNoForReport == null ||
+          _selectedRouteNoForReport.trim().isEmpty ||
+          (order.route?.trim().toLowerCase() ?? '') ==
+              _selectedRouteNoForReport.trim().toLowerCase();
+
+      final match = statusmatch &&
+          regionMatch &&
+          routeMatch &&
+          servicedaysatus &&
+          dsrBottleMatch;
+
+      if (match) {
+        print("✅ Matched Order - Name: ${order.customerName}");
+        print("  Status Match: $statusmatch");
+        print("  Region Match: $regionMatch");
+        print("  Route Match: $routeMatch");
+        print("  Service Day Match: $servicedaysatus");
+        print("  Bottle Match: $dsrBottleMatch");
+      }
+
+      return match;
+    }).toList();
+
+    print('🧮 Filtered orders count: ${filterCustomersReportList.length}');
+    notifyListeners();
+  }
 
 
 
+  void refreshCustomerReport(BuildContext context) {
+    onRegionChanged( 'Selected Region');
+    _selectedRouteNoForReport = 'Selected Route';
+    setSelectedCustomerStatusForReport( 'Active');
+    updateSelectedValue('Sales Executive');
+    setSelecteedServiceDayForCustomerReport('Service Day');
+    setSelecteedCustomerTypeForCustomerReport('Customer Type');
+    fromCustomerReportDate = null;
+    toCustomerReportDate = null;
+    searchControllerforCustomerReport.clear();
+    dsrbottlecontroller.clear();
+    fetchCustomersReport(
+
+    );
+    print('Refreshing with selectedCityRegion: $selectedCitys');
+    notifyListeners();
+  }
 ///
 
 }
