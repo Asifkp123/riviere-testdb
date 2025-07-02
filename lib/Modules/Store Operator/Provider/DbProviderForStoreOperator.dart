@@ -1758,9 +1758,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
           batch.update(
             doc.reference,
             {
-              "DAILY_CLOSING_STATUS": "Approval Pending",
+              "DAILY_CLOSING_STATUS": "Closed",
               "DAILY_CLOSING_UPDATED_BY_DATE": Timestamp.now(),
               "DAILY_CLOSING_UPDATED_BY_TYPE": currentStaffDetails?.staffJobRole ?? '',
+              "DAILY_CLOSING_UPDATED_BY_NAME": currentStaffDetails?.staffName ?? '',
             },
           );
           documentsFound++;
@@ -1812,7 +1813,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           batch.update(
             doc.reference,
             {
-              "DAILY_CLOSING_STATUS": "Approval Pending",
+              "DAILY_CLOSING_STATUS": "Closed",
               "DAILY_CLOSING_UPDATED_BY_DATE": Timestamp.now(),
               "DAILY_CLOSING_UPDATED_BY_TYPE": currentStaffDetails?.staffJobRole ?? '',
             },
@@ -5201,7 +5202,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       DateTime startOfDay = DateTime(now.year, now.month, now.day);
       DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
-      // Find existing pending document for this route today
       QuerySnapshot existingEntries = await db
           .collection("DAILY_CLOSING")
           .where("ADDED_ROUTE_ID", isEqualTo: routeId)
@@ -5211,7 +5211,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .get();
 
       if (existingEntries.docs.isNotEmpty) {
-        // Update existing document
         String existingDocId = existingEntries.docs.first.id;
 
         await db.collection("DAILY_CLOSING").doc(existingDocId).update({
@@ -5221,7 +5220,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "APPROVED_BY_NAME": operatorName,
           "APPROVED_BY_PHONE": operatorPhone,
           "APPROVED_BY_DATE": Timestamp.now(),
-          "STATUS": "Approval Pending",
+          "STATUS": "Closed",
         });
 
         print("Route approval status updated for existing document: $existingDocId");
@@ -5294,13 +5293,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
       String? operatorPhone = prefs.getString('operatorPhoneNumber');
 
       final db = FirebaseFirestore.instance;
-
-      // Today's date range
       DateTime now = DateTime.now();
       DateTime startOfDay = DateTime(now.year, now.month, now.day);
       DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
-      // Find existing pending document for this executive today
       QuerySnapshot existingEntries = await db
           .collection("DAILY_CLOSING")
           .where("ADDED_EXECUTIVE_ID", isEqualTo: exeId)
@@ -5319,7 +5315,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "APPROVED_BY_PHONE": operatorPhone,
           "APPROVED_BY_NAME": operatorName,
           "APPROVED_DATE": Timestamp.now(),
-          "STATUS": "Approval Pending",
+          "STATUS": "Closed",
         });
 
         print("Executive approval status updated for existing document: $existingDocId");

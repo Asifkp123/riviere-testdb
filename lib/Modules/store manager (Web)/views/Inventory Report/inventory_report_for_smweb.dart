@@ -1117,6 +1117,14 @@ class InventoryReportForSMWeb extends StatelessWidget {
               dateProvider.setFromDateCurrentReportWareHouse(selectedDate);
             } else {
               dateProvider.setToDateCurrentReportWareHouse(selectedDate);
+              if (dateProvider.fromDateCurrentReportWareHouse != null &&
+                  dateProvider.toDateCurrentReportWareHouse != null) {
+                await dateProvider.getWareHouseTransferReports(
+                  productId: dateProvider.selectedWarehouseProduct,
+                  fromDate: dateProvider.fromDateCurrentReportWareHouse,
+                  toDate: dateProvider.toDateCurrentReportWareHouse,
+                );
+              }
             }
           } else if (productProvider.selectedFilter == "Route") {
             if (isFromDate) {
