@@ -12,6 +12,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AuthProviderForBM with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
+
+  AuthProviderForBM(){
+    fixedOtpChecking();
+  }
+
+
   final TextEditingController mobileController = TextEditingController();
   TextEditingController otpController = TextEditingController();
   bool isOtpSent=false;
@@ -69,6 +75,7 @@ class AuthProviderForBM with ChangeNotifier {
   Future<void> sendOTP(BuildContext context) async {
     if (_isLoading) return;
 
+
     _isLoading = true;
     notifyListeners();
 
@@ -107,7 +114,7 @@ class AuthProviderForBM with ChangeNotifier {
     if (adminSnapshot.docs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Mobile number not found or not an Cashier"),
+          content: Text("Mobile number not found or not an Branch manager"),
           backgroundColor: Colors.red,
         ),
       );
@@ -292,6 +299,7 @@ class AuthProviderForBM with ChangeNotifier {
     final QuerySnapshot staffSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+        .where("STATUS", isEqualTo: "ACTIVE")
         .where("STAFF_JOB_ROLE", isEqualTo: "Branch Manager")
         .get();
     if (staffSnapshot.docs.isNotEmpty) {

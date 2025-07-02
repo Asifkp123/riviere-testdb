@@ -34,7 +34,7 @@ class _SplashScreenForBranchManager extends State<SplashScreenForBranchManager> 
   }
 
   Future<void> _initializeApp() async {
-    Timer(const Duration(seconds: 3), ()  {
+    Timer(const Duration(seconds: 4), ()  {
       AuthProviderForBM authProviderForBM=Provider.of<AuthProviderForBM>(context,listen: false);
       authProviderForBM.fixedOtpChecking();
       var user = prefs.getString("phoneNumber");

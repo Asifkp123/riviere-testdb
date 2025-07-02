@@ -9,7 +9,6 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/aut
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:pinput/pinput.dart';
 
-import '../../../Cashier(Web)/Controllers/authProviderForCashier.dart';
 
 class LoginScreenForBM extends StatelessWidget{
    LoginScreenForBM({super.key});
@@ -31,11 +30,9 @@ class LoginScreenForBM extends StatelessWidget{
 }
 
 class _LoginForm extends StatelessWidget {
-  final TextEditingController _mobileController = TextEditingController();
-  final TextEditingController _otpController = TextEditingController();
   @override
   Widget build(BuildContext context) {
-    //_mobileController.text = '';
+
     return Consumer<AuthProviderForBM>(
       builder: (context56, authProvider, child) {
         return Container(
@@ -77,7 +74,7 @@ class _LoginForm extends StatelessWidget {
                     ),
                     _buildTextField(
                       onSubmitted: (value) {
-                        authProvider.sendOTP(context);
+                        // authProvider.sendOTP(context);
                       },
                       controller: authProvider.mobileController,
                       hintText: "Enter Your Mobile Number",
@@ -239,15 +236,17 @@ class _LoginForm extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       height: 50,
-      child: Consumer<AuthProviderForCashier>(
+      child: Consumer<AuthProviderForBM>(
           builder: (context35,authProvider,child) {
             return ElevatedButton(
               onPressed: (){
                 if(!authProvider.isOtpSent){
+                  print("entered to fixed otp checking  ${authProvider.mobileController.text}");
                   if (authProvider.fixedOtpList.contains(authProvider.mobileController.text)){
                     authProvider.notifyOtpSendValue(true);
                   }
                   else{
+                    print("entered to send otp checking  ${authProvider.mobileController.text}");
                     authProvider.sendOTP(context);
                   }
                 }else{
