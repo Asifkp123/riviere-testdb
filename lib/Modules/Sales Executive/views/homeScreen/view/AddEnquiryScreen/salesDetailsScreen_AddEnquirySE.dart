@@ -1343,7 +1343,8 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
 
 
                 Consumer<SalesExecutiveProvider>(builder: (context56, value1, child) {
-                    return value1.currentIndexName != "Corporate Customer"?
+                    return !value1.isCreditCustomer?
+                      // value1.currentIndexName != "Corporate Customer"?
                       Container(
                       margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -1768,7 +1769,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                 provider.showSnackbar(context, "Please select accessories sale type");
                                 hasValidationErrors = true;
                               }
-                              if (provider.salesPaymentType.isEmpty&&provider.currentIndexName != "Corporate Customer") {
+                              if (provider.salesPaymentType.isEmpty&&provider.isCreditCustomer==false) {
                                 provider.showSnackbar(context, "Please select payment type");
                                 hasValidationErrors = true;
                               }

@@ -605,6 +605,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 // provider.fetchPetBottlesAndAccessories(region);
                 provider.fetchPetBottlesAndAccessories(region);
                 provider.fetchLocation(provider.selectedRoute,region);
+                provider.updateIndex('Residence Customer');
+                provider.setSelectedCategory('Residence Customer');
+
                callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
                  regionId: regionId, fromWhere: 'NEW', enquiryId: ''), context);
               },

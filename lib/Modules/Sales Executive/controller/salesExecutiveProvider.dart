@@ -123,6 +123,7 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
     focMap["EMAIL_ID"]=enquiryCustomerEmailCt.text;
     focMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
     focMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
+    focMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
     focMap["SAME_AS_MOBILE"]=isSameAsMobile;
     List<String> phoneNumbers = customerPhoneControllers.map((controller) => controller.text.trim()).toList();
     focMap["CUSTOMER_PHONE"]=phoneNumbers.first;
@@ -810,6 +811,13 @@ debugPrint("manualCouponList : ${manualCouponList.length}");
     isExistingCustomer = value;
     notifyListeners();
   }
+
+  bool isCreditCustomer = false;
+  void creditCustomer(bool value) {
+    isCreditCustomer = value;
+    notifyListeners();
+  }
+
   String mobileNumber = '';
   String whatsappNumber = '';
   bool isSameAsMobile = false;
@@ -1054,6 +1062,7 @@ if(addedType=="Continue"){
     enquiryMap["EMAIL_ID"]=enquiryCustomerEmailCt.text;
     enquiryMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
+    enquiryMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
     enquiryMap["SAME_AS_MOBILE"]=isSameAsMobile;
     if(isSameAsMobile){
       enquiryMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
@@ -1170,6 +1179,7 @@ if(addedType=="Continue"){
       customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       customerMap["BACHELOR"] = isBachelor?"YES":"NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
+      customerMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
       customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if(isSameAsMobile){
         customerMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
@@ -1376,6 +1386,7 @@ if(fromWhere == "NEW"){
       customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       customerMap["BACHELOR"] = isBachelor?"YES":"NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
+      customerMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
       customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if(isSameAsMobile){
         customerMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
@@ -1536,6 +1547,7 @@ if(fromWhere == "NEW"){
     enquiryMap["EMAIL_ID"]=enquiryCustomerEmailCt.text;
     enquiryMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
+    enquiryMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
     enquiryMap["SAME_AS_MOBILE"]=isSameAsMobile;
     if(isSameAsMobile){
       enquiryMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
@@ -1649,6 +1661,7 @@ if(fromWhere == "NEW"){
       customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       customerMap["BACHELOR"] = isBachelor?"YES":"NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
+      customerMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
       customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if(isSameAsMobile){
         customerMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
@@ -1861,6 +1874,7 @@ if(fromWhere == "NEW"){
     isSameAsMobile = customerDetails.whatsappNumber == customerDetails.customerPhone;
     isBachelor = customerDetails.isBachelor == "YES";
     isExistingCustomer = customerDetails.isExistingCustomer == "YES";
+    isCreditCustomer = customerDetails.isCreditCustomer == "YES";
     enquiryCustomerDeliveryDayCt.text= customerDetails.serviceDay;
     selectedCustomerCategory = customerDetails.classification;
     currentIndexName = customerDetails.classification;
@@ -1910,6 +1924,7 @@ if(fromWhere == "NEW"){
   clearAddEnquiryControllers(){
     isEnquiryLoading = false;
     isExistingCustomer = false;
+    isCreditCustomer = true;
     isBachelor = false;
     customerPhoneControllers.clear();
     for (final controller in customerPhoneControllers) {
@@ -2303,7 +2318,8 @@ if(fromWhere == "NEW"){
     salesMap["CARD"] = 0.0;
     salesMap["COUPON"] = 0.0;
     List<String> paymentTypeListNew = [];
-    if(customerData.classification=="Corporate Customer"){
+    // if(customerData.classification=="Corporate Customer"){
+    if(customerData.isCreditCustomer=="YES"){
       salesMap["CREDIT"] = saleGrandTotalAmount;
       paymentTypeListNew.add("CREDIT");
     }
@@ -2353,6 +2369,7 @@ if(fromWhere == "NEW"){
       "CUSTOMER_PHONE": customerData.customerPhone,
       "CUSTOMER_NAME": customerData.customerName,
       "CUSTOMER_CATEGORY": customerData.classification,
+      "CREDIT_CUSTOMER": customerData.isCreditCustomer,
       "ROUTE_NUMBER": customerData.route,
       "BUILDING_NAME": customerData.buildingName,
       "BUILDING_NUMBER": customerData.buildingNumber,
@@ -6146,6 +6163,7 @@ notifyListeners();
     dsrMap["EMAIL_ID"] = customerData.email;
     dsrMap["BACHELOR"] =customerData.isBachelor;
     dsrMap["EXISTING_CUSTOMER"] = customerData.isExistingCustomer;
+    dsrMap["CREDIT_CUSTOMER"] = customerData.isCreditCustomer;
     dsrMap["WHATSAPP_NUMBER"] =customerData.whatsappNumber;
     dsrMap["REGION"] = customerData.region;
     dsrMap["REGION_ID"] = customerData.regionId;
