@@ -1431,124 +1431,124 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 keyboardType: TextInputType.emailAddress,
                               ),
 
-                              Consumer<CustomerCareWebMainProvider>(
-                                  builder: (context, routeValue, child) {
-                                    final selectedRegion = routeValue.regionName;
-
-                                    return FutureBuilder<List<String>>(
-                                      key: ValueKey(selectedRegion), // Force rebuild when region changes
-                                      future: routeValue.getRoutesByRegionCC(context, selectedRegion),
-                                      builder: (context, snapshot) {
-                                        List<String> availableRoutes = [];
-
-                                        // Show loading state or empty routes while fetching
-                                        if (snapshot.connectionState == ConnectionState.waiting) {
-                                          return Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              const Text(
-                                                'Route',
-                                                style: TextStyle(
-                                                  color: grey5454,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 5),
-                                              KeyboardAutocompleteTextFieldNew(
-                                                hint: 'Loading Routes...',
-                                                nextFocusNode: _customerFormData.locationFocus,
-                                                options: [], // Empty options while loading
-                                                controller: routeValue.routeController,
-                                                focusNode: _customerFormData.routeFocus,
-                                                onOptionSelected: (String selection) async {
-                                                  routeValue.setroute(selection,"");
-                                                  routeValue.setRouteSelection(selection);
-
-                                                  print("Selected route: $selection");
-
-                                                  try {
-                                                    List<String> routesLocation =
-                                                    await routeValue.getLocationByRoutesCC(context, selection);
-                                                    print(
-                                                        "Selected route: $selection, Available Locations: $routesLocation");
-                                                  } catch (e) {
-                                                    print("Error fetching locations: $e");
-                                                  }
-                                                },
-                                              ),
-                                            ],
-                                          );
-                                        }
-
-                                        // When data is available, use it
-                                        if (snapshot.hasData) {
-                                          availableRoutes = snapshot.data!;
-                                        }
-
-                                        // Handle error state
-                                        if (snapshot.hasError) {
-                                          return Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              const Text(
-                                                'Route',
-                                                style: TextStyle(
-                                                  color: grey5454,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 5),
-                                              KeyboardAutocompleteTextFieldNew(
-                                                hint: 'Error loading routes',
-                                                nextFocusNode: _customerFormData.locationFocus,
-                                                options: [],
-                                                controller: routeValue.routeController,
-                                                focusNode: _customerFormData.routeFocus,
-                                                onOptionSelected: (String selection) {},
-                                              ),
-                                            ],
-                                          );
-                                        }
-
-                                        return Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            const Text(
-                                              'Route',
-                                              style: TextStyle(
-                                                color: grey5454,
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 5),
-                                            KeyboardAutocompleteTextFieldNew(
-                                              hint: 'Select Route',
-                                              nextFocusNode: _customerFormData.locationFocus,
-                                              options: availableRoutes,
-                                              controller: routeValue.routeController,
-                                              focusNode: _customerFormData.routeFocus,
-                                              onOptionSelected: (String selection) async {
-                                                routeValue.setroute(selection,"");
-                                                routeValue.setRouteSelection(selection);
-
-                                                print("Selected route: $selection");
-
-                                                try {
-                                                  List<String> routesLocation =
-                                                  await routeValue.getLocationByRoutesCC(context, selection);
-                                                  print(
-                                                      "Selected route: $selection, Available Locations: $routesLocation");
-                                                } catch (e) {
-                                                  print("Error fetching locations: $e");
-                                                }
-                                              },
-                                            ),
-
-                                          ],
-                                        );
-                                      },
-                                    );
-                                  }                              )
+                              // Consumer<CustomerCareWebMainProvider>(
+                              //     builder: (context, routeValue, child) {
+                              //       final selectedRegion = routeValue.regionName;
+                              //
+                              //       return FutureBuilder<List<String>>(
+                              //         key: ValueKey(selectedRegion), // Force rebuild when region changes
+                              //         future: routeValue.getRoutesByRegionCC(context, selectedRegion),
+                              //         builder: (context, snapshot) {
+                              //           List<String> availableRoutes = [];
+                              //
+                              //           // Show loading state or empty routes while fetching
+                              //           if (snapshot.connectionState == ConnectionState.waiting) {
+                              //             return Column(
+                              //               crossAxisAlignment: CrossAxisAlignment.start,
+                              //               children: [
+                              //                 const Text(
+                              //                   'Route',
+                              //                   style: TextStyle(
+                              //                     color: grey5454,
+                              //                     fontSize: 12,
+                              //                   ),
+                              //                 ),
+                              //                 const SizedBox(height: 5),
+                              //                 KeyboardAutocompleteTextFieldNew(
+                              //                   hint: 'Loading Routes...',
+                              //                   nextFocusNode: _customerFormData.locationFocus,
+                              //                   options: [], // Empty options while loading
+                              //                   controller: routeValue.routeController,
+                              //                   focusNode: _customerFormData.routeFocus,
+                              //                   onOptionSelected: (String selection) async {
+                              //                     routeValue.setroute(selection,"");
+                              //                     routeValue.setRouteSelection(selection);
+                              //
+                              //                     print("Selected route: $selection");
+                              //
+                              //                     try {
+                              //                       List<String> routesLocation =
+                              //                       await routeValue.getLocationByRoutesCC(context, selection);
+                              //                       print(
+                              //                           "Selected route: $selection, Available Locations: $routesLocation");
+                              //                     } catch (e) {
+                              //                       print("Error fetching locations: $e");
+                              //                     }
+                              //                   },
+                              //                 ),
+                              //               ],
+                              //             );
+                              //           }
+                              //
+                              //           // When data is available, use it
+                              //           if (snapshot.hasData) {
+                              //             availableRoutes = snapshot.data!;
+                              //           }
+                              //
+                              //           // Handle error state
+                              //           if (snapshot.hasError) {
+                              //             return Column(
+                              //               crossAxisAlignment: CrossAxisAlignment.start,
+                              //               children: [
+                              //                 const Text(
+                              //                   'Route',
+                              //                   style: TextStyle(
+                              //                     color: grey5454,
+                              //                     fontSize: 12,
+                              //                   ),
+                              //                 ),
+                              //                 const SizedBox(height: 5),
+                              //                 KeyboardAutocompleteTextFieldNew(
+                              //                   hint: 'Error loading routes',
+                              //                   nextFocusNode: _customerFormData.locationFocus,
+                              //                   options: [],
+                              //                   controller: routeValue.routeController,
+                              //                   focusNode: _customerFormData.routeFocus,
+                              //                   onOptionSelected: (String selection) {},
+                              //                 ),
+                              //               ],
+                              //             );
+                              //           }
+                              //
+                              //           return Column(
+                              //             crossAxisAlignment: CrossAxisAlignment.start,
+                              //             children: [
+                              //               const Text(
+                              //                 'Route',
+                              //                 style: TextStyle(
+                              //                   color: grey5454,
+                              //                   fontSize: 12,
+                              //                 ),
+                              //               ),
+                              //               const SizedBox(height: 5),
+                              //               KeyboardAutocompleteTextFieldNew(
+                              //                 hint: 'Select Route',
+                              //                 nextFocusNode: _customerFormData.locationFocus,
+                              //                 options: availableRoutes,
+                              //                 controller: routeValue.routeController,
+                              //                 focusNode: _customerFormData.routeFocus,
+                              //                 onOptionSelected: (String selection) async {
+                              //                   routeValue.setroute(selection,"");
+                              //                   routeValue.setRouteSelection(selection);
+                              //
+                              //                   print("Selected route: $selection");
+                              //
+                              //                   try {
+                              //                     List<String> routesLocation =
+                              //                     await routeValue.getLocationByRoutesCC(context, selection);
+                              //                     print(
+                              //                         "Selected route: $selection, Available Locations: $routesLocation");
+                              //                   } catch (e) {
+                              //                     print("Error fetching locations: $e");
+                              //                   }
+                              //                 },
+                              //               ),
+                              //
+                              //             ],
+                              //           );
+                              //         },
+                              //       );
+                              //     }                              )
 
                               // Consumer<CustomerCareWebMainProvider>(
                               //   builder: (context, routeValue, child) {
@@ -2183,7 +2183,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                 controller: routeValue.routeController,
                                                 focusNode: _customerFormData.routeFocus,
                                                 onOptionSelected: (String selection) async {
-                                                  routeValue.setroute(selection);
+                                                  // routeValue.setroute(selection);
                                                   routeValue.setRouteSelection(selection);
 
                                                   print("Selected route: $selection");
@@ -2250,7 +2250,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                               controller: routeValue.routeController,
                                               focusNode: _customerFormData.routeFocus,
                                               onOptionSelected: (String selection) async {
-                                                routeValue.setroute(selection);
+                                                // routeValue.setroute(selection);
                                                 routeValue.setRouteSelection(selection);
 
                                                 print("Selected route: $selection");
