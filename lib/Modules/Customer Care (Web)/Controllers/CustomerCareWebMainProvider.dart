@@ -2849,6 +2849,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String customerCategory = selectedCustomerType;
       map["CUSTOMER_CATEGORY"] = customerCategory;
       map["CUSTOMER_CATEGORY_LOWERCASE"] = customerCategory.toLowerCase();
+      // Convert selected products to Firestore-compatible map
+      Map<String, Map<String, dynamic>> convertProductsToMap(List<SelectedProduct> products) {
+        return {
+          for (var product in products)
+            product.productID!: {
+              'NAME': product.productName,
+              'PRICE': product.productPrice,
+              'TOTAL_PRICE': product.priceForFirebase,
+              'CATEGORY': product.productCategory,
+              'QUANTITY': product.quantity,
+            }
+        };
+      }
+      map['PRODUCTS'] = convertProductsToMap(selectedProductsForCC);
       List<String> searchableFields = [
         map["CUSTOMER_NAME_LOWERCASE"] ?? '',
         map["CUSTOMER_PHONE"] ?? '',
@@ -2891,7 +2905,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         //   "FACILITY_COUNT": '',
         //   "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0) * _bottleCountNewForm,
         // };
-      } else if (selectedIndex == 1) {
+      }
+      else if (selectedIndex == 1) {
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "EXISTING CUSTOMER";
@@ -3006,7 +3021,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "DEPOSIT_PRICE":fiveGallonBottlePrice,
           "FACILITY_PRICE":waterPrice,
         };
-      } else if (selectedIndex == -1) {
+      }
+      else if (selectedIndex == -1) {
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "NEW_CONNECTION";
@@ -3079,6 +3095,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .toList();
         customerDataForNewStructireHome = newCustomer.isNotEmpty ? newCustomer : customerDataForNewStructireHome;
       }
+
+
 
       // Save to database (moved outside the if-else for consistency)
       if (selectedIndex == 0) {
