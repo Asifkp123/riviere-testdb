@@ -1429,238 +1429,126 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 focusNode: _customerFormData.emailFocus,
                                 nextFocus: _customerFormData.routeFocus,
                                 keyboardType: TextInputType.emailAddress,
-
                               ),
-                              Consumer2<CustomerCareWebMainProvider, SalesExecutiveProvider>(
-                                  builder: (context32, tabProvider, salesPro, child) {
-                                return tabProvider.selectedIndex == 1
-                                    ? accessoryProductListWidget(salesPro.existingAccessoriesList, _customerFormData)
-                                    ///hard coded product details
-                                // Column(
-                                //         children: [
-                                //           Row(
-                                //             children: [
-                                //               Expanded(
-                                //                 child: _buildFormField(
-                                //                   controller: log
-                                //                       .fiveGallonDepositController,
-                                //                   // _customerFormData
-                                //                   //     .buildingNumberController,
-                                //                   label: "Five Gallon Deposit",
-                                //                   hint: "Enter Count",
-                                //                   focusNode: _customerFormData
-                                //                       .fiveGalloneDepositFocusNode,
-                                //                   nextFocus: _customerFormData
-                                //                       .fiveGallonFacilityFocusNode,
-                                //                 ),
-                                //               ),
-                                //               const SizedBox(width: 8),
-                                //               Expanded(
-                                //                 child: _buildFormField(
-                                //                   controller: log
-                                //                       .fiveGallonFacilityController,
-                                //                   // _customerFormData.floorController,
-                                //                   label: "Five Gallon Facility",
-                                //                   hint: "Enter Count",
-                                //                   focusNode: _customerFormData
-                                //                       .fiveGallonFacilityFocusNode,
-                                //                   nextFocus: _customerFormData
-                                //                       .miniDispenserSaleFocusNode,
-                                //                 ),
-                                //               ),
-                                //             ],
-                                //           ),
-                                //           Row(
-                                //             children: [
-                                //               Expanded(
-                                //                 child: _buildFormField(
-                                //                   onEditingComplete: () {
-                                //                     // final adminProvider =
-                                //                     //     Provider.of<
-                                //                     //             AdminProvider>(
-                                //                     //         context,
-                                //                     //         listen: false);
-                                //                     // log.addProductForCC(
-                                //                     //     "Mini Water Dispenser",
-                                //                     //     "Accessories",
-                                //                     //     "Sale",
-                                //                     //     adminProvider);
-                                //                   },
-                                //                   controller: log
-                                //                       .miniDispenserSaleController,
-                                //                   // _customerFormData
-                                //                   //     .buildingNumberController,
-                                //                   label:
-                                //                       "Mini Water Dispenser Sale",
-                                //                   hint: "Enter Count",
-                                //
-                                //                   focusNode: _customerFormData
-                                //                       .miniDispenserSaleFocusNode,
-                                //                   nextFocus: _customerFormData
-                                //                       .miniDispenserFacilityFocusNode,
-                                //                 ),
-                                //               ),
-                                //               const SizedBox(width: 8),
-                                //               Expanded(
-                                //                 child: _buildFormField(
-                                //                   onEditingComplete: () {
-                                //                     // final adminProvider =
-                                //                     //     Provider.of<
-                                //                     //             AdminProvider>(
-                                //                     //         context,
-                                //                     //         listen: false);
-                                //                     // log.addProductForCC(
-                                //                     //     "Mini Water Dispenser",
-                                //                     //     "Accessories",
-                                //                     //     "Facility",
-                                //                     //     adminProvider);
-                                //                   },
-                                //                   controller: log
-                                //                       .miniDispenserFacilityController,
-                                //                   // _customerFormData.floorController,
-                                //                   label:
-                                //                       "Mini Water Dispenser Facility",
-                                //                   hint: "Enter Count",
-                                //                   focusNode: _customerFormData
-                                //                       .miniDispenserFacilityFocusNode,
-                                //                   nextFocus: _customerFormData
-                                //                       .hotCoolSaleFocusNode,
-                                //                 ),
-                                //               ),
-                                //             ],
-                                //           ),
-                                //           Row(
-                                //             children: [
-                                //               Expanded(
-                                //                 child: _buildFormField(
-                                //                   onEditingComplete: () {
-                                //                     // final adminProvider =
-                                //                     //     Provider.of<
-                                //                     //             AdminProvider>(
-                                //                     //         context,
-                                //                     //         listen: false);
-                                //                     // log.addProductForCC(
-                                //                     //     "Hot & Cool Dispenser",
-                                //                     //     "Accessories",
-                                //                     //     "Sale",
-                                //                     //     adminProvider);
-                                //                   },
-                                //                   controller: log
-                                //                       .hotCoolDispenserSaleController,
-                                //                   // _customerFormData
-                                //                   //     .buildingNumberController,
-                                //                   label:
-                                //                       "Hot & Cool Dispenser Sale",
-                                //                   hint: "Enter Count",
-                                //
-                                //                   focusNode: _customerFormData
-                                //                       .hotCoolSaleFocusNode,
-                                //                   nextFocus: _customerFormData
-                                //                       .hotCoolFacilityFocusNode,
-                                //                 ),
-                                //               ),
-                                //               const SizedBox(width: 8),
-                                //               Expanded(
-                                //                 child: _buildFormField(
-                                //                   onEditingComplete: () {
-                                //                     // final adminProvider =
-                                //                     //     Provider.of<
-                                //                     //             AdminProvider>(
-                                //                     //         context,
-                                //                     //         listen: false);
-                                //                     // log.addProductForCC(
-                                //                     //     "Hot & Cool Dispenser",
-                                //                     //     "Accessories",
-                                //                     //     "Facility",
-                                //                     //     adminProvider);
-                                //                   },
-                                //                   controller: log
-                                //                       .hotCoolDispenserFacilityController,
-                                //                   // _customerFormData.floorController,
-                                //                   label:
-                                //                       "Hot & Cool Dispenser Facility",
-                                //                   hint: "Enter Count",
-                                //
-                                //                   focusNode: _customerFormData
-                                //                       .hotCoolFacilityFocusNode,
-                                //                   nextFocus: _customerFormData
-                                //                       .manualPumpSaleFocusNode,
-                                //                 ),
-                                //               ),
-                                //             ],
-                                //           ),
-                                //           Row(
-                                //             children: [
-                                //               Expanded(
-                                //                 child: _buildFormField(
-                                //                   controller: log
-                                //                       .manualPumpSaleController,
-                                //                   // _customerFormData
-                                //                   //     .buildingNumberController,
-                                //                   label: "Manual Pump Sale",
-                                //                   hint: "Enter Count",
-                                //
-                                //                   focusNode: _customerFormData
-                                //                       .manualPumpSaleFocusNode,
-                                //                   nextFocus: _customerFormData
-                                //                       .manualPumpFacilityFocusNode,
-                                //                 ),
-                                //               ),
-                                //               const SizedBox(width: 8),
-                                //               Expanded(
-                                //                 child: _buildFormField(
-                                //                   controller: log
-                                //                       .manualPumpFacilityController,
-                                //                   // _customerFormData.floorController,
-                                //                   label: "Manual Pump Facility",
-                                //                   hint: "Enter Count",
-                                //
-                                //                   focusNode: _customerFormData
-                                //                       .manualPumpFacilityFocusNode,
-                                //                   nextFocus: _customerFormData
-                                //                       .bottleRackSaleFocusNode,
-                                //                 ),
-                                //               ),
-                                //             ],
-                                //           ),
-                                //           Row(
-                                //             children: [
-                                //               Expanded(
-                                //                 child: _buildFormField(
-                                //                   controller: log
-                                //                       .bottleRackSaleController,
-                                //                   // _customerFormData
-                                //                   //     .buildingNumberController,
-                                //                   label: "Bottle Rack Sale",
-                                //                   hint: "Enter Count",
-                                //
-                                //                   focusNode: _customerFormData
-                                //                       .bottleRackSaleFocusNode,
-                                //                   nextFocus: _customerFormData
-                                //                       .bottleRackFacilityFocusNode,
-                                //                 ),
-                                //               ),
-                                //               const SizedBox(width: 8),
-                                //               Expanded(
-                                //                 child: _buildFormField(
-                                //                   controller: log
-                                //                       .bottleRackFacilityController,
-                                //                   // _customerFormData.floorController,
-                                //                   label: "Bottle Rack Facility",
-                                //                   hint: "Enter Count",
-                                //
-                                //                   focusNode: _customerFormData
-                                //                       .bottleRackFacilityFocusNode,
-                                //                   nextFocus: _customerFormData
-                                //                       .remarkFocus,
-                                //                 ),
-                                //               ),
-                                //             ],
-                                //           ),
-                                //         ],
-                                //       )
-                                    : const SizedBox();
-                              }),
+
+                              Consumer<CustomerCareWebMainProvider>(
+                                  builder: (context, routeValue, child) {
+                                    final selectedRegion = routeValue.regionName;
+
+                                    return FutureBuilder<List<String>>(
+                                      key: ValueKey(selectedRegion), // Force rebuild when region changes
+                                      future: routeValue.getRoutesByRegionCC(context, selectedRegion),
+                                      builder: (context, snapshot) {
+                                        List<String> availableRoutes = [];
+
+                                        // Show loading state or empty routes while fetching
+                                        if (snapshot.connectionState == ConnectionState.waiting) {
+                                          return Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              const Text(
+                                                'Route',
+                                                style: TextStyle(
+                                                  color: grey5454,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 5),
+                                              KeyboardAutocompleteTextFieldNew(
+                                                hint: 'Loading Routes...',
+                                                nextFocusNode: _customerFormData.locationFocus,
+                                                options: [], // Empty options while loading
+                                                controller: routeValue.routeController,
+                                                focusNode: _customerFormData.routeFocus,
+                                                onOptionSelected: (String selection) async {
+                                                  routeValue.setroute(selection,"");
+                                                  routeValue.setRouteSelection(selection);
+
+                                                  print("Selected route: $selection");
+
+                                                  try {
+                                                    List<String> routesLocation =
+                                                    await routeValue.getLocationByRoutesCC(context, selection);
+                                                    print(
+                                                        "Selected route: $selection, Available Locations: $routesLocation");
+                                                  } catch (e) {
+                                                    print("Error fetching locations: $e");
+                                                  }
+                                                },
+                                              ),
+                                            ],
+                                          );
+                                        }
+
+                                        // When data is available, use it
+                                        if (snapshot.hasData) {
+                                          availableRoutes = snapshot.data!;
+                                        }
+
+                                        // Handle error state
+                                        if (snapshot.hasError) {
+                                          return Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              const Text(
+                                                'Route',
+                                                style: TextStyle(
+                                                  color: grey5454,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 5),
+                                              KeyboardAutocompleteTextFieldNew(
+                                                hint: 'Error loading routes',
+                                                nextFocusNode: _customerFormData.locationFocus,
+                                                options: [],
+                                                controller: routeValue.routeController,
+                                                focusNode: _customerFormData.routeFocus,
+                                                onOptionSelected: (String selection) {},
+                                              ),
+                                            ],
+                                          );
+                                        }
+
+                                        return Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            const Text(
+                                              'Route',
+                                              style: TextStyle(
+                                                color: grey5454,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 5),
+                                            KeyboardAutocompleteTextFieldNew(
+                                              hint: 'Select Route',
+                                              nextFocusNode: _customerFormData.locationFocus,
+                                              options: availableRoutes,
+                                              controller: routeValue.routeController,
+                                              focusNode: _customerFormData.routeFocus,
+                                              onOptionSelected: (String selection) async {
+                                                routeValue.setroute(selection,"");
+                                                routeValue.setRouteSelection(selection);
+
+                                                print("Selected route: $selection");
+
+                                                try {
+                                                  List<String> routesLocation =
+                                                  await routeValue.getLocationByRoutesCC(context, selection);
+                                                  print(
+                                                      "Selected route: $selection, Available Locations: $routesLocation");
+                                                } catch (e) {
+                                                  print("Error fetching locations: $e");
+                                                }
+                                              },
+                                            ),
+
+                                          ],
+                                        );
+                                      },
+                                    );
+                                  }                              )
 
                               // Consumer<CustomerCareWebMainProvider>(
                               //   builder: (context, routeValue, child) {

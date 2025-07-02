@@ -1597,7 +1597,9 @@ class _KeyboardAutocompleteTextFieldNewForRouteState
                         if (mounted) {
                           setState(() {
                             _controller.clear();
+                            print(widget.options.length.toString()+"asdasdasdasdad");
                             _filteredOptionsRoute = List.from(widget.options);
+
                             _isDropdownOpen = false;
                             _selectedIndex = 0;
                             _focusNode.unfocus();

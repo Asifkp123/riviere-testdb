@@ -1733,7 +1733,8 @@ notifyAgreementPdf(bool value){
        salesMap["CARD"] = 0.0;
        salesMap["COUPON"] = 0.0;
        List<String> paymentTypeListNew = [];
-       if(customerData.classification=="Corporate Customer"){
+       // if(customerData.classification=="Corporate Customer"){
+       if(customerData.isCreditCustomer=="YES"){
          if(isCancelAgreement != "YES"){
            salesMap["CREDIT"] = salesDetailsGrandTotal;
            paymentTypeListNew.add("CREDIT");
