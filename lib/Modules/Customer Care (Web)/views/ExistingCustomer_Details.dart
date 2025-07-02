@@ -755,6 +755,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                     value.setSelectedIndex();
                                     value.fetchComplaintCategories();
                                     value.cleardata();
+                                    value.clearServiceRequest();
                                     showDialog(
                                       context: context,
                                       builder: (BuildContext context) {

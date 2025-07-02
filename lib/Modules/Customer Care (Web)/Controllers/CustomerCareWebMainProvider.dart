@@ -8761,6 +8761,7 @@ print("pro.selectedCustomerID");
     }
   }
   Future<TicketResult> updateServiceRequest(BuildContext context, String requestId, String customerId) async {
+    print("cjhnvjkcjkjk");
     submitServiceRequestloader = true;
     notifyListeners();
 
@@ -8822,9 +8823,9 @@ print("pro.selectedCustomerID");
         ],
       };
 
-      if (compressedImage != null) {
-        ticketData['image'] = Blob(compressedImage!);
-      }
+      // if (compressedImage != null) {
+      //   ticketData['image'] = Blob(compressedImage!);
+      // }
 
       // Update all the same places as in original submit:
       await db.collection("SERVICE_REQUEST").doc(requestId).set(ticketData, SetOptions(merge: true));
@@ -8853,6 +8854,7 @@ print("pro.selectedCustomerID");
   void clearServiceRequest(){
 
     selectedComplaint = "";
+    selectedComplaintForComplaintForm = "";
     briefTheComplaintCT.clear();
     customerMessageForServiceRequestCT.clear();
 

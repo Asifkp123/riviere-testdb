@@ -322,6 +322,7 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                               result = await value34.updateServiceRequest(
                                   context, requestId!, cusID);
                             } else {
+                              print(requestId+"adddddd");
                               // Add flow
                               result = await value34.submitServiceRequest(context, requestId);
                             }
@@ -339,7 +340,7 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                               back(context); // Close the dialog on success
                             }
                           },
-                          text: requestId != null ? 'Update' : 'Submit',
+                          text:requestId != null && requestId!.isNotEmpty ? 'Update' : 'Submit',
                         ),
                       );
                     },
